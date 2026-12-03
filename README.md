@@ -1,28 +1,46 @@
-# Console Mode
+# Console Mode — Samsung Tizen fork
 
 Turn your Windows PC into a **game console** with one click: focus the TV, turn off the other screens, switch the audio and launch your game UI. Quit the game and your desk comes back on its own.
+
+This fork of [lippdev/consolemode](https://github.com/lippdev/consolemode), based on upstream **1.7.1**, adds Samsung Tizen discovery, confirmed wake-up and automatic selection of the PC's HDMI input.
 
 English · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md) · [Русский](README.ru-RU.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
-![Version](https://img.shields.io/github/v/release/lippdev/consolemode?label=version&color=brightgreen)
+[![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-blue)](docs/GUIDE.md#tv-control)
 ![License](https://img.shields.io/github/license/lippdev/consolemode)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-## Download
+## Get this fork
 
-Get **[1.7.0](https://github.com/lippdev/consolemode/releases/tag/v1.7.0)**, the latest stable version:
+The Samsung integration is available in the [source branch](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1). This fork has no published installer or portable release yet. The [original project's releases](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) and `winget install lippdev.ConsoleMode` install the upstream application, without this fork's Samsung changes. The built-in updater also still checks upstream releases.
 
-- **`ConsoleMode-Setup-x64.exe`** (recommended): per-user install, no admin, updates itself.
-- **`ConsoleMode-Portable-x64.exe`**: a single exe that keeps its data next to it.
-- Or with winget: `winget install lippdev.ConsoleMode`
+To build on **Windows** with the **.NET 8 SDK**:
 
-On 1.6? The app offers the update and keeps your settings. Prefer the old interface, with its Desktop mode? The same release has **Console Mode Legacy** (`ConsoleModeLegacy-Setup-x64.exe` or `ConsoleModeLegacy-Portable-x64.exe`): 1.6.2 as it was, sharing your settings with the current version. It is frozen: no fixes and no updates.
+```powershell
+dotnet build src/ConsoleMode/ConsoleMode.csproj -c Release -r win-x64 -p:Platform=x64
+```
 
-Want to try what comes next before everyone else? Turn on System → App → "Receive test versions (beta)".
+Run `ConsoleMode.exe` from `src/ConsoleMode/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64/`, keeping the output files together. See the [build guide](docs/GUIDE.md#build-from-source-windows) for packaging and development.
 
 Windows 10 or 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) or the Xbox app. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) is optional, for the FPS limit and the FPS counter.
+
+## Samsung Tizen setup
+
+1. Turn the TV on, connect the PC by **HDMI**, and put both devices on the same local network. On the TV, enable **Power On with Mobile** and **IP Remote** in **Settings → All Settings → Connection → Network → Expert Settings** (names may vary).
+2. Select the Samsung as your **game display**. In **System → TV**, choose **Samsung Tizen (network)**.
+3. Press **Find Samsung TVs**. The app fills in the IP and active MAC address; choose your TV if several are found. Keep the saved addresses for later starts from standby.
+4. Press **Test TV** and accept the authorization prompt with the TV remote. Pairing is saved locally, encrypted for your Windows user.
+5. Start a session. The app sends Wake-on-LAN, explicitly requests power-on, waits for confirmation, then detects and selects the PC's HDMI input before preparing the Windows displays and launcher.
+
+The local network carries TV control commands; **picture and audio travel over HDMI**. Automatic input detection uses EDID for a direct connection to **HDMI 1–4**. Receivers, adapters or missing display data can prevent detection. Q77D protocol checks confirmed power-on and HDMI selection; compatibility with every Tizen model or firmware is not guaranteed. Failed TV preparation or an unavailable game display stops startup and restores any display changes.
+
+For **wake only**, keep the MAC and leave the Samsung TV address blank. This mode sends a wake signal without confirming the TV's response or selecting HDMI. Samsung power-off on return is not implemented. See the [complete TV guide](docs/GUIDE.md#tv-control).
+
+## Return to the PC
+
+Choose **Back to the PC** in Console Mode, or right-click its tray icon and choose **Restore setup**. Leaving Steam Big Picture or Playnite fullscreen also restores the session. For a controller shortcut, configure **System → Controller → Controller shortcut to go back to the PC** first (for example **Start + Select**, held for one second); it is not enabled by default.
 
 ## How it works
 

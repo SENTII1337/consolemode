@@ -1,26 +1,37 @@
-# Console Mode
+# Console Mode — Fork für Samsung Tizen
+
+Dieser Fork von [Console Mode von lippdev](https://github.com/lippdev/consolemode) ergänzt die Suche nach Samsung-Tizen-Fernsehern, bestätigtes Einschalten und die automatische Wahl des HDMI-Eingangs des PCs. Urheberschaft und Lizenz des Originalprojekts bleiben erhalten.
 
 Mach deinen Windows-PC mit einem Klick zur **Spielkonsole**: Der Fernseher wird zum Hauptbildschirm, die anderen Bildschirme gehen aus, der Ton wechselt und deine Spieleoberfläche startet. Beende das Spiel und dein Schreibtisch-Setup kommt von selbst zurück.
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md) · Deutsch · [Français](README.fr-FR.md) · [Русский](README.ru-RU.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
-![Version](https://img.shields.io/github/v/release/lippdev/consolemode?label=Version&color=brightgreen)
+[![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-1428A0)](docs/GUIDE.de-DE.md#samsung-tizen-netzwerk)
 ![License](https://img.shields.io/github/license/lippdev/consolemode)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Download
 
-Hol dir die neueste stabile Version unter **[Releases](https://github.com/lippdev/consolemode/releases/latest)**:
+Der [Quellcode dieses Forks](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) steht auf dem Samsung-Tizen-Branch bereit. **Es gibt noch kein veröffentlichtes Binär-Release dieses Forks mit der Samsung-Tizen-Integration.** Zum Selbstbauen gibt es die [Anleitung für Windows](docs/GUIDE.md#build-from-source-windows) (auf Englisch).
 
-- **`ConsoleMode-Setup-x64.exe`** (empfohlen): Installation pro Benutzer, ohne Administratorrechte, aktualisiert sich selbst.
-- **`ConsoleMode-Portable-x64.exe`**: eine einzelne EXE, die ihre Daten direkt daneben speichert.
-- Oder mit winget: `winget install lippdev.ConsoleMode`
+Die [Releases des Originalprojekts von lippdev](https://github.com/lippdev/consolemode/releases/latest), einschließlich `winget install lippdev.ConsoleMode`, gehören zum Originalprojekt und **enthalten diese Samsung-Tizen-Integration nicht**.
 
-Du willst Neues vor allen anderen ausprobieren? Schalte unter System → App „Testversionen erhalten (Beta)“ ein.
+Der integrierte Updater prüft weiterhin die Releases des Originalprojekts. Eine solche Aktualisierung würde die Fork-Version durch eine Version ohne diese Samsung-Änderungen ersetzen.
 
 Windows 10 oder 11, dazu [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) oder die Xbox-App. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) ist optional, für die FPS-Begrenzung und die FPS-Anzeige.
+
+## Samsung Tizen
+
+1. Schalte den Fernseher für die erste Einrichtung ein und verbinde PC und Fernseher mit demselben lokalen Netzwerk. Aktiviere am Fernseher **Mit Mobilgerät einschalten (Power On with Mobile)** und **IP Remote** unter Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen (Bezeichnungen können abweichen).
+2. Wähle den angeschlossenen Samsung als **Spielbildschirm** und unter **System → Fernseher** die Option **Samsung Tizen (Netzwerk)**.
+3. Starte **Samsung-Fernseher suchen**: IP und MAC-Adresse der aktiven Verbindung werden ausgefüllt. Bei mehreren Treffern wählst du deinen Fernseher aus; die Adressen lassen sich auch manuell eingeben.
+4. Starte den **TV-Test** und erlaube den Zugriff am Fernseher. Die Kopplung wird für diesen Windows-Benutzer auf diesem PC verschlüsselt gespeichert, sodass die Erlaubnis normalerweise einmal genügt.
+
+Bei der nächsten Sitzung sendet die App Wake-on-LAN, fordert das Einschalten über IP Remote an, wartet auf die Bestätigung und wählt den erkannten HDMI-Eingang. **Bild und Ton laufen über das HDMI-Kabel; das lokale Netzwerk steuert nur den Fernseher.** Der Anschluss wird bei direkter Verbindung mit HDMI 1–4 aus den EDID-Anzeigedaten gelesen; Receiver, Adapter oder fehlende Daten können die Erkennung verhindern.
+
+Die Unterstützung hängt von den lokalen Funktionen des Modells und seiner Firmware ab. Das Protokoll wurde an einem **Samsung Q77D** geprüft; Suche, Einschalten und HDMI-Wahl sind nicht für jedes Tizen-Modell garantiert. Bei einem Fehler bleiben die Desktop-Bildschirme verfügbar oder werden nach bereits begonnenen Änderungen wiederhergestellt. **Dieser Fork schaltet den Samsung beim Zurückkehren zum PC nicht aus.** [Einrichtung und Grenzen](docs/GUIDE.de-DE.md#fernsehersteuerung).
 
 ## So funktioniert es
 
@@ -37,6 +48,12 @@ Die Controller-Tastenkombinationen wählst du selbst: Anfangs ist keine aktiv, d
 | Deine Kombination zum **Öffnen** halten | Konsolenmodus aus dem Infobereich starten | **Home** (Xbox / PS) |
 | Deine Kombination für das **Menü** halten | Menü über dem Spiel: geöffnete Fenster, Dateimanager, Lautstärke, Auflösung, Audio, FPS, HDR, Beenden | **Select + Y** (Create + △) |
 | Deine Kombination für **Zurück zum PC** halten | Zurück zum PC | **Start + Select** (Options + Create) |
+
+## Zurück zum PC
+
+Drücke in Console Mode **Zurück zum PC (Back to the PC)** oder wähle **Setup wiederherstellen (Restore setup)** im Menü des Symbols neben der Windows-Uhr. Beim Beenden von Steam Big Picture oder Playnite stellt die App Bildschirme, Ton und Auflösung ebenfalls automatisch wieder her.
+
+Die Controller-Tastenkombination für die Rückkehr funktioniert erst nach der Einrichtung unter **System → Controller**. Du kannst zum Beispiel **Start + Select** zuweisen und eine Sekunde halten; diese Kombination ist nicht standardmäßig aktiv.
 
 ## Funktionen
 
