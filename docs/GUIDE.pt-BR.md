@@ -37,7 +37,7 @@ A aba **Sistema** lista as categorias à esquerda (Tela de jogo, Ao entrar no mo
 
 Em **Sistema → Controle**, escolha o layout dos botões: **Automático**, **Xbox** ou **PlayStation**. A prévia e os nomes dos atalhos acompanham a escolha, que fica salva ao fechar o app. Isso muda os símbolos exibidos; as entradas do controle mantêm o mapeamento existente.
 
-A aba **Sistema** reúne todos os ajustes, incluindo os atalhos do controle, Playnite, Android TV, FPS personalizado, o layout do contador de FPS, os argumentos do aplicativo personalizado, o relatório de diagnóstico e a pasta de dados. Os valores permanecem salvos ao reabrir o app.
+A aba **Sistema** reúne todos os ajustes, incluindo os atalhos do controle, Playnite, controle da TV, FPS personalizado, o layout do contador de FPS, os argumentos do aplicativo personalizado, o relatório de diagnóstico e a pasta de dados. Os valores permanecem salvos ao reabrir o app.
 
 Abra a ação de atalho que deseja configurar, escolha **Definir** ou **Alterar**, segure a combinação desejada em um único controle e solte os botões. **Remover** desativa aquele atalho. Durante a captura, os botões não navegam pela interface; use **Cancelar** ou **Esc** para interrompê-la. Fora da captura, **B** volta do editor. Campos de endereço e FPS personalizado aceitam digitação por teclado.
 
@@ -64,11 +64,22 @@ Os links `consolemode://` não dão resposta. Ferramentas que precisam de uma �
 
 ## Controle da TV
 
-Sistema → **TV** pode ligar a TV e trocar para a entrada HDMI do PC quando o modo console começa e, se você quiser, colocá-la em espera depois que a mesa volta. Uma TV que não responde nunca trava o modo console: o app registra no log e espera a tela de jogo como sempre.
+Sistema → **TV** pode acordar uma TV compatível e selecionar a entrada HDMI do PC antes de o modo console alterar as telas do Windows. **Não controlar** não envia nada. O controle Android TV é uma tentativa sem bloquear o início; uma falha na preparação da Samsung interrompe a sessão antes de alterar as telas. Android TV também pode executar um comando e entrar em espera ao restaurar a mesa; Samsung continua ligada.
 
-Com o padrão, **Não controlar**, nada é enviado e nada é acrescentado ao iniciar nem ao restaurar. Com um caminho escolhido, a etapa da TV roda primeiro quando o modo console começa e tem limite de **30 segundos** (o pior caso, quando a TV não responde e o Wake-on-LAN é tentado); a espera opcional ao restaurar tem limite de **15 segundos**. Uma TV que já está ligada costuma responder em um ou dois segundos.
+A maioria das placas de vídeo de PC não envia HDMI-CEC, então essas integrações usam a rede local. A imagem e o áudio continuam passando pelo cabo HDMI do PC.
 
-A maioria das placas de vídeo de PC não envia HDMI-CEC, então o app fala com a TV pela rede:
+### Samsung Tizen (rede)
+
+A integração atende TVs Samsung Tizen que oferecem a interface IP Remote local. Busca, pareamento, ligação e comandos HDMI foram conferidos em uma **Q77D**; não há garantia para todo modelo ou firmware Tizen.
+
+1. Ligue a TV e conecte-a à mesma rede local do PC. Na TV, ative **Ligar com dispositivo móvel** e **IP Remote** em **Configurações → Todas as configurações → Conexão → Rede → Configurações avançadas** (os nomes podem variar).
+2. Selecione **Samsung Tizen (rede)** e use **Buscar TVs Samsung**. Uma única TV é selecionada automaticamente; com várias, escolha a sua na lista. O app salva o IP e o MAC da conexão de rede ativa. Ethernet e Wi-Fi têm MACs diferentes. Também é possível informar os endereços manualmente. Uma TV em espera pode não responder à busca; se nenhuma for encontrada, os dados salvos são mantidos. Iniciar ou testar sem MAC também inicia a busca.
+3. Selecione a Samsung conectada como **tela de jogo**. O app lê a porta HDMI dos dados EDID da tela em conexão direta com **HDMI 1–4**. Receptores, adaptadores, dados ausentes ou outra tela selecionada podem impedir a detecção; o app não adivinha a entrada.
+4. Use **Testar a TV** e aceite o pedido de autorização na TV. O pareamento fica salvo localmente, criptografado para o usuário Windows conectado neste PC. Copiar os dados para outro usuário ou PC pode exigir novo pareamento.
+
+Nos próximos inícios, o app envia Wake-on-LAN, usa o pareamento salvo para pedir **ligar**, aguarda a TV informar que está ligada e então seleciona e confirma a entrada HDMI detectada. Um valor HDMI memorizado não é prova de que a TV acordou. O launcher só inicia depois que o Windows também confirma modo de vídeo ativo, área de trabalho e tela de jogo primária. Uma falha interrompe o início ou restaura a mesa se as alterações de tela já começaram.
+
+Para **somente ligar**, deixe o endereço da Samsung vazio e mantenha o MAC preenchido: apenas Wake-on-LAN é enviado, e o teste confirma o envio, não a resposta da TV. Esse modo não seleciona HDMI nem coloca a TV em espera. A TV precisa continuar ligada à energia. Modelos sem os comandos IP Remote necessários podem usar esse modo se tiverem Wake-on-LAN.
 
 ### Google TV / Android TV
 

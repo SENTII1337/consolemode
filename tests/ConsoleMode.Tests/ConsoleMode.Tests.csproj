@@ -41,6 +41,7 @@
     <Compile Include="../../src/ConsoleMode/Services/RtssOverlay.cs" Link="RtssOverlay.cs" />
     <Compile Include="../../src/ConsoleMode/Services/HardwareStats.cs" Link="HardwareStats.cs" />
     <Compile Include="../../src/ConsoleMode/Services/AudioNaming.cs" Link="AudioNaming.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/GameScreenReadiness.cs" Link="GameScreenReadiness.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DisplayIdentity.cs" Link="DisplayIdentity.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DisplayModeMatch.cs" Link="DisplayModeMatch.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMapping.cs" Link="ControllerMapping.cs" />
@@ -64,6 +65,11 @@
     <Compile Include="../../src/ConsoleMode/Models/Models.cs" Link="Models.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/AdbProtocol.cs" Link="Tv/AdbProtocol.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/AdbShellOutput.cs" Link="Tv/AdbShellOutput.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/ITvController.cs" Link="Tv/ITvController.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungTvController.cs" Link="Tv/SamsungTvController.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungDiscovery.cs" Link="Tv/SamsungDiscovery.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/HdmiEdid.cs" Link="Tv/HdmiEdid.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungIpControl.cs" Link="Tv/SamsungIpControl.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/WakeOnLan.cs" Link="Tv/WakeOnLan.cs" />
     <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.pt-BR.json" Link="Strings.pt-BR.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.pt-BR.json" />
     <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.en-US.json" Link="Strings.en-US.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.en-US.json" />

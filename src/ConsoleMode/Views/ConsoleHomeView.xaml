@@ -748,8 +748,16 @@
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.SelectedTvProvider.Text, Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
+                                        <TextBlock Text="{x:Bind ViewModel.TvProviderDescription, Mode=OneWay}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}"/>
+                                        <TextBlock Text="{x:Bind ViewModel.TvSamsungInputStatus, Mode=OneWay}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}"/>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.DiscoverSamsungTvCommand}" IsEnabled="{x:Bind ViewModel.CanDiscoverSamsungTv, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}">
+                                            <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.TvSamsungDiscoveryFind, Mode=OneWay}"/>
+                                        </Button>
+                                        <ComboBox Header="{x:Bind ViewModel.Texts.TvSamsungDiscoveryChoose, Mode=OneWay}" ItemsSource="{x:Bind ViewModel.DiscoveredSamsungTvs}" SelectedItem="{x:Bind ViewModel.SelectedDiscoveredSamsungTv, Mode=TwoWay}" DisplayMemberPath="Label" Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}"/>
+                                        <TextBlock Text="{x:Bind ViewModel.SamsungDiscoveryStatus, Mode=OneWay}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}"/>
+                                        <TextBox Header="{x:Bind ViewModel.Texts.TvHostCard, Mode=OneWay}" PlaceholderText="192.168.0.50" Text="{x:Bind ViewModel.TvSamsungHost, Mode=TwoWay}" Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}"/>
                                         <TextBox Header="{x:Bind ViewModel.Texts.TvHostCard, Mode=OneWay}" PlaceholderText="192.168.0.50" Text="{x:Bind ViewModel.TvHost, Mode=TwoWay}" Visibility="{x:Bind ViewModel.UsesTvHost, Mode=OneWay}"/>
-                                        <TextBox Header="{x:Bind ViewModel.Texts.TvMacCard, Mode=OneWay}" PlaceholderText="AA:BB:CC:DD:EE:FF" Text="{x:Bind ViewModel.TvMacAddress, Mode=TwoWay}" Visibility="{x:Bind ViewModel.UsesTvHost, Mode=OneWay}"/>
+                                        <TextBox Header="{x:Bind ViewModel.TvMacLabel, Mode=OneWay}" PlaceholderText="AA:BB:CC:DD:EE:FF" Text="{x:Bind ViewModel.TvMacAddress, Mode=TwoWay}" Visibility="{x:Bind ViewModel.UsesTvMac, Mode=OneWay}"/>
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="tvhdmi" Visibility="{x:Bind ViewModel.UsesTvHdmiInput, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.TvHdmiDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.TvHdmiCard, Mode=OneWay}"/>
@@ -759,13 +767,13 @@
                                         <TextBox Header="{x:Bind ViewModel.Texts.TvInputCommandCard, Mode=OneWay}" PlaceholderText="input keyevent 243" Text="{x:Bind ViewModel.TvInputCommand, Mode=TwoWay}" Visibility="{x:Bind ViewModel.IsTvAndroid, Mode=OneWay}"/>
                                         <!-- Sent when the desk is back, before standby (issue #209) -->
                                         <TextBox Header="{x:Bind ViewModel.Texts.TvRestoreCommandCard, Mode=OneWay}" PlaceholderText="input keyevent 3" Text="{x:Bind ViewModel.TvRestoreCommand, Mode=TwoWay}" Visibility="{x:Bind ViewModel.IsTvAndroid, Mode=OneWay}"/>
-                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="tvpower" IsEnabled="{x:Bind ViewModel.IsTvEnabled, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.TvTurnOffDescription, Mode=OneWay}">
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="tvpower" Visibility="{x:Bind ViewModel.IsTvAndroid, Mode=OneWay}" IsEnabled="{x:Bind ViewModel.IsTvAndroid, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.TvTurnOffDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.TvTurnOffCard, Mode=OneWay}"/>
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.TvTurnOffOnRestore), Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
-                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.TestTvCommand}" IsEnabled="{x:Bind ViewModel.IsTvEnabled, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.TvTestDescription, Mode=OneWay}">
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.TestTvCommand}" IsEnabled="{x:Bind ViewModel.IsTvEnabled, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.TvTestHelp, Mode=OneWay}">
                                             <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.TvTestCard, Mode=OneWay}"/>
                                         </Button>
                                     </StackPanel>

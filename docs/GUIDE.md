@@ -37,7 +37,7 @@ The **System** tab lists its categories on the left (Gaming display, When enteri
 
 In **System → Controller**, choose the button layout: **Automatic**, **Xbox** or **PlayStation**. The preview and shortcut labels follow the choice, which is saved when you close the app. This changes the displayed symbols; the controller's inputs keep their existing mapping.
 
-The **System** tab holds every setting, including controller shortcuts, Playnite, Android TV, custom FPS, the FPS counter's layout, the custom app's arguments, the diagnostics report and the data folder. The values stay saved after restarting the app.
+The **System** tab holds every setting, including controller shortcuts, Playnite, TV control, custom FPS, the FPS counter's layout, the custom app's arguments, the diagnostics report and the data folder. The values stay saved after restarting the app.
 
 Open the shortcut action you want to configure, choose **Set** or **Change**, hold the desired combination on one controller and release the buttons. **Remove** disables that shortcut. During capture, controller buttons do not navigate the interface; use **Cancel** or **Esc** to stop capture. Outside capture, **B** leaves the editor. Address and custom FPS fields accept keyboard input.
 
@@ -64,11 +64,22 @@ Changing the main display can make Windows reshuffle the desktop icons. **Put de
 
 ## TV control
 
-System → **TV** can turn the TV on and switch it to the PC's HDMI input when console mode starts, and optionally put it back in standby after the desk is restored. A TV that doesn't answer never blocks console mode: the app logs it and waits for the game screen as usual.
+System → **TV** can wake a supported TV and select the PC's HDMI input before console mode changes the Windows displays. **Don't control it** sends nothing. Android TV control is best effort; a Samsung setup failure stops the session before display changes. Android TV can also run a command and optionally enter standby when the desk is restored; Samsung stays on.
 
-With the default, **Don't control it**, nothing is sent and nothing is added to starting or restoring. With a route selected, the TV step runs first when console mode starts and is capped at **30 seconds** (the worst case, when the TV doesn't answer and Wake-on-LAN is tried); the optional standby on restore is capped at **15 seconds**. A TV that is already on usually answers in about a second or two.
+Most PC graphics cards cannot send HDMI-CEC, so these integrations use the local network. The image and audio still travel through the PC's HDMI cable.
 
-Most PC graphics cards can't send HDMI-CEC, so the app talks to the TV over the network instead:
+### Samsung Tizen (network)
+
+The integration targets Samsung Tizen TVs exposing the local IP Remote interface. Discovery, pairing, power-on and HDMI commands have been checked with a **Q77D**; support for every Tizen model or firmware is not guaranteed.
+
+1. Turn the TV on and connect it to the same local network as the PC. On the TV, enable **Power On with Mobile** and **IP Remote** under **Settings → All Settings → Connection → Network → Expert Settings** (names may vary).
+2. Select **Samsung Tizen (network)** and press **Find Samsung TVs**. A single TV is selected automatically; with several, choose yours from the list. The app saves the IP and the MAC of the active network connection. Ethernet and Wi-Fi have different MACs. You can also enter the addresses manually. A sleeping TV may not answer discovery; saved settings are kept if none is found. Starting or testing with a missing MAC also starts discovery.
+3. Select the connected Samsung as the **game display**. The app reads the HDMI port from the display's EDID data for a direct connection to **HDMI 1–4**. Receivers, adapters, missing data or another selected display can prevent detection; the app does not guess an input.
+4. Press **Test TV** and accept the authorization prompt on the TV. Pairing is saved locally, encrypted for the signed-in Windows user on this PC. Copying the data to another user or PC may require pairing again.
+
+On later starts, the app sends Wake-on-LAN, uses the saved pairing to request **power on**, waits for the TV to report that it is on, then selects and confirms the detected HDMI input. A remembered HDMI value is not treated as proof that the TV woke up. The launcher starts only after Windows also confirms an active video mode, desktop area and primary status for the game display. A failure stops the start or restores the desk if display changes have already begun.
+
+For **wake only**, leave the Samsung TV address empty and keep its MAC filled in: only Wake-on-LAN is sent, and the test confirms sending rather than the TV's response. This does not select HDMI or put the TV in standby. The TV must remain connected to power. Models without the required IP Remote commands can use this mode if they support Wake-on-LAN.
 
 ### Google TV / Android TV
 

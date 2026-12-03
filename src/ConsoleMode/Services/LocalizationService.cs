@@ -281,6 +281,8 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string TvConfirmationDescription => LocalizationService.Get(nameof(TvConfirmationDescription));
     public string TvSection => LocalizationService.Get(nameof(TvSection));
     public string TvControlCard => LocalizationService.Get(nameof(TvControlCard));
+    public string TvSamsungDiscoveryFind => LocalizationService.Get(nameof(TvSamsungDiscoveryFind));
+    public string TvSamsungDiscoveryChoose => LocalizationService.Get(nameof(TvSamsungDiscoveryChoose));
     public string TvHostCard => LocalizationService.Get(nameof(TvHostCard));
     public string TvHostDescription => LocalizationService.Get(nameof(TvHostDescription));
     public string TvMacCard => LocalizationService.Get(nameof(TvMacCard));

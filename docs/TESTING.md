@@ -801,3 +801,34 @@ Pré-condições: um `config.json` sem `consoleTourDone` (vale para quem atualiz
 - [ ] Sistema → App → Tutorial abre o tour de novo, do começo. Resultado: ______
 - [ ] O app iniciado escondido mostra o tour só quando a janela é aberta pela bandeja; com uma sessão ativa, nunca. Resultado: ______
 - [ ] Alemão, francês e russo: título e texto do cartão quebram linha sem cortar; os botões cabem. Resultado: ______
+
+
+## Samsung Tizen — descoberta, pareamento e entrada HDMI
+
+A integração foi conferida no protocolo local de uma Q77D; isso não comprova todos os modelos Tizen nem o início completo de uma sessão. Os itens manuais abaixo continuam pendentes até serem executados no equipamento correspondente.
+
+### Verificações automatizadas
+
+- [ ] Executar `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`: validar formato e rejeição de MAC, escolha entre TVs, limites da busca local, leitura EDID, sequência de energia/HDMI e estado necessário da tela de jogo. Resultado: ______
+- [ ] Confirmar nos testes simulados HTTP que `Accept: application/json` está presente, ids correspondentes em número ou texto e respostas sem id são aceitos; resposta inválida, id divergente, erro HTTP ou falta de confirmação nunca viram sucesso. Resultado: ______
+- [ ] Confirmar nos testes simulados que HDMI memorizado em espera não dispensa o comando explícito `powerOn` nem a leitura posterior de energia; cancelamento ou recusa bloqueiam os comandos de entrada. Nenhum comando de alternar energia ou desligar é enviado. Resultado: ______
+- [ ] Compilar a aplicação no Windows; testes de lógica não substituem os itens de TV, vídeo e rede abaixo. Resultado: ______
+
+### Verificações manuais no equipamento
+
+Pré-condições: TV ligada para a primeira busca e autorização, PC e TV na mesma rede local, **Ligar com dispositivo móvel** e **IP Remote** ativos em Todas as configurações → Conexão → Rede → Configurações avançadas. Registrar modelo e firmware usados, sem publicar dados pessoais da rede.
+
+- [ ] Selecionar **Samsung Tizen (rede)** e buscar com os campos vazios: encontrar a TV, mostrar nome/modelo/IP e salvar IP e MAC ativo; nenhuma autorização é pedida só para buscar. Com MAC ausente, **Testar a TV** e iniciar sessão também buscam a TV. Resultado: ______
+- [ ] Ethernet e Wi-Fi: comparar o MAC descoberto com o da conexão ativa nas configurações da TV. Não usar o MAC da interface inativa nem do roteador. Sem MAC disponível, mostrar orientação e não declarar configuração completa. Resultado: ______
+- [ ] Duas TVs Samsung: sem configuração anterior, exigir seleção. Após DHCP alterar o IP, nova busca acompanha o MAC salvo; sem a TV conhecida, não substituí-la silenciosamente por outra. Resultado: ______
+- [ ] TV indisponível, rede isolada ou firewall bloqueando: preservar os endereços salvos e orientar ligar/conectar a TV. Multicast bloqueado: testar a busca limitada à faixa IPv4 local /24; em sub-rede maior, testar descoberta SSDP fora dessa faixa. Resultado: ______
+- [ ] Alterar manualmente IP/MAC ou trocar provedor durante a busca: resultado atrasado não substitui a edição. A busca termina dentro do limite e a interface continua utilizável. Reiniciar e trocar idioma preservam os dados e os textos corretos. Resultado: ______
+- [ ] Selecionar a Samsung conectada como tela de jogo e comparar a porta detectada com o cabo físico. Mover entre HDMI 1–4, atualizar as telas e conferir a nova porta, inclusive após alteração de nomes DISPLAYn. Resultado: ______
+- [ ] EDID ausente, conexão via receiver/adaptador, tela não Samsung ou tela removida: não adivinhar porta nem enviar seleção de entrada. Sem IP e com MAC válido: enviar apenas Wake-on-LAN e informar somente envio, sem afirmar resposta da TV. Resultado: ______
+- [ ] Usar **Testar a TV**, aceitar a autorização no controle e confirmar energia/HDMI na TV. Reabrir o aplicativo: reutilizar o pareamento protegido. Copiar para outro usuário/PC ou revogar o acesso: orientar novo pareamento, sem expor o token em config.json ou logs. Resultado: ______
+- [ ] Parear, desligar pelo controle e iniciar com um HDMI memorizado. Confirmar que o painel liga, que o app aguarda a leitura real de `powerOn` e só então confirma HDMI e altera as telas. Repetir logo após desligar e após pelo menos 15 minutos, com Ethernet e Wi-Fi se disponíveis. Resultado: ______
+- [ ] TV já ligada: iniciar sessão não desliga nem alterna a energia. Com entrada já correta, não trocar para outro HDMI. Com outra entrada selecionada, confirmar a mudança para o HDMI detectado. Resultado: ______
+- [ ] Demora de inicialização: a aceitação do comando de ligar sozinha não libera o launcher. Sem confirmação de energia no limite, IP Remote desativado, IP incorreto, acesso recusado ou firmware sem comandos necessários: mostrar erro e manter os monitores disponíveis. Resultado: ______
+- [ ] TV marcada ativa pelo CCD, mas sem modo atual ou área de trabalho: não esconder os outros monitores nem abrir o launcher. Se a TV perder o modo após desligar os monitores ou aplicar 4K/120 Hz, restaurar a mesa e mostrar erro. Resultado: ______
+- [ ] Com a TV pronta, verificar início e retorno completo com Steam Big Picture, Playnite e Xbox, incluindo resolução, HDR, áudio e monitores. Restaurar a mesa não desliga a Samsung, mesmo com opções Android antigas salvas. Resultado: ______
+- [ ] Samsung selecionada: não exibir seletor manual HDMI, comandos ADB ou opção de desligar. Verificar descrição de compatibilidade e ajuda nos seis idiomas; não prometer suporte a todos os modelos Tizen. Resultado: ______

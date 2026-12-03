@@ -96,9 +96,11 @@ public sealed partial class ConsoleEngine
         State.PointerBefore = config.ParkPointer ? MousePointer.Position() : null;
 
         // Wake the TV and switch it to the PC first, so the game screen shows up in the fresh
-        // read below (or in EnsureActive's wait). A TV that doesn't answer is only logged.
+        // read below (or in EnsureActive's wait). Samsung preparation errors abort the start.
         State.Tv = config.Tv;
+        config.Tv.SamsungMonitorId = saved.FocusMonitor;
         if (config.Tv is { IsEnabled: true } tv) Tv.TurnOn(tv);
+        config = FollowFocusRename(saved, config);
 
         // Read the screens fresh: the row the window shows can be stale (the TV was switched off,
         // or the last restore disconnected it), and a stale "active" would skip turning it on.
@@ -166,6 +168,9 @@ public sealed partial class ConsoleEngine
 
         Monitors.SetPrimary(config.FocusMonitor);
         Thread.Sleep(400);
+
+        RequireGameScreen(saved.FocusMonitor);
+        config = FollowFocusRename(saved, config);
 
         if (config.HideMonitors.Count > 0)
         {
@@ -238,6 +243,10 @@ public sealed partial class ConsoleEngine
         if (RtssOverlay.HidesOthers(config.FpsOverlay) && Rtss.IsInstalled
             && !Rtss.ApplyOverlay(config.FpsOverlay, config.FpsOverlayLayout))
             AppLog.Write("RTSS: o contador de FPS não pôde ser exibido");
+
+        RequireGameScreen(saved.FocusMonitor);
+        config = FollowFocusRename(saved, config);
+        Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false);
 
         switch (config.FullscreenMode)
         {
@@ -653,6 +662,13 @@ public sealed partial class ConsoleEngine
         State.FocusMonitor = now.FocusMonitor;
         State.FocusMonitorRect = null;
         return now;
+    }
+
+    private void RequireGameScreen(string stableId)
+    {
+        if (Monitors.WaitForGameScreen(stableId)) return;
+        AppLog.Write($"Start: tela de jogo {stableId} sem modo ativo, limites ou primário; cancelando antes de iniciar o launcher");
+        throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
     }
 
     private void MoveToFocus(string monitorName, nint[] handles, ScreenRect? rect)

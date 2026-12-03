@@ -173,14 +173,21 @@ public sealed class TvControlConfig
 {
     public const string None = "none";
     public const string AndroidTv = "androidTv";
+    public const string Samsung = "samsungWol";
 
-    /// <summary>"none" | "androidTv".</summary>
+    /// <summary>Optional IP Remote endpoint; separate from Android settings.</summary>
+    public string SamsungHost { get; set; } = "";
+
+    [JsonIgnore] public string SamsungMonitorId { get; set; } = "";
+    [JsonIgnore] public int? SamsungDetectedInput { get; set; }
+
+    /// <summary>"none" | "androidTv" | "samsungWol".</summary>
     public string Provider { get; set; } = None;
 
     /// <summary>The TV's IP address or host name, optionally with ":port".</summary>
     public string Host { get; set; } = "";
 
-    /// <summary>For Wake-on-LAN when the TV is in deep standby; empty = don't send it.</summary>
+    /// <summary>For Wake-on-LAN; required for Samsung, optional for Android TV.</summary>
     public string MacAddress { get; set; } = "";
 
     /// <summary>HDMI input the PC is plugged into (1-4).</summary>
@@ -257,6 +264,7 @@ public sealed class MonitorInfo
     public string ShortId { get; set; } = "";
     public string MonitorId { get; set; } = "";
     public string SerialNumber { get; set; } = "";
+    public int? HdmiInput { get; set; }
     public string LeftTop { get; set; } = "";
 
     /// <summary>

@@ -2,23 +2,10 @@ using ConsoleMode.Models;
 
 namespace ConsoleMode.Services.Tv;
 
-/// <summary>One way of reaching the TV (network API, CEC adapter…).</summary>
-public interface ITvController
-{
-    /// <summary>Turns the TV on and switches it to the PC's HDMI input.</summary>
-    Task TurnOnAsync(TvControlConfig config, TimeSpan approvalTimeout, CancellationToken ct);
-
-    /// <summary>Puts the TV in standby.</summary>
-    Task RestoreAsync(TvControlConfig config, CancellationToken ct);
-}
-
-/// <summary>A failure worth showing to the user as is (already localized).</summary>
-public sealed class TvControlException(string message) : Exception(message);
-
 /// <summary>
 /// Turns the TV on / to the PC's input when console mode starts and, optionally, puts it in
-/// standby after the restore. A TV that doesn't answer never blocks or breaks console mode:
-/// the engine only logs, and its own "wait for the game screen" check does the rest.
+/// standby after the restore. Samsung preparation must succeed before the engine changes displays.
+/// Android control remains best effort; display readiness is checked by the engine.
 /// </summary>
 public sealed class TvControlService
 {
@@ -33,6 +20,7 @@ public sealed class TvControlService
     public static ITvController? Create(string provider) => provider switch
     {
         TvControlConfig.AndroidTv => new AndroidTvController(),
+        TvControlConfig.Samsung => new SamsungTvController(WakeOnLan.SendAsync, SamsungInputService.SelectAsync),
         _ => null
     };
 
@@ -53,9 +41,16 @@ public sealed class TvControlService
         }
     }
 
-    /// <summary>Called by the engine on its worker thread; never throws.</summary>
-    public void TurnOn(TvControlConfig config) =>
+    /// <summary>Samsung errors abort before displays change; an explicit session start may pair once.</summary>
+    public void TurnOn(TvControlConfig config)
+    {
+        if (config.Provider == TvControlConfig.Samsung)
+        {
+            Task.Run(() => TestAsync(config, CancellationToken.None)).GetAwaiter().GetResult();
+            return;
+        }
         Run(config, "ligar", StartTimeout, (c, tv, ct) => c.TurnOnAsync(tv, TimeSpan.FromSeconds(10), ct));
+    }
 
     /// <summary>Called by the engine after the restore (the user's command, then standby if on); never throws.</summary>
     public void Restore(TvControlConfig config) =>

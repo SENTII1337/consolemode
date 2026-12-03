@@ -13,10 +13,16 @@ public partial class MainViewModel
 {
     public ObservableCollection<ComboOption> TvProviders { get; } = [];
     public ObservableCollection<ComboOption> TvHdmiInputs { get; } = [];
+    public ObservableCollection<SamsungDiscoveredTv> DiscoveredSamsungTvs { get; } = [];
+    [ObservableProperty] private SamsungDiscoveredTv? _selectedDiscoveredSamsungTv;
+    [ObservableProperty] private bool _isDiscoveringSamsungTv;
+    [ObservableProperty] private string _samsungDiscoveryStatus = "";
+    public bool CanDiscoverSamsungTv => !IsDiscoveringSamsungTv && !IsTestingTv;
 
     [ObservableProperty] private ComboOption? _selectedTvProvider;
     [ObservableProperty] private ComboOption? _selectedTvHdmiInput;
     [ObservableProperty] private string _tvHost = "";
+    [ObservableProperty] private string _tvSamsungHost = "";
     [ObservableProperty] private string _tvMacAddress = "";
     [ObservableProperty] private string _tvInputCommand = "";
     [ObservableProperty] private bool _tvTurnOffOnRestore;
@@ -27,12 +33,21 @@ public partial class MainViewModel
 
     public bool IsTvEnabled => TvProvider != TvControlConfig.None;
     public bool IsTvAndroid => TvProvider == TvControlConfig.AndroidTv;
+    public bool IsTvSamsung => TvProvider == TvControlConfig.Samsung;
+    public bool UsesTvMac => IsTvAndroid || IsTvSamsung;
+    public string TvMacLabel => LocalizationService.Get(IsTvSamsung ? "TvSamsungMacCard" : "TvMacCard");
+    public string TvTestHelp => LocalizationService.Get(IsTvSamsung ? "TvSamsungTestDescription" : "TvTestDescription");
+    public string TvSamsungInputStatus => FocusRow?.Monitor is { HdmiInput: int input } monitor
+        && monitor.ShortId.StartsWith("SAM", StringComparison.OrdinalIgnoreCase)
+        ? LocalizationService.Get("TvSamsungInputDetected", input)
+        : LocalizationService.Get("TvSamsungInputUnknown");
     public bool UsesTvHost => IsTvAndroid;
     public bool UsesTvHdmiInput => IsTvAndroid;
 
     public string TvProviderDescription => LocalizationService.Get(TvProvider switch
     {
         TvControlConfig.AndroidTv => "TvAndroidDescription",
+        TvControlConfig.Samsung => "TvSamsungDescription",
         _ => "TvNoneDescription"
     });
 
@@ -40,6 +55,11 @@ public partial class MainViewModel
     {
         OnPropertyChanged(nameof(IsTvEnabled));
         OnPropertyChanged(nameof(IsTvAndroid));
+        OnPropertyChanged(nameof(IsTvSamsung));
+        OnPropertyChanged(nameof(UsesTvMac));
+        OnPropertyChanged(nameof(TvMacLabel));
+        OnPropertyChanged(nameof(TvTestHelp));
+        OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(UsesTvHost));
         OnPropertyChanged(nameof(UsesTvHdmiInput));
         OnPropertyChanged(nameof(TvProviderDescription));
@@ -48,6 +68,52 @@ public partial class MainViewModel
 
     partial void OnSelectedTvHdmiInputChanged(ComboOption? value) => SaveQuietly();
     partial void OnTvHostChanged(string value) => SaveQuietly();
+    partial void OnIsDiscoveringSamsungTvChanged(bool value) => OnPropertyChanged(nameof(CanDiscoverSamsungTv));
+    partial void OnIsTestingTvChanged(bool value) => OnPropertyChanged(nameof(CanDiscoverSamsungTv));
+
+    partial void OnSelectedDiscoveredSamsungTvChanged(SamsungDiscoveredTv? value)
+    {
+        if (value is null || !IsTvSamsung) return;
+        TvSamsungHost = value.Host;
+        TvMacAddress = value.MacAddress;
+        SamsungDiscoveryStatus = value.MacAddress.Length > 0
+            ? LocalizationService.Get("TvSamsungDiscoverySaved", value.Name)
+            : LocalizationService.Get("TvSamsungDiscoveryMacMissing");
+        SaveQuietly();
+    }
+
+    [RelayCommand]
+    private async Task DiscoverSamsungTvAsync()
+    {
+        if (!IsTvSamsung || !CanDiscoverSamsungTv) return;
+        var provider = SelectedTvProvider;
+        var previousHost = TvSamsungHost;
+        var previousMac = TvMacAddress;
+        IsDiscoveringSamsungTv = true;
+        SelectedDiscoveredSamsungTv = null;
+        DiscoveredSamsungTvs.Clear();
+        SamsungDiscoveryStatus = LocalizationService.Get("TvSamsungDiscoverySearching");
+        try
+        {
+            var found = await Task.Run(() => SamsungDiscovery.FindAsync(ConsoleMode.Native.NetworkNeighbor.ReadMac, CancellationToken.None));
+            // Never replace edits or a provider changed while the network search was running.
+            if (SelectedTvProvider != provider || TvSamsungHost != previousHost || TvMacAddress != previousMac)
+            {
+                SamsungDiscoveryStatus = "";
+                return;
+            }
+            foreach (var tv in found) DiscoveredSamsungTvs.Add(tv);
+            SamsungDiscoveryStatus = LocalizationService.Get(found.Count == 0 ? "TvSamsungDiscoveryNotFound" : "TvSamsungDiscoveryChoose");
+            SelectedDiscoveredSamsungTv = SamsungDiscovery.ChooseAutomatic(found, previousHost, previousMac);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"TV Samsung: descoberta falhou ({ex.GetType().Name})");
+            SamsungDiscoveryStatus = LocalizationService.Get("TvSamsungDiscoveryNotFound");
+        }
+        finally { IsDiscoveringSamsungTv = false; }
+    }
+    partial void OnTvSamsungHostChanged(string value) => SaveQuietly();
     partial void OnTvMacAddressChanged(string value) => SaveQuietly();
     partial void OnTvInputCommandChanged(string value) => SaveQuietly();
     partial void OnTvTurnOffOnRestoreChanged(bool value) => SaveQuietly();
@@ -62,6 +128,7 @@ public partial class MainViewModel
         TvProviders.Clear();
         TvProviders.Add(new ComboOption { Text = LocalizationService.Get("TvProviderNone"), Value = TvControlConfig.None });
         TvProviders.Add(new ComboOption { Text = LocalizationService.Get("TvProviderAndroid"), Value = TvControlConfig.AndroidTv });
+        TvProviders.Add(new ComboOption { Text = LocalizationService.Get("TvProviderSamsung"), Value = TvControlConfig.Samsung });
         SelectedTvProvider = TvProviders.FirstOrDefault(o => o.Value == provider) ?? TvProviders[0];
 
         TvHdmiInputs.Clear();
@@ -76,6 +143,7 @@ public partial class MainViewModel
         SelectedTvProvider = TvProviders.FirstOrDefault(o => o.Value == tv.Provider) ?? TvProviders.FirstOrDefault();
         SelectedTvHdmiInput = TvHdmiInputs.FirstOrDefault(o => o.Value == tv.HdmiInput.ToString()) ?? TvHdmiInputs.FirstOrDefault();
         TvHost = tv.Host ?? "";
+        TvSamsungHost = tv.SamsungHost ?? "";
         TvMacAddress = tv.MacAddress ?? "";
         TvInputCommand = tv.InputCommand ?? "";
         TvTurnOffOnRestore = tv.TurnOffOnRestore;
@@ -86,6 +154,8 @@ public partial class MainViewModel
     {
         Provider = TvProvider,
         Host = TvHost.Trim(),
+        SamsungHost = TvSamsungHost.Trim(),
+        SamsungMonitorId = FocusRow?.Monitor.StableId ?? "",
         MacAddress = TvMacAddress.Trim(),
         HdmiInput = int.TryParse(SelectedTvHdmiInput?.Value, out var hdmi) ? hdmi : 1,
         InputCommand = TvInputCommand.Trim(),
@@ -97,14 +167,21 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task TestTvAsync()
     {
-        if (IsTestingTv) return;
+        if (IsTestingTv || IsDiscoveringSamsungTv) return;
+        if (IsTvSamsung && string.IsNullOrWhiteSpace(TvMacAddress))
+        {
+            await DiscoverSamsungTvAsync();
+            if (!IsTvSamsung || string.IsNullOrWhiteSpace(TvMacAddress)) return;
+        }
         IsTestingTv = true;
         SetStatus(LocalizationService.Get("TvTesting"), InfoBarSeverity.Informational);
         try
         {
             var config = BuildTvConfig();
             await Task.Run(() => Engine.Tv.TestAsync(config, CancellationToken.None));
-            SetStatus(LocalizationService.Get("TvTestSuccess"), InfoBarSeverity.Success);
+            SetStatus(config.SamsungDetectedInput is int input
+                ? LocalizationService.Get("TvSamsungInputConfirmed", input)
+                : LocalizationService.Get(config.Provider == TvControlConfig.Samsung ? "TvSamsungWakeSent" : "TvTestSuccess"), InfoBarSeverity.Success);
         }
         catch (TvControlException ex)
         {

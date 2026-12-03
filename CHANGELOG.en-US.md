@@ -4,6 +4,9 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Add Samsung Tizen network control with automatic TV discovery, saved encrypted pairing, confirmed power-on and HDMI input detection from the game display. Wake-on-LAN-only mode remains available without a TV IP address. (PR pending)
+- Stop session startup when Samsung preparation fails or the game display has no active video mode, desktop area or primary status, so the launcher does not open on another monitor. (PR pending)
+
 ## [1.7.1]
 ### What's new
 - Network control for Google TV and Android TV is back. A session can turn the TV on and switch to the PC input. On return, it can run a command to open the Home screen or switch inputs before putting the TV in standby. (#208, #213)

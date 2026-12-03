@@ -29,7 +29,7 @@ Console Mode hat eine einzige Oberfläche, gestaltet wie die einer Konsole: Sie 
 
 Unter **System → Controller** wählst du das Tastenlayout: **Automatisch**, **Xbox** oder **PlayStation**. Vorschau und Tastenbeschriftungen richten sich nach dieser Wahl, die beim Schließen der App gespeichert wird. Das ändert nur die angezeigten Symbole; die Eingaben des Controllers behalten ihre bisherige Belegung.
 
-Die Registerkarte **System** enthält alle Einstellungen, darunter Controller-Tastenkombinationen, Playnite, Android TV, benutzerdefinierte FPS, das Layout des FPS-Zählers, die Argumente der eigenen App, den Diagnosebericht und den Datenordner. Die Werte bleiben auch nach einem Neustart der App erhalten.
+Die Registerkarte **System** enthält alle Einstellungen, darunter Controller-Tastenkombinationen, Playnite, Fernsehersteuerung, benutzerdefinierte FPS, das Layout des FPS-Zählers, die Argumente der eigenen App, den Diagnosebericht und den Datenordner. Die Werte bleiben auch nach einem Neustart der App erhalten.
 
 Öffne die Aktion, deren Tastenkombination du einrichten willst, wähle **Festlegen** oder **Ändern**, halte die gewünschte Kombination auf einem Controller gedrückt und lass die Tasten los. **Entfernen** deaktiviert diese Tastenkombination. Während der Aufnahme navigieren die Controller-Tasten nicht durch die Oberfläche; mit **Abbrechen** oder **Esc** beendest du die Aufnahme. Außerhalb der Aufnahme verlässt du den Editor mit **B**. Die Felder für Adresse und benutzerdefinierte FPS nehmen Tastatureingaben an.
 
@@ -56,11 +56,22 @@ Ein Wechsel des Hauptbildschirms kann Windows dazu bringen, die Desktopsymbole n
 
 ## Fernsehersteuerung
 
-Unter System → **Fernseher** kann die App beim Start des Konsolenmodus den Fernseher einschalten und auf den HDMI-Eingang des PCs wechseln und ihn optional wieder in den Standby versetzen, nachdem der Schreibtisch wiederhergestellt ist. Ein Fernseher, der nicht antwortet, blockiert den Konsolenmodus nie: Die App protokolliert das und wartet wie gewohnt auf den Spielbildschirm.
+Unter System → **Fernseher** kann die App einen unterstützten Fernseher aufwecken und den HDMI-Eingang des PCs wählen, bevor der Konsolenmodus die Windows-Bildschirme ändert. **Nicht steuern** sendet nichts. Die Android-TV-Steuerung wird versucht, ohne den Start zu blockieren; ein Fehler bei der Samsung-Vorbereitung stoppt die Sitzung vor Bildschirmänderungen. Android TV kann beim Wiederherstellen des Schreibtischs auch einen Befehl ausführen und in den Standby wechseln; Samsung bleibt eingeschaltet.
 
-Mit der Voreinstellung **Nicht steuern** wird nichts gesendet und Start und Wiederherstellung dauern nicht länger. Ist ein Weg ausgewählt, läuft der Fernseher-Schritt beim Start des Konsolenmodus zuerst und ist auf **30 Sekunden** begrenzt (der schlimmste Fall, wenn der Fernseher nicht antwortet und Wake-on-LAN versucht wird); der optionale Standby bei der Wiederherstellung ist auf **15 Sekunden** begrenzt. Ein Fernseher, der schon an ist, antwortet meist in ein bis zwei Sekunden.
+Die meisten PC-Grafikkarten senden kein HDMI-CEC, deshalb verwenden diese Integrationen das lokale Netzwerk. Bild und Ton werden weiterhin über das HDMI-Kabel des PCs übertragen.
 
-Die meisten PC-Grafikkarten können kein HDMI-CEC senden, deshalb spricht die App stattdessen über das Netzwerk mit dem Fernseher:
+### Samsung Tizen (Netzwerk)
+
+Die Integration richtet sich an Samsung-Tizen-Fernseher mit lokaler IP-Remote-Schnittstelle. Suche, Kopplung, Einschalten und HDMI-Befehle wurden an einem **Q77D** geprüft; nicht jedes Tizen-Modell oder jede Firmware wird garantiert unterstützt.
+
+1. Schalte den Fernseher ein und verbinde ihn mit demselben lokalen Netzwerk wie den PC. Aktiviere **Mit Mobilgerät einschalten** und **IP Remote** unter **Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen** (Bezeichnungen können abweichen).
+2. Wähle **Samsung Tizen (Netzwerk)** und **Samsung-Fernseher suchen**. Ein einzelner Fernseher wird automatisch ausgewählt; bei mehreren wählst du deinen aus. Die App speichert die IP und die MAC-Adresse der aktiven Netzwerkverbindung. Ethernet und WLAN haben unterschiedliche MAC-Adressen. Du kannst die Adressen auch manuell eingeben. Im Standby antwortet der Fernseher eventuell nicht; ohne Treffer bleiben gespeicherte Daten erhalten. Start oder Test ohne MAC-Adresse lösen ebenfalls die Suche aus.
+3. Wähle den angeschlossenen Samsung als **Spielbildschirm**. Bei direkter Verbindung mit **HDMI 1–4** liest die App den Anschluss aus den EDID-Anzeigedaten. Receiver, Adapter, fehlende Daten oder ein anderer ausgewählter Bildschirm können die Erkennung verhindern; die App rät keinen Eingang.
+4. Starte den **TV-Test** und erlaube den Zugriff am Fernseher. Die Kopplung wird lokal für den angemeldeten Windows-Benutzer auf diesem PC verschlüsselt gespeichert. Nach dem Kopieren auf einen anderen Benutzer oder PC kann eine erneute Kopplung nötig sein.
+
+Beim nächsten Start sendet die App Wake-on-LAN, fordert über die gespeicherte Kopplung ausdrücklich **Einschalten** an, wartet auf den bestätigten Betriebszustand und wählt und prüft dann den erkannten HDMI-Eingang. Ein gespeicherter HDMI-Wert allein bestätigt das Aufwachen nicht. Der Launcher startet erst, wenn Windows außerdem einen aktiven Videomodus, eine Desktopfläche und den Spielbildschirm als Hauptbildschirm bestätigt. Bei Fehlern wird der Start abgebrochen oder der Schreibtisch wiederhergestellt, falls Bildschirme bereits geändert wurden.
+
+Für **nur Aufwecken** lässt du die Samsung-Adresse leer und behältst die MAC-Adresse: Es wird nur Wake-on-LAN gesendet; der Test bestätigt das Senden, nicht die Antwort des Fernsehers. Dieser Modus wählt kein HDMI und schaltet den Fernseher nicht in den Standby. Der Fernseher muss am Strom bleiben. Modelle ohne die nötigen IP-Remote-Befehle können diesen Modus verwenden, wenn sie Wake-on-LAN unterstützen.
 
 ### Google TV / Android TV
 

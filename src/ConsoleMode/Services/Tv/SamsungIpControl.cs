@@ -1,0 +1,179 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+
+namespace ConsoleMode.Services.Tv;
+
+/// <summary>Samsung consumer IP Remote, HTTPS JSON-RPC on port 1516 (2020+).</summary>
+public sealed class SamsungIpControl(HttpClient http, Uri endpoint)
+{
+    private int _id;
+    public bool AuthorizationRejected { get; private set; }
+
+    public static Uri Endpoint(string host)
+    {
+        if (!IPAddress.TryParse(host.Trim(), out var ip)
+            || ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork
+            || IPAddress.IsLoopback(ip) || ip.GetAddressBytes()[0] is 0 or >= 224)
+            throw new TvControlException(LocalizationService.Get("TvSamsungIpInvalid"));
+        return new Uri($"https://{ip}:1516/");
+    }
+
+    public async Task<string> PairAsync(CancellationToken ct)
+    {
+        var result = await CallAsync("createAccessToken", null, null, ct);
+        if (result.ValueKind != JsonValueKind.Object
+            || !result.TryGetProperty("AccessToken", out var value)
+            || value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()))
+            throw new TvControlException(LocalizationService.Get("TvSamsungPairRequired"));
+        return value.GetString()!;
+    }
+
+    /// <summary>A remembered HDMI source can be reported in standby: confirm power separately first.</summary>
+    public async Task TurnOnAndSelectAsync(string token, int input, CancellationToken ct)
+    {
+        if (input is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(input));
+        await TurnOnAndSelectAsync(token, _ => Task.FromResult(input), ct);
+    }
+
+    /// <summary>Resolve HDMI only after power-on, since standby may hide the TV from Windows.</summary>
+    public async Task<int> TurnOnAndSelectAsync(string token,
+        Func<CancellationToken, Task<int>> detectInput, CancellationToken ct)
+    {
+        await PowerOnAsync(token, ct);
+        var input = await detectInput(ct);
+        await SelectAsync(token, input, ct);
+        return input;
+    }
+
+    /// <summary>May run before Windows can enumerate the TV's HDMI connection.</summary>
+    public async Task PowerOnAsync(string token, CancellationToken ct)
+    {
+        using var wake = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        wake.CancelAfter(TimeSpan.FromSeconds(20));
+        try
+        {
+            var state = await CallAsync("powerControl", token, null, wake.Token);
+            if (!IsPoweredOn(state))
+            {
+                // Explicit powerOn is idempotent. Never use the remote's toggle-power key.
+                await CallAsync("powerControl", token, null, wake.Token, power: "powerOn");
+                do
+                {
+                    await Task.Delay(500, wake.Token);
+                    state = await CallAsync("powerControl", token, null, wake.Token);
+                } while (!IsPoweredOn(state));
+            }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new TvControlException(LocalizationService.Get("TvSamsungPowerUnconfirmed"));
+        }
+    }
+
+    private static bool IsPoweredOn(JsonElement result) =>
+        result.ValueKind == JsonValueKind.Object && result.TryGetProperty("power", out var value)
+        && value.ValueKind == JsonValueKind.String && value.GetString() == "powerOn";
+
+    public async Task SelectAsync(string token, int input, CancellationToken ct)
+    {
+        if (input is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(input));
+        var source = $"HDMI{input}";
+        var before = await CallAsync("getTVStates", token, null, ct);
+        if (IsSource(before, source)) return;
+        await CallAsync("inputSourceControl", token, source, ct);
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            await Task.Delay(500, ct);
+            if (IsSource(await CallAsync("getTVStates", token, null, ct), source)) return;
+        }
+        throw new TvControlException(LocalizationService.Get("TvSamsungInputUnconfirmed", input));
+    }
+
+    private static bool IsSource(JsonElement result, string source) =>
+        result.ValueKind == JsonValueKind.Object && result.TryGetProperty("inputSource", out var value)
+        && value.ValueKind == JsonValueKind.String && string.Equals(value.GetString(), source, StringComparison.OrdinalIgnoreCase);
+
+    private async Task<JsonElement> CallAsync(string method, string? token, string? source, CancellationToken ct,
+        string? power = null)
+    {
+        AuthorizationRejected = false;
+        var id = ++_id;
+        var body = new Dictionary<string, object> { ["jsonrpc"] = "2.0", ["id"] = id, ["method"] = method };
+        if (token is not null)
+        {
+            var parameters = new Dictionary<string, object> { ["AccessToken"] = token };
+            if (source is not null) parameters["inputSource"] = source;
+            if (power is not null) parameters["power"] = power;
+            body["params"] = parameters;
+        }
+        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json")
+        };
+        // The Q77D IP Control server rejects requests without an explicit JSON Accept header.
+        request.Headers.Accept.ParseAdd("application/json");
+        request.Headers.ConnectionClose = true;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        if (token is not null) timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+        // Read a bounded body before interpreting the status: firmware may return JSON-RPC
+        // errors with a non-2xx status or an empty HTTP error rather than JSON.
+        await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+        using var content = new MemoryStream();
+        var buffer = new byte[4096];
+        int read;
+        while ((read = await stream.ReadAsync(buffer, timeout.Token)) > 0)
+        {
+            if (content.Length + read > 65536) throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"));
+            content.Write(buffer, 0, read);
+        }
+        if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        {
+            AuthorizationRejected = true;
+            throw new TvControlException(LocalizationService.Get("TvSamsungPairRequired"));
+        }
+        JsonDocument json;
+        try { json = JsonDocument.Parse(content.ToArray()); }
+        catch (JsonException)
+        {
+            throw ResponseFailure(response);
+        }
+        using var document = json;
+        var root = json.RootElement;
+        if (root.ValueKind != JsonValueKind.Object) throw ResponseFailure(response);
+        if (root.TryGetProperty("error", out var error) || root.TryGetProperty("code", out _))
+        {
+            if (error.ValueKind != JsonValueKind.Object) error = root;
+            var code = error.TryGetProperty("code", out var number) && number.ValueKind == JsonValueKind.Number
+                && number.TryGetInt32(out var n) ? n : 0;
+            AuthorizationRejected = code is -32010 or -32700;
+            throw new TvControlException(LocalizationService.Get(code switch
+            {
+                -32010 or -32700 => "TvSamsungPairRequired",
+                -32601 or -32001 => method == "powerControl" ? "TvSamsungPowerUnconfirmed" : "TvSamsungInputUnsupported",
+                _ => "TvSamsungIpFailure"
+            }));
+        }
+        if (!response.IsSuccessStatusCode) throw ResponseFailure(response);
+        // Q77D echoes numeric request ids as JSON strings. Some firmware omits the id.
+        // Calls are sequential; reject a mismatched id whenever one is supplied.
+        if (root.TryGetProperty("id", out var replyId) && !MatchesId(replyId, id)
+            || !root.TryGetProperty("result", out var result))
+            throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"));
+        return result.Clone();
+    }
+
+    private static bool MatchesId(JsonElement value, int expected) => value.ValueKind switch
+    {
+        JsonValueKind.Number => value.TryGetInt32(out var actual) && actual == expected,
+        JsonValueKind.String => value.GetString() == expected.ToString(CultureInfo.InvariantCulture),
+        _ => false
+    };
+
+    private static TvControlException ResponseFailure(HttpResponseMessage response) => new(
+        response.IsSuccessStatusCode ? LocalizationService.Get("TvSamsungIpFailure")
+            : LocalizationService.Get("TvSamsungHttpFailure", (int)response.StatusCode));
+}

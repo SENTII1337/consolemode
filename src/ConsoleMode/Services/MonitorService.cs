@@ -313,6 +313,21 @@ public sealed class MonitorService
         return WaitMonitorsActive([name], 5000);
     }
 
+    /// <summary>Requires a real desktop surface, never EDID dimensions or a cached active flag.</summary>
+    public bool WaitForGameScreen(string stableId)
+    {
+        var deadline = Environment.TickCount64 + 5000;
+        do
+        {
+            var monitor = Find(stableId, forceRefresh: true);
+            var mode = monitor is null ? null : NativeWindows.GetCurrentDisplayMode(monitor.Name);
+            var bounds = monitor is null ? null : DisplayScreens.GetBounds(monitor.Name);
+            if (GameScreenReadiness.IsReady(monitor, mode?.Width, mode?.Height, bounds)) return true;
+            Thread.Sleep(250);
+        } while (Environment.TickCount64 < deadline);
+        return false;
+    }
+
     public void DisableWindows(IReadOnlyList<string> names)
     {
         if (names.Count == 0) return;

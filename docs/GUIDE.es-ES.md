@@ -29,7 +29,7 @@ Console Mode tiene una sola interfaz, hecha como la de una consola: ocupa toda l
 
 En **Sistema → Mando**, elige el diseño de botones: **Automático**, **Xbox** o **PlayStation**. La vista previa y las etiquetas de los atajos siguen esa elección, que se guarda al cerrar la aplicación. Esto solo cambia los símbolos que se muestran; las entradas del mando mantienen su asignación.
 
-La pestaña **Sistema** reúne todos los ajustes, incluidos los atajos del mando, Playnite, Android TV, el FPS personalizado, el diseño del contador de FPS, los argumentos de la aplicación personalizada, el informe de diagnóstico y la carpeta de datos. Los valores se mantienen al reiniciar la aplicación.
+La pestaña **Sistema** reúne todos los ajustes, incluidos los atajos del mando, Playnite, control de la TV, el FPS personalizado, el diseño del contador de FPS, los argumentos de la aplicación personalizada, el informe de diagnóstico y la carpeta de datos. Los valores se mantienen al reiniciar la aplicación.
 
 Abre la acción del atajo que quieras configurar, elige **Definir** o **Cambiar**, mantén la combinación deseada en un mando y suelta los botones. **Quitar** desactiva ese atajo. Durante la captura, los botones del mando no navegan por la interfaz; usa **Cancelar** o **Esc** para detener la captura. Fuera de la captura, **B** sale del editor. Los campos de dirección y de FPS personalizado aceptan el teclado.
 
@@ -56,11 +56,22 @@ Los enlaces `consolemode://` se lanzan sin esperar respuesta. Las herramientas q
 
 ## Control de la TV
 
-Sistema → **TV** puede encender la TV y cambiarla a la entrada HDMI del PC cuando empieza el modo consola, y, si quieres, volver a ponerla en reposo cuando se restaura el escritorio. Una TV que no responde nunca bloquea el modo consola: la aplicación lo anota en el registro y espera a la pantalla de juego como siempre.
+Sistema → **TV** puede activar una TV compatible y seleccionar el HDMI del PC antes de que el modo consola cambie las pantallas de Windows. **No controlarla** no envía nada. El control de Android TV se intenta sin bloquear el inicio; un fallo al preparar Samsung detiene la sesión antes de cambiar las pantallas. Android TV también puede ejecutar un comando y entrar en reposo al restaurar el escritorio; Samsung sigue encendida.
 
-Con la opción predeterminada, **No controlarla**, no se envía nada y no se añade nada al inicio ni a la restauración. Con una ruta elegida, el paso de la TV va primero cuando empieza el modo consola y dura como máximo **30 segundos** (el peor caso, cuando la TV no responde y se prueba Wake-on-LAN); el reposo opcional al restaurar dura como máximo **15 segundos**. Una TV que ya está encendida suele responder en uno o dos segundos.
+La mayoría de las tarjetas gráficas de PC no envían HDMI-CEC, por lo que estas integraciones usan la red local. La imagen y el audio siguen pasando por el cable HDMI del PC.
 
-La mayoría de las tarjetas gráficas de PC no pueden enviar HDMI-CEC, así que la aplicación habla con la TV por la red:
+### Samsung Tizen (red)
+
+La integración está dirigida a TV Samsung Tizen que ofrecen la interfaz local IP Remote. La búsqueda, vinculación, encendido y los comandos HDMI se han comprobado con una **Q77D**; no se garantiza la compatibilidad con todos los modelos o versiones de firmware Tizen.
+
+1. Enciende la TV y conéctala a la misma red local que el PC. Activa **Encender con dispositivo móvil** e **IP Remote** en **Ajustes → Todos los ajustes → Conexión → Red → Configuración para expertos** (los nombres pueden variar).
+2. Selecciona **Samsung Tizen (red)** y pulsa **Buscar televisores Samsung**. Una sola TV se selecciona automáticamente; si hay varias, elige la tuya. La aplicación guarda el IP y el MAC de la conexión activa. Ethernet y Wi-Fi tienen MAC diferentes. También puedes introducir las direcciones manualmente. Una TV en espera puede no responder; si no se encuentra ninguna, se conservan los datos guardados. Iniciar o probar sin MAC también inicia la búsqueda.
+3. Elige la Samsung conectada como **pantalla de juego**. La aplicación lee el puerto HDMI de los datos EDID de la pantalla en conexiones directas a **HDMI 1–4**. Los receptores, adaptadores, datos ausentes u otra pantalla seleccionada pueden impedir la detección; no se adivina la entrada.
+4. Pulsa **Probar TV** y acepta la autorización en la TV. La vinculación se guarda localmente, cifrada para el usuario de Windows de este PC. Copiar los datos a otro usuario o PC puede requerir una nueva vinculación.
+
+En los siguientes inicios, la aplicación envía Wake-on-LAN, usa la vinculación guardada para solicitar **encender**, espera a que la TV confirme que está encendida y selecciona y confirma el HDMI detectado. Un valor HDMI guardado no confirma que la TV se haya activado. El lanzador solo se inicia cuando Windows también confirma un modo de vídeo activo, área de escritorio y la pantalla de juego como principal. Un fallo detiene el inicio o restaura el escritorio si ya se habían cambiado las pantallas.
+
+Para **solo encender**, deja vacía la dirección de la Samsung y conserva el MAC: solo se envía Wake-on-LAN y la prueba confirma el envío, no la respuesta de la TV. Este modo no selecciona HDMI ni pone la TV en reposo. La TV debe seguir conectada a la corriente. Los modelos sin los comandos IP Remote necesarios pueden usar este modo si admiten Wake-on-LAN.
 
 ### Google TV / Android TV
 

@@ -103,6 +103,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(HasFocusRow));
         OnPropertyChanged(nameof(FocusScreenName));
         OnPropertyChanged(nameof(FocusModeDescription));
+        OnPropertyChanged(nameof(TvSamsungInputStatus));
         NotifyStartState();
     }
 
@@ -149,6 +150,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(CustomAppName));
         OnPropertyChanged(nameof(CustomAppPathText));
         OnPropertyChanged(nameof(FocusModeDescription));
+        OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(InstallKindText));
         OnPropertyChanged(nameof(UpdateActionText));
         if (IsConsoleActive) ActiveDescText = DescribeActive(_loadedConfig);
@@ -651,7 +653,19 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public async Task StartAsync()
     {
-        if (_busy || IsConsoleActive) return;
+        if (_busy || IsConsoleActive || IsDiscoveringSamsungTv) return;
+        if (IsTvSamsung && string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
+        {
+            _busy = true;
+            IsStarting = true;
+            try { await DiscoverSamsungTvAsync(); }
+            finally { _busy = false; IsStarting = false; }
+            if (!IsTvSamsung || string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
+            {
+                SetStatus(SamsungDiscoveryStatus, InfoBarSeverity.Warning);
+                return;
+            }
+        }
         var config = BuildConfig();
         if (string.IsNullOrWhiteSpace(config.FocusMonitor))
         {

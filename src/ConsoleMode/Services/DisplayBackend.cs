@@ -51,6 +51,7 @@ internal sealed class DisplayBackend
                 ShortId = hardwareId,
                 MonitorId = DisplayIdentity.MonitorId(hardwareId, driverKey),
                 SerialNumber = edid.Serial,
+                HdmiInput = edid.HdmiInput,
                 LeftTop = m.IsActive ? $"{m.PositionX}, {m.PositionY}" : ""
             });
         }

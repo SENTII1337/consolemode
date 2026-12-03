@@ -4,6 +4,9 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Adicionado controle Samsung Tizen pela rede, com busca automática da TV, pareamento salvo e criptografado, confirmação de energia e detecção da entrada HDMI pela tela de jogo. O modo somente Wake-on-LAN continua disponível sem IP da TV. (PR pendente)
+- O início da sessão é interrompido se a preparação da Samsung falhar ou a tela de jogo não tiver modo de vídeo ativo, área de trabalho ou estado primário, evitando abrir o launcher em outro monitor. (PR pendente)
+
 ## [1.7.1]
 ### Novidades
 - O controle de TVs Google TV e Android TV pela rede voltou. A sessão pode ligar a TV e trocar para a entrada do PC. Na volta, ela pode executar um comando para abrir a tela inicial ou outra entrada antes de entrar em espera. (#208, #213)

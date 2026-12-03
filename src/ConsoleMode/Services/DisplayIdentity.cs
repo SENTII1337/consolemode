@@ -11,7 +11,10 @@ public sealed record LayoutEntry(string Name, string MonitorId, string Serial, i
     int Width, int Height, int Frequency, int PositionX, int PositionY, int Orientation = 0);
 
 /// <summary>What the monitor's EDID says about itself.</summary>
-public sealed record EdidInfo(string Name, string Serial, int PreferredWidth, int PreferredHeight);
+public sealed record EdidInfo(string Name, string Serial, int PreferredWidth, int PreferredHeight)
+{
+    public int? HdmiInput { get; init; }
+}
 
 /// <summary>
 /// Monitor identity and layout-file helpers for the native display backend (issue #91). They
@@ -69,7 +72,7 @@ public static class DisplayIdentity
                 case 0xFF when serial.Length == 0: serial = text; break;
             }
         }
-        return new EdidInfo(name, serial, width, height);
+        return new EdidInfo(name, serial, width, height) { HdmiInput = Tv.HdmiEdid.DetectInput(edid) };
     }
 
     private static string DescriptorText(byte[] edid, int offset)
