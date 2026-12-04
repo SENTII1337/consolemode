@@ -42,7 +42,7 @@ public partial class MainViewModel
     /// <summary>The first time the window shows (InitializeAsync, or the tray for a start that kept it hidden).</summary>
     public void OfferConsoleTour()
     {
-        if (IsConsoleTourOpen || !ConsoleTour.ShouldOffer(_loadedConfig.ConsoleTourDone, IsConsoleActive)) return;
+        if (IsSetupWizardOpen || IsConsoleTourOpen || !ConsoleTour.ShouldOffer(_loadedConfig.ConsoleTourDone, IsConsoleActive)) return;
         StartTour();
     }
 

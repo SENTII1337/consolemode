@@ -1,7 +1,5 @@
 using System.Net.Http;
 using System.Net.Sockets;
-using System.Security.Cryptography;
-using System.Text;
 using ConsoleMode.Models;
 
 namespace ConsoleMode.Services.Tv;
@@ -16,8 +14,25 @@ internal static class SamsungInputService
         await Gate.WaitAsync(ct);
         try
         {
+            var previousHost = config.SamsungHost ?? "";
+            var previousMac = config.MacAddress ?? "";
+            var previousDeviceId = config.SamsungDeviceId ?? "";
+            // The controller already sent WoL. Verify identity before using a token: DHCP
+            // may have assigned the saved IP to another TV while this one was asleep.
+            var tv = await SamsungRecovery.ResolveAsync(previousHost, previousMac, previousDeviceId,
+                (host, cancellationToken) => SamsungDiscovery.ReadAsync(host, ConsoleMode.Native.NetworkNeighbor.ReadMac, cancellationToken),
+                cancellationToken => SamsungDiscovery.FindAsync(ConsoleMode.Native.NetworkNeighbor.ReadMac, cancellationToken), ct);
+            if (tv is null)
+                throw new TvControlException(LocalizationService.Get("TvSamsungRecoveryNotFound"));
+            config.SamsungHost = tv.Host;
+            config.MacAddress = tv.MacAddress.Length > 0 ? tv.MacAddress : previousMac;
+            config.SamsungDeviceId = tv.DeviceId.Length > 0 ? tv.DeviceId : previousDeviceId;
+            config.SamsungConnectionUpdated = config.SamsungHost != previousHost
+                || config.MacAddress != previousMac || config.SamsungDeviceId != previousDeviceId;
+            if (config.SamsungConnectionUpdated)
+                AppLog.Write("TV Samsung: conexão da TV conhecida atualizada pela descoberta local");
             var endpoint = SamsungIpControl.Endpoint(config.SamsungHost);
-            // Wait for the TV network after WoL, without using a toggle-power command.
+            // Wait for IP Remote after the identity endpoint becomes available.
             var deadline = DateTime.UtcNow.AddSeconds(18);
             while (true)
             {
@@ -45,10 +60,25 @@ internal static class SamsungInputService
             };
             using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
             var remote = new SamsungIpControl(http, endpoint);
-            var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(endpoint.Host)));
-            var path = Path.Combine(AppPaths.DataDir, $"samsung-ip-{key}.token");
+            var tokenNames = SamsungRecovery.TokenCandidates(previousHost, config.SamsungHost,
+                previousMac, config.MacAddress, previousDeviceId, config.SamsungDeviceId);
+            var path = Path.Combine(AppPaths.DataDir, tokenNames[0]);
             var token = "";
-            if (File.Exists(path)) SecretProtector.TryUnprotect(File.ReadAllText(path), out token);
+            foreach (var name in tokenNames)
+            {
+                var candidate = Path.Combine(AppPaths.DataDir, name);
+                if (!File.Exists(candidate)
+                    || !SecretProtector.TryUnprotect(File.ReadAllText(candidate), out var saved)
+                    || string.IsNullOrWhiteSpace(saved)) continue;
+                token = saved;
+                if (candidate != path)
+                {
+                    Directory.CreateDirectory(AppPaths.DataDir);
+                    File.WriteAllText(path, SecretProtector.Protect(token));
+                    AppLog.Write("TV Samsung: autorização migrada para a identidade estável da TV");
+                }
+                break;
+            }
             if (string.IsNullOrWhiteSpace(token))
             {
                 // Pair from an explicit Test or session start; a saved token skips the prompt.
@@ -70,7 +100,8 @@ internal static class SamsungInputService
             }
             catch (TvControlException) when (remote.AuthorizationRejected)
             {
-                File.Delete(path); // Next explicit Test may request authorization again.
+                // Remove legacy copies too, or the next attempt would re-import an expired token.
+                foreach (var name in tokenNames) File.Delete(Path.Combine(AppPaths.DataDir, name));
                 throw;
             }
             config.SamsungDetectedInput = input;

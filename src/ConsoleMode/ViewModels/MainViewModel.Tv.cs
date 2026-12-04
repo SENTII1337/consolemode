@@ -28,6 +28,7 @@ public partial class MainViewModel
     [ObservableProperty] private bool _tvTurnOffOnRestore;
     [ObservableProperty] private string _tvRestoreCommand = "";
     [ObservableProperty] private bool _isTestingTv;
+    private string _tvSamsungDeviceId = "";
 
     private string TvProvider => SelectedTvProvider?.Value ?? TvControlConfig.None;
 
@@ -76,6 +77,7 @@ public partial class MainViewModel
         if (value is null || !IsTvSamsung) return;
         TvSamsungHost = value.Host;
         TvMacAddress = value.MacAddress;
+        _tvSamsungDeviceId = value.DeviceId;
         SamsungDiscoveryStatus = value.MacAddress.Length > 0
             ? LocalizationService.Get("TvSamsungDiscoverySaved", value.Name)
             : LocalizationService.Get("TvSamsungDiscoveryMacMissing");
@@ -104,7 +106,7 @@ public partial class MainViewModel
             }
             foreach (var tv in found) DiscoveredSamsungTvs.Add(tv);
             SamsungDiscoveryStatus = LocalizationService.Get(found.Count == 0 ? "TvSamsungDiscoveryNotFound" : "TvSamsungDiscoveryChoose");
-            SelectedDiscoveredSamsungTv = SamsungDiscovery.ChooseAutomatic(found, previousHost, previousMac);
+            SelectedDiscoveredSamsungTv = SamsungDiscovery.ChooseAutomatic(found, previousHost, previousMac, _tvSamsungDeviceId);
         }
         catch (Exception ex)
         {
@@ -114,7 +116,11 @@ public partial class MainViewModel
         finally { IsDiscoveringSamsungTv = false; }
     }
     partial void OnTvSamsungHostChanged(string value) => SaveQuietly();
-    partial void OnTvMacAddressChanged(string value) => SaveQuietly();
+    partial void OnTvMacAddressChanged(string value)
+    {
+        if (!_applying) _tvSamsungDeviceId = "";
+        SaveQuietly();
+    }
     partial void OnTvInputCommandChanged(string value) => SaveQuietly();
     partial void OnTvTurnOffOnRestoreChanged(bool value) => SaveQuietly();
     partial void OnTvRestoreCommandChanged(string value) => SaveQuietly();
@@ -145,6 +151,7 @@ public partial class MainViewModel
         TvHost = tv.Host ?? "";
         TvSamsungHost = tv.SamsungHost ?? "";
         TvMacAddress = tv.MacAddress ?? "";
+        _tvSamsungDeviceId = tv.SamsungDeviceId ?? "";
         TvInputCommand = tv.InputCommand ?? "";
         TvTurnOffOnRestore = tv.TurnOffOnRestore;
         TvRestoreCommand = tv.RestoreCommand ?? "";
@@ -155,6 +162,7 @@ public partial class MainViewModel
         Provider = TvProvider,
         Host = TvHost.Trim(),
         SamsungHost = TvSamsungHost.Trim(),
+        SamsungDeviceId = _tvSamsungDeviceId,
         SamsungMonitorId = FocusRow?.Monitor.StableId ?? "",
         MacAddress = TvMacAddress.Trim(),
         HdmiInput = int.TryParse(SelectedTvHdmiInput?.Value, out var hdmi) ? hdmi : 1,
@@ -167,7 +175,7 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task TestTvAsync()
     {
-        if (IsTestingTv || IsDiscoveringSamsungTv) return;
+        if (IsTestingTv || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
         if (IsTvSamsung && string.IsNullOrWhiteSpace(TvMacAddress))
         {
             await DiscoverSamsungTvAsync();
@@ -175,9 +183,10 @@ public partial class MainViewModel
         }
         IsTestingTv = true;
         SetStatus(LocalizationService.Get("TvTesting"), InfoBarSeverity.Informational);
+        var config = BuildTvConfig();
+        var previousConnection = SamsungConnection();
         try
         {
-            var config = BuildTvConfig();
             await Task.Run(() => Engine.Tv.TestAsync(config, CancellationToken.None));
             SetStatus(config.SamsungDetectedInput is int input
                 ? LocalizationService.Get("TvSamsungInputConfirmed", input)
@@ -195,7 +204,27 @@ public partial class MainViewModel
         }
         finally
         {
+            SaveRecoveredSamsung(config, previousConnection);
             IsTestingTv = false;
         }
+    }
+
+    private (string Host, string Mac, string Id) SamsungConnection() =>
+        (TvSamsungHost, TvMacAddress, _tvSamsungDeviceId);
+
+    /// <summary>Keep a recovered DHCP address even if pairing/HDMI later fails; respect edits made during the request.</summary>
+    private void SaveRecoveredSamsung(TvControlConfig config, (string Host, string Mac, string Id) previous)
+    {
+        if (!config.SamsungConnectionUpdated || !IsTvSamsung || SamsungConnection() != previous) return;
+        var applying = _applying;
+        _applying = true;
+        try
+        {
+            TvSamsungHost = config.SamsungHost;
+            TvMacAddress = config.MacAddress;
+            _tvSamsungDeviceId = config.SamsungDeviceId;
+        }
+        finally { _applying = applying; }
+        SaveQuietly();
     }
 }

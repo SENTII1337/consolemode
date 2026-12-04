@@ -470,5 +470,20 @@
   "OtherAppsJoyChromiumDescription": "Ein Webbrowser für den Fernseher, mit dem Controller vom Sofa aus bedient.",
   "OtherAppsStageAlpha": "Alpha",
   "OtherAppsStageClosedAlpha": "Geschlossene Alpha",
-  "OtherAppsStageBeta": "Beta"
+  "OtherAppsStageBeta": "Beta",
+  "SetupTitle": "Ersteinrichtung",
+  "SetupSkip": "Einrichtung überspringen",
+  "SetupFinish": "Einrichtung speichern",
+  "SetupCancel": "Abbrechen",
+  "SetupTvBody": "Schalte den Fernseher ein und verbinde ihn mit demselben lokalen Netzwerk wie diesen PC. Aktiviere bei Samsung Mit Mobilgerät einschalten und IP Remote in den TV-Netzwerkeinstellungen. Suche unten, um die Adresse automatisch auszufüllen.",
+  "SetupControlTv": "Samsung-Fernseher automatisch steuern",
+  "SetupTvChoice": "Fernseher im Netzwerk",
+  "SetupSavedTv": "Gespeicherte TV-Adresse: {0}",
+  "SetupDisplayBody": "Wähle den über HDMI verbundenen Bildschirm sowie Auflösung und Bildwiederholrate für das Spielen.",
+  "SetupHdmiHint": "Wähle einen vom Bildschirm angebotenen Modus. 4K mit 120 Hz erfordert kompatible TV-, Grafikausgang-, HDMI-Port- und Kabelhardware. Aktiviere am Fernseher Spielmodus und Erweitertes Eingangssignal, falls verfügbar.",
+  "SetupFinishBody": "Wähle, was zum Spielen geöffnet wird. Speichern startet keine Sitzung: Die Einstellungen gelten beim nächsten Drücken auf Jetzt spielen.",
+  "SetupPairing": "Erlaube den Zugriff am Fernseher mit seiner Fernbedienung. Warte auf den Fernseher…",
+  "SetupReturnHint": "Zurück zum PC im Sitzungsmenü oder Setup wiederherstellen im Infobereich stellt Bildschirme und Ton wieder her. Console Mode beenden schließt auch die App.",
+  "SetupChooseTv": "Wähle einen gefundenen Fernseher oder deaktiviere die automatische TV-Steuerung, um fortzufahren.",
+  "TvSamsungRecoveryNotFound": "Der konfigurierte Samsung-Fernseher wurde nicht gefunden. Schalte ihn ein, verbinde ihn mit demselben lokalen Netzwerk und versuche es erneut oder richte den Fernseher neu ein."
 }

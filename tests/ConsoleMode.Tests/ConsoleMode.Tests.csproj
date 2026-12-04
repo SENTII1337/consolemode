@@ -36,6 +36,7 @@
     <Compile Include="../../src/ConsoleMode/Services/SessionMenuMath.cs" Link="SessionMenuMath.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionMenuTour.cs" Link="SessionMenuTour.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ConsoleTour.cs" Link="ConsoleTour.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/SetupWizard.cs" Link="SetupWizard.cs" />
     <Compile Include="../../src/ConsoleMode/Services/BootIntro.cs" Link="BootIntro.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMouseMath.cs" Link="ControllerMouseMath.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssOverlay.cs" Link="RtssOverlay.cs" />
@@ -68,6 +69,7 @@
     <Compile Include="../../src/ConsoleMode/Services/Tv/ITvController.cs" Link="Tv/ITvController.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungTvController.cs" Link="Tv/SamsungTvController.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungDiscovery.cs" Link="Tv/SamsungDiscovery.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungRecovery.cs" Link="Tv/SamsungRecovery.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/HdmiEdid.cs" Link="Tv/HdmiEdid.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungIpControl.cs" Link="Tv/SamsungIpControl.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/WakeOnLan.cs" Link="Tv/WakeOnLan.cs" />
@@ -77,6 +79,7 @@
     <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.de-DE.json" Link="Strings.de-DE.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.de-DE.json" />
     <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.fr-FR.json" Link="Strings.fr-FR.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.fr-FR.json" />
     <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.ru-RU.json" Link="Strings.ru-RU.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.ru-RU.json" />
+    <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.pl-PL.json" Link="Strings.pl-PL.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.pl-PL.json" />
   </ItemGroup>
 
 </Project>

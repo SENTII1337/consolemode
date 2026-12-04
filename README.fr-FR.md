@@ -18,9 +18,17 @@ Le [code source de ce fork](https://github.com/SENTII1337/consolemode/tree/feat/
 
 Les [versions du projet original de lippdev](https://github.com/lippdev/consolemode/releases/latest), y compris celles distribuées par `winget install lippdev.ConsoleMode`, appartiennent au projet original et **ne contiennent pas cette intégration Samsung Tizen**.
 
-Le programme de mise à jour intégré consulte toujours les versions du projet original. Installer une telle mise à jour remplacerait la compilation du fork par une version sans ces modifications Samsung.
+Le programme de mise à jour consulte désormais les [versions de ce fork](https://github.com/SENTII1337/consolemode/releases).
+
+L’empaquetage produit deux fichiers locaux contenant leurs composants : **`dist/ConsoleMode-Portable-x64.exe`** et **`dist/ConsoleMode-Setup-x64.exe`**. Aucun runtime .NET ou Windows App SDK ne doit être installé séparément. Le portable extrait ses composants localement au premier lancement et conserve la configuration dans `ConsoleMode_Data` à côté de l’EXE ; l’installateur utilise `%LOCALAPPDATA%\ConsoleMode`. Ces fichiers ne sont pas encore publiés sur GitHub ; la branche liée ci-dessus contient le code source.
 
 Windows 10 ou 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) ou l'application Xbox. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) est facultatif, pour la limite de FPS et le compteur de FPS.
+
+## Configuration initiale et polonais
+
+À la première ouverture interactive, un assistant propose trois étapes : TV, écran de jeu et mode vidéo, puis lanceur avec test de la TV. Le bureau Windows ne change qu’au démarrage d’une session. Pour relancer l’assistant : **Système → Application → Configuration initiale**.
+
+L’application et l’installateur proposent **Polski**. Un Windows polonais ou ce choix dans l’installateur le sélectionne automatiquement ; vous pouvez aussi le choisir dans **Système → Application → Langue**. Sept langues sont disponibles.
 
 ## Samsung Tizen
 
@@ -49,6 +57,8 @@ C'est vous qui choisissez les raccourcis manette : aucun n'est actif au départ,
 | Maintenir le raccourci **du menu** | Menu par-dessus le jeu : fenêtres ouvertes, explorateur de fichiers, volume, résolution, son, FPS, HDR, sortie | **Select + Y** (Create + △) |
 | Maintenir le raccourci **de retour au PC** | Retour au PC | **Start + Select** (Options + Create) |
 
+Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouver la même TV grâce à son identité enregistrée ou son MAC actif. L’appairage est conservé après un changement d’IP ; aucune autre TV n’est choisie silencieusement. Cette récupération doit encore être vérifiée pour chaque réseau et modèle.
+
 ## Revenir au PC
 
 Appuyez sur **Retour au PC (Back to the PC)** dans Console Mode ou choisissez **Restaurer la configuration (Restore setup)** dans le menu de son icône près de l’horloge Windows. Quitter Steam Big Picture ou Playnite restaure aussi automatiquement les écrans, le son et la résolution.
@@ -66,7 +76,7 @@ Le raccourci manette pour revenir au PC fonctionne seulement après sa configura
 - **Menu de session** par-dessus le jeu : changer de fenêtre ou fermer les fenêtres ouvertes, régler le volume, la résolution, le son, les FPS et le HDR, masquer le pointeur de la souris ou le piloter à la manette, et parcourir vos fichiers avec [ControlFS](https://github.com/nextestudios/ControlFS) et le Web avec [JoyChromium](https://github.com/lippdev/joychromium)
 - Une interface façon console, pensée pour la TV, qui marche aussi à la souris et au clavier (plein écran, manettes Xbox et PlayStation, onglets sur LB/RB, un fond d’écran maison ou vos jaquettes Steam en fond), avec une visite guidée à la première ouverture
 - Automatisation avec les liens `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) et une [API de contrôle local](docs/GUIDE.fr-FR.md#api-de-contrôle-local)
-- Anglais, portugais, espagnol, allemand, français et russe
+- Anglais, portugais, espagnol, allemand, français, russe et polonais
 
 Les nouveautés de chaque version sont dans le [CHANGELOG.en-US.md](CHANGELOG.en-US.md) (en anglais).
 

@@ -470,5 +470,20 @@
   "OtherAppsJoyChromiumDescription": "Un navigateur pour la TV, piloté à la manette depuis le canapé.",
   "OtherAppsStageAlpha": "Alpha",
   "OtherAppsStageClosedAlpha": "Alpha fermée",
-  "OtherAppsStageBeta": "Bêta"
+  "OtherAppsStageBeta": "Bêta",
+  "SetupTitle": "Configuration initiale",
+  "SetupSkip": "Passer la configuration",
+  "SetupFinish": "Enregistrer la configuration",
+  "SetupCancel": "Annuler",
+  "SetupTvBody": "Allumez la TV et connectez-la au même réseau local que ce PC. Sur Samsung, activez Allumer avec un appareil mobile et IP Remote dans les paramètres réseau de la TV. Lancez une recherche ci-dessous pour renseigner son adresse automatiquement.",
+  "SetupControlTv": "Contrôler la TV Samsung automatiquement",
+  "SetupTvChoice": "TV sur le réseau",
+  "SetupSavedTv": "Adresse de la TV enregistrée : {0}",
+  "SetupDisplayBody": "Choisissez l’écran physique connecté en HDMI, puis la résolution et la fréquence à utiliser pour jouer.",
+  "SetupHdmiHint": "Choisissez un mode proposé par l’écran. La 4K à 120 Hz nécessite une TV, une sortie graphique, un port HDMI et un câble compatibles. Activez le Mode Jeu et le Signal d’entrée étendu sur la TV si disponibles.",
+  "SetupFinishBody": "Choisissez quoi ouvrir pour jouer. Enregistrer ne démarre pas de session : ces réglages s’appliqueront quand vous appuierez sur Jouer.",
+  "SetupPairing": "Acceptez l’autorisation sur la TV avec sa télécommande. En attente de la TV…",
+  "SetupReturnHint": "Retour au PC dans le menu de session ou Restaurer la configuration dans la zone de notification rétablit les écrans et le son. Quitter Console Mode ferme aussi l’application.",
+  "SetupChooseTv": "Choisissez une TV détectée ou désactivez le contrôle automatique de la TV pour continuer.",
+  "TvSamsungRecoveryNotFound": "La TV Samsung configurée est introuvable. Allumez-la, connectez-la au même réseau local et réessayez, ou configurez de nouveau la TV."
 }

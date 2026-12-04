@@ -11,11 +11,14 @@ param(
     [string]$Target = "All",
     # Ex.: 1.3.0 ou 1.3.0-beta.2 (sem o "v"). Vazio = versao do .csproj.
     [string]$Version = "",
-    [switch]$SkipTools
+    [switch]$SkipTools,
+    # Caminhos opcionais para SDK/compilador locais (sem instalacao global).
+    [string]$DotnetPath = "dotnet",
+    [string]$InnoSetupCompiler = $env:ISCC_PATH
 )
 
 $ErrorActionPreference = "Stop"
-$root = Split-Path -Parent $PSScriptRoot
+$root = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).ProviderPath
 $project = Join-Path $root "src\ConsoleMode\ConsoleMode.csproj"
 $arch = $Runtime.ToLowerInvariant()
 $rid = "win-$arch"
@@ -24,8 +27,72 @@ $singleDir = Join-Path $root "artifacts\publish\$rid-single"
 $appDir = Join-Path $root "artifacts\publish\$rid-app"
 $distDir = Join-Path $root "dist"
 
-if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
-    throw "dotnet SDK nao encontrado. Instale o .NET 8 SDK no Windows."
+$dotnet = (Get-Command $DotnetPath -ErrorAction SilentlyContinue).Source
+if (-not $dotnet) { throw "dotnet SDK nao encontrado. Use -DotnetPath <dotnet.exe> ou instale o .NET 8 SDK no Windows." }
+
+function Find-InnoSetupCompiler {
+    if (-not [string]::IsNullOrWhiteSpace($InnoSetupCompiler)) {
+        if (-not (Test-Path -LiteralPath $InnoSetupCompiler -PathType Leaf)) {
+            throw "ISCC.exe nao encontrado em '$InnoSetupCompiler'."
+        }
+        return (Resolve-Path -LiteralPath $InnoSetupCompiler).ProviderPath
+    }
+    $commands = @(Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
+    $locations = @(
+        "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+        "$env:ProgramFiles\Inno Setup 7\ISCC.exe",
+        "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+        "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+    )
+    $uninstallKeys = @(
+        "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall",
+        "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall",
+        "HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
+    )
+    foreach ($key in $uninstallKeys) {
+        if (-not (Test-Path -LiteralPath $key)) { continue }
+        foreach ($entry in @(Get-ChildItem -LiteralPath $key -ErrorAction SilentlyContinue)) {
+            $app = Get-ItemProperty -LiteralPath $entry.PSPath -ErrorAction SilentlyContinue
+            if ($app.DisplayName -like 'Inno Setup*' -and $app.InstallLocation) {
+                $locations += Join-Path $app.InstallLocation 'ISCC.exe'
+            }
+        }
+    }
+    $found = @($commands) + @($locations) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+    if ($found) { return (Resolve-Path -LiteralPath $found).ProviderPath }
+    throw "ISCC.exe nao encontrado; nenhum instalador seria gerado. Use -InnoSetupCompiler <ISCC.exe> ou instale o Inno Setup."
+}
+
+# All realmente exige os dois artefatos; falhar antes do publish se o compilador nao existir.
+$iscc = if ($Target -in "All", "Installer") { Find-InnoSetupCompiler } else { $null }
+
+function Assert-PublishOutput([string]$OutDir) {
+    $full = [System.IO.Path]::GetFullPath($OutDir).TrimEnd('\', '/')
+    $allowed = @($singleDir, $appDir) | ForEach-Object { [System.IO.Path]::GetFullPath($_).TrimEnd('\', '/') }
+    $publishRoot = [System.IO.Path]::GetFullPath((Join-Path $root 'artifacts\publish')).TrimEnd('\', '/')
+    if ($full -notin $allowed -or -not $full.StartsWith($publishRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Pasta de publish fora da area permitida: $full"
+    }
+    # Junctions/symlinks em qualquer ancestral poderiam redirecionar um delete para fora do projeto.
+    $current = $full
+    while ($current -and -not $current.Equals($root, [StringComparison]::OrdinalIgnoreCase)) {
+        if (Test-Path -LiteralPath $current) {
+            $item = Get-Item -LiteralPath $current -Force
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw "A pasta de publish passa por um link/reparse point: $current"
+            }
+        }
+        $current = Split-Path -Parent $current
+    }
+    if (Test-Path -LiteralPath $full) {
+        $resolved = (Resolve-Path -LiteralPath $full).ProviderPath.TrimEnd('\', '/')
+        if (-not $resolved.Equals($full, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "O caminho resolvido nao corresponde a pasta de publish: $resolved"
+        }
+    }
+    return $full
 }
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
@@ -45,6 +112,7 @@ if (-not $SkipTools) {
 }
 
 function Invoke-Publish([string]$OutDir, [bool]$SingleFile) {
+    $OutDir = Assert-PublishOutput $OutDir
     if (Test-Path -LiteralPath $OutDir) { Remove-Item -LiteralPath $OutDir -Recurse -Force }
     $pubArgs = @(
         "publish", $project,
@@ -62,8 +130,10 @@ function Invoke-Publish([string]$OutDir, [bool]$SingleFile) {
         "-p:FileVersion=$numericVersion",
         "-o", $OutDir
     )
-    if ($SingleFile) { $pubArgs += "-p:IncludeAllContentForSelfExtract=true" }
-    & dotnet @pubArgs
+    if ($SingleFile) {
+        $pubArgs += "-p:IncludeAllContentForSelfExtract=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:EnableCompressionInSingleFile=true", "-p:DebugType=embedded"
+    }
+    & $dotnet @pubArgs
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou ($OutDir)" }
     if (-not (Test-Path -LiteralPath (Join-Path $OutDir "ConsoleMode.exe"))) {
         throw "Publish nao gerou ConsoleMode.exe em $OutDir"
@@ -79,23 +149,11 @@ if ($Target -in "All", "Portable") {
 }
 
 if ($Target -in "All", "Installer") {
-    $iscc = @(
-        (Get-Command iscc -ErrorAction SilentlyContinue).Source,
-        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-        "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
-        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
-
-    if (-not $iscc) {
-        $msg = "Inno Setup 6 (ISCC.exe) nao encontrado; instalador nao gerado. Instale com: winget install JRSoftware.InnoSetup"
-        if ($Target -eq "Installer") { throw $msg }
-        Write-Warning $msg
-    }
-    else {
-        Write-Host "Publicando versao para o instalador (pasta)..."
-        Invoke-Publish $appDir $false
-        & $iscc "/Q" "/DAppVersion=$Version" "/DSourceDir=$appDir" "/DOutputDir=$distDir" "/DArch=$arch" (Join-Path $PSScriptRoot "ConsoleMode.iss")
-        if ($LASTEXITCODE -ne 0) { throw "ISCC falhou" }
-        Write-Host "OK: $(Join-Path $distDir "ConsoleMode-Setup-$arch.exe")"
-    }
+    Write-Host "Publicando versao para o instalador (pasta)..."
+    Invoke-Publish $appDir $false
+    & $iscc "/Q" "/DAppVersion=$Version" "/DAppNumericVersion=$numericVersion" "/DSourceDir=$appDir" "/DOutputDir=$distDir" "/DArch=$arch" (Join-Path $PSScriptRoot "ConsoleMode.iss")
+    if ($LASTEXITCODE -ne 0) { throw "ISCC falhou" }
+    $installer = Join-Path $distDir "ConsoleMode-Setup-$arch.exe"
+    if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) { throw "ISCC nao gerou $installer" }
+    Write-Host "OK: $installer"
 }

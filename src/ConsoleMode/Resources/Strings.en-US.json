@@ -470,5 +470,20 @@
   "OtherAppsJoyChromiumDescription": "A web browser for the TV, driven with a controller from the couch.",
   "OtherAppsStageAlpha": "Alpha",
   "OtherAppsStageClosedAlpha": "Closed alpha",
-  "OtherAppsStageBeta": "Beta"
+  "OtherAppsStageBeta": "Beta",
+  "SetupTitle": "First-run setup",
+  "SetupSkip": "Skip setup",
+  "SetupFinish": "Save setup",
+  "SetupCancel": "Cancel",
+  "SetupTvBody": "Turn the TV on and connect it to the same local network as this PC. On a Samsung, enable Power On with Mobile and IP Remote in the TV network settings. Search below to fill in its address automatically.",
+  "SetupControlTv": "Control the Samsung TV automatically",
+  "SetupTvChoice": "TV on the network",
+  "SetupSavedTv": "Saved TV address: {0}",
+  "SetupDisplayBody": "Choose the physical display connected by HDMI and the resolution and refresh rate to use while playing.",
+  "SetupHdmiHint": "Choose a mode offered by the display. 4K at 120 Hz requires a compatible TV, graphics output, HDMI port and cable. Enable Game Mode and Input Signal Plus on the TV if available.",
+  "SetupFinishBody": "Choose what to open when you play. Saving does not start a session: these settings apply the next time you press Play now.",
+  "SetupPairing": "Accept the authorization prompt on the TV using its remote. Waiting for the TV…",
+  "SetupReturnHint": "Back to the PC in the session menu or Restore setup from the tray restores your displays and sound. Exit Console Mode also closes the app.",
+  "SetupChooseTv": "Choose a discovered TV, or turn off automatic TV control to continue.",
+  "TvSamsungRecoveryNotFound": "Could not find the configured Samsung TV. Turn it on and connect it to the same local network, then try again or run Samsung setup again."
 }

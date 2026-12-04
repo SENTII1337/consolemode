@@ -470,5 +470,20 @@
   "OtherAppsJoyChromiumDescription": "Navegador para a TV que se usa com o controle, do sofá.",
   "OtherAppsStageAlpha": "Alpha",
   "OtherAppsStageClosedAlpha": "Alpha fechado",
-  "OtherAppsStageBeta": "Beta"
+  "OtherAppsStageBeta": "Beta",
+  "SetupTitle": "Configuração inicial",
+  "SetupSkip": "Pular configuração",
+  "SetupFinish": "Salvar configuração",
+  "SetupCancel": "Cancelar",
+  "SetupTvBody": "Ligue a TV e conecte-a à mesma rede local deste PC. Na Samsung, ative Ligar com dispositivo móvel e IP Remote nas configurações de rede da TV. Busque abaixo para preencher o endereço automaticamente.",
+  "SetupControlTv": "Controlar a TV Samsung automaticamente",
+  "SetupTvChoice": "TV na rede",
+  "SetupSavedTv": "Endereço da TV salva: {0}",
+  "SetupDisplayBody": "Escolha a tela física conectada por HDMI e a resolução e frequência que serão usadas ao jogar.",
+  "SetupHdmiHint": "Escolha um modo oferecido pela tela. 4K a 120 Hz exige TV, saída de vídeo, porta HDMI e cabo compatíveis. Ative Modo Jogo e Sinal de Entrada Expandido na TV, se disponíveis.",
+  "SetupFinishBody": "Escolha o que abrir ao jogar. Salvar não inicia a sessão: estas configurações serão aplicadas ao usar Jogar agora.",
+  "SetupPairing": "Aceite o pedido de autorização na TV usando o controle remoto. Aguardando a TV…",
+  "SetupReturnHint": "Voltar ao PC no menu da sessão ou Restaurar configuração no menu da bandeja restaura as telas e o áudio. Sair do Console Mode também fecha o app.",
+  "SetupChooseTv": "Escolha uma TV encontrada ou desative o controle automático da TV para continuar.",
+  "TvSamsungRecoveryNotFound": "Não foi possível encontrar a TV Samsung configurada. Ligue-a e conecte-a à mesma rede local; depois tente novamente ou refaça a configuração da TV."
 }

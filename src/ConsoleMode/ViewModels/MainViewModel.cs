@@ -139,7 +139,7 @@ public partial class MainViewModel : ObservableObject
         StartBatteryPolling();
         _ = RefreshBackgroundAsync();
         _ = RefreshControllerWakeAsync();
-        if (interactive) OfferConsoleTour();
+        // App offers setup once the opening is gone and the window's XamlRoot is ready.
         _ = CheckForUpdatesOnStartupAsync();
     }
 
@@ -653,7 +653,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public async Task StartAsync()
     {
-        if (_busy || IsConsoleActive || IsDiscoveringSamsungTv) return;
+        if (_busy || IsConsoleActive || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
         if (IsTvSamsung && string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
         {
             _busy = true;
@@ -679,6 +679,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         TrySave(config);
+        var previousTvConnection = SamsungConnection();
         _busy = true;
         IsStarting = true;
         IsStatusOpen = false;
@@ -719,6 +720,7 @@ public partial class MainViewModel : ObservableObject
         }
         finally
         {
+            SaveRecoveredSamsung(config.Tv, previousTvConnection);
             IsStarting = false;
             _busy = false;
         }
@@ -914,6 +916,7 @@ public partial class MainViewModel : ObservableObject
             HdrEnable = HdrEnable,
             VrrEnable = VrrEnable,
             ConsoleTourDone = _loadedConfig.ConsoleTourDone,
+            SetupWizardDone = _loadedConfig.SetupWizardDone,
             SessionMenuTourDone = _loadedConfig.SessionMenuTourDone,
             ConfirmedSetup = _loadedConfig.ConfirmedSetup,
             CheckUpdates = CheckUpdates,

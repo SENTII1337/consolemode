@@ -54,6 +54,12 @@ Ein Wechsel des Hauptbildschirms kann Windows dazu bringen, die Desktopsymbole n
 
 `start`, `stop` und `show` tun genau das, was der passende `consolemode://`-Link tut, und antworten, sobald die App fertig ist (`ok:false` mit einem `error`, wenn der Konsolenmodus nicht gestartet ist oder die Wiederherstellung nicht abgeschlossen wurde). `status` liest nur. Verbinden können sich nur der angemeldete Benutzer und LocalSystem; nichts wird ins Netzwerk freigegeben.
 
+## Ersteinrichtung und Polnisch
+
+Beim ersten interaktiven Öffnen führt ein Assistent durch drei Schritte: Fernseher, Spielbildschirm und Videomodus sowie Launcher mit TV-Test. Der Windows-Desktop wird erst beim Sitzungsstart geändert. Unter **System → App → Ersteinrichtung** kannst du den Assistenten erneut öffnen.
+
+App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl im Installer wählt es automatisch aus; manuell geht es unter **System → App → Sprache**. Insgesamt stehen sieben Sprachen bereit.
+
 ## Fernsehersteuerung
 
 Unter System → **Fernseher** kann die App einen unterstützten Fernseher aufwecken und den HDMI-Eingang des PCs wählen, bevor der Konsolenmodus die Windows-Bildschirme ändert. **Nicht steuern** sendet nichts. Die Android-TV-Steuerung wird versucht, ohne den Start zu blockieren; ein Fehler bei der Samsung-Vorbereitung stoppt die Sitzung vor Bildschirmänderungen. Android TV kann beim Wiederherstellen des Schreibtischs auch einen Befehl ausführen und in den Standby wechseln; Samsung bleibt eingeschaltet.
@@ -72,6 +78,8 @@ Die Integration richtet sich an Samsung-Tizen-Fernseher mit lokaler IP-Remote-Sc
 Beim nächsten Start sendet die App Wake-on-LAN, fordert über die gespeicherte Kopplung ausdrücklich **Einschalten** an, wartet auf den bestätigten Betriebszustand und wählt und prüft dann den erkannten HDMI-Eingang. Ein gespeicherter HDMI-Wert allein bestätigt das Aufwachen nicht. Der Launcher startet erst, wenn Windows außerdem einen aktiven Videomodus, eine Desktopfläche und den Spielbildschirm als Hauptbildschirm bestätigt. Bei Fehlern wird der Start abgebrochen oder der Schreibtisch wiederhergestellt, falls Bildschirme bereits geändert wurden.
 
 Für **nur Aufwecken** lässt du die Samsung-Adresse leer und behältst die MAC-Adresse: Es wird nur Wake-on-LAN gesendet; der Test bestätigt das Senden, nicht die Antwort des Fernsehers. Dieser Modus wählt kein HDMI und schaltet den Fernseher nicht in den Standby. Der Fernseher muss am Strom bleiben. Modelle ohne die nötigen IP-Remote-Befehle können diesen Modus verwenden, wenn sie Wake-on-LAN unterstützen.
+
+Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Fernseher anhand seiner gespeicherten Gerätekennung oder aktiven MAC-Adresse finden. Die Kopplung bleibt bei IP-Änderungen erhalten; ein anderer Fernseher wird nicht stillschweigend gewählt. Diese Wiederherstellung muss je Netzwerk und TV-Modell geprüft werden.
 
 ### Google TV / Android TV
 
@@ -132,5 +140,7 @@ Prüfe, ob der Gaming-Bildschirm die Funktion unterstützt und ob HDR in Windows
 ## Aus dem Quellcode bauen (Windows)
 
 Siehe den Abschnitt in der englischen Anleitung: [GUIDE.md#build-from-source-windows](GUIDE.md#build-from-source-windows).
+
+Unter Windows erzeugt `build/Publish-ConsoleMode.ps1 -Target All` die Dateien `dist/ConsoleMode-Portable-x64.exe` und `dist/ConsoleMode-Setup-x64.exe` mit allen nötigen Komponenten. Benutzer müssen keine .NET- oder Windows-App-SDK-Laufzeit separat installieren. Die portable EXE entpackt Komponenten beim ersten Start lokal und speichert Einstellungen neben der EXE; der Installer verwendet `%LOCALAPPDATA%\ConsoleMode`. Zum Bauen sind das .NET SDK und Inno Setup nötig; `-DotnetPath` und `-InnoSetupCompiler` können auf lokale Werkzeuge zeigen. Das erzeugt lokale Dateien, kein veröffentlichtes Release. Der Updater prüft den Fork [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
 
 *Diese Seite ist eine Übersetzung der englischen Anleitung. Wenn etwas abweicht, gilt die englische Version als aktuell.*

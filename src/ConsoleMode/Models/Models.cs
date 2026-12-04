@@ -53,6 +53,9 @@ public sealed class AppConfig
     /// </summary>
     public bool ConsoleTourDone { get; set; }
 
+    /// <summary>The first-run display/TV wizard was finished or explicitly skipped.</summary>
+    public bool SetupWizardDone { get; set; }
+
     /// <summary>The session menu's tour was taken, finished or declined: it is no longer offered when the menu opens.</summary>
     public bool SessionMenuTourDone { get; set; }
 
@@ -178,8 +181,12 @@ public sealed class TvControlConfig
     /// <summary>Optional IP Remote endpoint; separate from Android settings.</summary>
     public string SamsungHost { get; set; } = "";
 
+    /// <summary>Opaque Samsung identity used to recover the TV after DHCP/interface changes.</summary>
+    public string SamsungDeviceId { get; set; } = "";
+
     [JsonIgnore] public string SamsungMonitorId { get; set; } = "";
     [JsonIgnore] public int? SamsungDetectedInput { get; set; }
+    [JsonIgnore] public bool SamsungConnectionUpdated { get; set; }
 
     /// <summary>"none" | "androidTv" | "samsungWol".</summary>
     public string Provider { get; set; } = None;

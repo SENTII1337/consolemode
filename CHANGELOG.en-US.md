@@ -4,6 +4,9 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Rediscover the configured Samsung after DHCP changes its IP, verify its device identity and keep encrypted pairing across address changes. (PR pending)
+- Add a complete Polish interface and a first-run wizard for TV discovery, game display/mode, launcher and connection testing; reopen it from System → App. (PR pending)
+- Package self-contained portable and installer EXEs, add Polish setup and check this fork for updates. (PR pending)
 - Add Samsung Tizen network control with automatic TV discovery, saved encrypted pairing, confirmed power-on and HDMI input detection from the game display. Wake-on-LAN-only mode remains available without a TV IP address. (PR pending)
 - Stop session startup when Samsung preparation fails or the game display has no active video mode, desktop area or primary status, so the launcher does not open on another monitor. (PR pending)
 

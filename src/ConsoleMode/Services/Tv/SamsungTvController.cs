@@ -29,6 +29,7 @@ public sealed class SamsungTvController : ITvController
             throw new TvControlException(LocalizationService.Get("TvSamsungMacInvalid"));
 
         config.SamsungDetectedInput = null;
+        config.SamsungConnectionUpdated = false;
         await _send(mac, ct);
         if (!string.IsNullOrWhiteSpace(config.SamsungHost) && _select is not null)
             await _select(config, approvalTimeout, ct);

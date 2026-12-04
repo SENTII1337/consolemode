@@ -54,6 +54,12 @@ Les liens `consolemode://` s'envoient sans attendre de réponse. Les outils qui 
 
 `start`, `stop` et `show` font exactement ce que fait le lien `consolemode://` correspondant, puis répondent une fois l'application stabilisée (`ok:false` avec un `error` si le mode console n'a pas démarré ou si la restauration n'a pas abouti). `status` se contente de lire. Seuls l'utilisateur connecté et LocalSystem peuvent se connecter ; rien n'est exposé sur le réseau.
 
+## Configuration initiale et polonais
+
+À la première ouverture interactive, un assistant propose trois étapes : TV, écran de jeu et mode vidéo, puis lanceur avec test de la TV. Le bureau Windows ne change qu’au démarrage d’une session. Pour relancer l’assistant : **Système → Application → Configuration initiale**.
+
+L’application et l’installateur proposent **Polski**. Un Windows polonais ou ce choix dans l’installateur le sélectionne automatiquement ; vous pouvez aussi le choisir dans **Système → Application → Langue**. Sept langues sont disponibles.
+
 ## Contrôle de la TV
 
 Système → **TV** peut réveiller une TV compatible et choisir l’entrée HDMI du PC avant que le mode console modifie les écrans Windows. **Ne pas la contrôler** n’envoie rien. La commande Android TV est tentée sans bloquer le démarrage ; un échec de préparation Samsung arrête la session avant de modifier les écrans. Android TV peut aussi exécuter une commande et se mettre en veille au retour sur le bureau ; Samsung reste allumée.
@@ -72,6 +78,8 @@ L’intégration vise les TV Samsung Tizen proposant l’interface locale IP Rem
 Au démarrage suivant, l’application envoie Wake-on-LAN, utilise l’appairage enregistré pour demander explicitement **l’allumage**, attend la confirmation de l’état allumé, puis choisit et confirme l’entrée HDMI détectée. Une valeur HDMI mémorisée ne prouve pas le réveil. Le lanceur ne démarre que si Windows confirme aussi un mode vidéo actif, une surface de bureau et l’écran de jeu comme écran principal. En cas d’échec, le démarrage s’arrête ou le bureau est restauré si les écrans ont déjà été modifiés.
 
 Pour **réveiller uniquement**, laissez l’adresse Samsung vide et conservez le MAC : seul Wake-on-LAN est envoyé ; le test confirme l’envoi, pas la réponse de la TV. Ce mode ne choisit pas HDMI et ne met pas la TV en veille. La TV doit rester alimentée. Les modèles sans les commandes IP Remote requises peuvent utiliser ce mode s’ils prennent en charge Wake-on-LAN.
+
+Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouver la même TV grâce à son identité enregistrée ou son MAC actif. L’appairage est conservé après un changement d’IP ; aucune autre TV n’est choisie silencieusement. Cette récupération doit encore être vérifiée pour chaque réseau et modèle.
 
 ### Google TV / Android TV
 
@@ -132,5 +140,7 @@ Vérifiez que l'écran de jeu prend en charge la fonction et que le HDR est acti
 ## Compiler depuis les sources (Windows)
 
 Voir la section du guide en anglais : [GUIDE.md#build-from-source-windows](GUIDE.md#build-from-source-windows).
+
+Sous Windows, `build/Publish-ConsoleMode.ps1 -Target All` produit `dist/ConsoleMode-Portable-x64.exe` et `dist/ConsoleMode-Setup-x64.exe` avec leurs composants. L’utilisateur n’a pas à installer séparément les runtimes .NET ou Windows App SDK. Le portable extrait ses composants localement au premier lancement et conserve les réglages à côté de l’EXE ; l’installateur utilise `%LOCALAPPDATA%\ConsoleMode`. La compilation nécessite le SDK .NET et Inno Setup ; `-DotnetPath` et `-InnoSetupCompiler` permettent de désigner des outils locaux. Cela produit des fichiers locaux, pas une version publiée. La mise à jour consulte le fork [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
 
 *Cette page est une traduction du guide en anglais. En cas de différence, c'est la version anglaise qui fait foi.*

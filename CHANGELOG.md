@@ -4,6 +4,9 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Redescobrir a Samsung configurada após mudança de IP pelo DHCP, conferir sua identidade e manter o pareamento criptografado entre endereços. (PR pendente)
+- Adicionar a interface completa em polonês e um assistente inicial para busca da TV, tela/modo de jogo, iniciador e teste de conexão; reabrir em Sistema → App. (PR pendente)
+- Gerar EXEs autossuficientes portátil e instalador, adicionar instalação em polonês e buscar atualizações neste fork. (PR pendente)
 - Adicionado controle Samsung Tizen pela rede, com busca automática da TV, pareamento salvo e criptografado, confirmação de energia e detecção da entrada HDMI pela tela de jogo. O modo somente Wake-on-LAN continua disponível sem IP da TV. (PR pendente)
 - O início da sessão é interrompido se a preparação da Samsung falhar ou a tela de jogo não tiver modo de vídeo ativo, área de trabalho ou estado primário, evitando abrir o launcher em outro monitor. (PR pendente)
 

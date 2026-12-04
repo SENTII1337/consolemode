@@ -62,6 +62,12 @@ Changing the main display can make Windows reshuffle the desktop icons. **Put de
 
 `start`, `stop` and `show` do exactly what the matching `consolemode://` link does, then reply once the app has settled (`ok:false` with an `error` if console mode didn't start or the restore didn't finish). `status` only reads. Only the signed-in user and LocalSystem can connect; nothing is exposed to the network.
 
+## First-run setup and Polish
+
+On the first interactive launch, a three-step wizard helps you choose the TV, game display and display mode, then the launcher and a TV test. Nothing is applied to the Windows display layout until you start a session. You can reopen it from **System → App → First-run setup**.
+
+**Polski** is available throughout the app and installer. Polish Windows or a Polish installer choice selects it automatically; you can also choose it under **System → App → Language**. The language picker includes all seven supported languages.
+
 ## TV control
 
 System → **TV** can wake a supported TV and select the PC's HDMI input before console mode changes the Windows displays. **Don't control it** sends nothing. Android TV control is best effort; a Samsung setup failure stops the session before display changes. Android TV can also run a command and optionally enter standby when the desk is restored; Samsung stays on.
@@ -80,6 +86,8 @@ The integration targets Samsung Tizen TVs exposing the local IP Remote interface
 On later starts, the app sends Wake-on-LAN, uses the saved pairing to request **power on**, waits for the TV to report that it is on, then selects and confirms the detected HDMI input. A remembered HDMI value is not treated as proof that the TV woke up. The launcher starts only after Windows also confirms an active video mode, desktop area and primary status for the game display. A failure stops the start or restores the desk if display changes have already begun.
 
 For **wake only**, leave the Samsung TV address empty and keep its MAC filled in: only Wake-on-LAN is sent, and the test confirms sending rather than the TV's response. This does not select HDMI or put the TV in standby. The TV must remain connected to power. Models without the required IP Remote commands can use this mode if they support Wake-on-LAN.
+
+If DHCP changes the TV address, the app can search again and recover the same TV by its saved device identity or active MAC. It keeps the pairing across IP changes and does not silently substitute another TV. This recovery still needs checking on each network and TV model.
 
 ### Google TV / Android TV
 
@@ -139,14 +147,24 @@ Confirm that the focus monitor supports the feature and that HDR is enabled in W
 
 ## Build from source (Windows)
 
-Requires [Visual Studio 2022](https://visualstudio.microsoft.com/) with the **Windows application development** workload, or the .NET 8 SDK plus the Windows App SDK.
+Build on Windows with the **.NET 8 SDK** and an **Inno Setup compiler**. The build restores the Windows App SDK packages; users of the finished EXEs do not need to install .NET or a Windows App SDK runtime separately. [Visual Studio](https://visualstudio.microsoft.com/) is optional for editing and debugging `ConsoleMode.sln`.
 
 ```powershell
-# Downloads rtss-cli, then builds both packages
-.\build\Publish-ConsoleMode.ps1 -Version 1.4.0
+# Downloads rtss-cli and produces the portable EXE and installer
+.\build\Publish-ConsoleMode.ps1 -Target All
 ```
 
-Output: `dist\ConsoleMode-Portable-x64.exe` and `dist\ConsoleMode-Setup-x64.exe` (the installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`). Open `ConsoleMode.sln` to debug.
+Output: **`dist\ConsoleMode-Portable-x64.exe`** and **`dist\ConsoleMode-Setup-x64.exe`**. Both packages include their runtime components. The portable EXE extracts bundled components locally on first start and stores settings in `ConsoleMode_Data` beside the EXE. The installer stores settings in `%LOCALAPPDATA%\ConsoleMode`.
+
+By default, the script finds `dotnet` and an installed [Inno Setup](https://jrsoftware.org/isinfo.php) compiler (`winget install JRSoftware.InnoSetup`). To use local tools without a global installation, pass **`-DotnetPath`** and **`-InnoSetupCompiler`**:
+
+```powershell
+.\build\Publish-ConsoleMode.ps1 -Target All `
+  -DotnetPath 'C:\tools\dotnet\dotnet.exe' `
+  -InnoSetupCompiler 'C:\tools\Inno Setup\ISCC.exe'
+```
+
+These commands produce local files; they do not publish a GitHub release. The fork currently has no published binary release. Its updater checks [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
 
 To release, merge the release PR into `main`, then run Actions → **Release** → Run workflow on `main` with the version (like `1.4.0`, or `1.4.0-beta.2` for a pre-release) and **publish** ticked: the workflow creates the tag and the GitHub release, builds both files and publishes them, and the app picks them up as an update. Without "publish" it only builds and uploads the files as an artifact. Pushing a `v*` tag still works and does the same. With **draft** ticked too, the release is created as a draft: only the repository's maintainers see it, the app offers nothing, nothing goes to winget and the tag isn't created yet, so the files can be tried first; publishing the draft on GitHub makes it a normal release (and sends a stable one to winget). **legacy** takes a branch (`release/1.7-legacy`) to build and attach to the same release as `ConsoleModeLegacy-*.exe`: Console Mode 1.6.2's interfaces, frozen, which the update check never offers.
 

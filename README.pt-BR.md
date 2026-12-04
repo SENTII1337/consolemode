@@ -14,17 +14,28 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Obter este fork
 
-A integração Samsung está disponível na [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1). Este fork ainda não tem instalador ou versão portátil publicada. As [releases do projeto original](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) e `winget install lippdev.ConsoleMode` instalam o aplicativo original, sem as mudanças Samsung deste fork. O atualizador do app também continua consultando as releases originais.
+O fork está disponível online na [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1). **Ainda não foi publicada uma release binária deste fork no GitHub.** As [releases do projeto original](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) e `winget install lippdev.ConsoleMode` instalam o aplicativo original, sem estas mudanças Samsung. O atualizador agora consulta as [releases deste fork](https://github.com/SENTII1337/consolemode/releases).
 
-Para compilar no **Windows** com o **SDK .NET 8**:
+O empacotamento gera dois arquivos locais com os componentes necessários incluídos:
+
+- **`dist/ConsoleMode-Portable-x64.exe`**: um EXE; na primeira execução extrai os componentes incluídos localmente, e a configuração fica em `ConsoleMode_Data` ao lado do EXE.
+- **`dist/ConsoleMode-Setup-x64.exe`**: instalador por usuário; a configuração fica em `%LOCALAPPDATA%\ConsoleMode`.
+
+Nenhum pacote exige instalar separadamente os runtimes do .NET ou Windows App SDK. Para gerá-los, é necessário Windows, SDK .NET 8 e Inno Setup:
 
 ```powershell
-dotnet build src/ConsoleMode/ConsoleMode.csproj -c Release -r win-x64 -p:Platform=x64
+.\build\Publish-ConsoleMode.ps1
 ```
 
-Abra `ConsoleMode.exe` em `src/ConsoleMode/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64/`, mantendo os arquivos de saída juntos. Veja o [guia de compilação](docs/GUIDE.md#build-from-source-windows) para empacotamento e desenvolvimento.
+Veja o [guia de compilação](docs/GUIDE.pt-BR.md#compilar-no-windows) para os pré-requisitos e caminhos opcionais dos compiladores locais.
 
 Windows 10 ou 11, com [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) ou o app Xbox. O [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) é opcional, para o limite de FPS e o contador de FPS.
+
+## Configuração inicial e polonês
+
+Na primeira abertura interativa, um assistente de três etapas ajuda a escolher a TV, a tela de jogo e seu modo de vídeo e, por fim, o iniciador e um teste da TV. O layout das telas do Windows só muda ao iniciar uma sessão. Para reabrir, use **Sistema → App → Configuração inicial**.
+
+**Polski** está disponível em todo o app e no instalador. O Windows em polonês ou a escolha desse idioma no instalador o seleciona automaticamente; também é possível escolher em **Sistema → App → Idioma**. O seletor oferece os sete idiomas compatíveis.
 
 ## Configurar uma Samsung Tizen
 
@@ -37,6 +48,8 @@ Windows 10 ou 11, com [Steam](https://store.steampowered.com/) (Big Picture), [P
 A rede local leva os comandos de controle da TV; **imagem e áudio passam pelo HDMI**. A detecção de entrada usa o EDID numa conexão direta às portas **HDMI 1–4**. Receivers, adaptadores ou dados ausentes podem impedir a detecção. Testes do protocolo na Q77D confirmaram energia e seleção HDMI; não há garantia para todo modelo ou firmware Tizen. Falha na preparação da TV ou tela de jogo indisponível interrompe o início e restaura alterações nas telas.
 
 Para **somente ligar**, mantenha o MAC e deixe o endereço Samsung vazio. Esse modo envia o sinal sem confirmar a resposta da TV nem selecionar HDMI. Desligar a Samsung na volta não está implementado. Veja o [guia completo da TV](docs/GUIDE.pt-BR.md#controle-da-tv).
+
+Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a mesma TV pela identidade salva ou pelo MAC ativo. O pareamento continua válido após a mudança de IP, sem substituir silenciosamente por outra TV. Essa recuperação ainda precisa ser conferida em cada rede e modelo.
 
 ## Voltar ao PC
 
@@ -72,7 +85,7 @@ Os atalhos do controle são você quem escolhe: nenhum vem ligado, o tour da pri
 - **Perfis por jogo** para os jogos da Steam (resolução, HDR, limite de FPS e áudio) e a bateria do controle na tela
 - Devolve os **ícones da área de trabalho** e o **ponteiro do mouse** ao lugar, pode deixar o controle **acordar o PC** e restaura a mesa na próxima abertura se uma sessão for interrompida
 - Automação com os links `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) e uma [API de controle local](docs/GUIDE.pt-BR.md#api-de-controle-local)
-- Português, inglês, espanhol, alemão, francês e russo
+- Português, inglês, espanhol, alemão, francês, russo e polonês
 
 ## Novidades da 1.7.0
 

@@ -14,6 +14,7 @@ public static class LocalizationService
     public const string GermanGermany = "de-DE";
     public const string FrenchFrance = "fr-FR";
     public const string RussianRussia = "ru-RU";
+    public const string PolishPoland = "pl-PL";
 
     /// <summary>A UI language: its culture code and how it names itself in the language picker.</summary>
     public sealed record LanguageInfo(string Code, string NativeName);
@@ -30,7 +31,8 @@ public static class LocalizationService
         new(SpanishSpain, "Español"),
         new(GermanGermany, "Deutsch"),
         new(FrenchFrance, "Français"),
-        new(RussianRussia, "Русский")
+        new(RussianRussia, "Русский"),
+        new(PolishPoland, "Polski")
     ];
 
     private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Catalogs =
@@ -102,6 +104,7 @@ public static class LocalizationService
 
 public sealed class LocalizedStrings : INotifyPropertyChanged
 {
+    public string SetupTitle => LocalizationService.Get(nameof(SetupTitle));
     public event PropertyChangedEventHandler? PropertyChanged;
 
     internal void NotifyAll()

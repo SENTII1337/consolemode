@@ -47,6 +47,10 @@ public sealed class LocalizationTests
         LocalizationService.SetLanguage("de-AT");
         Assert.Equal(LocalizationService.GermanGermany, LocalizationService.Language);
         Assert.Equal("Wähle den Bildschirm aus, auf dem du spielen möchtest.", LocalizationService.Get("ChooseGameScreen"));
+        LocalizationService.SetLanguage("pl");
+        Assert.Equal("pl-PL", LocalizationService.Language);
+        Assert.Equal("Wybierz ekran, na którym chcesz grać.", LocalizationService.Get("ChooseGameScreen"));
+        Assert.Equal("Przywracanie za 15 s", LocalizationService.Get("Countdown", 15));
         LocalizationService.SetLanguage(LocalizationService.PortugueseBrazil);
     }
 
@@ -169,6 +173,9 @@ public sealed class LocalizationTests
     [InlineData(null, null, "fr-CA", "fr-FR")]
     [InlineData(null, null, "ru-KZ", "ru-RU")]
     [InlineData(null, null, "es-MX", "es-ES")]
+    [InlineData(null, null, "pl", "pl-PL")]
+    [InlineData(null, null, "pl-DE", "pl-PL")]
+    [InlineData("pl-PL", "en-US", "en-US", "pl-PL")]
     [InlineData("es-ES", null, "pt-BR", "es-ES")]
     [InlineData(null, null, null, "en-US")]
     public void Initial_language_follows_saved_choice_then_installer_then_windows(string? saved, string? installer, string? windows, string expected) =>

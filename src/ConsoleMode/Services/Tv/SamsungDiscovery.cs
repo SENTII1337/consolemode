@@ -11,6 +11,8 @@ namespace ConsoleMode.Services.Tv;
 
 public sealed record SamsungDiscoveredTv(string Host, string Name, string Model, string MacAddress)
 {
+    /// <summary>Opaque device identity from Samsung's API; remains stable across DHCP changes.</summary>
+    public string DeviceId { get; init; } = "";
     public string Label => $"{Name} · {Model} · {Host}";
 }
 
@@ -52,8 +54,10 @@ public static class SamsungDiscovery
 
     private static uint Number(IPAddress ip) => BinaryPrimitives.ReadUInt32BigEndian(ip.GetAddressBytes());
 
-    public static SamsungDiscoveredTv? ChooseAutomatic(IReadOnlyList<SamsungDiscoveredTv> found, string host, string mac)
+    public static SamsungDiscoveredTv? ChooseAutomatic(IReadOnlyList<SamsungDiscoveredTv> found, string host, string mac,
+        string deviceId = "")
     {
+        if (!string.IsNullOrWhiteSpace(deviceId)) return SamsungRecovery.FindMatch(found, mac, deviceId);
         var knownMac = NormalizeMac(mac);
         var matches = knownMac.Length > 0
             ? found.Where(tv => tv.MacAddress == knownMac).ToArray()
@@ -85,12 +89,25 @@ public static class SamsungDiscovery
         var mac = Text(device, "networkType").Equals("wireless", StringComparison.OrdinalIgnoreCase)
             ? NormalizeMac(Text(device, "wifiMac")) : "";
         if (mac.Length == 0) mac = NormalizeMac(neighborMac);
-        return new(respondingHost, name, model, mac);
+        var id = Text(device, "id");
+        if (id.Length == 0) id = Text(device, "duid");
+        if (id.Length == 0) id = Text(device, "DUID");
+        return new(respondingHost, name, model, mac) { DeviceId = id };
     }
 
     private static string Text(JsonElement item, string key) =>
         item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
             ? new string(WebUtility.HtmlDecode(value.GetString() ?? "").Where(c => !char.IsControl(c)).Take(128).ToArray()).Trim() : "";
+
+    /// <summary>Verifies one saved endpoint without scanning a healthy TV's network on every start.</summary>
+    public static async Task<SamsungDiscoveredTv?> ReadAsync(string host, Func<IPAddress, string?> neighborMac,
+        CancellationToken ct)
+    {
+        if (!IPAddress.TryParse(host?.Trim(), out var ip) || !IsPrivate(ip)) return null;
+        using var handler = new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false };
+        using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+        return await ProbeAsync(http, ip, neighborMac, ct);
+    }
 
     public static async Task<IReadOnlyList<SamsungDiscoveredTv>> FindAsync(Func<IPAddress, string?> neighborMac, CancellationToken ct)
     {

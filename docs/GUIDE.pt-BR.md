@@ -62,6 +62,12 @@ Os links `consolemode://` não dão resposta. Ferramentas que precisam de uma �
 
 `start`, `stop` e `show` fazem o mesmo que o link `consolemode://` correspondente e respondem quando o app terminou (`ok:false` com `error` se o modo console não entrou ou a restauração não terminou). `status` só consulta. Só o usuário logado e o LocalSystem conseguem conectar; nada fica exposto na rede.
 
+## Configuração inicial e polonês
+
+Na primeira abertura interativa, um assistente de três etapas ajuda a escolher a TV, a tela de jogo e seu modo de vídeo e, por fim, o iniciador e um teste da TV. O layout das telas do Windows só muda ao iniciar uma sessão. Para reabrir, use **Sistema → App → Configuração inicial**.
+
+**Polski** está disponível em todo o app e no instalador. O Windows em polonês ou a escolha desse idioma no instalador o seleciona automaticamente; também é possível escolher em **Sistema → App → Idioma**. O seletor oferece os sete idiomas compatíveis.
+
 ## Controle da TV
 
 Sistema → **TV** pode acordar uma TV compatível e selecionar a entrada HDMI do PC antes de o modo console alterar as telas do Windows. **Não controlar** não envia nada. O controle Android TV é uma tentativa sem bloquear o início; uma falha na preparação da Samsung interrompe a sessão antes de alterar as telas. Android TV também pode executar um comando e entrar em espera ao restaurar a mesa; Samsung continua ligada.
@@ -80,6 +86,8 @@ A integração atende TVs Samsung Tizen que oferecem a interface IP Remote local
 Nos próximos inícios, o app envia Wake-on-LAN, usa o pareamento salvo para pedir **ligar**, aguarda a TV informar que está ligada e então seleciona e confirma a entrada HDMI detectada. Um valor HDMI memorizado não é prova de que a TV acordou. O launcher só inicia depois que o Windows também confirma modo de vídeo ativo, área de trabalho e tela de jogo primária. Uma falha interrompe o início ou restaura a mesa se as alterações de tela já começaram.
 
 Para **somente ligar**, deixe o endereço da Samsung vazio e mantenha o MAC preenchido: apenas Wake-on-LAN é enviado, e o teste confirma o envio, não a resposta da TV. Esse modo não seleciona HDMI nem coloca a TV em espera. A TV precisa continuar ligada à energia. Modelos sem os comandos IP Remote necessários podem usar esse modo se tiverem Wake-on-LAN.
+
+Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a mesma TV pela identidade salva ou pelo MAC ativo. O pareamento continua válido após a mudança de IP, sem substituir silenciosamente por outra TV. Essa recuperação ainda precisa ser conferida em cada rede e modelo.
 
 ### Google TV / Android TV
 
@@ -139,14 +147,24 @@ Confirme se o monitor de foco é compatível com o recurso e se o HDR está ativ
 
 ## Compilar no Windows
 
-Precisa do [Visual Studio 2022](https://visualstudio.microsoft.com/) com a workload **Desenvolvimento de aplicativos da Windows**, ou do SDK do .NET 8 + Windows App SDK.
+Compile no Windows com o **SDK .NET 8** e um **compilador Inno Setup**. O build restaura os pacotes do Windows App SDK; quem usa os EXEs prontos não precisa instalar separadamente os runtimes do .NET ou Windows App SDK. O [Visual Studio](https://visualstudio.microsoft.com/) é opcional para editar e depurar `ConsoleMode.sln`.
 
 ```powershell
-# Baixa o rtss-cli e compila os dois pacotes
-.\build\Publish-ConsoleMode.ps1 -Version 1.4.0
+# Baixa o rtss-cli e gera o EXE portátil e o instalador
+.\build\Publish-ConsoleMode.ps1 -Target All
 ```
 
-Saída: `dist\ConsoleMode-Portable-x64.exe` e `dist\ConsoleMode-Setup-x64.exe` (o instalador precisa do [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`). Abra `ConsoleMode.sln` para depurar.
+Saída: **`dist\ConsoleMode-Portable-x64.exe`** e **`dist\ConsoleMode-Setup-x64.exe`**. Os dois pacotes incluem os componentes de execução. O EXE portátil os extrai localmente na primeira execução e salva as configurações em `ConsoleMode_Data` ao lado do EXE. O instalador salva em `%LOCALAPPDATA%\ConsoleMode`.
+
+Por padrão, o script encontra `dotnet` e um compilador [Inno Setup](https://jrsoftware.org/isinfo.php) instalado (`winget install JRSoftware.InnoSetup`). Para usar ferramentas locais sem instalação global, informe **`-DotnetPath`** e **`-InnoSetupCompiler`**:
+
+```powershell
+.\build\Publish-ConsoleMode.ps1 -Target All `
+  -DotnetPath 'C:\tools\dotnet\dotnet.exe' `
+  -InnoSetupCompiler 'C:\tools\Inno Setup\ISCC.exe'
+```
+
+Esses comandos geram arquivos locais, sem publicar uma release no GitHub. O fork ainda não tem release binária publicada. Seu atualizador consulta [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
 
 Para lançar uma versão, faça o merge do PR de release na `main` e rode Actions → **Release** → Run workflow na `main` com a versão (como `1.4.0`, ou `1.4.0-beta.2` para pré-release) e **publish** marcado: o workflow cria a tag e a release no GitHub, gera os dois arquivos e os publica, e o app oferece a atualização. Sem "publish" ele só gera e guarda os arquivos como artefato. Fazer push de uma tag `v*` continua funcionando e faz o mesmo. Com **draft** marcado também, a release é criada como rascunho: só os mantenedores do repositório a veem, o app não oferece nada, nada vai para o winget e a tag ainda não é criada, para dar tempo de experimentar os arquivos; publicar o rascunho no GitHub faz dela uma release normal (e manda uma estável para o winget). **legacy** recebe uma branch (`release/1.7-legacy`) para gerar e anexar na mesma release como `ConsoleModeLegacy-*.exe`: as interfaces do Console Mode 1.6.2, congeladas, que a verificação de atualizações nunca oferece.
 

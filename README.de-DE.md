@@ -18,9 +18,17 @@ Der [Quellcode dieses Forks](https://github.com/SENTII1337/consolemode/tree/feat
 
 Die [Releases des Originalprojekts von lippdev](https://github.com/lippdev/consolemode/releases/latest), einschließlich `winget install lippdev.ConsoleMode`, gehören zum Originalprojekt und **enthalten diese Samsung-Tizen-Integration nicht**.
 
-Der integrierte Updater prüft weiterhin die Releases des Originalprojekts. Eine solche Aktualisierung würde die Fork-Version durch eine Version ohne diese Samsung-Änderungen ersetzen.
+Der integrierte Updater prüft jetzt die [Releases dieses Forks](https://github.com/SENTII1337/consolemode/releases).
+
+Das Paketieren erzeugt zwei lokale Dateien mit allen nötigen Komponenten: **`dist/ConsoleMode-Portable-x64.exe`** und **`dist/ConsoleMode-Setup-x64.exe`**. Eine separat installierte .NET- oder Windows-App-SDK-Laufzeit ist nicht nötig. Die portable EXE entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE; der Installer verwendet `%LOCALAPPDATA%\ConsoleMode`. Die Dateien sind noch nicht auf GitHub veröffentlicht; der oben verlinkte Branch enthält den Quellcode.
 
 Windows 10 oder 11, dazu [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) oder die Xbox-App. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) ist optional, für die FPS-Begrenzung und die FPS-Anzeige.
+
+## Ersteinrichtung und Polnisch
+
+Beim ersten interaktiven Öffnen führt ein Assistent durch drei Schritte: Fernseher, Spielbildschirm und Videomodus sowie Launcher mit TV-Test. Der Windows-Desktop wird erst beim Sitzungsstart geändert. Unter **System → App → Ersteinrichtung** kannst du den Assistenten erneut öffnen.
+
+App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl im Installer wählt es automatisch aus; manuell geht es unter **System → App → Sprache**. Insgesamt stehen sieben Sprachen bereit.
 
 ## Samsung Tizen
 
@@ -49,6 +57,8 @@ Die Controller-Tastenkombinationen wählst du selbst: Anfangs ist keine aktiv, d
 | Deine Kombination für das **Menü** halten | Menü über dem Spiel: geöffnete Fenster, Dateimanager, Lautstärke, Auflösung, Audio, FPS, HDR, Beenden | **Select + Y** (Create + △) |
 | Deine Kombination für **Zurück zum PC** halten | Zurück zum PC | **Start + Select** (Options + Create) |
 
+Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Fernseher anhand seiner gespeicherten Gerätekennung oder aktiven MAC-Adresse finden. Die Kopplung bleibt bei IP-Änderungen erhalten; ein anderer Fernseher wird nicht stillschweigend gewählt. Diese Wiederherstellung muss je Netzwerk und TV-Modell geprüft werden.
+
 ## Zurück zum PC
 
 Drücke in Console Mode **Zurück zum PC (Back to the PC)** oder wähle **Setup wiederherstellen (Restore setup)** im Menü des Symbols neben der Windows-Uhr. Beim Beenden von Steam Big Picture oder Playnite stellt die App Bildschirme, Ton und Auflösung ebenfalls automatisch wieder her.
@@ -66,7 +76,7 @@ Die Controller-Tastenkombination für die Rückkehr funktioniert erst nach der E
 - **Sitzungsmenü** über dem Spiel: geöffnete Fenster wechseln oder schließen, Lautstärke, Auflösung, Audio, FPS und HDR ändern, den Mauszeiger ausblenden oder mit dem Controller steuern und deine Dateien mit [ControlFS](https://github.com/nextestudios/ControlFS) und das Web mit [JoyChromium](https://github.com/lippdev/joychromium) durchsuchen
 - Eine Oberfläche im Stil einer Konsole, gemacht für den Fernseher, die auch mit Maus und Tastatur funktioniert (Vollbild, Xbox- und PlayStation-Controller, Registerkarten mit LB/RB, ein eigenes Hintergrundbild oder deine Steam-Cover als Hintergrund), mit einer geführten Tour beim ersten Öffnen
 - Automatisierung mit den Links `consolemode://start` / `stop` / `menu` (Stream Deck, Skripte) und einer [lokalen Steuerungs-API](docs/GUIDE.de-DE.md#lokale-steuerungs-api)
-- Englisch, Portugiesisch, Spanisch, Deutsch, Französisch und Russisch
+- Englisch, Portugiesisch, Spanisch, Deutsch, Französisch, Russisch und Polnisch
 
 Was in jeder Version neu ist, steht im [CHANGELOG.en-US.md](CHANGELOG.en-US.md) (auf Englisch).
 

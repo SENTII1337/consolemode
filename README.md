@@ -14,17 +14,28 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Get this fork
 
-The Samsung integration is available in the [source branch](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1). This fork has no published installer or portable release yet. The [original project's releases](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) and `winget install lippdev.ConsoleMode` install the upstream application, without this fork's Samsung changes. The built-in updater also still checks upstream releases.
+The fork is available online in its [source branch](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1). **No GitHub binary release of this fork has been published yet.** The [original project's releases](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) and `winget install lippdev.ConsoleMode` install the upstream application without these Samsung changes. The built-in updater now checks [this fork's releases](https://github.com/SENTII1337/consolemode/releases).
 
-To build on **Windows** with the **.NET 8 SDK**:
+Packaging produces two local, self-contained files:
+
+- **`dist/ConsoleMode-Portable-x64.exe`**: one EXE; the first start extracts its bundled components locally, and configuration stays in `ConsoleMode_Data` beside the EXE.
+- **`dist/ConsoleMode-Setup-x64.exe`**: the per-user installer; configuration stays in `%LOCALAPPDATA%\ConsoleMode`.
+
+Neither package requires a separately installed .NET or Windows App SDK runtime. Building them requires Windows, the .NET 8 SDK and Inno Setup:
 
 ```powershell
-dotnet build src/ConsoleMode/ConsoleMode.csproj -c Release -r win-x64 -p:Platform=x64
+.\build\Publish-ConsoleMode.ps1
 ```
 
-Run `ConsoleMode.exe` from `src/ConsoleMode/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64/`, keeping the output files together. See the [build guide](docs/GUIDE.md#build-from-source-windows) for packaging and development.
+See the [build guide](docs/GUIDE.md#build-from-source-windows) for prerequisites and optional local compiler paths.
 
 Windows 10 or 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) or the Xbox app. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) is optional, for the FPS limit and the FPS counter.
+
+## First-run setup and Polish
+
+On the first interactive launch, a three-step wizard helps you choose the TV, game display and display mode, then the launcher and a TV test. Nothing is applied to the Windows display layout until you start a session. You can reopen it from **System → App → First-run setup**.
+
+**Polski** is available throughout the app and installer. Polish Windows or a Polish installer choice selects it automatically; you can also choose it under **System → App → Language**. The language picker includes all seven supported languages.
 
 ## Samsung Tizen setup
 
@@ -37,6 +48,8 @@ Windows 10 or 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [
 The local network carries TV control commands; **picture and audio travel over HDMI**. Automatic input detection uses EDID for a direct connection to **HDMI 1–4**. Receivers, adapters or missing display data can prevent detection. Q77D protocol checks confirmed power-on and HDMI selection; compatibility with every Tizen model or firmware is not guaranteed. Failed TV preparation or an unavailable game display stops startup and restores any display changes.
 
 For **wake only**, keep the MAC and leave the Samsung TV address blank. This mode sends a wake signal without confirming the TV's response or selecting HDMI. Samsung power-off on return is not implemented. See the [complete TV guide](docs/GUIDE.md#tv-control).
+
+If DHCP changes the TV address, the app can search again and recover the same TV by its saved device identity or active MAC. It keeps the pairing across IP changes and does not silently substitute another TV. This recovery still needs checking on each network and TV model.
 
 ## Return to the PC
 
@@ -72,7 +85,7 @@ You pick the controller shortcuts yourself: none is on at first, the tour the ap
 - **Per-game profiles** for Steam games (resolution, HDR, FPS limit and audio) and the controller's battery on screen
 - Puts the **desktop icons** and the **mouse pointer** back where they were, can let the controller **wake the PC**, and restores the desk on the next start if a session was cut short
 - Automation with `consolemode://start` / `stop` / `menu` links (Stream Deck, scripts) and a [local control API](docs/GUIDE.md#local-control-api)
-- English, Portuguese, Spanish, German, French and Russian
+- English, Portuguese, Spanish, German, French, Russian and Polish
 
 ## What's new in 1.7.0
 

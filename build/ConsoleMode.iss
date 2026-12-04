@@ -4,6 +4,9 @@
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
+#ifndef AppNumericVersion
+  #define AppNumericVersion "0.0.0.0"
+#endif
 #ifndef SourceDir
   #error SourceDir (the dotnet publish folder) is required
 #endif
@@ -22,18 +25,26 @@
 AppId={{6C1C3E8B-4F0E-4E0B-9C62-3A7E1D0C5B21}
 AppName={#AppName}
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppNumericVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=lippdev
-AppPublisherURL=https://github.com/lippdev/consolemode
-AppSupportURL=https://github.com/lippdev/consolemode/issues
-AppUpdatesURL=https://github.com/lippdev/consolemode/releases
+AppPublisher=SENTII1337
+AppPublisherURL=https://github.com/SENTII1337/consolemode
+AppSupportURL=https://github.com/SENTII1337/consolemode/issues
+AppUpdatesURL=https://github.com/SENTII1337/consolemode/releases
 DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 DisableDirPage=auto
 PrivilegesRequired=lowest
+#if Arch == "arm64"
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
+#elif Arch == "x86"
+ArchitecturesAllowed=x86compatible
+#else
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+#endif
 OutputDir={#OutputDir}
 OutputBaseFilename=ConsoleMode-Setup-{#Arch}
 SetupIconFile=..\assets\icon.ico
@@ -58,6 +69,7 @@ Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
 
 [CustomMessages]
 ptbr.OneClickShortcut=Atalho "Console Mode 1 Click" na Área de Trabalho (entra no modo console com 1 clique)
@@ -78,6 +90,9 @@ fr.LaunchApp=Ouvrir Console Mode
 ru.OneClickShortcut=Ярлык «Console Mode 1 Click» на рабочем столе (режим консоли в один клик)
 ru.StartWithWindows=Запускать вместе с Windows (в области уведомлений)
 ru.LaunchApp=Открыть Console Mode
+pl.OneClickShortcut=Utwórz skrót „Console Mode 1 Click” na pulpicie
+pl.StartWithWindows=Uruchamiaj Console Mode wraz z systemem Windows
+pl.LaunchApp=Uruchom Console Mode
 
 [Tasks]
 Name: "oneclick"; Description: "{cm:OneClickShortcut}"; Flags: unchecked
@@ -104,6 +119,7 @@ Root: HKCU; Subkey: "Software\ConsoleMode"; ValueType: string; ValueName: "Langu
 Root: HKCU; Subkey: "Software\ConsoleMode"; ValueType: string; ValueName: "Language"; ValueData: "de-DE"; Languages: de; Flags: uninsdeletekeyifempty uninsdeletevalue
 Root: HKCU; Subkey: "Software\ConsoleMode"; ValueType: string; ValueName: "Language"; ValueData: "fr-FR"; Languages: fr; Flags: uninsdeletekeyifempty uninsdeletevalue
 Root: HKCU; Subkey: "Software\ConsoleMode"; ValueType: string; ValueName: "Language"; ValueData: "ru-RU"; Languages: ru; Flags: uninsdeletekeyifempty uninsdeletevalue
+Root: HKCU; Subkey: "Software\ConsoleMode"; ValueType: string; ValueName: "Language"; ValueData: "pl-PL"; Languages: pl; Flags: uninsdeletekeyifempty uninsdeletevalue
 ; consolemode://start|stop|show links (ProtocolService registers the same keys at startup).
 Root: HKCU; Subkey: "Software\Classes\consolemode"; ValueType: string; ValueData: "URL:Console Mode"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\consolemode"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""

@@ -106,11 +106,17 @@ public partial class App : Application
             }
             finally
             {
-                _ = ViewModel.FinishIntroAsync();
+                await ViewModel.FinishIntroAsync();
             }
 
+            if (!autoStart && !trayOnly) await ViewModel.OfferSetupAsync();
+
             if (autoStart && !await ViewModel.TryAutoStartAsync())
+            {
                 _window.Activate();
+                await Task.Yield();
+                await ViewModel.OfferSetupAsync();
+            }
         }
         catch (Exception ex)
         {

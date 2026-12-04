@@ -18,9 +18,17 @@ El [código de este fork](https://github.com/SENTII1337/consolemode/tree/feat/sa
 
 Las [releases del proyecto original de lippdev](https://github.com/lippdev/consolemode/releases/latest), incluidas las distribuidas por `winget install lippdev.ConsoleMode`, pertenecen al proyecto original y **no incluyen esta integración Samsung Tizen**.
 
-El actualizador integrado sigue consultando las releases del proyecto original; instalar una de ellas sustituiría la compilación del fork por una que no contiene estos cambios Samsung.
+El actualizador ahora consulta las [releases de este fork](https://github.com/SENTII1337/consolemode/releases).
+
+El empaquetado genera dos archivos locales con sus componentes incluidos: **`dist/ConsoleMode-Portable-x64.exe`** y **`dist/ConsoleMode-Setup-x64.exe`**. No necesitan instalar por separado los runtimes de .NET ni Windows App SDK. El portable extrae sus componentes localmente en el primer inicio y guarda la configuración en `ConsoleMode_Data` junto al EXE; el instalador la guarda en `%LOCALAPPDATA%\ConsoleMode`. Los archivos todavía no están publicados en GitHub; la rama enlazada arriba contiene el código fuente.
 
 Windows 10 u 11, más [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) o la aplicación Xbox. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) es opcional, para el límite de FPS y el contador de FPS.
+
+## Configuración inicial e idioma polaco
+
+La primera apertura interactiva muestra un asistente de tres pasos: TV, pantalla y modo de vídeo, e iniciador con prueba de la TV. El escritorio de Windows solo cambia al iniciar una sesión. Puedes repetirlo desde **Sistema → Aplicación → Configuración inicial**.
+
+La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamente con Windows en polaco o al elegirlo en el instalador, y también desde **Sistema → Aplicación → Idioma**. Ahora hay siete idiomas disponibles.
 
 ## Samsung Tizen
 
@@ -49,6 +57,8 @@ Los atajos del mando los eliges tú: al principio no hay ninguno activado, el re
 | Mantén tu atajo del **menú** | Menú sobre el juego: ventanas abiertas, explorador de archivos, volumen, resolución, audio, FPS, HDR, salir | **Select + Y** (Create + △) |
 | Mantén tu atajo para **volver al PC** | Volver al PC | **Start + Select** (Options + Create) |
 
+Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar la misma TV por su identidad guardada o MAC activo. Conserva la vinculación al cambiar el IP y no sustituye silenciosamente la TV por otra. Hay que comprobar esta recuperación en cada red y modelo.
+
 ## Volver al PC
 
 Pulsa **Volver al PC (Back to the PC)** en Console Mode o elige **Restaurar configuración (Restore setup)** en el menú de su icono junto al reloj de Windows. Al salir de Steam Big Picture o de Playnite, la aplicación también restaura automáticamente las pantallas, el audio y la resolución.
@@ -66,7 +76,7 @@ El atajo del mando para volver al PC solo funciona si lo configuras en **Sistema
 - **Menú de la sesión** sobre el juego: cambia o cierra las ventanas abiertas, ajusta volumen, resolución, audio, FPS y HDR, oculta el puntero del ratón o muévelo con el mando, y explora tus archivos con [ControlFS](https://github.com/nextestudios/ControlFS) y la web con [JoyChromium](https://github.com/lippdev/joychromium)
 - Una interfaz al estilo de las consolas, hecha para la TV, que también funciona con ratón y teclado (pantalla completa, mandos de Xbox y PlayStation, pestañas con LB/RB, un fondo de pantalla propio o tus portadas de Steam de fondo), con un recorrido guiado la primera vez que la abres
 - Automatización con los enlaces `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) y una [API de control local](docs/GUIDE.es-ES.md#api-de-control-local)
-- Inglés, portugués, español, alemán, francés y ruso
+- Inglés, portugués, español, alemán, francés, ruso y polaco
 
 Las novedades de cada versión están en el [CHANGELOG.en-US.md](CHANGELOG.en-US.md) (en inglés).
 
