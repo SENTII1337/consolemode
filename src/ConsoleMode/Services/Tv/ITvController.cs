@@ -13,4 +13,9 @@ public interface ITvController
 }
 
 /// <summary>A failure worth showing to the user as is (already localized).</summary>
-public sealed class TvControlException(string message) : Exception(message);
+public sealed class TvControlException(string message, string? rpcMethod = null, int? rpcCode = null) : Exception(message)
+{
+    /// <summary>Safe protocol diagnostics; request payloads and access tokens are never included.</summary>
+    public string? RpcMethod { get; } = rpcMethod;
+    public int? RpcCode { get; } = rpcCode;
+}

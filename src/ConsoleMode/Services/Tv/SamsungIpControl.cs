@@ -7,9 +7,12 @@ using System.Text.Json;
 namespace ConsoleMode.Services.Tv;
 
 /// <summary>Samsung consumer IP Remote, HTTPS JSON-RPC on port 1516 (2020+).</summary>
-public sealed class SamsungIpControl(HttpClient http, Uri endpoint)
+public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
+    TimeSpan? selectionTimeout = null, TimeSpan? retryDelay = null)
 {
     private int _id;
+    private readonly TimeSpan _selectionTimeout = PositiveDuration(selectionTimeout ?? TimeSpan.FromSeconds(15), nameof(selectionTimeout));
+    private readonly TimeSpan _retryDelay = PositiveDuration(retryDelay ?? TimeSpan.FromMilliseconds(500), nameof(retryDelay));
     public bool AuthorizationRejected { get; private set; }
 
     public static Uri Endpoint(string host)
@@ -81,16 +84,65 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint)
     {
         if (input is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(input));
         var source = $"HDMI{input}";
-        var before = await CallAsync("getTVStates", token, null, ct);
-        if (IsSource(before, source)) return;
-        await CallAsync("inputSourceControl", token, source, ct);
-        for (var attempt = 0; attempt < 4; attempt++)
+        using var selection = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        selection.CancelAfter(_selectionTimeout);
+        Exception? lastTransient = null;
+        var currentMethod = "inputSourceControl";
+        try
         {
-            await Task.Delay(500, ct);
-            if (IsSource(await CallAsync("getTVStates", token, null, ct), source)) return;
+            // Standby can report a cached HDMI source while Smart Hub is still visible.
+            // Always send the explicit, idempotent source command after confirmed power-on.
+            while (true)
+            {
+                try
+                {
+                    await CallAsync("inputSourceControl", token, source, selection.Token);
+                    break;
+                }
+                catch (Exception ex) when (CanRetryInput(ex, selection.Token))
+                {
+                    lastTransient = ex;
+                    await Task.Delay(_retryDelay, selection.Token);
+                }
+            }
+
+            currentMethod = "getTVStates";
+            lastTransient = null;
+            while (true)
+            {
+                await Task.Delay(_retryDelay, selection.Token);
+                try
+                {
+                    if (IsSource(await CallAsync("getTVStates", token, null, selection.Token), source)) return;
+                }
+                catch (Exception ex) when (CanRetryInput(ex, selection.Token))
+                {
+                    lastTransient = ex;
+                }
+            }
         }
-        throw new TvControlException(LocalizationService.Get("TvSamsungInputUnconfirmed", input));
+        catch (Exception ex) when (selection.IsCancellationRequested && ex is HttpRequestException or HttpIOException or OperationCanceledException)
+        {
+            ct.ThrowIfCancellationRequested();
+            throw new TvControlException(LocalizationService.Get("TvSamsungInputUnconfirmed", input),
+                currentMethod, (lastTransient as TvControlException)?.RpcCode);
+        }
     }
+
+    private static bool CanRetryInput(Exception error, CancellationToken selectionToken) => !selectionToken.IsCancellationRequested && error switch
+    {
+        TvControlException rpc => rpc.RpcCode is -32002 or -32003,
+        // Q77D may reset the TLS connection after confirming powerOn while its input
+        // service is still booting. Only transport failures and per-call timeouts retry.
+        HttpRequestException => true,
+        HttpIOException => true,
+        OperationCanceledException => true,
+        _ => false
+    };
+
+    private static TimeSpan PositiveDuration(TimeSpan value, string name) =>
+        value > TimeSpan.Zero && value.TotalMilliseconds <= int.MaxValue
+            ? value : throw new ArgumentOutOfRangeException(name);
 
     private static bool IsSource(JsonElement result, string source) =>
         result.ValueKind == JsonValueKind.Object && result.TryGetProperty("inputSource", out var value)
@@ -127,23 +179,27 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint)
         int read;
         while ((read = await stream.ReadAsync(buffer, timeout.Token)) > 0)
         {
-            if (content.Length + read > 65536) throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"));
+            if (content.Length + read > 65536) throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"), method);
             content.Write(buffer, 0, read);
         }
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
         {
             AuthorizationRejected = true;
-            throw new TvControlException(LocalizationService.Get("TvSamsungPairRequired"));
+            throw new TvControlException(LocalizationService.Get("TvSamsungPairRequired"), method);
         }
         JsonDocument json;
         try { json = JsonDocument.Parse(content.ToArray()); }
         catch (JsonException)
         {
-            throw ResponseFailure(response);
+            throw ResponseFailure(response, method);
         }
         using var document = json;
         var root = json.RootElement;
-        if (root.ValueKind != JsonValueKind.Object) throw ResponseFailure(response);
+        if (root.ValueKind != JsonValueKind.Object) throw ResponseFailure(response, method);
+        // Q77D echoes numeric request ids as JSON strings. Some firmware omits the id.
+        // Validate error responses too, before deciding whether their code permits retry.
+        if (root.TryGetProperty("id", out var replyId) && !MatchesId(replyId, id))
+            throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"), method);
         if (root.TryGetProperty("error", out var error) || root.TryGetProperty("code", out _))
         {
             if (error.ValueKind != JsonValueKind.Object) error = root;
@@ -155,14 +211,11 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint)
                 -32010 or -32700 => "TvSamsungPairRequired",
                 -32601 or -32001 => method == "powerControl" ? "TvSamsungPowerUnconfirmed" : "TvSamsungInputUnsupported",
                 _ => "TvSamsungIpFailure"
-            }));
+            }), method, code);
         }
-        if (!response.IsSuccessStatusCode) throw ResponseFailure(response);
-        // Q77D echoes numeric request ids as JSON strings. Some firmware omits the id.
-        // Calls are sequential; reject a mismatched id whenever one is supplied.
-        if (root.TryGetProperty("id", out var replyId) && !MatchesId(replyId, id)
-            || !root.TryGetProperty("result", out var result))
-            throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"));
+        if (!response.IsSuccessStatusCode) throw ResponseFailure(response, method);
+        if (!root.TryGetProperty("result", out var result))
+            throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"), method);
         return result.Clone();
     }
 
@@ -173,7 +226,7 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint)
         _ => false
     };
 
-    private static TvControlException ResponseFailure(HttpResponseMessage response) => new(
+    private static TvControlException ResponseFailure(HttpResponseMessage response, string method) => new(
         response.IsSuccessStatusCode ? LocalizationService.Get("TvSamsungIpFailure")
-            : LocalizationService.Get("TvSamsungHttpFailure", (int)response.StatusCode));
+            : LocalizationService.Get("TvSamsungHttpFailure", (int)response.StatusCode), method);
 }

@@ -4,6 +4,10 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Corrigida a navegação por controle após abrir o menu em tela cheia com PS/Xbox: direção e confirmação funcionam sem clicar com o mouse quando o menu está em primeiro plano. O menu continua sendo uma janela normal sob o iniciador escolhido. (PR pendente)
+
+- Aguardar o controle HDMI ficar pronto após acordar a Samsung, repetindo falhas temporárias de conexão e estado da TV por até 15 segundos. A entrada detectada sempre é enviada explicitamente, sem confiar na fonte memorizada; as telas do Windows só mudam após confirmar o HDMI por nova leitura. (PR pendente)
+
 - A ação de menu configurada para PS/Xbox agora abre a Home em tela cheia no PC e na TV, preservando o estado de tela cheia original do PC ao voltar de uma sessão na TV. (PR pendente)
 
 - Adicionada sessão opcional com o menu do Console Mode: PS/Xbox pode abrir primeiro a janela principal; o app move seu próprio menu para a TV preparada e só abre iniciadores externos quando solicitados. Fechar Steam Big Picture, Playnite ou o app acompanhado volta ao menu na TV; Voltar ao PC restaura a mesa e a janela. O início direto anterior continua disponível. (PR pendente)

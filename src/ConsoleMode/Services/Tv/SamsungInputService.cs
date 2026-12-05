@@ -104,6 +104,11 @@ internal static class SamsungInputService
                 foreach (var name in tokenNames) File.Delete(Path.Combine(AppPaths.DataDir, name));
                 throw;
             }
+            catch (TvControlException ex)
+            {
+                AppLog.Write($"TV Samsung: seleção HDMI não confirmada; método={ex.RpcMethod ?? "desconhecido"}, código={ex.RpcCode?.ToString() ?? "sem código RPC"}");
+                throw;
+            }
             config.SamsungDetectedInput = input;
             AppLog.Write($"TV Samsung: ligada (powerOn); entrada HDMI {input} detectada no EDID e confirmada pela TV");
         }
@@ -119,7 +124,11 @@ internal static class SamsungInputService
             ct.ThrowIfCancellationRequested();
             var monitor = monitors.Find(stableId, forceRefresh: true);
             if (monitor is not null && monitor.ShortId.StartsWith("SAM", StringComparison.OrdinalIgnoreCase)
-                && monitor.HdmiInput is int input) return input;
+                && monitor.HdmiInput is int input)
+            {
+                AppLog.Write($"TV Samsung: entrada HDMI {input} detectada nos dados EDID da tela selecionada");
+                return input;
+            }
             await Task.Delay(500, ct);
         } while (Environment.TickCount64 < deadline);
         throw new TvControlException(LocalizationService.Get("TvSamsungInputUnknown"));

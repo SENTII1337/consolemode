@@ -35,7 +35,7 @@ public sealed partial class MainWindow : Window
             AppWindow.MoveAndResize(new(screen.X, screen.Y, screen.Width, screen.Height));
             AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
         }
-        Activate();
+        ActivateMenuForController();
     }
 
     public void RestoreDesktopPlacement()
@@ -47,7 +47,7 @@ public sealed partial class MainWindow : Window
         if (_desktopMaximized && AppWindow.Presenter is OverlappedPresenter previous) previous.Maximize();
         if (_desktopFullscreen) AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
         _desktopBounds = null;
-        Activate();
+        ActivateMenuForController();
     }
 
     public void ShowForCurrentSession()
@@ -61,11 +61,20 @@ public sealed partial class MainWindow : Window
         {
             ViewModel.ConsoleTabIndex = MainViewModel.HomeTabIndex;
             AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-            Activate();
+            ActivateMenuForController();
             return;
         }
         Activate();
         Native.NativeWindows.ShowWindow(WindowNative.GetWindowHandle(this), 9);
+        ActivateMenuForController();
+    }
+
+    private void ActivateMenuForController()
+    {
+        Activate();
+        var foreground = Native.WindowSwitcher.Activate(WindowNative.GetWindowHandle(this));
+        AppLog.Write($"Menu Console Mode: janela em primeiro plano={foreground}");
+        HomeView.RestoreControllerFocus();
     }
 
     public MainWindow(MainViewModel viewModel)

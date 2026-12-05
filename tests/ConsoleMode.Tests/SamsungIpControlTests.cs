@@ -24,12 +24,17 @@ public sealed class SamsungIpControlTests
 
     private sealed class RawHandler(HttpStatusCode status, string body) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
-            Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body) });
+        public int Calls { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Calls++;
+            return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body) });
+        }
     }
 
     private static object Result(JsonElement request, object value) => new { id = request.GetProperty("id").GetInt32(), result = value };
-    private static SamsungIpControl Remote(HttpClient http) => new(http, SamsungIpControl.Endpoint("192.168.1.50"));
+    private static SamsungIpControl Remote(HttpClient http, TimeSpan? selectionTimeout = null, TimeSpan? retryDelay = null) =>
+        new(http, SamsungIpControl.Endpoint("192.168.1.50"), selectionTimeout, retryDelay);
 
     [Fact]
     public async Task Pairing_omits_params_and_returns_token()
@@ -68,7 +73,7 @@ public sealed class SamsungIpControlTests
         var token = await remote.PairAsync(default);
         Assert.Equal("test-token", token);
         await remote.SelectAsync(token, 3, default);
-        Assert.Equal(4, handler.Requests.Count);
+        Assert.Equal(3, handler.Requests.Count);
     }
 
     [Fact]
@@ -77,7 +82,7 @@ public sealed class SamsungIpControlTests
         using var handler = new Handler(_ => new { result = new { inputSource = "HDMI3" } });
         using var http = new HttpClient(handler);
         await Remote(http).SelectAsync("test-token", 3, default);
-        Assert.Single(handler.Requests);
+        Assert.Equal(new[] { "inputSourceControl", "getTVStates" }, handler.Requests.Select(r => r.GetProperty("method").GetString()));
     }
 
     [Theory]
@@ -138,17 +143,242 @@ public sealed class SamsungIpControlTests
         });
         using var http = new HttpClient(handler);
         await Remote(http).SelectAsync("test-token", 3, default);
-        Assert.Equal(new[] { "getTVStates", "inputSourceControl", "getTVStates" }, handler.Requests.Select(r => r.GetProperty("method").GetString()));
-        Assert.Equal("HDMI3", handler.Requests[1].GetProperty("params").GetProperty("inputSource").GetString());
+        Assert.Equal(new[] { "inputSourceControl", "getTVStates" }, handler.Requests.Select(r => r.GetProperty("method").GetString()));
+        Assert.Equal("HDMI3", handler.Requests[0].GetProperty("params").GetProperty("inputSource").GetString());
         Assert.All(handler.Requests, r => Assert.Equal("test-token", r.GetProperty("params").GetProperty("AccessToken").GetString()));
     }
 
     [Fact]
-    public async Task Already_selected_input_is_not_changed()
+    public async Task Already_reported_input_still_receives_an_explicit_same_port_command_and_readback()
     {
         using var handler = new Handler(r => Result(r, new { inputSource = "HDMI3" }));
         using var http = new HttpClient(handler);
         await Remote(http).SelectAsync("token", 3, default);
+        Assert.Equal(new[] { "inputSourceControl", "getTVStates" }, handler.Requests.Select(r => r.GetProperty("method").GetString()));
+        Assert.Equal("HDMI3", handler.Requests[0].GetProperty("params").GetProperty("inputSource").GetString());
+    }
+
+    [Theory]
+    [InlineData(-32002)]
+    [InlineData(-32003)]
+    public async Task Transient_confirmation_reads_are_retried_after_the_input_command(int code)
+    {
+        var reads = 0;
+        using var handler = new Handler(r =>
+        {
+            if (r.GetProperty("method").GetString() == "getTVStates")
+                return ++reads == 1 ? new { code, message = "Starting" } : Result(r, new { inputSource = "HDMI3" });
+            Assert.Equal("inputSourceControl", r.GetProperty("method").GetString());
+            Assert.Equal("HDMI3", r.GetProperty("params").GetProperty("inputSource").GetString());
+            return Result(r, new { inputSource = "HDMI3" });
+        });
+        using var http = new HttpClient(handler);
+
+        await Remote(http, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(5)).SelectAsync("test-token", 3, default);
+
+        Assert.Equal(new[] { "inputSourceControl", "getTVStates", "getTVStates" },
+            handler.Requests.Select(r => r.GetProperty("method").GetString()));
+    }
+
+    [Theory]
+    [InlineData(-32002)]
+    [InlineData(-32003)]
+    public async Task Transient_input_setter_is_retried_and_success_still_needs_readback(int code)
+    {
+        var attempts = 0;
+        using var handler = new Handler(r =>
+        {
+            if (r.GetProperty("method").GetString() == "inputSourceControl")
+                return ++attempts == 1 ? new { code, message = "Starting" } : Result(r, new { inputSource = "HDMI3" });
+            return Result(r, new { inputSource = attempts >= 2 ? "HDMI3" : "TV" });
+        });
+        using var http = new HttpClient(handler);
+
+        await Remote(http, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(5)).SelectAsync("test-token", 3, default);
+
+        Assert.Equal(2, attempts);
+        Assert.Equal("getTVStates", handler.Requests[^1].GetProperty("method").GetString());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Transport_warmup_during_confirmation_still_verifies_the_explicit_input_command(int failure)
+    {
+        var reads = 0;
+        using var handler = new Handler(r =>
+        {
+            if (r.GetProperty("method").GetString() == "getTVStates" && ++reads == 1)
+                throw WarmupFailure(failure);
+            return Result(r, new { inputSource = "HDMI3" });
+        });
+        using var http = new HttpClient(handler);
+
+        await Remote(http, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(5)).SelectAsync("test-token", 3, default);
+
+        Assert.Equal(new[] { "inputSourceControl", "getTVStates", "getTVStates" },
+            handler.Requests.Select(r => r.GetProperty("method").GetString()));
+        Assert.Equal("HDMI3", handler.Requests[0].GetProperty("params").GetProperty("inputSource").GetString());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Transport_warmup_during_input_command_is_retried_before_readback(int failure)
+    {
+        var attempts = 0;
+        using var handler = new Handler(r =>
+        {
+            if (r.GetProperty("method").GetString() == "inputSourceControl" && ++attempts == 1)
+                throw WarmupFailure(failure);
+            return Result(r, new { inputSource = attempts >= 2 ? "HDMI3" : "TV" });
+        });
+        using var http = new HttpClient(handler);
+
+        await Remote(http, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(5)).SelectAsync("test-token", 3, default);
+
+        Assert.Equal(new[] { "inputSourceControl", "inputSourceControl", "getTVStates" },
+            handler.Requests.Select(r => r.GetProperty("method").GetString()));
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    [InlineData(2, true)]
+    public async Task Persistent_transport_warmup_has_a_selection_deadline_and_never_claims_success(int failure, bool duringReadback)
+    {
+        var selected = false;
+        using var handler = new Handler(r =>
+        {
+            var setter = r.GetProperty("method").GetString() == "inputSourceControl";
+            if (duringReadback ? selected && !setter : setter) throw WarmupFailure(failure);
+            if (setter) selected = true;
+            return Result(r, new { inputSource = "TV" });
+        });
+        using var http = new HttpClient(handler);
+        var remote = Remote(http, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(5));
+
+        var ex = await Assert.ThrowsAsync<TvControlException>(() =>
+            remote.SelectAsync("test-token", 3, default).WaitAsync(TimeSpan.FromSeconds(5)));
+
+        Assert.Equal(ConsoleMode.Services.LocalizationService.Get("TvSamsungInputUnconfirmed", 3), ex.Message);
+        Assert.Equal(duringReadback ? "getTVStates" : "inputSourceControl", ex.RpcMethod);
+        Assert.Null(ex.RpcCode);
+        Assert.False(remote.AuthorizationRejected);
+        if (duringReadback) Assert.Single(handler.Requests, r => r.GetProperty("method").GetString() == "inputSourceControl");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Caller_cancellation_with_a_transport_failure_is_not_retried_or_replaced(int failure)
+    {
+        using var cancellation = new CancellationTokenSource();
+        using var handler = new Handler(_ =>
+        {
+            cancellation.Cancel();
+            throw WarmupFailure(failure);
+        });
+        using var http = new HttpClient(handler);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Remote(http).SelectAsync("test-token", 3, cancellation.Token));
+
+        Assert.Single(handler.Requests);
+    }
+
+    private static Exception WarmupFailure(int failure) => failure switch
+    {
+        0 => new HttpRequestException("Simulated connection reset"),
+        1 => new TaskCanceledException("Simulated per-call timeout"),
+        _ => new HttpIOException(HttpRequestError.ResponseEnded, "Simulated truncated response")
+    };
+
+    [Fact]
+    public async Task Unsupported_input_setter_fails_without_retry_and_keeps_safe_diagnostics()
+    {
+        using var handler = new Handler(r => r.GetProperty("method").GetString() == "getTVStates"
+            ? Result(r, new { inputSource = "TV" }) : new { code = -32601, message = "Not supported" });
+        using var http = new HttpClient(handler);
+
+        var ex = await Assert.ThrowsAsync<TvControlException>(() => Remote(http).SelectAsync("test-token", 3, default));
+
+        Assert.Equal("inputSourceControl", ex.RpcMethod);
+        Assert.Equal(-32601, ex.RpcCode);
+        Assert.Single(handler.Requests);
+        Assert.DoesNotContain("test-token", ex.Message);
+    }
+
+    [Theory]
+    [InlineData(-32010)]
+    [InlineData(-32700)]
+    public async Task Authorization_rejection_during_input_command_never_retries_or_reads_confirmation(int code)
+    {
+        using var handler = new Handler(_ => new { code, message = "Rejected" });
+        using var http = new HttpClient(handler);
+        var remote = Remote(http);
+
+        var ex = await Assert.ThrowsAsync<TvControlException>(() => remote.SelectAsync("test-token", 3, default));
+
+        Assert.True(remote.AuthorizationRejected);
+        Assert.Equal("inputSourceControl", ex.RpcMethod);
+        Assert.Equal(code, ex.RpcCode);
+        Assert.Single(handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("{\"id\":999,\"result\":{\"inputSource\":\"HDMI3\"}}")]
+    [InlineData("{\"id\":999,\"error\":{\"code\":-32002}}")]
+    public async Task Malformed_or_mismatched_input_response_is_never_retried_or_bypassed(string body)
+    {
+        using var handler = new RawHandler(HttpStatusCode.OK, body);
+        using var http = new HttpClient(handler);
+
+        var ex = await Assert.ThrowsAsync<TvControlException>(() => Remote(http).SelectAsync("test-token", 3, default));
+
+        Assert.Equal("inputSourceControl", ex.RpcMethod);
+        Assert.Null(ex.RpcCode);
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(-32002)]
+    [InlineData(-32003)]
+    public async Task Persistent_boot_errors_stop_at_the_selection_deadline_without_claiming_success(int code)
+    {
+        using var handler = new Handler(_ => new { code, message = "Still starting" });
+        using var http = new HttpClient(handler);
+        var remote = Remote(http, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(5));
+
+        var ex = await Assert.ThrowsAsync<TvControlException>(() =>
+            remote.SelectAsync("test-token", 3, default).WaitAsync(TimeSpan.FromSeconds(5)));
+
+        Assert.Equal(ConsoleMode.Services.LocalizationService.Get("TvSamsungInputUnconfirmed", 3), ex.Message);
+        Assert.Equal(code, ex.RpcCode);
+        Assert.False(remote.AuthorizationRejected);
+    }
+
+    [Fact]
+    public async Task Caller_cancellation_during_selection_propagates_and_stops_commands()
+    {
+        using var cancellation = new CancellationTokenSource();
+        using var handler = new Handler(r =>
+        {
+            if (r.GetProperty("method").GetString() == "inputSourceControl") cancellation.Cancel();
+            return Result(r, new { inputSource = "TV" });
+        });
+        using var http = new HttpClient(handler);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Remote(http).SelectAsync("test-token", 3, cancellation.Token));
+
         Assert.Single(handler.Requests);
     }
 
@@ -174,7 +404,7 @@ public sealed class SamsungIpControlTests
                 panelOn = powerRequested && powerReads >= 3;
                 return Result(r, new { power = panelOn ? "powerOn" : "powerOff" });
             }
-            Assert.Equal("getTVStates", method);
+            Assert.Contains(method, new[] { "inputSourceControl", "getTVStates" });
             Assert.True(panelOn, "A stored HDMI3 value must not bypass panel power verification.");
             return Result(r, new { inputSource = "HDMI3" });
         });
@@ -257,7 +487,7 @@ public sealed class SamsungIpControlTests
         using var handler = new Handler(r => r.GetProperty("method").GetString() switch
         {
             "powerControl" => Result(r, new { power = "powerOn" }),
-            "getTVStates" => Result(r, new { inputSource = "HDMI3" }),
+            "inputSourceControl" or "getTVStates" => Result(r, new { inputSource = "HDMI3" }),
             _ => throw new InvalidOperationException("Unexpected command for an already ready TV.")
         });
         using var http = new HttpClient(handler);
@@ -325,8 +555,9 @@ public sealed class SamsungIpControlTests
     [Theory]
     [InlineData(-32601)]
     [InlineData(-32010)]
-    [InlineData(-32002)]
-    public async Task Tv_error_never_becomes_success(int code)
+    [InlineData(-32001)]
+    [InlineData(-32000)]
+    public async Task Non_transient_tv_error_never_becomes_success(int code)
     {
         using var handler = new Handler(r => new { id = r.GetProperty("id").GetInt32(), error = new { code } });
         using var http = new HttpClient(handler);
@@ -339,7 +570,9 @@ public sealed class SamsungIpControlTests
     {
         using var handler = new Handler(r => Result(r, new { inputSource = "TV" }));
         using var http = new HttpClient(handler);
-        await Assert.ThrowsAsync<TvControlException>(() => Remote(http).SelectAsync("token", 3, default));
+        var ex = await Assert.ThrowsAsync<TvControlException>(() =>
+            Remote(http, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(5)).SelectAsync("token", 3, default));
+        Assert.Equal(ConsoleMode.Services.LocalizationService.Get("TvSamsungInputUnconfirmed", 3), ex.Message);
     }
 
     [Fact]

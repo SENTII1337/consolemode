@@ -866,3 +866,25 @@ Os testes físicos abaixo estão pendentes. Os testes de política e a compilaç
 
 - [ ] Com a ação de mostrar menu e o atalho configurados, pressionar PS / Xbox a partir da janela normal/restaurada, minimizada e oculta na bandeja: sempre abrir a Home em tela cheia no monitor do PC, sem iniciar a sessão na TV. Resultado: ______
 - [ ] A partir dessa Home em tela cheia no PC, iniciar a sessão com menu na TV e depois Voltar ao PC: restaurar os monitores e preservar o estado de tela cheia que a janela tinha no PC. Resultado: ______
+
+
+### HDMI Samsung ainda inicializando após o despertar
+
+Os testes físicos completos abaixo estão pendentes. Uma verificação local do protocolo em Q77D confirmou a sequência fonte TV → espera → ligar → HDMI 3 por nova leitura; isso não comprova o início completo com monitores, menu, áudio e controle. Uma resposta de energia ligada ou a aceitação do comando de entrada não substitui a confirmação posterior do HDMI correto.
+
+- [ ] TV pareada em espera, imediatamente após desligar e após espera longa: iniciar a sessão, observar o painel ligar e aguardar a entrada detectada no EDID. Conferir que as telas do Windows só são alteradas depois da confirmação do HDMI. Resultado: ______
+- [ ] Antes de desligar, deixar a TV em outro HDMI, canal de TV ou aplicativo interno: ao iniciar a sessão, selecionar a entrada física do PC, sem alternar entradas por tentativa. Resultado: ______
+- [ ] Mesmo com a TV já ligada e informando o HDMI correto, enviar explicitamente a entrada detectada e conferir por nova leitura; o comando deve ser idempotente, sem alternar para outra fonte. Com outra entrada selecionada, confirmar a mudança antes de liberar o menu/launcher. Resultado: ______
+- [ ] Nos testes simulados HTTP, confirmar a sequência após `powerOn`: comando explícito da entrada detectada, seguido de nova leitura; não consultar a fonte memorizada para pular o comando. Perda/reset de conexão no envio ou na confirmação não permite anunciar sucesso sem leitura posterior correspondente. Resultado: ______
+- [ ] Nos testes simulados, provocar conexão temporariamente indisponível e erro transitório de estado no comando/leitura HDMI: repetir dentro do limite de 15 segundos, sem manter a interface bloqueada indefinidamente. Ao exceder o limite ou nunca confirmar a entrada, não anunciar sucesso nem alterar os monitores. Resultado: ______
+- [ ] Token expirado, acesso recusado ou resposta malformada: falhar imediatamente sem repetir como se fosse inicialização temporária. Orientar nova autorização quando necessário, mantendo a mesa disponível e sem expor o token no log. Resultado: ______
+
+
+### Foco do controle após abrir o menu com PS / Xbox
+
+Os testes físicos completos abaixo estão pendentes; não substituir por teste de lógica ou compilação.
+
+- [ ] Com Steam ou outra janela em primeiro plano, pressionar PS / Xbox com a ação de mostrar menu: abrir Console Mode em tela cheia e navegar imediatamente pelo direcional/analógico e confirmar com A/✕, sem clicar com o mouse. Repetir com a janela minimizada, na bandeja e já na Home. Resultado: ______
+- [ ] Em uma sessão nativa na TV, abrir o menu pelo PS / Xbox e conferir a mesma navegação imediata e confirmação com A/✕, inclusive ao voltar de um iniciador. Resultado: ______
+- [ ] Tirar o Console Mode do primeiro plano e pressionar direcional/A/✕: não operar a interface oculta ao fundo. Os atalhos globais configurados continuam seguindo sua própria ação. Voltar ao menu e manter o foco em um controle válido. Resultado: ______
+- [ ] Abrir o iniciador escolhido: ele fica à frente do menu; Console Mode não permanece como janela sempre no topo cobrindo Steam, Playnite ou o app. Ao fechar o iniciador, o menu volta a receber controle sem uso do mouse. Resultado: ______

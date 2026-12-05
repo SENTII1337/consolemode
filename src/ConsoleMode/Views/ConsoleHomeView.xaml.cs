@@ -141,6 +141,7 @@ public sealed partial class ConsoleHomeView : UserControl
                 // Back from another window: the tour's stop gets its full time again, bar and all.
                 if (_windowActive && !wasActive && ViewModel.IsConsoleTourOpen) StartTourCountdown();
                 RefreshNavigator();
+                if (_windowActive && !wasActive) RestoreControllerFocus(resetSelection: false);
             };
         RefreshNavigator();
         StartClock();
@@ -259,6 +260,26 @@ public sealed partial class ConsoleHomeView : UserControl
         var listen = _windowActive;
         if (listen && !_navigator.IsRunning) _navigator.Start();
         else if (!listen && _navigator.IsRunning) _navigator.Stop();
+    }
+
+    /// <summary>A PS/menu show can reuse the same tab, so no property-change event repairs its focus.</summary>
+    public void RestoreControllerFocus(bool resetSelection = true)
+    {
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (App.MainWindowInstance is not { } window) return;
+            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+            _windowActive = ConsoleMode.Native.NativeWindows.GetForegroundWindow() == hwnd;
+            ViewModel.IsMainWindowActive = _windowActive;
+            RefreshNavigator();
+            // Never enable background pad navigation or move focus behind a modal wizard.
+            if (!_windowActive || ViewModel.IsIntroShowing || ViewModel.IsSetupWizardOpen) return;
+            Root.UpdateLayout();
+            if (resetSelection || Root.XamlRoot is not { } root
+                || FocusManager.GetFocusedElement(root) is not Control control || !control.Focus(FocusState.Keyboard))
+                FocusDefault();
+            AppLog.Write($"Menu Console Mode: navegação por controle ativa={_navigator?.IsRunning == true}");
+        });
     }
 
     private void FocusDefault()

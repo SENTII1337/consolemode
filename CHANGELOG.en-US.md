@@ -4,6 +4,10 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Fix controller navigation after opening the full-screen menu with PS/Xbox, so directional input and confirmation work without a mouse click while the menu is in the foreground. The menu remains a normal window beneath the selected launcher. (PR pending)
+
+- Explicitly select the detected HDMI input after waking a Samsung, retrying temporary connection and TV-state errors for up to 15 seconds. A cached input or unavailable initial state no longer skips the command; Windows display changes still require confirmed HDMI readback. (PR pending)
+
 - The configured PS/Xbox menu action now opens Home full screen on the PC as well as on the TV, preserving the original PC full-screen state when returning from a TV session. (PR pending)
 
 - Add an optional Console Mode menu session: PS/Xbox can open the main menu first, the app moves its own menu to the prepared TV, and external launchers open only on request. Closing Steam Big Picture, Playnite or a watched app returns to the TV menu; Back to the PC restores the desktop and window. Existing direct launcher starts remain available. (PR pending)
