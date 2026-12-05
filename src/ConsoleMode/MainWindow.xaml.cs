@@ -11,6 +11,52 @@ namespace ConsoleMode;
 public sealed partial class MainWindow : Window
 {
     public MainViewModel ViewModel { get; }
+    private Windows.Graphics.RectInt32? _desktopBounds;
+    private bool _desktopMaximized;
+
+    public void CaptureDesktopPlacement()
+    {
+        if (_desktopBounds is not null) return;
+        _desktopBounds = new(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
+        _desktopMaximized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
+    }
+
+    public void ShowConsoleMenuOnTv(ConsoleMode.Models.ScreenRect? screen)
+    {
+        if (screen is not { Width: > 0, Height: > 0 })
+            throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
+        if (AppWindow.Presenter.Kind != AppWindowPresenterKind.FullScreen
+            || AppWindow.Position.X != screen.X || AppWindow.Position.Y != screen.Y)
+        {
+            AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
+            if (AppWindow.Presenter is OverlappedPresenter presenter) presenter.Restore();
+            AppWindow.MoveAndResize(new(screen.X, screen.Y, screen.Width, screen.Height));
+            AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+        }
+        Activate();
+    }
+
+    public void RestoreDesktopPlacement()
+    {
+        if (_desktopBounds is not { } bounds) return;
+        AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
+        if (AppWindow.Presenter is OverlappedPresenter presenter) presenter.Restore();
+        AppWindow.MoveAndResize(bounds);
+        if (_desktopMaximized && AppWindow.Presenter is OverlappedPresenter previous) previous.Maximize();
+        _desktopBounds = null;
+        Activate();
+    }
+
+    public void ShowForCurrentSession()
+    {
+        if (ViewModel.IsNativeConsoleMenu)
+        {
+            ShowConsoleMenuOnTv(ViewModel.Engine.State.FocusMonitorRect);
+            return;
+        }
+        Activate();
+        Native.NativeWindows.ShowWindow(WindowNative.GetWindowHandle(this), 9);
+    }
 
     public MainWindow(MainViewModel viewModel)
     {

@@ -151,7 +151,7 @@
   "ControllerWakeFailed": "Konnte nicht eingeschaltet werden. Details stehen im Protokoll.",
   "ControllerWakeGone": "Das Gerät war beim Einschalten nicht mehr da (wurde es getrennt?). Schließe es wieder an und versuche es erneut.",
   "ControllerWakeUnavailable": "Nicht verfügbar",
-  "HomeButtonShortPressCard": "Kurzer Druck auf die Xbox-Taste",
+  "HomeButtonShortPressCard": "Kurzer Druck auf die PS- / Xbox-Taste",
   "HomeButtonShortPressDescription": "Einfach drücken, nicht gedrückt halten. Deaktiviert die Controller-Tastenkombination für die Game Bar in Windows (Win+G funktioniert weiterhin).",
   "HomeButtonSteamHint": "Steam ist geöffnet und verwendet ebenfalls die Xbox-Taste. Deaktiviere in Steam die Option „Guide-Taste fokussiert Steam“, damit der kurze Tastendruck funktioniert.",
   "GameBarSettingError": "Die Game-Bar-Einstellung konnte nicht geändert werden: {0}",
@@ -485,5 +485,15 @@
   "SetupPairing": "Erlaube den Zugriff am Fernseher mit seiner Fernbedienung. Warte auf den Fernseher…",
   "SetupReturnHint": "Zurück zum PC im Sitzungsmenü oder Setup wiederherstellen im Infobereich stellt Bildschirme und Ton wieder her. Console Mode beenden schließt auch die App.",
   "SetupChooseTv": "Wähle einen gefundenen Fernseher oder deaktiviere die automatische TV-Steuerung, um fortzufahren.",
-  "TvSamsungRecoveryNotFound": "Der konfigurierte Samsung-Fernseher wurde nicht gefunden. Schalte ihn ein, verbinde ihn mit demselben lokalen Netzwerk und versuche es erneut oder richte den Fernseher neu ein."
+  "TvSamsungRecoveryNotFound": "Der konfigurierte Samsung-Fernseher wurde nicht gefunden. Schalte ihn ein, verbinde ihn mit demselben lokalen Netzwerk und versuche es erneut oder richte den Fernseher neu ein.",
+  "LaunchConsoleMenu": "Menü von Console Mode",
+  "LaunchConsoleMenuDescription": "Zeigt das Menü von Console Mode auf dem Fernseher. Wähle einen Launcher, wenn du spielen möchtest.",
+  "ConsoleMenuReady": "Das Menü von Console Mode ist auf dem Fernseher bereit.",
+  "ConsoleMenuLaunch": "Ausgewählten Launcher öffnen",
+  "HomeShortcutActionCard": "Aktion der Home-Taste",
+  "HomeShortcutActionDescription": "Wähle, ob die Home-Tastenkombination das Menü von Console Mode öffnet oder eine Sitzung startet.",
+  "HomeShortcutActionShow": "Menü von Console Mode öffnen",
+  "HomeShortcutActionStart": "Konsolensitzung starten",
+  "NativeMenuNotReady": "Kehre zum Menü von Console Mode zurück, bevor du einen anderen Launcher öffnest.",
+  "NativeMenuLauncherInvalid": "Wähle einen Launcher, der aus dem Menü von Console Mode geöffnet werden soll."
 }

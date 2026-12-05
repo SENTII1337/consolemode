@@ -45,7 +45,7 @@ La compatibilité dépend des fonctions locales proposées par le modèle et son
 
 1. Ouvrez l'application et choisissez l'écran sur lequel vous jouez. Les autres s'éteignent.
 2. Appuyez sur **Jouer**, ou utilisez le raccourci en un clic sur le Bureau. La première fois sur un nouvel écran, la TV demande « Voyez-vous cet écran ? » et revient en arrière toute seule si personne ne répond.
-3. Quittez Big Picture ou Playnite et tout revient : écrans, son, résolution.
+3. **Retour au PC** restaure écrans, son et résolution. Fermer Big Picture ou Playnite lancé directement les restaure aussi ; une session Menu Console Mode revient plutôt au menu sur la TV.
 
 Plutôt canapé ? Avec l'application dans la zone de notification, maintenez votre raccourci manette et elle démarre depuis là.
 
@@ -59,9 +59,20 @@ C'est vous qui choisissez les raccourcis manette : aucun n'est actif au départ,
 
 Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouver la même TV grâce à son identité enregistrée ou son MAC actif. L’appairage est conservé après un changement d’IP ; aucune autre TV n’est choisie silencieusement. Cette récupération doit encore être vérifiée pour chaque réseau et modèle.
 
+## Ouvrir le menu avant de jouer sur la TV
+
+1. Dans **Système → Manette**, affectez le bouton PS / Xbox au raccourci d’ouverture de Console Mode. Choisissez **Action du bouton Home → Ouvrir le menu Console Mode**, puis activez **Appui court sur le bouton PS / Xbox** pour un simple appui.
+2. Avant une session, le bouton affiche la fenêtre principale sur le PC ; pendant une session TV, il affiche le menu sur la TV. Si Steam intercepte le bouton, désactivez **Steam → Paramètres → Manette → Guide button focuses Steam**.
+3. Sur Accueil, choisissez **Menu Console Mode** comme lanceur, puis **Jouer**. L’application prépare la TV et y déplace son propre menu en plein écran, sans encore ouvrir de lanceur externe.
+4. Choisissez Steam Big Picture, Playnite, Xbox ou une application et appuyez sur **Ouvrir le lanceur sélectionné**. Fermer Big Picture, Playnite ou l’application surveillée ramène au menu Console Mode sur la TV, en gardant la session active.
+
+**Retour au PC** restaure le bureau et la fenêtre Console Mode dans son état précédent. Choisir directement Steam, Playnite ou un autre lanceur avant **Jouer** conserve le démarrage direct d’origine ; le passage par le menu est facultatif.
+
+Si l’action Home affiche le menu et que son raccourci est configuré, fermer la fenêtre principale avec **X** conserve Console Mode dans la zone de notification ; PS / Xbox peut alors la rouvrir. **Quitter** dans le menu de cette icône ferme complètement l’application.
+
 ## Revenir au PC
 
-Appuyez sur **Retour au PC (Back to the PC)** dans Console Mode ou choisissez **Restaurer la configuration (Restore setup)** dans le menu de son icône près de l’horloge Windows. Quitter Steam Big Picture ou Playnite restaure aussi automatiquement les écrans, le son et la résolution.
+Appuyez sur **Retour au PC (Back to the PC)** dans Console Mode ou choisissez **Restaurer la configuration (Restore setup)** dans le menu de son icône près de l’horloge Windows. Quitter une session Steam Big Picture ou Playnite démarrée directement restaure aussi les écrans, le son et la résolution.
 
 Le raccourci manette pour revenir au PC fonctionne seulement après sa configuration dans **Système → Manette**. Vous pouvez par exemple affecter **Start + Select** et le maintenir une seconde ; ce raccourci n’est pas actif par défaut.
 

@@ -10,14 +10,14 @@ namespace ConsoleMode.Services;
 public sealed class TrayService : IDisposable
 {
     private readonly TaskbarIcon _icon;
-    private readonly Window _window;
+    private readonly MainWindow _window;
     private readonly MainViewModel _vm;
     private readonly MenuFlyoutItem _showItem = new();
     private readonly MenuFlyoutItem _startItem = new();
     private readonly MenuFlyoutItem _restoreItem = new();
     private readonly MenuFlyoutItem _exitItem = new();
 
-    public TrayService(Window window, MainViewModel vm)
+    public TrayService(MainWindow window, MainViewModel vm)
     {
         _window = window;
         _vm = vm;
@@ -79,9 +79,7 @@ public sealed class TrayService : IDisposable
     {
         _window.DispatcherQueue.TryEnqueue(() =>
         {
-            _window.Activate();
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(_window);
-            Native.NativeWindows.ShowWindow(hwnd, 9);
+            _window.ShowForCurrentSession();
             // A start that kept the window hidden (--start, the tray) shows the first-run tour now.
             _ = _vm.OfferSetupAsync();
         });

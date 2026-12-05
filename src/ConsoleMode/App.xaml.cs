@@ -174,8 +174,9 @@ public partial class App : Application
 
     /// <summary>
     /// The shortcuts the user picked (Settings, or the first-run setup); none is set until then.
-    /// Home, from the tray: enter console mode (a hold, or a press once Game Bar's shortcut is
-    /// off). Menu: the Session menu, in a session and (unless turned off) outside one. Exit, in a session: back to the PC.
+    /// Home: open the main menu or enter console mode, according to its action setting
+    /// (a hold, or a press once Game Bar's shortcut is off). Menu: the Session menu, in a session
+    /// and (unless turned off) outside one. Exit, in a session: back to the PC.
     /// </summary>
     private void WatchGuideButton()
     {
@@ -183,8 +184,10 @@ public partial class App : Application
         _guide = new ControllerHoldWatcher(_window.DispatcherQueue, 0, "atalho Home");
         _guide.Held += () =>
         {
-            if (ViewModel is not null) ViewModel.LaunchedByController = true;
-            _ = HandleStartRequestAsync();
+            if (ViewModel is null) return;
+            ViewModel.LaunchedByController = true;
+            if (ViewModel.HomeShortcutShowsMenu) _tray?.ShowWindow();
+            else _ = HandleStartRequestAsync();
         };
         _exitChord = new ControllerHoldWatcher(_window.DispatcherQueue, 0, "atalho Voltar ao PC");
         _exitChord.Held += () => { if (ViewModel?.IsConsoleActive == true) _ = ViewModel.RestoreNowAsync(); };
@@ -234,7 +237,9 @@ public partial class App : Application
         // Picking a shortcut presses buttons on purpose: nothing may fire meanwhile. A shortcut
         // that isn't set never runs, and the three do not depend on each other.
         var idle = !ViewModel.IsCapturingShortcut;
-        Apply(_guide, idle && _guide.Mask != 0 && !ViewModel.IsConsoleActive);
+        Apply(_guide, ControllerHomeAction.ShouldWatch(
+            ViewModel.HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start,
+            _guide.Mask != 0, ViewModel.IsCapturingShortcut, ViewModel.IsConsoleActive));
         // Outside a session too, unless turned off in System → Controller (a game may use the same buttons).
         Apply(_menuChord, idle && _menuChord.Mask != 0 && (ViewModel.IsConsoleActive || ViewModel.MenuOutsideSession));
         Apply(_exitChord, idle && _exitChord.Mask != 0 && ViewModel.IsConsoleActive);

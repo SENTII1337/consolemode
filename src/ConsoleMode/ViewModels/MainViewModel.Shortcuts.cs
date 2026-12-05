@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Models;
 using ConsoleMode.Services;
 
@@ -12,6 +14,21 @@ public partial class MainViewModel
 
     private readonly ushort[] _shortcuts = new ushort[ControllerShortcuts.Slots.Length];
     private int _shortcutCaptures;
+
+    [ObservableProperty] private bool _homeShortcutShowsMenu;
+
+    public string HomeShortcutActionText => LocalizationService.Get(
+        HomeShortcutShowsMenu ? "HomeShortcutActionShow" : "HomeShortcutActionStart");
+
+    partial void OnHomeShortcutShowsMenuChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HomeShortcutActionText));
+        OnPropertyChanged(ShortcutsProperty);
+        SaveQuietly();
+    }
+
+    [RelayCommand]
+    private void ToggleHomeShortcutAction() => HomeShortcutShowsMenu = !HomeShortcutShowsMenu;
 
     public ushort GetShortcut(ShortcutSlot slot) => _shortcuts[(int)slot];
 
@@ -149,6 +166,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(ExitShortcutSet));
         OnPropertyChanged(nameof(TaskViewShortcutSet));
         OnPropertyChanged(nameof(HomeShortcutText));
+        OnPropertyChanged(nameof(HomeShortcutActionText));
         OnPropertyChanged(nameof(MenuShortcutText));
         OnPropertyChanged(nameof(ExitShortcutText));
         OnPropertyChanged(nameof(TaskViewShortcutText));

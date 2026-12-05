@@ -263,12 +263,13 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void FocusDefault()
     {
-        if (ViewModel.IsConsoleActive) { RestoreButton.Focus(FocusState.Keyboard); return; }
+        if (ViewModel.ShowActiveSession) { RestoreButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsUpdateOpen) { UpdateNowButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsConsoleTourOpen) { ConsoleTourNextButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsShortcutEditorOpen) { FocusShortcutEditorTarget(); return; }
         if (ViewModel.IsSystemTab) { FocusSystemCategory(); return; }
         if (ViewModel.IsSessionTab) { (FocusManager.FindFirstFocusableElement(ScreenCards) as Control)?.Focus(FocusState.Keyboard); return; }
+        if (ViewModel.IsNativeConsoleMenu) { (FocusManager.FindFirstFocusableElement(LaunchRow) as Control)?.Focus(FocusState.Keyboard); return; }
         if (ViewModel.CanStart) { PlayButton.Focus(FocusState.Keyboard); return; }
         (FocusManager.FindFirstFocusableElement(ScreenCards) as Control)?.Focus(FocusState.Keyboard);
     }
@@ -349,7 +350,7 @@ public sealed partial class ConsoleHomeView : UserControl
     /// <summary>LB / RB: the previous / next tab, unless a panel is open over the page.</summary>
     private void StepTab(int step)
     {
-        if (ViewModel.IsConsoleActive || ViewModel.IsRolePanelOpen || ViewModel.IsPickerOpen || ViewModel.IsShortcutEditorOpen || ViewModel.IsConsoleTourOpen || ViewModel.IsControllerTestOpen) return;
+        if (ViewModel.ShowActiveSession || ViewModel.IsRolePanelOpen || ViewModel.IsPickerOpen || ViewModel.IsShortcutEditorOpen || ViewModel.IsConsoleTourOpen || ViewModel.IsControllerTestOpen) return;
         if (ViewModel.StepConsoleTab(step)) UiSounds.Play(UiSound.Tab);
     }
 

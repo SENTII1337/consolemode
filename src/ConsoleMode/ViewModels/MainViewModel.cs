@@ -72,13 +72,18 @@ public partial class MainViewModel : ObservableObject
 
     public bool HasSelectedMonitor => SelectedMonitor is not null;
     public bool HasFocusRow => FocusRow is not null;
-    public bool IsIdle => !IsConsoleActive;
-    public bool CanStart => HasMonitors && FocusRow is not null && !IsLoading && !IsStarting && !IsConsoleActive;
-    public bool ShowTiles => HasMonitors && !IsConsoleActive;
+    public bool IsNativeConsoleMenu => IsConsoleActive && Engine.State.NativeMenuSession;
+    public bool ShowActiveSession => IsConsoleActive && !IsNativeConsoleMenu;
+    public bool IsIdle => !IsConsoleActive || IsNativeConsoleMenu;
+    public bool CanStart => HasMonitors && FocusRow is not null && !IsLoading && !IsStarting && !IsRestoring
+        && (!IsConsoleActive || IsNativeConsoleMenu && Engine.State.FullscreenMode == ConsoleMenuSession.Mode
+            && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
+    public bool ShowTiles => HasMonitors && IsIdle;
     public bool ShowEmpty => !HasMonitors && !IsLoading && !IsConsoleActive;
-    public string StartButtonText => LocalizationService.Get(IsStarting ? "StartEntering" : "StartNow");
+    public string StartButtonText => LocalizationService.Get(IsStarting ? "StartEntering" : IsNativeConsoleMenu ? "ConsoleMenuLaunch" : "StartNow");
     public string LaunchDescription => SelectedLaunch?.Value switch
     {
+        ConsoleMenuSession.Mode => LocalizationService.Get("LaunchConsoleMenuDescription"),
         "playnite" => LocalizationService.Get("LaunchPlayniteDescription"),
         "xboxMode" => LocalizationService.Get("LaunchXboxDescription"),
         var custom when CustomApp.IsEntryMode(custom) => LocalizationService.Get("LaunchCustomAppDescription"),
@@ -96,7 +101,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsIdle));
         NotifyStartState();
         ResetSessionPointer();
-        if (value) _ = ShowSessionHintAsync();
+        if (value && !IsNativeConsoleMenu) _ = ShowSessionHintAsync();
     }
     partial void OnFocusRowChanged(MonitorRowViewModel? value)
     {
@@ -109,6 +114,9 @@ public partial class MainViewModel : ObservableObject
 
     private void NotifyStartState()
     {
+        OnPropertyChanged(nameof(IsNativeConsoleMenu));
+        OnPropertyChanged(nameof(ShowActiveSession));
+        OnPropertyChanged(nameof(IsIdle));
         OnPropertyChanged(nameof(CanStart));
         OnPropertyChanged(nameof(ShowTiles));
         OnPropertyChanged(nameof(ShowEmpty));
@@ -221,6 +229,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             LaunchOptions.Clear();
+            LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchConsoleMenu"), Value = ConsoleMenuSession.Mode });
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchSteam"), Value = "bigPicture" });
             if (IsPlayniteAvailable)
                 LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchPlaynite"), Value = "playnite" });
@@ -344,6 +353,7 @@ public partial class MainViewModel : ObservableObject
             CheckUpdates = config.CheckUpdates;
             BetaUpdates = config.BetaUpdates;
             LoadShortcuts(config);
+            HomeShortcutShowsMenu = ControllerHomeAction.ShowsMenu(config.HomeShortcutAction);
             HomeButtonShortPress = config.HomeButtonShortPress;
             AutoStartOnController = config.AutoStartOnController;
             InterfaceSounds = config.InterfaceSounds;
@@ -588,6 +598,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(LaunchDescription));
         SyncLaunchTiles();
         OnPropertyChanged(nameof(IsCustomApp));
+        NotifyStartState();
         SettingChanged();
     }
 
@@ -653,6 +664,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public async Task StartAsync()
     {
+        if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(); return; }
         if (_busy || IsConsoleActive || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
         if (IsTvSamsung && string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
         {
@@ -680,6 +692,7 @@ public partial class MainViewModel : ObservableObject
 
         TrySave(config);
         var previousTvConnection = SamsungConnection();
+        if (config.FullscreenMode == ConsoleMenuSession.Mode) App.MainWindowInstance?.CaptureDesktopPlacement();
         _busy = true;
         IsStarting = true;
         IsStatusOpen = false;
@@ -696,6 +709,11 @@ public partial class MainViewModel : ObservableObject
             Engine.State.SessionStartedAt = DateTime.Now;
             IsConsoleActive = true;
             ActiveDescText = DescribeActive(config);
+            if (IsNativeConsoleMenu)
+            {
+                ConsoleTabIndex = HomeTabIndex;
+                App.MainWindowInstance?.ShowConsoleMenuOnTv(Engine.State.FocusMonitorRect);
+            }
             StartLoop();
             if (confirm is not null)
             {
@@ -715,12 +733,14 @@ public partial class MainViewModel : ObservableObject
                 // Half-applied setup: put the desktop back instead of leaving it broken.
                 try { await Task.Run(() => Engine.Stop()); }
                 catch (Exception stopEx) { AppLog.Write($"Start rollback: {stopEx}"); }
+                IsConsoleActive = false;
                 rolledBack = true;
             }
         }
         finally
         {
             SaveRecoveredSamsung(config.Tv, previousTvConnection);
+            if (!IsConsoleActive) App.MainWindowInstance?.RestoreDesktopPlacement();
             IsStarting = false;
             _busy = false;
         }
@@ -801,6 +821,7 @@ public partial class MainViewModel : ObservableObject
         {
             await Task.Run(() => Engine.Stop());
             IsConsoleActive = false;
+            App.MainWindowInstance?.RestoreDesktopPlacement();
             SetStatus(LocalizationService.Get("RestoreSuccess"), InfoBarSeverity.Success);
         }
         catch (Exception ex)
@@ -819,7 +840,8 @@ public partial class MainViewModel : ObservableObject
         await ReloadAsync();
     }
 
-    public bool TryCloseToTray() => IsConsoleActive;
+    public bool TryCloseToTray() => ControllerHomeAction.KeepInTray(
+        HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start, HomeShortcutSet, IsConsoleActive);
 
     private void StartLoop()
     {
@@ -848,6 +870,8 @@ public partial class MainViewModel : ObservableObject
                     _dispatcher.TryEnqueue(() => _ = RestoreNowAsync());
                     return;
                 }
+                if (result == "menu")
+                    _dispatcher.TryEnqueue(ShowConsoleMenuOnTv);
             }
         });
     }
@@ -900,7 +924,8 @@ public partial class MainViewModel : ObservableObject
             MonitorModes = new Dictionary<string, SavedDisplayMode>(_loadedConfig.MonitorModes, StringComparer.OrdinalIgnoreCase),
             HideStrategy = SelectedHideStrategy?.Value ?? "disconnect",
             // The engine knows one "customApp" mode: the selected app's values go in the CustomApp* fields.
-            FullscreenMode = CustomApp.IsEntryMode(SelectedLaunch?.Value) ? CustomApp.Mode : SelectedLaunch?.Value ?? "bigPicture",
+            FullscreenMode = IsNativeConsoleMenu ? ConsoleMenuSession.Mode
+                : CustomApp.IsEntryMode(SelectedLaunch?.Value) ? CustomApp.Mode : SelectedLaunch?.Value ?? "bigPicture",
             CustomApps = CustomAppsToSave(),
             CustomAppId = _customAppId,
             PlaynitePath = PlaynitePath,
@@ -922,6 +947,7 @@ public partial class MainViewModel : ObservableObject
             CheckUpdates = CheckUpdates,
             BetaUpdates = BetaUpdates,
             HomeShortcut = _shortcuts[(int)ShortcutSlot.Home],
+            HomeShortcutAction = HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start,
             MenuShortcut = _shortcuts[(int)ShortcutSlot.Menu],
             ExitShortcut = _shortcuts[(int)ShortcutSlot.Exit],
             TaskViewShortcut = _shortcuts[(int)ShortcutSlot.TaskView],
@@ -1033,6 +1059,7 @@ public partial class MainViewModel : ObservableObject
 
     private static string DescribeActive(AppConfig config) => config.FullscreenMode switch
     {
+        ConsoleMenuSession.Mode => LocalizationService.Get("ConsoleMenuReady"),
         "playnite" => LocalizationService.Get("ActivePlaynite"),
         "xboxMode" => LocalizationService.Get("ActiveXbox"),
         CustomApp.Mode => LocalizationService.Get("ActiveCustomApp", LaunchService.GetCustomAppName(config.CustomAppPath)),

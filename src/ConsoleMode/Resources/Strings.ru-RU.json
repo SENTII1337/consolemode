@@ -151,7 +151,7 @@
   "ControllerWakeFailed": "Не удалось включить. Подробности в журнале.",
   "ControllerWakeGone": "Устройство не найдено в момент включения (его отключили?). Подключите его снова и повторите попытку.",
   "ControllerWakeUnavailable": "Недоступно",
-  "HomeButtonShortPressCard": "Короткое нажатие кнопки Xbox",
+  "HomeButtonShortPressCard": "Короткое нажатие кнопки PS / Xbox",
   "HomeButtonShortPressDescription": "Достаточно нажать, удерживать не нужно. Отключает открытие Game Bar с геймпада в Windows (Win+G продолжает работать).",
   "HomeButtonSteamHint": "Steam открыт и тоже использует кнопку Xbox. Чтобы короткое нажатие работало, отключите в Steam параметр «Кнопка Guide переключает на Steam».",
   "GameBarSettingError": "Не удалось изменить параметр Game Bar: {0}",
@@ -485,5 +485,15 @@
   "SetupPairing": "Разрешите доступ на телевизоре с помощью пульта. Ожидание ответа ТВ…",
   "SetupReturnHint": "«Вернуться к ПК» в меню сеанса или «Восстановить настройки» в области уведомлений восстанавливает экраны и звук. «Выйти из Console Mode» также закрывает приложение.",
   "SetupChooseTv": "Выберите найденный телевизор или отключите автоматическое управление ТВ, чтобы продолжить.",
-  "TvSamsungRecoveryNotFound": "Настроенный телевизор Samsung не найден. Включите его, подключите к той же локальной сети и повторите попытку или настройте ТВ заново."
+  "TvSamsungRecoveryNotFound": "Настроенный телевизор Samsung не найден. Включите его, подключите к той же локальной сети и повторите попытку или настройте ТВ заново.",
+  "LaunchConsoleMenu": "Меню Console Mode",
+  "LaunchConsoleMenuDescription": "Показывает меню Console Mode на телевизоре. Выберите лаунчер, когда захотите играть.",
+  "ConsoleMenuReady": "Меню Console Mode готово на телевизоре.",
+  "ConsoleMenuLaunch": "Открыть выбранный лаунчер",
+  "HomeShortcutActionCard": "Действие кнопки Home",
+  "HomeShortcutActionDescription": "Выберите, открывает ли сочетание Home меню Console Mode или запускает сеанс.",
+  "HomeShortcutActionShow": "Открыть меню Console Mode",
+  "HomeShortcutActionStart": "Начать сеанс консоли",
+  "NativeMenuNotReady": "Вернитесь в меню Console Mode перед открытием другого лаунчера.",
+  "NativeMenuLauncherInvalid": "Выберите лаунчер для открытия из меню Console Mode."
 }

@@ -104,6 +104,12 @@ public static class LocalizationService
 
 public sealed class LocalizedStrings : INotifyPropertyChanged
 {
+    public string LaunchConsoleMenu => LocalizationService.Get(nameof(LaunchConsoleMenu));
+    public string ConsoleMenuLaunch => LocalizationService.Get(nameof(ConsoleMenuLaunch));
+    public string HomeShortcutActionCard => LocalizationService.Get(nameof(HomeShortcutActionCard));
+    public string HomeShortcutActionDescription => LocalizationService.Get(nameof(HomeShortcutActionDescription));
+    public string HomeShortcutActionShow => LocalizationService.Get(nameof(HomeShortcutActionShow));
+    public string HomeShortcutActionStart => LocalizationService.Get(nameof(HomeShortcutActionStart));
     public string SetupTitle => LocalizationService.Get(nameof(SetupTitle));
     public event PropertyChangedEventHandler? PropertyChanged;
 

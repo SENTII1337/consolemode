@@ -48,6 +48,7 @@ public sealed partial class ConsoleEngine
         State.HideMonitors = [.. config.HideMonitors];
         State.HideStrategy = config.HideStrategy;
         State.FullscreenMode = config.FullscreenMode;
+        State.NativeMenuSession = config.FullscreenMode == ConsoleMenuSession.Mode;
         State.CloseSteamOnRestore = config.CloseSteamOnRestore;
         State.AudioDeviceId = config.AudioAutoSwitch ? null : config.AudioDeviceId;
         State.AudioAutoSwitch = config.AudioAutoSwitch;
@@ -248,35 +249,10 @@ public sealed partial class ConsoleEngine
         config = FollowFocusRename(saved, config);
         Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false);
 
-        switch (config.FullscreenMode)
-        {
-            case "bigPicture":
-                Thread.Sleep(400);
-                Monitors.UpdateFocusRect(config.FocusMonitor, State, true);
-                Launch.StartBigPicture();
-                break;
-            case "xboxMode":
-                Launch.StartXbox();
-                break;
-            case "playnite":
-                Thread.Sleep(400);
-                Monitors.UpdateFocusRect(config.FocusMonitor, State, true);
-                Launch.StartPlaynite();
-                break;
-            case CustomApp.Mode:
-                Thread.Sleep(400);
-                Monitors.UpdateFocusRect(config.FocusMonitor, State, true);
-                State.CustomAppWatchName = CustomApp.WatchedProcess(config.CustomAppPath, config.CustomAppWatchProcess);
-                AppLog.Write($"Start: aplicativo personalizado {CustomApp.CleanPath(config.CustomAppPath)}, acompanhando o processo {State.CustomAppWatchName}");
-                State.CustomAppLaunchPid = Launch.StartCustomApp(config.CustomAppPath, config.CustomAppArguments);
-                // A process named by hand is what counts; otherwise the app follows a launcher's hand-off by itself.
-                State.CustomAppFollowChildren = CustomApp.NormalizeProcessName(config.CustomAppWatchProcess).Length == 0;
-                State.CustomAppHandedOff = false;
-                break;
-        }
-
-        State.ModeLaunched = true;
-        State.LaunchTime = DateTime.Now;
+        if (State.NativeMenuSession)
+            AppLog.Write("Start: menu do Console Mode na tela de jogo; aguardando escolha do launcher");
+        else
+            StartLauncher(config);
         Monitors.ClearCache();
     }
 
@@ -286,6 +262,12 @@ public sealed partial class ConsoleEngine
         if (State.ShouldExit) return "exit";
 
         var mode = State.FullscreenMode;
+        if (mode == ConsoleMenuSession.Mode)
+        {
+            TickAudio();
+            TickGameProfile();
+            return "running";
+        }
         if (mode == "xboxMode")
         {
             TickAudio();
@@ -296,7 +278,7 @@ public sealed partial class ConsoleEngine
 
         if (mode == CustomApp.Mode)
         {
-            if (IsCustomAppExit()) return "exit";
+            if (IsCustomAppExit()) return LauncherExitResult();
             TickAudio();
             TickGameProfile();
             TickPointer();
@@ -306,7 +288,7 @@ public sealed partial class ConsoleEngine
         if (IsExitSignaled())
         {
             AppLog.Write("Loop: saída do modo tela cheia detectada");
-            return "exit";
+            return LauncherExitResult();
         }
 
         if (!State.HasAppeared && !string.IsNullOrWhiteSpace(State.FocusMonitor))
@@ -363,7 +345,7 @@ public sealed partial class ConsoleEngine
 
     public int PollDelayMs()
     {
-        if (State.FullscreenMode == "xboxMode") return 5000;
+        if (State.FullscreenMode is ConsoleMenuSession.Mode or "xboxMode") return 5000;
         if (!State.HasAppeared) return 1500;
         if (AudioWatchNeeded()) return 4000;
         return 2000;
@@ -429,6 +411,7 @@ public sealed partial class ConsoleEngine
         {
             State.RestoreInProgress = false;
             State.IsActive = false;
+            State.NativeMenuSession = false;
             State.ShouldExit = false;
             State.Tv = null;
             State.SteamMoved = false;

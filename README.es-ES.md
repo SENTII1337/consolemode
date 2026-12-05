@@ -45,7 +45,7 @@ La compatibilidad depende de las funciones locales que ofrezcan el modelo y su f
 
 1. Abre la aplicación y elige la pantalla en la que juegas. Las demás se apagan.
 2. Pulsa **Jugar ahora**, o usa el acceso directo de un clic del escritorio. La primera vez en una pantalla nueva, la TV pregunta "¿Ves esta pantalla?" y, si nadie responde, todo vuelve atrás solo.
-3. Sal de Big Picture o de Playnite y todo vuelve a su sitio: pantallas, audio y resolución.
+3. Usa **Volver al PC** para restaurar pantallas, audio y resolución. Cerrar Big Picture o Playnite iniciado directamente también restaura; en sesiones del Menú de Console Mode, vuelve al menú en la TV.
 
 ¿Prefieres el sofá? Con la aplicación en la bandeja, mantén pulsado tu atajo del mando y empieza desde ahí.
 
@@ -59,9 +59,20 @@ Los atajos del mando los eliges tú: al principio no hay ninguno activado, el re
 
 Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar la misma TV por su identidad guardada o MAC activo. Conserva la vinculación al cambiar el IP y no sustituye silenciosamente la TV por otra. Hay que comprobar esta recuperación en cada red y modelo.
 
+## Abrir primero el menú y después jugar en la TV
+
+1. En **Sistema → Mando**, asigna el botón PS / Xbox al atajo para abrir Console Mode. Elige **Acción del botón Home → Abrir menú de Console Mode** y activa **Pulsación corta del botón PS / Xbox** para pulsarlo una vez en lugar de mantenerlo.
+2. El botón muestra la ventana principal en el PC antes de una sesión y el menú en la TV durante una sesión en ella. Si Steam captura el botón, desactiva **Steam → Ajustes → Mando → Guide button focuses Steam**.
+3. En Inicio, elige **Menú de Console Mode** como iniciador y pulsa **Jugar ahora**. La aplicación prepara la TV y mueve su propio menú a pantalla completa en ella, sin abrir todavía un iniciador externo.
+4. Elige Steam Big Picture, Playnite, Xbox o una aplicación y pulsa **Abrir iniciador seleccionado**. Cerrar Big Picture, Playnite o la aplicación observada vuelve al menú de Console Mode en la TV y mantiene la sesión activa.
+
+**Volver al PC** restaura el escritorio y devuelve la ventana de Console Mode a su estado anterior. Elegir directamente Steam, Playnite u otro iniciador antes de **Jugar ahora** mantiene el inicio directo original; abrir primero el menú es opcional.
+
+Con la acción Home configurada para mostrar el menú y su atajo definido, cerrar la ventana principal con **X** mantiene Console Mode en la bandeja para que PS / Xbox pueda abrirla de nuevo. **Salir** en el menú de la bandeja cierra la aplicación por completo.
+
 ## Volver al PC
 
-Pulsa **Volver al PC (Back to the PC)** en Console Mode o elige **Restaurar configuración (Restore setup)** en el menú de su icono junto al reloj de Windows. Al salir de Steam Big Picture o de Playnite, la aplicación también restaura automáticamente las pantallas, el audio y la resolución.
+Pulsa **Volver al PC (Back to the PC)** en Console Mode o elige **Restaurar configuración (Restore setup)** en el menú de su icono junto al reloj de Windows. Salir de una sesión iniciada directamente en Steam Big Picture o Playnite también restaura las pantallas, el audio y la resolución.
 
 El atajo del mando para volver al PC solo funciona si lo configuras en **Sistema → Mando**. Por ejemplo, puedes asignar **Start + Select** y mantenerlo pulsado durante un segundo; no está activado de forma predeterminada.
 

@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Adicionada sessão opcional com o menu do Console Mode: PS/Xbox pode abrir primeiro a janela principal; o app move seu próprio menu para a TV preparada e só abre iniciadores externos quando solicitados. Fechar Steam Big Picture, Playnite ou o app acompanhado volta ao menu na TV; Voltar ao PC restaura a mesa e a janela. O início direto anterior continua disponível. (PR pendente)
+
 - Redescobrir a Samsung configurada após mudança de IP pelo DHCP, conferir sua identidade e manter o pareamento criptografado entre endereços. (PR pendente)
 - Adicionar a interface completa em polonês e um assistente inicial para busca da TV, tela/modo de jogo, iniciador e teste de conexão; reabrir em Sistema → App. (PR pendente)
 - Gerar EXEs autossuficientes portátil e instalador, adicionar instalação em polonês e buscar atualizações neste fork. (PR pendente)

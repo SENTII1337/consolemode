@@ -4,7 +4,20 @@ Details, die nicht ins [README](../README.de-DE.md) passen.
 
 [English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · Deutsch · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md)
 
+## Erst das Menü öffnen, dann auf dem Fernseher spielen
+
+1. Weise unter **System → Controller** die PS- / Xbox-Taste als Tastenkombination zum Öffnen von Console Mode zu. Wähle **Aktion der Home-Taste → Menü von Console Mode öffnen** und aktiviere für einen einfachen Druck **Kurzer Druck auf die PS- / Xbox-Taste**.
+2. Vor einer Sitzung zeigt die Taste das Hauptfenster auf dem PC; während einer TV-Sitzung zeigt sie das Menü auf dem Fernseher. Falls Steam die Taste abfängt, deaktiviere **Steam → Einstellungen → Controller → Guide button focuses Steam**.
+3. Wähle auf Home **Menü von Console Mode** als Launcher und drücke **Jetzt spielen**. Die App bereitet den Fernseher vor und verschiebt ihr eigenes Menü im Vollbild dorthin, ohne einen externen Launcher zu öffnen.
+4. Wähle Steam Big Picture, Playnite, Xbox oder eine eigene App und drücke **Ausgewählten Launcher öffnen**. Nach dem Schließen von Big Picture, Playnite oder der beobachteten App erscheint wieder das Console-Mode-Menü auf dem Fernseher; die Sitzung bleibt aktiv.
+
+**Zurück zum PC** stellt den Desktop und den vorherigen Fensterzustand von Console Mode wieder her. Ein direkt vor **Jetzt spielen** gewählter Steam-, Playnite- oder anderer Launcher startet weiterhin wie bisher direkt; der Menüweg ist optional.
+
+Wenn die Home-Aktion das Menü anzeigen soll und die Tastenkombination eingerichtet ist, bleibt Console Mode beim Schließen des Hauptfensters mit **X** im Infobereich. PS / Xbox kann das Fenster dann erneut öffnen. **Beenden** im Infobereich schließt die App vollständig.
+
 ## Modi und Wiederherstellung
+
+Die Tabelle beschreibt direkte Launcher-Starts. Bei **Menü von Console Mode** kehrt das Schließen eines Launchers zum nativen TV-Menü zurück; **Zurück zum PC** stellt den Desktop wieder her.
 
 | Modus | Beim Beenden |
 |------|---------|

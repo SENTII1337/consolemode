@@ -77,6 +77,8 @@ public sealed class AppConfig
     /// game. Exit: in a session, goes back to the PC.
     /// </summary>
     public int HomeShortcut { get; set; }
+    /// <summary>"start" preserves the original Home shortcut; "show" opens the Console Mode menu.</summary>
+    public string HomeShortcutAction { get; set; } = "start";
     public int MenuShortcut { get; set; }
     public int ExitShortcut { get; set; }
     /// <summary>
@@ -425,6 +427,8 @@ public sealed class ConsoleRuntimeState
     public bool SteamMoved { get; set; }
     public int MoveCount { get; set; }
     public bool HasAppeared { get; set; }
+    /// <summary>The native Console Mode menu owns this session between external launchers.</summary>
+    public bool NativeMenuSession { get; set; }
     public bool ModeLaunched { get; set; }
     public DateTime? LaunchTime { get; set; }
     public int AbsenceCount { get; set; }

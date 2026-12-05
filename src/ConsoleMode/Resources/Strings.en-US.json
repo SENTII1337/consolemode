@@ -151,7 +151,7 @@
   "ControllerWakeFailed": "Couldn't turn it on. The details are in the log.",
   "ControllerWakeGone": "The device wasn't there when turning it on (was it unplugged?). Plug it back in and try again.",
   "ControllerWakeUnavailable": "Unavailable",
-  "HomeButtonShortPressCard": "Short press of the Xbox button",
+  "HomeButtonShortPressCard": "Short press of the PS / Xbox button",
   "HomeButtonShortPressDescription": "Just press it, no holding. Turns off the controller shortcut for Game Bar in Windows (Win+G keeps working).",
   "HomeButtonSteamHint": "Steam is open and also uses the Xbox button. In Steam, turn off \"Guide button focuses Steam\" for the short press to work.",
   "GameBarSettingError": "Could not change the Game Bar setting: {0}",
@@ -485,5 +485,15 @@
   "SetupPairing": "Accept the authorization prompt on the TV using its remote. Waiting for the TV…",
   "SetupReturnHint": "Back to the PC in the session menu or Restore setup from the tray restores your displays and sound. Exit Console Mode also closes the app.",
   "SetupChooseTv": "Choose a discovered TV, or turn off automatic TV control to continue.",
-  "TvSamsungRecoveryNotFound": "Could not find the configured Samsung TV. Turn it on and connect it to the same local network, then try again or run Samsung setup again."
+  "TvSamsungRecoveryNotFound": "Could not find the configured Samsung TV. Turn it on and connect it to the same local network, then try again or run Samsung setup again.",
+  "LaunchConsoleMenu": "Console Mode menu",
+  "LaunchConsoleMenuDescription": "Show the Console Mode menu on the TV. Choose a launcher when you are ready.",
+  "ConsoleMenuReady": "The Console Mode menu is ready on the TV.",
+  "ConsoleMenuLaunch": "Open selected launcher",
+  "HomeShortcutActionCard": "Home button action",
+  "HomeShortcutActionDescription": "Choose whether the Home shortcut opens the Console Mode menu or starts a session.",
+  "HomeShortcutActionShow": "Open Console Mode menu",
+  "HomeShortcutActionStart": "Start console session",
+  "NativeMenuNotReady": "Return to the Console Mode menu before opening another launcher.",
+  "NativeMenuLauncherInvalid": "Choose a launcher to open from the Console Mode menu."
 }

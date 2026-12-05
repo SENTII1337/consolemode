@@ -302,6 +302,11 @@
                                     <TextBlock Text="{x:Bind ViewModel.StartButtonText, Mode=OneWay}" FontSize="24" FontWeight="Bold"/>
                                 </StackPanel>
                             </Button>
+                            <Button Style="{StaticResource ConsoleSmallButton}" Height="64" Padding="22,0"
+                                    Visibility="{x:Bind ViewModel.IsNativeConsoleMenu, Mode=OneWay}"
+                                    Command="{x:Bind ViewModel.RestoreNowCommand}">
+                                <TextBlock Text="{x:Bind ViewModel.Texts.BackToPc, Mode=OneWay}"/>
+                            </Button>
                             <!-- Screens, audio and quick settings live one tab over -->
                             <Button Style="{StaticResource ConsoleNavButton}" Width="64" Height="64" CornerRadius="32" Background="#26FFFFFF"
                                     Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="1"
@@ -689,6 +694,13 @@
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.HomeButtonCard, Mode=OneWay}"/>
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.HomeShortcutText, Mode=OneWay}"/>
+                                            </Grid>
+                                        </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.ToggleHomeShortcutActionCommand}"
+                                                AutomationProperties.HelpText="{x:Bind ViewModel.Texts.HomeShortcutActionDescription, Mode=OneWay}">
+                                            <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.HomeShortcutActionCard, Mode=OneWay}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.HomeShortcutActionText, Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
                                         <Button x:Name="MenuShortcutRow" Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="menu">
@@ -1306,7 +1318,7 @@
 
         <!-- ───────────── Active session ───────────── -->
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" MaxWidth="720"
-                    Visibility="{x:Bind ViewModel.IsConsoleActive, Mode=OneWay}">
+                    Visibility="{x:Bind ViewModel.ShowActiveSession, Mode=OneWay}">
             <Border Width="120" Height="120" CornerRadius="60" HorizontalAlignment="Center"
                     Background="{ThemeResource AccentFillColorDefaultBrush}">
                 <FontIcon Glyph="&#xE7FC;" FontSize="52" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>

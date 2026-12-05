@@ -151,7 +151,7 @@
   "ControllerWakeFailed": "Nie udało się włączyć wybudzania. Szczegóły są w dzienniku.",
   "ControllerWakeGone": "Nie znaleziono urządzenia przy włączaniu wybudzania. Podłącz je ponownie i spróbuj jeszcze raz.",
   "ControllerWakeUnavailable": "Niedostępne",
-  "HomeButtonShortPressCard": "Krótkie naciśnięcie przycisku Xbox",
+  "HomeButtonShortPressCard": "Krótkie naciśnięcie przycisku PS / Xbox",
   "HomeButtonShortPressDescription": "Wystarczy nacisnąć, bez przytrzymywania. Wyłącza skrót pada do paska Game Bar w Windows (Win+G nadal działa).",
   "HomeButtonSteamHint": "Steam też korzysta z przycisku Xbox. Aby działało krótkie naciśnięcie, wyłącz w Steam opcję „Przycisk Guide ustawia fokus na Steam”.",
   "GameBarSettingError": "Nie udało się zmienić ustawienia Game Bar: {0}",
@@ -485,5 +485,15 @@
   "SetupPairing": "Zaakceptuj prośbę o dostęp na telewizorze za pomocą pilota. Oczekiwanie na TV…",
   "SetupReturnHint": "Wróć do PC w menu sesji lub Przywróć konfigurację w menu ikony przy zegarze przywraca ekrany i dźwięk. Zamknij Console Mode dodatkowo zamyka aplikację.",
   "SetupChooseTv": "Wybierz znaleziony telewizor lub wyłącz automatyczne sterowanie TV, aby kontynuować.",
-  "TvSamsungRecoveryNotFound": "Nie znaleziono skonfigurowanego telewizora Samsung. Włącz go i podłącz do tej samej sieci lokalnej, a następnie spróbuj ponownie lub ponownie skonfiguruj TV."
+  "TvSamsungRecoveryNotFound": "Nie znaleziono skonfigurowanego telewizora Samsung. Włącz go i podłącz do tej samej sieci lokalnej, a następnie spróbuj ponownie lub ponownie skonfiguruj TV.",
+  "LaunchConsoleMenu": "Menu Console Mode",
+  "LaunchConsoleMenuDescription": "Pokaż menu Console Mode na telewizorze. Wybierz launcher, gdy zechcesz grać.",
+  "ConsoleMenuReady": "Menu Console Mode jest gotowe na telewizorze.",
+  "ConsoleMenuLaunch": "Uruchom wybrany launcher",
+  "HomeShortcutActionCard": "Działanie przycisku Home",
+  "HomeShortcutActionDescription": "Wybierz, czy skrót Home otwiera menu Console Mode, czy rozpoczyna sesję.",
+  "HomeShortcutActionShow": "Otwórz menu Console Mode",
+  "HomeShortcutActionStart": "Rozpocznij sesję konsoli",
+  "NativeMenuNotReady": "Wróć do menu Console Mode przed uruchomieniem kolejnego launchera.",
+  "NativeMenuLauncherInvalid": "Wybierz launcher do uruchomienia z menu Console Mode."
 }

@@ -845,3 +845,18 @@ Pré-condições: TV ligada para a primeira busca e autorização, PC e TV na me
 - [ ] Migrar um token antigo associado ao IP para a identidade estável, revogar acesso na TV e tentar novamente: não reimportar uma cópia antiga inválida; solicitar novo pareamento. Conferir que config e logs não contêm o token. Resultado: ______
 - [ ] Em Windows 10/11 x64 limpo, sem .NET/Windows App SDK previamente instalados, executar apenas `ConsoleMode-Portable-x64.exe`: abrir a interface e extrair os componentes incluídos. Os dados ficam em `ConsoleMode_Data` ao lado do EXE. Resultado: ______
 - [ ] Executar `ConsoleMode-Setup-x64.exe` por usuário sem privilégios de administrador; selecionar polonês, conferir atalhos e idioma, instalar/atualizar, abrir e desinstalar. O atualizador consulta SENTII1337/consolemode, preservando as mudanças Samsung. Resultado: ______
+
+
+## Menu nativo na TV e ação do botão PS / Xbox
+
+Os testes físicos abaixo estão pendentes. Os testes de política e a compilação não comprovam a captura do botão em cada controle nem a posição real da janela na TV.
+
+- [ ] Configurar o botão PS / Xbox como atalho de abrir; Ação do botão Home = Abrir menu do Console Mode, toque curto ativo. Com a sessão inativa e o app na bandeja, um toque mostra o menu principal no PC sem ligar a TV, esconder monitores ou abrir a Steam. Resultado: ______
+- [ ] Escolher Iniciar sessão do console na ação do botão Home: manter a alternativa de iniciar a sessão configurada. Desativar toque curto exige segurar; repetir após reiniciar e conferir os sete idiomas. Resultado: ______
+- [ ] Steam aberta: com Guide button focuses Steam desativado em Steam → Configurações → Controle, o botão chega ao Console Mode. Testar Xbox, DualSense e DualShock com cabo/Bluetooth conforme disponíveis; anotar captura, repetição e conflitos com Game Bar/Steam Input. Resultado: ______
+- [ ] Selecionar Menu do Console Mode e Jogar agora: acordar/confirmar a Samsung, aplicar HDMI/telas e mostrar a interface nativa em tela cheia na TV. Nenhum iniciador externo abre automaticamente. Repetir com a TV já ligada e em espera. Resultado: ______
+- [ ] No menu nativo, apenas mudar o foco ou selecionar um tile não abre o programa. Abrir iniciador selecionado abre a escolha na TV; recusar escolha inválida ou novo pedido fora do estado de menu pronto. Resultado: ______
+- [ ] Abrir Steam Big Picture pelo menu nativo, fechar Big Picture e voltar ao menu na TV com a sessão ainda ativa. Repetir com Playnite e app personalizado/processo acompanhado; fechar só um jogo não encerra a Steam nem a sessão indevidamente. Resultado: ______
+- [ ] Durante a sessão na TV, PS / Xbox com ação de mostrar menu traz o menu para a TV sem restaurar o desktop nem iniciar uma segunda sessão. Resultado: ______
+- [ ] Voltar ao PC pelo menu, atalho configurado e bandeja: restaurar monitores, modo, HDR, áudio e posição/tamanho/estado anterior da janela nativa. Sair do Console Mode também restaura antes de fechar. Resultado: ______
+- [ ] Selecionar Steam/Playnite/app personalizado diretamente e Jogar agora: manter o fluxo anterior, restaurando a mesa ao fechar o iniciador/processo correspondente. Resultado: ______

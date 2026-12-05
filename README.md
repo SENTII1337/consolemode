@@ -51,15 +51,26 @@ For **wake only**, keep the MAC and leave the Samsung TV address blank. This mod
 
 If DHCP changes the TV address, the app can search again and recover the same TV by its saved device identity or active MAC. It keeps the pairing across IP changes and does not silently substitute another TV. This recovery still needs checking on each network and TV model.
 
+## Open the menu first, then play on the TV
+
+1. Under **System → Controller**, assign the PS / Xbox button as the shortcut to open Console Mode. Set **Home button action → Open Console Mode menu** and enable **Short press of the PS / Xbox button** if you want a single press instead of holding.
+2. A press shows the main Console Mode window on the PC before a session; during a TV session it shows the menu on the TV. If Steam captures this button, disable **Steam → Settings → Controller → Guide button focuses Steam**.
+3. On Home, choose **Console Mode menu** as the launcher and press **Play now**. Console Mode prepares the TV and moves its own menu to the TV in full screen; it does not start an external launcher yet.
+4. Choose Steam Big Picture, Playnite, Xbox or a custom app and press **Open selected launcher** when ready. Closing Steam Big Picture, Playnite or the watched custom app returns to the Console Mode menu on the TV, keeping the TV session active.
+
+**Back to the PC** restores the desktop setup and returns the Console Mode window from the TV to its previous desktop state. Selecting Steam, Playnite or another launcher directly before **Play now** keeps the original direct-start behavior; this menu-first flow is optional.
+
+With the Home action set to show the menu and its shortcut configured, closing the main window with **X** keeps Console Mode in the tray, so PS / Xbox can reopen it. **Exit** in the tray menu closes the app completely.
+
 ## Return to the PC
 
-Choose **Back to the PC** in Console Mode, or right-click its tray icon and choose **Restore setup**. Leaving Steam Big Picture or Playnite fullscreen also restores the session. For a controller shortcut, configure **System → Controller → Controller shortcut to go back to the PC** first (for example **Start + Select**, held for one second); it is not enabled by default.
+Choose **Back to the PC** in Console Mode, or right-click its tray icon and choose **Restore setup**. Leaving a directly started Steam Big Picture or Playnite fullscreen session also restores the desktop. For a controller shortcut, configure **System → Controller → Controller shortcut to go back to the PC** first (for example **Start + Select**, held for one second); it is not enabled by default.
 
 ## How it works
 
 1. Open the app and pick the screen you play on. The others turn off.
 2. Press **Play now**, or use the one-click desktop shortcut. The first time on a new screen, the TV asks "Can you see this screen?" and reverts on its own if nobody answers.
-3. Quit Big Picture or Playnite and everything goes back: screens, audio, resolution.
+3. Use **Back to the PC** to restore screens, audio and resolution. Closing a directly started Big Picture or Playnite also restores them; in Console Mode menu sessions, it returns to the TV menu instead.
 
 Prefer the couch? With the app in the tray, hold your controller shortcut and it starts from there.
 

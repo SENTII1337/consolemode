@@ -47,6 +47,8 @@
     <Compile Include="../../src/ConsoleMode/Services/DisplayModeMatch.cs" Link="DisplayModeMatch.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMapping.cs" Link="ControllerMapping.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerShortcuts.cs" Link="ControllerShortcuts.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/ControllerHomeAction.cs" Link="ControllerHomeAction.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/ConsoleMenuSession.cs" Link="ConsoleMenuSession.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerBattery.cs" Link="ControllerBattery.cs" />
     <Compile Include="../../src/ConsoleMode/Services/UiSoundSynth.cs" Link="UiSoundSynth.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SteamArt.cs" Link="SteamArt.cs" />

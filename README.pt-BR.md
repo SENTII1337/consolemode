@@ -51,15 +51,26 @@ Para **somente ligar**, mantenha o MAC e deixe o endereço Samsung vazio. Esse m
 
 Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a mesma TV pela identidade salva ou pelo MAC ativo. O pareamento continua válido após a mudança de IP, sem substituir silenciosamente por outra TV. Essa recuperação ainda precisa ser conferida em cada rede e modelo.
 
+## Abrir o menu primeiro e depois jogar na TV
+
+1. Em **Sistema → Controle**, defina o botão PS / Xbox como atalho para abrir o Console Mode. Escolha **Ação do botão Home → Abrir menu do Console Mode** e ative **Toque curto no botão PS / Xbox** para usar um toque em vez de segurar.
+2. O botão mostra a janela principal no PC antes da sessão; durante uma sessão na TV, mostra o menu na TV. Se a Steam capturar o botão, desative **Steam → Configurações → Controle → Guide button focuses Steam**.
+3. Na Home, escolha **Menu do Console Mode** como iniciador e use **Jogar agora**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
+4. Escolha Steam Big Picture, Playnite, Xbox ou um app personalizado e use **Abrir iniciador selecionado**. Fechar Big Picture, Playnite ou o app acompanhado volta ao menu do Console Mode na TV, mantendo a sessão ativa.
+
+**Voltar ao PC** restaura a mesa e devolve a janela do Console Mode ao estado anterior no desktop. Escolher Steam, Playnite ou outro iniciador diretamente antes de **Jogar agora** mantém o início direto original; abrir primeiro o menu é opcional.
+
+Com a ação Home configurada para mostrar o menu e o atalho definido, fechar a janela principal pelo **X** mantém o Console Mode na bandeja; PS / Xbox pode abri-la novamente. **Sair** no menu da bandeja fecha o app por completo.
+
 ## Voltar ao PC
 
-Escolha **Voltar ao PC** no Console Mode ou clique com o botão direito no ícone da bandeja e escolha **Restaurar setup**. Sair do Steam Big Picture ou do Playnite em tela cheia também restaura a sessão. Para usar um atalho do controle, configure antes **Sistema → Controle → Atalho do controle para voltar ao PC** (por exemplo **Start + Select**, por um segundo); ele não vem ligado.
+Escolha **Voltar ao PC** no Console Mode ou clique com o botão direito no ícone da bandeja e escolha **Restaurar setup**. Sair de uma sessão iniciada diretamente no Steam Big Picture ou Playnite também restaura a mesa. Para usar um atalho do controle, configure antes **Sistema → Controle → Atalho do controle para voltar ao PC** (por exemplo **Start + Select**, por um segundo); ele não vem ligado.
 
 ## Como funciona
 
 1. Abra o app e escolha a tela onde você joga. As outras desligam.
 2. Clique em **Jogar agora**, ou use o atalho de 1 clique na Área de Trabalho. Na primeira vez numa tela nova, a TV pergunta "Está vendo esta tela?" e desfaz tudo sozinha se ninguém responder.
-3. Saia do Big Picture ou do Playnite e tudo volta: telas, áudio, resolução.
+3. Use **Voltar ao PC** para restaurar telas, áudio e resolução. Fechar Big Picture ou Playnite iniciado diretamente também restaura; em sessões do Menu do Console Mode, volta ao menu na TV.
 
 Prefere o sofá? Com o app na bandeja, segure o seu atalho do controle e ele começa dali.
 

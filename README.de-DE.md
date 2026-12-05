@@ -45,7 +45,7 @@ Die Unterstützung hängt von den lokalen Funktionen des Modells und seiner Firm
 
 1. Öffne die App und wähle den Bildschirm, auf dem du spielst. Die anderen gehen aus.
 2. Drücke **Jetzt spielen** oder nutze die Desktop-Verknüpfung mit einem Klick. Beim ersten Mal auf einem neuen Bildschirm fragt der Fernseher „Kannst du diesen Bildschirm sehen?“ und setzt alles von selbst zurück, wenn niemand antwortet.
-3. Beende Big Picture oder Playnite und alles kehrt zurück: Bildschirme, Ton, Auflösung.
+3. **Zurück zum PC** stellt Bildschirme, Ton und Auflösung wieder her. Ein direkt gestartetes Big Picture oder Playnite stellt sie beim Schließen ebenfalls wieder her; eine Sitzung mit Console-Mode-Menü kehrt stattdessen zum TV-Menü zurück.
 
 Lieber vom Sofa aus? Wenn die App im Infobereich läuft, halte deine Controller-Tastenkombination gedrückt und es geht von dort los.
 
@@ -59,9 +59,20 @@ Die Controller-Tastenkombinationen wählst du selbst: Anfangs ist keine aktiv, d
 
 Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Fernseher anhand seiner gespeicherten Gerätekennung oder aktiven MAC-Adresse finden. Die Kopplung bleibt bei IP-Änderungen erhalten; ein anderer Fernseher wird nicht stillschweigend gewählt. Diese Wiederherstellung muss je Netzwerk und TV-Modell geprüft werden.
 
+## Erst das Menü öffnen, dann auf dem Fernseher spielen
+
+1. Weise unter **System → Controller** die PS- / Xbox-Taste als Tastenkombination zum Öffnen von Console Mode zu. Wähle **Aktion der Home-Taste → Menü von Console Mode öffnen** und aktiviere für einen einfachen Druck **Kurzer Druck auf die PS- / Xbox-Taste**.
+2. Vor einer Sitzung zeigt die Taste das Hauptfenster auf dem PC; während einer TV-Sitzung zeigt sie das Menü auf dem Fernseher. Falls Steam die Taste abfängt, deaktiviere **Steam → Einstellungen → Controller → Guide button focuses Steam**.
+3. Wähle auf Home **Menü von Console Mode** als Launcher und drücke **Jetzt spielen**. Die App bereitet den Fernseher vor und verschiebt ihr eigenes Menü im Vollbild dorthin, ohne einen externen Launcher zu öffnen.
+4. Wähle Steam Big Picture, Playnite, Xbox oder eine eigene App und drücke **Ausgewählten Launcher öffnen**. Nach dem Schließen von Big Picture, Playnite oder der beobachteten App erscheint wieder das Console-Mode-Menü auf dem Fernseher; die Sitzung bleibt aktiv.
+
+**Zurück zum PC** stellt den Desktop und den vorherigen Fensterzustand von Console Mode wieder her. Ein direkt vor **Jetzt spielen** gewählter Steam-, Playnite- oder anderer Launcher startet weiterhin wie bisher direkt; der Menüweg ist optional.
+
+Wenn die Home-Aktion das Menü anzeigen soll und die Tastenkombination eingerichtet ist, bleibt Console Mode beim Schließen des Hauptfensters mit **X** im Infobereich. PS / Xbox kann das Fenster dann erneut öffnen. **Beenden** im Infobereich schließt die App vollständig.
+
 ## Zurück zum PC
 
-Drücke in Console Mode **Zurück zum PC (Back to the PC)** oder wähle **Setup wiederherstellen (Restore setup)** im Menü des Symbols neben der Windows-Uhr. Beim Beenden von Steam Big Picture oder Playnite stellt die App Bildschirme, Ton und Auflösung ebenfalls automatisch wieder her.
+Drücke in Console Mode **Zurück zum PC (Back to the PC)** oder wähle **Setup wiederherstellen (Restore setup)** im Menü des Symbols neben der Windows-Uhr. Beim Beenden einer direkt gestarteten Steam-Big-Picture- oder Playnite-Sitzung stellt die App Bildschirme, Ton und Auflösung ebenfalls wieder her.
 
 Die Controller-Tastenkombination für die Rückkehr funktioniert erst nach der Einrichtung unter **System → Controller**. Du kannst zum Beispiel **Start + Select** zuweisen und eine Sekunde halten; diese Kombination ist nicht standardmäßig aktiv.
 

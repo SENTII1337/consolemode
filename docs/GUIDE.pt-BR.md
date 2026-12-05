@@ -4,7 +4,20 @@ Detalhes que não cabem no [README](../README.pt-BR.md).
 
 [English](GUIDE.md) · Português (Brasil) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md)
 
+## Abrir o menu primeiro e depois jogar na TV
+
+1. Em **Sistema → Controle**, defina o botão PS / Xbox como atalho para abrir o Console Mode. Escolha **Ação do botão Home → Abrir menu do Console Mode** e ative **Toque curto no botão PS / Xbox** para usar um toque em vez de segurar.
+2. O botão mostra a janela principal no PC antes da sessão; durante uma sessão na TV, mostra o menu na TV. Se a Steam capturar o botão, desative **Steam → Configurações → Controle → Guide button focuses Steam**.
+3. Na Home, escolha **Menu do Console Mode** como iniciador e use **Jogar agora**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
+4. Escolha Steam Big Picture, Playnite, Xbox ou um app personalizado e use **Abrir iniciador selecionado**. Fechar Big Picture, Playnite ou o app acompanhado volta ao menu do Console Mode na TV, mantendo a sessão ativa.
+
+**Voltar ao PC** restaura a mesa e devolve a janela do Console Mode ao estado anterior no desktop. Escolher Steam, Playnite ou outro iniciador diretamente antes de **Jogar agora** mantém o início direto original; abrir primeiro o menu é opcional.
+
+Com a ação Home configurada para mostrar o menu e o atalho definido, fechar a janela principal pelo **X** mantém o Console Mode na bandeja; PS / Xbox pode abri-la novamente. **Sair** no menu da bandeja fecha o app por completo.
+
 ## Modos e restauração
+
+A tabela abaixo descreve os inícios diretos dos iniciadores. Com **Menu do Console Mode**, fechar um iniciador volta ao menu nativo na TV; use **Voltar ao PC** para restaurar a mesa.
 
 | Modo | Ao sair |
 |------|---------|
