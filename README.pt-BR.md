@@ -54,7 +54,7 @@ Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a m
 ## Abrir o menu primeiro e depois jogar na TV
 
 1. Em **Sistema → Controle**, defina o botão PS / Xbox como atalho para abrir o Console Mode. Escolha **Ação do botão Home → Abrir menu do Console Mode** e ative **Toque curto no botão PS / Xbox** para usar um toque em vez de segurar.
-2. O botão mostra a janela principal no PC antes da sessão; durante uma sessão na TV, mostra o menu na TV. Se a Steam capturar o botão, desative **Steam → Configurações → Controle → Guide button focuses Steam**.
+2. O botão abre a Home do Console Mode em **tela cheia no PC** antes da sessão; durante uma sessão na TV, mostra o menu em tela cheia na TV. Se a Steam capturar o botão, desative **Steam → Configurações → Controle → Guide button focuses Steam**.
 3. Na Home, escolha **Menu do Console Mode** como iniciador e use **Jogar agora**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
 4. Escolha Steam Big Picture, Playnite, Xbox ou um app personalizado e use **Abrir iniciador selecionado**. Fechar Big Picture, Playnite ou o app acompanhado volta ao menu do Console Mode na TV, mantendo a sessão ativa.
 

@@ -62,7 +62,7 @@ Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouve
 ## Ouvrir le menu avant de jouer sur la TV
 
 1. Dans **Système → Manette**, affectez le bouton PS / Xbox au raccourci d’ouverture de Console Mode. Choisissez **Action du bouton Home → Ouvrir le menu Console Mode**, puis activez **Appui court sur le bouton PS / Xbox** pour un simple appui.
-2. Avant une session, le bouton affiche la fenêtre principale sur le PC ; pendant une session TV, il affiche le menu sur la TV. Si Steam intercepte le bouton, désactivez **Steam → Paramètres → Manette → Guide button focuses Steam**.
+2. Avant une session, le bouton ouvre Accueil de Console Mode en **plein écran sur le PC** ; pendant une session TV, il affiche le menu en plein écran sur la TV. Si Steam intercepte le bouton, désactivez **Steam → Paramètres → Manette → Guide button focuses Steam**.
 3. Sur Accueil, choisissez **Menu Console Mode** comme lanceur, puis **Jouer**. L’application prépare la TV et y déplace son propre menu en plein écran, sans encore ouvrir de lanceur externe.
 4. Choisissez Steam Big Picture, Playnite, Xbox ou une application et appuyez sur **Ouvrir le lanceur sélectionné**. Fermer Big Picture, Playnite ou l’application surveillée ramène au menu Console Mode sur la TV, en gardant la session active.
 

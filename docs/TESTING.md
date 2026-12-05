@@ -860,3 +860,9 @@ Os testes físicos abaixo estão pendentes. Os testes de política e a compilaç
 - [ ] Durante a sessão na TV, PS / Xbox com ação de mostrar menu traz o menu para a TV sem restaurar o desktop nem iniciar uma segunda sessão. Resultado: ______
 - [ ] Voltar ao PC pelo menu, atalho configurado e bandeja: restaurar monitores, modo, HDR, áudio e posição/tamanho/estado anterior da janela nativa. Sair do Console Mode também restaura antes de fechar. Resultado: ______
 - [ ] Selecionar Steam/Playnite/app personalizado diretamente e Jogar agora: manter o fluxo anterior, restaurando a mesa ao fechar o iniciador/processo correspondente. Resultado: ______
+
+
+### Menu PS / Xbox em tela cheia no PC
+
+- [ ] Com a ação de mostrar menu e o atalho configurados, pressionar PS / Xbox a partir da janela normal/restaurada, minimizada e oculta na bandeja: sempre abrir a Home em tela cheia no monitor do PC, sem iniciar a sessão na TV. Resultado: ______
+- [ ] A partir dessa Home em tela cheia no PC, iniciar a sessão com menu na TV e depois Voltar ao PC: restaurar os monitores e preservar o estado de tela cheia que a janela tinha no PC. Resultado: ______

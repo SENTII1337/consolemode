@@ -13,12 +13,14 @@ public sealed partial class MainWindow : Window
     public MainViewModel ViewModel { get; }
     private Windows.Graphics.RectInt32? _desktopBounds;
     private bool _desktopMaximized;
+    private bool _desktopFullscreen;
 
     public void CaptureDesktopPlacement()
     {
         if (_desktopBounds is not null) return;
         _desktopBounds = new(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
         _desktopMaximized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
+        _desktopFullscreen = AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen;
     }
 
     public void ShowConsoleMenuOnTv(ConsoleMode.Models.ScreenRect? screen)
@@ -43,6 +45,7 @@ public sealed partial class MainWindow : Window
         if (AppWindow.Presenter is OverlappedPresenter presenter) presenter.Restore();
         AppWindow.MoveAndResize(bounds);
         if (_desktopMaximized && AppWindow.Presenter is OverlappedPresenter previous) previous.Maximize();
+        if (_desktopFullscreen) AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
         _desktopBounds = null;
         Activate();
     }
@@ -52,6 +55,13 @@ public sealed partial class MainWindow : Window
         if (ViewModel.IsNativeConsoleMenu)
         {
             ShowConsoleMenuOnTv(ViewModel.Engine.State.FocusMonitorRect);
+            return;
+        }
+        if (ViewModel.HomeShortcutShowsMenu)
+        {
+            ViewModel.ConsoleTabIndex = MainViewModel.HomeTabIndex;
+            AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+            Activate();
             return;
         }
         Activate();

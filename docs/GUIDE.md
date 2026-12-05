@@ -7,7 +7,7 @@ English · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) �
 ## Open the menu first, then play on the TV
 
 1. Under **System → Controller**, assign the PS / Xbox button as the shortcut to open Console Mode. Set **Home button action → Open Console Mode menu** and enable **Short press of the PS / Xbox button** if you want a single press instead of holding.
-2. A press shows the main Console Mode window on the PC before a session; during a TV session it shows the menu on the TV. If Steam captures this button, disable **Steam → Settings → Controller → Guide button focuses Steam**.
+2. A press opens the Home tab of Console Mode in **full screen on the PC** before a session; during a TV session it shows the full-screen menu on the TV. If Steam captures this button, disable **Steam → Settings → Controller → Guide button focuses Steam**.
 3. On Home, choose **Console Mode menu** as the launcher and press **Play now**. Console Mode prepares the TV and moves its own menu to the TV in full screen; it does not start an external launcher yet.
 4. Choose Steam Big Picture, Playnite, Xbox or a custom app and press **Open selected launcher** when ready. Closing Steam Big Picture, Playnite or the watched custom app returns to the Console Mode menu on the TV, keeping the TV session active.
 

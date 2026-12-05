@@ -62,7 +62,7 @@ Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Ferns
 ## Erst das Menü öffnen, dann auf dem Fernseher spielen
 
 1. Weise unter **System → Controller** die PS- / Xbox-Taste als Tastenkombination zum Öffnen von Console Mode zu. Wähle **Aktion der Home-Taste → Menü von Console Mode öffnen** und aktiviere für einen einfachen Druck **Kurzer Druck auf die PS- / Xbox-Taste**.
-2. Vor einer Sitzung zeigt die Taste das Hauptfenster auf dem PC; während einer TV-Sitzung zeigt sie das Menü auf dem Fernseher. Falls Steam die Taste abfängt, deaktiviere **Steam → Einstellungen → Controller → Guide button focuses Steam**.
+2. Vor einer Sitzung öffnet die Taste Home von Console Mode im **Vollbild auf dem PC**; während einer TV-Sitzung erscheint das Vollbildmenü auf dem Fernseher. Falls Steam die Taste abfängt, deaktiviere **Steam → Einstellungen → Controller → Guide button focuses Steam**.
 3. Wähle auf Home **Menü von Console Mode** als Launcher und drücke **Jetzt spielen**. Die App bereitet den Fernseher vor und verschiebt ihr eigenes Menü im Vollbild dorthin, ohne einen externen Launcher zu öffnen.
 4. Wähle Steam Big Picture, Playnite, Xbox oder eine eigene App und drücke **Ausgewählten Launcher öffnen**. Nach dem Schließen von Big Picture, Playnite oder der beobachteten App erscheint wieder das Console-Mode-Menü auf dem Fernseher; die Sitzung bleibt aktiv.
 

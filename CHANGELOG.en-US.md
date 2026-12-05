@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The configured PS/Xbox menu action now opens Home full screen on the PC as well as on the TV, preserving the original PC full-screen state when returning from a TV session. (PR pending)
+
 - Add an optional Console Mode menu session: PS/Xbox can open the main menu first, the app moves its own menu to the prepared TV, and external launchers open only on request. Closing Steam Big Picture, Playnite or a watched app returns to the TV menu; Back to the PC restores the desktop and window. Existing direct launcher starts remain available. (PR pending)
 
 - Rediscover the configured Samsung after DHCP changes its IP, verify its device identity and keep encrypted pairing across address changes. (PR pending)
