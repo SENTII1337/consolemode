@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Corrigida a confirmação da tela de jogo com controles PlayStation e Xbox: a janela aparece em primeiro plano com os botões visíveis; somente A/✕ mantém a configuração e B/○ a desfaz, sem decidir ao usar a navegação. Teclado, mouse e restauração automática continuam disponíveis. (PR pendente)
+
 - Corrigida a navegação por controle após abrir o menu em tela cheia com PS/Xbox: direção e confirmação funcionam sem clicar com o mouse quando o menu está em primeiro plano. O menu continua sendo uma janela normal sob o iniciador escolhido. (PR pendente)
 
 - Aguardar o controle HDMI ficar pronto após acordar a Samsung, repetindo falhas temporárias de conexão e estado da TV por até 15 segundos. A entrada detectada sempre é enviada explicitamente, sem confiar na fonte memorizada; as telas do Windows só mudam após confirmar o HDMI por nova leitura. (PR pendente)

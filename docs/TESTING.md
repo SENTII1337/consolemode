@@ -888,3 +888,18 @@ Os testes físicos completos abaixo estão pendentes; não substituir por teste 
 - [ ] Em uma sessão nativa na TV, abrir o menu pelo PS / Xbox e conferir a mesma navegação imediata e confirmação com A/✕, inclusive ao voltar de um iniciador. Resultado: ______
 - [ ] Tirar o Console Mode do primeiro plano e pressionar direcional/A/✕: não operar a interface oculta ao fundo. Os atalhos globais configurados continuam seguindo sua própria ação. Voltar ao menu e manter o foco em um controle válido. Resultado: ______
 - [ ] Abrir o iniciador escolhido: ele fica à frente do menu; Console Mode não permanece como janela sempre no topo cobrindo Steam, Playnite ou o app. Ao fechar o iniciador, o menu volta a receber controle sem uso do mouse. Resultado: ______
+
+
+### Confirmação da tela de jogo com controle
+
+Os testes físicos abaixo estão pendentes. Usar uma configuração de tela/modo ainda não confirmada, a TV como tela de jogo e controles Xbox e PlayStation; no Sony, testar a leitura HID direta sem remapeamento para Xbox.
+
+- [ ] Iniciar a sessão pela primeira vez com essa configuração: a pergunta aparece na TV, em primeiro plano, com os dois botões e a contagem visíveis, inclusive com a escala usada na TV. A contagem começa depois de a interface carregar. Resultado: ______
+- [ ] No PlayStation, soltar o botão usado para iniciar e pressionar ✕ novamente: aceitar a configuração sem mouse. Repetir com A no Xbox. Conferir os símbolos do controle detectado e repetir por USB/Bluetooth quando disponíveis. Resultado: ______
+- [ ] Em novas tentativas, pressionar ○ no PlayStation, B no Xbox ou Esc no teclado: desfazer a tentativa e restaurar a mesa, sem abrir o iniciador nem salvar a configuração como confirmada. Resultado: ______
+- [ ] Mover o direcional e os analógicos e pressionar outros botões, como □/△ ou X/Y do Xbox e os ombros: não aceitar nem rejeitar a configuração; a pergunta continua aberta até uma decisão explícita ou o fim do tempo. Resultado: ______
+- [ ] Iniciar mantendo ✕/A pressionado até a pergunta aparecer: não aceitar automaticamente. Só confirmar depois de soltar e pressionar o botão novamente. Resultado: ______
+- [ ] Abrir a pergunta com outra janela antes em primeiro plano: ela recebe o foco, com Sim, continuar como botão padrão. Enter/Espaço, Esc e os dois botões pelo mouse funcionam; ao tirar a pergunta do primeiro plano, o controle não a responde ao fundo. Resultado: ______
+- [ ] Deixar os 15 segundos terminarem e, em outra tentativa, fechar a pergunta pelo X: restaurar os monitores e demais ajustes da mesa, sem iniciar o launcher ou marcar a configuração como confirmada. Resultado: ______
+- [ ] Confirmar uma configuração, voltar ao PC e iniciar novamente sem mudar tela/modo: não repetir a pergunta. Trocar para uma configuração ainda não confirmada volta a exigir confirmação. Resultado: ______
+- [ ] Abrir Confirmação na TV pelos ajustes: repetir confirmação, recusa, navegação sem decisão, botão mantido, teclado/mouse e tempo esgotado; conferir o resultado e a origem da resposta. Esse teste não altera as telas nem substitui a confirmação da primeira sessão real. Resultado: ______

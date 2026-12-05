@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Fix the game-display confirmation prompt for PlayStation and Xbox controllers: bring it to the foreground with visible buttons, accept only A/✕ to keep or B/○ to revert, and leave navigation buttons without a confirmation action. Keyboard, mouse and the automatic rollback remain available. (PR pending)
+
 - Fix controller navigation after opening the full-screen menu with PS/Xbox, so directional input and confirmation work without a mouse click while the menu is in the foreground. The menu remains a normal window beneath the selected launcher. (PR pending)
 
 - Explicitly select the detected HDMI input after waking a Samsung, retrying temporary connection and TV-state errors for up to 15 seconds. A cached input or unavailable initial state no longer skips the command; Windows display changes still require confirmed HDMI readback. (PR pending)

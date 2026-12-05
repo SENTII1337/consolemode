@@ -761,7 +761,7 @@ public partial class MainViewModel : ObservableObject
         RunOnUi(() =>
         {
             window = new ConfirmWindow(gameScreen, ConfirmSeconds);
-            window.Activate();
+            window.ShowPrompt();
         });
         if (window is null) return true; // could not show the prompt: don't block the user
         var answer = window.Result;
@@ -788,7 +788,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         var window = new ConfirmWindow(here, ConfirmSeconds);
-        window.Activate();
+        window.ShowPrompt();
         var confirmed = await window.Result;
         var family = ControllerInput.DetectFamily() switch
         {

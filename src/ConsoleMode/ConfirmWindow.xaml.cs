@@ -15,7 +15,7 @@ namespace ConsoleMode;
 public sealed partial class ConfirmWindow : Window
 {
     private const double WidthDip = 520;
-    private const double HeightDip = 260;
+    private const double HeightDip = 340;
 
     private readonly TaskCompletionSource<bool> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly DispatcherQueueTimer _timer;
@@ -49,9 +49,17 @@ public sealed partial class ConfirmWindow : Window
         WindowPlacement.CenterOn(appWindow, target, WidthDip, HeightDip);
 
         ShowControllerHints(ControllerInput.DetectFamily());
-        _controller = new ControllerInput(DispatcherQueue);
-        _controller.Pressed += action => Finish(action == ControllerAction.Confirm, "controle");
-        _controller.Start();
+        _controller = new ControllerInput(DispatcherQueue)
+        {
+            ReadSonyHid = true,
+            IsActive = () => NativeWindows.GetForegroundWindow() == hwnd
+        };
+        _controller.Pressed += action =>
+        {
+            // Directions and unrelated buttons must never reject a visible game screen.
+            if (action == ControllerAction.Confirm) Finish(true, "controle");
+            else if (action == ControllerAction.Back) Finish(false, "controle");
+        };
         Root.KeyDown += (_, e) =>
         {
             if (e.Key != Windows.System.VirtualKey.Escape) return;
@@ -67,9 +75,18 @@ public sealed partial class ConfirmWindow : Window
             UpdateCountdown();
             if (_secondsLeft <= 0) Finish(false, "tempo esgotado");
         };
-        _timer.Start();
-
-        Activated += (_, _) => KeepButton.Focus(FocusState.Programmatic);
+        Root.Loaded += (_, _) =>
+        {
+            if (_result.Task.IsCompleted) return;
+            FocusConfirmation();
+            _controller.Start();
+            _timer.Start();
+        };
+        Activated += (_, e) =>
+        {
+            if (e.WindowActivationState != WindowActivationState.Deactivated)
+                FocusConfirmation();
+        };
         Closed += (_, _) =>
         {
             LocalizationService.LanguageChanged -= OnLanguageChanged;
@@ -78,6 +95,22 @@ public sealed partial class ConfirmWindow : Window
             _result.TrySetResult(false);
         };
     }
+
+    /// <summary>Show the prompt above the menu and give its default button keyboard focus.</summary>
+    public void ShowPrompt()
+    {
+        Activate();
+        var foreground = WindowSwitcher.Activate(WindowNative.GetWindowHandle(this));
+        AppLog.Write($"Confirmação na tela de jogo: janela em primeiro plano={foreground}");
+        FocusConfirmation();
+    }
+
+    private void FocusConfirmation() => DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+    {
+        if (_result.Task.IsCompleted || !Root.IsLoaded) return;
+        Root.UpdateLayout();
+        KeepButton.Focus(FocusState.Keyboard);
+    });
 
     private void ShowControllerHints(ControllerFamily family)
     {
