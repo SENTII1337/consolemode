@@ -121,15 +121,18 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
                 }
             }
         }
-        catch (Exception ex) when (selection.IsCancellationRequested && ex is HttpRequestException or HttpIOException or OperationCanceledException)
+        catch (Exception ex) when (selection.IsCancellationRequested && IsTransientInputError(ex))
         {
             ct.ThrowIfCancellationRequested();
             throw new TvControlException(LocalizationService.Get("TvSamsungInputUnconfirmed", input),
-                currentMethod, (lastTransient as TvControlException)?.RpcCode);
+                currentMethod, (ex as TvControlException)?.RpcCode ?? (lastTransient as TvControlException)?.RpcCode);
         }
     }
 
-    private static bool CanRetryInput(Exception error, CancellationToken selectionToken) => !selectionToken.IsCancellationRequested && error switch
+    private static bool CanRetryInput(Exception error, CancellationToken selectionToken) =>
+        !selectionToken.IsCancellationRequested && IsTransientInputError(error);
+
+    private static bool IsTransientInputError(Exception error) => error switch
     {
         TvControlException rpc => rpc.RpcCode is -32002 or -32003,
         // Q77D may reset the TLS connection after confirming powerOn while its input

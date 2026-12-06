@@ -23,6 +23,8 @@ Com um jogo aberto, PS / Xbox continua abrindo o Console Mode. Use **Voltar ao j
 
 Se o perfil por jogo do RDR2 substituir a resolução ou a taxa de atualização, remova essa substituição ou iguale o modo à tela de jogo antes de ativar a sincronização. Ajustes de HDR, FPS e áudio podem permanecer.
 
+Para manter PS / Xbox no Console Mode, desative **Guide button focuses Steam** e **Enable Guide Button Chord Layout** nos ajustes de controle da Steam. Mantenha **Steam Input ativado para o RDR2** com o esquema Gamepad; as opções do botão Guide são separadas do suporte ao controle no jogo.
+
 O [Toggle-UAC.bat](../build/Toggle-UAC.bat), separado e em inglês, oferece **Disable UAC**, **Enable UAC** e **Exit**. Exige permissão de administrador e altera `EnableLUA` em todo o Windows; desligá-lo reduz a proteção do sistema. Reinicie o Windows manualmente para aplicar a mudança. O Console Mode e seu instalador nunca executam esse script automaticamente.
 
 ## Modos e restauração

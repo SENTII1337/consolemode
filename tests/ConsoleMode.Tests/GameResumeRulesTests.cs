@@ -40,4 +40,24 @@ public class GameResumeRulesTests
         Assert.False(GameResumeRules.IsSameWindow(saved, saved with { ProcessName = "Launcher" }));
         Assert.False(GameResumeRules.IsSameWindow(default, default));
     }
+
+    [Fact]
+    public void Recreated_window_can_belong_to_the_same_game_process()
+    {
+        ResumeWindowIdentity saved = new(10, 20, 100, "RDR2");
+        var recreated = saved with { Handle = 11, ProcessName = "rdr2" };
+        Assert.True(GameResumeRules.IsSameProcess(saved, recreated));
+        Assert.False(GameResumeRules.IsSameWindow(saved, recreated));
+    }
+
+    [Fact]
+    public void Reacquisition_rejects_different_process_ids_instances_and_names()
+    {
+        ResumeWindowIdentity saved = new(10, 20, 100, "RDR2");
+        Assert.False(GameResumeRules.IsSameProcess(saved, new(11, 21, 100, "RDR2")));
+        Assert.False(GameResumeRules.IsSameProcess(saved, new(11, 20, 200, "RDR2")));
+        Assert.False(GameResumeRules.IsSameProcess(saved, new(11, 20, 100, "Launcher")));
+        Assert.False(GameResumeRules.IsSameProcess(saved, new(0, 20, 100, "RDR2")));
+        Assert.False(GameResumeRules.IsSameProcess(default, default));
+    }
 }

@@ -8,8 +8,7 @@ public sealed class GameResumeService
 {
     private ResumeWindowIdentity? _target;
 
-    public bool CanResume => _target is { } saved && ReadWindow(saved.Handle) is { } current
-        && GameResumeRules.IsSameWindow(saved, current);
+    public bool CanResume => ResolveTarget() is not null;
 
     public void Clear() => _target = null;
 
@@ -39,16 +38,34 @@ public sealed class GameResumeService
 
     public bool TryResume()
     {
-        if (_target is not { } target || ReadWindow(target.Handle) is not { } current
-            || !GameResumeRules.IsSameWindow(target, current))
-        {
-            Clear();
-            return false;
-        }
-        var activated = WindowSwitcher.Activate(target.Handle)
-            && NativeWindows.GetForegroundWindow() == target.Handle;
+        if (ResolveTarget() is not { } target) return false;
+        WindowSwitcher.Activate(target.Handle);
+        // Full-screen games can replace the HWND during activation itself.
+        var foreground = ReadWindow(NativeWindows.GetForegroundWindow());
+        var activated = foreground is { } current && GameResumeRules.IsSameProcess(target, current);
+        if (activated) _target = foreground;
         AppLog.Write($"Menu Console Mode: voltar ao jogo ({target.ProcessName}), primeiro plano={activated}");
         return activated;
+    }
+
+    private ResumeWindowIdentity? ResolveTarget()
+    {
+        if (_target is not { } saved) return null;
+        if (ReadWindow(saved.Handle) is { } current && GameResumeRules.IsSameWindow(saved, current))
+            return current;
+
+        // Reacquire only a window belonging to that exact process instance, never a new game
+        // with a recycled PID/handle or a Rockstar launcher that inherited its foreground.
+        foreach (var window in NativeWindows.GetAllVisibleWindows().OrderByDescending(w => w.Area))
+        {
+            NativeWindows.GetWindowThreadProcessId(window.Handle, out var pid);
+            if (pid != saved.ProcessId || ReadWindow(window.Handle) is not { } candidate
+                || !GameResumeRules.IsSameProcess(saved, candidate)) continue;
+            _target = candidate;
+            return candidate;
+        }
+        Clear();
+        return null;
     }
 
     private static ResumeWindowIdentity? ReadWindow(nint handle)

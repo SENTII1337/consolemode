@@ -4,6 +4,10 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Manter Voltar ao jogo funcionando quando o jogo recriar sua janela ao iniciar ou trocar o modo de vídeo, localizando a janela visível do mesmo processo original e recusando processos encerrados ou identidades reutilizadas. (PR pendente)
+
+- Informar seleção HDMI Samsung não confirmada quando um erro temporário de estado da TV atingir o prazo da seleção, preservando o código RPC em vez de tratar o resultado como recusa genérica. (PR pendente)
+
 - Adicionada sincronização opcional do vídeo do RDR2 com a tela ativa antes de abrir o iniciador, restauração dos ajustes do monitor ao voltar ao PC e recuperação das mudanças adiadas após fechar o jogo ou reabrir o app. Adicionados Voltar ao jogo e Voltar na raiz da Home sem encerrar a sessão na TV; PS/Xbox continua abrindo o menu. Disponibilizado script separado em inglês para alternar o UAC manualmente. (PR pendente)
 
 - Corrigida a confirmação da tela de jogo com controles PlayStation e Xbox: a janela aparece em primeiro plano com os botões visíveis; somente A/✕ mantém a configuração e B/○ a desfaz, sem decidir ao usar a navegação. Teclado, mouse e restauração automática continuam disponíveis. (PR pendente)

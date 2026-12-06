@@ -17,7 +17,11 @@ public static class GameResumeRules
     }
 
     public static bool IsSameWindow(ResumeWindowIdentity saved, ResumeWindowIdentity current) =>
-        IsValid(saved) && IsValid(current) && saved.Handle == current.Handle && saved.ProcessId == current.ProcessId
+        saved.Handle == current.Handle && IsSameProcess(saved, current);
+
+    /// <summary>A game may replace its HWND without replacing the process instance that owns it.</summary>
+    public static bool IsSameProcess(ResumeWindowIdentity saved, ResumeWindowIdentity current) =>
+        IsValid(saved) && IsValid(current) && saved.ProcessId == current.ProcessId
         && saved.ProcessStartedTicks == current.ProcessStartedTicks
         && string.Equals(saved.ProcessName, current.ProcessName, StringComparison.OrdinalIgnoreCase);
 

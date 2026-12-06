@@ -23,6 +23,8 @@ PS / Xbox öffnet während des Spiels weiterhin Console Mode. **Zurück zum Spie
 
 Gibt das Spielprofil von RDR2 eine Auflösung oder Bildwiederholrate vor, entferne diese Vorgabe oder passe sie vor dem Aktivieren der Synchronisierung an den Spielbildschirm an. Vorgaben für HDR, FPS und Audio können bleiben.
 
+Damit PS / Xbox Console Mode öffnet, deaktiviere **Guide button focuses Steam** und **Enable Guide Button Chord Layout** in den Controller-Einstellungen von Steam. Lass **Steam Input für RDR2 aktiviert**, mit dem Gamepad-Layout; diese Guide-Optionen sind von der Controller-Unterstützung im Spiel getrennt.
+
 Das separate englischsprachige [Toggle-UAC.bat](../build/Toggle-UAC.bat) bietet **Disable UAC**, **Enable UAC** und **Exit**. Es benötigt Administratorrechte und ändert `EnableLUA` für ganz Windows; das Ausschalten verringert den Systemschutz. Starte Windows manuell neu, damit die Änderung wirksam wird. Console Mode und sein Installer führen das Skript nie automatisch aus.
 
 ## Modi und Wiederherstellung
