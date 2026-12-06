@@ -14,14 +14,17 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Get this fork
 
-The fork is available online in its [source branch](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1). **No GitHub binary release of this fork has been published yet.** The [original project's releases](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) and `winget install lippdev.ConsoleMode` install the upstream application without these Samsung changes. The built-in updater now checks [this fork's releases](https://github.com/SENTII1337/consolemode/releases).
+**Fork release: [1.7.2-samsung.7](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7).** Download the x64 package you prefer:
 
-Packaging produces two local, self-contained files:
+- **[Installer EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Setup-x64.exe)** — installs for the current Windows user; settings stay in `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Portable-x64.exe)** — one EXE; bundled components extract locally on first start, and settings stay in `ConsoleMode_Data` beside the EXE.
+- [SHA-256 checksums](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/SHA256SUMS.txt)
 
-- **`dist/ConsoleMode-Portable-x64.exe`**: one EXE; the first start extracts its bundled components locally, and configuration stays in `ConsoleMode_Data` beside the EXE.
-- **`dist/ConsoleMode-Setup-x64.exe`**: the per-user installer; configuration stays in `%LOCALAPPDATA%\ConsoleMode`.
+Both packages include the .NET and Windows App SDK runtime components. The built-in updater checks [this fork's releases](https://github.com/SENTII1337/consolemode/releases). The [source branch](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) is also available.
 
-Neither package requires a separately installed .NET or Windows App SDK runtime. Building them requires Windows, the .NET 8 SDK and Inno Setup:
+The [original project's releases](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) and `winget install lippdev.ConsoleMode` install the upstream application without these fork changes.
+
+To build the packages yourself, use Windows, the .NET 8 SDK and Inno Setup:
 
 ```powershell
 .\build\Publish-ConsoleMode.ps1
@@ -109,6 +112,15 @@ You pick the controller shortcuts yourself: none is on at first, the tour the ap
 - Puts the **desktop icons** and the **mouse pointer** back where they were, can let the controller **wake the PC**, and restores the desk on the next start if a session was cut short
 - Automation with `consolemode://start` / `stop` / `menu` links (Stream Deck, scripts) and a [local control API](docs/GUIDE.md#local-control-api)
 - English, Portuguese, Spanish, German, French, Russian and Polish
+
+## What's new in 1.7.2-samsung.7
+
+- **Quiet TV sessions:** Windows quiet mode starts after the game display is ready and restores the previous profile on return to the PC, with recovery after interrupted sessions. Windows alarms can still appear.
+- **Optional Windows setup:** the installer has separate, unchecked choices to hide private/public network access prompts and disable UAC. Only selected choices request administrator approval; silent updates skip them. UAC changes require a manual restart, and the installer never restarts Windows automatically.
+- **Samsung and RDR2:** TV discovery, wake-up confirmation and HDMI selection work alongside the optional RDR2 display synchronization and the controller-driven TV menu. **Return to game** follows the original game process even when its window is recreated.
+- **Fork updates:** the updater accepts Samsung test-release labels. If an older build does not offer this release, install one of the EXEs linked above manually once.
+
+See the [release notes](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7) and [English changelog](CHANGELOG.en-US.md) for details. TV, controller and Windows-version compatibility still need hardware checks for your setup.
 
 ## What's new in 1.7.0
 

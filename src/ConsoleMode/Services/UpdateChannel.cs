@@ -13,10 +13,15 @@ public static class UpdateChannel
     /// <summary>
     /// Whether a version's pre-release label (the "beta" of 1.7.1-beta.2, empty for a stable one) can be offered at all.
     /// Betas and release candidates go to testers; alphas never do, whatever the setting: the 2.0 alphas are a closed
-    /// test of another app and must not reach the 1.x test channel.
+    /// test of another app and must not reach the 1.x test channel. Samsung builds follow their own pre-release
+    /// label, so opting into upstream tests does not switch a different installation to or from this fork channel.
     /// </summary>
-    public static bool IsOfferedLabel(string? preLabel) =>
-        string.IsNullOrEmpty(preLabel)
-        || preLabel.StartsWith("beta", StringComparison.OrdinalIgnoreCase)
-        || preLabel.StartsWith("rc", StringComparison.OrdinalIgnoreCase);
+    public static bool IsOfferedLabel(string? preLabel, string? currentPreLabel = null)
+    {
+        if (string.IsNullOrEmpty(preLabel)) return true;
+        if (string.Equals(currentPreLabel, "samsung", StringComparison.OrdinalIgnoreCase))
+            return string.Equals(preLabel, "samsung", StringComparison.OrdinalIgnoreCase);
+        return preLabel.StartsWith("beta", StringComparison.OrdinalIgnoreCase)
+            || preLabel.StartsWith("rc", StringComparison.OrdinalIgnoreCase);
+    }
 }

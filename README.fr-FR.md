@@ -14,15 +14,17 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Téléchargement
 
-Le [code source de ce fork](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) est disponible sur sa branche Samsung Tizen. **Aucune version binaire de ce fork intégrant Samsung Tizen n’a encore été publiée.** Pour le compiler, suivez le [guide pour Windows](docs/GUIDE.md#build-from-source-windows) (en anglais).
+Téléchargez ce fork avec l’intégration Samsung Tizen :
 
-Les [versions du projet original de lippdev](https://github.com/lippdev/consolemode/releases/latest), y compris celles distribuées par `winget install lippdev.ConsoleMode`, appartiennent au projet original et **ne contiennent pas cette intégration Samsung Tizen**.
+- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
+- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/SHA256SUMS.txt)
 
-Le programme de mise à jour consulte désormais les [versions de ce fork](https://github.com/SENTII1337/consolemode/releases).
+Les deux paquets incluent les runtimes .NET et Windows App SDK. Le programme de mise à jour consulte les [releases de ce fork](https://github.com/SENTII1337/consolemode/releases). Le [code source](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) et le [guide de compilation Windows](docs/GUIDE.md#build-from-source-windows) (en anglais) restent disponibles.
 
-L’empaquetage produit deux fichiers locaux contenant leurs composants : **`dist/ConsoleMode-Portable-x64.exe`** et **`dist/ConsoleMode-Setup-x64.exe`**. Aucun runtime .NET ou Windows App SDK ne doit être installé séparément. Le portable extrait ses composants localement au premier lancement et conserve la configuration dans `ConsoleMode_Data` à côté de l’EXE ; l’installateur utilise `%LOCALAPPDATA%\ConsoleMode`. Ces fichiers ne sont pas encore publiés sur GitHub ; la branche liée ci-dessus contient le code source.
+Les [releases originales de lippdev](https://github.com/lippdev/consolemode/releases/latest) et `winget install lippdev.ConsoleMode` installent le projet original sans ces modifications du fork.
 
-Windows 10 ou 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) ou l'application Xbox. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) est facultatif, pour la limite de FPS et le compteur de FPS.
+Windows 10 ou 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) ou l’application Xbox. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) est facultatif, pour la limite de FPS et le compteur de FPS.
 
 ## Configuration initiale et polonais
 

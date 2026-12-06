@@ -30,6 +30,24 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 - Add Samsung Tizen network control with automatic TV discovery, saved encrypted pairing, confirmed power-on and HDMI input detection from the game display. Wake-on-LAN-only mode remains available without a TV IP address. (PR pending)
 - Stop session startup when Samsung preparation fails or the game display has no active video mode, desktop area or primary status, so the launcher does not open on another monitor. (PR pending)
 
+## [1.7.2-samsung.7]
+
+### What's new in this fork
+
+- Self-contained x64 installer and portable EXE, with Polish throughout the application and installer, a first-run setup wizard and update checks against this fork.
+- Samsung Tizen discovery, encrypted pairing, recovery after an IP change, confirmed power-on and explicit selection of the PC's HDMI input before the Windows display layout changes.
+- A controller-driven Console Mode menu on the TV. PS/Xbox opens the menu; Return to game or B/○/Esc at the root returns focus without ending the session. Game-window recreation is handled within the original process identity.
+- Optional RDR2 output-size and refresh-rate synchronization before launcher startup, preserving its monitor video configuration and restoring it on return to the PC, or after the game closes when restoration must wait.
+- Windows quiet mode after the game display is ready and confirmed, with previous-profile restoration and interrupted-session recovery. A different profile selected manually during the session is preserved.
+- Separate, unchecked installer choices to hide private/public firewall access prompts and disable UAC for all of Windows. Only explicitly selected choices request administrator approval, together once; reinstallations do not repeat earlier choices and silent updates always skip them.
+- Samsung test-release labels are accepted by the fork updater. Older builds that filter out these labels need this release installed manually once.
+
+### Installation and compatibility notes
+
+- Disabling UAC reduces system protection and a changed UAC setting requires a manual Windows restart. The installer never forces a restart; uninstalling Console Mode does not undo the selected global Windows settings.
+- Hiding firewall prompts keeps firewall protection and rules in place; it does not grant games network access. Windows alarms can still appear during quiet sessions.
+- Picture and audio travel over HDMI; the local network carries TV control. Direct HDMI input detection and wake-up support depend on the TV, firmware and display connection. Check the manual scenarios in `docs/TESTING.md` for your setup; support for every Samsung Tizen model is not claimed.
+
 ## [1.7.1]
 ### What's new
 - Network control for Google TV and Android TV is back. A session can turn the TV on and switch to the PC input. On return, it can run a command to open the Home screen or switch inputs before putting the TV in standby. (#208, #213)

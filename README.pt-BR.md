@@ -14,14 +14,17 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Obter este fork
 
-O fork está disponível online na [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1). **Ainda não foi publicada uma release binária deste fork no GitHub.** As [releases do projeto original](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) e `winget install lippdev.ConsoleMode` instalam o aplicativo original, sem estas mudanças Samsung. O atualizador agora consulta as [releases deste fork](https://github.com/SENTII1337/consolemode/releases).
+**Release do fork: [1.7.2-samsung.7](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7).** Escolha o pacote x64:
 
-O empacotamento gera dois arquivos locais com os componentes necessários incluídos:
+- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
+- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/SHA256SUMS.txt)
 
-- **`dist/ConsoleMode-Portable-x64.exe`**: um EXE; na primeira execução extrai os componentes incluídos localmente, e a configuração fica em `ConsoleMode_Data` ao lado do EXE.
-- **`dist/ConsoleMode-Setup-x64.exe`**: instalador por usuário; a configuração fica em `%LOCALAPPDATA%\ConsoleMode`.
+Os dois pacotes incluem os runtimes do .NET e do Windows App SDK. O atualizador consulta as [releases deste fork](https://github.com/SENTII1337/consolemode/releases). A [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) também está disponível.
 
-Nenhum pacote exige instalar separadamente os runtimes do .NET ou Windows App SDK. Para gerá-los, é necessário Windows, SDK .NET 8 e Inno Setup:
+As [releases do projeto original](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) e `winget install lippdev.ConsoleMode` instalam o aplicativo original, sem estas mudanças do fork.
+
+Para gerar os pacotes, use Windows, SDK .NET 8 e Inno Setup:
 
 ```powershell
 .\build\Publish-ConsoleMode.ps1
@@ -109,6 +112,15 @@ Os atalhos do controle são você quem escolhe: nenhum vem ligado, o tour da pri
 - Devolve os **ícones da área de trabalho** e o **ponteiro do mouse** ao lugar, pode deixar o controle **acordar o PC** e restaura a mesa na próxima abertura se uma sessão for interrompida
 - Automação com os links `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) e uma [API de controle local](docs/GUIDE.pt-BR.md#api-de-controle-local)
 - Português, inglês, espanhol, alemão, francês, russo e polonês
+
+## Novidades da 1.7.2-samsung.7
+
+- **Sessões silenciosas na TV:** o modo silencioso do Windows começa depois de preparar a tela de jogo e restaura o perfil anterior ao voltar ao PC, com recuperação de sessões interrompidas. Alarmes do Windows ainda podem aparecer.
+- **Ajustes opcionais do Windows:** o instalador tem opções separadas e desmarcadas para ocultar perguntas de acesso a redes privadas/públicas e desativar o UAC. Só as escolhas selecionadas pedem permissão de administrador; atualizações silenciosas as ignoram. Mudanças no UAC exigem reinicialização manual, e o instalador nunca reinicia o Windows automaticamente.
+- **Samsung e RDR2:** busca da TV, confirmação ao despertar e seleção HDMI acompanham a sincronização opcional do vídeo do RDR2 e o menu da TV controlado pelo pad. **Voltar ao jogo** acompanha o processo original mesmo quando sua janela é recriada.
+- **Atualizações do fork:** o atualizador aceita os identificadores das versões de teste Samsung. Se uma versão antiga não oferecer esta release, instale manualmente um dos EXEs acima uma vez.
+
+Veja os detalhes nas [notas da release](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7) e no [changelog em português](CHANGELOG.md). A compatibilidade com TVs, controles e versões do Windows ainda exige testes físicos no seu setup.
 
 ## Novidades da 1.7.0
 

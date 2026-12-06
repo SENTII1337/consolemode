@@ -30,6 +30,24 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 - Adicionado controle Samsung Tizen pela rede, com busca automática da TV, pareamento salvo e criptografado, confirmação de energia e detecção da entrada HDMI pela tela de jogo. O modo somente Wake-on-LAN continua disponível sem IP da TV. (PR pendente)
 - O início da sessão é interrompido se a preparação da Samsung falhar ou a tela de jogo não tiver modo de vídeo ativo, área de trabalho ou estado primário, evitando abrir o launcher em outro monitor. (PR pendente)
 
+## [1.7.2-samsung.7]
+
+### Novidades deste fork
+
+- Instalador e EXE portátil x64 autossuficientes, com polonês em todo o aplicativo e instalador, assistente de primeira configuração e busca de atualizações neste fork.
+- Busca de TVs Samsung Tizen, pareamento criptografado, recuperação após mudança de IP, confirmação de energia ligada e seleção explícita do HDMI do PC antes de mudar as telas do Windows.
+- Menu do Console Mode na TV controlado pelo pad. PS/Xbox abre o menu; Voltar ao jogo ou B/○/Esc na raiz devolve o foco sem encerrar a sessão. A recriação da janela do jogo é tratada conferindo a identidade do processo original.
+- Sincronização opcional do tamanho da imagem e taxa de atualização do RDR2 antes de abrir o iniciador, preservando sua configuração de vídeo do monitor e restaurando-a ao voltar ao PC, ou depois que o jogo fechar quando for necessário aguardar.
+- Modo silencioso do Windows depois de preparar e confirmar a tela de jogo, com restauração do perfil anterior e recuperação de sessões interrompidas. Um perfil diferente escolhido manualmente durante a sessão é preservado.
+- Opções independentes e desmarcadas no instalador para ocultar perguntas do firewall em redes privadas/públicas e desativar o UAC em todo o Windows. Só as escolhas explícitas pedem uma autorização conjunta de administrador; reinstalações não repetem escolhas anteriores e atualizações silenciosas sempre as ignoram.
+- O atualizador do fork aceita os identificadores das versões de teste Samsung. Versões antigas que filtram esses identificadores precisam receber esta release por instalação manual uma vez.
+
+### Notas de instalação e compatibilidade
+
+- Desativar o UAC reduz a proteção do sistema e a mudança dessa opção exige reinicialização manual do Windows. O instalador nunca força uma reinicialização; desinstalar o Console Mode não desfaz as opções globais do Windows selecionadas.
+- Ocultar perguntas do firewall mantém a proteção e as regras existentes; não concede acesso de rede aos jogos. Alarmes do Windows ainda podem aparecer durante sessões silenciosas.
+- Imagem e áudio seguem por HDMI; a rede local leva o controle da TV. A detecção direta da entrada HDMI e o despertar dependem da TV, firmware e conexão de vídeo. Confira os cenários manuais em `docs/TESTING.md` no seu setup; não é prometido suporte a todo modelo Samsung Tizen.
+
 ## [1.7.1]
 ### Novidades
 - O controle de TVs Google TV e Android TV pela rede voltou. A sessão pode ligar a TV e trocar para a entrada do PC. Na volta, ela pode executar um comando para abrir a tela inicial ou outra entrada antes de entrar em espera. (#208, #213)

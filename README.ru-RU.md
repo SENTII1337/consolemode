@@ -14,13 +14,15 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Скачать
 
-[Исходный код этого форка](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) доступен в ветке Samsung Tizen. **Готовый бинарный релиз этого форка с интеграцией Samsung Tizen пока не опубликован.** Для самостоятельной сборки используйте [инструкцию для Windows](docs/GUIDE.md#build-from-source-windows) (на английском).
+Скачайте этот форк с интеграцией Samsung Tizen:
 
-[Релизы исходного проекта lippdev](https://github.com/lippdev/consolemode/releases/latest), включая установку через `winget install lippdev.ConsoleMode`, относятся к исходному проекту и **не содержат эту интеграцию Samsung Tizen**.
+- **[Установщик EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Setup-x64.exe)** — хранит настройки в `%LOCALAPPDATA%\ConsoleMode`.
+- **[Переносимый EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Portable-x64.exe)** — извлекает компоненты локально при первом запуске и хранит настройки в `ConsoleMode_Data` рядом с EXE.
+- [Контрольные суммы SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/SHA256SUMS.txt)
 
-Встроенное обновление теперь проверяет [релизы этого форка](https://github.com/SENTII1337/consolemode/releases).
+Оба пакета включают среды .NET и Windows App SDK. Обновление проверяет [релизы этого форка](https://github.com/SENTII1337/consolemode/releases). Также доступны [исходный код](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) и [инструкция по сборке Windows](docs/GUIDE.md#build-from-source-windows) (на английском).
 
-Упаковка создаёт два локальных файла со всеми компонентами: **`dist/ConsoleMode-Portable-x64.exe`** и **`dist/ConsoleMode-Setup-x64.exe`**. Отдельно устанавливать среды .NET и Windows App SDK не нужно. Переносимый EXE извлекает компоненты локально при первом запуске и хранит настройки в `ConsoleMode_Data` рядом с собой; установщик использует `%LOCALAPPDATA%\ConsoleMode`. Файлы пока не опубликованы на GitHub; ссылка выше ведёт на ветку с исходным кодом.
+[Релизы исходного проекта lippdev](https://github.com/lippdev/consolemode/releases/latest) и `winget install lippdev.ConsoleMode` устанавливают исходный проект без этих изменений форка.
 
 Windows 10 или 11, а также [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) или приложение Xbox. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) необязателен: он нужен для ограничения FPS и счётчика FPS.
 

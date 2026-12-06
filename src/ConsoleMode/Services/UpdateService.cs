@@ -68,8 +68,8 @@ public static partial class UpdateService
             // Old releases were tagged "release"/"app"; fall back to the version in the title.
             var version = SemVer.TryFind(tag) ?? SemVer.TryFind(name);
             if (version is null || version.CompareTo(current) <= 0) continue;
-            // Alphas (the 2.0 ones included) are never offered, test channel or not.
-            if (!UpdateChannel.IsOfferedLabel(version.PreLabel)) continue;
+            // Samsung installations keep their fork channel; alphas remain closed to every channel.
+            if (!UpdateChannel.IsOfferedLabel(version.PreLabel, current.PreLabel)) continue;
             if (bestVersion is not null && version.CompareTo(bestVersion) <= 0) continue;
 
             var (assetUrl, assetName, assetDigest) = PickAsset(release);

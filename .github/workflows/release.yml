@@ -182,6 +182,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           LEGACY: ${{ github.event.inputs.legacy }}
+          RELEASE_REPOSITORY: ${{ github.repository }}
         run: |
           function Get-Notes([string]$file) {
             $changelog = Get-Content -LiteralPath $file -Raw -Encoding utf8
@@ -241,7 +242,7 @@ jobs:
             ""
             "---"
             ""
-            "🇧🇷 Notas em português: [CHANGELOG.md](https://github.com/lippdev/consolemode/blob/$tag/CHANGELOG.md)"
+            "🇧🇷 Notas em português: [CHANGELOG.md](https://github.com/$($env:RELEASE_REPOSITORY)/blob/$tag/CHANGELOG.md)"
           )
           if ($summaries.Count -gt 0) { $releaseNotes += @("") + $summaries }
           $releaseNotes = $releaseNotes -join "`n"
@@ -250,6 +251,10 @@ jobs:
       - name: Run tests
         shell: pwsh
         run: dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj -c Release --nologo
+
+      - name: Test optional Windows setup tasks without changing Windows
+        shell: powershell
+        run: .\build\Test-OptionalWindowsSettings.ps1
 
       - name: Install Inno Setup (if missing)
         shell: pwsh
@@ -298,15 +303,6 @@ jobs:
             Copy-Item -LiteralPath $signed -Destination (Join-Path "dist" $name) -Force
           }
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: ConsoleMode-${{ steps.version.outputs.version }}
-          path: |
-            dist/ConsoleMode-Setup-x64.exe
-            dist/ConsoleMode-Portable-x64.exe
-          if-no-files-found: error
-
       # The Legacy job's files of this run, next to the ones built here.
       - name: Fetch the Legacy build
         id: legacy
@@ -326,6 +322,33 @@ jobs:
           "dist/ConsoleModeLegacy-Portable-x64.exe" >> $env:GITHUB_OUTPUT
           "LIST" >> $env:GITHUB_OUTPUT
 
+      - name: Generate checksums for the final release files
+        shell: pwsh
+        env:
+          LEGACY: ${{ github.event.inputs.legacy }}
+        run: |
+          $names = @("ConsoleMode-Portable-x64.exe", "ConsoleMode-Setup-x64.exe")
+          if ($env:LEGACY) {
+            $names += @("ConsoleModeLegacy-Portable-x64.exe", "ConsoleModeLegacy-Setup-x64.exe")
+          }
+          $checksums = foreach ($name in $names | Sort-Object) {
+            $path = Join-Path "dist" $name
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing release file: $name" }
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $name"
+          }
+          Set-Content -LiteralPath "dist/SHA256SUMS.txt" -Value $checksums -Encoding ascii
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ConsoleMode-${{ steps.version.outputs.version }}
+          path: |
+            dist/ConsoleMode-Setup-x64.exe
+            dist/ConsoleMode-Portable-x64.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
       - name: Publish GitHub release
         if: steps.version.outputs.publish == 'true'
         uses: softprops/action-gh-release@v3
@@ -344,6 +367,7 @@ jobs:
           files: |
             dist/ConsoleMode-Setup-x64.exe
             dist/ConsoleMode-Portable-x64.exe
+            dist/SHA256SUMS.txt
             ${{ steps.legacy.outputs.files }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
