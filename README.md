@@ -62,6 +62,12 @@ If DHCP changes the TV address, the app can search again and recover the same TV
 
 With the Home action set to show the menu and its shortcut configured, closing the main window with **X** keeps Console Mode in the tray, so PS / Xbox can reopen it. **Exit** in the tray menu closes the app completely.
 
+## Windows notifications and optional installer settings
+
+**Silence notifications while gaming** is enabled by default in System settings. On supported Windows versions, quiet mode starts only after the game display is ready and its confirmation succeeds. Returning to the PC restores the previous state; recovery also handles interrupted sessions. A different notification profile selected manually during the session is preserved. Windows alarms can still appear.
+
+The installer offers two separate, unchecked choices: hide new-app firewall access prompts on private/public networks, and disable UAC for all of Windows. Only explicitly selected choices request administrator approval, together once. These choices are not remembered for a reinstall and silent updates always skip them. Hiding prompts keeps the firewall and its rules; it does not grant network access. Disabling UAC reduces system protection and requires a manual restart. The installer never forces a restart; uninstalling Console Mode leaves these Windows settings as chosen.
+
 ## RDR2 on the TV and returning to the game
 
 Enable **System → Game display → Sync RDR2 display with game screen** to match RDR2’s output size and refresh rate to the active game screen before opening the launcher. It is off by default. Close RDR2 before starting the session; the app preserves its monitor video settings and restores them on return to the PC, waiting until the game closes if necessary. Graphics quality, DLSS and the renderer are kept.

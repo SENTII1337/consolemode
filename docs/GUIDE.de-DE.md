@@ -25,7 +25,13 @@ Gibt das Spielprofil von RDR2 eine Auflösung oder Bildwiederholrate vor, entfer
 
 Damit PS / Xbox Console Mode öffnet, deaktiviere **Guide button focuses Steam** und **Enable Guide Button Chord Layout** in den Controller-Einstellungen von Steam. Lass **Steam Input für RDR2 aktiviert**, mit dem Gamepad-Layout; diese Guide-Optionen sind von der Controller-Unterstützung im Spiel getrennt.
 
-Das separate englischsprachige [Toggle-UAC.bat](../build/Toggle-UAC.bat) bietet **Disable UAC**, **Enable UAC** und **Exit**. Es benötigt Administratorrechte und ändert `EnableLUA` für ganz Windows; das Ausschalten verringert den Systemschutz. Starte Windows manuell neu, damit die Änderung wirksam wird. Console Mode und sein Installer führen das Skript nie automatisch aus.
+Das separate englischsprachige [Toggle-UAC.bat](../build/Toggle-UAC.bat) bleibt ein manuelles Werkzeug mit **Disable UAC**, **Enable UAC** und **Exit**. Es benötigt Administratorrechte und ändert `EnableLUA` für ganz Windows; das Ausschalten verringert den Schutz und erfordert einen manuellen Windows-Neustart. Die optionalen Installereinstellungen verwenden einen eigenen Helfer nur nach ausdrücklicher Auswahl.
+
+## Windows-Benachrichtigungen und optionale Installereinstellungen
+
+**Benachrichtigungen beim Spielen stummschalten** ist in den Systemeinstellungen standardmäßig aktiviert. Auf unterstützten Windows-Versionen beginnt der Ruhemodus erst, nachdem der Spielbildschirm bereit und sein Bild bestätigt ist. Beim Zurückkehren zum PC wird der vorherige Zustand wiederhergestellt; die Wiederherstellung berücksichtigt auch unterbrochene Sitzungen. Ein während der Sitzung manuell gewähltes anderes Benachrichtigungsprofil bleibt erhalten. Windows-Alarme können weiterhin erscheinen.
+
+Der Installer bietet zwei getrennte, nicht vorausgewählte Optionen: Firewall-Zugriffsfragen in privaten/öffentlichen Netzwerken ausblenden und UAC in ganz Windows deaktivieren. Nur ausdrücklich gewählte Optionen benötigen gemeinsam eine Administratorbestätigung. Bei erneuter Installation werden sie nicht übernommen; stille Updates überspringen sie immer. Das Ausblenden der Fragen erhält Firewall und Regeln und gewährt keinen Netzwerkzugriff. UAC auszuschalten verringert den Schutz und erfordert einen manuellen Neustart. Der Installer erzwingt keinen Neustart; eine Deinstallation von Console Mode lässt diese Windows-Einstellungen bestehen.
 
 ## Modi und Wiederherstellung
 

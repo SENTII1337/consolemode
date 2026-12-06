@@ -505,5 +505,9 @@
   "Rdr2RestorePending": "Ustawienia obrazu RDR2 zostaną przywrócone po zamknięciu gry.",
   "ResumeGame": "Wróć do gry",
   "ResumeGameUnavailable": "Okno gry nie jest już dostępne. Uruchom grę ponownie, aby do niej wrócić.",
-  "Rdr2ProfileModeConflict": "Profil RDR2 wymusza rozdzielczość inną niż ekran do grania. Usuń to ustawienie przed użyciem automatycznego dopasowania obrazu."
+  "Rdr2ProfileModeConflict": "Profil RDR2 wymusza rozdzielczość inną niż ekran do grania. Usuń to ustawienie przed użyciem automatycznego dopasowania obrazu.",
+  "FocusModeLabel": "Wycisz powiadomienia podczas grania",
+  "FocusModeDescription": "Włącz tryb Nie przeszkadzać w Windows po przygotowaniu ekranu do grania i przywróć poprzedni stan powiadomień po powrocie na PC.",
+  "FocusModeUnavailable": "Wyciszanie powiadomień Windows jest niedostępne na tym PC. Sesja na telewizorze może być kontynuowana.",
+  "FocusModeRestoreFailed": "Nie można przywrócić poprzedniego stanu powiadomień Windows. Sprawdź ustawienia powiadomień Windows."
 }

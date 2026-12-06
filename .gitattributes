@@ -1,1 +1,3 @@
 *.bat text eol=crlf
+# Accept Windows line endings while still checking trailing spaces and blank lines.
+* whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

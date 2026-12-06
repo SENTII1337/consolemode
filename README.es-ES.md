@@ -70,6 +70,12 @@ Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar l
 
 Con la acción Home configurada para mostrar el menú y su atajo definido, cerrar la ventana principal con **X** mantiene Console Mode en la bandeja para que PS / Xbox pueda abrirla de nuevo. **Salir** en el menú de la bandeja cierra la aplicación por completo.
 
+## Notificaciones de Windows y ajustes opcionales del instalador
+
+**Silenciar notificaciones al jugar** está activado por defecto en los ajustes de Sistema. En versiones compatibles de Windows, el modo silencioso empieza después de preparar la pantalla de juego y confirmar su imagen. Al volver al PC se restaura el estado anterior; la recuperación también trata sesiones interrumpidas. Se conserva un perfil de notificaciones diferente elegido manualmente durante la sesión. Las alarmas de Windows pueden seguir apareciendo.
+
+El instalador ofrece dos opciones separadas y desmarcadas: ocultar preguntas de acceso del firewall en redes privadas/públicas y desactivar UAC en todo Windows. Solo las opciones elegidas expresamente solicitan una autorización de administrador conjunta. No se recuerdan al reinstalar y las actualizaciones silenciosas siempre las omiten. Ocultar preguntas mantiene el firewall y sus reglas, sin conceder acceso a la red. Desactivar UAC reduce la protección y requiere reinicio manual. El instalador nunca fuerza un reinicio; desinstalar Console Mode conserva estos ajustes de Windows.
+
 ## RDR2 en la TV y vuelta al juego
 
 Activa **Sistema → Pantalla de juego → Sincronizar la imagen de RDR2 con la pantalla de juego** para ajustar el tamaño de imagen y la frecuencia de RDR2 antes de abrir el lanzador. Está desactivado por defecto. Cierra RDR2 antes de iniciar la sesión; los ajustes de vídeo del monitor se guardan y se restauran al volver al PC, esperando al cierre del juego si es necesario. Se conservan la calidad gráfica, DLSS y el renderizador.

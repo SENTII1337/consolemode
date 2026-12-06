@@ -25,7 +25,13 @@ Si le profil de RDR2 impose une résolution ou une fréquence, supprimez cette v
 
 Pour réserver PS / Xbox à Console Mode, désactivez **Guide button focuses Steam** et **Enable Guide Button Chord Layout** dans les réglages de manette Steam. Gardez **Steam Input activé pour RDR2** avec la disposition Gamepad ; les options du bouton Guide sont distinctes de la prise en charge de la manette dans le jeu.
 
-Le fichier autonome et en anglais [Toggle-UAC.bat](../build/Toggle-UAC.bat) propose **Disable UAC**, **Enable UAC** et **Exit**. Il demande les droits administrateur et modifie `EnableLUA` pour tout Windows ; le désactiver réduit la protection du système. Redémarrez Windows manuellement pour appliquer la modification. Console Mode et son installateur n’exécutent jamais ce script automatiquement.
+Le fichier autonome et en anglais [Toggle-UAC.bat](../build/Toggle-UAC.bat) reste un outil manuel avec **Disable UAC**, **Enable UAC** et **Exit**. Il demande les droits administrateur et modifie `EnableLUA` dans tout Windows ; le désactiver réduit la protection et nécessite un redémarrage manuel. Les options de l’installateur utilisent leur propre auxiliaire uniquement après une sélection explicite.
+
+## Notifications Windows et options facultatives de l’installateur
+
+**Couper les notifications pendant le jeu** est activé par défaut dans les paramètres Système. Sur les versions compatibles de Windows, le mode silencieux commence après la préparation de l’écran de jeu et la confirmation de son image. Le retour au PC rétablit l’état précédent ; la récupération traite aussi les sessions interrompues. Un autre profil de notifications choisi manuellement pendant la session est conservé. Les alarmes Windows peuvent toujours apparaître.
+
+L’installateur propose deux options distinctes et décochées : masquer les demandes d’accès du pare-feu sur les réseaux privés/publics et désactiver l’UAC dans tout Windows. Seules les options explicitement choisies demandent une autorisation administrateur commune. Elles ne sont pas mémorisées lors d’une réinstallation et sont toujours ignorées pendant les mises à jour silencieuses. Masquer les demandes conserve le pare-feu et ses règles, sans autoriser l’accès réseau. Désactiver l’UAC réduit la protection et nécessite un redémarrage manuel. L’installateur ne force jamais un redémarrage ; désinstaller Console Mode conserve ces paramètres Windows.
 
 ## Modes et restauration
 

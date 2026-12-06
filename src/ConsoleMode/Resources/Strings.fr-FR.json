@@ -505,5 +505,9 @@
   "Rdr2RestorePending": "Les réglages vidéo de RDR2 seront rétablis après la fermeture du jeu.",
   "ResumeGame": "Retour au jeu",
   "ResumeGameUnavailable": "La fenêtre du jeu n’est plus disponible. Relancez le jeu pour y revenir.",
-  "Rdr2ProfileModeConflict": "Le profil de RDR2 impose une résolution différente de celle de l’écran de jeu. Supprimez cette valeur avant d’utiliser la synchronisation automatique de l’image."
+  "Rdr2ProfileModeConflict": "Le profil de RDR2 impose une résolution différente de celle de l’écran de jeu. Supprimez cette valeur avant d’utiliser la synchronisation automatique de l’image.",
+  "FocusModeLabel": "Couper les notifications pendant le jeu",
+  "FocusModeDescription": "Activer Ne pas déranger de Windows lorsque l’écran de jeu est prêt, puis rétablir l’état précédent des notifications au retour au PC.",
+  "FocusModeUnavailable": "Le mode silencieux des notifications Windows n’est pas disponible sur ce PC. La session sur le téléviseur peut continuer.",
+  "FocusModeRestoreFailed": "Impossible de rétablir l’état précédent des notifications Windows. Vérifiez les paramètres de notifications de Windows."
 }

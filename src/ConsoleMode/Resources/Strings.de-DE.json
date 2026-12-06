@@ -505,5 +505,9 @@
   "Rdr2RestorePending": "Die RDR2-Videoeinstellungen werden nach dem Schließen des Spiels wiederhergestellt.",
   "ResumeGame": "Zurück zum Spiel",
   "ResumeGameUnavailable": "Das Spielfenster ist nicht mehr verfügbar. Öffne das Spiel erneut, um dorthin zurückzukehren.",
-  "Rdr2ProfileModeConflict": "Im Spielprofil von RDR2 ist eine andere Auflösung als auf dem Spielbildschirm festgelegt. Entferne diese Vorgabe, bevor du die automatische Bildsynchronisierung verwendest."
+  "Rdr2ProfileModeConflict": "Im Spielprofil von RDR2 ist eine andere Auflösung als auf dem Spielbildschirm festgelegt. Entferne diese Vorgabe, bevor du die automatische Bildsynchronisierung verwendest.",
+  "FocusModeLabel": "Benachrichtigungen beim Spielen stummschalten",
+  "FocusModeDescription": "Nicht stören in Windows aktivieren, sobald der Spielbildschirm bereit ist, und beim Zurückkehren zum PC den vorherigen Benachrichtigungszustand wiederherstellen.",
+  "FocusModeUnavailable": "Der Ruhemodus für Windows-Benachrichtigungen ist auf diesem PC nicht verfügbar. Die TV-Sitzung kann fortgesetzt werden.",
+  "FocusModeRestoreFailed": "Der vorherige Zustand der Windows-Benachrichtigungen konnte nicht wiederhergestellt werden. Prüfe die Benachrichtigungseinstellungen von Windows."
 }

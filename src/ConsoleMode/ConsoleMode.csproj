@@ -17,10 +17,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <Platform Condition="'$(Platform)' == ''">x64</Platform>
-    <Version>1.7.2-samsung.6</Version>
+    <Version>1.7.2-samsung.7</Version>
     <AssemblyVersion>1.7.2.0</AssemblyVersion>
     <FileVersion>1.7.2.0</FileVersion>
-    <InformationalVersion>1.7.2-samsung.6</InformationalVersion>
+    <InformationalVersion>1.7.2-samsung.7</InformationalVersion>
     <AssemblyTitle>Console Mode</AssemblyTitle>
     <Product>Console Mode</Product>
     <Authors>lippdev</Authors>

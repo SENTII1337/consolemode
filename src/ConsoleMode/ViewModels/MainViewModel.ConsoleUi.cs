@@ -161,6 +161,7 @@ public partial class MainViewModel
                 break;
             case "hdr": HdrEnable = !HdrEnable; break;
             case "vrr": VrrEnable = !VrrEnable; break;
+            case "focusmode": FocusModeEnabled = !FocusModeEnabled; break;
             case "rdr2display": Rdr2DisplaySyncEnabled = !Rdr2DisplaySyncEnabled; break;
             case "hide": SelectedHideStrategy = Next(HideStrategies, SelectedHideStrategy, step); break;
             case "language": SelectedLanguage = Next(LanguageOptions, SelectedLanguage, step); break;

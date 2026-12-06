@@ -25,7 +25,13 @@ Se o perfil por jogo do RDR2 substituir a resolução ou a taxa de atualização
 
 Para manter PS / Xbox no Console Mode, desative **Guide button focuses Steam** e **Enable Guide Button Chord Layout** nos ajustes de controle da Steam. Mantenha **Steam Input ativado para o RDR2** com o esquema Gamepad; as opções do botão Guide são separadas do suporte ao controle no jogo.
 
-O [Toggle-UAC.bat](../build/Toggle-UAC.bat), separado e em inglês, oferece **Disable UAC**, **Enable UAC** e **Exit**. Exige permissão de administrador e altera `EnableLUA` em todo o Windows; desligá-lo reduz a proteção do sistema. Reinicie o Windows manualmente para aplicar a mudança. O Console Mode e seu instalador nunca executam esse script automaticamente.
+O [Toggle-UAC.bat](../build/Toggle-UAC.bat), separado e em inglês, continua sendo uma ferramenta manual com **Disable UAC**, **Enable UAC** e **Exit**. Exige permissão de administrador e altera `EnableLUA` em todo o Windows; desligá-lo reduz a proteção e exige reinicialização manual do Windows. As opções do instalador usam seu próprio auxiliar somente após seleção explícita.
+
+## Notificações do Windows e ajustes opcionais do instalador
+
+**Silenciar notificações ao jogar** vem ligado nos ajustes de Sistema. Nas versões compatíveis do Windows, o modo silencioso só começa depois que a tela de jogo estiver pronta e a confirmação dela tiver sucesso. Voltar ao PC restaura o estado anterior; a recuperação também trata sessões interrompidas. Um perfil de notificações diferente escolhido manualmente durante a sessão é preservado. Alarmes do Windows ainda podem aparecer.
+
+O instalador oferece duas opções separadas e desmarcadas: ocultar perguntas de acesso do firewall em redes privadas/públicas e desativar o UAC em todo o Windows. Somente escolhas explícitas pedem uma autorização de administrador para o conjunto. As opções não ficam memorizadas para reinstalação e atualizações silenciosas sempre as ignoram. Ocultar perguntas mantém o firewall e suas regras, sem conceder acesso à rede. Desativar o UAC reduz a proteção e exige reinicialização manual. O instalador nunca força uma reinicialização; desinstalar o Console Mode mantém esses ajustes do Windows como escolhidos.
 
 ## Modos e restauração
 

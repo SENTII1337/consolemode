@@ -14,6 +14,7 @@ public sealed partial class ConsoleEngine
     public VideoFeaturesService Video { get; } = new();
     public TvControlService Tv { get; } = new();
     public Rdr2DisplayService Rdr2 { get; } = new();
+    public FocusModeService FocusMode { get; } = new();
 
     public const string AudioOnConnectId = "__on_connect__";
 
@@ -252,6 +253,7 @@ public sealed partial class ConsoleEngine
         Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false);
         if (config.Rdr2DisplaySyncEnabled)
             Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
+        if (config.FocusModeEnabled) OnUi(() => FocusMode.Prepare());
 
         if (State.NativeMenuSession)
             AppLog.Write("Start: menu do Console Mode na tela de jogo; aguardando escolha do launcher");
@@ -361,6 +363,7 @@ public sealed partial class ConsoleEngine
         Rdr2.RequestRestore();
         if (!State.IsActive)
         {
+            OnUi(() => FocusMode.Restore());
             OnUi(BlackCurtain.Close);
             Rtss.Restore(State);
             Rtss.SetOverlay("", hideOthers: false);
@@ -414,6 +417,7 @@ public sealed partial class ConsoleEngine
         }
         finally
         {
+            OnUi(() => FocusMode.Restore());
             State.RestoreInProgress = false;
             State.IsActive = false;
             State.NativeMenuSession = false;
@@ -561,6 +565,7 @@ public sealed partial class ConsoleEngine
     public bool RecoverInterruptedSession()
     {
         if (State.IsActive || State.RestoreInProgress) return false;
+        OnUi(() => FocusMode.Recover());
         Rdr2.RequestRestore();
         var journal = SessionJournal.Read(AppPaths.SessionJournalFile);
         if (journal is null)

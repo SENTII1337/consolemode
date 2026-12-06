@@ -43,6 +43,8 @@ public sealed class AppConfig
     public Dictionary<string, SavedDisplayMode> MonitorModes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool HdrEnable { get; set; }
     public bool VrrEnable { get; set; }
+    /// <summary>Quiet Windows notifications during the prepared game session, then restore the previous profile.</summary>
+    public bool FocusModeEnabled { get; set; } = true;
     /// <summary>Adapt RDR2's video settings to the game display and restore its PC settings afterwards.</summary>
     public bool Rdr2DisplaySyncEnabled { get; set; }
 

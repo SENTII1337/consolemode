@@ -928,4 +928,29 @@ Estes testes estão pendentes. Não alterar o UAC do PC do usuário para validar
 
 - [ ] Em uma VM Windows descartável, abrir Toggle-UAC.bat: mostrar menu e mensagens em inglês, solicitar elevação padrão quando necessário e sair sem alterar nada ao escolher Exit ou cancelar a elevação. Resultado: ______
 - [ ] Na VM, escolher Disable UAC e Enable UAC em tentativas separadas: alterar apenas EnableLUA para 0 e 1, conferir o resultado, informar reinício manual e mostrar erro se a gravação falhar. Reiniciar manualmente entre os cenários e verificar o estado efetivo. Resultado: ______
-- [ ] Instalar/atualizar Console Mode e iniciar/restaurar uma sessão: nunca executar o script UAC automaticamente nem mudar outras políticas, o Defender ou a área de trabalho segura. Resultado: ______
+- [ ] Instalar/atualizar Console Mode sem selecionar os novos ajustes opcionais e iniciar/restaurar uma sessão: não executar o script UAC separado nem o helper de ajustes do Windows. Outras políticas, o Defender e a área de trabalho segura continuam como estavam. Resultado: ______
+
+### Notificações do Windows durante a sessão na TV
+
+Os testes físicos abaixo estão pendentes. O perfil silencioso do Windows é independente da confirmação do HDMI e da sessão de foco com temporizador. Alarmes e exceções gerenciadas pelo Windows podem continuar aparecendo; não anunciar bloqueio de todo tipo de aviso.
+
+- [ ] Configuração sem a nova chave: a opção Silenciar notificações ao jogar vem ligada em Sistema. Desligar, salvar e reabrir o app conserva a escolha; desligada, iniciar e encerrar a sessão sem alterar o perfil de notificações. Resultado: ______
+- [ ] Com notificações livres no PC, iniciar uma sessão válida na TV: ativar o perfil silencioso somente depois de preparar/confirmar a tela e antes de abrir o iniciador. Voltar ao PC restaura o perfil livre original e remove a cópia de recuperação somente após confirmar a restauração. Resultado: ______
+- [ ] Antes de iniciar, selecionar Somente alarmes no Windows: manter esse perfil durante e depois da sessão, sem criar uma restauração para desligá-lo. Repetir com Somente prioridade e confirmar a restauração exata desse perfil ao voltar ao PC. Resultado: ______
+- [ ] Falhar na preparação da TV, recusar a confirmação ou deixar seu tempo acabar: não ativar o perfil silencioso. Provocar falha do iniciador depois de ativá-lo: a restauração de segurança também devolve o perfil anterior. Resultado: ______
+- [ ] Durante a sessão, escolher manualmente um perfil diferente no Windows: ao voltar ao PC, preservar essa escolha. Não substituir silenciosamente esse perfil pela cópia anterior. Resultado: ______
+- [ ] Interromper o app depois de gravar a cópia e depois de ativar o perfil silencioso, inclusive quando o diário normal das telas já tiver sido removido: na próxima abertura, recuperar o perfil anterior pela cópia independente. Cópia inválida ou falha da interface do Windows mantém os dados recuperáveis e informa o problema. Resultado: ______
+- [ ] Em uma versão do Windows sem suporte ao controle do perfil, ou simulando falha de leitura/gravação: a sessão na TV continua e mostra aviso traduzido; não anunciar que as notificações foram silenciadas. Falha de restauração exige aviso claro e conserva a cópia para nova tentativa. Resultado: ______
+
+### Ajustes opcionais do Windows no instalador
+
+Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartável e estão pendentes. No PC do usuário, validar a instalação padrão e os testes simulados sem alterar o UAC. A autorização do Windows é manual; não automatizar o aceite da janela de segurança.
+
+- [ ] Instalação interativa nova, nos sete idiomas: mostrar separadamente Ocultar perguntas de acesso à rede e Desativar UAC, ambas desmarcadas, com indicação de permissão de administrador e do efeito/reinício do UAC. Sem selecionar nenhuma, concluir a instalação por usuário sem executar o helper elevado. Resultado: ______
+- [ ] Na VM, selecionar uma ou ambas as opções e reinstalar depois: solicitar somente uma autorização de administrador por execução selecionada e não marcar novamente os ajustes por causa da seleção anterior. Iniciar Console Mode como o usuário original, sem herdar a elevação do helper. Resultado: ______
+- [ ] Executar atualização silenciosa, inclusive com nomes dessas tarefas em `/TASKS`: ignorar os ajustes opcionais e não iniciar helper nem pedir elevação. Conferir os valores anteriores e a instalação/abertura normal do app. Resultado: ______
+- [ ] Selecionar somente perguntas de rede: mudar apenas NotifyOnListen dos perfis Private/Public. A proteção, regras, ações padrão e perfil Domain continuam iguais; ocultar perguntas não concede acesso de rede aos jogos. Resultado: ______
+- [ ] Na VM, selecionar somente UAC: escrever apenas EnableLUA=0 na visão de registro de 64 bits, confirmar por leitura e informar reinício manual somente quando o valor tiver mudado. Conservar as outras políticas do UAC; não reiniciar automaticamente nem executar esse ajuste no início de uma sessão de jogo. Resultado: ______
+- [ ] Cancelar a autorização de administrador: o app continua instalado e o resultado informa o cancelamento sem anunciar ajustes aplicados. Simular erro, política que anula o resultado, helper ausente/alterado ou tempo limite: mostrar falha e registrar o estado confirmado. Resultado: ______
+- [ ] Selecionar ambas e provocar falha em uma operação depois da outra: informar quais ajustes foram realmente aplicados. Se o UAC mudou, avisar do reinício manual mesmo quando outra operação falhar; não anunciar êxito completo nem repetir ajustes silenciosamente. Resultado: ______
+- [ ] Desinstalar Console Mode depois de selecionar os ajustes na VM: não reverter automaticamente as opções globais do Windows escolhidas pelo usuário. O script Toggle-UAC.bat continua sendo uma ferramenta manual separada. Resultado: ______

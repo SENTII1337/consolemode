@@ -68,6 +68,7 @@
     <Compile Include="../../src/ConsoleMode/Services/Rdr2VideoSettings.cs" Link="Rdr2VideoSettings.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Rdr2DisplaySync.cs" Link="Rdr2DisplaySync.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameResumeRules.cs" Link="GameResumeRules.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/FocusModeSession.cs" Link="FocusModeSession.cs" />
     <Compile Include="../../src/ConsoleMode/Models/Models.cs" Link="Models.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/AdbProtocol.cs" Link="Tv/AdbProtocol.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/AdbShellOutput.cs" Link="Tv/AdbShellOutput.cs" />

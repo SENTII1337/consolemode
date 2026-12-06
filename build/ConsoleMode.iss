@@ -1,4 +1,5 @@
-﻿; Console Mode — per-user installer (no admin). Built by build\Publish-ConsoleMode.ps1:
+﻿; Console Mode — per-user installer; selected Windows tasks elevate only their helper.
+; Built by build\Publish-ConsoleMode.ps1:
 ;   ISCC /DAppVersion=1.3.0 /DSourceDir=<publish folder> /DOutputDir=<dist> /DArch=x64 ConsoleMode.iss
 
 #ifndef AppVersion
@@ -19,6 +20,7 @@
 
 #define AppName "Console Mode"
 #define AppExe "ConsoleMode.exe"
+#define OptionalWindowsSettingsSha256 GetSHA256OfFile(AddBackslash(SourcePath) + "Apply-OptionalWindowsSettings.ps1")
 
 [Setup]
 ; Keep this AppId forever: it is how updates find the existing install.
@@ -94,14 +96,20 @@ pl.OneClickShortcut=Utwórz skrót „Console Mode 1 Click” na pulpicie
 pl.StartWithWindows=Uruchamiaj Console Mode wraz z systemem Windows
 pl.LaunchApp=Uruchom Console Mode
 
+#include "WindowsSettingsMessages.iss"
+
 [Tasks]
 Name: "oneclick"; Description: "{cm:OneClickShortcut}"; Flags: unchecked
 Name: "startup"; Description: "{cm:StartWithWindows}"; Flags: unchecked
+Name: "disablefirewallnotifications"; Description: "{cm:TaskDisableFirewallNotifications}"; GroupDescription: "{cm:TaskWindowsSettingsGroup}"; Flags: unchecked checkedonce; Check: InteractiveWindowsSettings
+Name: "disableuac"; Description: "{cm:TaskDisableUac}"; GroupDescription: "{cm:TaskWindowsSettingsGroup}"; Flags: unchecked checkedonce; Check: InteractiveWindowsSettings
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Tells the app it is installed: data goes to %LOCALAPPDATA%\ConsoleMode instead of next to the exe.
 Source: "ConsoleMode.installed"; DestDir: "{app}"; Flags: ignoreversion
+; Extracted only for selected interactive tasks; never installed or invoked by the application.
+Source: "Apply-OptionalWindowsSettings.ps1"; Flags: dontcopy
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
@@ -134,3 +142,93 @@ Filename: "{app}\{#AppExe}"; Flags: nowait; Check: WizardSilent
 [UninstallDelete]
 Type: files; Name: "{app}\ConsoleMode.installed"
 ; User data in %LOCALAPPDATA%\ConsoleMode (config, screen backup) is kept on purpose.
+
+[Code]
+function InteractiveWindowsSettings: Boolean;
+begin
+  Result := not WizardSilent;
+end;
+
+procedure ApplyOptionalWindowsSettings;
+var
+  FirewallSelected, UacSelected, Completed, RestartNeeded, BeforeUacKnown: Boolean;
+  HelperPath, ResultPath, Parameters, PowerShellPath, ResultError: String;
+  ErrorCode, Iteration, HelperExitCode: Integer;
+  BeforeUac, AfterUac: Cardinal;
+  HelperLock: TFileStream;
+begin
+  { Selection from a previous install or /TASKS must never affect silent updates. }
+  if WizardSilent then Exit;
+  FirewallSelected := WizardIsTaskSelected('disablefirewallnotifications');
+  UacSelected := WizardIsTaskSelected('disableuac');
+  if not (FirewallSelected or UacSelected) then Exit;
+
+  BeforeUacKnown := False;
+  if UacSelected then
+    BeforeUacKnown := RegQueryDWordValue(HKLM64,
+      'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', 'EnableLUA', BeforeUac);
+  RestartNeeded := False;
+  HelperLock := nil;
+  ResultPath := ExpandConstant('{tmp}\OptionalWindowsSettings.result.ini');
+  try
+    try
+      ExtractTemporaryFile('Apply-OptionalWindowsSettings.ps1');
+      HelperPath := ExpandConstant('{tmp}\Apply-OptionalWindowsSettings.ps1');
+      { Hold the verified helper read-only until it finishes, preventing replacement after consent. }
+      HelperLock := TFileStream.Create(HelperPath, fmOpenRead or fmShareDenyWrite);
+      if CompareText(GetSHA256OfFile(HelperPath), '{#OptionalWindowsSettingsSha256}') <> 0 then
+        RaiseException('Optional Windows settings helper integrity check failed');
+      if FileExists(ResultPath) and not DeleteFile(ResultPath) then
+        RaiseException('Cannot clear the previous optional settings result');
+
+      Parameters := '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + HelperPath + '"';
+      if FirewallSelected then Parameters := Parameters + ' -DisableFirewallNotifications';
+      if UacSelected then Parameters := Parameters + ' -DisableUac';
+      PowerShellPath := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+      if not ShellExec('runas', PowerShellPath, Parameters, ExpandConstant('{tmp}'),
+        SW_HIDE, ewNoWait, ErrorCode) then
+      begin
+        Log(Format('Optional Windows settings: elevation failed (%d): %s', [ErrorCode, SysErrorMessage(ErrorCode)]));
+        MsgBox(CustomMessage('WindowsSettingsCancelled'), mbInformation, MB_OK);
+        Exit;
+      end;
+
+      Completed := False;
+      { UAC consent has completed when ShellExec returns. Bound the settings operation to two minutes. }
+      for Iteration := 1 to 1200 do
+      begin
+        if GetIniInt('Result', 'Completed', 0, 0, 1, ResultPath) = 1 then
+        begin
+          Completed := True;
+          Break;
+        end;
+        Sleep(100);
+      end;
+      RestartNeeded := GetIniInt('Result', 'RestartNeeded', 0, 0, 1, ResultPath) = 1;
+      HelperExitCode := GetIniInt('Result', 'ExitCode', 2, 0, 65535, ResultPath);
+      ResultError := GetIniString('Result', 'Error', '', ResultPath);
+      Log(Format('Optional Windows settings: completed=%d, code=%d, firewall=%s, uac=%s, details=%s', [Ord(Completed),
+        HelperExitCode, GetIniString('Result', 'Firewall', 'Unknown', ResultPath),
+        GetIniString('Result', 'Uac', 'Unknown', ResultPath), ResultError]));
+      if not Completed then Log('Optional Windows settings: two-minute result timeout; completion is unknown');
+      if not Completed or ((HelperExitCode <> 0) and (HelperExitCode <> 3010)) then
+        MsgBox(CustomMessage('WindowsSettingsFailure'), mbError, MB_OK);
+    except
+      Log('Optional Windows settings: ' + GetExceptionMessage);
+      MsgBox(CustomMessage('WindowsSettingsFailure'), mbError, MB_OK);
+    end;
+  finally
+    if HelperLock <> nil then HelperLock.Free;
+    { Confirm the actual registry change even if writing the result failed after the change. }
+    if UacSelected and BeforeUacKnown and (BeforeUac = 1) and
+      RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', 'EnableLUA', AfterUac) then
+      if AfterUac = 0 then RestartNeeded := True;
+    if RestartNeeded then
+      MsgBox(CustomMessage('WindowsSettingsRestartNeeded'), mbInformation, MB_OK);
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then ApplyOptionalWindowsSettings;
+end;

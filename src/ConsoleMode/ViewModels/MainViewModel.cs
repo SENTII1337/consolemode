@@ -65,6 +65,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isFpsAvailable;
     [ObservableProperty] private bool _hdrEnable;
     [ObservableProperty] private bool _vrrEnable;
+    [ObservableProperty] private bool _focusModeEnabled = true;
     [ObservableProperty] private bool _rdr2DisplaySyncEnabled;
     [ObservableProperty] private MonitorRowViewModel? _selectedMonitor;
     [ObservableProperty] private MonitorRowViewModel? _focusRow;
@@ -141,6 +142,8 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex) { AppLog.Write($"Recuperação: {ex.Message}"); }
         await ReloadAsync();
         if (recovered) SetStatus(LocalizationService.Get("SessionRecovered"), InfoBarSeverity.Warning);
+        if (Engine.FocusMode.LastErrorKey is { } focusRecoveryWarning)
+            SetStatus(LocalizationService.Get(focusRecoveryWarning), InfoBarSeverity.Warning);
         // Save the detected defaults so the tray/shortcut work right away.
         if (firstRun && HasMonitors) TrySave(BuildConfig());
         InitializeAppSettings();
@@ -352,6 +355,7 @@ public partial class MainViewModel : ObservableObject
             ApplyTv(config.Tv);
             HdrEnable = config.HdrEnable;
             VrrEnable = config.VrrEnable;
+            FocusModeEnabled = config.FocusModeEnabled;
             Rdr2DisplaySyncEnabled = config.Rdr2DisplaySyncEnabled;
             CheckUpdates = config.CheckUpdates;
             BetaUpdates = config.BetaUpdates;
@@ -595,6 +599,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnSelectedHideStrategyChanged(ComboOption? value) => SettingChanged();
     partial void OnHdrEnableChanged(bool value) { SettingChanged(); OnPropertyChanged(nameof(HdrText)); }
     partial void OnVrrEnableChanged(bool value) { SettingChanged(); OnPropertyChanged(nameof(VrrText)); }
+    partial void OnFocusModeEnabledChanged(bool value) => SettingChanged();
     partial void OnRdr2DisplaySyncEnabledChanged(bool value) => SettingChanged();
     partial void OnSelectedLaunchChanged(ComboOption? value)
     {
@@ -724,6 +729,8 @@ public partial class MainViewModel : ObservableObject
                 config.ConfirmedSetup = setup;
                 TrySave(config);
             }
+            if (Engine.FocusMode.LastErrorKey is { } focusWarning)
+                SetStatus(LocalizationService.Get(focusWarning), InfoBarSeverity.Warning);
         }
         catch (Exception ex)
         {
@@ -846,6 +853,8 @@ public partial class MainViewModel : ObservableObject
         await ReloadAsync();
         if (restored && Engine.Rdr2.IsRestorePending)
             SetStatus(LocalizationService.Get("Rdr2RestorePending"), InfoBarSeverity.Warning);
+        if (restored && Engine.FocusMode.LastErrorKey is { } focusWarning)
+            SetStatus(LocalizationService.Get(focusWarning), InfoBarSeverity.Warning);
     }
 
     public bool TryCloseToTray() => ControllerHomeAction.KeepInTray(
@@ -948,6 +957,7 @@ public partial class MainViewModel : ObservableObject
             FpsOverlayLayout = ReadFpsOverlayLayout(),
             HdrEnable = HdrEnable,
             VrrEnable = VrrEnable,
+            FocusModeEnabled = FocusModeEnabled,
             Rdr2DisplaySyncEnabled = Rdr2DisplaySyncEnabled,
             ConsoleTourDone = _loadedConfig.ConsoleTourDone,
             SetupWizardDone = _loadedConfig.SetupWizardDone,

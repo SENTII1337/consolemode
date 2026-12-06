@@ -70,6 +70,12 @@ Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Ferns
 
 Wenn die Home-Aktion das Menü anzeigen soll und die Tastenkombination eingerichtet ist, bleibt Console Mode beim Schließen des Hauptfensters mit **X** im Infobereich. PS / Xbox kann das Fenster dann erneut öffnen. **Beenden** im Infobereich schließt die App vollständig.
 
+## Windows-Benachrichtigungen und optionale Installereinstellungen
+
+**Benachrichtigungen beim Spielen stummschalten** ist in den Systemeinstellungen standardmäßig aktiviert. Auf unterstützten Windows-Versionen beginnt der Ruhemodus erst, nachdem der Spielbildschirm bereit und sein Bild bestätigt ist. Beim Zurückkehren zum PC wird der vorherige Zustand wiederhergestellt; die Wiederherstellung berücksichtigt auch unterbrochene Sitzungen. Ein während der Sitzung manuell gewähltes anderes Benachrichtigungsprofil bleibt erhalten. Windows-Alarme können weiterhin erscheinen.
+
+Der Installer bietet zwei getrennte, nicht vorausgewählte Optionen: Firewall-Zugriffsfragen in privaten/öffentlichen Netzwerken ausblenden und UAC in ganz Windows deaktivieren. Nur ausdrücklich gewählte Optionen benötigen gemeinsam eine Administratorbestätigung. Bei erneuter Installation werden sie nicht übernommen; stille Updates überspringen sie immer. Das Ausblenden der Fragen erhält Firewall und Regeln und gewährt keinen Netzwerkzugriff. UAC auszuschalten verringert den Schutz und erfordert einen manuellen Neustart. Der Installer erzwingt keinen Neustart; eine Deinstallation von Console Mode lässt diese Windows-Einstellungen bestehen.
+
 ## RDR2 auf dem Fernseher und zurück zum Spiel
 
 Aktiviere **System → Spielbildschirm → RDR2-Bild an den Spielbildschirm anpassen**, um Bildgröße und Bildwiederholrate vor dem Öffnen des Launchers anzupassen. Die Option ist standardmäßig aus. Schließe RDR2 vor dem Sitzungsstart. Die Videoeinstellungen des Monitors werden gespeichert und bei der Rückkehr zum PC wiederhergestellt, bei Bedarf erst nach dem Schließen des Spiels. Grafikqualität, DLSS und Renderer bleiben erhalten.

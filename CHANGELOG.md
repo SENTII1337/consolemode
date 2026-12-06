@@ -4,6 +4,10 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Adicionado modo silencioso do Windows após preparar e confirmar a tela de jogo, com restauração do perfil anterior ao voltar ao PC e recuperação após interrupções. A opção vem ligada e preserva um perfil diferente escolhido manualmente durante a sessão. (PR pendente)
+
+- Adicionadas opções independentes e desmarcadas no instalador para ocultar perguntas de acesso à rede e desativar o UAC, com uma única autorização de administrador e resultados verificados. Reinstalações não repetem escolhas antigas, atualizações silenciosas ignoram essas opções e qualquer reinicialização continua manual. (PR pendente)
+
 - Manter Voltar ao jogo funcionando quando o jogo recriar sua janela ao iniciar ou trocar o modo de vídeo, localizando a janela visível do mesmo processo original e recusando processos encerrados ou identidades reutilizadas. (PR pendente)
 
 - Informar seleção HDMI Samsung não confirmada quando um erro temporário de estado da TV atingir o prazo da seleção, preservando o código RPC em vez de tratar o resultado como recusa genérica. (PR pendente)

@@ -505,5 +505,9 @@
   "Rdr2RestorePending": "As configurações de vídeo do RDR2 serão restauradas depois que o jogo fechar.",
   "ResumeGame": "Voltar ao jogo",
   "ResumeGameUnavailable": "A janela do jogo não está mais disponível. Abra o jogo novamente para voltar a ele.",
-  "Rdr2ProfileModeConflict": "O RDR2 tem uma resolução no perfil por jogo diferente da tela de jogo. Remova essa substituição antes de usar a sincronização automática da imagem."
+  "Rdr2ProfileModeConflict": "O RDR2 tem uma resolução no perfil por jogo diferente da tela de jogo. Remova essa substituição antes de usar a sincronização automática da imagem.",
+  "FocusModeLabel": "Silenciar notificações ao jogar",
+  "FocusModeDescription": "Ativar Não incomodar do Windows depois que a tela de jogo estiver pronta e restaurar o estado anterior das notificações ao voltar ao PC.",
+  "FocusModeUnavailable": "O modo silencioso de notificações do Windows não está disponível neste PC. A sessão na TV pode continuar.",
+  "FocusModeRestoreFailed": "Não foi possível restaurar o estado anterior das notificações do Windows. Confira os ajustes de notificações do Windows."
 }

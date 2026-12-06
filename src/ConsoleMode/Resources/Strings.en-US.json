@@ -505,5 +505,9 @@
   "Rdr2RestorePending": "RDR2 video settings will be restored after the game closes.",
   "ResumeGame": "Return to game",
   "ResumeGameUnavailable": "The game window is no longer available. Open the game again to return to it.",
-  "Rdr2ProfileModeConflict": "RDR2 has a per-game resolution override that differs from the game screen. Remove that override before using automatic display synchronization."
+  "Rdr2ProfileModeConflict": "RDR2 has a per-game resolution override that differs from the game screen. Remove that override before using automatic display synchronization.",
+  "FocusModeLabel": "Silence notifications while gaming",
+  "FocusModeDescription": "Turn on Windows Do Not Disturb after the game display is ready, then restore the previous notification state when returning to the PC.",
+  "FocusModeUnavailable": "Windows notification quiet mode is unavailable on this PC. The TV session can continue.",
+  "FocusModeRestoreFailed": "Could not restore the previous Windows notification state. Check the Windows notification settings."
 }

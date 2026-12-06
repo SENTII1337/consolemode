@@ -25,7 +25,13 @@ If the RDR2 per-game profile overrides resolution or refresh rate, remove that o
 
 To keep PS / Xbox assigned to Console Mode, turn off both **Guide button focuses Steam** and **Enable Guide Button Chord Layout** in Steam’s controller settings. Leave **Steam Input enabled for RDR2** with its Gamepad layout; those Guide options are separate from gamepad support.
 
-The separate English-language [Toggle-UAC.bat](../build/Toggle-UAC.bat) offers **Disable UAC**, **Enable UAC** and **Exit**. It needs administrator permission and changes `EnableLUA` for all of Windows; disabling it reduces system protection. Restart Windows manually for the change to take effect. Console Mode and its installer never run this script automatically.
+The separate English-language [Toggle-UAC.bat](../build/Toggle-UAC.bat) remains a manual utility with **Disable UAC**, **Enable UAC** and **Exit**. It needs administrator permission and changes `EnableLUA` for all of Windows; disabling it reduces protection and requires a manual Windows restart. The optional installer choices use their own helper only after explicit selection.
+
+## Windows notifications and optional installer settings
+
+**Silence notifications while gaming** is enabled by default in System settings. On supported Windows versions, quiet mode starts only after the game display is ready and its confirmation succeeds. Returning to the PC restores the previous state; recovery also handles interrupted sessions. A different notification profile selected manually during the session is preserved. Windows alarms can still appear.
+
+The installer offers two separate, unchecked choices: hide new-app firewall access prompts on private/public networks, and disable UAC for all of Windows. Only explicitly selected choices request administrator approval, together once. These choices are not remembered for a reinstall and silent updates always skip them. Hiding prompts keeps the firewall and its rules; it does not grant network access. Disabling UAC reduces system protection and requires a manual restart. The installer never forces a restart; uninstalling Console Mode leaves these Windows settings as chosen.
 
 ## Modes and restore
 

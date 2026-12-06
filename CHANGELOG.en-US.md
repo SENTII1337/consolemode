@@ -4,6 +4,10 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Add Windows quiet mode after preparing and confirming the game display, restoring the previous profile on return to the PC and recovering interrupted sessions. The option is enabled by default and preserves a different profile selected manually during the session. (PR pending)
+
+- Add separate, unchecked installer options to hide network access prompts and disable UAC, with one administrator approval and verified results. Reinstalls do not repeat earlier choices, silent updates skip these options, and any restart remains manual. (PR pending)
+
 - Keep Return to game working when the game recreates its window during startup or a video-mode change, by finding the visible window of the same original process and rejecting terminated or reused process identities. (PR pending)
 
 - Report unconfirmed Samsung HDMI selection when a temporary TV-state error reaches the selection deadline, preserving the RPC error code instead of treating it as a generic rejection. (PR pending)

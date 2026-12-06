@@ -328,6 +328,10 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string Rdr2RestorePending => LocalizationService.Get(nameof(Rdr2RestorePending));
     public string ResumeGame => LocalizationService.Get(nameof(ResumeGame));
     public string ResumeGameUnavailable => LocalizationService.Get(nameof(ResumeGameUnavailable));
+    public string FocusModeLabel => LocalizationService.Get(nameof(FocusModeLabel));
+    public string FocusModeDescription => LocalizationService.Get(nameof(FocusModeDescription));
+    public string FocusModeUnavailable => LocalizationService.Get(nameof(FocusModeUnavailable));
+    public string FocusModeRestoreFailed => LocalizationService.Get(nameof(FocusModeRestoreFailed));
     public string ConfirmTitle => LocalizationService.Get(nameof(ConfirmTitle));
     public string ConfirmDescription => LocalizationService.Get(nameof(ConfirmDescription));
     public string Revert => LocalizationService.Get(nameof(Revert));

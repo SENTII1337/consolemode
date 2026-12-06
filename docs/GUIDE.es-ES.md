@@ -25,7 +25,13 @@ Si el perfil de RDR2 sustituye la resolución o la frecuencia, elimina esa susti
 
 Para reservar PS / Xbox a Console Mode, desactiva **Guide button focuses Steam** y **Enable Guide Button Chord Layout** en los ajustes de mando de Steam. Mantén **Steam Input activado para RDR2** con el diseño Gamepad; las opciones del botón Guide son independientes del soporte del mando en el juego.
 
-El archivo independiente y en inglés [Toggle-UAC.bat](../build/Toggle-UAC.bat) ofrece **Disable UAC**, **Enable UAC** y **Exit**. Requiere permiso de administrador y cambia `EnableLUA` en todo Windows; desactivarlo reduce la protección del sistema. Reinicia Windows manualmente para aplicar el cambio. Console Mode y su instalador nunca ejecutan el script automáticamente.
+El archivo independiente y en inglés [Toggle-UAC.bat](../build/Toggle-UAC.bat) sigue siendo una herramienta manual con **Disable UAC**, **Enable UAC** y **Exit**. Requiere permiso de administrador y cambia `EnableLUA` en todo Windows; desactivarlo reduce la protección y requiere reinicio manual. Las opciones del instalador usan su propio auxiliar solo tras una selección explícita.
+
+## Notificaciones de Windows y ajustes opcionales del instalador
+
+**Silenciar notificaciones al jugar** está activado por defecto en los ajustes de Sistema. En versiones compatibles de Windows, el modo silencioso empieza después de preparar la pantalla de juego y confirmar su imagen. Al volver al PC se restaura el estado anterior; la recuperación también trata sesiones interrumpidas. Se conserva un perfil de notificaciones diferente elegido manualmente durante la sesión. Las alarmas de Windows pueden seguir apareciendo.
+
+El instalador ofrece dos opciones separadas y desmarcadas: ocultar preguntas de acceso del firewall en redes privadas/públicas y desactivar UAC en todo Windows. Solo las opciones elegidas expresamente solicitan una autorización de administrador conjunta. No se recuerdan al reinstalar y las actualizaciones silenciosas siempre las omiten. Ocultar preguntas mantiene el firewall y sus reglas, sin conceder acceso a la red. Desactivar UAC reduce la protección y requiere reinicio manual. El instalador nunca fuerza un reinicio; desinstalar Console Mode conserva estos ajustes de Windows.
 
 ## Modos y restauración
 
