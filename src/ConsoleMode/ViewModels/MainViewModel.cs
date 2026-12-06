@@ -65,6 +65,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isFpsAvailable;
     [ObservableProperty] private bool _hdrEnable;
     [ObservableProperty] private bool _vrrEnable;
+    [ObservableProperty] private bool _rdr2DisplaySyncEnabled;
     [ObservableProperty] private MonitorRowViewModel? _selectedMonitor;
     [ObservableProperty] private MonitorRowViewModel? _focusRow;
 
@@ -98,6 +99,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnIsStartingChanged(bool value) => NotifyStartState();
     partial void OnIsConsoleActiveChanged(bool value)
     {
+        if (!value) ClearResumeGameTarget();
         OnPropertyChanged(nameof(IsIdle));
         NotifyStartState();
         ResetSessionPointer();
@@ -350,6 +352,7 @@ public partial class MainViewModel : ObservableObject
             ApplyTv(config.Tv);
             HdrEnable = config.HdrEnable;
             VrrEnable = config.VrrEnable;
+            Rdr2DisplaySyncEnabled = config.Rdr2DisplaySyncEnabled;
             CheckUpdates = config.CheckUpdates;
             BetaUpdates = config.BetaUpdates;
             LoadShortcuts(config);
@@ -592,6 +595,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnSelectedHideStrategyChanged(ComboOption? value) => SettingChanged();
     partial void OnHdrEnableChanged(bool value) { SettingChanged(); OnPropertyChanged(nameof(HdrText)); }
     partial void OnVrrEnableChanged(bool value) { SettingChanged(); OnPropertyChanged(nameof(VrrText)); }
+    partial void OnRdr2DisplaySyncEnabledChanged(bool value) => SettingChanged();
     partial void OnSelectedLaunchChanged(ComboOption? value)
     {
         OnCustomAppPicked(value?.Value);
@@ -814,6 +818,7 @@ public partial class MainViewModel : ObservableObject
     public async Task RestoreNowAsync()
     {
         if (_busy && !Engine.State.IsActive) return;
+        var restored = false;
         StopLoop();
         _busy = true;
         IsRestoring = true;
@@ -823,6 +828,7 @@ public partial class MainViewModel : ObservableObject
             IsConsoleActive = false;
             App.MainWindowInstance?.RestoreDesktopPlacement();
             SetStatus(LocalizationService.Get("RestoreSuccess"), InfoBarSeverity.Success);
+            restored = true;
         }
         catch (Exception ex)
         {
@@ -838,6 +844,8 @@ public partial class MainViewModel : ObservableObject
         // Screens were renumbered/re-enabled; refresh names and resolutions.
         Engine.Monitors.ClearCache();
         await ReloadAsync();
+        if (restored && Engine.Rdr2.IsRestorePending)
+            SetStatus(LocalizationService.Get("Rdr2RestorePending"), InfoBarSeverity.Warning);
     }
 
     public bool TryCloseToTray() => ControllerHomeAction.KeepInTray(
@@ -940,6 +948,7 @@ public partial class MainViewModel : ObservableObject
             FpsOverlayLayout = ReadFpsOverlayLayout(),
             HdrEnable = HdrEnable,
             VrrEnable = VrrEnable,
+            Rdr2DisplaySyncEnabled = Rdr2DisplaySyncEnabled,
             ConsoleTourDone = _loadedConfig.ConsoleTourDone,
             SetupWizardDone = _loadedConfig.SetupWizardDone,
             SessionMenuTourDone = _loadedConfig.SessionMenuTourDone,

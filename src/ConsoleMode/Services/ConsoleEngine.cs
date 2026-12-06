@@ -13,6 +13,7 @@ public sealed partial class ConsoleEngine
     public LaunchService Launch { get; } = new();
     public VideoFeaturesService Video { get; } = new();
     public TvControlService Tv { get; } = new();
+    public Rdr2DisplayService Rdr2 { get; } = new();
 
     public const string AudioOnConnectId = "__on_connect__";
 
@@ -39,6 +40,7 @@ public sealed partial class ConsoleEngine
         // Before anything changes on screen: a custom app that can't be launched blocks the start.
         if (config.FullscreenMode == CustomApp.Mode && CustomApp.ProblemText(config.CustomAppPath) is { } problem)
             throw new InvalidOperationException(problem);
+        if (config.Rdr2DisplaySyncEnabled) Rdr2.ValidateForStart();
         var saved = config;
         config = ResolveMonitorNames(config);
         AppLog.Write($"Start: foco={config.FocusMonitor}, esconder={string.Join('+', config.HideMonitors)}, estratégia={config.HideStrategy}, modo={config.FullscreenMode}");
@@ -248,6 +250,8 @@ public sealed partial class ConsoleEngine
         RequireGameScreen(saved.FocusMonitor);
         config = FollowFocusRename(saved, config);
         Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false);
+        if (config.Rdr2DisplaySyncEnabled)
+            Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
 
         if (State.NativeMenuSession)
             AppLog.Write("Start: menu do Console Mode na tela de jogo; aguardando escolha do launcher");
@@ -354,6 +358,7 @@ public sealed partial class ConsoleEngine
     public void Stop()
     {
         if (State.RestoreInProgress) return;
+        Rdr2.RequestRestore();
         if (!State.IsActive)
         {
             OnUi(BlackCurtain.Close);
@@ -556,6 +561,7 @@ public sealed partial class ConsoleEngine
     public bool RecoverInterruptedSession()
     {
         if (State.IsActive || State.RestoreInProgress) return false;
+        Rdr2.RequestRestore();
         var journal = SessionJournal.Read(AppPaths.SessionJournalFile);
         if (journal is null)
         {

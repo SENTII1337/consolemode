@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Add optional RDR2 video synchronization with the active game screen before launcher startup, restore monitor settings on return to the PC, and recover deferred changes after the game closes or the app restarts. Add Return to game and root Back navigation without ending the TV session; PS/Xbox continues to open the menu. Provide a separate English UAC toggle script for manual use. (PR pending)
+
 - Fix the game-display confirmation prompt for PlayStation and Xbox controllers: bring it to the foreground with visible buttons, accept only A/✕ to keep or B/○ to revert, and leave navigation buttons without a confirmation action. Keyboard, mouse and the automatic rollback remain available. (PR pending)
 
 - Fix controller navigation after opening the full-screen menu with PS/Xbox, so directional input and confirmation work without a mouse click while the menu is in the foreground. The menu remains a normal window beneath the selected launcher. (PR pending)

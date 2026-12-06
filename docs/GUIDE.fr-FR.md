@@ -15,6 +15,16 @@ Les détails qui ne tiennent pas dans le [README](../README.fr-FR.md).
 
 Si l’action Home affiche le menu et que son raccourci est configuré, fermer la fenêtre principale avec **X** conserve Console Mode dans la zone de notification ; PS / Xbox peut alors la rouvrir. **Quitter** dans le menu de cette icône ferme complètement l’application.
 
+## RDR2 sur la TV et retour au jeu
+
+Activez **Système → Écran de jeu → Synchroniser l’image de RDR2 avec l’écran de jeu** pour adapter la taille d’image et la fréquence avant d’ouvrir le lanceur. Cette option est désactivée par défaut. Fermez RDR2 avant la session. Les réglages vidéo du moniteur sont conservés puis rétablis au retour sur le PC, après la fermeture du jeu si nécessaire. La qualité graphique, DLSS et le moteur de rendu sont conservés.
+
+PS / Xbox ouvre toujours Console Mode pendant le jeu. **Retour au jeu**, ou **B / ○ / Esc** à la racine d’Accueil, masque le menu et rend le focus au jeu sans terminer la session TV. Retour ferme d’abord les sous-menus ouverts. Pour une DualSense dans RDR2, utilisez Steam Input avec une disposition **Gamepad** ; la navigation de Console Mode ne configure pas la manette du jeu.
+
+Si le profil de RDR2 impose une résolution ou une fréquence, supprimez cette valeur ou alignez-la sur l’écran de jeu avant d’activer la synchronisation. Les réglages HDR, FPS et audio peuvent rester.
+
+Le fichier autonome et en anglais [Toggle-UAC.bat](../build/Toggle-UAC.bat) propose **Disable UAC**, **Enable UAC** et **Exit**. Il demande les droits administrateur et modifie `EnableLUA` pour tout Windows ; le désactiver réduit la protection du système. Redémarrez Windows manuellement pour appliquer la modification. Console Mode et son installateur n’exécutent jamais ce script automatiquement.
+
 ## Modes et restauration
 
 Le tableau décrit les démarrages directs des lanceurs. Avec **Menu Console Mode**, fermer un lanceur ramène au menu natif sur la TV ; **Retour au PC** restaure le bureau.

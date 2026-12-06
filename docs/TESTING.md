@@ -903,3 +903,28 @@ Os testes físicos abaixo estão pendentes. Usar uma configuração de tela/modo
 - [ ] Deixar os 15 segundos terminarem e, em outra tentativa, fechar a pergunta pelo X: restaurar os monitores e demais ajustes da mesa, sem iniciar o launcher ou marcar a configuração como confirmada. Resultado: ______
 - [ ] Confirmar uma configuração, voltar ao PC e iniciar novamente sem mudar tela/modo: não repetir a pergunta. Trocar para uma configuração ainda não confirmada volta a exigir confirmação. Resultado: ______
 - [ ] Abrir Confirmação na TV pelos ajustes: repetir confirmação, recusa, navegação sem decisão, botão mantido, teclado/mouse e tempo esgotado; conferir o resultado e a origem da resposta. Esse teste não altera as telas nem substitui a confirmação da primeira sessão real. Resultado: ______
+
+### RDR2: vídeo por tela, controle e volta ao jogo
+
+Os testes físicos abaixo estão pendentes. Usar RDR2 instalado, uma configuração de vídeo do monitor já salva e uma sessão na TV com modo ativo conhecido. A resolução do Windows e a resolução de saída do jogo são verificações separadas; não julgar a resolução apenas pelas barras das cenas cinematográficas.
+
+- [ ] Instalação/configuração nova: a sincronização do RDR2 vem desligada; ligar em Sistema → Tela de jogo, reabrir o app e conferir a opção salva. Desligada, não alterar o arquivo do jogo. Resultado: ______
+- [ ] RDR2 fechado, monitor em 1920×1080 e TV selecionada em 3840×2160@120: iniciar a sessão, conferir o modo real do Windows antes do launcher e a saída 3840×2160 no menu gráfico do RDR2, em janela sem bordas. Confirmar o tamanho correto na jogabilidade, sem exigir 120 FPS de renderização. Resultado: ______
+- [ ] Definir um perfil por jogo do RDR2 com resolução ou taxa diferente do modo ativo da TV: recusar antes de editar o XML ou abrir o launcher, com mensagem traduzida. Igualar/remover o modo permite sincronizar; manter ajustes independentes de HDR, FPS e áudio. Resultado: ______
+- [ ] Conferir que a preparação mudou apenas o vídeo necessário: manter qualidade gráfica, DLSS e API Vulkan/DirectX; preservar elementos desconhecidos do XML e não adivinhar índices de resolução de outro dispositivo. Resultado: ______
+- [ ] Voltar ao PC com o RDR2 fechado: restaurar a seção de vídeo original do monitor e conservar mudanças fora dela feitas durante a sessão. Iniciar a próxima sessão na TV e repetir a troca. Resultado: ______
+- [ ] Voltar ao PC com RDR2 ainda aberto: restaurar os monitores normalmente, avisar que o vídeo do jogo está pendente e não editar seu arquivo enquanto o processo existe. Fechar RDR2 e conferir a restauração posterior. Resultado: ______
+- [ ] Encerrar o Console Mode com restauração pendente e reabri-lo antes/depois de fechar RDR2; simular interrupção entre gravação do diário e atualização do XML. Recuperar os ajustes originais sem perder o diário antes do sucesso e sem deixar a tela de jogo ligada por causa dessa pendência. Resultado: ______
+- [ ] Tentar iniciar com RDR2 já aberto: orientar fechar o jogo antes da sincronização. Arquivo ausente, XML inválido, arquivo somente leitura ou gravação negada: mostrar erro traduzido, não truncar configurações nem abrir o launcher anunciando sucesso. Resultado: ______
+- [ ] No Steam, salvar uma cópia do esquema anterior, habilitar Steam Input para RDR2 e aplicar Gamepad. Com DualSense USB/Bluetooth, testar direcional, analógicos, gatilhos e confirmação no menu e na jogabilidade antes de apertar PS. Distinguir falha de mapeamento de perda de foco; não considerar o controle funcionando no Console Mode como prova de suporte no jogo. Resultado: ______
+- [ ] Com RDR2 à frente, apertar PS: abrir Console Mode e navegar pelo menu. Apertar PS outra vez mantém a ação de abrir; ○/B/Esc na raiz da Home ou Voltar ao jogo oculta o menu e devolve foco ao mesmo jogo, sem restaurar o PC nem encerrar a sessão. Resultado: ______
+- [ ] Abrir um submenu e apertar ○/B/Esc: primeiro fechar o submenu; só na raiz voltar ao jogo. Fechar RDR2 com o menu aberto ou trocar seu processo/janela: o destino antigo não ativa outra janela por reutilização de identificador e a falha tem mensagem clara. Resultado: ______
+- [ ] Trocar de aplicativo intencionalmente durante o jogo: Console Mode não força foco em cada ciclo. Abrir outro jogo/launcher e conferir o funcionamento anterior, com a sincronização limitada ao RDR2. Resultado: ______
+
+### Script UAC separado (somente máquina virtual)
+
+Estes testes estão pendentes. Não alterar o UAC do PC do usuário para validar o script nem automatizar o aceite da janela de segurança.
+
+- [ ] Em uma VM Windows descartável, abrir Toggle-UAC.bat: mostrar menu e mensagens em inglês, solicitar elevação padrão quando necessário e sair sem alterar nada ao escolher Exit ou cancelar a elevação. Resultado: ______
+- [ ] Na VM, escolher Disable UAC e Enable UAC em tentativas separadas: alterar apenas EnableLUA para 0 e 1, conferir o resultado, informar reinício manual e mostrar erro se a gravação falhar. Reiniciar manualmente entre os cenários e verificar o estado efetivo. Resultado: ______
+- [ ] Instalar/atualizar Console Mode e iniciar/restaurar uma sessão: nunca executar o script UAC automaticamente nem mudar outras políticas, o Defender ou a área de trabalho segura. Resultado: ______

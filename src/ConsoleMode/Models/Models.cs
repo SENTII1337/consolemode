@@ -43,6 +43,8 @@ public sealed class AppConfig
     public Dictionary<string, SavedDisplayMode> MonitorModes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool HdrEnable { get; set; }
     public bool VrrEnable { get; set; }
+    /// <summary>Adapt RDR2's video settings to the game display and restore its PC settings afterwards.</summary>
+    public bool Rdr2DisplaySyncEnabled { get; set; }
 
     /// <summary>"auto" | "xbox" | "playstation": which controller symbols to show in the console UI.</summary>
     public string ControllerLayout { get; set; } = "auto";

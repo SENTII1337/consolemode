@@ -52,6 +52,8 @@ public sealed partial class MainWindow : Window
 
     public void ShowForCurrentSession()
     {
+        ViewModel.CaptureResumeGameTarget();
+        ViewModel.ConsoleTabIndex = MainViewModel.HomeTabIndex;
         if (ViewModel.IsNativeConsoleMenu)
         {
             ShowConsoleMenuOnTv(ViewModel.Engine.State.FocusMonitorRect);

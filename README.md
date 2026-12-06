@@ -62,6 +62,12 @@ If DHCP changes the TV address, the app can search again and recover the same TV
 
 With the Home action set to show the menu and its shortcut configured, closing the main window with **X** keeps Console Mode in the tray, so PS / Xbox can reopen it. **Exit** in the tray menu closes the app completely.
 
+## RDR2 on the TV and returning to the game
+
+Enable **System → Game display → Sync RDR2 display with game screen** to match RDR2’s output size and refresh rate to the active game screen before opening the launcher. It is off by default. Close RDR2 before starting the session; the app preserves its monitor video settings and restores them on return to the PC, waiting until the game closes if necessary. Graphics quality, DLSS and the renderer are kept.
+
+While a game is running, PS / Xbox still opens Console Mode. Use **Return to game**, or **B / ○ / Esc** at the root of Home, to hide the menu and return focus to the game without ending the TV session. Back first closes an open submenu. Controller support in Console Mode does not replace the game’s controller configuration; for a DualSense in RDR2, use Steam Input with a **Gamepad** layout.
+
 ## Return to the PC
 
 Choose **Back to the PC** in Console Mode, or right-click its tray icon and choose **Restore setup**. Leaving a directly started Steam Big Picture or Playnite fullscreen session also restores the desktop. For a controller shortcut, configure **System → Controller → Controller shortcut to go back to the PC** first (for example **Start + Select**, held for one second); it is not enabled by default.

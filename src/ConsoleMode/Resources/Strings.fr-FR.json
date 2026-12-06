@@ -495,5 +495,15 @@
   "HomeShortcutActionShow": "Ouvrir le menu Console Mode",
   "HomeShortcutActionStart": "Démarrer une session console",
   "NativeMenuNotReady": "Revenez au menu Console Mode avant d’ouvrir un autre lanceur.",
-  "NativeMenuLauncherInvalid": "Choisissez un lanceur à ouvrir depuis le menu Console Mode."
+  "NativeMenuLauncherInvalid": "Choisissez un lanceur à ouvrir depuis le menu Console Mode.",
+  "Rdr2DisplaySyncLabel": "Synchroniser l’image de RDR2 avec l’écran de jeu",
+  "Rdr2DisplaySyncDescription": "Avant d’ouvrir le lanceur, adapter la taille d’image et la fréquence de RDR2 à l’écran de jeu. Au retour sur le PC, rétablir les réglages vidéo du moniteur.",
+  "Rdr2AlreadyRunning": "Fermez Red Dead Redemption 2 avant de démarrer une session avec synchronisation de l’image.",
+  "Rdr2SettingsMissing": "Les réglages de RDR2 sont introuvables. Lancez une fois le jeu sur le PC, fermez-le, puis réessayez.",
+  "Rdr2SettingsInvalid": "Impossible de lire des réglages vidéo RDR2 valides. Vérifiez le fichier de réglages du jeu avant de réessayer.",
+  "Rdr2SettingsFailed": "Impossible de mettre à jour les réglages vidéo de RDR2 : {0}",
+  "Rdr2RestorePending": "Les réglages vidéo de RDR2 seront rétablis après la fermeture du jeu.",
+  "ResumeGame": "Retour au jeu",
+  "ResumeGameUnavailable": "La fenêtre du jeu n’est plus disponible. Relancez le jeu pour y revenir.",
+  "Rdr2ProfileModeConflict": "Le profil de RDR2 impose une résolution différente de celle de l’écran de jeu. Supprimez cette valeur avant d’utiliser la synchronisation automatique de l’image."
 }

@@ -15,6 +15,16 @@ Details, die nicht ins [README](../README.de-DE.md) passen.
 
 Wenn die Home-Aktion das Menü anzeigen soll und die Tastenkombination eingerichtet ist, bleibt Console Mode beim Schließen des Hauptfensters mit **X** im Infobereich. PS / Xbox kann das Fenster dann erneut öffnen. **Beenden** im Infobereich schließt die App vollständig.
 
+## RDR2 auf dem Fernseher und zurück zum Spiel
+
+Aktiviere **System → Spielbildschirm → RDR2-Bild an den Spielbildschirm anpassen**, um Bildgröße und Bildwiederholrate vor dem Öffnen des Launchers anzupassen. Die Option ist standardmäßig aus. Schließe RDR2 vor dem Sitzungsstart. Die Videoeinstellungen des Monitors werden gespeichert und bei der Rückkehr zum PC wiederhergestellt, bei Bedarf erst nach dem Schließen des Spiels. Grafikqualität, DLSS und Renderer bleiben erhalten.
+
+PS / Xbox öffnet während des Spiels weiterhin Console Mode. **Zurück zum Spiel** oder **B / ○ / Esc** auf der obersten Home-Ebene blendet das Menü aus und gibt dem Spiel den Fokus zurück, ohne die TV-Sitzung zu beenden. Zurück schließt zuerst offene Untermenüs. Für DualSense in RDR2 nutze Steam Input mit einem **Gamepad**-Layout; die Navigation in Console Mode ersetzt die Controller-Einrichtung im Spiel nicht.
+
+Gibt das Spielprofil von RDR2 eine Auflösung oder Bildwiederholrate vor, entferne diese Vorgabe oder passe sie vor dem Aktivieren der Synchronisierung an den Spielbildschirm an. Vorgaben für HDR, FPS und Audio können bleiben.
+
+Das separate englischsprachige [Toggle-UAC.bat](../build/Toggle-UAC.bat) bietet **Disable UAC**, **Enable UAC** und **Exit**. Es benötigt Administratorrechte und ändert `EnableLUA` für ganz Windows; das Ausschalten verringert den Systemschutz. Starte Windows manuell neu, damit die Änderung wirksam wird. Console Mode und sein Installer führen das Skript nie automatisch aus.
+
 ## Modi und Wiederherstellung
 
 Die Tabelle beschreibt direkte Launcher-Starts. Bei **Menü von Console Mode** kehrt das Schließen eines Launchers zum nativen TV-Menü zurück; **Zurück zum PC** stellt den Desktop wieder her.

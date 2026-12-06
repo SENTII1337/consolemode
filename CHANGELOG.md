@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Adicionada sincronização opcional do vídeo do RDR2 com a tela ativa antes de abrir o iniciador, restauração dos ajustes do monitor ao voltar ao PC e recuperação das mudanças adiadas após fechar o jogo ou reabrir o app. Adicionados Voltar ao jogo e Voltar na raiz da Home sem encerrar a sessão na TV; PS/Xbox continua abrindo o menu. Disponibilizado script separado em inglês para alternar o UAC manualmente. (PR pendente)
+
 - Corrigida a confirmação da tela de jogo com controles PlayStation e Xbox: a janela aparece em primeiro plano com os botões visíveis; somente A/✕ mantém a configuração e B/○ a desfaz, sem decidir ao usar a navegação. Teclado, mouse e restauração automática continuam disponíveis. (PR pendente)
 
 - Corrigida a navegação por controle após abrir o menu em tela cheia com PS/Xbox: direção e confirmação funcionam sem clicar com o mouse quando o menu está em primeiro plano. O menu continua sendo uma janela normal sob o iniciador escolhido. (PR pendente)

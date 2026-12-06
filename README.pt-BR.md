@@ -62,6 +62,12 @@ Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a m
 
 Com a ação Home configurada para mostrar o menu e o atalho definido, fechar a janela principal pelo **X** mantém o Console Mode na bandeja; PS / Xbox pode abri-la novamente. **Sair** no menu da bandeja fecha o app por completo.
 
+## RDR2 na TV e volta ao jogo
+
+Ative **Sistema → Tela de jogo → Sincronizar a imagem do RDR2 com a tela de jogo** para ajustar o tamanho da imagem e a taxa de atualização do RDR2 à tela ativa antes de abrir o iniciador. Vem desligado. Feche o RDR2 antes de iniciar a sessão; o app preserva os ajustes de vídeo do monitor e os restaura ao voltar ao PC, aguardando o jogo fechar quando necessário. Qualidade gráfica, DLSS e renderizador são mantidos.
+
+Com um jogo aberto, PS / Xbox continua abrindo o Console Mode. Use **Voltar ao jogo**, ou **B / ○ / Esc** na raiz da Home, para ocultar o menu e devolver o foco ao jogo sem encerrar a sessão na TV. Voltar fecha primeiro um submenu aberto. A navegação do Console Mode não substitui a configuração do controle no jogo; no RDR2 com DualSense, use Steam Input com o esquema **Gamepad**.
+
 ## Voltar ao PC
 
 Escolha **Voltar ao PC** no Console Mode ou clique com o botão direito no ícone da bandeja e escolha **Restaurar setup**. Sair de uma sessão iniciada diretamente no Steam Big Picture ou Playnite também restaura a mesa. Para usar um atalho do controle, configure antes **Sistema → Controle → Atalho do controle para voltar ao PC** (por exemplo **Start + Select**, por um segundo); ele não vem ligado.

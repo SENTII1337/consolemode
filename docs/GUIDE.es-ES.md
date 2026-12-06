@@ -15,6 +15,16 @@ Detalles que no caben en el [README](../README.es-ES.md).
 
 Con la acción Home configurada para mostrar el menú y su atajo definido, cerrar la ventana principal con **X** mantiene Console Mode en la bandeja para que PS / Xbox pueda abrirla de nuevo. **Salir** en el menú de la bandeja cierra la aplicación por completo.
 
+## RDR2 en la TV y vuelta al juego
+
+Activa **Sistema → Pantalla de juego → Sincronizar la imagen de RDR2 con la pantalla de juego** para ajustar el tamaño de imagen y la frecuencia de RDR2 antes de abrir el lanzador. Está desactivado por defecto. Cierra RDR2 antes de iniciar la sesión; los ajustes de vídeo del monitor se guardan y se restauran al volver al PC, esperando al cierre del juego si es necesario. Se conservan la calidad gráfica, DLSS y el renderizador.
+
+PS / Xbox sigue abriendo Console Mode durante el juego. **Volver al juego**, o **B / ○ / Esc** en la pantalla principal de Inicio, oculta el menú y devuelve el foco al juego sin cerrar la sesión de TV. Atrás cierra primero los submenús abiertos. Para DualSense en RDR2, configura Steam Input con un diseño **Gamepad**; navegar por Console Mode no configura el mando del juego.
+
+Si el perfil de RDR2 sustituye la resolución o la frecuencia, elimina esa sustitución o iguálala a la pantalla de juego antes de activar la sincronización. Los ajustes de HDR, FPS y audio pueden mantenerse.
+
+El archivo independiente y en inglés [Toggle-UAC.bat](../build/Toggle-UAC.bat) ofrece **Disable UAC**, **Enable UAC** y **Exit**. Requiere permiso de administrador y cambia `EnableLUA` en todo Windows; desactivarlo reduce la protección del sistema. Reinicia Windows manualmente para aplicar el cambio. Console Mode y su instalador nunca ejecutan el script automáticamente.
+
 ## Modos y restauración
 
 La tabla siguiente describe los inicios directos. Con **Menú de Console Mode**, cerrar un iniciador vuelve al menú nativo en la TV; usa **Volver al PC** para restaurar el escritorio.

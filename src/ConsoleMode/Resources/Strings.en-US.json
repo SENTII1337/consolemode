@@ -495,5 +495,15 @@
   "HomeShortcutActionShow": "Open Console Mode menu",
   "HomeShortcutActionStart": "Start console session",
   "NativeMenuNotReady": "Return to the Console Mode menu before opening another launcher.",
-  "NativeMenuLauncherInvalid": "Choose a launcher to open from the Console Mode menu."
+  "NativeMenuLauncherInvalid": "Choose a launcher to open from the Console Mode menu.",
+  "Rdr2DisplaySyncLabel": "Sync RDR2 display with game screen",
+  "Rdr2DisplaySyncDescription": "Before opening the launcher, match RDR2 output size and refresh rate to the game screen. Restore the monitor video settings when returning to the PC.",
+  "Rdr2AlreadyRunning": "Close Red Dead Redemption 2 before starting a session with display synchronization.",
+  "Rdr2SettingsMissing": "RDR2 settings were not found. Launch the game once on the PC, close it, then try again.",
+  "Rdr2SettingsInvalid": "Could not read valid RDR2 video settings. Check the game settings file before trying again.",
+  "Rdr2SettingsFailed": "Could not update RDR2 video settings: {0}",
+  "Rdr2RestorePending": "RDR2 video settings will be restored after the game closes.",
+  "ResumeGame": "Return to game",
+  "ResumeGameUnavailable": "The game window is no longer available. Open the game again to return to it.",
+  "Rdr2ProfileModeConflict": "RDR2 has a per-game resolution override that differs from the game screen. Remove that override before using automatic display synchronization."
 }

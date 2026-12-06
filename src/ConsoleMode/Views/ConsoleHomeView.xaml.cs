@@ -284,12 +284,17 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void FocusDefault()
     {
-        if (ViewModel.ShowActiveSession) { RestoreButton.Focus(FocusState.Keyboard); return; }
+        if (ViewModel.ShowActiveSession)
+        {
+            (ViewModel.CanResumeGame ? ActiveResumeButton : RestoreButton).Focus(FocusState.Keyboard);
+            return;
+        }
         if (ViewModel.IsUpdateOpen) { UpdateNowButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsConsoleTourOpen) { ConsoleTourNextButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsShortcutEditorOpen) { FocusShortcutEditorTarget(); return; }
         if (ViewModel.IsSystemTab) { FocusSystemCategory(); return; }
         if (ViewModel.IsSessionTab) { (FocusManager.FindFirstFocusableElement(ScreenCards) as Control)?.Focus(FocusState.Keyboard); return; }
+        if (ViewModel.CanResumeGame) { HomeResumeButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsNativeConsoleMenu) { (FocusManager.FindFirstFocusableElement(LaunchRow) as Control)?.Focus(FocusState.Keyboard); return; }
         if (ViewModel.CanStart) { PlayButton.Focus(FocusState.Keyboard); return; }
         (FocusManager.FindFirstFocusableElement(ScreenCards) as Control)?.Focus(FocusState.Keyboard);
@@ -385,6 +390,7 @@ public sealed partial class ConsoleHomeView : UserControl
         else if (ViewModel.IsSystemTab && IsFocusInside(SettingsRows)) FocusSystemCategory();
         else if (!ViewModel.IsHomeTab) ViewModel.SelectConsoleTabCommand.Execute("0");
         else if (ViewModel.IsUpdateOpen && !ViewModel.IsUpdating) ViewModel.DismissUpdateCommand.Execute(null);
+        else if (ViewModel.CanResumeGame) ViewModel.ResumeGameCommand.Execute(null);
     }
 
     private void FocusShortcutEditorTarget()

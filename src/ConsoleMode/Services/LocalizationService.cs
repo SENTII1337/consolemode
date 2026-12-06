@@ -318,6 +318,16 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string DataFolderDescription => LocalizationService.Get(nameof(DataFolderDescription));
     public string LanguageCard => LocalizationService.Get(nameof(LanguageCard));
     public string LanguageDescription => LocalizationService.Get(nameof(LanguageDescription));
+    public string Rdr2DisplaySyncLabel => LocalizationService.Get(nameof(Rdr2DisplaySyncLabel));
+    public string Rdr2DisplaySyncDescription => LocalizationService.Get(nameof(Rdr2DisplaySyncDescription));
+    public string Rdr2ProfileModeConflict => LocalizationService.Get(nameof(Rdr2ProfileModeConflict));
+    public string Rdr2AlreadyRunning => LocalizationService.Get(nameof(Rdr2AlreadyRunning));
+    public string Rdr2SettingsMissing => LocalizationService.Get(nameof(Rdr2SettingsMissing));
+    public string Rdr2SettingsInvalid => LocalizationService.Get(nameof(Rdr2SettingsInvalid));
+    public string Rdr2SettingsFailed => LocalizationService.Get(nameof(Rdr2SettingsFailed));
+    public string Rdr2RestorePending => LocalizationService.Get(nameof(Rdr2RestorePending));
+    public string ResumeGame => LocalizationService.Get(nameof(ResumeGame));
+    public string ResumeGameUnavailable => LocalizationService.Get(nameof(ResumeGameUnavailable));
     public string ConfirmTitle => LocalizationService.Get(nameof(ConfirmTitle));
     public string ConfirmDescription => LocalizationService.Get(nameof(ConfirmDescription));
     public string Revert => LocalizationService.Get(nameof(Revert));

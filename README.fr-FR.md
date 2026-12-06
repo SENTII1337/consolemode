@@ -70,6 +70,12 @@ Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouve
 
 Si l’action Home affiche le menu et que son raccourci est configuré, fermer la fenêtre principale avec **X** conserve Console Mode dans la zone de notification ; PS / Xbox peut alors la rouvrir. **Quitter** dans le menu de cette icône ferme complètement l’application.
 
+## RDR2 sur la TV et retour au jeu
+
+Activez **Système → Écran de jeu → Synchroniser l’image de RDR2 avec l’écran de jeu** pour adapter la taille d’image et la fréquence avant d’ouvrir le lanceur. Cette option est désactivée par défaut. Fermez RDR2 avant la session. Les réglages vidéo du moniteur sont conservés puis rétablis au retour sur le PC, après la fermeture du jeu si nécessaire. La qualité graphique, DLSS et le moteur de rendu sont conservés.
+
+PS / Xbox ouvre toujours Console Mode pendant le jeu. **Retour au jeu**, ou **B / ○ / Esc** à la racine d’Accueil, masque le menu et rend le focus au jeu sans terminer la session TV. Retour ferme d’abord les sous-menus ouverts. Pour une DualSense dans RDR2, utilisez Steam Input avec une disposition **Gamepad** ; la navigation de Console Mode ne configure pas la manette du jeu.
+
 ## Revenir au PC
 
 Appuyez sur **Retour au PC (Back to the PC)** dans Console Mode ou choisissez **Restaurer la configuration (Restore setup)** dans le menu de son icône près de l’horloge Windows. Quitter une session Steam Big Picture ou Playnite démarrée directement restaure aussi les écrans, le son et la résolution.

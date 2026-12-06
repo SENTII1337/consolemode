@@ -495,5 +495,15 @@
   "HomeShortcutActionShow": "Otwórz menu Console Mode",
   "HomeShortcutActionStart": "Rozpocznij sesję konsoli",
   "NativeMenuNotReady": "Wróć do menu Console Mode przed uruchomieniem kolejnego launchera.",
-  "NativeMenuLauncherInvalid": "Wybierz launcher do uruchomienia z menu Console Mode."
+  "NativeMenuLauncherInvalid": "Wybierz launcher do uruchomienia z menu Console Mode.",
+  "Rdr2DisplaySyncLabel": "Dopasuj obraz RDR2 do ekranu do grania",
+  "Rdr2DisplaySyncDescription": "Przed otwarciem programu uruchamiającego dopasuj rozmiar obrazu i odświeżanie RDR2 do ekranu do grania. Po powrocie na PC przywróć ustawienia obrazu monitora.",
+  "Rdr2AlreadyRunning": "Zamknij Red Dead Redemption 2 przed rozpoczęciem sesji z dopasowaniem obrazu.",
+  "Rdr2SettingsMissing": "Nie znaleziono ustawień RDR2. Uruchom grę raz na PC, zamknij ją i spróbuj ponownie.",
+  "Rdr2SettingsInvalid": "Nie można odczytać prawidłowych ustawień obrazu RDR2. Sprawdź plik ustawień gry przed kolejną próbą.",
+  "Rdr2SettingsFailed": "Nie można zaktualizować ustawień obrazu RDR2: {0}",
+  "Rdr2RestorePending": "Ustawienia obrazu RDR2 zostaną przywrócone po zamknięciu gry.",
+  "ResumeGame": "Wróć do gry",
+  "ResumeGameUnavailable": "Okno gry nie jest już dostępne. Uruchom grę ponownie, aby do niej wrócić.",
+  "Rdr2ProfileModeConflict": "Profil RDR2 wymusza rozdzielczość inną niż ekran do grania. Usuń to ustawienie przed użyciem automatycznego dopasowania obrazu."
 }

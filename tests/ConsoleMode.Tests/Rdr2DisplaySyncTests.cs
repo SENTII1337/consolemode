@@ -1,0 +1,226 @@
+using System.Text.Json.Nodes;
+using System.Xml.Linq;
+using ConsoleMode.Services;
+
+namespace ConsoleMode.Tests;
+
+public sealed class Rdr2DisplaySyncTests : IDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "cm-rdr2-" + Guid.NewGuid().ToString("N"));
+    private string Settings => Path.Combine(_directory, "system.xml");
+    private string Journal => Path.Combine(_directory, "rdr2_video_backup.json");
+    private bool _running;
+
+    private const string PcSettings = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rage__fwuiSystemSettingsCollection>
+          <version value="37" />
+          <graphics><textureQuality>kSettingLevel_Ultra</textureQuality><dlssQuality value="6" /></graphics>
+          <advancedGraphics><API>kSettingAPI_Vulkan</API><unknown value="keep" /></advancedGraphics>
+          <video>
+            <adapterIndex value="0" /><outputIndex value="0" /><resolutionIndex value="14" />
+            <screenWidth value="1920" /><screenHeight value="1080" />
+            <resolutionIndexWindowed value="14" /><screenWidthWindowed value="1920" /><screenHeightWindowed value="1080" />
+            <refreshRateIndex value="6" /><refreshRateNumerator value="240" /><refreshRateDenominator value="1" />
+            <windowed value="0" /><vSync value="0" /><futureSetting value="unchanged" />
+          </video>
+          <videoCardDescription>Example GPU</videoCardDescription>
+        </rage__fwuiSystemSettingsCollection>
+        """;
+
+    public Rdr2DisplaySyncTests()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(Settings, PcSettings);
+    }
+
+    public void Dispose() => Directory.Delete(_directory, recursive: true);
+    private Rdr2DisplaySync Create() => new(Settings, Journal, () => _running);
+
+    [Fact]
+    public void Tv_video_changes_size_refresh_and_borderless_without_touching_graphics_or_unknown_fields()
+    {
+        var result = Rdr2VideoSettings.Apply(PcSettings, 3840, 2160, 120);
+        var before = XDocument.Parse(PcSettings);
+        var after = XDocument.Parse(result);
+        foreach (var section in new[] { "graphics", "advancedGraphics", "videoCardDescription" })
+            Assert.True(XNode.DeepEquals(before.Root!.Element(section), after.Root!.Element(section)));
+        var video = after.Root!.Element("video")!;
+        foreach (var field in new[] { "screenWidth", "screenWidthWindowed" }) Assert.Equal("3840", Value(video, field));
+        foreach (var field in new[] { "screenHeight", "screenHeightWindowed" }) Assert.Equal("2160", Value(video, field));
+        Assert.Equal("120", Value(video, "refreshRateNumerator"));
+        Assert.Equal("1", Value(video, "refreshRateDenominator"));
+        Assert.Equal("2", Value(video, "windowed"));
+        Assert.Equal("unchanged", Value(video, "futureSetting"));
+        Assert.Equal("UTF-8", after.Declaration!.Encoding);
+    }
+
+    [Fact]
+    public void Restore_replaces_the_whole_original_video_including_cached_indices_but_keeps_new_graphics_changes()
+    {
+        var originalVideo = Rdr2VideoSettings.CaptureVideo(PcSettings);
+        var tv = Rdr2VideoSettings.Apply(PcSettings, 3840, 2160, 120)
+            .Replace("kSettingLevel_Ultra", "kSettingLevel_High").Replace("resolutionIndex value=\"14\"", "resolutionIndex value=\"27\"");
+        var restored = Rdr2VideoSettings.Restore(tv, originalVideo);
+        Assert.Equal(originalVideo, Rdr2VideoSettings.CaptureVideo(restored));
+        Assert.Contains("kSettingLevel_High", restored);
+        Assert.Contains("<dlssQuality value=\"6\"", restored);
+    }
+
+    [Theory]
+    [InlineData("not xml")]
+    [InlineData("<wrong><video /></wrong>")]
+    [InlineData("<rage__fwuiSystemSettingsCollection><video /></rage__fwuiSystemSettingsCollection>")]
+    [InlineData("<!DOCTYPE x [<!ENTITY x SYSTEM 'file:///unrelated'>]><rage__fwuiSystemSettingsCollection>&x;</rage__fwuiSystemSettingsCollection>")]
+    public void Invalid_or_external_entity_xml_is_rejected(string xml) =>
+        Assert.Equal("Rdr2SettingsInvalid", Assert.Throws<Rdr2SettingsException>(() => Rdr2VideoSettings.Apply(xml, 3840, 2160, 120)).MessageKey);
+
+    [Theory]
+    [InlineData("<screenWidth value=\"1920\" />", "<screenWidth value=\"bad\" />")]
+    [InlineData("<screenWidth value=\"1920\" />", "<screenWidth value=\"1920\" /><screenWidth value=\"1280\" />")]
+    [InlineData("<refreshRateDenominator value=\"1\" />", "<refreshRateDenominator value=\"0\" />")]
+    public void Ambiguous_or_invalid_video_fields_are_not_overwritten(string old, string replacement) =>
+        Assert.Throws<Rdr2SettingsException>(() => Rdr2VideoSettings.Apply(PcSettings.Replace(old, replacement), 3840, 2160, 120));
+
+    [Fact]
+    public void Preparing_and_returning_to_pc_roundtrips_video_and_removes_only_the_completed_backup()
+    {
+        var sync = Create();
+        sync.ValidateForStart();
+        sync.Prepare(3840, 2160, 120);
+        Assert.True(File.Exists(Journal));
+        Assert.False(sync.IsRestorePending);
+        Assert.Equal("3840", VideoValue("screenWidth"));
+        Assert.True(sync.RequestRestore());
+        Assert.Equal(Rdr2VideoSettings.CaptureVideo(PcSettings), Rdr2VideoSettings.CaptureVideo(File.ReadAllText(Settings)));
+        Assert.False(File.Exists(Journal));
+        var restored = File.ReadAllText(Settings);
+        Assert.True(sync.RequestRestore());
+        Assert.Equal(restored, File.ReadAllText(Settings));
+    }
+
+    [Fact]
+    public void A_running_game_defers_restore_and_a_new_app_instance_can_finish_it_after_game_exit()
+    {
+        var sync = Create();
+        sync.Prepare(3840, 2160, 120);
+        _running = true;
+        Assert.False(sync.RequestRestore());
+        Assert.True(sync.IsRestorePending);
+        Assert.Equal("3840", VideoValue("screenWidth"));
+        var restarted = Create();
+        Assert.False(restarted.TryPendingRestore());
+        _running = false;
+        Assert.True(restarted.TryPendingRestore());
+        Assert.Equal("1920", VideoValue("screenWidth"));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void Startup_recovery_restores_even_when_crash_happened_before_restore_was_requested()
+    {
+        Create().Prepare(3840, 2160, 120);
+        var restarted = Create();
+        Assert.False(restarted.IsRestorePending);
+        Assert.True(restarted.RequestRestore());
+        Assert.Equal("1920", VideoValue("screenWidth"));
+    }
+
+    [Fact]
+    public void A_game_already_running_is_rejected_before_backup_or_configuration_writes()
+    {
+        _running = true;
+        var sync = Create();
+        Assert.Equal("Rdr2AlreadyRunning", Assert.Throws<Rdr2SettingsException>(sync.ValidateForStart).MessageKey);
+        Assert.Equal("Rdr2AlreadyRunning", Assert.Throws<Rdr2SettingsException>(() => sync.Prepare(3840, 2160, 120)).MessageKey);
+        Assert.Equal(PcSettings, File.ReadAllText(Settings));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void A_game_starting_after_backup_does_not_get_its_live_file_overwritten()
+    {
+        var reads = 0;
+        var sync = new Rdr2DisplaySync(Settings, Journal, () => ++reads >= 3);
+        Assert.Throws<Rdr2SettingsException>(() => sync.Prepare(3840, 2160, 120));
+        Assert.Equal(PcSettings, File.ReadAllText(Settings));
+        Assert.True(sync.IsRestorePending);
+        Assert.True(Create().RequestRestore());
+    }
+
+    [Fact]
+    public void Duplicate_prepare_cannot_replace_the_original_pc_backup()
+    {
+        var sync = Create();
+        sync.Prepare(3840, 2160, 120);
+        var backup = File.ReadAllText(Journal);
+        Assert.Throws<Rdr2SettingsException>(() => sync.Prepare(2560, 1440, 60));
+        Assert.Equal(backup, File.ReadAllText(Journal));
+        sync.RequestRestore();
+        Assert.Equal("1920", VideoValue("screenWidth"));
+    }
+
+    [Fact]
+    public void Missing_settings_and_corrupt_video_do_not_create_backups()
+    {
+        File.Delete(Settings);
+        Assert.Equal("Rdr2SettingsMissing", Assert.Throws<Rdr2SettingsException>(Create().ValidateForStart).MessageKey);
+        File.WriteAllText(Settings, "invalid");
+        Assert.Throws<Rdr2SettingsException>(() => Create().Prepare(3840, 2160, 120));
+        Assert.Equal("invalid", File.ReadAllText(Settings));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void Broken_game_file_during_restore_keeps_pending_backup_for_later_retry()
+    {
+        var sync = Create();
+        sync.Prepare(3840, 2160, 120);
+        File.WriteAllText(Settings, "half-written game file");
+        Assert.Throws<Rdr2SettingsException>(() => sync.RequestRestore());
+        Assert.True(sync.IsRestorePending);
+        Assert.True(File.Exists(Journal));
+        Assert.Equal("half-written game file", File.ReadAllText(Settings));
+        File.WriteAllText(Settings, Rdr2VideoSettings.Apply(PcSettings, 3840, 2160, 120));
+        Assert.True(Create().TryPendingRestore());
+        Assert.Equal("1920", VideoValue("screenWidth"));
+    }
+
+    [Fact]
+    public void Unrelated_or_corrupt_backup_paths_are_rejected_without_writing_any_settings()
+    {
+        var sync = Create();
+        sync.Prepare(3840, 2160, 120);
+        var tv = File.ReadAllText(Settings);
+        var backup = JsonNode.Parse(File.ReadAllText(Journal))!;
+        backup["settingsPath"] = Path.Combine(_directory, "unrelated.xml");
+        File.WriteAllText(Journal, backup.ToJsonString());
+        Assert.Throws<Rdr2SettingsException>(() => sync.RequestRestore());
+        Assert.Equal(tv, File.ReadAllText(Settings));
+        Assert.False(File.Exists(Path.Combine(_directory, "unrelated.xml")));
+        File.WriteAllText(Journal, "half-written journal");
+        Assert.Throws<Rdr2SettingsException>(sync.ValidateForStart);
+        Assert.Equal(tv, File.ReadAllText(Settings));
+        Assert.True(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void Read_only_settings_keep_the_original_and_a_retryable_backup_on_windows()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var sync = Create();
+        File.SetAttributes(Settings, FileAttributes.ReadOnly);
+        try
+        {
+            Assert.Throws<UnauthorizedAccessException>(() => sync.Prepare(3840, 2160, 120));
+            Assert.Equal(PcSettings, File.ReadAllText(Settings));
+            Assert.True(sync.IsRestorePending);
+        }
+        finally { File.SetAttributes(Settings, FileAttributes.Normal); }
+        Assert.True(sync.RequestRestore());
+        Assert.False(File.Exists(Journal));
+    }
+
+    private string? VideoValue(string name) => Value(XDocument.Load(Settings).Root!.Element("video")!, name);
+    private static string? Value(XElement video, string field) => (string?)video.Element(field)!.Attribute("value");
+}

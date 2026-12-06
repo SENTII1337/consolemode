@@ -295,6 +295,14 @@
                             <Run Text="{x:Bind ViewModel.FocusRow.SelectedMode.Text, Mode=OneWay}"/><Run Text="{x:Bind ViewModel.HomeMetaText, Mode=OneWay}"/>
                         </TextBlock>
                         <StackPanel x:Name="PlayRow" Orientation="Horizontal" Spacing="18" Margin="0,18,0,0" HorizontalAlignment="Left">
+                            <Button x:Name="HomeResumeButton" Style="{StaticResource ConsolePlayButton}"
+                                    Visibility="{x:Bind ViewModel.CanResumeGame, Mode=OneWay}"
+                                    Command="{x:Bind ViewModel.ResumeGameCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                    <FontIcon Glyph="&#xE768;" FontSize="24"/>
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.ResumeGame, Mode=OneWay}" FontSize="24" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Button>
                             <Button x:Name="PlayButton" Style="{StaticResource ConsolePlayButton}"
                                     Command="{x:Bind ViewModel.StartCommand}" IsEnabled="{x:Bind ViewModel.CanStart, Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="14">
@@ -610,6 +618,13 @@
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.HideOtherScreensCard, Mode=OneWay}"/>
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.SelectedHideStrategy.Text, Mode=OneWay}"/>
+                                            </Grid>
+                                        </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="rdr2display"
+                                                IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.Rdr2DisplaySyncDescription, Mode=OneWay}">
+                                            <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.Rdr2DisplaySyncLabel, Mode=OneWay}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.Rdr2DisplaySyncEnabled), Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
                                     </StackPanel>
@@ -1326,6 +1341,13 @@
             <TextBlock Text="{x:Bind ViewModel.Texts.ActiveTitle, Mode=OneWay}" FontSize="36" FontWeight="SemiBold" HorizontalAlignment="Center"/>
             <TextBlock Text="{x:Bind ViewModel.ActiveDescText, Mode=OneWay}" FontSize="20" TextAlignment="Center" TextWrapping="Wrap"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <Button x:Name="ActiveResumeButton" Style="{StaticResource ConsolePlayButton}" HorizontalAlignment="Center"
+                    Visibility="{x:Bind ViewModel.CanResumeGame, Mode=OneWay}" Command="{x:Bind ViewModel.ResumeGameCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <FontIcon Glyph="&#xE768;" FontSize="24"/>
+                    <TextBlock Text="{x:Bind ViewModel.Texts.ResumeGame, Mode=OneWay}" FontSize="24" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Button>
             <Button x:Name="RestoreButton" Style="{StaticResource ConsolePlayButton}" HorizontalAlignment="Center" Margin="0,12,0,0"
                     Command="{x:Bind ViewModel.RestoreNowCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="14">
