@@ -978,3 +978,13 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 
 - [x] Reproduzida a falha de ativação WinUI 0x80040111 ao executar o portátil construído após o build normal; manifest embutido sem redirecionamento. Após isolar os diretórios intermediários, o portátil abre e responde à API local com versão 1.7.2-samsung.8, sessão inativa. Verificado em 10/12/2026.
 - [ ] Gerar All após uma compilação normal e repetir All. A validação deve confirmar redirecionamento no portátil e ausência dele na pasta do instalador; executar ambos e verificar que continuam abrindo. Resultado: ______
+
+### Entrega local samsung.8 — 10/12/2026
+
+- [x] Publicação All concluiu com validação dos manifests embutidos: portátil redireciona WinUI ao diretório extraído; pasta do instalador usa DLLs locais.
+- [x] EXE portátil final respondeu à API com versão 1.7.2-samsung.8 e sessão inativa. Dados temporários do teste foram retirados da pasta de entrega.
+- [x] Atualização silenciosa da instalação existente terminou com código 0 e iniciou samsung.8. Valores de configuração do usuário preservados; EnableLUA e os estados de proteção/notificação dos perfis Private/Public conferidos antes/depois. Helper de ajustes do Windows ausente do log da atualização.
+- [x] Interface instalada conferida com configuração real: cartões de atalhos legíveis e relatório mostrando modo escolhido 3840 × 2160 @ 120 Hz, HDMI 3 detectado e arquivo RDR2 válido. Escape fecha o relatório. Sem iniciar sessão na TV.
+- [x] SHA256SUMS.txt corresponde aos dois EXEs entregues. 938 testes da aplicação e 12 testes simulados do helper aprovados.
+
+Os cenários físicos de controle/TV e as validações UAC em VM continuam na checklist manual. Esta entrega verifica instalação, inicialização, interface e lógica automatizada.
