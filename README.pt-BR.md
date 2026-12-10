@@ -12,6 +12,10 @@ Este fork de [lippdev/consolemode](https://github.com/lippdev/consolemode), base
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+## Verificação e atalhos do controle
+
+A tela inicial mostra seus atalhos do controle; selecione um cartão para editar. Verificar configuração lê a tela atual do Windows, o modo escolhido para a sessão, o HDMI Samsung detectado e o arquivo de vídeo do RDR2 quando a sincronização está ativa. Use o teste em Sistema → TV para conferir o despertar e a seleção da entrada.
+
 ## Obter este fork
 
 **Release do fork: [1.7.2-samsung.7](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7).** Escolha o pacote x64:

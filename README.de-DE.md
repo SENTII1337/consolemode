@@ -12,6 +12,10 @@ Mach deinen Windows-PC mit einem Klick zur **Spielkonsole**: Der Fernseher wird 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+## Einrichtung prüfen und Controller-Tastenkombinationen
+
+Die Startseite zeigt deine zugewiesenen Controller-Tastenkombinationen; wähle eine Karte zum Bearbeiten. Einrichtung prüfen liest den aktuellen Windows-Bildschirm, den gewählten Sitzungsmodus, den erkannten Samsung-HDMI-Eingang und bei aktivierter Synchronisierung die RDR2-Bilddatei. Prüfe Aufwecken und Eingangswahl mit dem Verbindungstest unter System → TV.
+
 ## Download
 
 Lade diesen Fork mit Samsung-Tizen-Integration herunter:

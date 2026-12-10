@@ -4,6 +4,10 @@ Detalles que no caben en el [README](../README.es-ES.md).
 
 [English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · Español · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md)
 
+## Comprobación y atajos del mando
+
+Inicio muestra los atajos asignados del mando; selecciona una tarjeta para editarlos. Comprobar configuración lee la pantalla actual de Windows, el modo elegido para la sesión, la entrada HDMI Samsung detectada y el archivo de vídeo de RDR2 cuando la sincronización está activa. Usa la prueba de conexión en Sistema → TV para comprobar el encendido y la selección de entrada.
+
 ## Abrir primero el menú y después jugar en la TV
 
 1. En **Sistema → Mando**, asigna el botón PS / Xbox al atajo para abrir Console Mode. Elige **Acción del botón Home → Abrir menú de Console Mode** y activa **Pulsación corta del botón PS / Xbox** para pulsarlo una vez en lugar de mantenerlo.

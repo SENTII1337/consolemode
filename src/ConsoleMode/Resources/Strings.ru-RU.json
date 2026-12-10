@@ -1,4 +1,11 @@
 {
+  "SetupCheckTitle": "Проверить настройки",
+  "SetupCheckDescription": "Проверяет экран Windows, выбранный режим и файл RDR2. Проверка подключения телевизора доступна в настройках ТВ.",
+  "SetupCheckDisplayMissing": "Выбранный игровой экран недоступен. Обновите список экранов.",
+  "SetupCheckDisplay": "Экран Windows: {0} — {1}",
+  "SetupCheckMode": "Режим для сеанса: {0}",
+  "SetupCheckRdr2Ready": "Файл настроек изображения RDR2 корректен.",
+  "SetupCheckFailed": "Не удалось прочитать настройки. Обновите список экранов и повторите попытку.",
   "Brand": "Console Mode",
   "Back": "Назад",
   "IgnoreUpdate": "Пропустить эту версию",

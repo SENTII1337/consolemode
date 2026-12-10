@@ -12,6 +12,10 @@ Convierte tu PC con Windows en una **consola** con un clic: enfoca la TV, apaga 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+## Comprobación y atajos del mando
+
+Inicio muestra los atajos asignados del mando; selecciona una tarjeta para editarlos. Comprobar configuración lee la pantalla actual de Windows, el modo elegido para la sesión, la entrada HDMI Samsung detectada y el archivo de vídeo de RDR2 cuando la sincronización está activa. Usa la prueba de conexión en Sistema → TV para comprobar el encendido y la selección de entrada.
+
 ## Descarga
 
 Descarga este fork con integración Samsung Tizen:

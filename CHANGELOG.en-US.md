@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Add Check setup on Home to read the current display, selected mode, detected Samsung HDMI input and RDR2 video file before starting a session. (PR pending)
+
 - Keep shortcut combinations visible within Home cards, expose accessible names and return focus to the selected card after editing. (PR pending)
 
 - Show configured controller shortcuts on Home, with direct access to their editors and live updates for PlayStation/Xbox symbols. (PR pending)

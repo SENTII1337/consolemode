@@ -1,4 +1,11 @@
 {
+  "SetupCheckTitle": "Sprawdź zestaw",
+  "SetupCheckDescription": "Sprawdzenie ekranu Windows, wybranego trybu i pliku RDR2. Test połączenia z telewizorem jest dostępny w ustawieniach TV.",
+  "SetupCheckDisplayMissing": "Wybrany ekran do gry nie jest dostępny. Odśwież listę ekranów.",
+  "SetupCheckDisplay": "Ekran Windows: {0} — {1}",
+  "SetupCheckMode": "Tryb wybrany na sesję: {0}",
+  "SetupCheckRdr2Ready": "Plik ustawień obrazu RDR2 jest prawidłowy.",
+  "SetupCheckFailed": "Nie udało się odczytać ustawień zestawu. Odśwież ekrany i spróbuj ponownie.",
   "Brand": "Console Mode",
   "Back": "Wstecz",
   "IgnoreUpdate": "Pomiń tę wersję",

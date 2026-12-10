@@ -1,4 +1,11 @@
 {
+  "SetupCheckTitle": "Comprobar configuración",
+  "SetupCheckDescription": "Comprueba la pantalla de Windows, el modo elegido y el archivo de RDR2. La prueba de conexión al televisor está en sus ajustes.",
+  "SetupCheckDisplayMissing": "La pantalla de juego elegida no está disponible. Actualiza la lista de pantallas.",
+  "SetupCheckDisplay": "Pantalla de Windows: {0} — {1}",
+  "SetupCheckMode": "Modo elegido para la sesión: {0}",
+  "SetupCheckRdr2Ready": "El archivo de configuración de vídeo de RDR2 es válido.",
+  "SetupCheckFailed": "No se pudieron leer los ajustes. Actualiza las pantallas e inténtalo de nuevo.",
   "Brand": "Console Mode",
   "Back": "Volver",
   "IgnoreUpdate": "Omitir esta versión",

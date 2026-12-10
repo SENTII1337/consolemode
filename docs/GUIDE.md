@@ -4,6 +4,10 @@ Details that don't fit in the [README](../README.md).
 
 English · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md)
 
+## Setup checks and controller shortcuts
+
+Home shows your assigned controller shortcuts; select a card to edit it. Check setup reads the current Windows display, selected session mode, detected Samsung HDMI input and RDR2 video file when synchronization is enabled. Run the TV connection test in System → TV to check waking and input selection.
+
 ## Open the menu first, then play on the TV
 
 1. Under **System → Controller**, assign the PS / Xbox button as the shortcut to open Console Mode. Set **Home button action → Open Console Mode menu** and enable **Short press of the PS / Xbox button** if you want a single press instead of holding.

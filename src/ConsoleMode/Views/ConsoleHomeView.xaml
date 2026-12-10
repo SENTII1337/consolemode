@@ -316,6 +316,10 @@
                                     Command="{x:Bind ViewModel.RestoreNowCommand}">
                                 <TextBlock Text="{x:Bind ViewModel.Texts.BackToPc, Mode=OneWay}"/>
                             </Button>
+                            <Button x:Name="SetupCheckButton" Style="{StaticResource ConsoleSmallButton}" Height="64" Padding="22,0"
+                                    Click="OnSetupCheckClick">
+                                <TextBlock Text="{x:Bind ViewModel.Texts.SetupCheckTitle, Mode=OneWay}"/>
+                            </Button>
                             <!-- Screens, audio and quick settings live one tab over -->
                             <Button Style="{StaticResource ConsoleNavButton}" Width="64" Height="64" CornerRadius="32" Background="#26FFFFFF"
                                     Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="1"

@@ -1,4 +1,11 @@
 {
+  "SetupCheckTitle": "Check setup",
+  "SetupCheckDescription": "Checks the Windows display, selected mode and RDR2 file. The TV connection test is available in TV settings.",
+  "SetupCheckDisplayMissing": "The selected game display is unavailable. Refresh the display list.",
+  "SetupCheckDisplay": "Windows display: {0} — {1}",
+  "SetupCheckMode": "Selected session mode: {0}",
+  "SetupCheckRdr2Ready": "The RDR2 video settings file is valid.",
+  "SetupCheckFailed": "Could not read the setup settings. Refresh displays and try again.",
   "Brand": "Console Mode",
   "Back": "Back",
   "IgnoreUpdate": "Skip this version",

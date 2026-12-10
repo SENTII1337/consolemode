@@ -1,4 +1,11 @@
 {
+  "SetupCheckTitle": "Einrichtung prüfen",
+  "SetupCheckDescription": "Prüft den Windows-Bildschirm, den gewählten Modus und die RDR2-Datei. Der TV-Verbindungstest ist in den TV-Einstellungen verfügbar.",
+  "SetupCheckDisplayMissing": "Der gewählte Spielbildschirm ist nicht verfügbar. Aktualisiere die Bildschirmliste.",
+  "SetupCheckDisplay": "Windows-Bildschirm: {0} — {1}",
+  "SetupCheckMode": "Gewählter Sitzungsmodus: {0}",
+  "SetupCheckRdr2Ready": "Die RDR2-Datei mit den Bildeinstellungen ist gültig.",
+  "SetupCheckFailed": "Die Einstellungen konnten nicht gelesen werden. Aktualisiere die Bildschirme und versuche es erneut.",
   "Brand": "Console Mode",
   "Back": "Zurück",
   "IgnoreUpdate": "Diese Version überspringen",

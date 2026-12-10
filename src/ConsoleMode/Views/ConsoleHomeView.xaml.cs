@@ -16,6 +16,42 @@ namespace ConsoleMode.Views;
 public sealed partial class ConsoleHomeView : UserControl
 {
     public MainViewModel ViewModel { get; }
+    private ContentDialog? _setupCheckDialog;
+
+    private async void OnSetupCheckClick(object sender, RoutedEventArgs e)
+    {
+        if (_setupCheckDialog is not null || ViewModel.IsStarting || ViewModel.IsRestoring || XamlRoot is null) return;
+        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 18, IsTextSelectionEnabled = true };
+        var progress = new ProgressRing { IsActive = true, Width = 32, Height = 32 };
+        var body = new StackPanel { Spacing = 16, MinWidth = 300 };
+        body.Children.Add(progress);
+        body.Children.Add(text);
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = LocalizationService.Get("SetupCheckTitle"),
+            CloseButtonText = LocalizationService.Get("Back"),
+            RequestedTheme = ElementTheme.Dark,
+            Content = new ScrollViewer { Content = body, MaxHeight = 440 }
+        };
+        dialog.Opened += async (_, _) =>
+        {
+            try { text.Text = await ViewModel.CheckSetupAsync(); }
+            catch (Exception ex)
+            {
+                AppLog.Write($"Configuração: verificação falhou ({ex.GetType().Name})");
+                text.Text = LocalizationService.Get("SetupCheckFailed");
+            }
+            finally { progress.IsActive = false; progress.Visibility = Visibility.Collapsed; }
+        };
+        _setupCheckDialog = dialog;
+        try { await dialog.ShowAsync(); }
+        finally
+        {
+            _setupCheckDialog = null;
+            SetupCheckButton.Focus(FocusState.Keyboard);
+        }
+    }
 
     private GamepadNavigator? _navigator;
     private bool _windowActive = true;
@@ -101,7 +137,8 @@ public sealed partial class ConsoleHomeView : UserControl
             App.MainWindowInstance is { } w ? WinRT.Interop.WindowNative.GetWindowHandle(w) : 0,
             readSonyHid: true);
         _navigator.SearchRoot = () =>
-            ViewModel.IsConsoleTourOpen ? ConsoleTourPanel
+            _setupCheckDialog is { } check ? check
+            : ViewModel.IsConsoleTourOpen ? ConsoleTourPanel
             : ViewModel.IsControllerTestOpen ? ControllerTestPanel
             : ViewModel.IsShortcutEditorOpen ? ShortcutEditorPanel
             : ViewModel.IsPickerOpen ? PickerPanel
@@ -112,6 +149,9 @@ public sealed partial class ConsoleHomeView : UserControl
         _navigator.BackRequested += GoBack;
         _navigator.Intercept = action =>
         {
+            if (_setupCheckDialog is not null)
+                return action is ControllerAction.Menu or ControllerAction.Alt or ControllerAction.Option
+                    or ControllerAction.PreviousTab or ControllerAction.NextTab;
             // Any press on the opening skips it, and does nothing else.
             if (ViewModel.IsIntroShowing) { ViewModel.SkipIntro(); return true; }
             if (!ViewModel.IsCapturingShortcut) return false;
@@ -284,6 +324,11 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void FocusDefault()
     {
+        if (_setupCheckDialog is { } check)
+        {
+            (FocusManager.FindFirstFocusableElement(check) as Control)?.Focus(FocusState.Keyboard);
+            return;
+        }
         if (ViewModel.ShowActiveSession)
         {
             (ViewModel.CanResumeGame ? ActiveResumeButton : RestoreButton).Focus(FocusState.Keyboard);
@@ -382,7 +427,8 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void GoBack()
     {
-        if (ViewModel.IsControllerTestOpen) ViewModel.CloseControllerTestCommand.Execute(null);
+        if (_setupCheckDialog is { } check) check.Hide();
+        else if (ViewModel.IsControllerTestOpen) ViewModel.CloseControllerTestCommand.Execute(null);
         else if (ViewModel.IsPickerOpen) ViewModel.ClosePickerCommand.Execute(null);
         else if (ViewModel.IsShortcutEditorOpen) ViewModel.CloseShortcutEditorCommand.Execute(null);
         else if (ViewModel.IsConsoleTourOpen) ViewModel.EndTourCommand.Execute(null);
@@ -1060,7 +1106,7 @@ public sealed partial class ConsoleHomeView : UserControl
 
     /// <summary>A panel over the page (a picker, the tour, the editor...): the tile menu waits for it to close.</summary>
     private bool IsOverlayOpen() =>
-        ViewModel.IsRolePanelOpen || ViewModel.IsConsoleSettingsOpen || ViewModel.IsPickerOpen || ViewModel.IsShortcutEditorOpen
+        _setupCheckDialog is not null || ViewModel.IsRolePanelOpen || ViewModel.IsConsoleSettingsOpen || ViewModel.IsPickerOpen || ViewModel.IsShortcutEditorOpen
         || ViewModel.IsConsoleTourOpen || ViewModel.IsControllerTestOpen || ViewModel.IsUpdateOpen || !ViewModel.IsHomeTab;
 
     /// <summary>The launcher tile with the focus, or null.</summary>
@@ -1112,6 +1158,11 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (_setupCheckDialog is { } check)
+        {
+            if (e.Key == VirtualKey.Escape) { check.Hide(); e.Handled = true; }
+            return;
+        }
         if (ViewModel.IsIntroShowing)
         {
             ViewModel.SkipIntro();

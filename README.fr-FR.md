@@ -12,6 +12,10 @@ Transformez votre PC Windows en **console de jeu** en un clic : la TV passe au p
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+## Vérification et raccourcis manette
+
+L’accueil affiche les raccourcis manette attribués ; sélectionnez une carte pour les modifier. Vérifier la configuration lit l’écran Windows actuel, le mode choisi pour la session, l’entrée HDMI Samsung détectée et le fichier vidéo de RDR2 si la synchronisation est activée. Utilisez le test de connexion dans Système → TV pour vérifier le réveil et le choix de l’entrée.
+
 ## Téléchargement
 
 Téléchargez ce fork avec l’intégration Samsung Tizen :

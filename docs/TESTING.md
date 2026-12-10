@@ -965,3 +965,11 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 - [ ] Conferir os quatro atalhos da tela inicial com os valores salvos, incluindo Não configurado. Alterar/remover um atalho e trocar o layout Xbox/PlayStation: atualizar a combinação imediatamente. Abrir a edição de cada cartão com o controle e voltar. Verificar legibilidade em 720p, 1080p e TV 4K com escala do Windows. Resultado: ______
 
 - [x] Prévia local em polonês, janela de 946 × 754 pixels: nomes e combinações visíveis nos quatro cartões; nomes e descrições expostos na árvore de acessibilidade. Menu da sessão e Visão de tarefas abrem seus editores, Escape devolve o foco ao cartão, seta direita navega e Enter abre a edição. Verificado com mouse e teclado em 10/12/2026; teste físico do controle e TV continua pendente.
+
+### Verificar configuração antes da sessão
+
+- [ ] Abrir Verificar configuração na tela inicial: mostrar modo atual do Windows, modo escolhido, HDMI detectado para Samsung e validação de system.xml se a sincronização RDR2 estiver ativa. Conferir com o Windows e o arquivo real. Resultado: ______
+- [ ] Com arquivo RDR2 ausente, inválido ou inacessível, mostrar erro localizado. A verificação não altera o arquivo, diário de restauração ou layout das telas. Resultado: ______
+- [ ] Fechar a verificação com B/○ ou Escape: devolver foco ao botão. Testar setas e confirmação no diálogo; Options, △ e L1/R1 não devem iniciar uma sessão ou mudar abas por trás. Resultado: ______
+
+- [x] Prévia local em polonês, 10/12/2026: botão visível, relatório mostra SAMSUNG inativa no Windows e modo escolhido sem alterações, valida o arquivo RDR2 real e fecha com Escape devolvendo foco ao botão. SHA-256 de system.xml idêntico antes/depois. Teste físico do pad e cenários de erro continuam pendentes.

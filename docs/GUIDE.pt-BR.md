@@ -4,6 +4,10 @@ Detalhes que não cabem no [README](../README.pt-BR.md).
 
 [English](GUIDE.md) · Português (Brasil) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md)
 
+## Verificação e atalhos do controle
+
+A tela inicial mostra seus atalhos do controle; selecione um cartão para editar. Verificar configuração lê a tela atual do Windows, o modo escolhido para a sessão, o HDMI Samsung detectado e o arquivo de vídeo do RDR2 quando a sincronização está ativa. Use o teste em Sistema → TV para conferir o despertar e a seleção da entrada.
+
 ## Abrir o menu primeiro e depois jogar na TV
 
 1. Em **Sistema → Controle**, defina o botão PS / Xbox como atalho para abrir o Console Mode. Escolha **Ação do botão Home → Abrir menu do Console Mode** e ative **Toque curto no botão PS / Xbox** para usar um toque em vez de segurar.

@@ -104,6 +104,7 @@ public static class LocalizationService
 
 public sealed class LocalizedStrings : INotifyPropertyChanged
 {
+    public string SetupCheckTitle => LocalizationService.Get(nameof(SetupCheckTitle));
     public string ConsoleTourShortcutsTitle => LocalizationService.Get(nameof(ConsoleTourShortcutsTitle));
     public string ShortcutMenu => LocalizationService.Get(nameof(ShortcutMenu));
     public string ShortcutTaskView => LocalizationService.Get(nameof(ShortcutTaskView));

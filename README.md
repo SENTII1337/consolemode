@@ -12,6 +12,10 @@ English · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+## Setup checks and controller shortcuts
+
+Home shows your assigned controller shortcuts; select a card to edit it. Check setup reads the current Windows display, selected session mode, detected Samsung HDMI input and RDR2 video file when synchronization is enabled. Run the TV connection test in System → TV to check waking and input selection.
+
 ## Get this fork
 
 **Fork release: [1.7.2-samsung.7](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7).** Download the x64 package you prefer:
