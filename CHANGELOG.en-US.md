@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Isolate portable and installer build caches and verify the embedded WinUI manifest, preventing portable startup failures after a regular build. (PR pending)
+
 - Add Check setup on Home to read the current display, selected mode, detected Samsung HDMI input and RDR2 video file before starting a session. (PR pending)
 
 - Keep shortcut combinations visible within Home cards, expose accessible names and return focus to the selected card after editing. (PR pending)

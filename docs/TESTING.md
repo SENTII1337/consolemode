@@ -973,3 +973,8 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 - [ ] Fechar a verificação com B/○ ou Escape: devolver foco ao botão. Testar setas e confirmação no diálogo; Options, △ e L1/R1 não devem iniciar uma sessão ou mudar abas por trás. Resultado: ______
 
 - [x] Prévia local em polonês, 10/12/2026: botão visível, relatório mostra SAMSUNG inativa no Windows e modo escolhido sem alterações, valida o arquivo RDR2 real e fecha com Escape devolvendo foco ao botão. SHA-256 de system.xml idêntico antes/depois. Teste físico do pad e cenários de erro continuam pendentes.
+
+### Manifests do portátil e instalador
+
+- [x] Reproduzida a falha de ativação WinUI 0x80040111 ao executar o portátil construído após o build normal; manifest embutido sem redirecionamento. Após isolar os diretórios intermediários, o portátil abre e responde à API local com versão 1.7.2-samsung.8, sessão inativa. Verificado em 10/12/2026.
+- [ ] Gerar All após uma compilação normal e repetir All. A validação deve confirmar redirecionamento no portátil e ausência dele na pasta do instalador; executar ambos e verificar que continuam abrindo. Resultado: ______

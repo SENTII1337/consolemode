@@ -114,6 +114,9 @@ if (-not $SkipTools) {
 function Invoke-Publish([string]$OutDir, [bool]$SingleFile) {
     $OutDir = Assert-PublishOutput $OutDir
     if (Test-Path -LiteralPath $OutDir) { Remove-Item -LiteralPath $OutDir -Recurse -Force }
+    # O SDK gera manifests diferentes para single-file e pasta, mas nao inclui essa
+    # propriedade nos inputs incrementais. Separar caches impede reutilizar o manifest errado.
+    $buildFlavor = if ($SingleFile) { "single" } else { "app" }
     $pubArgs = @(
         "publish", $project,
         "-c", "Release",
@@ -121,6 +124,8 @@ function Invoke-Publish([string]$OutDir, [bool]$SingleFile) {
         "--self-contained", "true",
         "-p:Platform=$Runtime",
         "-p:PublishSingleFile=$($SingleFile.ToString().ToLowerInvariant())",
+        "-p:IntermediateOutputPath=obj\publish\$rid-$buildFlavor\",
+        "-p:OutputPath=bin\publish\$rid-$buildFlavor\",
         "-p:WindowsPackageType=None",
         "-p:WindowsAppSDKSelfContained=true",
         "-p:PublishTrimmed=false",
@@ -137,6 +142,26 @@ function Invoke-Publish([string]$OutDir, [bool]$SingleFile) {
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou ($OutDir)" }
     if (-not (Test-Path -LiteralPath (Join-Path $OutDir "ConsoleMode.exe"))) {
         throw "Publish nao gerou ConsoleMode.exe em $OutDir"
+    }
+    # Conferir o manifest embutido no EXE, nao apenas o XML intermediario.
+    $sdkTools = & $dotnet msbuild $project "-p:Platform=$Runtime" "-getProperty:WindowsSDKBuildToolsBinVersionedArchFolder" -nologo
+    if ($LASTEXITCODE -ne 0) { throw "Nao foi possivel localizar mt.exe para verificar o manifest." }
+    $manifestTool = Join-Path (($sdkTools -join "").Trim()) "mt.exe"
+    if (-not (Test-Path -LiteralPath $manifestTool -PathType Leaf)) { throw "mt.exe nao encontrado: $manifestTool" }
+    $manifestCheck = Join-Path $OutDir "manifest-check.xml"
+    try {
+        & $manifestTool -nologo ("-inputresource:" + (Join-Path $OutDir "ConsoleMode.exe") + ";#1") ("-out:" + $manifestCheck)
+        if ($LASTEXITCODE -ne 0) { throw "Nao foi possivel ler o manifest do EXE publicado." }
+        [xml]$manifest = Get-Content -LiteralPath $manifestCheck -Raw
+        $xaml = $manifest.SelectNodes("//*[@name='Microsoft.UI.Xaml.dll']")
+        $expected = if ($SingleFile) { "%MICROSOFT_WINDOWSAPPRUNTIME_BASE_DIRECTORY%Microsoft.UI.Xaml.dll" } else { "" }
+        if ($xaml.Count -ne 1 -or $xaml[0].GetAttribute("loadFrom") -ne $expected) {
+            throw "Manifest WinUI incorreto para $buildFlavor; o pacote nao sera distribuido."
+        }
+        Write-Host "OK: manifest WinUI verificado ($buildFlavor)"
+    }
+    finally {
+        if (Test-Path -LiteralPath $manifestCheck) { Remove-Item -LiteralPath $manifestCheck -Force }
     }
 }
 

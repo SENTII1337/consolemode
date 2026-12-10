@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Isola os caches de compilação portátil e do instalador e verifica o manifest WinUI embutido, evitando falhas ao abrir o portátil após uma compilação normal. (PR pendente)
+
 - Adiciona Verificar configuração na tela inicial para ler a tela atual, o modo escolhido, o HDMI Samsung detectado e o arquivo de vídeo do RDR2 antes de iniciar uma sessão. (PR pendente)
 
 - Mantém as combinações visíveis nos cartões da tela inicial, expõe nomes acessíveis e devolve o foco ao cartão selecionado após a edição. (PR pendente)
