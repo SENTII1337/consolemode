@@ -411,6 +411,18 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void FocusShortcutEditorRow()
     {
+        if (ViewModel.IsHomeTab)
+        {
+            var card = ViewModel.ShortcutEditorSlot switch
+            {
+                "home" => HomeOpenShortcutCard,
+                "menu" => HomeMenuShortcutCard,
+                "exit" => HomeExitShortcutCard,
+                "taskview" => HomeTaskViewShortcutCard,
+                _ => null
+            };
+            if (card?.Focus(FocusState.Keyboard) == true) return;
+        }
         var row = ViewModel.ShortcutEditorSlot switch
         {
             "home" => HomeShortcutRow,

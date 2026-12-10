@@ -963,3 +963,5 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 ### Atalhos na tela inicial
 
 - [ ] Conferir os quatro atalhos da tela inicial com os valores salvos, incluindo Não configurado. Alterar/remover um atalho e trocar o layout Xbox/PlayStation: atualizar a combinação imediatamente. Abrir a edição de cada cartão com o controle e voltar. Verificar legibilidade em 720p, 1080p e TV 4K com escala do Windows. Resultado: ______
+
+- [x] Prévia local em polonês, janela de 946 × 754 pixels: nomes e combinações visíveis nos quatro cartões; nomes e descrições expostos na árvore de acessibilidade. Menu da sessão e Visão de tarefas abrem seus editores, Escape devolve o foco ao cartão, seta direita navega e Enter abre a edição. Verificado com mouse e teclado em 10/12/2026; teste físico do controle e TV continua pendente.

@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Mantém as combinações visíveis nos cartões da tela inicial, expõe nomes acessíveis e devolve o foco ao cartão selecionado após a edição. (PR pendente)
+
 - Mostra os atalhos configurados do controle na tela inicial, com acesso direto à edição e símbolos PlayStation/Xbox atualizados. (PR pendente)
 
 - Aceita configurações do RDR2 sem as dimensões da janela, preenche esses campos para a TV e restaura a seção de vídeo original ao voltar ao PC. (PR pendente)

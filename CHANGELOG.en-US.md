@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Keep shortcut combinations visible within Home cards, expose accessible names and return focus to the selected card after editing. (PR pending)
+
 - Show configured controller shortcuts on Home, with direct access to their editors and live updates for PlayStation/Xbox symbols. (PR pending)
 
 - Accept RDR2 settings that omit window dimensions, populate them for the TV and restore the original video section on return to the PC. (PR pending)
