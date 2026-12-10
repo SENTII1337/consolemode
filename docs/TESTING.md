@@ -991,6 +991,17 @@ Os cenários físicos de controle/TV e as validações UAC em VM continuam na ch
 
 ## Otimização da leitura, cache de telas e inicialização
 
+Verificação local do pacote samsung.9 (código `18fbb25`, Windows x64):
+
+- [x] 944 testes de unidade e 12 testes do helper com gravações simuladas; build Windows sem avisos nem erros.
+- [x] Manifestos WinUI verificados nos dois pacotes; portátil iniciado e instalação samsung.8 atualizada para samsung.9 com sessão inativa.
+- [x] Portátil com capas e `--tray`: zero consultas PowerShell filhas, zero carregamentos de fundo e nenhum diagnóstico de controles antes de mostrar a janela.
+- [x] Mostrar a janela carregou 48 capas; entrar em Sistema → Controle iniciou uma consulta e saiu de "verificando". Nenhuma permissão de despertar foi alterada.
+- [x] Hash da configuração, UAC e proteção/notificações dos perfis de firewall preservados; helper opcional não executado e reinício não solicitado.
+- [x] Cache de modos manteve a data de gravação da versão anterior durante duas inicializações da samsung.9.
+
+Roteiro para repetir a verificação e completar os casos físicos; detalhes dos métodos em [PERFORMANCE.md](PERFORMANCE.md).
+
 - [ ] Iniciar com `--tray`: nenhuma consulta PowerShell de despertar nem carregamento de capas antes de mostrar a janela. Resultado: ______
 - [ ] Abrir a janela: fundo configurado aparece; trocar rapidamente capas/imagem/gradiente não mostra resultado antigo. Resultado: ______
 - [ ] Abrir Sistema → Controle: estado de despertar é atualizado; abrir repetidamente durante a consulta não inicia consultas simultâneas. Resultado: ______

@@ -1,0 +1,90 @@
+# Performance verification
+
+## Scope
+
+This optimization reuses controller buffers, shares display mode enumeration within a refresh,
+and defers optional startup work. The navigation (30 ms), shortcut hold (100 ms) and controller
+mouse (8 ms) intervals are unchanged. Display recovery and launcher readiness still run before
+starting a session.
+
+## Deterministic checks
+
+| Path | Previous work | Current work | Evidence |
+| --- | --- | --- | --- |
+| HID shortcut match | Copy each reader's device dictionary per check | Match under the reader lock without snapshots | 10,000 warmed dictionary matches allocate 0 bytes; separate devices cannot complete a chord |
+| Menu navigation | Allocate held state, raw input arrays and scratch sets per sample | Reuse a sampler workspace; replace device arrays when counts change; evict disconnected devices | Windows build and existing mapping/shortcut tests; reconnect checks in TESTING.md |
+| Sony controller mouse | Copy stick list and button dictionary per sample | Read strongest sticks and button under one lock | Source path review; physical mouse/gesture checks in TESTING.md |
+| Mouse injection | Allocate one input array per SendInput call | Reuse one array per worker thread | Source path review; native interaction requires manual validation |
+| Active display modes | Enumerate for maximum dimensions and again for the picker | Share one raw mode array per monitor per refresh | Both paths use MonitorService.ReadRawModes; explicit refresh clears both caches |
+| Persisted display modes | Read JSON twice and write once per monitor | Load once, batch changed monitors into one atomic write; unchanged modes do not write | Cache tests cover counts, old JSON shape, missing refresh rate, errors and invalidation during a batch |
+| Controller wake query | Start PowerShell during initialization | Query on entry to System → Controller and after enabling; share an in-flight query | Startup/UI smoke checks; adapter enablement remains manual |
+| Background art | Read selected background during hidden startup | Load on first visible main UI, share duplicate requests and reject stale mode/path results | Startup/UI smoke checks; rapid image switching checklist |
+
+These are reductions in particular operations, not a claim that the complete controller poll
+or the application allocates no memory.
+
+## Repeatable process sampling
+
+Run the same Release configuration, controller connection, display topology and foreground
+application for both versions. Wait 20 seconds after startup, then take three 10-second samples.
+Do not compile, install or run tests concurrently with these samples. For Menu, show the window
+and wait another five seconds before sampling. The script does not change application settings.
+
+```powershell
+.\build\Measure-ConsoleMode.ps1 -TargetProcessId 1234 -Scenario Tray -Samples 3 -Seconds 10 -OutputPath tray.json
+```
+
+Supported labels: Tray, Menu, Game, ControllerMouse. CPU is expressed as a percentage of one
+logical core, not the whole machine. Private memory and working set measure the process, not
+allocations per input poll. Use a managed/native profiler for allocation rates, native call counts
+and menu frame latency. Record first-show and subsequent-show latency separately.
+
+Game foreground, actual controller movement, HDMI/HDR changes and wake from standby require
+the physical checks in [TESTING.md](TESTING.md). Unchecked cases must not be reported as passed.
+
+## Local verification: samsung.9
+
+Runtime packages were built from `18fbb25561783af57d644cb5e51c33405a9be211` on Windows x64.
+The full suite passed 944 tests; the optional Windows settings helper passed 12 tests with
+mocked writes. The Windows build completed with no warnings or errors. Both package variants
+passed the embedded WinUI manifest gate.
+
+Portable startup with a covers background and `--tray` recorded zero child PowerShell starts,
+zero background loads and no controller diagnostic listing before showing the window. Opening
+the window loaded 48 covers. Entering controller settings started one PowerShell query and
+the status left its checking state. No adapter enablement was attempted.
+
+The inactive installed app was upgraded from samsung.8 to samsung.9. Its configuration hash,
+EnableLUA and Private/Public firewall protection/notification settings were unchanged. The
+optional installer helper did not run, no restart was requested, and the protocol registration
+was restored to the installed EXE. The existing display-mode cache retained its samsung.8
+write timestamp across two samsung.9 launches.
+
+Process measurements below are medians of three 10-second samples on the same PC. The installed
+profile used the existing configuration, 20 seconds of startup settling and five seconds after
+showing the menu. A second comparison used both portable versions with identical fresh test
+settings (background auto, updates and auto-start disabled), 30 seconds of startup settling and
+ten seconds after showing the menu. No builds, installations or unit tests ran during sampling.
+
+| Profile | Version | Tray CPU, one core | Menu CPU, one core | Tray private MB | Menu private MB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Existing installed settings | samsung.8 | 0.78% | 1.25% | 126.3 | 128.0 |
+| Existing installed settings | samsung.9 | 0.62% | 3.59% | 124.4 | 129.6 |
+| Identical portable test settings | samsung.8 | 0.78% | 5.00% | 125.0 | 132.3 |
+| Identical portable test settings | samsung.9 | 0.31% | 1.41% | 124.1 | 127.9 |
+
+CPU results varied substantially between runs: an additional installed samsung.9 menu sample
+had a 2.03% median. The reversal between the installed and portable menu comparisons prevents
+a general CPU speedup claim. The allocation and cache-operation tests provide firmer evidence
+for the specific changes. Whole-process allocation rate, native-call trace counts, menu frame
+latency, game foreground and controller-mouse performance remain unmeasured; no FPS gain is claimed.
+
+After both portable comparisons, the installed samsung.9 was restarted in the tray. Its protocol
+registration and unchanged configuration/security settings were checked again.
+
+Package SHA-256:
+
+```text
+ee304c0eef3ec145d25ec097c42a1ae4e92eebe65fcdb48f07f8d9e4f35a94d2  ConsoleMode-Portable-x64.exe
+136c9c2a19dc73713c5079d760db4a5a3d879cb3bd0f2de00fbd0b7e5fc9f06f  ConsoleMode-Setup-x64.exe
+```
