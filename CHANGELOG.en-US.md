@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Show configured controller shortcuts on Home, with direct access to their editors and live updates for PlayStation/Xbox symbols. (PR pending)
+
 - Accept RDR2 settings that omit window dimensions, populate them for the TV and restore the original video section on return to the PC. (PR pending)
 
 - Add Windows quiet mode after preparing and confirming the game display, restoring the previous profile on return to the PC and recovering interrupted sessions. The option is enabled by default and preserves a different profile selected manually during the session. (PR pending)

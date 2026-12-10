@@ -959,3 +959,7 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 
 - [ ] Com RDR2 fechado, guardar uma cópia de system.xml e testar um arquivo sem screenWidthWindowed, sem screenHeightWindowed e sem ambos. Iniciar uma sessão com sincronização: preencher os campos com o modo real da TV e abrir o jogo. Conferir imagem e controle no hardware. Resultado: ______
 - [ ] Voltar ao PC e fechar o jogo: restaurar a seção de vídeo original, inclusive a ausência desses campos, preservando mudanças nas opções gráficas. Resultado: ______
+
+### Atalhos na tela inicial
+
+- [ ] Conferir os quatro atalhos da tela inicial com os valores salvos, incluindo Não configurado. Alterar/remover um atalho e trocar o layout Xbox/PlayStation: atualizar a combinação imediatamente. Abrir a edição de cada cartão com o controle e voltar. Verificar legibilidade em 720p, 1080p e TV 4K com escala do Windows. Resultado: ______

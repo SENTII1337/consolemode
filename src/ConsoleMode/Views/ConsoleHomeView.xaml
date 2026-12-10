@@ -247,6 +247,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <ItemsControl x:Name="LaunchRow" ItemsSource="{x:Bind ViewModel.LaunchTiles, Mode=OneWay}" Margin="8,28,8,0" HorizontalAlignment="Left">
                         <ItemsControl.ItemsPanel>
@@ -323,6 +324,37 @@
                                 <FontIcon Glyph="&#xE712;" FontSize="24"/>
                             </Button>
                         </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Spacing="8" Margin="8,16,8,12">
+                        <TextBlock Text="{x:Bind ViewModel.Texts.ConsoleTourShortcutsTitle, Mode=OneWay}" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" IsTabStop="False">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Button Style="{StaticResource ConsoleSmallButton}" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="home">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{x:Bind ViewModel.HomeShortcutActionText, Mode=OneWay}" FontSize="14"/>
+                                        <TextBlock Text="{x:Bind ViewModel.HomeShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource ConsoleSmallButton}" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="menu">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{x:Bind ViewModel.Texts.ShortcutMenu, Mode=OneWay}" FontSize="14"/>
+                                        <TextBlock Text="{x:Bind ViewModel.MenuShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource ConsoleSmallButton}" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="taskview">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{x:Bind ViewModel.Texts.ShortcutTaskView, Mode=OneWay}" FontSize="14"/>
+                                        <TextBlock Text="{x:Bind ViewModel.TaskViewShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource ConsoleSmallButton}" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="exit">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{x:Bind ViewModel.Texts.ShortcutExit, Mode=OneWay}" FontSize="14"/>
+                                        <TextBlock Text="{x:Bind ViewModel.ExitShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
                     </StackPanel>
                 </Grid>
 

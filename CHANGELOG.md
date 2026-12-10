@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Mostra os atalhos configurados do controle na tela inicial, com acesso direto à edição e símbolos PlayStation/Xbox atualizados. (PR pendente)
+
 - Aceita configurações do RDR2 sem as dimensões da janela, preenche esses campos para a TV e restaura a seção de vídeo original ao voltar ao PC. (PR pendente)
 
 - Adicionado modo silencioso do Windows após preparar e confirmar a tela de jogo, com restauração do perfil anterior ao voltar ao PC e recuperação após interrupções. A opção vem ligada e preserva um perfil diferente escolhido manualmente durante a sessão. (PR pendente)
