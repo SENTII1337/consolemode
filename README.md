@@ -93,7 +93,7 @@ Choose **Back to the PC** in Console Mode, or right-click its tray icon and choo
 
 Prefer the couch? With the app in the tray, hold your controller shortcut and it starts from there.
 
-You pick the controller shortcuts yourself: none is on at first, the tour the app opens with shows where to set them (System → Controller). No button can serve two actions.
+Configure shortcuts in System → Controller. Task View starts as Select + X (Create + □ on PlayStation). Assign opening Console Mode, the session menu and returning to the PC as needed. Home shows the current combinations. Conflicting combinations are rejected.
 
 | Controller shortcut | Does | Suggested |
 |---|---|---|

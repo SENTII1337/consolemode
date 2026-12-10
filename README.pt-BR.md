@@ -93,7 +93,7 @@ Escolha **Voltar ao PC** no Console Mode ou clique com o botão direito no ícon
 
 Prefere o sofá? Com o app na bandeja, segure o seu atalho do controle e ele começa dali.
 
-Os atalhos do controle são você quem escolhe: nenhum vem ligado, o tour da primeira abertura mostra onde escolhê-los (Sistema → Controle). Nenhum botão pode servir para duas ações.
+Configure os atalhos em Sistema → Controle. A Visão de tarefas começa com Select + X (Create + □ no PlayStation). Escolha os atalhos para abrir o Console Mode, o menu da sessão e voltar ao PC. A tela inicial mostra as combinações atuais. Combinações conflitantes são recusadas.
 
 | Atalho no controle | Faz | Sugestão |
 |---|---|---|

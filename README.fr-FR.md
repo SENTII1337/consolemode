@@ -55,7 +55,7 @@ La compatibilité dépend des fonctions locales proposées par le modèle et son
 
 Plutôt canapé ? Avec l'application dans la zone de notification, maintenez votre raccourci manette et elle démarre depuis là.
 
-C'est vous qui choisissez les raccourcis manette : aucun n'est actif au départ, la visite de la première ouverture montre où les choisir (Système → Manette). Un même bouton ne peut pas servir à deux actions.
+Configurez les raccourcis dans Système → Manette. La vue des tâches utilise initialement Select + X (Create + □ sur PlayStation). Attribuez les raccourcis pour ouvrir Console Mode, le menu de session et revenir au PC. L’accueil montre les combinaisons actuelles. Les combinaisons en conflit sont refusées.
 
 | Raccourci manette | Action | Suggestion |
 |---|---|---|

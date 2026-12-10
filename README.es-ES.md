@@ -55,7 +55,7 @@ La compatibilidad depende de las funciones locales que ofrezcan el modelo y su f
 
 ¿Prefieres el sofá? Con la aplicación en la bandeja, mantén pulsado tu atajo del mando y empieza desde ahí.
 
-Los atajos del mando los eliges tú: al principio no hay ninguno activado, el recorrido de la primera vez te enseña dónde elegirlos (Sistema → Mando). Un mismo botón no puede servir para dos acciones.
+Configura los atajos en Sistema → Mando. Vista de tareas empieza con Select + X (Create + □ en PlayStation). Asigna los atajos para abrir Console Mode, el menú de sesión y volver al PC. Inicio muestra las combinaciones actuales. Las combinaciones en conflicto se rechazan.
 
 | Atajo del mando | Qué hace | Sugerido |
 |---|---|---|

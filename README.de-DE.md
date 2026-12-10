@@ -55,7 +55,7 @@ Die Unterstützung hängt von den lokalen Funktionen des Modells und seiner Firm
 
 Lieber vom Sofa aus? Wenn die App im Infobereich läuft, halte deine Controller-Tastenkombination gedrückt und es geht von dort los.
 
-Die Controller-Tastenkombinationen wählst du selbst: Anfangs ist keine aktiv, die Tour beim ersten Öffnen zeigt dir, wo du sie festlegst (System → Controller). Keine Taste kann zwei Aktionen auslösen.
+Lege Tastenkombinationen unter System → Controller fest. Die Aufgabenansicht startet mit Select + X (Create + □ auf PlayStation). Weise das Öffnen von Console Mode, das Sitzungsmenü und die Rückkehr zum PC nach Bedarf zu. Die Startseite zeigt die aktuellen Kombinationen. Widersprüchliche Kombinationen werden abgelehnt.
 
 | Controller-Tastenkombination | Funktion | Vorschlag |
 |---|---|---|
