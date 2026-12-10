@@ -64,6 +64,8 @@ public sealed class ControllerInput : IDisposable
     private readonly DispatcherQueueTimer _timer;
     private readonly bool[] _prev = new bool[AllActions.Length];
     private readonly DateTime[] _nextRepeat = new DateTime[AllActions.Length];
+    private readonly SampleWorkspace _workspace = new();
+    private readonly bool[] _held = new bool[AllActions.Length];
     private bool _primed;
     private bool _loggedError;
 
@@ -144,6 +146,11 @@ public sealed class ControllerInput : IDisposable
     {
         if (!_timer.IsRunning) return;
         _timer.Stop();
+        _workspace.Raw.Clear();
+        _workspace.InvalidGamepads.Clear();
+        _workspace.Seen.Clear();
+        _workspace.Removed.Clear();
+        _workspace.Present.Clear();
         if (ReadSonyHid) SonyHidReader.Release();
     }
 
@@ -157,10 +164,11 @@ public sealed class ControllerInput : IDisposable
             return;
         }
 
-        var held = new bool[AllActions.Length];
+        var held = _held;
+        Array.Clear(held);
         try
         {
-            ReadAll(held, null);
+            ReadAll(held, null, _workspace);
             if (ReadSonyHid) ReadSony(held, SonyHidReader.Held);
         }
         catch (Exception ex)
@@ -201,10 +209,10 @@ public sealed class ControllerInput : IDisposable
         action is ControllerAction.Up or ControllerAction.Down or ControllerAction.Left or ControllerAction.Right;
 
     /// <summary>One sample from every source. <paramref name="diag"/> collects what the test screen shows.</summary>
-    private static void ReadAll(bool[] held, StringBuilder? diag)
+    private static void ReadAll(bool[] held, StringBuilder? diag, SampleWorkspace workspace)
     {
         var xinputPads = ReadXInput(held, diag);
-        var invalidGamepads = ReadRaw(held, xinputPads, diag);
+        var invalidGamepads = ReadRaw(held, xinputPads, diag, workspace);
         if (ControllerMapping.ShouldReadGamepads(xinputPads)) ReadGamepads(held, diag, invalidGamepads);
     }
 
@@ -293,18 +301,51 @@ public sealed class ControllerInput : IDisposable
     private static readonly HashSet<string> CenteredSticks = [];
     private static readonly HashSet<string> UncenteredLogged = [];
 
-    private static HashSet<Gamepad> ReadRaw(bool[] held, int xinputPads, StringBuilder? diag)
+    private sealed class SampleWorkspace
     {
-        var invalidGamepads = new HashSet<Gamepad>();
-        var present = new HashSet<string>();
+        public HashSet<Gamepad> InvalidGamepads { get; } = [];
+        public HashSet<string> Present { get; } = [];
+        public HashSet<RawGameController> Seen { get; } = [];
+        public Dictionary<RawGameController, RawBuffers> Raw { get; } = [];
+        public List<RawGameController> Removed { get; } = [];
+    }
+
+    private sealed class RawBuffers
+    {
+        public string Name { get; }
+        public string Device { get; }
+        public bool[] Buttons { get; }
+        public GameControllerSwitchPosition[] Switches { get; }
+        public double[] Axes { get; }
+        public RawBuffers(RawGameController raw)
+        {
+            Name = SafeName(raw);
+            Device = DeviceKey(raw, Name);
+            Buttons = new bool[raw.ButtonCount];
+            Switches = new GameControllerSwitchPosition[raw.SwitchCount];
+            Axes = new double[raw.AxisCount];
+        }
+    }
+
+    private static HashSet<Gamepad> ReadRaw(bool[] held, int xinputPads, StringBuilder? diag, SampleWorkspace workspace)
+    {
+        var invalidGamepads = workspace.InvalidGamepads;
+        var present = workspace.Present;
+        invalidGamepads.Clear();
+        present.Clear();
+        workspace.Seen.Clear();
         foreach (var raw in RawGameController.RawGameControllers)
         {
-            var name = SafeName(raw);
-            // The physical device, not its model: two identical pads must not share the stick state.
-            var device = DeviceKey(raw, name);
-            present.Add(device);
+            workspace.Seen.Add(raw);
+            var name = "HID";
             try
             {
+                if (!workspace.Raw.TryGetValue(raw, out var buffers)
+                    || buffers.Buttons.Length != raw.ButtonCount || buffers.Switches.Length != raw.SwitchCount || buffers.Axes.Length != raw.AxisCount)
+                    workspace.Raw[raw] = buffers = new RawBuffers(raw);
+                name = buffers.Name;
+                var device = buffers.Device;
+                present.Add(device);
                 var gamepad = Gamepad.FromGameController(raw);
                 var isGamepad = gamepad is not null;
                 if (DistrustedPads.Contains(name))
@@ -317,9 +358,9 @@ public sealed class ControllerInput : IDisposable
                 if (!ControllerMapping.ShouldReadHid(isGamepad, xinputPads)) { diag?.AppendLine($"HID {name}: coberto pelo XInput"); continue; }
                 if (raw.ButtonCount < 2) continue;
 
-                var buttons = new bool[raw.ButtonCount];
-                var switches = new GameControllerSwitchPosition[raw.SwitchCount];
-                var axes = new double[raw.AxisCount];
+                var buttons = buffers.Buttons;
+                var switches = buffers.Switches;
+                var axes = buffers.Axes;
                 raw.GetCurrentReading(buttons, switches, axes);
 
                 // A pad with impossible readings is ignored (see ControllerMapping.MaxSimultaneousHidButtons).
@@ -396,6 +437,10 @@ public sealed class ControllerInput : IDisposable
                 diag?.AppendLine($"HID {name}: erro {ex.Message}");
             }
         }
+        workspace.Removed.Clear();
+        foreach (var raw in workspace.Raw.Keys)
+            if (!workspace.Seen.Contains(raw)) workspace.Removed.Add(raw);
+        foreach (var raw in workspace.Removed) workspace.Raw.Remove(raw);
         // A pad that left (unplugged, asleep) has to be seen centred again when it comes back.
         lock (CenteredSticks)
         {
@@ -461,7 +506,7 @@ public sealed class ControllerInput : IDisposable
     {
         var held = new bool[AllActions.Length];
         var diag = new StringBuilder();
-        try { ReadAll(held, diag); }
+        try { ReadAll(held, diag, new SampleWorkspace()); }
         catch (Exception ex) { diag.AppendLine($"erro: {ex.Message}"); }
         var actions = string.Join(" ", AllActions.Where(a => held[(int)a]));
         diag.AppendLine($"→ {(actions.Length == 0 ? "(nada)" : actions)}");

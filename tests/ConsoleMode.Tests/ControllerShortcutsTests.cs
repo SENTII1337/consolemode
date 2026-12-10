@@ -6,6 +6,25 @@ namespace ConsoleMode.Tests;
 
 public class ControllerShortcutsTests
 {
+    [Fact]
+    public void Dictionary_sampling_is_allocation_free_and_keeps_devices_separate()
+    {
+        var devices = new Dictionary<string, ushort> { ["first"] = 0x20, ["second"] = 0x4000 };
+        Assert.False(ControllerShortcuts.IsHeldOnAnyDevice(0x4020, devices));
+        Assert.False(ControllerShortcuts.IsHeldOnAnyDevice(0, devices));
+        devices["first"] = 0x4020;
+        for (var i = 0; i < 100; i++) ControllerShortcuts.IsHeldOnAnyDevice(0x4020, devices);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var matches = 0;
+        for (var i = 0; i < 10000; i++)
+            if (ControllerShortcuts.IsHeldOnAnyDevice(0x4020, devices)) matches++;
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(10000, matches);
+        Assert.Equal(0L, allocated);
+        devices.Remove("first");
+        Assert.False(ControllerShortcuts.IsHeldOnAnyDevice(0x4020, devices));
+    }
+
     private static ushort[] Masks(ushort home = 0, ushort menu = 0, ushort exit = 0, ushort taskView = 0) => [home, menu, exit, taskView];
     private static IReadOnlyDictionary<string, ushort> Devices(params (string Id, ushort Buttons)[] devices) =>
         devices.ToDictionary(device => device.Id, device => device.Buttons, StringComparer.OrdinalIgnoreCase);

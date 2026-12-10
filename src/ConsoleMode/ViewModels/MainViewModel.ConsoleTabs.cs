@@ -39,7 +39,16 @@ public partial class MainViewModel
     public double TabOpacity(int current, int tab) => current == tab ? 1.0 : 0.55;
 
     // The System tab is the old "all settings" list: the flag stays in step with it.
-    partial void OnConsoleTabIndexChanged(int value) => IsConsoleSettingsOpen = value == SystemTabIndex;
+    partial void OnConsoleTabIndexChanged(int value)
+    {
+        IsConsoleSettingsOpen = value == SystemTabIndex;
+        if (value == SystemTabIndex && SystemCategory == 2) _ = RefreshControllerWakeAsync();
+    }
+
+    partial void OnSystemCategoryChanged(int value)
+    {
+        if (IsSystemTab && value == 2) _ = RefreshControllerWakeAsync();
+    }
 
     [RelayCommand]
     private void SelectConsoleTab(string index)

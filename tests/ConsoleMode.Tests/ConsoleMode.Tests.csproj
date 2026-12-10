@@ -45,6 +45,7 @@
     <Compile Include="../../src/ConsoleMode/Services/GameScreenReadiness.cs" Link="GameScreenReadiness.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DisplayIdentity.cs" Link="DisplayIdentity.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DisplayModeMatch.cs" Link="DisplayModeMatch.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/DisplayModeCacheStore.cs" Link="DisplayModeCacheStore.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMapping.cs" Link="ControllerMapping.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerShortcuts.cs" Link="ControllerShortcuts.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerHomeAction.cs" Link="ControllerHomeAction.cs" />

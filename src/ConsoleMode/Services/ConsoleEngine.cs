@@ -167,7 +167,8 @@ public sealed partial class ConsoleEngine
             }
             config = FollowFocusRename(saved, config);
             focusInfo = Monitors.GetMonitors(true).FirstOrDefault(m => m.Name == config.FocusMonitor);
-            Monitors.GetDisplayModes(config.FocusMonitor, focusInfo, forceRefresh: true);
+            // The refreshed inventory already read the native modes for this display.
+            Monitors.GetDisplayModes(config.FocusMonitor, focusInfo);
         }
 
         Monitors.SetPrimary(config.FocusMonitor);

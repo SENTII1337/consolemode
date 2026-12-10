@@ -21,7 +21,11 @@ public partial class MainViewModel
     /// <summary>The main window has the focus: the pad drives its interface then, not the mouse (set by the window).</summary>
     [ObservableProperty] private bool _isMainWindowActive;
 
-    partial void OnIsMainWindowActiveChanged(bool value) => UpdateSessionPointer();
+    partial void OnIsMainWindowActiveChanged(bool value)
+    {
+        UpdateSessionPointer();
+        if (value) _ = EnsureBackgroundAsync();
+    }
 
     /// <summary>A session started or ended: what the menu turned on for the pointer goes back to off.</summary>
     private void ResetSessionPointer()

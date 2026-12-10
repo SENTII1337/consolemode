@@ -119,3 +119,7 @@ Les nouveautés de chaque version sont dans le [CHANGELOG.en-US.md](CHANGELOG.en
 [GNU Affero General Public License v3.0 uniquement](LICENSE) · [Mentions des logiciels tiers](THIRD_PARTY_NOTICES.md) · [Politique de signature du code](docs/CODE_SIGNING.md)
 
 *Cette page est une traduction du README en anglais. En cas de différence, c'est la version anglaise qui fait foi.*
+
+## Démarrage et tâches en arrière-plan
+
+La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés.

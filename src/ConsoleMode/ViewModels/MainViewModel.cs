@@ -150,8 +150,7 @@ public partial class MainViewModel : ObservableObject
         DetectController();
         _ = RecheckControllerAsync();
         StartBatteryPolling();
-        _ = RefreshBackgroundAsync();
-        _ = RefreshControllerWakeAsync();
+        if (interactive || IsMainWindowActive) _ = EnsureBackgroundAsync();
         // App offers setup once the opening is gone and the window's XamlRoot is ready.
         _ = CheckForUpdatesOnStartupAsync();
     }
@@ -292,6 +291,7 @@ public partial class MainViewModel : ObservableObject
         {
             var list = engine.Monitors.GetMonitors(true);
             if (ConfigService.Exists && ConfigService.Migrate(config, list)) ConfigService.Save(config);
+            using var modeCacheBatch = engine.Monitors.BeginModeCacheBatch();
             foreach (var monitor in list)
                 monitors.Add(new LoadedMonitor(monitor, engine.Monitors.GetDisplayModes(monitor.Name, monitor)));
             if (list.Count == 0)

@@ -141,9 +141,9 @@ public sealed class ControllerHoldWatcher : IDisposable
     private static bool IsHeld(ushort mask)
     {
         // Test each physical Sony pad separately; combining their masks creates impossible chords.
-        if (ControllerShortcuts.IsHeldOnAnyDevice(mask, SonyHidReader.ReadStates().Values)) return true;
+        if (SonyHidReader.IsHeldOnAnyDevice(mask)) return true;
         // Other brands' centre button, read from HID as Guide alone (their other buttons come through XInput).
-        if (ControllerShortcuts.IsHeldOnAnyDevice(mask, HidHomeButtonReader.ReadStates().Values)) return true;
+        if (HidHomeButtonReader.IsHeldOnAnyDevice(mask)) return true;
         if (_unavailable) return false;
         try
         {

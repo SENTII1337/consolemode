@@ -83,7 +83,30 @@ public partial class MainViewModel
     }
 
     /// <summary>Reads the covers off disk (not on the UI thread) and shows them, or loads the user's picture.</summary>
-    public async Task RefreshBackgroundAsync()
+    private bool _backgroundUiReady;
+    private string? _backgroundLoadedKey;
+    private string? _backgroundPendingKey;
+    private Task? _backgroundRefresh;
+    private int _backgroundRequest;
+
+    public Task EnsureBackgroundAsync()
+    {
+        _backgroundUiReady = true;
+        if (IsLoading || _backgroundLoadedKey == ConsoleBackgroundMode + "\n" + ConsoleBackgroundImage)
+            return Task.CompletedTask;
+        return RefreshBackgroundAsync();
+    }
+
+    public Task RefreshBackgroundAsync()
+    {
+        if (!_backgroundUiReady) return Task.CompletedTask;
+        var key = ConsoleBackgroundMode + "\n" + ConsoleBackgroundImage;
+        if (_backgroundRefresh is { IsCompleted: false } && _backgroundPendingKey == key) return _backgroundRefresh;
+        _backgroundPendingKey = key;
+        return _backgroundRefresh = ReadBackgroundAsync(++_backgroundRequest, key);
+    }
+
+    private async Task ReadBackgroundAsync(int request, string key)
     {
         try
         {
@@ -92,7 +115,7 @@ public partial class MainViewModel
             var covers = mode == ConsoleBackgroundService.ModeCovers
                 ? await Task.Run(() => ConsoleBackgroundService.FindCovers(BackgroundCoverCount))
                 : [];
-            if (mode != ConsoleBackgroundMode) return;   // changed while reading
+            if (request != _backgroundRequest || mode != ConsoleBackgroundMode || custom != ConsoleBackgroundImage) return;   // changed while reading
 
             BackgroundCovers.Clear();
             foreach (var path in covers)
@@ -101,6 +124,7 @@ public partial class MainViewModel
             BackgroundCustomImage = mode == ConsoleBackgroundService.ModeImage && SteamArt.IsSupportedImage(custom) && File.Exists(custom)
                 ? new BitmapImage(new Uri(custom)) { DecodePixelWidth = 1920 }
                 : null;
+            _backgroundLoadedKey = key;
             NotifyBackground();
             AppLog.Write($"Fundo: modo={mode}, capas={BackgroundCovers.Count}");
         }

@@ -38,6 +38,31 @@ public static class SonyHidReader
         lock (Gate) return new Dictionary<string, ushort>(Buttons, StringComparer.OrdinalIgnoreCase);
     }
 
+    public static bool IsHeldOnAnyDevice(ushort mask)
+    {
+        lock (Gate) return ControllerShortcuts.IsHeldOnAnyDevice(mask, Buttons);
+    }
+
+    /// <summary>Mouse sample under one lock, without copying the per-device collections.</summary>
+    public static (double LeftX, double LeftY, double RightX, double RightY, bool A) ReadMouseSample()
+    {
+        lock (Gate)
+        {
+            double lx = 0, ly = 0, rx = 0, ry = 0;
+            foreach (var stick in Sticks.Values)
+            {
+                Take(ControllerMouseMath.FromHidByte(stick.LeftX, false), ControllerMouseMath.FromHidByte(stick.LeftY, true), ref lx, ref ly);
+                Take(ControllerMouseMath.FromHidByte(stick.RightX, false), ControllerMouseMath.FromHidByte(stick.RightY, true), ref rx, ref ry);
+            }
+            return (lx, ly, rx, ry, ControllerShortcuts.IsHeldOnAnyDevice(0x1000, Buttons));
+        }
+
+        static void Take(double x, double y, ref double bestX, ref double bestY)
+        {
+            if (x * x + y * y > bestX * bestX + bestY * bestY) { bestX = x; bestY = y; }
+        }
+    }
+
     /// <summary>Both sticks of each Sony pad as raw bytes (see ControllerMapping.SonySticks), for ControllerMouse.</summary>
     public static IReadOnlyList<(byte LeftX, byte LeftY, byte RightX, byte RightY)> ReadSticks()
     {

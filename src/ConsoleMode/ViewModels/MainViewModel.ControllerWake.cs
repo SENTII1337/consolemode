@@ -17,7 +17,11 @@ public partial class MainViewModel
     [ObservableProperty] private string _controllerWakeValue = "";
     [ObservableProperty] private bool _canEnableControllerWake = true;
 
-    private async Task RefreshControllerWakeAsync()
+    private Task? _wakeRefresh;
+    private Task RefreshControllerWakeAsync() => _wakeRefresh is { IsCompleted: false }
+        ? _wakeRefresh : _wakeRefresh = ReadControllerWakeAsync();
+
+    private async Task ReadControllerWakeAsync()
     {
         CanEnableControllerWake = false;
         ControllerWakeStatus = LocalizationService.Get("ControllerWakeChecking");

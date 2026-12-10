@@ -205,3 +205,6 @@ To release, merge the release PR into `main`, then run Actions → **Release** �
 
 The previous PowerShell + WPF implementation (1.2 and earlier) lives on the [`legacy`](https://github.com/lippdev/consolemode/tree/legacy) branch and is not used by the WinUI app.
 
+## Startup and background work
+
+Controller input reuses its buffers. Display refreshes share mode enumeration and write the optional cache only when it changes. Background artwork loads when the main window is first shown; controller wake capability is checked when opening System → Controller, and after enabling it. These changes keep the existing input intervals and display recovery behavior.

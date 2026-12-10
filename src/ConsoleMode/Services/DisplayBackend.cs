@@ -10,7 +10,7 @@ namespace ConsoleMode.Services;
 /// </summary>
 internal sealed class DisplayBackend
 {
-    public List<MonitorInfo> ListMonitors()
+    public List<MonitorInfo> ListMonitors(Func<string, NativeWindows.DisplayModeInfo[]>? readModes = null)
     {
         var result = new List<MonitorInfo>();
         foreach (var m in NativeDisplays.ListMonitors())
@@ -22,7 +22,7 @@ internal sealed class DisplayBackend
             int maxW = edid.PreferredWidth, maxH = edid.PreferredHeight;
             if (m.IsActive)
             {
-                foreach (var mode in NativeWindows.EnumerateDisplayModes(m.GdiName))
+                foreach (var mode in (readModes ?? NativeWindows.EnumerateDisplayModes)(m.GdiName))
                 {
                     if ((long)mode.Width * mode.Height <= (long)maxW * maxH) continue;
                     maxW = mode.Width;

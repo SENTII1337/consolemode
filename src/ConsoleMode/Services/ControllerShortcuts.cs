@@ -54,6 +54,15 @@ public static class ControllerShortcuts
     public static bool IsHeldOnAnyDevice(ushort mask, IEnumerable<ushort> deviceStates) =>
         mask != 0 && deviceStates.Any(buttons => (buttons & mask) == mask);
 
+    /// <summary>Hot-path overload: iterates the dictionary without allocating a snapshot or enumerator.</summary>
+    public static bool IsHeldOnAnyDevice(ushort mask, Dictionary<string, ushort> deviceStates)
+    {
+        if (mask == 0) return false;
+        foreach (var buttons in deviceStates.Values)
+            if ((buttons & mask) == mask) return true;
+        return false;
+    }
+
     /// <summary>
     /// A combo of two or more buttons, or the Guide button alone. A single face button would
     /// fire in the middle of any game.

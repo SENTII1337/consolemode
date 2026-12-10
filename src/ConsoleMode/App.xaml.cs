@@ -76,13 +76,19 @@ public partial class App : Application
             LocalizationService.SetLanguage(LocalizationService.ResolveInitial(
                 ConfigService.Load().AppLanguage, StartupService.ReadInstallerLanguage(), CultureInfo.CurrentUICulture.Name));
             ControllerInput.Warmup();
-            AppLog.Write("Controles: " + ControllerInput.DescribeDevices().ReplaceLineEndings(" | "));
             ProtocolService.EnsureRegistered();
             AppLog.Write($"Startup: exe={Environment.ProcessPath}, args={string.Join(' ', Environment.GetCommandLineArgs().Skip(1))}, " +
                          $"rtss-cli={AppPaths.HasRtssCli}");
 
             ViewModel = new MainViewModel();
             _window = new MainWindow(ViewModel);
+            var controllerDiagnosticsQueued = false;
+            _window.Activated += (_, activation) =>
+            {
+                if (controllerDiagnosticsQueued || activation.WindowActivationState == WindowActivationState.Deactivated) return;
+                controllerDiagnosticsQueued = true;
+                _ = Task.Run(() => AppLog.Write("Controles: " + ControllerInput.DescribeDevices().ReplaceLineEndings(" | ")));
+            };
             MainWindowInstance = _window;
             _tray = new TrayService(_window, ViewModel);
             ListenForSignals();

@@ -988,3 +988,18 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 - [x] SHA256SUMS.txt corresponde aos dois EXEs entregues. 938 testes da aplicação e 12 testes simulados do helper aprovados.
 
 Os cenários físicos de controle/TV e as validações UAC em VM continuam na checklist manual. Esta entrega verifica instalação, inicialização, interface e lógica automatizada.
+
+## Otimização da leitura, cache de telas e inicialização
+
+- [ ] Iniciar com `--tray`: nenhuma consulta PowerShell de despertar nem carregamento de capas antes de mostrar a janela. Resultado: ______
+- [ ] Abrir a janela: fundo configurado aparece; trocar rapidamente capas/imagem/gradiente não mostra resultado antigo. Resultado: ______
+- [ ] Abrir Sistema → Controle: estado de despertar é atualizado; abrir repetidamente durante a consulta não inicia consultas simultâneas. Resultado: ______
+- [ ] Ativar despertar e conferir a nova consulta após a conclusão. Resultado: ______
+- [ ] Com dois controles iguais, testar atalhos sem combinar botões de controles diferentes; desconectar e reconectar sem ações presas. Resultado: ______
+- [ ] Confirmar navegação inicial neutra, repetição do direcional e duração dos atalhos, com PS/Xbox e HID. Resultado: ______
+- [ ] Usar mouse pelo controle: movimento, rolagem, clique curto/longo e pausa ao abrir menu; desativar/reativar sem clique preso. Resultado: ______
+- [ ] Atualizar telas e comparar lista de resoluções/Hz, incluindo TV inativa e modos persistidos; cache inalterado não deve ganhar nova data de gravação. Resultado: ______
+- [ ] Alternar PC → TV → PC, mudar HDR e reconectar HDMI; atualizar deve descartar modos antigos e conservar restauração. Resultado: ______
+- [ ] Comparar versões com `build/Measure-ConsoleMode.ps1`: três amostras de 10 s em bandeja, menu, jogo em foco e mouse pelo controle; usar o mesmo controle e configuração. Resultado: ______
+- [ ] Medir abertura do menu separadamente (primeira abertura e posteriores); registrar CPU por um núcleo, memória privada, alocações e chamadas nativas com profiler quando disponível. Resultado: ______
+- [ ] Validar instalador e portátil, conferir manifesto WinUI embutido, iniciar ambos e atualizar instalação com sessão inativa sem alterar configuração, UAC ou firewall. Resultado: ______

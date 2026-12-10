@@ -10,12 +10,27 @@ public sealed class MonitorService
     private readonly DisplayBackend _backend = new();
     private readonly object _gate = new();
     private List<MonitorInfo>? _cache;
+    private readonly Dictionary<string, NativeWindows.DisplayModeInfo[]> _rawModes = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DisplayModeCacheStore _modeStore = new(AppPaths.MonitorModesCacheFile,
+        path => File.Exists(path) ? File.ReadAllText(path) : null,
+        (path, text) =>
+        {
+            var temporary = path + ".tmp";
+            File.WriteAllText(temporary, text);
+            File.Move(temporary, path, true);
+        },
+        ex => AppLog.Write($"Modos: cache indisponível ({ex.GetType().Name})"));
     private readonly Dictionary<string, List<DisplayModeOption>> _modesCache = new(StringComparer.OrdinalIgnoreCase);
 
     public void ClearCache()
     {
-        lock (_gate) _cache = null;
-        lock (_modesCache) _modesCache.Clear();
+        lock (_gate)
+        {
+            _modeStore.Invalidate();
+            _cache = null;
+            _modesCache.Clear();
+            _rawModes.Clear();
+        }
     }
 
     public IReadOnlyList<MonitorInfo> GetMonitors(bool forceRefresh = false)
@@ -36,7 +51,11 @@ public sealed class MonitorService
     {
         if (!forceRefresh && _cache is not null) return _cache;
 
-        var monitors = _backend.ListMonitors();
+        _modeStore.Invalidate();
+        _rawModes.Clear();
+        _modesCache.Clear();
+
+        var monitors = _backend.ListMonitors(ReadRawModes);
         // Windows' "Display n": active monitors first, in the order they were listed.
         var n = 1;
         var numbers = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -368,7 +387,7 @@ public sealed class MonitorService
 
     public List<DisplayModeOption> GetDisplayModes(string monitorName, MonitorInfo? monitor, bool forceRefresh = false)
     {
-        lock (_modesCache) return ReadDisplayModes(monitorName, monitor, forceRefresh);
+        lock (_gate) return ReadDisplayModes(monitorName, monitor, forceRefresh);
     }
 
     private List<DisplayModeOption> ReadDisplayModes(string monitorName, MonitorInfo? monitor, bool forceRefresh)
@@ -378,14 +397,14 @@ public sealed class MonitorService
         var live = new List<DisplayModeOption>();
         try
         {
-            foreach (var mode in NativeWindows.EnumerateDisplayModes(monitorName))
+            foreach (var mode in ReadRawModes(monitorName, forceRefresh))
                 live.Add(ToOption(mode.Width, mode.Height, mode.Frequency));
         }
         catch { /* native enum can fail for disconnected displays */ }
 
         if (live.Count > 0) PersistModes(monitorName, live);
 
-        var persisted = LoadPersistedModes().GetValueOrDefault(monitorName) ?? [];
+        var persisted = _modeStore.Get(monitorName).Select(m => ToOption(m.Width, m.Height, m.Frequency)).ToList();
         var modes = MergeModes(live, persisted, "CachedModeSuffix");
         if (modes.Count == 0)
         {
@@ -657,37 +676,16 @@ public sealed class MonitorService
         return modes;
     }
 
-    private Dictionary<string, List<DisplayModeOption>> LoadPersistedModes()
+    private NativeWindows.DisplayModeInfo[] ReadRawModes(string name) => ReadRawModes(name, false);
+
+    private NativeWindows.DisplayModeInfo[] ReadRawModes(string name, bool refresh)
     {
-        var result = new Dictionary<string, List<DisplayModeOption>>(StringComparer.OrdinalIgnoreCase);
-        if (!File.Exists(AppPaths.MonitorModesCacheFile)) return result;
-        try
-        {
-            using var doc = JsonDocument.Parse(File.ReadAllText(AppPaths.MonitorModesCacheFile));
-            foreach (var prop in doc.RootElement.EnumerateObject())
-            {
-                var list = new List<DisplayModeOption>();
-                foreach (var entry in prop.Value.EnumerateArray())
-                {
-                    var w = entry.GetProperty("width").GetInt32();
-                    var h = entry.GetProperty("height").GetInt32();
-                    var f = entry.TryGetProperty("frequency", out var fp) ? fp.GetInt32() : 0;
-                    if (w > 0 && h > 0) list.Add(ToOption(w, h, f));
-                }
-                if (list.Count > 0) result[prop.Name] = list;
-            }
-        }
-        catch { /* cache is optional */ }
-        return result;
+        if (!refresh && _rawModes.TryGetValue(name, out var cached)) return cached;
+        return _rawModes[name] = NativeWindows.EnumerateDisplayModes(name);
     }
 
-    private void PersistModes(string monitorName, List<DisplayModeOption> modes)
-    {
-        var cache = LoadPersistedModes();
-        cache[monitorName] = modes;
-        var output = cache.OrderBy(kv => kv.Key).ToDictionary(
-            kv => kv.Key,
-            kv => kv.Value.Select(m => new { width = m.Width, height = m.Height, frequency = m.Frequency }));
-        File.WriteAllText(AppPaths.MonitorModesCacheFile, JsonSerializer.Serialize(output, JsonUtil.Options));
-    }
+    public IDisposable BeginModeCacheBatch() => _modeStore.BeginBatch();
+
+    private void PersistModes(string monitorName, List<DisplayModeOption> modes) =>
+        _modeStore.Update(monitorName, modes.Select(m => new CachedDisplayMode(m.Width, m.Height, m.Frequency)));
 }

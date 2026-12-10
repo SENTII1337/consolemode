@@ -119,3 +119,7 @@ Las novedades de cada versión están en el [CHANGELOG.en-US.md](CHANGELOG.en-US
 [GNU Affero General Public License v3.0 only](LICENSE) · [Avisos de terceros](THIRD_PARTY_NOTICES.md) · [Política de firma de código](docs/CODE_SIGNING.md)
 
 *Esta página es una traducción del README en inglés. Si algo no coincide, la versión en inglés es la vigente.*
+
+## Inicio y tareas en segundo plano
+
+La lectura del mando reutiliza sus búferes. La actualización de pantallas comparte la enumeración de modos y solo escribe la caché opcional cuando cambia. El fondo se carga al mostrar la ventana principal; la capacidad de despertar con el mando se consulta al abrir Sistema → Mando y después de activarla. Se mantienen los intervalos de lectura y la recuperación de pantallas.

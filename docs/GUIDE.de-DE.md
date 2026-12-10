@@ -179,3 +179,7 @@ Siehe den Abschnitt in der englischen Anleitung: [GUIDE.md#build-from-source-win
 Unter Windows erzeugt `build/Publish-ConsoleMode.ps1 -Target All` die Dateien `dist/ConsoleMode-Portable-x64.exe` und `dist/ConsoleMode-Setup-x64.exe` mit allen nötigen Komponenten. Benutzer müssen keine .NET- oder Windows-App-SDK-Laufzeit separat installieren. Die portable EXE entpackt Komponenten beim ersten Start lokal und speichert Einstellungen neben der EXE; der Installer verwendet `%LOCALAPPDATA%\ConsoleMode`. Zum Bauen sind das .NET SDK und Inno Setup nötig; `-DotnetPath` und `-InnoSetupCompiler` können auf lokale Werkzeuge zeigen. Das erzeugt lokale Dateien, kein veröffentlichtes Release. Der Updater prüft den Fork [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
 
 *Diese Seite ist eine Übersetzung der englischen Anleitung. Wenn etwas abweicht, gilt die englische Version als aktuell.*
+
+## Start und Hintergrundaufgaben
+
+Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisierung wird die Modusabfrage gemeinsam genutzt und der optionale Cache nur bei Änderungen geschrieben. Hintergrundbilder werden beim ersten Anzeigen des Hauptfensters geladen; die Aufweckfunktion wird beim Öffnen von System → Controller und nach dem Aktivieren geprüft. Abfrageintervalle und Bildschirmwiederherstellung bleiben erhalten.

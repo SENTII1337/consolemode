@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Reuse controller sampling and mouse buffers, remove HID shortcut snapshots, share display mode enumeration and batch optional cache writes. Defer controller wake checks and artwork until their UI is needed, and coalesce concurrent requests. (PR pending)
+
 - Isolate portable and installer build caches and verify the embedded WinUI manifest, preventing portable startup failures after a regular build. (PR pending)
 
 - Add Check setup on Home to read the current display, selected mode, detected Samsung HDMI input and RDR2 video file before starting a session. (PR pending)

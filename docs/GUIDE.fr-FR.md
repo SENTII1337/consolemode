@@ -179,3 +179,7 @@ Voir la section du guide en anglais : [GUIDE.md#build-from-source-windows](GUIDE
 Sous Windows, `build/Publish-ConsoleMode.ps1 -Target All` produit `dist/ConsoleMode-Portable-x64.exe` et `dist/ConsoleMode-Setup-x64.exe` avec leurs composants. L’utilisateur n’a pas à installer séparément les runtimes .NET ou Windows App SDK. Le portable extrait ses composants localement au premier lancement et conserve les réglages à côté de l’EXE ; l’installateur utilise `%LOCALAPPDATA%\ConsoleMode`. La compilation nécessite le SDK .NET et Inno Setup ; `-DotnetPath` et `-InnoSetupCompiler` permettent de désigner des outils locaux. Cela produit des fichiers locaux, pas une version publiée. La mise à jour consulte le fork [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
 
 *Cette page est une traduction du guide en anglais. En cas de différence, c'est la version anglaise qui fait foi.*
+
+## Démarrage et tâches en arrière-plan
+
+La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés.

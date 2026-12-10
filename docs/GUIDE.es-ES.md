@@ -179,3 +179,7 @@ Esta sección solo está en inglés: [GUIDE.md#build-from-source-windows](GUIDE.
 En Windows, `build/Publish-ConsoleMode.ps1 -Target All` genera `dist/ConsoleMode-Portable-x64.exe` y `dist/ConsoleMode-Setup-x64.exe`, con sus componentes incluidos y sin exigir runtimes .NET o Windows App SDK al usuario. El portable extrae los componentes localmente en el primer inicio y guarda la configuración junto al EXE; el instalador usa `%LOCALAPPDATA%\ConsoleMode`. Para compilar hacen falta el SDK .NET e Inno Setup; los parámetros opcionales `-DotnetPath` e `-InnoSetupCompiler` permiten indicar herramientas locales. Se generan archivos locales, no una release publicada. El actualizador consulta el fork [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
 
 *Esta página es una traducción de la guía en inglés. Si algo no coincide, la versión en inglés es la vigente.*
+
+## Inicio y tareas en segundo plano
+
+La lectura del mando reutiliza sus búferes. La actualización de pantallas comparte la enumeración de modos y solo escribe la caché opcional cuando cambia. El fondo se carga al mostrar la ventana principal; la capacidad de despertar con el mando se consulta al abrir Sistema → Mando y después de activarla. Se mantienen los intervalos de lectura y la recuperación de pantallas.

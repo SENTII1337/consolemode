@@ -175,24 +175,26 @@ public sealed class ControllerMouse : IDisposable
             }
         }
 
-        foreach (var s in SonyHidReader.ReadSticks())
-        {
-            Take(ControllerMouseMath.FromHidByte(s.LeftX, false), ControllerMouseMath.FromHidByte(s.LeftY, true), ref lx, ref ly);
-            Take(ControllerMouseMath.FromHidByte(s.RightX, false), ControllerMouseMath.FromHidByte(s.RightY, true), ref rx, ref ry);
-        }
-        a |= (SonyHidReader.Held & XInputA) != 0;
+        var sony = SonyHidReader.ReadMouseSample();
+        Take(sony.LeftX, sony.LeftY, ref lx, ref ly);
+        Take(sony.RightX, sony.RightY, ref rx, ref ry);
+        a |= sony.A;
         return new PadSample(lx, ly, rx, ry, a);
     }
 
+    [ThreadStatic] private static Input[]? _sendBuffer;
+    private static readonly int InputSize = Marshal.SizeOf<Input>();
+
     private static void Send(uint flags, int dx = 0, int dy = 0, int data = 0)
     {
-        var input = new Input
+        var buffer = _sendBuffer ??= new Input[1];
+        buffer[0] = new Input
         {
             Type = 0,   // INPUT_MOUSE
             Mouse = new MouseInput { Dx = dx, Dy = dy, MouseData = unchecked((uint)data), Flags = flags }
         };
         // Fails silently against a window running as administrator (UIPI): nothing to do from here.
-        _ = SendInput(1, [input], Marshal.SizeOf<Input>());
+        _ = SendInput(1, buffer, InputSize);
     }
 
     [StructLayout(LayoutKind.Sequential)]

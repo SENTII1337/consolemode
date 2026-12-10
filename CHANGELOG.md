@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Reutilizar buffers de leitura do controle e do mouse, remover cópias de estados dos atalhos HID, compartilhar a enumeração de modos de tela e agrupar as gravações do cache opcional. Adiar a consulta de despertar pelo controle e o fundo até abrir a interface correspondente, agrupando solicitações simultâneas. (PR pendente)
+
 - Isola os caches de compilação portátil e do instalador e verifica o manifest WinUI embutido, evitando falhas ao abrir o portátil após uma compilação normal. (PR pendente)
 
 - Adiciona Verificar configuração na tela inicial para ler a tela atual, o modo escolhido, o HDMI Samsung detectado e o arquivo de vídeo do RDR2 antes de iniciar uma sessão. (PR pendente)
