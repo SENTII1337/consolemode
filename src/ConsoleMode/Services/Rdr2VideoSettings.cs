@@ -73,14 +73,23 @@ public static class Rdr2VideoSettings
                      "refreshRateNumerator", "refreshRateDenominator", "windowed" })
         {
             var nodes = video.Elements(name).ToArray();
+            if (nodes.Length == 0 && name is ("screenWidthWindowed" or "screenHeightWindowed")) continue;
             if (nodes.Length != 1 || !int.TryParse((string?)nodes[0].Attribute("value"), NumberStyles.None,
                     CultureInfo.InvariantCulture, out var value) || value < (name == "windowed" ? 0 : 1))
                 throw Invalid();
         }
     }
 
-    private static void Set(XElement video, string name, int value) =>
-        video.Element(name)!.SetAttributeValue("value", value.ToString(CultureInfo.InvariantCulture));
+    private static void Set(XElement video, string name, int value)
+    {
+        var element = video.Element(name);
+        if (element is null)
+        {
+            element = new XElement(name);
+            video.Add(element);
+        }
+        element.SetAttributeValue("value", value.ToString(CultureInfo.InvariantCulture));
+    }
 
     private static XmlReaderSettings ReaderSettings() => new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
 

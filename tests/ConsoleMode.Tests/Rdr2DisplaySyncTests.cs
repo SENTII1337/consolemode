@@ -37,6 +37,26 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
     public void Dispose() => Directory.Delete(_directory, recursive: true);
     private Rdr2DisplaySync Create() => new(Settings, Journal, () => _running);
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Settings_without_window_dimensions_can_start_and_restore(bool omitWidth, bool omitHeight)
+    {
+        var document = XDocument.Parse(PcSettings);
+        var video = document.Root!.Element("video")!;
+        if (omitWidth) video.Element("screenWidthWindowed")!.Remove();
+        if (omitHeight) video.Element("screenHeightWindowed")!.Remove();
+        var original = document.ToString();
+        var backup = Rdr2VideoSettings.CaptureVideo(original);
+        var tv = Rdr2VideoSettings.Apply(original, 3840, 2160, 120);
+        Assert.Equal("3840", Value(XDocument.Parse(tv).Root!.Element("video")!, "screenWidth"));
+        var preparedVideo = XDocument.Parse(tv).Root!.Element("video")!;
+        Assert.Equal("3840", Value(preparedVideo, "screenWidthWindowed"));
+        Assert.Equal("2160", Value(preparedVideo, "screenHeightWindowed"));
+        Assert.Equal(backup, Rdr2VideoSettings.CaptureVideo(Rdr2VideoSettings.Restore(tv, backup)));
+    }
+
     [Fact]
     public void Tv_video_changes_size_refresh_and_borderless_without_touching_graphics_or_unknown_fields()
     {

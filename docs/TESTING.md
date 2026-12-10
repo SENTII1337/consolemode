@@ -954,3 +954,8 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 - [ ] Cancelar a autorização de administrador: o app continua instalado e o resultado informa o cancelamento sem anunciar ajustes aplicados. Simular erro, política que anula o resultado, helper ausente/alterado ou tempo limite: mostrar falha e registrar o estado confirmado. Resultado: ______
 - [ ] Selecionar ambas e provocar falha em uma operação depois da outra: informar quais ajustes foram realmente aplicados. Se o UAC mudou, avisar do reinício manual mesmo quando outra operação falhar; não anunciar êxito completo nem repetir ajustes silenciosamente. Resultado: ______
 - [ ] Desinstalar Console Mode depois de selecionar os ajustes na VM: não reverter automaticamente as opções globais do Windows escolhidas pelo usuário. O script Toggle-UAC.bat continua sendo uma ferramenta manual separada. Resultado: ______
+
+### RDR2 com dimensões de janela ausentes
+
+- [ ] Com RDR2 fechado, guardar uma cópia de system.xml e testar um arquivo sem screenWidthWindowed, sem screenHeightWindowed e sem ambos. Iniciar uma sessão com sincronização: preencher os campos com o modo real da TV e abrir o jogo. Conferir imagem e controle no hardware. Resultado: ______
+- [ ] Voltar ao PC e fechar o jogo: restaurar a seção de vídeo original, inclusive a ausência desses campos, preservando mudanças nas opções gráficas. Resultado: ______
