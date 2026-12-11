@@ -4,7 +4,7 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
-- Add a Polish README covering Samsung setup, controller navigation, RDR2, installation and building; link it from the other README translations. (PR pending)
+- Add a Polish README covering Samsung setup, controller navigation, installation and building; link it from the other README translations. (PR pending)
 
 - Reuse controller sampling and mouse buffers, remove HID shortcut snapshots, share display mode enumeration and batch optional cache writes. Defer controller wake checks and artwork until their UI is needed, and coalesce concurrent requests. (PR pending)
 

@@ -86,15 +86,9 @@ Obsługę Widoku zadań padem PlayStation można wyłączyć, jeśli inne narzę
 
 Przycisk PS / Xbox nadal otwiera Console Mode. Do wznowienia gry użyj **Wróć do gry** lub przycisku Wstecz zgodnie z opisem powyżej.
 
-## Obraz na TV i RDR2
+## Obraz na TV
 
 Console Mode pozwala wybrać rozdzielczość oraz odświeżanie dla ekranu do grania. Tryb **4K przy 120 Hz** musi być obsługiwany przez cały tor połączenia: kartę graficzną, porty, przewód i telewizor. Zmiana trybu Windows nie zmienia automatycznie ustawień każdej gry.
-
-Dla Red Dead Redemption 2 dostępna jest opcja **System → Ekran do grania → Dopasuj obraz RDR2 do ekranu do grania**. Domyślnie jest wyłączona. Przed rozpoczęciem synchronizowanej sesji zamknij RDR2. Aplikacja dopasuje rozmiar obrazu i odświeżanie gry do aktywnego trybu ekranu przed uruchomieniem launchera, zachowując ustawienia detali, DLSS i renderera.
-
-Przy powrocie na PC poprzednie ustawienia obrazu RDR2 są przywracane. Jeśli gra nadal działa, przywracanie czeka na jej zamknięcie. Uszkodzony lub niedostępny plik ustawień zatrzymuje synchronizację z komunikatem błędu.
-
-Obsługa pada w Console Mode nie zastępuje konfiguracji kontrolera w grze. Dla DualSense w RDR2 użyj Steam Input z układem **Gamepad**. Jeśli profil danej gry w Console Mode wymusza inną rozdzielczość lub odświeżanie, usuń to nadpisanie albo dopasuj je do TV.
 
 ## Powiadomienia i opcje instalatora
 
