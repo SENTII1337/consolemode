@@ -4,7 +4,7 @@ Ce fork de [Console Mode, créé par lippdev](https://github.com/lippdev/console
 
 Transformez votre PC Windows en **console de jeu** en un clic : la TV passe au premier plan, les autres écrans s'éteignent, le son bascule et votre interface de jeu se lance. Quittez le jeu et votre bureau revient tout seul.
 
-[English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md) · [Deutsch](README.de-DE.md) · Français · [Русский](README.ru-RU.md)
+[English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md) · [Deutsch](README.de-DE.md) · Français · [Русский](README.ru-RU.md) · [Polski](README.pl-PL.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-1428A0)](docs/GUIDE.fr-FR.md#samsung-tizen-réseau)

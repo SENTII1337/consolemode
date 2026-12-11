@@ -4,7 +4,7 @@ Turn your Windows PC into a **game console** with one click: focus the TV, turn 
 
 This fork of [lippdev/consolemode](https://github.com/lippdev/consolemode), based on upstream **1.7.1**, adds Samsung Tizen discovery, confirmed wake-up and automatic selection of the PC's HDMI input.
 
-English · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md) · [Русский](README.ru-RU.md)
+English · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md) · [Русский](README.ru-RU.md) · [Polski](README.pl-PL.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-blue)](docs/GUIDE.md#tv-control)

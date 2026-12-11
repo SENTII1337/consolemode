@@ -4,7 +4,7 @@ Transforme seu PC Windows em um **console de jogos** com um clique: foque na TV,
 
 Este fork de [lippdev/consolemode](https://github.com/lippdev/consolemode), baseado na **1.7.1** original, adiciona busca de TVs Samsung Tizen, confirmação de energia e seleção automática da entrada HDMI do PC.
 
-[English](README.md) · Português (Brasil) · [Español](README.es-ES.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md) · [Русский](README.ru-RU.md)
+[English](README.md) · Português (Brasil) · [Español](README.es-ES.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md) · [Русский](README.ru-RU.md) · [Polski](README.pl-PL.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-blue)](docs/GUIDE.pt-BR.md#controle-da-tv)
