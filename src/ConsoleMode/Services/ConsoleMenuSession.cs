@@ -38,6 +38,8 @@ public static class ConsoleMenuSession
         state.LaunchTime = null;
         state.AbsenceCount = 0;
         state.CachedBigPictureHandle = 0;
+        state.CachedLauncherProcessId = 0;
+        state.PlayniteLastHiddenCheck = null;
         state.BigPictureWatchActive = false;
         state.CachedXboxHandle = 0;
         state.PlayniteWindowMissingSince = null;

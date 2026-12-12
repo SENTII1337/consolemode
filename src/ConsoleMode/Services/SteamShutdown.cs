@@ -13,6 +13,10 @@ public static class SteamShutdown
         string.Equals(processName, "steam", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(processName, "steamwebhelper", StringComparison.OrdinalIgnoreCase);
 
+    public static bool IsBigPictureCandidate(string title, string className, bool fullscreen, string? owner) =>
+        IsSteamProcess(owner) && (title.Contains("Big Picture", StringComparison.OrdinalIgnoreCase)
+            || (className == "SDL_app" && fullscreen));
+
     public static bool IsClientWindowCandidate(string processName, string title, string className, bool visible, bool hasOwner) =>
         visible && !hasOwner &&
         IsSteamProcess(processName) &&

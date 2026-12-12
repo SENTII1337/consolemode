@@ -113,7 +113,4 @@ internal sealed class DisplayBackend
         NativeDisplays.ApplyPending();
         if (primary) CcdHelper.SetPrimary(name);
     }
-
-    public void MoveProcessWindows(string monitorName, string processName, ScreenRect rect) =>
-        NativeDisplays.MoveProcessWindows(processName, rect);
 }

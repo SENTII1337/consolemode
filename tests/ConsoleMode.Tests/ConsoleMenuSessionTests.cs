@@ -67,6 +67,8 @@ public sealed class ConsoleMenuSessionTests
         state.HasAppeared = state.ModeLaunched = state.SteamMoved = state.BigPictureWatchActive = true;
         state.MoveCount = state.AbsenceCount = 8;
         state.CachedBigPictureHandle = 123;
+        state.CachedLauncherProcessId = 42;
+        state.PlayniteLastHiddenCheck = 1234;
         state.CachedXboxHandle = 456;
         state.PlayniteWindow = 789;
         state.PlayniteWindowMissingSince = DateTime.Now;
@@ -88,6 +90,8 @@ public sealed class ConsoleMenuSessionTests
         Assert.Equal(0, state.MoveCount);
         Assert.Equal(0, state.AbsenceCount);
         Assert.Equal(nint.Zero, state.CachedBigPictureHandle);
+        Assert.Equal(0u, state.CachedLauncherProcessId);
+        Assert.Null(state.PlayniteLastHiddenCheck);
         Assert.Equal(nint.Zero, state.CachedXboxHandle);
         Assert.Equal(nint.Zero, state.PlayniteWindow);
         Assert.Null(state.PlayniteWindowMissingSince);

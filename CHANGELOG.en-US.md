@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Steam window tracking now checks the owner before moving a window. Playnite checks for a replacement less often while its own window is hidden by a game. (PR pending)
+
 - Steam, Playnite, Xbox, RTSS and ControlFS checks release process objects even on an early return. A running Steam client no longer triggers another process lookup just to check that Steam is open. (PR pending)
 
 - While a Samsung TV wakes up, temporary connection failures trigger another power-state read within the existing deadline. The app sends power-on at most once and waits for confirmation before reading HDMI. (PR pending)

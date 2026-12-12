@@ -81,6 +81,8 @@ public sealed partial class ConsoleEngine
         State.LaunchTime = null;
         State.AbsenceCount = 0;
         State.CachedBigPictureHandle = 0;
+        State.CachedLauncherProcessId = 0;
+        State.PlayniteLastHiddenCheck = null;
         State.PlayniteWindowMissingSince = null;
         State.PlayniteWindow = 0;
         State.PlayniteWindowPutAway = false;
@@ -334,7 +336,7 @@ public sealed partial class ConsoleEngine
 
                 if (!onFocus && State.MoveCount < 8)
                 {
-                    MoveToFocus(State.FocusMonitor, handles, focusRect);
+                    MoveToFocus(handles, focusRect);
                     State.MoveCount++;
                     State.SteamMoved = true;
                     if (focusRect is not null)
@@ -357,7 +359,8 @@ public sealed partial class ConsoleEngine
                     foreach (var h in handles)
                     {
                         if (NativeWindows.GetWindowArea(h) <= 200000) continue;
-                        State.CachedBigPictureHandle = h;
+                        if (!LaunchService.TrackLauncher(State, h)) continue;
+                        if (mode == "playnite") State.PlayniteWindow = h;
                         State.HasAppeared = true;
                         OnUi(() => State.BigPictureWatchActive = NativeWindows.StartBigPictureExitWatch(h));
                         break;
@@ -458,6 +461,11 @@ public sealed partial class ConsoleEngine
             State.LastAudioSwitchName = null;
             State.AudioPendingTarget = false;
             State.CachedBigPictureHandle = 0;
+            State.CachedLauncherProcessId = 0;
+            State.PlayniteLastHiddenCheck = null;
+            State.PlayniteWindow = 0;
+            State.PlayniteWindowPutAway = false;
+            State.PlayniteWindowMissingSince = null;
             State.CustomAppWatchName = "";
             State.CustomAppGoneSince = null;
             State.CustomAppTimeoutLogged = false;
@@ -679,25 +687,22 @@ public sealed partial class ConsoleEngine
         throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
     }
 
-    private void MoveToFocus(string monitorName, nint[] handles, ScreenRect? rect)
+    private void MoveToFocus(nint[] handles, ScreenRect? rect)
     {
-        if (rect is not null)
-            Monitors.MoveProcessWindows(monitorName, rect, State.FullscreenMode == "playnite" ? "Playnite.FullscreenApp" : "steamwebhelper");
-
         if (rect is null) return;
         foreach (var handle in handles)
         {
-            if (handle == 0) continue;
+            if (handle == 0 || !LaunchService.BelongsToLauncher(State.FullscreenMode, handle, out _)) continue;
             NativeWindows.MoveWindowToRect(handle, rect.X, rect.Y, rect.Width, rect.Height);
         }
     }
 
     private bool IsExitSignaled()
     {
-        var watchedGone = NativeWindows.ConsumeBigPictureExitRequest() ||
-                          (State.CachedBigPictureHandle != 0 && !NativeWindows.IsWindowStillVisible(State.CachedBigPictureHandle));
-        if (State.FullscreenMode == "playnite" && State.HasAppeared) return IsPlayniteExitSignaled(watchedGone);
-        if (watchedGone) return true;
+        var lostWindow = NativeWindows.ConsumeBigPictureExitRequest();
+        if (State.FullscreenMode == "playnite" && State.HasAppeared) return IsPlayniteExitSignaled(lostWindow);
+        if (lostWindow || (State.CachedBigPictureHandle != 0 && !NativeWindows.IsWindowStillVisible(State.CachedBigPictureHandle)))
+            return true;
         if (!State.HasAppeared) return false;
         if (Launch.IsFullscreenActive(State.FullscreenMode, State))
         {
@@ -714,10 +719,9 @@ public sealed partial class ConsoleEngine
     /// </summary>
     private bool IsPlayniteExitSignaled(bool watchedGone)
     {
-        if (watchedGone) State.CachedBigPictureHandle = 0;
-        var showing = Launch.IsPlayniteActive(State);
+        var (showing, putAway, running) = LaunchService.ObservePlaynite(State);
         var handle = State.CachedBigPictureHandle;
-        if (showing && watchedGone)
+        if (showing && (watchedGone || State.PlayniteWindowPutAway || handle != State.PlayniteWindow))
         {
             // The same window back from a game is not a new one; it is watched again all the same.
             if (handle != State.PlayniteWindow) AppLog.Write("Loop: Playnite trocou de janela; acompanhando a nova");
@@ -726,7 +730,6 @@ public sealed partial class ConsoleEngine
         if (showing) State.PlayniteWindow = handle;
 
         // A game started from Playnite: it hides its window until the game ends. That is not leaving the session.
-        var putAway = !showing && LaunchService.IsPlayniteWindowPutAway(State.PlayniteWindow);
         if (putAway != State.PlayniteWindowPutAway)
         {
             State.PlayniteWindowPutAway = putAway;
@@ -735,7 +738,6 @@ public sealed partial class ConsoleEngine
 
         if (showing || putAway) State.PlayniteWindowMissingSince = null;
         else State.PlayniteWindowMissingSince ??= DateTime.Now;
-        var running = Launch.IsPlayniteRunning();
         var exit = PlayniteExitPolicy.IsExit(running, showing, State.PlayniteWindowMissingSince, DateTime.Now, putAway);
         if (exit) AppLog.Write(running ? $"Loop: Playnite sem janela há {PlayniteExitPolicy.WindowGrace.TotalSeconds:0} s" : "Loop: Playnite fechou");
         return exit;

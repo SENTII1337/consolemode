@@ -414,9 +414,6 @@ public sealed class MonitorService
         return true;
     }
 
-    public void MoveProcessWindows(string monitorName, ScreenRect rect, string processName) =>
-        _backend.MoveProcessWindows(monitorName, processName, rect);
-
     private void SetMonitorMode(string name, int width, int height, int frequency, string? colors, int? x, int? y, bool primary) =>
         _backend.SetMode(name, width, height, frequency, colors, x, y, primary);
 

@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using ConsoleMode.Models;
 using ConsoleMode.Services;
 using static ConsoleMode.Native.CcdHelper;
 
@@ -211,13 +210,6 @@ internal static class NativeDisplays
             return ok;
         }
         finally { DestroyPhysicalMonitors(count, physical); }
-    }
-
-    /// <summary>Moves the main windows of a process onto a rectangle.</summary>
-    public static void MoveProcessWindows(string processName, ScreenRect rect)
-    {
-        foreach (var handle in ProcessCatalog.Windows(processName).Handles)
-            NativeWindows.MoveWindowToRect(handle, rect.X, rect.Y, rect.Width, rect.Height);
     }
 
     private static bool Query(uint flags, out PATH_INFO[] paths, out MODE_INFO[] modes)

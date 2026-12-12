@@ -453,6 +453,8 @@ public sealed class ConsoleRuntimeState
     public string? LastAudioSwitchName { get; set; }
     public bool AudioPendingTarget { get; set; }
     public nint CachedBigPictureHandle { get; set; }
+    public uint CachedLauncherProcessId { get; set; }
+    public long? PlayniteLastHiddenCheck { get; set; }
     public DateTime? PlayniteWindowMissingSince { get; set; }
     /// <summary>Playnite's big window last seen showing; it stays (hidden) while a game it started runs.</summary>
     public nint PlayniteWindow { get; set; }

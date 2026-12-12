@@ -225,15 +225,17 @@ public static class NativeWindows
     public static WindowMatch[] GetAllVisibleWindows()
     {
         var list = new List<WindowMatch>();
+        var t = new StringBuilder(512);
+        var c = new StringBuilder(256);
         EnumWindows((hWnd, _) =>
         {
             if (!IsWindowVisible(hWnd)) return true;
-            var t = new StringBuilder(512);
-            GetWindowText(hWnd, t, t.Capacity);
-            var c = new StringBuilder(256);
-            GetClassName(hWnd, c, c.Capacity);
             var area = GetWindowArea(hWnd);
             if (area <= 0) return true;
+            t.Clear();
+            c.Clear();
+            GetWindowText(hWnd, t, t.Capacity);
+            GetClassName(hWnd, c, c.Capacity);
             list.Add(new WindowMatch
             {
                 Handle = hWnd,

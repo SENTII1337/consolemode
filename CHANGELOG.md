@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O rastreio da Steam confere o processo dono da janela antes de movê-la. A busca por outra janela do Playnite fica menos frequente quando um jogo oculta a janela original. (PR pendente)
+
 - As consultas ao Steam, Playnite, Xbox, RTSS e ControlFS liberam os objetos de processo mesmo com retorno antecipado. Se o cliente Steam já está ativo, não é feita outra consulta de processos só para confirmar a presença do Steam. (PR pendente)
 
 - Ao acordar uma TV Samsung, uma falha temporária de conexão leva a outra leitura do estado de energia dentro do prazo existente. O app envia o comando de ligar no máximo uma vez e espera a confirmação antes de ler o HDMI. (PR pendente)

@@ -129,8 +129,9 @@ public sealed class LaunchService
         // The regular Steam window is an SDL_app too: an SDL_app only counts when it fills its
         // screen, otherwise console mode would follow that window and never see Big Picture close.
         var candidates = all
-            .Where(w => w.Title.Contains("Big Picture", StringComparison.OrdinalIgnoreCase) ||
-                        (w.ClassName == "SDL_app" && NativeWindows.IsFullscreen(w.Handle)))
+            .Where(w => w.Title.Contains("Big Picture", StringComparison.OrdinalIgnoreCase) || w.ClassName == "SDL_app")
+            .Where(w => SteamShutdown.IsBigPictureCandidate(w.Title, w.ClassName,
+                w.ClassName == "SDL_app" && NativeWindows.IsFullscreen(w.Handle), OwnerName(w.Handle, out _)))
             .ToList();
 
         if (candidates.Count == 0)
@@ -138,7 +139,7 @@ public sealed class LaunchService
             foreach (var handle in ProcessCatalog.Windows("steamwebhelper").Handles)
             {
                 var area = NativeWindows.GetWindowArea(handle);
-                if (area <= 0) continue;
+                if (area <= 0 || !IsSteamWindow(handle)) continue;
                 var text = new System.Text.StringBuilder(512);
                 NativeWindows.GetWindowText(handle, text, text.Capacity);
                 var title = text.ToString();
@@ -168,46 +169,57 @@ public sealed class LaunchService
 
     public nint[] GetPlayniteHandles() => ProcessCatalog.Windows("Playnite.FullscreenApp").Handles;
 
-    public bool IsPlayniteRunning() => ProcessCatalog.IsRunning("Playnite.FullscreenApp");
-
     /// <summary>
     /// Playnite puts its window away while a game runs ("Minimize after game startup" in its fullscreen settings, on in
     /// themes like Selene): the same window is hidden (or minimized) and comes back when the game ends. It still
     /// exists, unlike a loading window swapped for the main one, which is destroyed.
     /// </summary>
-    public static bool IsPlayniteWindowPutAway(nint window) =>
-        window != 0 && NativeWindows.IsWindow(window)
-                    && (!NativeWindows.IsWindowVisible(window) || NativeWindows.IsIconic(window));
+    private static PlayniteExitPolicy.WindowState PlayniteWindowState(ConsoleRuntimeState state)
+    {
+        var handle = state.PlayniteWindow;
+        if (handle == 0) return PlayniteExitPolicy.WindowState.Unknown;
+        NativeWindows.GetWindowThreadProcessId(handle, out var owner);
+        var visible = NativeWindows.IsWindowVisible(handle);
+        var minimized = NativeWindows.IsIconic(handle);
+        return PlayniteExitPolicy.Observe(state.CachedLauncherProcessId, owner, visible, minimized,
+            visible && !minimized ? NativeWindows.GetWindowArea(handle) : 0);
+    }
 
     public nint[] GetFullscreenHandles(string mode) =>
         mode == "playnite" ? GetPlayniteHandles() : GetBigPictureHandles();
 
-    public bool IsPlayniteActive(ConsoleRuntimeState state)
+    internal static (bool Showing, bool PutAway, bool Running) ObservePlaynite(ConsoleRuntimeState state)
     {
-        if (state.CachedBigPictureHandle != 0)
+        var observed = PlayniteWindowState(state);
+        var tick = Environment.TickCount64;
+        if (observed != PlayniteExitPolicy.WindowState.PutAway) state.PlayniteLastHiddenCheck = null;
+        if (!PlayniteExitPolicy.NeedsLookup(observed, state.PlayniteLastHiddenCheck, tick))
         {
-            if (NativeWindows.IsWindowStillVisible(state.CachedBigPictureHandle) &&
-                NativeWindows.GetWindowArea(state.CachedBigPictureHandle) > 200000)
-            {
-                return true;
-            }
-            state.CachedBigPictureHandle = 0;
+            var showing = observed == PlayniteExitPolicy.WindowState.Showing;
+            state.CachedBigPictureHandle = showing ? state.PlayniteWindow : 0;
+            return (showing, !showing, true);
         }
 
-        foreach (var h in GetPlayniteHandles())
+        // A hidden splash window can be replaced. Look once when it is hidden,
+        // then occasionally for a replacement while the same process still owns it.
+        var putAway = observed == PlayniteExitPolicy.WindowState.PutAway;
+        if (putAway) state.PlayniteLastHiddenCheck = tick;
+        var snapshot = ProcessCatalog.Windows("Playnite.FullscreenApp");
+        foreach (var handle in snapshot.Handles)
         {
-            if (NativeWindows.GetWindowArea(h) <= 200000) continue;
-            state.CachedBigPictureHandle = h;
-            return true;
+            if (!NativeWindows.IsWindowVisible(handle) || NativeWindows.IsIconic(handle)
+                || NativeWindows.GetWindowArea(handle) <= 200000 || !TrackLauncher(state, handle)) continue;
+            return (true, false, true);
         }
-        return false;
+        state.CachedBigPictureHandle = 0;
+        return (false, putAway, snapshot.Running);
     }
 
     /// <summary>
     /// Leaves Big Picture the clean way, through Steam's own URL (back to the desktop client), so it does not
     /// stay open on the desk once the screens are back. Halfway through the wait, if it is still there, the
-    /// window is asked to close (WM_CLOSE: the X button, not a kill), and only if it belongs to Steam: a game in
-    /// full screen can pass for Big Picture in <see cref="GetBigPictureHandles"/>. Returns whether it is gone.
+    /// window is asked to close (WM_CLOSE, like the X button). Check ownership again just before
+    /// posting the message in case Windows reused a handle. Returns whether it is gone.
     /// </summary>
     public bool CloseBigPicture(ConsoleRuntimeState state, int timeoutMs = 6000)
     {
@@ -235,23 +247,42 @@ public sealed class LaunchService
         return !IsBigPictureActive(state);
     }
 
-    private static bool IsSteamWindow(nint handle)
+    private static bool IsSteamWindow(nint handle) => SteamShutdown.IsSteamProcess(OwnerName(handle, out _));
+
+    private static string? OwnerName(nint handle, out uint processId)
     {
-        NativeWindows.GetWindowThreadProcessId(handle, out var processId);
-        if (processId == 0) return false;
+        NativeWindows.GetWindowThreadProcessId(handle, out processId);
+        if (processId == 0) return null;
         try
         {
             using var process = Process.GetProcessById(unchecked((int)processId));
-            return SteamShutdown.IsSteamProcess(process.ProcessName);
+            return process.ProcessName;
         }
-        catch { return false; /* gone, or not ours to read: not known to be Steam, so left alone */ }
+        catch { return null; }
+    }
+
+    internal static bool BelongsToLauncher(string mode, nint handle, out uint pid)
+    {
+        var owner = OwnerName(handle, out pid);
+        return mode == "playnite"
+            ? string.Equals(owner, "Playnite.FullscreenApp", StringComparison.OrdinalIgnoreCase)
+            : mode == "bigPicture" && SteamShutdown.IsSteamProcess(owner);
+    }
+
+    internal static bool TrackLauncher(ConsoleRuntimeState state, nint handle)
+    {
+        if (!BelongsToLauncher(state.FullscreenMode, handle, out var pid)) return false;
+        state.CachedBigPictureHandle = handle;
+        state.CachedLauncherProcessId = pid;
+        return true;
     }
 
     public bool IsBigPictureActive(ConsoleRuntimeState state)
     {
         if (state.CachedBigPictureHandle != 0)
         {
-            if (NativeWindows.IsWindowStillVisible(state.CachedBigPictureHandle) &&
+            NativeWindows.GetWindowThreadProcessId(state.CachedBigPictureHandle, out var owner);
+            if (owner != 0 && owner == state.CachedLauncherProcessId && NativeWindows.IsWindowVisible(state.CachedBigPictureHandle) &&
                 NativeWindows.GetWindowArea(state.CachedBigPictureHandle) > 200000)
             {
                 return true;
@@ -262,8 +293,7 @@ public sealed class LaunchService
         foreach (var h in GetBigPictureHandles())
         {
             if (NativeWindows.GetWindowArea(h) <= 200000) continue;
-            state.CachedBigPictureHandle = h;
-            return true;
+            if (TrackLauncher(state, h)) return true;
         }
         return false;
     }
@@ -315,7 +345,7 @@ public sealed class LaunchService
     {
         "bigPicture" => IsBigPictureActive(state),
         "xboxMode" => IsXboxActive(state),
-        "playnite" => IsPlayniteActive(state),
+        "playnite" => ObservePlaynite(state).Showing,
         _ => false
     };
 }

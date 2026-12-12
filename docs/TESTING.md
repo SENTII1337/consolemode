@@ -118,6 +118,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Fechar um launcher durante a identificação de sua janela principal. Conferir que o app responde e o restante das janelas continua funcional.
 - [ ] Iniciar e encerrar Playnite e um app personalizado com mais de uma janela. Verificar a colocação da janela principal e a volta à mesa.
 
+## Janelas do Steam e Playnite
+
+- [ ] Com uma página intitulada “Big Picture” e um jogo SDL em tela cheia, abrir e fechar o Big Picture. Só a janela da Steam deve ser movida e receber o pedido de fechamento.
+- [ ] Abrir o Playnite direto e pelo menu do Console Mode. Testar a troca da tela de carregamento pela janela principal e sair. Conferir o retorno ao destino correto.
+- [ ] Jogar por mais de um minuto com o Playnite minimizado ou oculto. Voltar ao launcher e fechá-lo. Repetir encerrando o Playnite enquanto está oculto. Conferir que a sessão continua durante o jogo e detecta o encerramento do launcher.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

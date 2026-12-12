@@ -6,6 +6,21 @@ namespace ConsoleMode.Services;
 /// </summary>
 public static class PlayniteExitPolicy
 {
+    public enum WindowState { Unknown, Showing, PutAway }
+
+    /// <summary>A live window owned by the original process is also proof the process
+    /// is running. Recycled handles and small loading windows require a new lookup.</summary>
+    public static WindowState Observe(uint savedOwner, uint owner, bool visible, bool minimized, long area)
+    {
+        if (savedOwner == 0 || owner != savedOwner) return WindowState.Unknown;
+        if (!visible || minimized) return WindowState.PutAway;
+        return area > 200000 ? WindowState.Showing : WindowState.Unknown;
+    }
+
+    public static bool NeedsLookup(WindowState state, long? lastHiddenCheck, long now) =>
+        state == WindowState.Unknown ||
+        (state == WindowState.PutAway && (lastHiddenCheck is null || now - lastHiddenCheck.Value >= 30000));
+
     /// <summary>How long Playnite may run without a big window before the session ends anyway.</summary>
     public static readonly TimeSpan WindowGrace = TimeSpan.FromSeconds(20);
 
