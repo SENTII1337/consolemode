@@ -1,0 +1,62 @@
+using ConsoleMode.Models;
+
+namespace ConsoleMode.Services;
+
+/// <summary>Capture the layout, primary screen and device names from the same Windows
+/// inventory. Preferred EDID dimensions are never evidence of a current desktop mode.</summary>
+internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, string Primary, List<LayoutEntry> Entries)
+{
+    public static DesktopSnapshot? Capture(IReadOnlyList<MonitorInfo> screens)
+    {
+        var primary = screens.FirstOrDefault(m => m.IsActive && m.IsPrimary);
+        if (primary is null) return null;
+        var entries = new List<LayoutEntry>(screens.Count);
+        foreach (var screen in screens)
+        {
+            if (string.IsNullOrWhiteSpace(screen.Name)) return null;
+            if (!screen.IsActive)
+            {
+                entries.Add(new LayoutEntry(screen.Name, screen.MonitorId, screen.SerialNumber, 0, 0, 0, 0, 0, 0));
+                continue;
+            }
+
+            if (screen.ActiveLayout is not { Width: > 0, Height: > 0 } current) return null;
+            entries.Add(current);
+        }
+        return new DesktopSnapshot(screens, primary.Name, entries);
+    }
+
+    public static AppConfig Resolve(AppConfig saved, IReadOnlyList<MonitorInfo> screens)
+    {
+        string NameOf(string id) => screens.FirstOrDefault(m => m.Matches(id))?.Name ?? id;
+        var focus = NameOf(saved.FocusMonitor);
+        var hide = saved.HideMonitors.Select(NameOf)
+            .Where(n => !string.Equals(n, focus, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var modes = new Dictionary<string, SavedDisplayMode>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, mode) in saved.MonitorModes) modes[NameOf(id)] = mode;
+        return saved.WithMonitors(focus, hide, modes);
+    }
+
+    /// <summary>Skip the mode set only for an exact match on the current primary.
+    /// Rate tolerance is for checking the driver's result after an explicit request.</summary>
+    public static bool AlreadyApplied(MonitorInfo? screen, SavedDisplayMode requested) =>
+        screen is { IsActive: true, IsPrimary: true, ActiveLayout: { } mode }
+        && mode.Width == requested.Width && mode.Height == requested.Height
+        && (requested.Frequency <= 0 || mode.Frequency == requested.Frequency);
+
+    /// <summary>A missing or incomplete size is not a request to detach a monitor.</summary>
+    public static bool CanRestore(IReadOnlyDictionary<string, Dictionary<string, string>> specs)
+    {
+        var hasActive = false;
+        foreach (var (name, spec) in specs)
+        {
+            if (string.IsNullOrWhiteSpace(name)
+                || !int.TryParse(spec.GetValueOrDefault("Width"), out var width)
+                || !int.TryParse(spec.GetValueOrDefault("Height"), out var height)
+                || width < 0 || height < 0 || (width == 0) != (height == 0)) return false;
+            if (width > 0) hasActive = true;
+        }
+        return hasActive;
+    }
+}

@@ -37,6 +37,10 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
    - [ ] Sprawdzić granice wejścia lokalnego API, danych z TV oraz pobierania
      aktualizacji. Utrzymać szyfrowanie danych parowania i ochronę Windows.
 3. **Wydajność**
+   - [x] Sprawdzać gotowość TV i zapisywać układ bez wyliczania wszystkich
+     rozdzielczości. Pominąć przełączenie przy zgodnym trybie ekranu głównego.
+   - [x] Ograniczyć częstotliwość pracy RTSS i wyeliminować alokacje przy
+     sprawdzaniu właściciela wpisu. Wynik mikrotestu w `docs/PERFORMANCE.md`.
    - [ ] Ograniczyć trzymanie uchwytów procesów i zbędne wyliczanie urządzeń
      w trakcie sesji. Zmierzyć koszty, które można odtworzyć bez sprzętu.
    - [ ] Sprawdzić obciążenie ukrytego menu, odpytywanie kontrolerów i nakładkę.

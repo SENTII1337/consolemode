@@ -182,6 +182,7 @@ public static class NativeWindows
         public int Height { get; set; }
         public int Frequency { get; set; }
         public int BitsPerPel { get; set; }
+        public int Orientation { get; set; }
         public string Key { get; set; } = "";
         public string Text { get; set; } = "";
     }
@@ -374,14 +375,9 @@ public static class NativeWindows
     {
         var dm = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
         if (!EnumDisplaySettings(deviceName, ENUM_CURRENT_SETTINGS, ref dm)) return null;
-        return BuildDisplayModeInfo(dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency, dm.dmBitsPerPel,
+        var current = BuildDisplayModeInfo(dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency, dm.dmBitsPerPel,
             ConsoleMode.Services.LocalizationService.Get("CurrentModeSuffix"));
-    }
-
-    /// <summary>DEVMODE.dmDisplayOrientation of the current mode (0 landscape, 1 = 90°, 2 = 180°, 3 = 270°); 0 when unreadable.</summary>
-    public static int GetCurrentOrientation(string deviceName)
-    {
-        var dm = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
-        return EnumDisplaySettings(deviceName, ENUM_CURRENT_SETTINGS, ref dm) ? dm.dmDisplayOrientation : 0;
+        current.Orientation = dm.dmDisplayOrientation;
+        return current;
     }
 }

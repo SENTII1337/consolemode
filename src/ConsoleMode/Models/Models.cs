@@ -260,6 +260,7 @@ public sealed class SavedDisplayMode
 
 public sealed class MonitorInfo
 {
+    internal LayoutEntry? ActiveLayout { get; init; }
     public string Name { get; set; } = "";
     public int WindowsDisplayNumber { get; set; }
     public string Resolution { get; set; } = "N/A";

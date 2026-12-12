@@ -35,7 +35,7 @@ public sealed partial class ConsoleEngine
     /// Receives the game screen bounds and returns false when nobody confirmed they can see it;
     /// Start then throws <see cref="OperationCanceledException"/> so the caller restores the setup.
     /// </param>
-    public void Start(AppConfig config, MonitorInfo? focusInfo, Func<ScreenRect?, bool>? confirmScreen = null)
+    public void Start(AppConfig config, Func<ScreenRect?, bool>? confirmScreen = null)
     {
         if (State.IsActive) throw new InvalidOperationException(LocalizationService.Get("AlreadyConsoleActive"));
         // Before anything changes on screen: a custom app that can't be launched blocks the start.
@@ -43,7 +43,7 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(problem);
         if (config.Rdr2DisplaySyncEnabled) Rdr2.ValidateForStart();
         var saved = config;
-        config = ResolveMonitorNames(config);
+        config = DesktopSnapshot.Resolve(config, Monitors.CurrentLayout());
         AppLog.Write($"Start: foco={config.FocusMonitor}, esconder={string.Join('+', config.HideMonitors)}, estratégia={config.HideStrategy}, modo={config.FullscreenMode}");
 
         State.FocusMonitor = config.FocusMonitor;
@@ -104,15 +104,12 @@ public sealed partial class ConsoleEngine
         State.Tv = config.Tv;
         config.Tv.SamsungMonitorId = saved.FocusMonitor;
         if (config.Tv is { IsEnabled: true } tv) Tv.TurnOn(tv);
-        config = FollowFocusRename(saved, config);
-
-        // Read the screens fresh: the row the window shows can be stale (the TV was switched off,
-        // or the last restore disconnected it), and a stale "active" would skip turning it on.
-        focusInfo = Monitors.GetMonitors(true).FirstOrDefault(m => m.Name == config.FocusMonitor) ?? focusInfo;
+        // A pre-wake UI row can be stale. Use one fresh inventory for the backup and its metadata.
+        var desktop = Monitors.SaveBackup();
+        config = FollowFocusRename(saved, config, desktop.Screens);
+        var focusInfo = desktop.Screens.FirstOrDefault(m => m.Name == config.FocusMonitor);
         State.FocusWasInactive = focusInfo is null || !focusInfo.IsActive;
-
-        Monitors.SaveBackup();
-        State.OriginalPrimary = Monitors.GetPrimaryName();
+        State.OriginalPrimary = desktop.Primary;
         Monitors.SaveBackupMeta(new MonitorBackupMeta
         {
             OriginalPrimary = State.OriginalPrimary,
@@ -160,7 +157,7 @@ public sealed partial class ConsoleEngine
         {
             Monitors.EnableMonitors([config.FocusMonitor], windowsEnable: true);
             // Never hide the other screens while the game screen is still dark.
-            if (!Monitors.EnsureActive(config.FocusMonitor))
+            if (!Monitors.EnsureActive(saved.FocusMonitor))
             {
                 AppLog.Write($"Start: {config.FocusMonitor} não ativou; restaurando");
                 throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
@@ -645,33 +642,16 @@ public sealed partial class ConsoleEngine
     }
 
     /// <summary>
-    /// Config stores stable monitor ids; everything below Start works with the current GDI names.
-    /// </summary>
-    private AppConfig ResolveMonitorNames(AppConfig config)
-    {
-        var focus = Monitors.ResolveName(config.FocusMonitor);
-        var hide = config.HideMonitors
-            .Select(Monitors.ResolveName)
-            .Where(n => !string.Equals(n, focus, StringComparison.OrdinalIgnoreCase))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        var modes = new Dictionary<string, SavedDisplayMode>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (key, mode) in config.MonitorModes)
-            modes[Monitors.ResolveName(key)] = mode;
-
-        return config.WithMonitors(focus, hide, modes);
-    }
-
-    /// <summary>
     /// Turning screens on and off can give the game screen another \\.\DISPLAYn (the TV went in as DISPLAY3 and came
     /// out as DISPLAY1 once the desk screens were detached): it is looked up again by its id, so the mode, HDR and
     /// the window placement land on it and not on a name that is now another screen's, or nobody's.
     /// </summary>
-    private AppConfig FollowFocusRename(AppConfig saved, AppConfig resolved)
+    private AppConfig FollowFocusRename(AppConfig saved, AppConfig resolved, IReadOnlyList<MonitorInfo>? screens = null)
     {
         Monitors.ClearCache();
-        var now = ResolveMonitorNames(saved);
-        if (string.Equals(now.FocusMonitor, resolved.FocusMonitor, StringComparison.OrdinalIgnoreCase)) return resolved;
+        var now = DesktopSnapshot.Resolve(saved, screens ?? Monitors.CurrentLayout());
+        State.HideMonitors = [.. now.HideMonitors];
+        if (string.Equals(now.FocusMonitor, resolved.FocusMonitor, StringComparison.OrdinalIgnoreCase)) return now;
         AppLog.Write($"Telas: a tela de jogo passou de {resolved.FocusMonitor} para {now.FocusMonitor}");
         State.FocusMonitor = now.FocusMonitor;
         State.FocusMonitorRect = null;

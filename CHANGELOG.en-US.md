@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The desktop backup now uses one fresh display inventory. A missing primary or unreadable active mode cancels the switch. Checking TV readiness no longer scans every supported resolution, and an exact match on the primary avoids setting the mode again. (PR pending)
+
 - Serialize startup, menu changes, per-game adjustments and restore. Repeated stop requests now wait for the same restore, including when quitting from the tray. (PR pending)
 
 - Record session HDR changes before applying them. On exit or restart, restore HDR only on the same display and keep a pending copy if it is disconnected or ambiguous. (PR pending)

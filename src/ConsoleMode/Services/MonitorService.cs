@@ -38,9 +38,7 @@ public sealed class MonitorService
     public MonitorInfo? Find(string idOrName, bool forceRefresh = false) =>
         GetMonitors(forceRefresh).FirstOrDefault(m => m.Matches(idOrName));
 
-    /// <summary>Current GDI name (\\.\DISPLAYn) for a stable id; falls back to the input.</summary>
-    public string ResolveName(string idOrName) =>
-        Find(idOrName)?.Name ?? Find(idOrName, true)?.Name ?? idOrName;
+    internal IReadOnlyList<MonitorInfo> CurrentLayout() => _backend.ListMonitors();
 
     private IReadOnlyList<MonitorInfo> ReadMonitors(bool forceRefresh)
     {
@@ -64,14 +62,21 @@ public sealed class MonitorService
 
     public string? GetPrimaryName()
     {
-        var monitors = GetMonitors(true);
+        var monitors = CurrentLayout();
         return monitors.FirstOrDefault(m => m.IsPrimary && m.IsActive)?.Name
                ?? monitors.FirstOrDefault(m => m.IsPrimary)?.Name;
     }
 
-    public void SaveBackup()
+    internal DesktopSnapshot SaveBackup()
     {
-        _backend.SaveLayout(AppPaths.BackupMonitorConfig);
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            if (attempt > 0) Thread.Sleep(250);
+            if (DesktopSnapshot.Capture(CurrentLayout()) is not { } desktop) continue;
+            AtomicFile.WriteText(AppPaths.BackupMonitorConfig, DisplayIdentity.FormatLayout(desktop.Entries));
+            return desktop;
+        }
+        throw new InvalidOperationException(LocalizationService.Get("DesktopSnapshotUnavailable"));
     }
 
     public void SaveBackupMeta(MonitorBackupMeta meta)
@@ -122,8 +127,15 @@ public sealed class MonitorService
         }
 
         var savedSpecs = GetBackupMonitorSpecs(AppPaths.BackupMonitorConfig);
-        var backupSpecs = _backend.ResolveLayout(savedSpecs);
-        var rename = DisplayIdentity.CurrentNames(savedSpecs, GetMonitors(true).Select(m => (m.MonitorId, m.Name)));
+        var inventory = CurrentLayout().Select(m => (m.MonitorId, m.Name)).ToList();
+        var backupSpecs = DisplayIdentity.RemapLayoutNames(savedSpecs, inventory);
+        if (!DesktopSnapshot.CanRestore(savedSpecs) || !DesktopSnapshot.CanRestore(backupSpecs))
+        {
+            result.Success = false;
+            result.Issues.Add("Backup de telas incompleto ou sem nenhuma tela ativa. Mantendo a imagem atual.");
+            return result;
+        }
+        var rename = DisplayIdentity.CurrentNames(savedSpecs, inventory);
         var ctx = GetRestoreContext(state, rename);
         var moved = rename.Where(kv => !string.Equals(kv.Key, kv.Value, StringComparison.OrdinalIgnoreCase)).ToList();
         if (moved.Count > 0)
@@ -147,6 +159,7 @@ public sealed class MonitorService
             .Select(kv => kv.Key)
             .ToList();
         if (ctx.FocusWasInactive && !string.IsNullOrWhiteSpace(ctx.FocusMonitor) &&
+            !monitorsToVerify.Contains(ctx.FocusMonitor, StringComparer.OrdinalIgnoreCase) &&
             !monitorsToDisable.Contains(ctx.FocusMonitor, StringComparer.OrdinalIgnoreCase))
         {
             monitorsToDisable.Add(ctx.FocusMonitor);
@@ -260,7 +273,7 @@ public sealed class MonitorService
     }
 
     private bool IsActiveNow(string name) =>
-        GetMonitors(true).Any(m => m.IsActive && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+        CurrentLayout().Any(m => m.IsActive && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Saved desktop position of every screen that was on.</summary>
     private static Dictionary<string, (int X, int Y)> SavedPositions(Dictionary<string, Dictionary<string, string>> backupSpecs)
@@ -278,7 +291,7 @@ public sealed class MonitorService
     /// <summary>Screens that were on in the backup whose position (or state) is not the saved one right now.</summary>
     private List<string> LayoutMismatches(Dictionary<string, Dictionary<string, string>> backupSpecs)
     {
-        var now = GetMonitors(true).Select(m =>
+        var now = CurrentLayout().Select(m =>
         {
             ParseLeftTop(m.LeftTop, out var x, out var y);
             return (m.Name, m.IsActive, x ?? 0, y ?? 0);
@@ -320,7 +333,8 @@ public sealed class MonitorService
     {
         if (WaitMonitorsActive([name], 3000)) return true;
         AppLog.Write($"Ativar {name}: ainda inativo; repetindo /enable");
-        _backend.Enable([name]);
+        var screen = CurrentLayout().FirstOrDefault(m => m.Matches(name));
+        if (screen is not null) _backend.Enable([screen.Name]);
         if (WaitMonitorsActive([name], 3000)) return true;
         AppLog.Write($"Ativar {name}: /enable não confirmou; usando ExtendAll");
         CcdHelper.ExtendAll();
@@ -333,8 +347,8 @@ public sealed class MonitorService
         var deadline = Environment.TickCount64 + 5000;
         do
         {
-            var monitor = Find(stableId, forceRefresh: true);
-            var mode = monitor is null ? null : NativeWindows.GetCurrentDisplayMode(monitor.Name);
+            var monitor = CurrentLayout().FirstOrDefault(m => m.Matches(stableId));
+            var mode = monitor?.ActiveLayout;
             var bounds = monitor is null ? null : DisplayScreens.GetBounds(monitor.Name);
             if (GameScreenReadiness.IsReady(monitor, mode?.Width, mode?.Height, bounds)) return true;
             Thread.Sleep(250);
@@ -356,8 +370,9 @@ public sealed class MonitorService
 
     public void ApplyFocusMode(string focusMonitor, SavedDisplayMode mode)
     {
-        var monitors = GetMonitors(true);
+        var monitors = CurrentLayout();
         var focusInfo = monitors.FirstOrDefault(m => m.Name == focusMonitor);
+        if (DesktopSnapshot.AlreadyApplied(focusInfo, mode)) return;
         ParseLeftTop(focusInfo?.LeftTop, out var posX, out var posY);
 
         for (var attempt = 1; attempt <= 3; attempt++)
@@ -508,36 +523,36 @@ public sealed class MonitorService
 
     private bool WaitMonitorsActive(IReadOnlyList<string> names, int timeoutMs = 6000)
     {
-        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        var deadline = Environment.TickCount64 + timeoutMs;
         do
         {
-            var monitors = GetMonitors(true);
-            if (names.All(n => monitors.Any(m => m.Name == n && m.IsActive))) return true;
+            var monitors = CurrentLayout();
+            if (names.All(n => monitors.Any(m => m.Matches(n) && m.IsActive && m.ActiveLayout is { Width: > 0, Height: > 0 }))) return true;
             Thread.Sleep(400);
-        } while (DateTime.UtcNow < deadline);
+        } while (Environment.TickCount64 < deadline);
         return false;
     }
 
     private bool WaitPrimary(string name, int timeoutMs = 4000)
     {
-        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        var deadline = Environment.TickCount64 + timeoutMs;
         do
         {
             if (GetPrimaryName() == name) return true;
             Thread.Sleep(400);
-        } while (DateTime.UtcNow < deadline);
+        } while (Environment.TickCount64 < deadline);
         return false;
     }
 
     private bool WaitInactive(string name, int timeoutMs = 4000)
     {
-        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        var deadline = Environment.TickCount64 + timeoutMs;
         do
         {
-            var monitor = GetMonitors(true).FirstOrDefault(m => m.Name == name);
-            if (monitor is null || !monitor.IsActive) return true;
+            var screens = CurrentLayout();
+            if (screens.Count > 0 && !screens.Any(m => m.Name == name && m.IsActive)) return true;
             Thread.Sleep(400);
-        } while (DateTime.UtcNow < deadline);
+        } while (Environment.TickCount64 < deadline);
         return false;
     }
 

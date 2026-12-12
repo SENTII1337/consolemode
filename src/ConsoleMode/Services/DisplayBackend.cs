@@ -20,9 +20,10 @@ internal sealed class DisplayBackend
 
             var current = m.IsActive ? NativeWindows.GetCurrentDisplayMode(m.GdiName) : null;
             int maxW = edid.PreferredWidth, maxH = edid.PreferredHeight;
-            if (m.IsActive)
+            // Only the settings picker needs every supported mode. Session checks use the current one.
+            if (m.IsActive && readModes is not null)
             {
-                foreach (var mode in (readModes ?? NativeWindows.EnumerateDisplayModes)(m.GdiName))
+                foreach (var mode in readModes(m.GdiName))
                 {
                     if ((long)mode.Width * mode.Height <= (long)maxW * maxH) continue;
                     maxW = mode.Width;
@@ -32,9 +33,12 @@ internal sealed class DisplayBackend
             var width = current?.Width ?? maxW;
             var height = current?.Height ?? maxH;
             var maxText = maxW > 0 ? $"{maxW} X {maxH}" : "";
+            var monitorId = DisplayIdentity.MonitorId(hardwareId, driverKey);
 
             result.Add(new MonitorInfo
             {
+                ActiveLayout = current is null ? null : new LayoutEntry(m.GdiName, monitorId, edid.Serial,
+                    current.BitsPerPel, current.Width, current.Height, current.Frequency, m.PositionX, m.PositionY, current.Orientation),
                 Name = m.GdiName,
                 Resolution = current is not null ? $"{current.Width} X {current.Height}" : maxText.Length > 0 ? maxText : "N/A",
                 MaximumResolution = maxText,
@@ -49,7 +53,7 @@ internal sealed class DisplayBackend
                 IsDisconnected = !m.IsActive,
                 MonitorName = !string.IsNullOrWhiteSpace(m.FriendlyName) ? m.FriendlyName : edid.Name,
                 ShortId = hardwareId,
-                MonitorId = DisplayIdentity.MonitorId(hardwareId, driverKey),
+                MonitorId = monitorId,
                 SerialNumber = edid.Serial,
                 HdmiInput = edid.HdmiInput,
                 LeftTop = m.IsActive ? $"{m.PositionX}, {m.PositionY}" : ""
@@ -74,19 +78,6 @@ internal sealed class DisplayBackend
             AppLog.Write($"Telas: registro de {instanceId}: {ex.Message}");
             return (null, empty);
         }
-    }
-
-    public void SaveLayout(string path)
-    {
-        var entries = ListMonitors().Select(m =>
-        {
-            var current = m.IsActive ? NativeWindows.GetCurrentDisplayMode(m.Name) : null;
-            MonitorService.ParseLeftTop(m.LeftTop, out var x, out var y);
-            return new LayoutEntry(m.Name, m.MonitorId, m.SerialNumber, current?.BitsPerPel ?? 0,
-                current?.Width ?? 0, current?.Height ?? 0, current?.Frequency ?? 0, x ?? 0, y ?? 0,
-                m.IsActive ? NativeWindows.GetCurrentOrientation(m.Name) : 0);
-        });
-        AtomicFile.WriteText(path, DisplayIdentity.FormatLayout(entries));
     }
 
     public void LoadLayout(string path)

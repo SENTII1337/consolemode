@@ -719,8 +719,7 @@ public partial class MainViewModel : ObservableObject
         var rolledBack = false;
         try
         {
-            var focus = FocusRow?.Monitor;
-            await Task.Run(() => Engine.Start(config, focus, confirm));
+            await Task.Run(() => Engine.Start(config, confirm));
             Engine.State.SessionStartedAt = DateTime.Now;
             IsConsoleActive = true;
             ActiveDescText = DescribeActive(config);

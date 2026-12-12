@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O backup da mesa agora usa uma única leitura atual das telas. A troca é cancelada se faltar o monitor principal ou o modo de uma tela ativa. A espera pela TV dispensa a lista de resoluções e evita reaplicar o modo quando já está correto no principal. (PR pendente)
+
 - Coordenar o início, os ajustes do menu, os perfis por jogo e a restauração. Pedidos repetidos de saída aguardam a mesma restauração, inclusive ao sair pela bandeja. (PR pendente)
 
 - Registrar alterações de HDR antes de aplicá-las na sessão. Ao sair ou reabrir, restaurar o HDR apenas na mesma tela e manter uma cópia pendente se ela estiver desconectada ou for ambígua. (PR pendente)

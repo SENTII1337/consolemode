@@ -370,6 +370,7 @@
   "VideoRestorePending": "Some video settings could not be restored. Choose {0} in the tray to retry.",
   "RestoreSuccess": "Your displays are back to normal.",
   "SessionRecovered": "The last session didn't end properly (the app closed or the PC shut down halfway). Your displays, audio, icons and pointer were restored.",
+  "DesktopSnapshotUnavailable": "Windows could not confirm the current desktop layout. Check that the displays are ready and try again.",
   "SessionJournalFailed": "Couldn't write the session journal to the data folder ({0}). Without it there would be no way back after a crash, so nothing was changed.",
   "RestoreFailure": "Could not restore displays: {0}",
   "ConfigBackupLoaded": "Your settings file is damaged. We loaded the previous copy. Check your game screen before you play.",

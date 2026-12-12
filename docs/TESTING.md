@@ -55,6 +55,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Testar saída pela bandeja durante a confirmação da tela. Recusar e depois repetir confirmando. Não deve ficar uma sessão sem processo ou ser criada uma segunda cópia do setup.
 - [ ] Trocar de launcher no menu da TV, voltar ao PC e iniciar outra sessão rapidamente. Conferir que um pedido de saída antigo não encerra a nova sessão. A atualização do app deve aguardar o fim da sessão.
 
+## Captura do layout e ativação da TV
+
+- [ ] Iniciar com monitor lateral girado à esquerda do principal e TV desligada. Verificar no backup o X negativo, a rotação e o tamanho zero da TV inativa. Restaurar e conferir o layout.
+- [ ] Ligar a TV após abrir as configurações. Iniciar com a TV já em 4K a 120 Hz e como principal. Confirmar que o modo igual não é reaplicado. Repetir com 119 Hz e conferir a solicitação de 120 Hz.
+- [ ] Interromper a detecção de um monitor ativo antes da captura. Se o Windows não informar o modo ou a tela principal, conferir o aviso e que as demais telas não foram desligadas.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

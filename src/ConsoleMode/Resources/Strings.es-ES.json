@@ -370,6 +370,7 @@
   "VideoRestorePending": "No se pudieron restaurar algunos ajustes de vídeo. Elige «{0}» en la bandeja para volver a intentarlo.",
   "RestoreSuccess": "Tus pantallas han vuelto a la normalidad.",
   "SessionRecovered": "La última sesión no terminó bien (la aplicación se cerró o el PC se apagó a mitad). Se restauraron tus pantallas, el audio, los iconos y el puntero.",
+  "DesktopSnapshotUnavailable": "Windows no pudo confirmar la disposición actual del escritorio. Comprueba que las pantallas estén listas y vuelve a intentarlo.",
   "SessionJournalFailed": "No se pudo guardar el diario de la sesión en la carpeta de datos ({0}). Sin él no habría forma de volver tras un cierre inesperado, así que no se cambió nada.",
   "RestoreFailure": "No se pudieron restaurar las pantallas: {0}",
   "ConfigBackupLoaded": "El archivo de ajustes está dañado. Se ha cargado la copia anterior. Comprueba la pantalla de juego antes de jugar.",
