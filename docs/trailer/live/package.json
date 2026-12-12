@@ -1,0 +1,8 @@
+{
+  "name": "console-mode-trailer",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@ffmpeg-installer/win32-x64": "4.1.0"
+  }
+}
