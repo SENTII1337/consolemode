@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Desktop restore checks the actual mode and position immediately, waits when Windows is still applying them, and avoids the global extend fallback if it could activate an unrelated screen. (PR pending)
+
 - Cached resolutions now follow each physical display when Windows renumbers monitors. Refresh formats the available modes once and skips unused labels during TV wake. (PR pending)
 
 - Keep a sleeping TV and its saved mode selected when Windows temporarily removes the display. A session can wake the saved TV without substituting a desktop monitor. Only active, unambiguous screens are hidden. (PR pending)

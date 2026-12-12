@@ -146,7 +146,7 @@ public sealed class MonitorService
                 foreach (var name in plan.Enable)
                     if (Read().Enable.Contains(name)) _backend.Enable([name]);
             }
-            else if (plan.Missing.Count == 0) CcdHelper.ExtendAll();
+            else if (plan.CanExtendAll) CcdHelper.ExtendAll();
             else break;
             plan = WaitForPlan(Read, p => p.Ready || (p.Enable.Count > 0 && plan.Enable.Count == 0),
                 attempt == 1 ? 3000 : 6000);
@@ -163,8 +163,7 @@ public sealed class MonitorService
         {
             if (plan.Misplaced.Count == 0 && plan.WrongModes.Count == 0) break;
             _backend.LoadLayout(plan.Active);
-            Thread.Sleep(800);
-            plan = WaitForPlan(Read, p => p.Ready, 2500);
+            plan = DisplayRestorePlan.AfterChange(Read, Thread.Sleep);
             if (plan.WrongModes.Count > 0 || plan.Misplaced.Count > 0)
                 AppLog.Write($"Restore: modo ou posição fora do backup (tentativa {attempt}/3)");
         }
@@ -175,8 +174,7 @@ public sealed class MonitorService
         {
             var code = _backend.SetPositions(SavedPositions(plan.Active));
             AppLog.Write($"Restore: posições acertadas por CCD => {code}");
-            Thread.Sleep(600);
-            plan = Read();
+            plan = DisplayRestorePlan.AfterChange(Read, Thread.Sleep, positionsOnly: true);
         }
         plan = RestorePrimary(Read, plan);
         if (!plan.Ready)

@@ -344,6 +344,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Iniciar com um cache antigo por número de tela. Verificar que nenhum modo da outra tela aparece como confirmado. Após ligar a TV e voltar ao PC, conferir se o cache da TV foi renovado.
 - [ ] Testar telas clonadas e uma tela sem identificação. Conferir que essas leituras não apagam a lista de modos de outra tela.
 
+## Restauração da mesa e telas extras
+
+- [ ] Começar com um ou dois monitores ativos, uma TV e outro monitor desativado. Voltar ao PC e confirmar que o último continua desativado. Se faltar uma tela original, a TV deve continuar ligada e a cópia deve permanecer disponível.
+- [ ] Comparar retorno após fechar Big Picture, Playnite ou um aplicativo próprio e após sair manualmente pelo menu. Conferir posição, rotação e taxa dos monitores, inclusive com HDR ativo e durante uma renegociação HDMI demorada.
+- [ ] No monitor que precisa de uma segunda tentativa de ativação, conferir que a opção de estender todas as telas não é usada se houver uma saída que já estava desativada.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

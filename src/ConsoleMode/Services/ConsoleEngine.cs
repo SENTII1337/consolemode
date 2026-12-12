@@ -403,8 +403,8 @@ public sealed partial class ConsoleEngine
             steps.Run("cortinas", () => OnUi(BlackCurtain.Close));
             steps.Run("HDR", () => Video.RestoreHdr(State));
             steps.Run("VRR", Video.RestoreVrr);
-            // No pending launcher animation during a retry or after a restart.
-            if (!interrupted && State.ModeLaunched) Thread.Sleep(800);
+            // Steam already waits for its own window. The display backend verifies
+            // the actual layout and waits only for outstanding changes.
             steps.RestoreDisplays(() => Monitors.RestoreBackup(State));
             var audioRestored = steps.Run("áudio", () => Audio.Restore(State.BackupAudioId, State.BackupAudioDefaults));
             var iconsRestored = !State.DesktopIconsHidden || steps.Run("ícones", () =>

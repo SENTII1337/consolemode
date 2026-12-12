@@ -19,6 +19,7 @@ internal sealed class DisplayRestorePlan
     public bool PrimaryRestored { get; private set; } = true;
     public bool Ready => Active.Count > 0 && Missing.Count == 0 && Enable.Count == 0;
     public bool CanDetach => Ready && PrimaryRestored && Disable.Count > 0;
+    public bool CanExtendAll { get; private set; }
     public bool Complete => Ready && PrimaryRestored && Disable.Count == 0 && WrongModes.Count == 0 && Misplaced.Count == 0;
 
     public static DisplayRestorePlan Create(Dictionary<string, Dictionary<string, string>> saved,
@@ -87,7 +88,31 @@ internal sealed class DisplayRestorePlan
             if (tv is null && screens.Any(MatchesTv)) plan.Missing.Add(focus);
             else if (tv is { IsActive: true } && !known.Contains(tv.Name)) plan.Disable.Add(tv.Name);
         }
+        // ExtendAll attaches every inactive target, including ones unrelated to this
+        // session. Only use it when the whole set needs to be brought back.
+        plan.CanExtendAll = plan.Missing.Count == 0 && plan.Enable.Count > 0
+            && screens.Any(m => !m.IsActive)
+            && screens.All(m => m.IsActive || plan.Enable.Contains(m.Name, Names));
         return plan;
+    }
+
+    /// <summary>Finish immediately on a confirmed change. Allow up to the old
+    /// settling window for an unchanged layout and longer if a mode switch
+    /// temporarily removes a target from the Windows inventory.</summary>
+    internal static DisplayRestorePlan AfterChange(Func<DisplayRestorePlan> read, Action<int> sleep, bool positionsOnly = false)
+    {
+        var settle = positionsOnly ? 600 : 800;
+        var limit = positionsOnly ? settle : settle + 2500;
+        var waited = 0;
+        while (true)
+        {
+            var plan = read();
+            var applied = plan.Misplaced.Count == 0 && (positionsOnly || plan.WrongModes.Count == 0);
+            if (waited >= limit || plan.Ready && (applied || waited >= settle)) return plan;
+            var delay = Math.Min(waited < settle ? 200 : 400, limit - waited);
+            sleep(delay);
+            waited += delay;
+        }
     }
 
     private static MonitorInfo? Unique(IReadOnlyList<MonitorInfo> screens, Func<MonitorInfo, bool> matches)

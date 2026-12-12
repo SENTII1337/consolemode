@@ -29,6 +29,71 @@ public sealed class DisplayRestorePlanTests
         }, screens);
 
     [Fact]
+    public void The_global_extend_fallback_cannot_wake_a_spare_or_a_previously_inactive_tv()
+    {
+        var desk = Screen("A", "desk", active: false);
+        var tv = Screen("B", "tv", true);
+        Assert.True(Restore(desk, tv).CanExtendAll);
+        Assert.False(Restore(desk, tv, Screen("C", "spare", active: false)).CanExtendAll);
+        Assert.False(Restore(desk, Screen("B", "tv", active: false), Screen("C", "spare", true)).CanExtendAll);
+        Assert.False(Restore(Screen("A", "desk", true), tv).CanExtendAll);
+        Assert.False(Restore(Screen("A", "unrelated", active: false), tv).CanExtendAll);
+    }
+
+    [Fact]
+    public void All_offline_desktop_displays_may_use_the_fallback_only_if_both_are_identified()
+    {
+        var backup = Backup(Desk, Desk with { Name = "C", MonitorId = "second" });
+        var desk = Screen("D", "desk", active: false);
+        var second = Screen("A", "second", active: false);
+        var tv = Screen("B", "tv", true);
+        var context = new MonitorRestoreContext { OriginalPrimary = "A" };
+        Assert.True(DisplayRestorePlan.Create(backup, context, [desk, second, tv]).CanExtendAll);
+        Assert.False(DisplayRestorePlan.Create(backup, context, [desk, tv]).CanExtendAll);
+        Assert.False(DisplayRestorePlan.Create(backup, context, [desk, second, tv, Screen("A", "clone")]).CanExtendAll);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_confirmed_layout_needs_no_sleep(bool positionsOnly)
+    {
+        var current = Restore(Screen("D", "desk", true));
+        var result = DisplayRestorePlan.AfterChange(() => current, _ => Assert.Fail("Unnecessary delay"), positionsOnly);
+        Assert.Same(current, result);
+        Assert.True(result.Complete);
+    }
+
+    [Fact]
+    public void A_mode_change_can_temporarily_remove_the_display_and_renumber_it()
+    {
+        var waited = 0;
+        var result = DisplayRestorePlan.AfterChange(() => waited switch
+        {
+            < 200 => Restore(Screen("A", "desk", true, hz: 60)),
+            < 1200 => Restore(Screen("A", "other", true)),
+            _ => Restore(Screen("D", "desk", true))
+        }, ms => waited += ms);
+        Assert.Equal(1200, waited);
+        Assert.Equal("D", result.Primary);
+        Assert.True(result.Complete);
+    }
+
+    [Theory]
+    [InlineData(false, false, 800)]
+    [InlineData(true, false, 600)]
+    [InlineData(false, true, 3300)]
+    [InlineData(true, true, 600)]
+    public void Unconfirmed_changes_have_a_bounded_wait(bool positionsOnly, bool missing, int expected)
+    {
+        var waited = 0;
+        var state = missing ? Restore() : Restore(Screen("A", "desk", true, x: -300));
+        var result = DisplayRestorePlan.AfterChange(() => state, ms => waited += ms, positionsOnly);
+        Assert.Equal(expected, waited);
+        Assert.False(result.Complete);
+    }
+
+    [Fact]
     public void Recheck_after_a_swap_before_detaching_the_tv()
     {
         var before = Restore(Screen("A", "desk", active: false), Screen("B", "tv", true));

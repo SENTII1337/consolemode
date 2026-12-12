@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A restauração consulta o modo e a posição de imediato e aguarda quando o Windows ainda está aplicando as mudanças. A extensão global é evitada quando poderia ativar uma tela alheia à sessão. (PR pendente)
+
 - As resoluções em cache acompanham a identidade de cada tela quando o Windows muda a numeração. A atualização formata os modos disponíveis uma única vez e dispensa os rótulos ao ligar a TV. (PR pendente)
 
 - A TV em espera e o modo salvo continuam selecionados quando o Windows deixa de listar a tela. A sessão pode ligar a TV salva sem trocá-la por um monitor da mesa. Só telas ativas e identificadas sem ambiguidade são ocultadas. (PR pendente)
