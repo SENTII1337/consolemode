@@ -221,9 +221,11 @@ public static class CcdHelper
         return false;
     }
 
-    public static int GetHdrStatus(string gdiDeviceName)
+    public static int GetHdrStatus(string gdiDeviceName, string? expectedPath = null)
     {
         if (!FindTargetForGdiName(gdiDeviceName, out var adapterId, out var targetId)) return -1;
+        if (expectedPath is not null && !string.Equals(expectedPath,
+            NativeDisplays.GetTargetName(adapterId, targetId).DevicePath, StringComparison.OrdinalIgnoreCase)) return -1;
 
         var info = new GET_ADVANCED_COLOR_INFO
         {
@@ -243,9 +245,11 @@ public static class CcdHelper
         return enabled ? 2 : 1;
     }
 
-    public static int SetHdrState(string gdiDeviceName, bool enable)
+    public static int SetHdrState(string gdiDeviceName, bool enable, string? expectedPath = null)
     {
         if (!FindTargetForGdiName(gdiDeviceName, out var adapterId, out var targetId)) return -1;
+        if (expectedPath is not null && !string.Equals(expectedPath,
+            NativeDisplays.GetTargetName(adapterId, targetId).DevicePath, StringComparison.OrdinalIgnoreCase)) return -1;
 
         var state = new SET_ADVANCED_COLOR_STATE
         {

@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Registrar alterações de HDR antes de aplicá-las na sessão. Ao sair ou reabrir, restaurar o HDR apenas na mesma tela e manter uma cópia pendente se ela estiver desconectada ou for ambígua. (PR pendente)
+
 - Restaurar a opção de VRR do Windows após uma queda, inclusive quando a opção não existia. Preservar alterações nas outras preferências do DirectX e evitar valores ambíguos. (PR pendente)
 
 - Validar o formato da memória compartilhada do RTSS antes de acessar o contador. Reduzir as consultas quando o Afterburner estiver ausente e eliminar alocações a cada leitura. (PR pendente)

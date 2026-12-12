@@ -137,6 +137,8 @@ Wenn der Schreibtisch zurückkommt, geht zuerst der **Befehl bei der Rückkehr z
 
 ### HDR
 
+Vor einer HDR-Änderung in der Sitzung speichert Console Mode den Ausgangszustand und den Gerätepfad in `hdr_backup.json`. Fehlt der Bildschirm nach einem Absturz, schließe ihn wieder an und wähle **Konfiguration wiederherstellen** im Infobereich. Verwende bei duplizierten Bildschirmen mit derselben Quelle den erweiterten Modus, damit das Gerät eindeutig zugeordnet werden kann.
+
 Aktiviert HDR auf dem Gaming-Bildschirm, solange der Konsolenmodus aktiv ist. Beim Beenden wird es wieder ausgeschaltet (oder auf den vorherigen Zustand zurückgesetzt).
 
 ### VRR

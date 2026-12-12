@@ -246,7 +246,7 @@ internal static class NativeDisplays
         return false;
     }
 
-    private static (string Friendly, string DevicePath) GetTargetName(LUID adapterId, uint targetId)
+    internal static (string Friendly, string DevicePath) GetTargetName(LUID adapterId, uint targetId)
     {
         var req = new TARGET_DEVICE_NAME
         {

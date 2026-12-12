@@ -137,6 +137,8 @@ La "Depuración inalámbrica" con código de emparejamiento (móviles con Androi
 
 ### HDR
 
+Antes de cambiar HDR en la sesión, Console Mode guarda el estado inicial y la ruta del dispositivo en `hdr_backup.json`. Si falta la pantalla tras un cierre inesperado, vuelve a conectarla y elige **Restaurar pantallas** en la bandeja. Usa el modo extendido si hay pantallas duplicadas con el mismo origen para identificar el destino.
+
 Activa el HDR en la pantalla de juego mientras el modo consola está activo. Se vuelve a desactivar (o a su estado anterior) al salir.
 
 ### VRR

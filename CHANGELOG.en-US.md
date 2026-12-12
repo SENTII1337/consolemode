@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Record session HDR changes before applying them. On exit or restart, restore HDR only on the same display and keep a pending copy if it is disconnected or ambiguous. (PR pending)
+
 - Restore the original Windows VRR preference after a crash, including an absent flag. Preserve changes to other DirectX settings and skip ambiguous values. (PR pending)
 
 - Validate the RTSS shared-memory layout before accessing the overlay. Reduce polling when Afterburner is absent and remove per-poll buffer allocations. (PR pending)

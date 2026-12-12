@@ -202,7 +202,9 @@ public sealed partial class ConsoleEngine
         if (config.MonitorModes.TryGetValue(config.FocusMonitor, out var mode))
             Monitors.ApplyFocusMode(config.FocusMonitor, mode);
 
-        if (config.HdrEnable) Video.EnableHdr(config.FocusMonitor, State);
+        // A disconnected TV may only be available for a pending restore after it wakes.
+        if (Video.HdrRestorePending) Video.RestoreHdr(State);
+        if (config.HdrEnable && !Video.HdrRestorePending) Video.EnableHdr(config.FocusMonitor, State);
         if (config.VrrEnable) Video.EnableVrr(State);
 
         Monitors.ClearCache();
@@ -371,6 +373,7 @@ public sealed partial class ConsoleEngine
         Rdr2.RequestRestore();
         if (!State.IsActive)
         {
+            Video.RestoreHdr(State);
             Video.RestoreVrr();
             OnUi(() => FocusMode.Restore());
             OnUi(BlackCurtain.Close);
@@ -462,6 +465,7 @@ public sealed partial class ConsoleEngine
             State.RtssBackup = null;
             State.RtssLimitApplied = false;
             State.HdrApplied = false;
+            State.HdrTurnedOffByUser = false;
             State.HdrMonitor = null;
             State.VrrApplied = false;
             State.DesktopIcons = null;
@@ -579,6 +583,7 @@ public sealed partial class ConsoleEngine
         var journal = SessionJournal.Read(AppPaths.SessionJournalFile);
         if (journal is null)
         {
+            Video.RestoreHdr(State);
             Video.RestoreVrr();
             // RTSS can still need a retry after the display journal was cleared.
             Rtss.Restore(State);
@@ -589,6 +594,7 @@ public sealed partial class ConsoleEngine
 
         if (!SessionJournal.ShouldRecover(journal))
         {
+            Video.RestoreHdr(State);
             Video.RestoreVrr();
             Rtss.Restore(State);
             // A screen that never comes back (a TV unplugged for good) must not restore the desk on every start.

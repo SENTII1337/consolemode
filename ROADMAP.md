@@ -27,7 +27,7 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      Nie wykonywać spóźnionych operacji po upływie limitu kolejkowania.
    - [x] Chronić zapis ustawień i kopii. Sprawdzić niepełne dane, stare formaty
      i ponowne próby po błędach zapisu lub odtwarzania.
-   - [ ] Przywracać HDR i VRR po awarii z uwzględnieniem tożsamości ekranu
+   - [x] Przywracać HDR i VRR po awarii z uwzględnieniem tożsamości ekranu
      oraz pozostałych ustawień DirectX. Nie zmieniać obcego monitora.
    - [x] Ograniczyć czas oczekiwania na programy pomocnicze. Zachować kopię RTSS
      po przerwanym nakładaniu limitu lub nieudanej próbie przywrócenia.

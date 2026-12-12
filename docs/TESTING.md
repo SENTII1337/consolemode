@@ -42,6 +42,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Abrir uma sessão com VRR, alterar outra preferência gráfica pelo Windows, interromper somente o Console Mode e reabrir. Conferir que volta o estado anterior do VRR e que a outra preferência permanece.
 - [ ] Selecionar manualmente VRR desligado durante a sessão. Voltar ao PC e confirmar que o app não substitui essa escolha. Confirmar que `vrr_backup.json` é removido após a restauração.
 
+## HDR e identidade da tela após uma queda
+
+- [ ] Repetir com HDR originalmente ligado e desligado. Alterar pelo menu e por um perfil, interromper só o app de teste e reabrir. Conferir o estado original na mesma tela física e a remoção de `hdr_backup.json`.
+- [ ] Desligar a TV antes de reabrir e deixar outro monitor com o número antigo. Conferir que o HDR dele não muda e que o aviso aparece. Reconectar a TV e usar **Restaurar setup**. Repetir com telas clonadas, sem forçar a alteração em um destino ambíguo.
+- [ ] Alternar HDR duas vezes e mudar de launcher dentro da sessão do menu. Conferir que sair não inverte o estado original. Fora da sessão, uma alteração feita no menu de prévia deve permanecer após uma nova sessão.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

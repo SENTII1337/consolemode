@@ -8,56 +8,69 @@ public sealed class VideoFeaturesService
 {
     private const string VrrKey = @"Software\Microsoft\DirectX\UserGpuPreferences";
 
-    public bool EnableHdr(string monitorName, ConsoleRuntimeState state)
+    private HdrSession? _hdr;
+    private HdrSession Hdr => _hdr ??= new HdrSession(Path.Combine(AppPaths.DataDir, "hdr_backup.json"),
+        () => NativeDisplays.ListMonitors().Where(m => m.IsActive)
+            .Select(m => new HdrDisplay(m.GdiName, m.DevicePath)).ToArray(), ReadHdr, SetAndVerifyHdr);
+
+    public bool HdrRestorePending { get; private set; }
+    public bool RestorePending => HdrRestorePending || VrrRestorePending;
+
+    private static bool? ReadHdr(HdrDisplay target) => CcdHelper.GetHdrStatus(target.Name, target.DevicePath) switch
     {
-        var status = CcdHelper.GetHdrStatus(monitorName);
-        if (status < 1)
+        2 => true,
+        1 => false,
+        _ => null
+    };
+
+    private static void SetAndVerifyHdr(HdrDisplay target, bool enabled)
+    {
+        var code = CcdHelper.SetHdrState(target.Name, enabled, target.DevicePath);
+        if (code != 0) throw new InvalidOperationException($"Falha ao alterar HDR em {target.Name} (código {code}).");
+        // Some drivers report an intermediate mode during a change.
+        for (var attempt = 0; attempt < 6; attempt++)
         {
-            AppLog.Write($"HDR não disponível em {monitorName}");
+            if (attempt > 0) Thread.Sleep(100);
+            if (ReadHdr(target) == enabled) return;
+        }
+        throw new IOException("Alteração de HDR não confirmada.");
+    }
+
+    public bool EnableHdr(string monitorName, ConsoleRuntimeState state) => SetHdrFromMenu(monitorName, true, state);
+
+    public bool SetHdrFromMenu(string monitorName, bool on, ConsoleRuntimeState state)
+    {
+        try
+        {
+            // Changes made from the desktop menu are permanent and must not leak into a later session.
+            if (!state.IsActive) return CcdHelper.SetHdrState(monitorName, on) == 0;
+            Hdr.Set(monitorName, on);
+            state.HdrApplied = Hdr.Original == false;
+            state.HdrMonitor = state.HdrApplied ? monitorName : null;
+            state.HdrTurnedOffByUser = Hdr.Original == true;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"HDR: não foi possível alterar em {monitorName}: {ex.Message}");
             return false;
         }
-        if (status == 2) return true;
-        var code = CcdHelper.SetHdrState(monitorName, true);
-        if (code != 0)
-        {
-            AppLog.Write($"Falha ao ativar HDR em {monitorName} (código {code})");
-            return false;
-        }
-        state.HdrApplied = true;
-        state.HdrMonitor = monitorName;
-        return true;
     }
 
     public void RestoreHdr(ConsoleRuntimeState state)
     {
-        // The session menu turned off an HDR that was on before: put it back.
-        if (state.HdrTurnedOffByUser && !string.IsNullOrWhiteSpace(state.FocusMonitor))
+        try
         {
-            CcdHelper.SetHdrState(state.FocusMonitor, true);
-            state.HdrTurnedOffByUser = false;
+            Hdr.Restore();
+            HdrRestorePending = false;
+            state.HdrApplied = state.HdrTurnedOffByUser = false;
+            state.HdrMonitor = null;
         }
-        if (!state.HdrApplied) return;
-        if (!string.IsNullOrWhiteSpace(state.HdrMonitor))
-            CcdHelper.SetHdrState(state.HdrMonitor, false);
-        state.HdrApplied = false;
-        state.HdrMonitor = null;
-    }
-
-    /// <summary>Session menu toggle. Tracks what to undo at Stop(): only what the user changed.</summary>
-    public bool SetHdrFromMenu(string monitorName, bool on, ConsoleRuntimeState state)
-    {
-        if (CcdHelper.SetHdrState(monitorName, on) != 0) return false;
-        if (on)
+        catch (Exception ex)
         {
-            if (state.HdrTurnedOffByUser) state.HdrTurnedOffByUser = false;   // back to how it was
-            else { state.HdrApplied = true; state.HdrMonitor = monitorName; }
+            HdrRestorePending = true;
+            AppLog.Write($"HDR: restauração pendente: {ex.Message}");
         }
-        else
-        {
-            if (state.HdrApplied) { state.HdrApplied = false; state.HdrMonitor = null; }
-            else state.HdrTurnedOffByUser = true;
-        }
-        return true;
     }
 
     public bool IsHdrOn(string monitorName) => CcdHelper.GetHdrStatus(monitorName) == 2;

@@ -137,6 +137,8 @@ Le « Débogage sans fil » (Wireless debugging) avec code d'association (télé
 
 ### HDR
 
+Avant de modifier le HDR en session, Console Mode enregistre l’état initial et le chemin du périphérique dans `hdr_backup.json`. Si l’écran manque après un arrêt inattendu, rebranchez-le et choisissez **Restaurer la configuration** dans la zone de notification. Pour des écrans dupliqués partageant la même source, utilisez le mode étendu pour identifier la cible.
+
 Active le HDR sur l'écran de jeu tant que le mode console est actif. Il est désactivé (ou remis dans son état précédent) à la sortie.
 
 ### VRR

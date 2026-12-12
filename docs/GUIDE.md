@@ -145,6 +145,8 @@ When the desk comes back, **Command when going back to the PC** (optional) is se
 
 ### HDR
 
+Before a session changes HDR, Console Mode saves the original setting and the display’s device path in `hdr_backup.json`. If the display is missing after a crash, reconnect it and choose **Restore setup** in the tray. Cloned displays sharing one source must be in extended mode for an unambiguous restore.
+
 Enable HDR on the focus monitor while console mode is active. It is turned back off (or restored) when you exit.
 
 ### VRR

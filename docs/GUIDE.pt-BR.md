@@ -145,6 +145,8 @@ A "Depuração sem fio" com código de pareamento (Android 11+ em celulares) é 
 
 ### HDR
 
+Antes de alterar o HDR na sessão, o Console Mode salva o estado inicial e o caminho do dispositivo em `hdr_backup.json`. Se a tela estiver ausente após uma queda, reconecte-a e escolha **Restaurar setup** na bandeja. Telas duplicadas que usam a mesma origem precisam estar no modo estendido para identificar o destino.
+
 Ativa HDR no monitor de foco enquanto o modo console estiver ligado. Ao sair, o estado anterior é restaurado.
 
 ### VRR
