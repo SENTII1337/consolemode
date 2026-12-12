@@ -93,6 +93,7 @@
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungTvController.cs" Link="Tv/SamsungTvController.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungDiscovery.cs" Link="Tv/SamsungDiscovery.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungRecovery.cs" Link="Tv/SamsungRecovery.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungPairingStore.cs" Link="Tv/SamsungPairingStore.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/HdmiEdid.cs" Link="Tv/HdmiEdid.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungIpControl.cs" Link="Tv/SamsungIpControl.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/WakeOnLan.cs" Link="Tv/WakeOnLan.cs" />

@@ -27,7 +27,7 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
         var result = await CallAsync("createAccessToken", null, null, ct);
         if (result.ValueKind != JsonValueKind.Object
             || !result.TryGetProperty("AccessToken", out var value)
-            || value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()))
+            || value.ValueKind != JsonValueKind.String || !SamsungPairingStore.ValidToken(value.GetString()))
             throw new TvControlException(LocalizationService.Get("TvSamsungPairRequired"));
         return value.GetString()!;
     }
@@ -174,6 +174,8 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         // Read a bounded body before interpreting the status: firmware may return JSON-RPC
         // errors with a non-2xx status or an empty HTTP error rather than JSON.
+        if (response.Content.Headers.ContentLength > 65536)
+            throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"), method);
         await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
         using var content = new MemoryStream();
         var buffer = new byte[4096];
@@ -189,14 +191,14 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
             throw new TvControlException(LocalizationService.Get("TvSamsungPairRequired"), method);
         }
         JsonDocument json;
-        try { json = JsonDocument.Parse(content.ToArray()); }
+        try { json = JsonDocument.Parse(content.GetBuffer().AsMemory(0, (int)content.Length)); }
         catch (JsonException)
         {
             throw ResponseFailure(response, method);
         }
         using var document = json;
         var root = json.RootElement;
-        if (root.ValueKind != JsonValueKind.Object) throw ResponseFailure(response, method);
+        if (root.ValueKind != JsonValueKind.Object || DuplicateFields(root)) throw ResponseFailure(response, method);
         // Q77D echoes numeric request ids as JSON strings. Some firmware omits the id.
         // Validate error responses too, before deciding whether their code permits retry.
         if (root.TryGetProperty("id", out var replyId) && !MatchesId(replyId, id))
@@ -204,6 +206,7 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
         if (root.TryGetProperty("error", out var error) || root.TryGetProperty("code", out _))
         {
             if (error.ValueKind != JsonValueKind.Object) error = root;
+            if (DuplicateFields(error)) throw ResponseFailure(response, method);
             var code = error.TryGetProperty("code", out var number) && number.ValueKind == JsonValueKind.Number
                 && number.TryGetInt32(out var n) ? n : 0;
             AuthorizationRejected = code is -32010 or -32700;
@@ -215,9 +218,18 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
             }), method, code);
         }
         if (!response.IsSuccessStatusCode) throw ResponseFailure(response, method);
-        if (!root.TryGetProperty("result", out var result))
+        if (!root.TryGetProperty("result", out var result)
+            || (result.ValueKind == JsonValueKind.Object && DuplicateFields(result)))
             throw new TvControlException(LocalizationService.Get("TvSamsungIpFailure"), method);
         return result.Clone();
+    }
+
+    private static bool DuplicateFields(JsonElement obj)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in obj.EnumerateObject())
+            if (!names.Add(field.Name)) return true;
+        return false;
     }
 
     private static bool MatchesId(JsonElement value, int expected) => value.ValueKind switch

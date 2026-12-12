@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A autorização da Samsung é gravada de forma atômica e a migração de autorizações antigas só ocorre após a confirmação da entrada pela TV. Uma recusa não apaga autorizações de endereços IP anteriores. A gravação das chaves ADB também preserva a chave anterior em caso de falha de E/S. (PR pendente)
+
 - Após acordar a TV Samsung, o app tenta o endereço salvo mais uma vez, recusa identificações ambíguas e lê o HDMI de uma única tela Samsung selecionada. A escolha da TV salva o IP, o MAC e o identificador juntos. (PR pendente)
 
 - Cada atualização ou instalador de complemento usa uma pasta própria. Downloads incompletos ou grandes demais são rejeitados antes da instalação, o progresso chega a 100% após a verificação e a atualização portátil passa os caminhos separadamente para lidar com caracteres especiais. (PR pendente)

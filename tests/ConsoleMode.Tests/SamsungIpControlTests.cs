@@ -125,6 +125,9 @@ public sealed class SamsungIpControlTests
     [InlineData("{\"result\":{\"AccessToken\":\"token\"},\"id\":\"wrong\"}")]
     [InlineData("{\"result\":{\"AccessToken\":\"token\"},\"id\":\"2\"}")]
     [InlineData("{\"id\":1}")]
+    [InlineData("""{"id":2,"id":1,"result":{"AccessToken":"test"}}""")]
+    [InlineData("""{"result":{"AccessToken":"one","AccessToken":"two"}}""")]
+    [InlineData("""{"result":{"AccessToken":"bad\ninput"}}""")]
     public async Task Malformed_success_response_is_localized_and_never_accepted(string body)
     {
         using var handler = new RawHandler(HttpStatusCode.OK, body);

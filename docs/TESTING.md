@@ -100,6 +100,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Em cenário de teste com respostas duplicadas para a mesma identidade, conferir que a resposta tardia no endereço antigo não libera a seleção HDMI. Escolher a TV manualmente e conferir a gravação conjunta do IP, MAC e identificador.
 - [ ] Verificar a migração de Wi-Fi para Ethernet no mesmo aparelho, uma troca de IP por DHCP e a volta com outro aparelho no IP antigo.
 
+## Integridade da autorização da TV
+
+- [ ] Em um perfil de teste com cópia da autorização antiga da própria TV, confirmar a entrada HDMI. Conferir a migração para o arquivo da identidade estável, protegido para o usuário atual, sem registrar o conteúdo.
+- [ ] Simular recusa da autorização e confirmar que o app pede novo pareamento, sem apagar arquivos de outros endereços. Fechar durante o salvamento e verificar que a cópia anterior não ficou truncada.
+- [ ] Com uma chave Android TV de teste válida e a pasta temporariamente indisponível para gravação, confirmar que a falha não substitui a chave. Não usar chaves reais nos registros de teste.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

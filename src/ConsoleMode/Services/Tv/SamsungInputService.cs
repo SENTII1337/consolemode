@@ -62,24 +62,9 @@ internal static class SamsungInputService
             var remote = new SamsungIpControl(http, endpoint);
             var tokenNames = SamsungRecovery.TokenCandidates(previousHost, config.SamsungHost,
                 previousMac, config.MacAddress, previousDeviceId, config.SamsungDeviceId);
-            var path = Path.Combine(AppPaths.DataDir, tokenNames[0]);
-            var token = "";
-            foreach (var name in tokenNames)
-            {
-                var candidate = Path.Combine(AppPaths.DataDir, name);
-                if (!File.Exists(candidate)
-                    || !SecretProtector.TryUnprotect(File.ReadAllText(candidate), out var saved)
-                    || string.IsNullOrWhiteSpace(saved)) continue;
-                token = saved;
-                if (candidate != path)
-                {
-                    Directory.CreateDirectory(AppPaths.DataDir);
-                    File.WriteAllText(path, SecretProtector.Protect(token));
-                    AppLog.Write("TV Samsung: autorização migrada para a identidade estável da TV");
-                }
-                break;
-            }
-            if (string.IsNullOrWhiteSpace(token))
+            var store = new SamsungPairingStore(AppPaths.DataDir, tokenNames, SecretProtector.Protect, SecretProtector.Unprotect);
+            var token = store.Load(out var migrate);
+            if (token is null)
             {
                 // Pair from an explicit Test or session start; a saved token skips the prompt.
                 if (approvalTimeout < TvControlService.PairingTimeout)
@@ -87,8 +72,7 @@ internal static class SamsungInputService
                 using var pairing = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 pairing.CancelAfter(approvalTimeout);
                 token = await remote.PairAsync(pairing.Token);
-                Directory.CreateDirectory(AppPaths.DataDir);
-                File.WriteAllText(path, SecretProtector.Protect(token));
+                if (!store.Save(token)) throw new TvControlException(LocalizationService.Get("TvSamsungPairRequired"));
             }
             int input;
             try
@@ -100,8 +84,9 @@ internal static class SamsungInputService
             }
             catch (TvControlException) when (remote.AuthorizationRejected)
             {
-                // Remove legacy copies too, or the next attempt would re-import an expired token.
-                foreach (var name in tokenNames) File.Delete(Path.Combine(AppPaths.DataDir, name));
+                // Invalidate only the current identity. The old address may have been reassigned.
+                try { store.Reject(); }
+                catch (Exception ex) { AppLog.Write($"TV Samsung: autorização recusada, não foi possível marcar a cópia ({ex.GetType().Name})"); }
                 throw;
             }
             catch (TvControlException ex)
@@ -110,6 +95,14 @@ internal static class SamsungInputService
                 throw;
             }
             config.SamsungDetectedInput = input;
+            if (migrate)
+            {
+                try
+                {
+                    if (store.Save(token)) AppLog.Write("TV Samsung: autorização confirmada e migrada para a identidade estável");
+                }
+                catch (Exception ex) { AppLog.Write($"TV Samsung: migração pendente ({ex.GetType().Name})"); }
+            }
             AppLog.Write($"TV Samsung: ligada (powerOn); entrada HDMI {input} detectada no EDID e confirmada pela TV");
         }
         finally { Gate.Release(); }

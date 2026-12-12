@@ -169,6 +169,7 @@ internal static class AdbKeyStore
             if (File.Exists(path))
             {
                 var saved = RSA.Create();
+                var accepted = false;
                 try
                 {
                     var stored = File.ReadAllText(path).Trim();
@@ -177,8 +178,9 @@ internal static class AdbKeyStore
                         saved.ImportFromPem(pem);
                         if (saved.KeySize == 2048)
                         {
+                            accepted = true;
                             // A key written before encryption existed: protect it in place.
-                            if (!SecretProtector.IsProtected(stored)) File.WriteAllText(path, SecretProtector.Protect(pem));
+                            if (!SecretProtector.IsProtected(stored)) AtomicFile.WriteText(path, SecretProtector.Protect(pem));
                             return saved;
                         }
                     }
@@ -189,15 +191,21 @@ internal static class AdbKeyStore
                         AppLog.Write("TV: chave ADB de outro usuário/PC; criando outra (a TV pedirá permissão de novo)");
                     }
                 }
-                catch (Exception ex) when (ex is CryptographicException or ArgumentException or IOException)
+                catch (Exception ex) when (!accepted && ex is (CryptographicException or ArgumentException))
                 {
                     AppLog.Write($"TV: chave ADB ilegível, criando outra: {ex.Message}");
+                }
+                catch
+                {
+                    saved.Dispose();
+                    throw; // An I/O error must not trigger replacement of a valid pairing.
                 }
                 saved.Dispose();
             }
 
             var created = RSA.Create(2048);
-            File.WriteAllText(path, SecretProtector.Protect(created.ExportPkcs8PrivateKeyPem()));
+            try { AtomicFile.WriteText(path, SecretProtector.Protect(created.ExportPkcs8PrivateKeyPem())); }
+            catch { created.Dispose(); throw; }
             AppLog.Write("TV: chave ADB criada");
             return created;
         }
