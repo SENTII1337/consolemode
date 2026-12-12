@@ -164,7 +164,7 @@ public partial class MainViewModel
         if (_applying) return;
         SettingChanged();
         if (!IsConsoleActive || !IsRtssInstalled) return;
-        _ = Engine.Rtss.ChangeOverlayAsync(FpsOverlayStyle, ReadFpsOverlayLayout());
+        _ = Engine.Rtss.ChangeOverlayAsync(FpsOverlayStyle, ReadFpsOverlayLayout(), LowResourceMode);
     }
 
     // The session menu edits the counter in its picker: one row per setting, A moves that setting to

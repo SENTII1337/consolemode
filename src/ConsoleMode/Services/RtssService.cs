@@ -88,23 +88,23 @@ public sealed class RtssService
         catch (Exception ex) { AppLog.Write($"RTSS: restauração pendente: {ex.Message}"); }
     }
 
-    public void BeginOverlay(string? style, FpsOverlayLayout? layout)
+    public void BeginOverlay(string? style, FpsOverlayLayout? layout, bool lowResourceMode)
     {
         var generation = _updates.Begin();
-        if (RtssOverlay.HidesOthers(style) && IsInstalled) ApplyOverlay(generation, style, layout);
+        if (RtssOverlay.HidesOthers(style) && IsInstalled) ApplyOverlay(generation, style, layout, lowResourceMode);
     }
 
     /// <summary>Reserve on the UI thread, then coalesce rapid navigation before touching RTSS.</summary>
-    public async Task ChangeOverlayAsync(string? style, FpsOverlayLayout? layout)
+    public async Task ChangeOverlayAsync(string? style, FpsOverlayLayout? layout, bool lowResourceMode)
     {
         if (_updates.Request() is not { } generation) return;
         await Task.Delay(80).ConfigureAwait(false);
-        ApplyOverlay(generation, style, layout);
+        ApplyOverlay(generation, style, layout, lowResourceMode);
     }
 
     public void StopOverlay() => _updates.Stop(() => WriteOverlaySlot(null));
 
-    private void ApplyOverlay(long generation, string? style, FpsOverlayLayout? layout)
+    private void ApplyOverlay(long generation, string? style, FpsOverlayLayout? layout, bool lowResourceMode)
     {
         if (!_updates.Current(generation)) return;
         try
@@ -128,7 +128,8 @@ public sealed class RtssService
                     {
                         if (hide) HideAfterburner(generation);
                         if (RtssOverlay.NeedsHardware(style, layout))
-                            new Thread(() => TickOverlay(generation, style, layout)) { IsBackground = true, Name = "RTSS counter" }.Start();
+                            new Thread(() => TickOverlay(generation, style, layout, new GamingResources(lowResourceMode)))
+                                { IsBackground = true, Name = "RTSS counter" }.Start();
                         return;
                     }
                     if (attempt < 9 && !_updates.Wait(generation, 300)) return;
@@ -142,16 +143,18 @@ public sealed class RtssService
         }
     }
 
-    private void TickOverlay(long generation, string? style, FpsOverlayLayout? layout)
+    private void TickOverlay(long generation, string? style, FpsOverlayLayout? layout, GamingResources resources)
     {
         try
         {
             if (!_updates.Current(generation)) return;
             using var monitor = new HardwareMonitor(style, layout);
-            while (_updates.Wait(generation, 1000))
+            var delay = GamingResources.FirstSampleMs;
+            while (_updates.Wait(generation, delay))
             {
                 var text = RtssOverlay.Text(style, layout, monitor.Sample());
                 _updates.Write(generation, () => WriteOverlaySlot(text));
+                delay = resources.HardwareIntervalMs;
             }
         }
         catch (Exception ex)

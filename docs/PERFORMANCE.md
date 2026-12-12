@@ -61,8 +61,8 @@ guarantee the next call acts on the same window. See [IsWindow](https://learn.mi
 and [GetProcessTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes).
 The list reads creation time and the executable path through one limited-access handle.
 
-These are reductions in particular operations, not a claim that the complete controller poll
-or the application allocates no memory.
+The allocation figures cover the individual operations shown above. The full controller
+poll and the application can still allocate memory.
 
 The allocation tests run in an xUnit collection with parallelization disabled.
 One full Debug run had reported 7,592 bytes in the shortcut test. Eight
@@ -78,8 +78,8 @@ desktop disconnection observed 0, 250 or 500 ms of settling waits depending
 on how soon Windows reported the target outputs inactive. The independent
 primary, resolution and confirmation checks still run. DDC/CI retains its
 own delay because a panel's power state is separate from the Windows layout.
-Restore also checks the actual layout before sleeping. These are control-flow
-checks, not end-to-end startup or restoration benchmarks.
+Restore also checks the actual layout before sleeping. End-to-end startup and
+restoration time still need hardware measurements.
 
 The mode picker keys its persistent list by monitor identity. A device path
 or a hardware ID with serial number can supply that identity when the driver
@@ -102,6 +102,21 @@ It checked the two active displays at their existing 1920 × 1080 modes,
 240 Hz and 75 Hz. Both tests returned zero and the subsequent reads matched
 the initial resolutions, rates and orientations. No mode was applied.
 Switching, HDMI negotiation at 4K, HDR and VRR require separate hardware checks.
+
+## Low resource mode
+
+The optional setting releases the references to inactive Home images during a
+session. Pending cover and icon jobs cannot repopulate them after deactivation.
+WinUI and Windows can retain their own caches. Record private bytes, working
+set and return-to-Home latency with the same images to measure the actual effect.
+
+The one-minute schedule test counts 20 hardware samples instead of 60 with
+zero sampling overhead, starting at second one in both cases. The timer waits
+after each sample, so real counts also depend on sampling time. Only styles
+showing hardware data start this worker. RTSS renders FPS and frame time itself.
+Battery polling switches from 30 to 60 seconds when both menus are inactive
+during a session. Opening a menu requests a fresh reading. Connection events
+and controller shortcuts stay independent of these timers.
 
 ## GPU counter aggregation (unreleased)
 

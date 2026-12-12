@@ -149,6 +149,8 @@ Le « Débogage sans fil » (Wireless debugging) avec code d'association (télé
 
 ## Extras facultatifs
 
+Activez **Système → Options supplémentaires → Économie de ressources** pour libérer les jaquettes de l’accueil, le fond personnalisé et les icônes des tuiles lorsque la fenêtre principale passe en arrière-plan pendant la session. Ces images se rechargent au retour. Après la première seconde, le compteur actualise les données matérielles toutes les 3 s. La batterie est vérifiée chaque minute en jeu et toutes les 30 s quand un menu est au premier plan. Les FPS, le temps par image et les raccourcis conservent leur rythme habituel. Cette option est désactivée par défaut.
+
 ### HDR
 
 Avant de modifier le HDR en session, Console Mode enregistre l’état initial et le chemin du périphérique dans `hdr_backup.json`. Si l’écran manque après un arrêt inattendu, rebranchez-le et choisissez **Restaurer la configuration** dans la zone de notification. Pour des écrans dupliqués partageant la même source, utilisez le mode étendu pour identifier la cible.

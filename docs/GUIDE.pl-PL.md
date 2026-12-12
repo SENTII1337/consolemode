@@ -92,6 +92,8 @@ Limit i licznik wymagają zainstalowanego, uruchomionego RTSS (RivaTuner Statist
 - **Afterburner (bez zmian)** pozostawia wyświetlanie danych zewnętrznemu narzędziu. **Wyłączony (ukryj wszystko)** ukrywa licznik także podczas gry.
 - Zamknij podgląd **Testuj pad** po sprawdzeniu przycisków. Gdy okno główne jest nieaktywne, aplikacja wstrzymuje odczyty diagnostyczne i wczytywanie ikon. Aby pominąć powitanie, wybierz **Styl powitania → Brak (otwórz od razu)**.
 
+Włącz **System → Dodatkowe opcje → Oszczędzanie zasobów**, aby zwolnić okładki, własne tło i ikony kafelków po przejściu okna głównego w tło w trakcie sesji. Grafiki wczytają się ponownie po powrocie. Pierwszy odczyt podzespołów następuje po sekundzie, kolejne co 3 s. Aplikacja sprawdza baterię pada co minutę w grze i co 30 s w menu. Licznik FPS, czas klatki i skróty kontrolera zachowują zwykłą częstotliwość odświeżania. Opcja jest domyślnie wyłączona.
+
 [Pomiary i ograniczenia testów wydajności](PERFORMANCE.md) dotyczą wybranych operacji. Rzeczywiste obciążenie i płynność zależą od gry i konfiguracji komputera.
 
 ## Odzyskiwanie pulpitu

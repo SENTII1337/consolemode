@@ -8,8 +8,6 @@ namespace ConsoleMode.ViewModels;
 // console interface's top bar, and a corner notice during a session when a pad runs low.
 public partial class MainViewModel
 {
-    private static readonly TimeSpan BatteryInterval = TimeSpan.FromSeconds(30);
-
     private DispatcherQueueTimer? _batteryTimer;
     private readonly Dictionary<string, LowBatteryAlarm> _batteryAlarms = new(StringComparer.OrdinalIgnoreCase);
     private bool _batteryReading;
@@ -25,22 +23,27 @@ public partial class MainViewModel
     {
         if (_batteryTimer is not null) return;
         _batteryTimer = _dispatcher.CreateTimer();
-        _batteryTimer.Interval = BatteryInterval;
         _batteryTimer.Tick += (_, _) => _ = RefreshBatteryAsync();
         UpdateBatteryPolling();
     }
 
     private void UpdateBatteryPolling()
     {
-        if (_batteryTimer is null || _batteryTimer.IsRunning == Activity.Battery) return;
-        if (!Activity.Battery)
+        if (_batteryTimer is null) return;
+        var activity = Activity;
+        if (!activity.Battery)
         {
             _batteryTimer.Stop();
             _batteryReadPending = false;
             return;
         }
+        var interval = GamingPolicy.BatteryInterval(activity);
+        var running = _batteryTimer.IsRunning;
+        if (running && _batteryTimer.Interval == interval) return;
+        _batteryTimer.Stop();
+        _batteryTimer.Interval = interval;
         _batteryTimer.Start();
-        _ = RefreshBatteryAsync(devicesChanged: true);
+        if (!running || activity.Hints) _ = RefreshBatteryAsync(devicesChanged: true);
     }
 
     /// <summary>Reads the batteries off the UI thread, then updates the indicator and the warnings.</summary>

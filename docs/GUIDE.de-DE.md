@@ -149,6 +149,8 @@ Wenn der Schreibtisch zurückkommt, geht zuerst der **Befehl bei der Rückkehr z
 
 ## Optionale Extras
 
+Aktiviere **System → Optionale Extras → Ressourcensparmodus**, um die Cover der Startseite, das eigene Hintergrundbild und die Kachelsymbole freizugeben, wenn das Hauptfenster während einer Sitzung den Fokus verliert. Bei der Rückkehr werden die Bilder neu geladen. Nach der ersten Sekunde werden Hardwaredaten im Overlay alle 3 s aktualisiert. Der Akkustand wird beim Spielen jede Minute und bei geöffnetem Menü alle 30 s geprüft. FPS, Framezeit und Controller-Kürzel behalten ihren gewohnten Takt. Die Option ist standardmäßig aus.
+
 ### HDR
 
 Vor einer HDR-Änderung in der Sitzung speichert Console Mode den Ausgangszustand und den Gerätepfad in `hdr_backup.json`. Fehlt der Bildschirm nach einem Absturz, schließe ihn wieder an und wähle **Konfiguration wiederherstellen** im Infobereich. Verwende bei duplizierten Bildschirmen mit derselben Quelle den erweiterten Modus, damit das Gerät eindeutig zugeordnet werden kann.

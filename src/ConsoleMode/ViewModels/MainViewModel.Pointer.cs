@@ -23,15 +23,11 @@ public partial class MainViewModel
 
     partial void OnIsMainWindowActiveChanged(bool value)
     {
-        ScheduleLaunchLogos();
+        UpdateHomeArt();
         UpdateSessionPointer();
         UpdateBatteryPolling();
         UpdateControllerTest();
-        if (value)
-        {
-            DetectController();
-            _ = EnsureBackgroundAsync();
-        }
+        if (value) DetectController();
     }
 
     /// <summary>A session started or ended: what the menu turned on for the pointer goes back to off.</summary>

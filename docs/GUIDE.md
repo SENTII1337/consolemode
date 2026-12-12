@@ -157,6 +157,8 @@ When the desk comes back, **Command when going back to the PC** (optional) is se
 
 ## Optional extras
 
+Enable **System → Optional extras → Low resource mode** to release Home covers, a custom background and tile logos when the main window loses focus during a session. They reload on return. After the first second, hardware data in the overlay refreshes every 3 s. Controller batteries are checked once a minute while playing and every 30 s with a menu in front. FPS, frame time and controller shortcuts keep their usual timing. This setting is off by default.
+
 ### HDR
 
 Before a session changes HDR, Console Mode saves the original setting and the display’s device path in `hdr_backup.json`. If the display is missing after a crash, reconnect it and choose **Restore setup** in the tray. Cloned displays sharing one source must be in extended mode for an unambiguous restore.

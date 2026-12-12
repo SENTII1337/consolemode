@@ -288,6 +288,8 @@
   "CustomAppMissing": "Choisissez l'application à ouvrir (un fichier .exe).",
   "CustomAppNotExe": "{0} n'est pas un fichier .exe. Choisissez l'application à ouvrir.",
   "CustomAppNotFound": "{0} est introuvable. Choisissez à nouveau l'application.",
+  "LowResourceLabel": "Économie de ressources",
+  "LowResourceDescription": "En session, libère les images de l’accueil en arrière-plan et actualise les données matérielles toutes les 3 s. Les FPS et les raccourcis de la manette gardent leur rythme habituel.",
   "FpsOverlayCard": "Compteur de FPS",
   "FpsOverlayExternal": "Afterburner (ne pas toucher)",
   "FpsOverlayOff": "Désactivé (tout masquer)",

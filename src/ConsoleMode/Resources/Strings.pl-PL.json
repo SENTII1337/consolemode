@@ -288,6 +288,8 @@
   "CustomAppMissing": "Wybierz aplikację do uruchomienia (plik .exe).",
   "CustomAppNotExe": "{0} nie jest plikiem .exe. Wybierz aplikację do uruchomienia.",
   "CustomAppNotFound": "Nie znaleziono {0}. Wybierz aplikację ponownie.",
+  "LowResourceLabel": "Oszczędzanie zasobów",
+  "LowResourceDescription": "W trakcie sesji zwalnia grafiki nieaktywnego ekranu głównego i odświeża dane sprzętowe co 3 s. Licznik FPS i skróty kontrolera działają jak zwykle.",
   "FpsOverlayCard": "Licznik FPS",
   "FpsOverlayExternal": "Afterburner (bez zmian)",
   "FpsOverlayOff": "Wyłączony (ukryj wszystko)",

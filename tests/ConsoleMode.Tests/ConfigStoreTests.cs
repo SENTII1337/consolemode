@@ -13,6 +13,21 @@ public sealed class ConfigStoreTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
+    [Fact]
+    public void Low_resource_mode_is_opt_in_for_existing_sessions_and_survives_reload()
+    {
+        File.WriteAllText(PathName, """{"fpsOverlay":"detailed","consoleBackground":"covers"}""");
+        var store = Open();
+        var settings = store.Load(2);
+        Assert.False(settings.LowResourceMode);
+        settings.LowResourceMode = true;
+        store.Save(settings);
+        var restored = Open().Load(2);
+        Assert.True(restored.LowResourceMode);
+        Assert.Equal(RtssOverlay.Detailed, restored.FpsOverlay);
+        Assert.Equal("covers", restored.ConsoleBackground);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

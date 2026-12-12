@@ -149,6 +149,8 @@ La "Depuración inalámbrica" con código de emparejamiento (móviles con Androi
 
 ## Extras opcionales
 
+Activa **Sistema → Extras opcionales → Modo de bajo consumo de recursos** para liberar las portadas de Inicio, el fondo personalizado y los iconos de los mosaicos cuando la ventana principal pierda el foco durante la sesión. Las imágenes se recargan al volver. Tras el primer segundo, los datos del equipo en el contador se actualizan cada 3 s. La batería del mando se comprueba cada minuto al jugar y cada 30 s con un menú en primer plano. Los FPS, el tiempo de fotograma y los atajos mantienen su ritmo habitual. La opción viene desactivada.
+
 ### HDR
 
 Antes de cambiar HDR en la sesión, Console Mode guarda el estado inicial y la ruta del dispositivo en `hdr_backup.json`. Si falta la pantalla tras un cierre inesperado, vuelve a conectarla y elige **Restaurar pantallas** en la bandeja. Usa el modo extendido si hay pantallas duplicadas con el mismo origen para identificar el destino.

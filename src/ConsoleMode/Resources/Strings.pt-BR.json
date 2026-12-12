@@ -288,6 +288,8 @@
   "CustomAppMissing": "Escolha o aplicativo a abrir (um arquivo .exe).",
   "CustomAppNotExe": "{0} não é um arquivo .exe. Escolha o aplicativo a abrir.",
   "CustomAppNotFound": "{0} não foi encontrado. Escolha o aplicativo de novo.",
+  "LowResourceLabel": "Modo de baixo consumo de recursos",
+  "LowResourceDescription": "Durante a sessão, libera as imagens do Início em segundo plano e atualiza os dados do hardware a cada 3 s. O ritmo do FPS e dos atalhos do controle continua o mesmo.",
   "FpsOverlayCard": "Contador de FPS",
   "FpsOverlayExternal": "Afterburner (não mexer)",
   "FpsOverlayOff": "Desligado (esconde tudo)",

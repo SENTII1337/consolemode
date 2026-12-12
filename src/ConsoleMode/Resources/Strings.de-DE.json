@@ -288,6 +288,8 @@
   "CustomAppMissing": "Wähle die App, die geöffnet werden soll (eine .exe-Datei).",
   "CustomAppNotExe": "{0} ist keine .exe-Datei. Wähle die App, die geöffnet werden soll.",
   "CustomAppNotFound": "{0} wurde nicht gefunden. Wähle die App erneut.",
+  "LowResourceLabel": "Ressourcensparmodus",
+  "LowResourceDescription": "Gibt während der Sitzung die Bilder der inaktiven Startseite frei und aktualisiert Hardwaredaten alle 3 s. FPS und Controller-Kürzel reagieren wie gewohnt.",
   "FpsOverlayCard": "FPS-Anzeige",
   "FpsOverlayExternal": "Afterburner (unverändert lassen)",
   "FpsOverlayOff": "Aus (alles ausblenden)",

@@ -114,7 +114,7 @@ public partial class MainViewModel
         _logoTimer?.Stop();
         if (!IsMainWindowActive || !IsIdle || IsStarting)
         {
-            // Keep the small displayed bitmaps. Release the full-size source pixels during play.
+            // Low resource mode also releases the bound bitmaps in UpdateHomeArt.
             _launchLogos.Clear();
             return;
         }

@@ -161,6 +161,8 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string VrrCard => LocalizationService.Get(nameof(VrrCard));
     public string VrrDescription => LocalizationService.Get(nameof(VrrDescription));
     public string FpsCard => LocalizationService.Get(nameof(FpsCard));
+    public string LowResourceLabel => LocalizationService.Get(nameof(LowResourceLabel));
+    public string LowResourceDescription => LocalizationService.Get(nameof(LowResourceDescription));
     public string FpsOverlayCard => LocalizationService.Get(nameof(FpsOverlayCard));
     public string FpsOverlayItems => LocalizationService.Get(nameof(FpsOverlayItems));
     public string FpsOverlayShowApi => LocalizationService.Get(nameof(FpsOverlayShowApi));

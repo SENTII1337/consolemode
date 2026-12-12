@@ -37,7 +37,7 @@ public sealed class FpsOverlayLayout
 /// Every style except <see cref="External"/> takes the screen: MSI Afterburner's OSD is hidden
 /// while it is on, so "Off" really means nothing on screen. External leaves Afterburner/RTSS alone.
 /// FPS and frame time come from RTSS itself; CPU, GPU and memory from a <see cref="HardwareSample"/>,
-/// so styles that show them are rewritten every second (<see cref="NeedsHardware"/>).
+/// so styles that show them are rewritten at the hardware sampling interval (<see cref="NeedsHardware"/>).
 /// </summary>
 public static partial class RtssOverlay
 {

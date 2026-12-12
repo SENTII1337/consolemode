@@ -70,6 +70,8 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isFpsAvailable;
     [ObservableProperty] private bool _hdrEnable;
     [ObservableProperty] private bool _vrrEnable;
+    [ObservableProperty] private bool _lowResourceMode;
+    private GamingResources GamingPolicy => new(LowResourceMode);
     [ObservableProperty] private bool _focusModeEnabled = true;
     [ObservableProperty] private bool _rdr2DisplaySyncEnabled;
     [ObservableProperty] private MonitorRowViewModel? _selectedMonitor;
@@ -118,7 +120,7 @@ public partial class MainViewModel : ObservableObject
     }
     partial void OnIsConsoleActiveChanged(bool value)
     {
-        ScheduleLaunchLogos();
+        UpdateHomeArt();
         if (!value) ClearResumeGameTarget();
         UpdateBatteryPolling();
         OnPropertyChanged(nameof(IsIdle));
@@ -401,6 +403,7 @@ public partial class MainViewModel : ObservableObject
             ApplyTv(config.Tv);
             HdrEnable = config.HdrEnable;
             VrrEnable = config.VrrEnable;
+            LowResourceMode = config.LowResourceMode;
             FocusModeEnabled = config.FocusModeEnabled;
             Rdr2DisplaySyncEnabled = config.Rdr2DisplaySyncEnabled;
             CheckUpdates = config.CheckUpdates;
@@ -626,6 +629,17 @@ public partial class MainViewModel : ObservableObject
     partial void OnSelectedHideStrategyChanged(ComboOption? value) => SettingChanged();
     partial void OnHdrEnableChanged(bool value) { SettingChanged(); OnPropertyChanged(nameof(HdrText)); }
     partial void OnVrrEnableChanged(bool value) { SettingChanged(); OnPropertyChanged(nameof(VrrText)); }
+    partial void OnLowResourceModeChanged(bool value)
+    {
+        if (_applying || IsLoading) return;
+        SettingChanged();
+        UpdateBatteryPolling();
+        UpdateHomeArt();
+        if (!IsConsoleActive || !IsRtssInstalled) return;
+        var layout = ReadFpsOverlayLayout();
+        if (RtssOverlay.NeedsHardware(FpsOverlayStyle, layout))
+            _ = Engine.Rtss.ChangeOverlayAsync(FpsOverlayStyle, layout, value);
+    }
     partial void OnFocusModeEnabledChanged(bool value) => SettingChanged();
     partial void OnRdr2DisplaySyncEnabledChanged(bool value) => SettingChanged();
     partial void OnSelectedLaunchChanged(ComboOption? value)
@@ -1050,6 +1064,7 @@ public partial class MainViewModel : ObservableObject
             FpsOverlayLayout = ReadFpsOverlayLayout(),
             HdrEnable = HdrEnable,
             VrrEnable = VrrEnable,
+            LowResourceMode = LowResourceMode,
             FocusModeEnabled = FocusModeEnabled,
             Rdr2DisplaySyncEnabled = Rdr2DisplaySyncEnabled,
             ConsoleTourDone = _loadedConfig.ConsoleTourDone,

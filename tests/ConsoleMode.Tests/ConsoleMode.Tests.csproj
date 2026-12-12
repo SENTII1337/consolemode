@@ -34,6 +34,7 @@
     <Compile Include="../../src/ConsoleMode/Services/PlaynitePaths.cs" Link="PlaynitePaths.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerConnectPolicy.cs" Link="ControllerConnectPolicy.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerActivity.cs" Link="ControllerActivity.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/GamingResources.cs" Link="GamingResources.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PlayniteExitPolicy.cs" Link="PlayniteExitPolicy.cs" />
     <Compile Include="../../src/ConsoleMode/Services/CustomApp.cs" Link="CustomApp.cs" />
     <Compile Include="../../src/ConsoleMode/Services/CustomProcessWatch.cs" Link="CustomProcessWatch.cs" />

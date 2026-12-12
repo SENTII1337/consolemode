@@ -251,7 +251,7 @@ public sealed partial class ConsoleEngine
                 AppLog.Write(rtss.Message);
         }
 
-        Rtss.BeginOverlay(config.FpsOverlay, config.FpsOverlayLayout);
+        Rtss.BeginOverlay(config.FpsOverlay, config.FpsOverlayLayout, config.LowResourceMode);
 
         if (config.FocusModeEnabled) OnUi(() => FocusMode.Prepare());
         ready = RequireGameScreen(saved.FocusMonitor);

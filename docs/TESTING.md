@@ -355,6 +355,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Iniciar Big Picture, Playnite e um aplicativo personalizado diretamente e pelo menu da TV. Conferir a tela, a posição da janela, HDR e o retorno depois de fechar o iniciador.
 - [ ] Repetir com a mesa já desconectada, depois com uma troca rápida e uma demorada. Verificar que o iniciador só abre na tela principal confirmada, inclusive se a numeração mudar. Validar também a estratégia DDC/CI em separado.
 
+## Modo de baixo consumo de recursos
+
+- [ ] Abra uma configuração de uma versão anterior. Confira que **Sistema → Extras opcionais → Modo de baixo consumo de recursos** está desativado e que o contador e o fundo continuam configurados. Ative a opção com o controle, reinicie e confirme a escolha.
+- [ ] Com capas da Steam e depois com uma imagem própria, inicie uma sessão direta e outra pelo menu nativo. Passe para o jogo durante a leitura das capas. Volte ao Início várias vezes e confirme que o fundo e os ícones dos blocos reaparecem sem imagens antigas.
+- [ ] Com RTSS em Detalhado, confira a primeira leitura após cerca de 1 s e as demais a cada 3 s. Alterne para Somente FPS e de volta. O FPS e o tempo de quadro devem continuar acompanhando o jogo. Confira o limite e o comportamento do Afterburner.
+- [ ] Compare as leituras de bateria com um controle sem fio durante o jogo (60 s) e com o menu aberto (30 s). Confira o aviso de bateria fraca, a reconexão, os atalhos e a restauração do desktop.
+- [ ] Repita com a opção desativada e compare CPU, memória, tempos de quadro e retorno ao menu na mesma cena e na mesma tela. Registre a resolução e a escala. Não considere o tempo de carga das capas uma medição de FPS.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

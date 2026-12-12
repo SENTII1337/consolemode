@@ -88,6 +88,31 @@ public partial class MainViewModel
     private Task? _backgroundRefresh;
     private int _backgroundRequest;
 
+    private void UpdateHomeArt()
+    {
+        ScheduleLaunchLogos();
+        if (!GamingPolicy.ReleaseHomeArt(Activity))
+        {
+            if (IsMainWindowActive) _ = EnsureBackgroundAsync();
+            return;
+        }
+
+        // A cover scan can finish after the launcher takes focus. Invalidate it before
+        // clearing the bound images, including the small bitmaps kept for instant return.
+        ++_backgroundRequest;
+        _backgroundUiReady = false;
+        _backgroundPendingKey = _backgroundLoadedKey = null;
+        _backgroundRefresh = null;
+        BackgroundCovers = [];
+        BackgroundCustomImage = null;
+        NotifyBackground();
+        foreach (var tile in LaunchTiles)
+        {
+            tile.Logo = null;
+            tile.DrawnAt = 0;
+        }
+    }
+
     public Task EnsureBackgroundAsync()
     {
         _backgroundUiReady = true;

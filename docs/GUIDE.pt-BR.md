@@ -157,6 +157,8 @@ A "Depuração sem fio" com código de pareamento (Android 11+ em celulares) é 
 
 ## Extras opcionais
 
+Ative **Sistema → Extras opcionais → Modo de baixo consumo de recursos** para liberar as capas do Início, o fundo personalizado e os ícones dos blocos quando a janela principal perder o foco durante a sessão. As imagens voltam ao retornar. Depois do primeiro segundo, os dados de hardware do contador são atualizados a cada 3 s. A bateria dos controles é lida a cada minuto durante o jogo e a cada 30 s com um menu em primeiro plano. FPS, tempo de quadro e atalhos mantêm o ritmo normal. A opção vem desativada.
+
 ### HDR
 
 Antes de alterar o HDR na sessão, o Console Mode salva o estado inicial e o caminho do dispositivo em `hdr_backup.json`. Se a tela estiver ausente após uma queda, reconecte-a e escolha **Restaurar setup** na bandeja. Telas duplicadas que usam a mesma origem precisam estar no modo estendido para identificar o destino.

@@ -288,6 +288,8 @@
   "CustomAppMissing": "Choose the app to open (an .exe file).",
   "CustomAppNotExe": "{0} is not an .exe file. Choose the app to open.",
   "CustomAppNotFound": "Could not find {0}. Choose the app again.",
+  "LowResourceLabel": "Low resource mode",
+  "LowResourceDescription": "During a session, release Home images in the background and refresh hardware data every 3 s. FPS and controller shortcuts keep their usual timing.",
   "FpsOverlayCard": "FPS counter",
   "FpsOverlayExternal": "Afterburner (leave as is)",
   "FpsOverlayOff": "Off (hide everything)",
