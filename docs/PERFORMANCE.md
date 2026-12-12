@@ -9,6 +9,19 @@ starting a session.
 
 ## Deterministic checks
 
+The launch icon check compared the box filter in `5dbfe58` with the row-based version
+in a separate .NET 8.0.428 Release process on Windows x64. With seed 630, all 1,000
+random source and target size pairs produced byte-identical BGRA output. For a
+256 × 256 source, each of three rounds used ten warm-ups then 50 calls. The table
+shows managed bytes per call on the measuring thread. The last column rents the
+input to the bitmap copy and copies into a preallocated destination. WinUI bitmap
+creation, the first pool rent, native allocations and game frame time are outside it.
+
+| Target pixels | Previous filter | Row filter with new output | Row filter with pooled output |
+| --- | ---: | ---: | ---: |
+| 73 × 73 | 619,384 | 21,344 | 0 |
+| 146 × 146 | 1,281,344 | 85,288 | 0 |
+
 The custom launcher asks Windows for [limited query and synchronization rights](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights).
 The [zero-time process wait](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject)
 returns immediately. A protected process can still keep the session open by name.

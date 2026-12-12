@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Home launcher logos reuse small work buffers when scaled for different display sizes, reducing allocations while resizing the window or switching to the TV. (PR pending)
+
 - Per-game profiles now also work with the explicit Process to watch on a custom app, including a game started through Epic Games Launcher. Steam keeps priority, and games in different folders have separate profiles. (PR pending)
 
 - Custom apps now use one process handle during play, limit searches for launcher hand-offs and verify the owner before moving a window. An ambiguous launch can still be ended from the menu or tray. (PR pending)

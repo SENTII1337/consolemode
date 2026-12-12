@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Os ícones dos iniciadores na tela inicial reutilizam pequenos buffers ao mudar de tamanho, reduzindo as alocações ao redimensionar a janela ou trocar para a TV. (PR pendente)
+
 - Os perfis por jogo também funcionam com o campo Processo a acompanhar de um aplicativo personalizado, inclusive para jogos abertos pelo Epic Games Launcher. A Steam tem prioridade e jogos em pastas diferentes têm perfis separados. (PR pendente)
 
 - Os aplicativos personalizados agora usam um único identificador de processo durante a partida, limitam as buscas pelo programa aberto pelo launcher e verificam a janela antes de movê-la. Em caso de dúvida, ainda é possível encerrar pelo menu ou pela bandeja. (PR pendente)

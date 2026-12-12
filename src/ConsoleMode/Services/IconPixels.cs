@@ -1,3 +1,5 @@
+using System.Buffers;
+
 namespace ConsoleMode.Services;
 
 /// <summary>
@@ -59,36 +61,72 @@ public static class IconPixels
     /// </summary>
     public static byte[] Shrink(byte[] pixels, int width, int height, int newWidth, int newHeight)
     {
+        if (width <= 0 || height <= 0 || newWidth <= 0 || newHeight <= 0 || (long)width * height > pixels.Length / 4) return [];
         if (newWidth >= width && newHeight >= height) return pixels;
-        // Across first (each row to the new width), then down (each column to the new height).
         newWidth = Math.Min(newWidth, width);
         newHeight = Math.Min(newHeight, height);
-        var across = new double[newWidth * height * 4];
-        for (var y = 0; y < height; y++)
-            for (var x = 0; x < newWidth; x++)
+        var result = GC.AllocateUninitializedArray<byte>(newWidth * newHeight * 4);
+        ShrinkInto(pixels, width, height, newWidth, newHeight, result);
+        return result;
+    }
+
+    /// <summary>Write to caller-owned storage. The UI can return its byte buffer
+    /// immediately after copying into the WriteableBitmap.</summary>
+    internal static void ShrinkInto(ReadOnlySpan<byte> pixels, int width, int height,
+        int newWidth, int newHeight, Span<byte> result)
+    {
+        if (newWidth <= 0 || newHeight <= 0 || newWidth > width || newHeight > height
+            || (long)width * height > pixels.Length / 4 || (long)newWidth * newHeight > result.Length / 4)
+            throw new ArgumentException("Dimensões inválidas para o ícone.");
+        if (width == newWidth && height == newHeight)
+        {
+            pixels[..(width * height * 4)].CopyTo(result);
+            return;
+        }
+        var stride = newWidth * 4;
+
+        // A source row can overlap two adjacent output rows. Keep the last
+        // horizontal pass and a running vertical sum, never a full double image.
+        var workspace = ArrayPool<double>.Shared.Rent(checked(stride * 2));
+        try
+        {
+            var row = workspace.AsSpan(0, stride);
+            var sums = workspace.AsSpan(stride, stride);
+            var cached = -1;
+            for (var y = 0; y < newHeight; y++)
             {
-                var (first, last, start, end) = Covered(x, width, newWidth);
+                var (first, last, start, end) = Covered(y, height, newHeight);
+                sums.Clear();
                 for (var i = first; i <= last; i++)
                 {
+                    if (i != cached)
+                    {
+                        ShrinkRow(pixels.Slice(i * width * 4, width * 4), width, row, newWidth);
+                        cached = i;
+                    }
                     var weight = Math.Min(end, i + 1) - Math.Max(start, i);
-                    for (var c = 0; c < 4; c++) across[(y * newWidth + x) * 4 + c] += weight * pixels[(y * width + i) * 4 + c];
+                    for (var j = 0; j < stride; j++) sums[j] += weight * row[j];
                 }
-                for (var c = 0; c < 4; c++) across[(y * newWidth + x) * 4 + c] /= end - start;
+                for (var j = 0; j < stride; j++)
+                    result[y * stride + j] = (byte)Math.Clamp(Math.Round(sums[j] / (end - start)), 0, 255);
             }
-        var result = new byte[newWidth * newHeight * 4];
-        for (var y = 0; y < newHeight; y++)
-        {
-            var (first, last, start, end) = Covered(y, height, newHeight);
-            for (var x = 0; x < newWidth; x++)
-                for (var c = 0; c < 4; c++)
-                {
-                    var sum = 0.0;
-                    for (var i = first; i <= last; i++)
-                        sum += (Math.Min(end, i + 1) - Math.Max(start, i)) * across[(i * newWidth + x) * 4 + c];
-                    result[(y * newWidth + x) * 4 + c] = (byte)Math.Clamp(Math.Round(sum / (end - start)), 0, 255);
-                }
         }
-        return result;
+        finally { ArrayPool<double>.Shared.Return(workspace); }
+    }
+
+    private static void ShrinkRow(ReadOnlySpan<byte> pixels, int width, Span<double> row, int newWidth)
+    {
+        row.Clear();
+        for (var x = 0; x < newWidth; x++)
+        {
+            var (first, last, start, end) = Covered(x, width, newWidth);
+            for (var i = first; i <= last; i++)
+            {
+                var weight = Math.Min(end, i + 1) - Math.Max(start, i);
+                for (var c = 0; c < 4; c++) row[x * 4 + c] += weight * pixels[i * 4 + c];
+            }
+            for (var c = 0; c < 4; c++) row[x * 4 + c] /= end - start;
+        }
     }
 
     /// <summary>The source pixels new pixel <paramref name="index"/> covers, shrinking <paramref name="from"/> to <paramref name="to"/>.</summary>

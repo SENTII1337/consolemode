@@ -3,6 +3,7 @@ using Xunit;
 
 namespace ConsoleMode.Tests;
 
+[Collection(nameof(AllocationMeasurements))]
 public class IconShrinkTests
 {
     private static byte[] Solid(int width, int height, byte b, byte g, byte r, byte a)
@@ -48,6 +49,40 @@ public class IconShrinkTests
         var shrunk = IconPixels.Shrink(pixels, 8, 1, 2, 1);
         Assert.Equal(191, shrunk[3]);
         Assert.Equal(0, shrunk[7]);
+    }
+
+    [Fact]
+    public void Adjacent_destination_rows_share_fractional_source_rows_without_carrying_over_colour()
+    {
+        var pixels = new byte[3 * 3 * 4];
+        for (var i = 0; i < 9; i++) pixels[4 * i + 3] = (byte)(i * 9);
+        var output = Enumerable.Repeat(byte.MaxValue, 18).ToArray();
+        IconPixels.ShrinkInto(pixels, 3, 3, 2, 2, output);
+        Assert.Equal(new byte[] { 0, 0, 0, 12, 0, 0, 0, 24, 0, 0, 0, 48, 0, 0, 0, 60, 255, 255 }, output);
+        IconPixels.ShrinkInto(new byte[36], 3, 3, 2, 2, output);
+        Assert.Equal(new byte[16], output[..16]);
+    }
+
+    [Fact]
+    public void Invalid_shapes_and_truncated_buffers_do_not_produce_an_image()
+    {
+        Assert.Empty(IconPixels.Shrink([], 4, 4, 1, 1));
+        Assert.Empty(IconPixels.Shrink([1, 2, 3, 4], int.MaxValue, int.MaxValue, 1, 1));
+        Assert.Throws<ArgumentException>(() => IconPixels.ShrinkInto(new byte[16], 2, 2, 1, 1, new byte[3]));
+        Assert.Throws<ArgumentException>(() => IconPixels.ShrinkInto(new byte[15], 2, 2, 1, 1, new byte[4]));
+    }
+
+    [Fact]
+    public void Reusing_the_output_does_not_allocate_an_intermediate_image_per_logo()
+    {
+        var pixels = Solid(256, 256, 0, 64, 128, 255);
+        var output = new byte[146 * 146 * 4];
+        IconPixels.ShrinkInto(pixels, 256, 256, 146, 146, output);
+        var start = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 20; i++) IconPixels.ShrinkInto(pixels, 256, 256, 146, 146, output);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+        Assert.True(allocated < output.Length, $"Allocated {allocated} bytes");
+        Assert.Equal(new byte[] { 0, 64, 128, 255 }, output[^4..]);
     }
 
     [Fact]

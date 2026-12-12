@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices.WindowsRuntime;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -93,10 +94,17 @@ public partial class MainViewModel
     private void ShowLaunchLogo(LaunchTile tile, IconBitmap logo)
     {
         var (width, height) = IconPixels.FitInside(logo.Width, logo.Height, (int)Math.Ceiling(LaunchLogoShown * _logoScale));
-        var pixels = IconPixels.Shrink(logo.Pixels, logo.Width, logo.Height, width, height);
-        var image = new WriteableBitmap(width, height);
-        using (var stream = image.PixelBuffer.AsStream()) stream.Write(pixels);
-        tile.Logo = image;
+        if (width <= 0 || height <= 0) return;
+        var size = width * height * 4;
+        var pixels = ArrayPool<byte>.Shared.Rent(size);
+        try
+        {
+            IconPixels.ShrinkInto(logo.Pixels, logo.Width, logo.Height, width, height, pixels);
+            var image = new WriteableBitmap(width, height);
+            using (var stream = image.PixelBuffer.AsStream()) stream.Write(pixels, 0, size);
+            tile.Logo = image;
+        }
+        finally { ArrayPool<byte>.Shared.Return(pixels); }
     }
 
     /// <summary>A package's logo file as premultiplied BGRA, no larger than <see cref="LaunchLogoSize"/>.</summary>

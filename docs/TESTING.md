@@ -285,6 +285,11 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Retire o nome do processo, deixe a descoberta automática e confira que o perfil do aplicativo personalizado não é aplicado. Confira também o acesso a perfis Steam antigos.
 - [ ] Reinicie o processo dentro dos oito segundos de tolerância. Durante a ausência temporária ele deve manter os ajustes e recusar um novo salvamento. Depois de voltar ao menu nativo, inicie outro aplicativo e confira a restauração do perfil anterior.
 
+## Ícones dos iniciadores na TV
+
+- [ ] Alterne a janela entre 1080p e 4K e entre telas com escalas de 100%, 150% e 200%. Confira ícones quadrados, retangulares, com transparência e com fundo escuro. Verifique a nitidez ao mover o foco.
+- [ ] Mude rapidamente o tamanho da janela, o idioma e o caminho do Playnite. Confira que as bordas não ficam cortadas, que cada ícone aparece no bloco correto e que o símbolo padrão aparece quando não há ícone.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.
