@@ -61,6 +61,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Ligar a TV após abrir as configurações. Iniciar com a TV já em 4K a 120 Hz e como principal. Confirmar que o modo igual não é reaplicado. Repetir com 119 Hz e conferir a solicitação de 120 Hz.
 - [ ] Interromper a detecção de um monitor ativo antes da captura. Se o Windows não informar o modo ou a tela principal, conferir o aviso e que as demais telas não foram desligadas.
 
+## Identidade e modo das telas na volta à mesa
+
+- [ ] Desligar a TV durante a sessão e conectar outro monitor que receba o número antigo dela. Com o ID salvo, confirmar que o outro monitor não é desligado nem recebe o modo da TV.
+- [ ] Restaurar com um monitor original desconectado. Conferir que a tela de jogo permanece ativa. Reconectar e repetir a restauração. Conferir o principal, as posições, a rotação e a frequência.
+- [ ] Verificar com o driver que informa 119 Hz ao pedir 120 Hz. Não deve haver reaplicação em sequência apenas pela diferença de 1 Hz. Conferir também o caso de 60 Hz no lugar de 120 Hz.
+- [ ] Com duas telas no modo Duplicar que compartilham um único nome de origem, conferir que a sessão não inicia com um backup ambíguo.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

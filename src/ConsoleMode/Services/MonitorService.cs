@@ -84,13 +84,8 @@ public sealed class MonitorService
         AtomicFile.WriteText(AppPaths.BackupMonitorMeta, JsonSerializer.Serialize(meta, JsonUtil.Options));
     }
 
-    /// <param name="rename">
-    /// Saved name → current name (<see cref="DisplayIdentity.CurrentNames"/>), applied to what the backup's meta file
-    /// says only: those names are from the moment of the backup, while the session's own may already be current.
-    /// </param>
-    public MonitorRestoreContext GetRestoreContext(ConsoleRuntimeState state, IReadOnlyDictionary<string, string>? rename = null)
+    public MonitorRestoreContext GetRestoreContext(ConsoleRuntimeState state)
     {
-        string Now(string name) => rename is not null && rename.TryGetValue(name, out var current) ? current : name;
         var ctx = new MonitorRestoreContext
         {
             OriginalPrimary = state.OriginalPrimary,
@@ -105,10 +100,10 @@ public sealed class MonitorService
         {
             var meta = JsonSerializer.Deserialize<MonitorBackupMeta>(File.ReadAllText(AppPaths.BackupMonitorMeta), JsonUtil.Options);
             if (meta is null) return ctx;
-            if (!string.IsNullOrWhiteSpace(meta.OriginalPrimary)) ctx.OriginalPrimary = Now(meta.OriginalPrimary);
+            if (!string.IsNullOrWhiteSpace(meta.OriginalPrimary)) ctx.OriginalPrimary = meta.OriginalPrimary;
             ctx.FocusWasInactive = meta.FocusWasInactive;
-            if (!string.IsNullOrWhiteSpace(meta.FocusMonitor)) ctx.FocusMonitor = Now(meta.FocusMonitor);
-            if (meta.HideMonitors.Count > 0) ctx.HideMonitors = [.. meta.HideMonitors.Select(Now)];
+            if (!string.IsNullOrWhiteSpace(meta.FocusMonitor)) ctx.FocusMonitor = meta.FocusMonitor;
+            if (meta.HideMonitors is { Count: > 0 }) ctx.HideMonitors = [.. meta.HideMonitors];
             if (!string.IsNullOrWhiteSpace(meta.HideStrategy)) ctx.HideStrategy = meta.HideStrategy;
         }
         catch { /* keep in-memory context */ }
@@ -126,154 +121,127 @@ public sealed class MonitorService
             return result;
         }
 
-        var savedSpecs = GetBackupMonitorSpecs(AppPaths.BackupMonitorConfig);
-        var inventory = CurrentLayout().Select(m => (m.MonitorId, m.Name)).ToList();
-        var backupSpecs = DisplayIdentity.RemapLayoutNames(savedSpecs, inventory);
-        if (!DesktopSnapshot.CanRestore(savedSpecs) || !DesktopSnapshot.CanRestore(backupSpecs))
+        var saved = GetBackupMonitorSpecs(AppPaths.BackupMonitorConfig);
+        if (!DesktopSnapshot.CanRestore(saved))
         {
             result.Success = false;
             result.Issues.Add("Backup de telas incompleto ou sem nenhuma tela ativa. Mantendo a imagem atual.");
             return result;
         }
-        var rename = DisplayIdentity.CurrentNames(savedSpecs, inventory);
-        var ctx = GetRestoreContext(state, rename);
-        var moved = rename.Where(kv => !string.Equals(kv.Key, kv.Value, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (moved.Count > 0)
-            AppLog.Write($"Restore: telas com outro nome desde o backup: {string.Join(", ", moved.Select(kv => $"{kv.Key} → {kv.Value}"))}");
-        AppLog.Write($"Restore: iniciando (primário={ctx.OriginalPrimary}, foco={ctx.FocusMonitor}, focoInativo={ctx.FocusWasInactive}, esconder={string.Join('+', ctx.HideMonitors)})");
 
-        if (ctx.HideStrategy == "turnOff" && ctx.HideMonitors.Count > 0)
+        var context = GetRestoreContext(state);
+        DisplayRestorePlan Read() => DisplayRestorePlan.Create(saved, context, CurrentLayout());
+        var plan = Read();
+        if (plan.PowerOn.Count > 0)
         {
-            foreach (var name in ctx.HideMonitors.Distinct())
-                _backend.PowerOn(name);
+            foreach (var name in plan.PowerOn) _backend.PowerOn(name);
             Thread.Sleep(300);
+            plan = Read();
         }
 
-        // Screens that were on before the session come back; the ones that were off (the TV, usually) stay off.
-        var monitorsToVerify = backupSpecs
-            .Where(kv => IsBackupSpecActive(kv.Value))
-            .Select(kv => kv.Key)
-            .ToList();
-        var monitorsToDisable = backupSpecs
-            .Where(kv => !IsBackupSpecActive(kv.Value))
-            .Select(kv => kv.Key)
-            .ToList();
-        if (ctx.FocusWasInactive && !string.IsNullOrWhiteSpace(ctx.FocusMonitor) &&
-            !monitorsToVerify.Contains(ctx.FocusMonitor, StringComparer.OrdinalIgnoreCase) &&
-            !monitorsToDisable.Contains(ctx.FocusMonitor, StringComparer.OrdinalIgnoreCase))
+        // Re-read identities after each change. An unplugged screen must never be
+        // replaced by the one that happens to have inherited its old display number.
+        for (var attempt = 0; !plan.Ready && attempt < 3; attempt++)
         {
-            monitorsToDisable.Add(ctx.FocusMonitor);
-        }
-
-        // 1. Re-attach only the screens that were on. Enabling the ones that were off too (as 1.5's tool did)
-        //    made Windows lay them out and then re-flow everything when they were detached again.
-        var restored = true;
-        if (monitorsToVerify.Count > 0)
-        {
-            _backend.Enable(monitorsToVerify);
-
-            if (!WaitMonitorsActive(monitorsToVerify))
+            if (attempt == 0)
             {
-                foreach (var name in monitorsToVerify)
-                    _backend.Enable([name]);
-                if (!WaitMonitorsActive(monitorsToVerify, 3000))
-                {
-                    AppLog.Write($"Restore: /enable não confirmou todos ({string.Join('+', monitorsToVerify)}); usando ExtendAll");
-                    CcdHelper.ExtendAll();
-                    if (!WaitMonitorsActive(monitorsToVerify))
-                    {
-                        restored = false;
-                        result.Issues.Add($"Nem todos os monitores foram reativados: {string.Join(", ", monitorsToVerify)}");
-                    }
-                }
+                if (plan.Enable.Count > 0) _backend.Enable(plan.Enable);
             }
-        }
-
-        // 2. Detach the screens that were off BEFORE placing the others: while the TV is still part of the
-        //    desktop, Windows keeps the positions around it and moves the other screens when it goes. If the
-        //    originals didn't come back, the TV is the only picture left: leave it on.
-        //    The primary goes back first: Windows refuses to detach the primary screen (the TV, during the session).
-        if (!string.IsNullOrWhiteSpace(ctx.OriginalPrimary))
-        {
-            backupSpecs.TryGetValue(ctx.OriginalPrimary, out var primarySpec);
-            if (!RestorePrimaryWithRetry(ctx.OriginalPrimary, primarySpec))
-                result.Issues.Add($"Não foi possível restaurar o primário para {ctx.OriginalPrimary}");
-        }
-
-        if (restored)
-        {
-            AppLog.Write($"Restore: telas que voltam a ficar desligadas: {(monitorsToDisable.Count == 0 ? "nenhuma" : string.Join('+', monitorsToDisable))}");
-            // A refusal here is tried again below; only a screen still on at the end is a problem.
-            foreach (var name in monitorsToDisable)
+            else if (attempt == 1)
             {
-                if (string.Equals(name, ctx.OriginalPrimary, StringComparison.OrdinalIgnoreCase)) continue;
-                DisableWithRetry(name);
+                foreach (var name in plan.Enable)
+                    if (Read().Enable.Contains(name)) _backend.Enable([name]);
             }
-        }
-        else
-        {
-            AppLog.Write("Restore: telas originais não voltaram; a tela de jogo fica ligada para não ficar sem imagem");
+            else if (plan.Missing.Count == 0) CcdHelper.ExtendAll();
+            else break;
+            plan = WaitForPlan(Read, p => p.Ready || (p.Enable.Count > 0 && plan.Enable.Count == 0),
+                attempt == 1 ? 3000 : 6000);
         }
 
-        // 3. Every position and mode of the backup in one go, and check that it stuck.
-
-        const int layoutAttempts = 3;
-        for (var attempt = 1; attempt <= layoutAttempts; attempt++)
+        if (plan.Ready)
         {
-            _backend.LoadLayout(AppPaths.BackupMonitorConfig);
+            plan = RestorePrimary(Read, plan);
+            plan = DetachExtras(Read, plan);
+        }
+        // Positions and modes go back together. The driver can round a video rate
+        // down by one Hz, or bring a detached screen back when it applies the layout.
+        for (var attempt = 1; plan.Ready && attempt <= 3; attempt++)
+        {
+            if (plan.Misplaced.Count == 0 && plan.WrongModes.Count == 0) break;
+            _backend.LoadLayout(plan.Active);
             Thread.Sleep(800);
-            var wrong = LayoutMismatches(backupSpecs);
-            if (wrong.Count == 0) break;
-            AppLog.Write($"Restore: posições fora do backup em {string.Join('+', wrong)} (tentativa {attempt}/{layoutAttempts})");
+            plan = WaitForPlan(Read, p => p.Ready, 2500);
+            if (plan.WrongModes.Count > 0 || plan.Misplaced.Count > 0)
+                AppLog.Write($"Restore: modo ou posição fora do backup (tentativa {attempt}/3)");
         }
 
-        // LoadLayout applies the registry's display settings, and a screen that was just detached (the TV) can
-        // come back with them: detach it again. Doing that can move the others, so the positions are put back
-        // by CCD, which only touches the screens that are on and never brings a detached one back.
-        if (restored)
+        if (plan.Ready && plan.Disable.Count > 0)
+            plan = DetachExtras(Read, RestorePrimary(Read, plan));
+        if (plan.Ready && plan.Misplaced.Count > 0)
         {
-            for (var round = 1; round <= 2; round++)
-            {
-                var back = monitorsToDisable
-                    .Where(n => !string.Equals(n, ctx.OriginalPrimary, StringComparison.OrdinalIgnoreCase) && IsActiveNow(n))
-                    .ToList();
-                if (back.Count == 0) break;
-                AppLog.Write($"Restore: {string.Join('+', back)} voltou a ligar ao aplicar o layout; desconectando de novo ({round}/2)");
-                foreach (var name in back)
-                    DisableWithRetry(name);
-            }
-            foreach (var name in monitorsToDisable)
-            {
-                if (string.Equals(name, ctx.OriginalPrimary, StringComparison.OrdinalIgnoreCase) || !IsActiveNow(name)) continue;
-                result.Issues.Add($"Não foi possível desconectar {name}");
-            }
-        }
-
-        var misplaced = LayoutMismatches(backupSpecs);
-        if (misplaced.Count > 0)
-        {
-            var code = _backend.SetPositions(SavedPositions(backupSpecs));
+            var code = _backend.SetPositions(SavedPositions(plan.Active));
             AppLog.Write($"Restore: posições acertadas por CCD => {code}");
             Thread.Sleep(600);
-            misplaced = LayoutMismatches(backupSpecs);
-            if (misplaced.Count > 0) result.Issues.Add($"Posição das telas diferente do backup: {string.Join(", ", misplaced)}");
+            plan = Read();
         }
-
-        if (!string.IsNullOrWhiteSpace(ctx.OriginalPrimary))
+        plan = RestorePrimary(Read, plan);
+        if (!plan.Ready)
+            result.Issues.Add($"Nem todos os monitores voltaram. Mantendo a tela de jogo ligada. Pendentes: {string.Join(", ", plan.Missing.Concat(plan.Enable))}");
+        else
         {
-            backupSpecs.TryGetValue(ctx.OriginalPrimary, out var primarySpec);
-            if (!RestorePrimaryWithRetry(ctx.OriginalPrimary, primarySpec))
-                result.Issues.Add($"Primário não confirmado em {ctx.OriginalPrimary} após restaurar o layout");
+            if (!plan.PrimaryRestored) result.Issues.Add($"Primário não confirmado em {plan.Primary}");
+            if (plan.Disable.Count > 0) result.Issues.Add($"Não foi possível desconectar {string.Join(", ", plan.Disable)}");
+            if (plan.Misplaced.Count > 0) result.Issues.Add($"Posição diferente do backup: {string.Join(", ", plan.Misplaced)}");
+            if (plan.WrongModes.Count > 0) result.Issues.Add($"Modo ou rotação diferente do backup: {string.Join(", ", plan.WrongModes)}");
         }
-
         ClearCache();
-        result.Success = result.Issues.Count == 0;
+        result.Success = plan.Complete;
         AppLog.Write(result.Success ? "Restore: concluído com sucesso" : $"Restore: problemas: {string.Join(" | ", result.Issues)}");
         return result;
     }
 
-    private bool IsActiveNow(string name) =>
-        CurrentLayout().Any(m => m.IsActive && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+    private static DisplayRestorePlan WaitForPlan(Func<DisplayRestorePlan> read, Func<DisplayRestorePlan, bool> done, int timeoutMs)
+    {
+        var deadline = Environment.TickCount64 + timeoutMs;
+        while (true)
+        {
+            var plan = read();
+            if (done(plan) || Environment.TickCount64 >= deadline) return plan;
+            Thread.Sleep(400);
+        }
+    }
+
+    private DisplayRestorePlan RestorePrimary(Func<DisplayRestorePlan> read, DisplayRestorePlan plan)
+    {
+        for (var attempt = 1; plan.Ready && !plan.PrimaryRestored && attempt <= 3; attempt++)
+        {
+            if (plan.Primary is not { } name) break;
+            if (attempt == 2) SetPrimaryFromSpec(name, plan.Active[name]);
+            else _backend.SetPrimary(name);
+            plan = WaitForPlan(read, p => p.Ready && p.PrimaryRestored, 4000);
+        }
+        return plan;
+    }
+
+    private DisplayRestorePlan DetachExtras(Func<DisplayRestorePlan> read, DisplayRestorePlan plan)
+    {
+        for (var attempt = 1; plan.CanDetach && attempt <= 3; attempt++)
+        {
+            if (attempt == 1) _backend.Disable(plan.Disable);
+            else
+            {
+                // Check the remaining desktop and target identity even for the fallback.
+                foreach (var name in plan.Disable)
+                {
+                    var current = read();
+                    if (!current.CanDetach || !current.Disable.Contains(name)) break;
+                    AppLog.Write($"Restore: desconectar {name} por CCD => {CcdHelper.DetachDisplay(name)}");
+                }
+            }
+            plan = WaitForPlan(read, p => p.Ready && p.Disable.Count == 0, 4000);
+        }
+        return plan;
+    }
 
     /// <summary>Saved desktop position of every screen that was on.</summary>
     private static Dictionary<string, (int X, int Y)> SavedPositions(Dictionary<string, Dictionary<string, string>> backupSpecs)
@@ -288,16 +256,6 @@ public sealed class MonitorService
         return positions;
     }
 
-    /// <summary>Screens that were on in the backup whose position (or state) is not the saved one right now.</summary>
-    private List<string> LayoutMismatches(Dictionary<string, Dictionary<string, string>> backupSpecs)
-    {
-        var now = CurrentLayout().Select(m =>
-        {
-            ParseLeftTop(m.LeftTop, out var x, out var y);
-            return (m.Name, m.IsActive, x ?? 0, y ?? 0);
-        });
-        return DisplayIdentity.LayoutMismatches(backupSpecs, now);
-    }
 
     public void SetPrimary(string monitorName)
     {
@@ -469,28 +427,6 @@ public sealed class MonitorService
                && DisplayModeMatch.IsSame(width, height, frequency, current.Width, current.Height, current.Frequency);
     }
 
-    private bool RestorePrimaryWithRetry(string monitorName, Dictionary<string, string>? spec, int maxAttempts = 3)
-    {
-        if (GetPrimaryName() == monitorName) return true;
-        for (var attempt = 1; attempt <= maxAttempts; attempt++)
-        {
-            if (attempt == 1)
-            {
-                CcdHelper.SetPrimary(monitorName);
-            }
-            else if (attempt == 2 && spec is not null)
-            {
-                SetPrimaryFromSpec(monitorName, spec);
-            }
-            else
-            {
-                _backend.SetPrimary(monitorName);
-            }
-
-            if (WaitPrimary(monitorName)) return true;
-        }
-        return false;
-    }
 
     private void SetPrimaryFromSpec(string monitorName, Dictionary<string, string> spec)
     {
@@ -506,20 +442,6 @@ public sealed class MonitorService
         _backend.SetPrimary(monitorName);
     }
 
-    private bool DisableWithRetry(string monitorName, int maxAttempts = 3)
-    {
-        for (var attempt = 1; attempt <= maxAttempts; attempt++)
-        {
-            if (attempt == 1) _backend.Disable([monitorName]);
-            else
-            {
-                var code = CcdHelper.DetachDisplay(monitorName);
-                AppLog.Write($"Disable: fallback CCD DetachDisplay({monitorName}) => {code}");
-            }
-            if (WaitInactive(monitorName)) return true;
-        }
-        return false;
-    }
 
     private bool WaitMonitorsActive(IReadOnlyList<string> names, int timeoutMs = 6000)
     {
@@ -544,17 +466,6 @@ public sealed class MonitorService
         return false;
     }
 
-    private bool WaitInactive(string name, int timeoutMs = 4000)
-    {
-        var deadline = Environment.TickCount64 + timeoutMs;
-        do
-        {
-            var screens = CurrentLayout();
-            if (screens.Count > 0 && !screens.Any(m => m.Name == name && m.IsActive)) return true;
-            Thread.Sleep(400);
-        } while (Environment.TickCount64 < deadline);
-        return false;
-    }
 
     private void MarkActive(IReadOnlyList<string> names)
     {

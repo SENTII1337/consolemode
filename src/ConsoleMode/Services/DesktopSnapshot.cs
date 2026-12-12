@@ -9,7 +9,9 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
     public static DesktopSnapshot? Capture(IReadOnlyList<MonitorInfo> screens)
     {
         var primary = screens.FirstOrDefault(m => m.IsActive && m.IsPrimary);
-        if (primary is null) return null;
+        if (primary is null || screens.Count(m => m.IsPrimary && m.IsActive) != 1
+            || screens.DistinctBy(m => m.Name, StringComparer.OrdinalIgnoreCase).Count() != screens.Count)
+            return null;
         var entries = new List<LayoutEntry>(screens.Count);
         foreach (var screen in screens)
         {
@@ -54,7 +56,9 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
             if (string.IsNullOrWhiteSpace(name)
                 || !int.TryParse(spec.GetValueOrDefault("Width"), out var width)
                 || !int.TryParse(spec.GetValueOrDefault("Height"), out var height)
-                || width < 0 || height < 0 || (width == 0) != (height == 0)) return false;
+                || width < 0 || height < 0 || (width == 0) != (height == 0)
+                || (spec.TryGetValue("DisplayOrientation", out var angle)
+                    && (!int.TryParse(angle, out var o) || o is < 0 or > 3))) return false;
             if (width > 0) hasActive = true;
         }
         return hasActive;

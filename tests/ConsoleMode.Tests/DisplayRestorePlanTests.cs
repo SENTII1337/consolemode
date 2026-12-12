@@ -1,0 +1,117 @@
+using ConsoleMode.Models;
+using ConsoleMode.Services;
+
+namespace ConsoleMode.Tests;
+
+public sealed class DisplayRestorePlanTests
+{
+    private static readonly LayoutEntry Desk = new("A", "desk", "123", 32, 3840, 2160, 120, 0, 0);
+    private static readonly LayoutEntry Tv = new("B", "tv", "456", 0, 0, 0, 0, 0, 0);
+
+    private static Dictionary<string, Dictionary<string, string>> Backup(params LayoutEntry[] entries) =>
+        DisplayIdentity.ParseLayout(DisplayIdentity.FormatLayout(entries).Split("\r\n"));
+
+    private static MonitorInfo Screen(string name, string id, bool primary = false, bool active = true,
+        int hz = 120, int width = 3840, int rotation = 0, int x = 0) => new()
+    {
+        Name = name, MonitorId = id, IsPrimary = primary, IsActive = active,
+        ActiveLayout = active ? Desk with
+        {
+            Name = name, MonitorId = id, Width = width, Frequency = hz, Orientation = rotation, PositionX = x
+        } : null
+    };
+
+    private static DisplayRestorePlan Restore(params MonitorInfo[] screens) =>
+        DisplayRestorePlan.Create(Backup(Desk, Tv), new MonitorRestoreContext
+        {
+            OriginalPrimary = "A", FocusMonitor = "B", FocusWasInactive = true,
+            HideStrategy = "turnOff", HideMonitors = ["A"]
+        }, screens);
+
+    [Fact]
+    public void Recheck_after_a_swap_before_detaching_the_tv()
+    {
+        var before = Restore(Screen("A", "desk", active: false), Screen("B", "tv", true));
+        Assert.False(before.CanDetach);
+        Assert.Equal(["A"], before.Enable);
+        var swapped = Restore(Screen("A", "tv", true), Screen("B", "desk"));
+        Assert.Equal("B", swapped.Primary);
+        Assert.Equal(["B"], swapped.PowerOn);
+        Assert.True(swapped.Ready);
+        Assert.False(swapped.CanDetach);
+        var primaryBack = Restore(Screen("A", "tv"), Screen("B", "desk", true));
+        Assert.True(primaryBack.CanDetach);
+        Assert.Equal(["A"], primaryBack.Disable);
+        Assert.False(primaryBack.Complete);
+        Assert.True(Restore(Screen("A", "tv", active: false), Screen("B", "desk", true)).Complete);
+    }
+
+    [Fact]
+    public void A_missing_tv_never_takes_over_a_desktop_screen_or_detaches_an_unrelated_screen()
+    {
+        var desk = Restore(Screen("B", "desk", true));
+        Assert.True(desk.Complete);
+        Assert.Equal("desk", desk.Active["B"]["MonitorID"]);
+        Assert.Empty(desk.Disable);
+        var replacement = Restore(Screen("A", "desk", true), Screen("B", "other"));
+        Assert.True(replacement.Complete);
+        Assert.Empty(replacement.Disable);
+    }
+
+    [Fact]
+    public void An_unavailable_original_screen_is_never_replaced_by_a_new_device_with_its_name()
+    {
+        var plan = Restore(Screen("A", "other", true), Screen("B", "tv"));
+        Assert.Equal(["A"], plan.Missing);
+        Assert.False(plan.Ready);
+        Assert.False(plan.CanDetach);
+        Assert.False(plan.Complete);
+        Assert.Empty(plan.Active);
+        Assert.Empty(plan.PowerOn);
+    }
+
+    [Fact]
+    public void Ambiguous_identity_or_cloned_source_never_allows_detach()
+    {
+        Assert.False(Restore(Screen("A", "desk", true), Screen("B", "tv"), Screen("C", "desk")).Ready);
+        Assert.False(Restore(Screen("A", "desk", true), Screen("B", "tv"), Screen("B", "other")).Ready);
+        Assert.Null(DesktopSnapshot.Capture([Screen("A", "desk", true), Screen("A", "tv")]));
+        Assert.Null(DesktopSnapshot.Capture([Screen("A", "desk", true), Screen("B", "tv", true)]));
+    }
+
+    [Theory]
+    [InlineData(120, 3840, 0, 0, true, true)]
+    [InlineData(119, 3840, 0, 0, true, true)]
+    [InlineData(60, 3840, 0, 0, false, true)]
+    [InlineData(120, 1920, 0, 0, false, true)]
+    [InlineData(120, 3840, 2, 0, false, true)]
+    [InlineData(120, 3840, 0, -1920, true, false)]
+    public void Restore_checks_resolution_refresh_orientation_and_position(int hz, int width, int rotation, int x,
+        bool correctMode, bool correctPosition)
+    {
+        var plan = Restore(Screen("A", "desk", true, hz: hz, width: width, rotation: rotation, x: x));
+        Assert.Equal(correctMode, plan.WrongModes.Count == 0);
+        Assert.Equal(correctPosition, plan.Misplaced.Count == 0);
+        Assert.Equal(correctMode && correctPosition, plan.Complete);
+    }
+
+    [Fact]
+    public void Old_backups_without_rotation_or_identity_still_work_by_name()
+    {
+        var saved = DisplayIdentity.ParseLayout(["[Monitor0]", "Name=A", "Width=3840", "Height=2160"]);
+        var screen = Screen("A", "desk", true, rotation: 2);
+        Assert.True(DisplayRestorePlan.Create(saved, new(), [screen]).Complete);
+        saved["A"]["DisplayOrientation"] = "9";
+        Assert.False(DisplayRestorePlan.Create(saved, new(), [screen]).Ready);
+    }
+
+    [Fact]
+    public void A_tv_absent_at_backup_time_can_only_be_detached_by_its_id()
+    {
+        var context = new MonitorRestoreContext { FocusWasInactive = true, FocusMonitor = "tv" };
+        MonitorInfo[] screens = [Screen("B", "tv"), Screen("A", "desk", true)];
+        Assert.Equal(["B"], DisplayRestorePlan.Create(Backup(Desk), context, screens).Disable);
+        context.FocusMonitor = "B";
+        Assert.Empty(DisplayRestorePlan.Create(Backup(Desk), context, screens).Disable);
+    }
+}

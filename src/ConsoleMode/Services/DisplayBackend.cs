@@ -80,9 +80,8 @@ internal sealed class DisplayBackend
         }
     }
 
-    public void LoadLayout(string path)
+    public void LoadLayout(IReadOnlyDictionary<string, Dictionary<string, string>> specs)
     {
-        var specs = ResolveLayout(DisplayIdentity.ParseLayout(File.ReadAllLines(path)));
         foreach (var (name, spec) in specs)
         {
             int.TryParse(spec.GetValueOrDefault("Width"), out var w);
@@ -99,9 +98,6 @@ internal sealed class DisplayBackend
         var code = NativeDisplays.ApplyPending();
         AppLog.Write($"Telas: layout restaurado => {code}");
     }
-
-    public Dictionary<string, Dictionary<string, string>> ResolveLayout(Dictionary<string, Dictionary<string, string>> specs) =>
-        DisplayIdentity.RemapLayoutNames(specs, ListMonitors().Select(m => (m.MonitorId, m.Name)));
 
     public void Enable(IReadOnlyList<string> names) => NativeDisplays.Enable(names);
     public void Disable(IReadOnlyList<string> names) => NativeDisplays.Disable(names);
