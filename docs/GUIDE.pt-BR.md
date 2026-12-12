@@ -96,6 +96,8 @@ O perfil só restaura as opções que cobre e cujo valor original estava dispon�
 
 ## API de controle local
 
+Depois da configuração inicial, `consolemode://menu` abre a prévia na área de trabalho mesmo com o app fechado. A configuração inicial ou um aviso de recuperação tem prioridade. O menu da sessão também fica na bandeja. Se os pedidos de iniciar e parar chegarem durante o carregamento, o de parar prevalece.
+
 Os links `consolemode://` não dão resposta. Ferramentas que precisam de uma — um agente de controle remoto rodando como serviço do Windows, um plugin de Stream Deck que mostra se o modo console está ligado — podem usar o named pipe `\\.\pipe\ConsoleMode.Control` com o app aberto: envie uma linha JSON e receba outra.
 
 ```

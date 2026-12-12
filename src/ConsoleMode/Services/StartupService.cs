@@ -8,7 +8,7 @@ namespace ConsoleMode.Services;
 /// </summary>
 public static class StartupService
 {
-    public const string TrayArgument = "--tray";
+    public const string TrayArgument = ActivationSignals.TrayArgument;
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "ConsoleMode";
 

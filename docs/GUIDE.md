@@ -96,6 +96,8 @@ A profile only restores settings it covers and for which the original value was 
 
 ## Local control API
 
+Once setup is complete, `consolemode://menu` can open the desktop preview directly even when the app is closed. Setup or a recovery warning takes priority. The tray also has a session menu command. If both start and stop arrive while loading, stop wins.
+
 `consolemode://` links fire and forget. Tools that need an answer — a remote-control agent running as a Windows service, a Stream Deck plugin showing whether console mode is on — can use the named pipe `\\.\pipe\ConsoleMode.Control` while the app is running: send one JSON line, get one back.
 
 ```

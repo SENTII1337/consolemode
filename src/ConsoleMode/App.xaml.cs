@@ -9,22 +9,15 @@ namespace ConsoleMode;
 public partial class App : Application
 {
     private const string InstanceMutexName = @"Local\ConsoleMode.Instance";
-    private const string ShowSignalName = @"Local\ConsoleMode.Show";
-    private const string StartSignalName = @"Local\ConsoleMode.Start";
-    private const string StopSignalName = @"Local\ConsoleMode.Stop";
-    private const string MenuSignalName = @"Local\ConsoleMode.Menu";
+    private const string SignalPrefix = @"Local\ConsoleMode.";
 
     private MainWindow? _window;
     private TrayService? _tray;
     private ControllerHoldWatcher? _shortcuts;
     private ControllerConnectWatcher? _connect;
     private Mutex? _instanceMutex;
-    private EventWaitHandle? _showSignal;
-    private EventWaitHandle? _startSignal;
-    private EventWaitHandle? _stopSignal;
-    private EventWaitHandle? _menuSignal;
+    private ActivationSignals? _signals;
     private ControlPipeService? _control;
-    private readonly List<RegisteredWaitHandle> _signalWaits = [];
 
     public static MainWindow? MainWindowInstance { get; private set; }
     public static MainViewModel? ViewModel { get; private set; }
@@ -47,27 +40,20 @@ public partial class App : Application
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        var cliArgs = Environment.GetCommandLineArgs().Skip(1).ToList();
-        bool HasArg(string name) => cliArgs.Any(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
-        // consolemode://start|stop|show arrives as the only argument (ProtocolService).
-        var protocolAction = cliArgs.Select(ProtocolService.ParseAction).FirstOrDefault(a => a is not null);
-        var autoStart = HasArg(ShortcutService.StartArgument) || protocolAction == ProtocolService.StartAction;
-        var stopRequest = HasArg(ShortcutService.StopArgument) || protocolAction == ProtocolService.StopAction;
-        var menuRequest = protocolAction == ProtocolService.MenuAction;
-        // --tray: launched with Windows; stay in the tray until the user opens the window.
-        var trayOnly = !autoStart && HasArg(StartupService.TrayArgument);
-
-        _instanceMutex = new Mutex(true, InstanceMutexName, out var isFirstInstance);
-        if (!isFirstInstance)
-        {
-            // Hand the request to the running instance (tray) instead of fighting over the screens.
-            if (!trayOnly) SignalRunningInstance(autoStart ? StartSignalName : stopRequest ? StopSignalName : menuRequest ? MenuSignalName : ShowSignalName);
-            Exit();
-            return;
-        }
-
         try
         {
+            var request = ActivationSignals.Parse(Environment.GetCommandLineArgs().Skip(1));
+            _signals = new ActivationSignals(SignalPrefix);
+            _instanceMutex = new Mutex(true, InstanceMutexName, out var isFirstInstance);
+            if (!isFirstInstance)
+            {
+                // Hand the request to the running instance instead of fighting over the screens.
+                _signals.Send(request);
+                DisposeWatchers();
+                Exit();
+                return;
+            }
+
             AppPaths.Initialize();
             CursorHider.RecoverAfterCrash();
             var initial = ConfigService.Read();
@@ -76,7 +62,14 @@ public partial class App : Application
             ControllerInput.Warmup();
             ProtocolService.EnsureRegistered();
             // A protocol URI can contain arbitrary query parameters. Log only the resolved action.
-            var action = autoStart ? "iniciar" : stopRequest ? "restaurar" : menuRequest ? "menu" : trayOnly ? "bandeja" : "mostrar";
+            var action = request switch
+            {
+                ActivationAction.Start => "iniciar",
+                ActivationAction.Stop => "restaurar",
+                ActivationAction.Menu => "menu",
+                ActivationAction.Tray => "bandeja",
+                _ => "mostrar"
+            };
             AppLog.Write($"Início: ação={action}, instalado={AppPaths.IsInstalled}, rtss-cli={AppPaths.HasRtssCli}");
 
             ViewModel = new MainViewModel();
@@ -90,14 +83,11 @@ public partial class App : Application
             };
             MainWindowInstance = _window;
             _tray = new TrayService(_window, ViewModel);
-            ListenForSignals();
-            // same requests as consolemode:// links, plus a status reply (see ControlPipeService)
-            _control = new ControlPipeService(ViewModel, _window.DispatcherQueue, HandleStartRequestAsync, _tray.ShowWindow);
             _window.Closed += (_, _) => DisposeWatchers();
-            WatchGuideButton();
 
             // A stop request with nothing running just opens the window.
-            if (!autoStart && !trayOnly)
+            var interactive = ActivationSignals.ShowOpening(request);
+            if (interactive)
             {
                 // The opening covers the loading; it fades out once InitializeAsync is done.
                 ViewModel.BeginIntro(initial.Settings);
@@ -105,66 +95,65 @@ public partial class App : Application
             }
             try
             {
-                await ViewModel.InitializeAsync(initial, interactive: !autoStart && !trayOnly);
+                await ViewModel.InitializeAsync(initial, interactive);
             }
             finally
             {
                 await ViewModel.FinishIntroAsync();
             }
 
-            if (!autoStart && !trayOnly) await ViewModel.OfferSetupAsync();
+            if (_signals is null) return; // closed while loading
+            request = _signals.TakeInitial(request);
+            _signals.Listen(next => _window.DispatcherQueue.TryEnqueue(() => HandleActivation(next)));
+            _control = new ControlPipeService(ViewModel, _window.DispatcherQueue, HandleStartRequestAsync, _tray.ShowWindow);
+            WatchGuideButton();
 
-            if (autoStart && !await ViewModel.TryAutoStartAsync())
+            if (request == ActivationAction.Tray) return;
+            if (request == ActivationAction.Start && await ViewModel.TryAutoStartAsync()) return;
+            if (request == ActivationAction.Menu && ActivationSignals.CanPreview(
+                initial.Settings.SetupWizardDone, ViewModel.HasMonitors, ViewModel.IsStatusOpen || initial.WarningKey is not null))
+            {
+                if (!ViewModel.IsSessionMenuOpen) ViewModel.ToggleSessionMenu();
+                if (ViewModel.IsSessionMenuOpen) return;
+            }
+            if (!interactive)
             {
                 _window.Activate();
                 await Task.Yield();
-                await ViewModel.OfferSetupAsync();
             }
+            await ViewModel.OfferSetupAsync();
         }
         catch (Exception ex)
         {
             AppLog.Write($"Startup: {ex}");
-            _window?.Activate();
-        }
-    }
-
-    private static void SignalRunningInstance(string signalName)
-    {
-        try
-        {
-            if (EventWaitHandle.TryOpenExisting(signalName, out var handle))
+            if (_window is not null) _window.Activate();
+            else
             {
-                using (handle) handle.Set();
+                DisposeWatchers();
+                Exit();
             }
         }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Instância: não foi possível avisar a instância aberta: {ex.Message}");
-        }
     }
 
-    private void ListenForSignals()
+    private void HandleActivation(ActivationAction action)
     {
-        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName);
-        _startSignal = new EventWaitHandle(false, EventResetMode.AutoReset, StartSignalName);
-        _stopSignal = new EventWaitHandle(false, EventResetMode.AutoReset, StopSignalName);
-        _menuSignal = new EventWaitHandle(false, EventResetMode.AutoReset, MenuSignalName);
-        _signalWaits.Add(ThreadPool.RegisterWaitForSingleObject(_menuSignal, (_, _) =>
-            _window?.DispatcherQueue.TryEnqueue(() => ViewModel?.ToggleSessionMenu()), null, Timeout.Infinite, executeOnlyOnce: false));
-
-        _signalWaits.Add(ThreadPool.RegisterWaitForSingleObject(_showSignal, (_, _) =>
-            _window?.DispatcherQueue.TryEnqueue(() => _tray?.ShowWindow()), null, Timeout.Infinite, executeOnlyOnce: false));
-
-        _signalWaits.Add(ThreadPool.RegisterWaitForSingleObject(_startSignal, (_, _) =>
-            _window?.DispatcherQueue.TryEnqueue(() => _ = HandleStartRequestAsync()), null, Timeout.Infinite, executeOnlyOnce: false));
-
-        _signalWaits.Add(ThreadPool.RegisterWaitForSingleObject(_stopSignal, (_, _) =>
-            _window?.DispatcherQueue.TryEnqueue(() =>
-            {
-                if (ViewModel is null) return;
-                if (ViewModel.IsConsoleActive || ViewModel.IsStarting || ViewModel.IsRestoring) _ = ViewModel.RestoreNowAsync();
-                else _tray?.ShowWindow();
-            }), null, Timeout.Infinite, executeOnlyOnce: false));
+        if (_signals is null || ViewModel is null) return;
+        switch (action)
+        {
+            case ActivationAction.Menu:
+                ViewModel.ToggleSessionMenu();
+                break;
+            case ActivationAction.Start:
+                _ = HandleStartRequestAsync();
+                break;
+            case ActivationAction.Stop when ViewModel.SessionInProgress:
+                _ = ViewModel.RestoreNowAsync();
+                break;
+            case ActivationAction.Stop:
+            case ActivationAction.Show:
+                _tray?.ShowWindow();
+                break;
+        }
     }
 
     /// <summary>Shortcut, protocol or Home button: enter console mode, or show why it couldn't.</summary>
@@ -232,12 +221,8 @@ public partial class App : Application
         _shortcuts?.Dispose();
         _connect?.Dispose();
         _control?.Dispose();
-        foreach (var wait in _signalWaits) wait.Unregister(null);
-        _signalWaits.Clear();
-        _showSignal?.Dispose();
-        _startSignal?.Dispose();
-        _stopSignal?.Dispose();
-        _menuSignal?.Dispose();
+        _signals?.Dispose();
+        _signals = null;
         _tray?.Dispose();
         _instanceMutex?.Dispose();
     }

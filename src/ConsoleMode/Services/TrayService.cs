@@ -13,6 +13,7 @@ public sealed class TrayService : IDisposable
     private readonly MainWindow _window;
     private readonly MainViewModel _vm;
     private readonly MenuFlyoutItem _showItem = new();
+    private readonly MenuFlyoutItem _menuItem = new();
     private readonly MenuFlyoutItem _startItem = new();
     private readonly MenuFlyoutItem _restoreItem = new();
     private readonly MenuFlyoutItem _exitItem = new();
@@ -35,6 +36,8 @@ public sealed class TrayService : IDisposable
         var menu = new MenuFlyout();
         _showItem.Text = LocalizationService.Get("ShowWindow");
         _showItem.Command = new RelayCommand(ShowWindow);
+        _menuItem.Text = LocalizationService.Get("SessionMenuTitle");
+        _menuItem.Command = new RelayCommand(_vm.ToggleSessionMenu);
         _startItem.Text = LocalizationService.Get("TrayEnterConsole");
         _startItem.Command = new AsyncRelayCommand(async () =>
         {
@@ -49,6 +52,7 @@ public sealed class TrayService : IDisposable
             Application.Current.Exit();
         });
         menu.Items.Add(_showItem);
+        menu.Items.Add(_menuItem);
         menu.Items.Add(_startItem);
         menu.Items.Add(_restoreItem);
         menu.Items.Add(new MenuFlyoutSeparator());
@@ -79,6 +83,7 @@ public sealed class TrayService : IDisposable
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         _showItem.Text = LocalizationService.Get("ShowWindow");
+        _menuItem.Text = LocalizationService.Get("SessionMenuTitle");
         _startItem.Text = LocalizationService.Get("TrayEnterConsole");
         _restoreItem.Text = LocalizationService.Get("RestoreSetup");
         _exitItem.Text = LocalizationService.Get("Exit");

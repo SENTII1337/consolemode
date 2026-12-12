@@ -4,9 +4,9 @@ namespace ConsoleMode.Services;
 
 public static class ShortcutService
 {
-    public const string StartArgument = "--start";
+    public const string StartArgument = ActivationSignals.StartArgument;
     /// <summary>Restores the desk from the command line, like consolemode://stop (from PR #23).</summary>
-    public const string StopArgument = "--stop";
+    public const string StopArgument = ActivationSignals.StopArgument;
 
     /// <summary>Creates "Console Mode 1 Click.lnk" on the desktop (a name of its own, so it never
     /// overwrites a regular "Console Mode" shortcut to the app) that runs this exe with --start.</summary>

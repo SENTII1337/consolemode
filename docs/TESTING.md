@@ -317,6 +317,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Desconectar a unidade após carregar os ícones. Tentar abrir o executável tanto pela área de trabalho quanto pelo menu nativo. Verificar o aviso e a preservação das telas. Reconectar e testar novamente. Ao atualizar, o nome e o ícone devem reaparecer.
 - [ ] Trocar ou remover o bloco durante a leitura do arquivo e sair para a bandeja. Verificar que nenhum resultado atrasado altera o bloco novo.
 
+## Links de controle na inicialização
+
+- [ ] Com a configuração concluída, fechar o app por completo e abrir `consolemode://menu`. Conferir a prévia sem animação, alteração de telas ou início de sessão. Repetir com a bandeja aberta e durante uma sessão.
+- [ ] Confirmar que o assistente inicial, um alerta de recuperação ou a ausência de telas mostra a janela principal. O menu não deve cobrir o assistente nem um diálogo de recuperação.
+- [ ] Executar `--tray` e enviar `consolemode://menu` enquanto ainda carrega. Conferir que o menu abre uma única vez. Repetir com `--start` e `--stop` durante o carregamento e conferir que o último impede a troca de telas.
+- [ ] Verificar a tradução do comando do menu da sessão na bandeja após trocar o idioma. Testar também `--tray`, `--start`, `consolemode://show` e os atalhos já existentes.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

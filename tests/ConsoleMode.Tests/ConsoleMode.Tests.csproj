@@ -27,6 +27,7 @@
     <Compile Include="../../src/ConsoleMode/Services/LocalizationService.cs" Link="LocalizationService.cs" />
     <Compile Include="../../src/ConsoleMode/Services/FeedbackService.cs" Link="FeedbackService.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ProtocolService.cs" Link="ProtocolService.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/ActivationSignals.cs" Link="ActivationSignals.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControlProtocol.cs" Link="ControlProtocol.cs" />
     <Compile Include="../../src/ConsoleMode/Services/LocalControlPipe.cs" Link="LocalControlPipe.cs" />
     <Compile Include="../../src/ConsoleMode/Services/OptionCycle.cs" Link="OptionCycle.cs" />

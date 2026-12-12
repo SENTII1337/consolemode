@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Abra o menu da sessão pela bandeja ou diretamente por `consolemode://menu` após a configuração inicial. Os pedidos recebidos ao iniciar aguardam a recuperação e o carregamento das configurações. Parar tem prioridade sobre iniciar. (PR pendente)
+
 - Novo guia em polonês sobre a primeira sessão na TV, pareamento da Samsung, perfis de jogos, recuperação da área de trabalho e controle local. (PR pendente)
 
 - Os blocos personalizados mostram o nome do arquivo de imediato e leem a descrição junto com o ícone enquanto o Início está ativo. Navegar e mudar configurações deixa de consultar os metadados dos executáveis. Um arquivo ausente ainda impede o início antes de alterar a área de trabalho. (PR pendente)

@@ -93,7 +93,7 @@ public partial class MainViewModel
     public void ToggleSessionMenu()
     {
         if (IsSessionMenuOpen) { CloseSessionMenu(); return; }
-        if (_operations.Busy || IsUpdating || IsSessionMenuBusy) return;
+        if (_operations.Busy || IsUpdating || IsLoading || IsSetupWizardOpen || ActiveDialog is not null || IsSessionMenuBusy) return;
 
         IsSessionMenuPreview = !IsConsoleActive;
         _menuMonitorId = (IsConsoleActive ? Engine.State.FocusMonitorId : PreviewMonitor?.StableId) ?? "";

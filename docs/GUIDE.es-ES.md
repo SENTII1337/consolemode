@@ -88,6 +88,8 @@ El perfil solo restaura las opciones que incluye y cuyo valor original estaba di
 
 ## API de control local
 
+Tras la configuración inicial, `consolemode://menu` abre la vista previa en el escritorio aunque la aplicación esté cerrada. La configuración inicial y los avisos de recuperación tienen prioridad. El menú de sesión también está disponible en la bandeja del sistema. Si durante la carga se pide iniciar y detener, prevalece detener.
+
 Los enlaces `consolemode://` se lanzan sin esperar respuesta. Las herramientas que necesitan una respuesta (un agente de control remoto que funciona como servicio de Windows, un plugin de Stream Deck que muestra si el modo consola está activo) pueden usar la canalización con nombre (named pipe) `\\.\pipe\ConsoleMode.Control` mientras la aplicación está abierta: envía una línea JSON y recibe otra.
 
 ```

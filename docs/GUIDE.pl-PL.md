@@ -107,6 +107,8 @@ Przed zgłoszeniem problemu przejrzyj skopiowaną diagnostykę. Usuń prywatne n
 
 ## Sterowanie lokalne
 
+Po pierwszej konfiguracji `consolemode://menu` może otworzyć menu poza sesją także przy zamkniętej aplikacji. Jeśli konfiguracja jest nieukończona lub aplikacja ma ostrzeżenie o odzyskiwaniu, najpierw zobaczysz główne okno. **Menu sesji** jest też dostępne w zasobniku. Gdy w czasie ładowania wpłyną polecenia rozpoczęcia i zakończenia sesji, pierwszeństwo ma zakończenie.
+
 Odnośniki `consolemode://start`, `consolemode://stop` i `consolemode://menu` odpowiednio rozpoczynają sesję, kończą ją lub otwierają menu sesji. Nie zwracają wyniku operacji.
 
 Gdy potrzebujesz odpowiedzi, działająca aplikacja udostępnia lokalny potok nazwany `\\.\pipe\ConsoleMode.Control` dla bieżącego użytkownika i LocalSystem. Wyślij jeden wiersz JSON w UTF-8 z polem `cmd`. Poniższe zapytanie odczytuje stan.

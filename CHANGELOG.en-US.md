@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Open the session menu from the tray or directly with `consolemode://menu` after setup. Commands sent during startup now wait for recovery and settings, with stop taking priority over start. (PR pending)
+
 - Added a Polish guide covering the first TV session, Samsung pairing, game profiles, desktop recovery and local control. (PR pending)
 
 - Custom tiles show file names immediately and fetch descriptions with their icons while Home is active. Scrolling and changing settings no longer read executable metadata. A missing file still blocks its launch before the desktop changes. (PR pending)

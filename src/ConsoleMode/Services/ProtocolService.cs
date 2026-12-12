@@ -3,7 +3,7 @@ using Microsoft.Win32;
 namespace ConsoleMode.Services;
 
 /// <summary>
-/// consolemode:// links (consolemode://start, consolemode://stop, consolemode://show) so
+/// consolemode:// links (start, stop, show and menu) so
 /// shortcuts, Stream Deck buttons, launchers and future widgets can drive the app.
 /// Windows hands the URI to the exe as its first argument; the running instance is then
 /// signalled the same way "--start" is. Registered per user, like StartupService.
@@ -14,7 +14,7 @@ public static class ProtocolService
     public const string StartAction = "start";
     public const string StopAction = "stop";
     public const string ShowAction = "show";
-    /// <summary>Opens the session menu (Stream Deck etc.); ignored when no session is running.</summary>
+    /// <summary>Opens the session menu or its desktop preview.</summary>
     public const string MenuAction = "menu";
 
     private const string ClassKey = @"Software\Classes\" + Scheme;

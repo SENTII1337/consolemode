@@ -88,6 +88,8 @@ Le profil restaure seulement les réglages qu’il contient et dont la valeur in
 
 ## API de contrôle local
 
+Après la configuration initiale, `consolemode://menu` ouvre l’aperçu sur le bureau même si l’application est fermée. La configuration et les avertissements de récupération sont prioritaires. Le menu de session est aussi accessible dans la zone de notification. Si le démarrage et l’arrêt sont demandés pendant le chargement, l’arrêt est prioritaire.
+
 Les liens `consolemode://` s'envoient sans attendre de réponse. Les outils qui ont besoin d'une réponse (un agent de contrôle à distance qui tourne comme service Windows, un plugin Stream Deck qui indique si le mode console est actif) peuvent utiliser le canal nommé `\\.\pipe\ConsoleMode.Control` tant que l'application tourne : envoyez une ligne JSON, recevez-en une en retour.
 
 ```

@@ -88,6 +88,8 @@ Ein Profil stellt nur die darin festgelegten Einstellungen wieder her, deren urs
 
 ## Lokale Steuerungs-API
 
+Nach der Ersteinrichtung öffnet `consolemode://menu` die Vorschau auf dem Desktop auch bei geschlossener App. Einrichtung und Wiederherstellungshinweise haben Vorrang. Das Sitzungsmenü ist auch im Infobereich verfügbar. Treffen beim Laden Start und Stopp ein, hat Stopp Vorrang.
+
 `consolemode://`-Links werden abgeschickt, ohne auf eine Antwort zu warten. Werkzeuge, die eine Antwort brauchen, etwa ein Fernsteuerungs-Agent, der als Windows-Dienst läuft, oder ein Stream-Deck-Plugin, das anzeigt, ob der Konsolenmodus aktiv ist, können die Named Pipe `\\.\pipe\ConsoleMode.Control` nutzen, solange die App läuft: Eine JSON-Zeile senden, eine zurückbekommen.
 
 ```
