@@ -13,6 +13,8 @@ public partial class MainViewModel
     private DispatcherQueueTimer? _batteryTimer;
     private readonly Dictionary<string, LowBatteryAlarm> _batteryAlarms = new(StringComparer.OrdinalIgnoreCase);
     private bool _batteryReading;
+    private bool _batteryReadPending;
+    private ControllerActivity Activity => new(IsMainWindowActive, IsConsoleActive, IsSessionMenuOpen, IsControllerTestOpen);
 
     [ObservableProperty] private bool _hasControllerBattery;
     [ObservableProperty] private string _controllerBatteryGlyph = "";
@@ -25,20 +27,43 @@ public partial class MainViewModel
         _batteryTimer = _dispatcher.CreateTimer();
         _batteryTimer.Interval = BatteryInterval;
         _batteryTimer.Tick += (_, _) => _ = RefreshBatteryAsync();
+        UpdateBatteryPolling();
+    }
+
+    private void UpdateBatteryPolling()
+    {
+        if (_batteryTimer is null || _batteryTimer.IsRunning == Activity.Battery) return;
+        if (!Activity.Battery)
+        {
+            _batteryTimer.Stop();
+            _batteryReadPending = false;
+            return;
+        }
         _batteryTimer.Start();
-        _ = RefreshBatteryAsync();
+        _ = RefreshBatteryAsync(devicesChanged: true);
     }
 
     /// <summary>Reads the batteries off the UI thread, then updates the indicator and the warnings.</summary>
-    private async Task RefreshBatteryAsync()
+    private async Task RefreshBatteryAsync(bool devicesChanged = false)
     {
-        if (_batteryReading) return;
+        if (_batteryTimer?.IsRunning != true) return;
+        if (_batteryReading)
+        {
+            _batteryReadPending |= devicesChanged;
+            return;
+        }
         _batteryReading = true;
         try
         {
-            var readings = await Task.Run(() => ControllerBatteryMonitor.Refresh());
-            ShowBattery(ControllerBattery.Lowest(readings));
-            if (IsConsoleActive) CheckLowBattery(readings);
+            do
+            {
+                _batteryReadPending = false;
+                var readings = await Task.Run(ControllerBatteryMonitor.Refresh);
+                if (!_batteryTimer.IsRunning) return;
+                if (_batteryReadPending) continue;
+                ShowBattery(ControllerBattery.Lowest(readings));
+                if (IsConsoleActive) CheckLowBattery(readings);
+            } while (_batteryReadPending);
         }
         catch (Exception ex)
         {

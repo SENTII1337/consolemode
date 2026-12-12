@@ -22,48 +22,35 @@ public partial class MainViewModel
     {
         IsPickerOpen = false;
         IsRolePanelOpen = false;
-        StartControllerTestReaders();
+        IsControllerTestOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseControllerTest() => IsControllerTestOpen = false;
+
+    private bool _controllerTestReading;
+
+    private void UpdateControllerTest()
+    {
+        if (Activity.Diagnostics == _controllerTestReading) return;
+        if (!Activity.Diagnostics)
+        {
+            _controllerTestTimer?.Stop();
+            _controllerTestReading = false;
+            HidHomeButtonReader.ReleaseDiagnostics();
+            return;
+        }
+        _controllerTestReading = true;
+        HidHomeButtonReader.AcquireDiagnostics();
+        _ = RefreshBatteryAsync();
         ControllerDevicesText = DescribeControllerTestDevices();
         ControllerSampleText = "";
+        _controllerTestTicks = 0;
         _controllerTestTimer ??= _dispatcher.CreateTimer();
         _controllerTestTimer.Interval = TimeSpan.FromMilliseconds(50);
         _controllerTestTimer.Tick -= OnControllerTestTick;
         _controllerTestTimer.Tick += OnControllerTestTick;
         _controllerTestTimer.Start();
-        IsControllerTestOpen = true;
-    }
-
-    [RelayCommand]
-    private void CloseControllerTest()
-    {
-        _controllerTestTimer?.Stop();
-        StopControllerTestReaders();
-        IsControllerTestOpen = false;
-    }
-
-    private bool _controllerTestReading;
-
-    /// <summary>
-    /// While the test is open: every HID collection of the pads is read (to show which usage each button sends) and the
-    /// battery is read once right away, so the list shows what each source says.
-    /// </summary>
-    private void StartControllerTestReaders()
-    {
-        if (_controllerTestReading) return;
-        _controllerTestReading = true;
-        HidHomeButtonReader.AcquireDiagnostics();
-        _ = Task.Run(() =>
-        {
-            try { ControllerBatteryMonitor.Refresh(); }
-            catch (Exception ex) { AppLog.Write($"Teste de controle: bateria: {ex.Message}"); }
-        });
-    }
-
-    private void StopControllerTestReaders()
-    {
-        if (!_controllerTestReading) return;
-        _controllerTestReading = false;
-        HidHomeButtonReader.ReleaseDiagnostics();
     }
 
     /// <summary>The device list and the battery of each source.</summary>
@@ -78,21 +65,13 @@ public partial class MainViewModel
         return hid.Length == 0 ? sample : sample + Environment.NewLine + hid;
     }
 
-    /// <summary>The desktop expander binds IsControllerTestOpen two-way: start/stop the timer with it.</summary>
-    partial void OnIsControllerTestOpenChanged(bool value)
-    {
-        if (value && _controllerTestTimer?.IsRunning != true) OpenControllerTest();
-        else if (!value)
-        {
-            _controllerTestTimer?.Stop();
-            StopControllerTestReaders();
-        }
-    }
+    partial void OnIsControllerTestOpenChanged(bool value) => UpdateControllerTest();
 
     private int _controllerTestTicks;
 
     private void OnControllerTestTick(DispatcherQueueTimer sender, object args)
     {
+        if (!_controllerTestReading) return;
         ControllerSampleText = SampleControllerTest();
         // The device list changes rarely; refresh it about once a second.
         if (++_controllerTestTicks % 20 == 0) ControllerDevicesText = DescribeControllerTestDevices();
@@ -111,7 +90,7 @@ public partial class MainViewModel
         try
         {
             var package = new DataPackage();
-            package.SetText(text);
+            package.SetText(DiagnosticsReport.Redact(text));
             Clipboard.SetContent(package);
             SetStatus(LocalizationService.Get("DiagnosticsCopied"), Microsoft.UI.Xaml.Controls.InfoBarSeverity.Success);
         }

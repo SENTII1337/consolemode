@@ -183,6 +183,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Em um controle de outra marca com botão central padrão, manter o teste aberto, pressionar e soltar vários botões e repetir com apenas um. Comparar a lista com os botões reais e conferir que uma leitura curta não deixa botões presos.
 - [ ] Fechar o teste, reconectar o controle e usar o atalho Home na bandeja. Verificar que o atalho continua disponível sem deixar a tela de teste aberta.
 
+## Atividade em segundo plano e bateria
+
+- [ ] Iniciar na bandeja sem sessão e abrir a janela após um minuto. Confirmar que o nível atual da bateria e os símbolos do controle aparecem. Ocultar a janela com o teste de controle aberto, voltar e verificar a retomada das leituras.
+- [ ] Jogar com a janela escondida e um controle com pouca carga. Conferir o aviso de bateria fraca, inclusive após reconectar um segundo controle.
+- [ ] Abrir o menu da sessão com e sem jogo, trocar de Xbox para DualSense e verificar os símbolos e o nome do controle. Fechar o menu e confirmar que os atalhos globais permanecem ativos.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

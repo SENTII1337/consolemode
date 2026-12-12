@@ -24,7 +24,13 @@ public partial class MainViewModel
     partial void OnIsMainWindowActiveChanged(bool value)
     {
         UpdateSessionPointer();
-        if (value) _ = EnsureBackgroundAsync();
+        UpdateBatteryPolling();
+        UpdateControllerTest();
+        if (value)
+        {
+            DetectController();
+            _ = EnsureBackgroundAsync();
+        }
     }
 
     /// <summary>A session started or ended: what the menu turned on for the pointer goes back to off.</summary>
@@ -53,6 +59,7 @@ public partial class MainViewModel
     partial void OnIsSessionMenuOpenChanged(bool value)
     {
         if (value) OnPropertyChanged(nameof(ControllerMouseHint));
+        UpdateBatteryPolling();
         UpdateSessionPointer();
     }
 

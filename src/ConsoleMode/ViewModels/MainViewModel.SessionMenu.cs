@@ -109,6 +109,8 @@ public partial class MainViewModel
         if (!ControlFsInstalling) ControlFsInstallFailed = false;
         ControlFsJustInstalled = false;
         RefreshJoyChromiumRow();
+        DetectController();
+        RefreshSessionController();
         RefreshSessionHeader();
         StartSessionClock();
         _ = RefreshBatteryAsync();
@@ -180,7 +182,11 @@ public partial class MainViewModel
         SessionClock = DateTime.Now.ToString("HH:mm");
         var started = Engine.State.SessionStartedAt ?? DateTime.Now;
         SessionElapsed = IsSessionMenuPreview ? "" : LocalizationService.Get("SessionElapsed", SessionMenuMath.FormatElapsed(DateTime.Now - started));
-        SessionControllerText = ControllerInput.DetectFamily() switch
+    }
+
+    private void RefreshSessionController()
+    {
+        SessionControllerText = _detectedControllerFamily switch
         {
             ControllerFamily.Xbox => LocalizationService.Get("ControllerXbox"),
             ControllerFamily.PlayStation => LocalizationService.Get("ControllerPlaystation"),

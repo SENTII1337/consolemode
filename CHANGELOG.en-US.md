@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Battery polling now pauses when the app is idle in the tray. Low-battery alerts continue during a session. The live controller test pauses in the background, and the session menu refreshes button hints on device changes. (PR pending)
+
 - Home button readers now reuse their input buffers and copy a diagnostic snapshot only when the controller test requests it. (PR pending)
 
 - Sony, Home button and Bluetooth battery readers share HID discovery. Reconnecting a pad refreshes device information and late reader shutdown no longer removes a new connection's button state. (PR pending)

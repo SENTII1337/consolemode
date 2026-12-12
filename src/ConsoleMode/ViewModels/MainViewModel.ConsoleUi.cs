@@ -90,9 +90,9 @@ public partial class MainViewModel
     /// </summary>
     public void OnControllerPresenceChanged()
     {
-        _ = RefreshBatteryAsync();
-        if (IsConsoleActive) return;
-        DetectController();
+        _ = RefreshBatteryAsync(devicesChanged: true);
+        if (Activity.Hints) DetectController();
+        if (IsSessionMenuOpen) RefreshSessionController();
     }
 
     /// <summary>Startup safety net for pads that enumerate late (Bluetooth, DualSense).</summary>
@@ -101,8 +101,9 @@ public partial class MainViewModel
         foreach (var delay in new[] { 1500, 4000 })
         {
             await Task.Delay(delay);
-            if (ControllerDetected) return;
-            OnControllerPresenceChanged();
+            if (ControllerDetected || !Activity.Hints) return;
+            DetectController();
+            if (IsSessionMenuOpen) RefreshSessionController();
         }
     }
 

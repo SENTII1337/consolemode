@@ -106,6 +106,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnIsConsoleActiveChanged(bool value)
     {
         if (!value) ClearResumeGameTarget();
+        UpdateBatteryPolling();
         OnPropertyChanged(nameof(IsIdle));
         NotifyStartState();
         ResetSessionPointer();
@@ -152,8 +153,11 @@ public partial class MainViewModel : ObservableObject
         // Save the detected defaults so the tray/shortcut work right away.
         if (firstRun && HasMonitors) TrySave(BuildConfig());
         InitializeAppSettings();
-        DetectController();
-        _ = RecheckControllerAsync();
+        if (Activity.Hints)
+        {
+            DetectController();
+            _ = RecheckControllerAsync();
+        }
         StartBatteryPolling();
         if (interactive || IsMainWindowActive) _ = EnsureBackgroundAsync();
         // App offers setup once the opening is gone and the window's XamlRoot is ready.
@@ -162,6 +166,7 @@ public partial class MainViewModel : ObservableObject
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        if (IsSessionMenuOpen) RefreshSessionController();
         OnPropertyChanged(nameof(StartButtonText));
         OnPropertyChanged(nameof(LaunchDescription));
         OnPropertyChanged(nameof(CustomAppName));
