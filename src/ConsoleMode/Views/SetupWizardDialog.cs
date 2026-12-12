@@ -54,11 +54,19 @@ public sealed class SetupWizardDialog : ContentDialog
         Content = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 500 };
         PrimaryButtonClick += Next;
         // Close means cancel; Skip is explicit and persists only completion, without applying the draft.
-        CloseButtonClick += (_, e) => { if (_page > 0 && !_busy) { e.Cancel = true; _page--; Render(); } };
+        CloseButtonClick += (_, e) => e.Cancel = TryGoBack();
         Closing += (_, _) => _lifetime.Cancel();
         Closed += (_, _) => _lifetime.Dispose();
         Opened += async (_, _) => { if (_controlTv) await FindAsync(); };
         Render();
+    }
+
+    internal bool TryGoBack()
+    {
+        if (_page == 0 || _busy) return false;
+        _page--;
+        Render();
+        return true;
     }
 
     private static string T(string key, params object?[] args) => LocalizationService.Get(key, args);

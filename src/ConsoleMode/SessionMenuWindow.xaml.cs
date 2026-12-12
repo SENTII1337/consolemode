@@ -124,7 +124,7 @@ public sealed partial class SessionMenuWindow : Window
         // X / Square: close the highlighted window, or mute on the volume row.
         _navigator.OptionRequested += () =>
         {
-            if (CloseConfirmOverlay.Visibility == Visibility.Visible) return;
+            if (CloseConfirmOverlay.Visibility == Visibility.Visible || ViewModel.IsSessionPickerOpen) return;
             if (!CloseFocusedWindow() && IsVolumeFocused()) ViewModel.ToggleMuteCommand.Execute(null);
         };
         _navigator.BackRequested += () =>
@@ -141,6 +141,7 @@ public sealed partial class SessionMenuWindow : Window
         // before they ever bubble up to Root.
         Root.PreviewKeyDown += (_, e) =>
         {
+            if (_closing) { e.Handled = true; return; }
             if (ViewModel.IsSessionTourOpen)
             {
                 e.Handled = OnTourKey(e.Key);
@@ -201,7 +202,7 @@ public sealed partial class SessionMenuWindow : Window
                 return;
             }
             // Delete closes the highlighted window (the keyboard's X / Square).
-            if (e.Key == Windows.System.VirtualKey.Delete && CloseFocusedWindow()) { e.Handled = true; return; }
+            if (e.Key == Windows.System.VirtualKey.Delete && !ViewModel.IsSessionPickerOpen && CloseFocusedWindow()) { e.Handled = true; return; }
             // The pad's B comes from the navigator's polling; handling GamepadB here too would count it twice.
             if (e.Key is not Windows.System.VirtualKey.Escape) return;
             e.Handled = true;
@@ -238,12 +239,18 @@ public sealed partial class SessionMenuWindow : Window
         Activated += (_, args) =>
         {
             // XamlRoot is null on the very first activation; GetFocusedElement(null) throws.
-            if (args.WindowActivationState != WindowActivationState.Deactivated && Root.XamlRoot is { } root
-                && FocusManager.GetFocusedElement(root) is null)
-                FirstRow.Focus(FocusState.Keyboard);
+            if (!_closing && args.WindowActivationState != WindowActivationState.Deactivated && Root.XamlRoot is not null
+                && _navigator.Focused() is null)
+            {
+                if (CloseConfirmOverlay.Visibility == Visibility.Visible) CancelCloseButton.Focus(FocusState.Keyboard);
+                else if (ViewModel.IsSessionPickerOpen) FocusPickerSelection();
+                else if (!ViewModel.IsSessionTourOpen) FirstRow.Focus(FocusState.Keyboard);
+            }
         };
         Closed += (_, _) =>
         {
+            _closing = true;
+            _closeTimer?.Stop();
             ViewModel.PropertyChanged -= OnViewModelChanged;
             ViewModel.SessionPickerRefocus -= FocusPickerSelection;
             Ui.ColorValuesChanged -= OnColorValuesChanged;
@@ -384,6 +391,9 @@ public sealed partial class SessionMenuWindow : Window
     {
         if (_closing) return;
         _closing = true;
+        _navigator.Stop();
+        _tourTimer?.Stop();
+        Root.IsHitTestVisible = false;
         if (!Animate) { Close(); return; }
         try
         {
@@ -917,6 +927,8 @@ public sealed partial class SessionMenuWindow : Window
     /// <summary>Focus the requested card if it remains; otherwise the card now occupying its old position.</summary>
     private void FocusSwitcherCard(SwitchWindowItem? item, int oldIndex, FocusState focusState)
     {
+        if (_closing || ViewModel.IsSessionTourOpen || ViewModel.IsSessionPickerOpen
+            || CloseConfirmOverlay.Visibility == Visibility.Visible) return;
         var target = item is not null && ViewModel.SwitcherWindows.Contains(item)
             ? item
             : ViewModel.SwitcherWindows.Count == 0 ? null
@@ -964,8 +976,13 @@ public sealed partial class SessionMenuWindow : Window
                     _pickerOpener = FocusManager.GetFocusedElement(xamlRoot) as Control;
                 DispatcherQueue.TryEnqueue(() =>
                 {
+                    if (_closing || ViewModel.IsSessionTourOpen || CloseConfirmOverlay.Visibility == Visibility.Visible) return;
                     if (ViewModel.IsSessionPickerOpen) { PlayPickerEntrance(); FocusPickerSelection(); }
-                    else (_pickerOpener ?? FirstRow).Focus(FocusState.Keyboard);   // back on the row that opened it
+                    else
+                    {
+                        if (_pickerOpener?.Focus(FocusState.Keyboard) != true) FirstRow.Focus(FocusState.Keyboard);
+                        _pickerOpener = null;
+                    }
                 });
                 break;
         }
@@ -987,7 +1004,8 @@ public sealed partial class SessionMenuWindow : Window
 
     private bool TryFocusPickerRow(int index)
     {
-        if (PickerList.ContainerFromIndex(index) is not { } container) return false;
+        if (_closing || !ViewModel.IsSessionPickerOpen || ViewModel.IsSessionTourOpen
+            || CloseConfirmOverlay.Visibility == Visibility.Visible || PickerList.ContainerFromIndex(index) is not { } container) return false;
         return (FocusManager.FindFirstFocusableElement(container) as Control)?.Focus(FocusState.Keyboard) == true;
     }
 }

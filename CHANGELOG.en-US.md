@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Controller confirmation, Back and focus now follow the front panel, including setup and desktop recovery. The in-game picker blocks window close and mute actions behind it. (PR pending)
+
 - The home clock and tour pause in the background. The session menu updates its clock and time played when the displayed minute changes. (PR pending)
 
 - Battery polling now pauses when the app is idle in the tray. Low-battery alerts continue during a session. The live controller test pauses in the background, and the session menu refreshes button hints on device changes. (PR pending)

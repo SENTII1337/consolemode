@@ -860,7 +860,7 @@ public partial class MainViewModel : ObservableObject
         if (!interactive || !IsMainWindowActive || App.MainWindowInstance?.Content?.XamlRoot is not { } root) return false;
         try
         {
-            var answer = await new ContentDialog
+            var answer = await ShowDialogAsync(new ContentDialog
             {
                 XamlRoot = root,
                 Title = LocalizationService.Get("RestoreSetup"),
@@ -869,7 +869,7 @@ public partial class MainViewModel : ObservableObject
                 SecondaryButtonText = LocalizationService.Get("UseCurrentDesktop"),
                 CloseButtonText = LocalizationService.Get("Cancel"),
                 DefaultButton = ContentDialogButton.Primary
-            }.ShowAsync();
+            });
             if (answer == ContentDialogResult.Primary)
             {
                 // Start already holds the session lock.

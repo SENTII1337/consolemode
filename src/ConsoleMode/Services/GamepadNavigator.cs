@@ -113,8 +113,33 @@ public sealed class GamepadNavigator : IDisposable
 
     private XamlRoot? GetXamlRoot() => (_root as UIElement)?.XamlRoot;
 
-    private Control? Focused() =>
-        GetXamlRoot() is { } root && FocusManager.GetFocusedElement(root) is Control c && IsShown(c) ? c : null;
+    internal Control? Focused()
+    {
+        if (GetXamlRoot() is not { } root || FocusManager.GetFocusedElement(root) is not Control control)
+            return null;
+        return CanFocus(control) ? control : null;
+    }
+
+    // SearchRoot limits directional searches, but a button behind a new panel
+    // can still own the keyboard focus until the next layout pass.
+    internal bool CanFocus(Control control)
+    {
+        if (!control.IsEnabled || control.Visibility != Visibility.Visible) return false;
+        if (control is ComboBoxItem item)
+        {
+            // Items live in a popup. Check the owning combo against the current panel.
+            if (ItemsControl.ItemsControlFromItemContainer(item) is not ComboBox { IsDropDownOpen: true } combo)
+                return false;
+            control = combo;
+        }
+        var root = CurrentRoot();
+        for (DependencyObject? node = control; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is UIElement { Visibility: Visibility.Collapsed } or Control { IsEnabled: false }) return false;
+            if (ReferenceEquals(node, root)) return true;
+        }
+        return false;
+    }
 
     /// <summary>After a mouse click or at startup focus has no ring; the first press only reveals it.</summary>
     private bool RevealFocus(Control control)
@@ -208,7 +233,7 @@ public sealed class GamepadNavigator : IDisposable
                      ?? FindNearest(direction)
                      // Scrolled lists: controls outside the viewport aren't in a spatial search at all.
                      ?? (ReadingOrderFallback ? FindInReadingOrder(control, direction) : null);
-        if (target is null) return;
+        if (target is null || !CanFocus(target)) return;
         target.Focus(FocusState.Keyboard);
         Play(UiSound.Move);
     }
@@ -259,14 +284,5 @@ public sealed class GamepadNavigator : IDisposable
                 else if (button.Command?.CanExecute(button.CommandParameter) == true) button.Command.Execute(button.CommandParameter);
                 break;
         }
-    }
-
-    private static bool IsShown(DependencyObject element)
-    {
-        for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
-        {
-            if (current is UIElement { Visibility: Visibility.Collapsed }) return false;
-        }
-        return true;
     }
 }

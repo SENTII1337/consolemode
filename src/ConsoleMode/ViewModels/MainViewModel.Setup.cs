@@ -10,6 +10,18 @@ public partial class MainViewModel
 {
     [ObservableProperty] private bool _isSetupWizardOpen;
 
+    // ContentDialog lives in its own popup tree. The controller must follow it
+    // until ShowAsync finishes, including while it closes or fails to open.
+    internal ContentDialog? ActiveDialog { get; private set; }
+
+    internal async Task<ContentDialogResult> ShowDialogAsync(ContentDialog dialog)
+    {
+        if (ActiveDialog is not null) return ContentDialogResult.None;
+        ActiveDialog = dialog;
+        try { return await dialog.ShowAsync(); }
+        finally { ActiveDialog = null; }
+    }
+
     public async Task OfferSetupAsync()
     {
         if (IsIntroShowing || IsLoading) return;
@@ -35,7 +47,7 @@ public partial class MainViewModel
             {
                 XamlRoot = root
             };
-            var result = await dialog.ShowAsync();
+            var result = await ShowDialogAsync(dialog);
             if (result == ContentDialogResult.Primary && dialog.Selection is { } choice)
             {
                 var config = SetupWizard.Configure(BuildConfig(), choice.MonitorId, choice.Mode,

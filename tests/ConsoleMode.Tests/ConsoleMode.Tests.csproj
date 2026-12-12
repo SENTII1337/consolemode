@@ -46,6 +46,7 @@
     <Compile Include="../../src/ConsoleMode/Services/SessionMenuMath.cs" Link="SessionMenuMath.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionMenuTour.cs" Link="SessionMenuTour.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ConsoleTour.cs" Link="ConsoleTour.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/ConsoleNavigation.cs" Link="ConsoleNavigation.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SetupWizard.cs" Link="SetupWizard.cs" />
     <Compile Include="../../src/ConsoleMode/Services/BootIntro.cs" Link="BootIntro.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMouseMath.cs" Link="ControllerMouseMath.cs" />

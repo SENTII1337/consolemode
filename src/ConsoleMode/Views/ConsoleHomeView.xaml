@@ -1375,7 +1375,7 @@
         </Grid>
 
         <!-- ───────────── Active session ───────────── -->
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" MaxWidth="720"
+        <StackPanel x:Name="ActiveSessionPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" MaxWidth="720"
                     Visibility="{x:Bind ViewModel.ShowActiveSession, Mode=OneWay}">
             <Border Width="120" Height="120" CornerRadius="60" HorizontalAlignment="Center"
                     Background="{ThemeResource AccentFillColorDefaultBrush}">

@@ -196,6 +196,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Iniciar uma sessão no meio do minuto. No menu, verificar a virada do relógio e a do tempo decorrido em instantes distintos. Trocar o idioma e conferir o texto sem reabrir o menu.
 - [ ] Fechar e reabrir o menu várias vezes. Na prévia fora de uma sessão, conferir apenas a hora e verificar no depurador que não há temporizadores duplicados.
 
+## Foco do controle entre painéis
+
+- [ ] No assistente de configuração, usar o direcional e A para abrir uma lista, B para fechar a lista e B novamente para voltar uma etapa. Durante a busca, B cancela. Verificar que LB, RB, Y e Menu não alteram a página por trás.
+- [ ] Em um perfil de teste com restauração pendente, abrir a escolha de recuperação e alternar de janela. Ao retornar, conferir que A atua somente no diálogo e B cancela sem descartar a cópia.
+- [ ] Abrir seletor, função da tela, atalhos, tour e teste do controle. Alternar de janela e voltar com mouse e controle. Verificar que o foco está no painel visível mesmo após um aviso de atualização. B deve fechar apenas o painel em primeiro plano.
+- [ ] No menu durante o jogo, abrir o seletor de áudio e pressionar X/Quadrado e Delete. Nenhuma janela deve fechar ou perder som. Alternar de janela durante a confirmação de fechamento e conferir a seleção de Cancelar quando não houver foco.
+- [ ] Fechar o menu e apertar A durante a animação de saída. Verificar que o item anterior não é acionado e que o menu continua utilizável ao reabrir.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

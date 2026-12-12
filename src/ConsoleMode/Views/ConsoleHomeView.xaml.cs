@@ -16,11 +16,35 @@ namespace ConsoleMode.Views;
 public sealed partial class ConsoleHomeView : UserControl
 {
     public MainViewModel ViewModel { get; }
-    private ContentDialog? _setupCheckDialog;
+    private ConsoleNavigation Navigation => new(
+        Dialog: ViewModel.ActiveDialog is not null || ViewModel.IsSetupWizardOpen,
+        Intro: ViewModel.IsIntroShowing,
+        Session: ViewModel.ShowActiveSession,
+        ControllerTest: ViewModel.IsControllerTestOpen,
+        Shortcut: ViewModel.IsShortcutEditorOpen,
+        Tour: ViewModel.IsConsoleTourOpen,
+        Picker: ViewModel.IsPickerOpen,
+        Role: ViewModel.IsRolePanelOpen,
+        Settings: ViewModel.IsConsoleSettingsOpen,
+        Update: ViewModel.IsUpdateOpen);
+
+    private DependencyObject NavigationRoot() => Navigation.Layer switch
+    {
+        ConsoleLayer.Dialog when ViewModel.ActiveDialog is { } dialog => dialog,
+        ConsoleLayer.Intro => IntroPanel,
+        ConsoleLayer.Session => ActiveSessionPanel,
+        ConsoleLayer.ControllerTest => ControllerTestPanel,
+        ConsoleLayer.Shortcut => ShortcutEditorPanel,
+        ConsoleLayer.Tour => ConsoleTourPanel,
+        ConsoleLayer.Picker => PickerPanel,
+        ConsoleLayer.Role => RolePanel,
+        ConsoleLayer.Settings => SettingsPanel,
+        _ => Root
+    };
 
     private async void OnSetupCheckClick(object sender, RoutedEventArgs e)
     {
-        if (_setupCheckDialog is not null || ViewModel.IsStarting || ViewModel.IsRestoring || XamlRoot is null) return;
+        if (ViewModel.ActiveDialog is not null || ViewModel.IsStarting || ViewModel.IsRestoring || XamlRoot is null) return;
         var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 18, IsTextSelectionEnabled = true };
         var progress = new ProgressRing { IsActive = true, Width = 32, Height = 32 };
         var body = new StackPanel { Spacing = 16, MinWidth = 300 };
@@ -44,13 +68,9 @@ public sealed partial class ConsoleHomeView : UserControl
             }
             finally { progress.IsActive = false; progress.Visibility = Visibility.Collapsed; }
         };
-        _setupCheckDialog = dialog;
-        try { await dialog.ShowAsync(); }
-        finally
-        {
-            _setupCheckDialog = null;
-            SetupCheckButton.Focus(FocusState.Keyboard);
-        }
+        try { await ViewModel.ShowDialogAsync(dialog); }
+        catch (Exception ex) { AppLog.Write($"Configuração: diálogo indisponível ({ex.GetType().Name})"); }
+        finally { if (_windowActive && _navigator?.CanFocus(SetupCheckButton) == true) SetupCheckButton.Focus(FocusState.Keyboard); }
     }
 
     private GamepadNavigator? _navigator;
@@ -158,22 +178,15 @@ public sealed partial class ConsoleHomeView : UserControl
         _navigator ??= new GamepadNavigator(DispatcherQueue, this,
             App.MainWindowInstance is { } w ? WinRT.Interop.WindowNative.GetWindowHandle(w) : 0,
             readSonyHid: true);
-        _navigator.SearchRoot = () =>
-            _setupCheckDialog is { } check ? check
-            : ViewModel.IsConsoleTourOpen ? ConsoleTourPanel
-            : ViewModel.IsControllerTestOpen ? ControllerTestPanel
-            : ViewModel.IsShortcutEditorOpen ? ShortcutEditorPanel
-            : ViewModel.IsPickerOpen ? PickerPanel
-            : ViewModel.IsConsoleSettingsOpen ? SettingsPanel
-            : ViewModel.IsRolePanelOpen ? RolePanel
-            : Root;
+        _navigator.SearchRoot = NavigationRoot;
         _navigator.Sounds = true;
         _navigator.BackRequested += GoBack;
         _navigator.Intercept = action =>
         {
-            if (_setupCheckDialog is not null)
+            if (ViewModel.ActiveDialog is not null)
                 return action is ControllerAction.Menu or ControllerAction.Alt or ControllerAction.Option
                     or ControllerAction.PreviousTab or ControllerAction.NextTab;
+            if (ViewModel.IsSetupWizardOpen) return true;
             // Any press on the opening skips it, and does nothing else.
             if (ViewModel.IsIntroShowing) { ViewModel.SkipIntro(); return true; }
             if (!ViewModel.IsCapturingShortcut) return false;
@@ -184,14 +197,12 @@ public sealed partial class ConsoleHomeView : UserControl
         {
             // Like a console's game row: ☰ on one of your apps opens its menu (Remove from Home). Anywhere else, it plays.
             if (!IsOverlayOpen() && ViewModel.OpenTileMenu(FocusedLaunchTile())) { UiSounds.Play(UiSound.Confirm); return; }
-            if (ViewModel.CanStart && !ViewModel.IsRolePanelOpen && !ViewModel.IsConsoleSettingsOpen
-                && !ViewModel.IsPickerOpen && !ViewModel.IsShortcutEditorOpen && !ViewModel.IsConsoleTourOpen
-                && !ViewModel.IsControllerTestOpen && !ViewModel.IsUpdateOpen)
+            if (ViewModel.CanStart && Navigation.CanUseMenuShortcut)
                 ViewModel.StartCommand.Execute(null);
         };
         _navigator.AltRequested += () =>
         {
-            if (ViewModel.IsRolePanelOpen || ViewModel.IsPickerOpen || ViewModel.IsShortcutEditorOpen || ViewModel.IsConsoleTourOpen || ViewModel.IsControllerTestOpen || ViewModel.IsUpdateOpen) return;
+            if (!Navigation.CanToggleSettings) return;
             if (ViewModel.IsConsoleSettingsOpen) ViewModel.CloseConsoleSettingsCommand.Execute(null);
             else ViewModel.OpenFullSettingsCommand.Execute(null);
         };
@@ -230,18 +241,11 @@ public sealed partial class ConsoleHomeView : UserControl
                 DispatcherQueue.TryEnqueue(FocusDefault);
                 break;
             case nameof(MainViewModel.IsUpdateOpen):
-                DispatcherQueue.TryEnqueue(() =>
-                {
-                    if (ViewModel.IsUpdateOpen) UpdateNowButton.Focus(FocusState.Keyboard);
-                    else FocusDefault();
-                });
+                // A background update check must not move focus in a panel the user is editing.
+                if (Navigation.CanSwitchTabs) DispatcherQueue.TryEnqueue(FocusDefault);
                 break;
             case nameof(MainViewModel.IsRolePanelOpen):
-                DispatcherQueue.TryEnqueue(() =>
-                {
-                    if (ViewModel.IsRolePanelOpen) RolePlay.Focus(FocusState.Keyboard);
-                    else FocusDefault();
-                });
+                DispatcherQueue.TryEnqueue(FocusDefault);
                 break;
             case nameof(MainViewModel.IsPickerOpen):
                 // The row that opened it still has the focus here: closing the picker lands back on that row (the
@@ -250,7 +254,8 @@ public sealed partial class ConsoleHomeView : UserControl
                     _pickerOpener = Root.XamlRoot is { } root ? FocusManager.GetFocusedElement(root) as Control : null;
                 DispatcherQueue.TryEnqueue(() =>
                 {
-                    if (ViewModel.IsPickerOpen) FocusPickerSelection();
+                    if (!_windowActive) return;
+                    if (ViewModel.IsPickerOpen || !Navigation.CanSwitchTabs) FocusDefault();
                     else if (BackToPickerOpener()) { }
                     else if (ViewModel.IsConsoleSettingsOpen || ViewModel.IsSystemTab && _lastSettingsRow is not null) FocusSystemRow();
                     else FocusDefault();
@@ -259,7 +264,8 @@ public sealed partial class ConsoleHomeView : UserControl
             case nameof(MainViewModel.IsControllerTestOpen):
                 DispatcherQueue.TryEnqueue(() =>
                 {
-                    if (ViewModel.IsControllerTestOpen) CopyDiagnosticsButton.Focus(FocusState.Keyboard);
+                    if (!_windowActive) return;
+                    if (!Navigation.CanSwitchTabs) FocusDefault();
                     else if (ViewModel.IsConsoleSettingsOpen) FocusSystemRow();
                     else FocusDefault();
                 });
@@ -268,14 +274,14 @@ public sealed partial class ConsoleHomeView : UserControl
                 DispatcherQueue.TryEnqueue(() =>
                 {
                     if (ViewModel.IsShortcutEditorOpen)
-                        FocusShortcutEditorTarget();
+                        FocusDefault();
                     else
                     {
                         (HomeShortcutPickerHost.Content as ShortcutPicker)?.CancelCapture();
                         (MenuShortcutPickerHost.Content as ShortcutPicker)?.CancelCapture();
                         (ExitShortcutPickerHost.Content as ShortcutPicker)?.CancelCapture();
                         (TaskViewShortcutPickerHost.Content as ShortcutPicker)?.CancelCapture();
-                        FocusShortcutEditorRow();
+                        if (_windowActive && Navigation.CanSwitchTabs) FocusShortcutEditorRow();
                     }
                     RefreshNavigator();
                 });
@@ -310,11 +316,7 @@ public sealed partial class ConsoleHomeView : UserControl
                 });
                 break;
             case nameof(MainViewModel.IsConsoleSettingsOpen):
-                DispatcherQueue.TryEnqueue(() =>
-                {
-                    if (ViewModel.IsConsoleSettingsOpen) FocusSystemCategory();
-                    else FocusDefault();
-                });
+                DispatcherQueue.TryEnqueue(FocusDefault);
                 break;
         }
     }
@@ -341,10 +343,9 @@ public sealed partial class ConsoleHomeView : UserControl
             ViewModel.IsMainWindowActive = ConsoleMode.Native.NativeWindows.GetForegroundWindow() == hwnd;
             RefreshNavigator();
             // Never enable background pad navigation or move focus behind a modal wizard.
-            if (!_windowActive || ViewModel.IsIntroShowing || ViewModel.IsSetupWizardOpen) return;
+            if (!_windowActive || ViewModel.IsIntroShowing) return;
             Root.UpdateLayout();
-            if (resetSelection || Root.XamlRoot is not { } root
-                || FocusManager.GetFocusedElement(root) is not Control control || !control.Focus(FocusState.Keyboard))
+            if (resetSelection || _navigator?.Focused() is not { } control || !control.Focus(FocusState.Keyboard))
                 FocusDefault();
             AppLog.Write($"Menu Console Mode: navegação por controle ativa={_navigator?.IsRunning == true}");
         });
@@ -352,20 +353,23 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void FocusDefault()
     {
-        if (_setupCheckDialog is { } check)
+        if (!_windowActive) return;
+        switch (Navigation.Layer)
         {
-            (FocusManager.FindFirstFocusableElement(check) as Control)?.Focus(FocusState.Keyboard);
-            return;
-        }
-        if (ViewModel.ShowActiveSession)
-        {
-            (ViewModel.CanResumeGame ? ActiveResumeButton : RestoreButton).Focus(FocusState.Keyboard);
-            return;
+            case ConsoleLayer.Dialog:
+                if (ViewModel.ActiveDialog is { } dialog && _navigator?.Focused() is null)
+                    (FocusManager.FindFirstFocusableElement(dialog) as Control)?.Focus(FocusState.Keyboard);
+                return;
+            case ConsoleLayer.Intro: return;
+            case ConsoleLayer.Session: (ViewModel.CanResumeGame ? ActiveResumeButton : RestoreButton).Focus(FocusState.Keyboard); return;
+            case ConsoleLayer.ControllerTest: CopyDiagnosticsButton.Focus(FocusState.Keyboard); return;
+            case ConsoleLayer.Shortcut: FocusShortcutEditorTarget(); return;
+            case ConsoleLayer.Tour: ConsoleTourNextButton.Focus(FocusState.Keyboard); return;
+            case ConsoleLayer.Picker: FocusPickerSelection(); return;
+            case ConsoleLayer.Role: RolePlay.Focus(FocusState.Keyboard); return;
+            case ConsoleLayer.Settings: FocusSystemCategory(); return;
         }
         if (ViewModel.IsUpdateOpen) { UpdateNowButton.Focus(FocusState.Keyboard); return; }
-        if (ViewModel.IsConsoleTourOpen) { ConsoleTourNextButton.Focus(FocusState.Keyboard); return; }
-        if (ViewModel.IsShortcutEditorOpen) { FocusShortcutEditorTarget(); return; }
-        if (ViewModel.IsSystemTab) { FocusSystemCategory(); return; }
         if (ViewModel.IsSessionTab) { (FocusManager.FindFirstFocusableElement(ScreenCards) as Control)?.Focus(FocusState.Keyboard); return; }
         if (ViewModel.CanResumeGame) { HomeResumeButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsNativeConsoleMenu) { (FocusManager.FindFirstFocusableElement(LaunchRow) as Control)?.Focus(FocusState.Keyboard); return; }
@@ -382,7 +386,7 @@ public sealed partial class ConsoleHomeView : UserControl
         var opener = _pickerOpener;
         _pickerOpener = null;
         if (opener is null || opener.XamlRoot is null || opener.Visibility != Visibility.Visible || !opener.IsEnabled) return false;
-        if (!IsInside(opener, Root) || IsInside(opener, PickerPanel)) return false;
+        if (_navigator?.CanFocus(opener) != true || IsInside(opener, PickerPanel)) return false;
         return opener.Focus(FocusState.Keyboard);
     }
 
@@ -402,7 +406,7 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private bool TryFocusPickerRow(int index)
     {
-        if (PickerList.ContainerFromIndex(index) is not { } container) return false;
+        if (!_windowActive || Navigation.Layer != ConsoleLayer.Picker || PickerList.ContainerFromIndex(index) is not { } container) return false;
         return (FocusManager.FindFirstFocusableElement(container) as Control)?.Focus(FocusState.Keyboard) == true;
     }
 
@@ -449,19 +453,29 @@ public sealed partial class ConsoleHomeView : UserControl
     /// <summary>LB / RB: the previous / next tab, unless a panel is open over the page.</summary>
     private void StepTab(int step)
     {
-        if (ViewModel.ShowActiveSession || ViewModel.IsRolePanelOpen || ViewModel.IsPickerOpen || ViewModel.IsShortcutEditorOpen || ViewModel.IsConsoleTourOpen || ViewModel.IsControllerTestOpen) return;
+        if (!Navigation.CanSwitchTabs) return;
         if (ViewModel.StepConsoleTab(step)) UiSounds.Play(UiSound.Tab);
     }
 
     private void GoBack()
     {
-        if (_setupCheckDialog is { } check) check.Hide();
-        else if (ViewModel.IsControllerTestOpen) ViewModel.CloseControllerTestCommand.Execute(null);
-        else if (ViewModel.IsPickerOpen) ViewModel.ClosePickerCommand.Execute(null);
-        else if (ViewModel.IsShortcutEditorOpen) ViewModel.CloseShortcutEditorCommand.Execute(null);
-        else if (ViewModel.IsConsoleTourOpen) ViewModel.EndTourCommand.Execute(null);
-        else if (ViewModel.IsRolePanelOpen) ViewModel.CloseRolePanelCommand.Execute(null);
-        else if (ViewModel.IsSystemTab && IsFocusInside(SettingsRows)) FocusSystemCategory();
+        switch (Navigation.Layer)
+        {
+            case ConsoleLayer.Dialog:
+                if (ViewModel.ActiveDialog is SetupWizardDialog setup && setup.TryGoBack()) return;
+                ViewModel.ActiveDialog?.Hide();
+                return;
+            case ConsoleLayer.Intro: ViewModel.SkipIntro(); return;
+            case ConsoleLayer.Session:
+                if (ViewModel.CanResumeGame) ViewModel.ResumeGameCommand.Execute(null);
+                return;
+            case ConsoleLayer.ControllerTest: ViewModel.CloseControllerTestCommand.Execute(null); return;
+            case ConsoleLayer.Shortcut: ViewModel.CloseShortcutEditorCommand.Execute(null); return;
+            case ConsoleLayer.Tour: ViewModel.EndTourCommand.Execute(null); return;
+            case ConsoleLayer.Picker: ViewModel.ClosePickerCommand.Execute(null); return;
+            case ConsoleLayer.Role: ViewModel.CloseRolePanelCommand.Execute(null); return;
+        }
+        if (ViewModel.IsSystemTab && IsFocusInside(SettingsRows)) FocusSystemCategory();
         else if (!ViewModel.IsHomeTab) ViewModel.SelectConsoleTabCommand.Execute("0");
         else if (ViewModel.IsUpdateOpen && !ViewModel.IsUpdating) ViewModel.DismissUpdateCommand.Execute(null);
         else if (ViewModel.CanResumeGame) ViewModel.ResumeGameCommand.Execute(null);
@@ -900,7 +914,7 @@ public sealed partial class ConsoleHomeView : UserControl
         ConsoleTourPanel.UpdateLayout();
         PlaceTour();
         FadeInTourCard();
-        ConsoleTourNextButton.Focus(FocusState.Keyboard);
+        if (_windowActive && Navigation.Layer == ConsoleLayer.Tour) ConsoleTourNextButton.Focus(FocusState.Keyboard);
         StartTourCountdown();
     }
 
@@ -1142,8 +1156,7 @@ public sealed partial class ConsoleHomeView : UserControl
 
     /// <summary>A panel over the page (a picker, the tour, the editor...): the tile menu waits for it to close.</summary>
     private bool IsOverlayOpen() =>
-        _setupCheckDialog is not null || ViewModel.IsRolePanelOpen || ViewModel.IsConsoleSettingsOpen || ViewModel.IsPickerOpen || ViewModel.IsShortcutEditorOpen
-        || ViewModel.IsConsoleTourOpen || ViewModel.IsControllerTestOpen || ViewModel.IsUpdateOpen || !ViewModel.IsHomeTab;
+        !Navigation.CanUseMenuShortcut || !ViewModel.IsHomeTab;
 
     /// <summary>The launcher tile with the focus, or null.</summary>
     private LaunchTile? FocusedLaunchTile() =>
@@ -1194,9 +1207,9 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (_setupCheckDialog is { } check)
+        if (ViewModel.ActiveDialog is not null)
         {
-            if (e.Key == VirtualKey.Escape) { check.Hide(); e.Handled = true; }
+            if (e.Key == VirtualKey.Escape) { GoBack(); e.Handled = true; }
             return;
         }
         if (ViewModel.IsIntroShowing)
