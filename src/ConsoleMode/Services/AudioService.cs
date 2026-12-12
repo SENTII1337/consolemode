@@ -77,8 +77,7 @@ public sealed class AudioService
     public void Restore(string? backupId)
     {
         if (string.IsNullOrWhiteSpace(backupId)) return;
-        try { CoreAudio.SetDefault(ResolveEndpoint(backupId)); }
-        catch (Exception ex) { AppLog.Write($"Não foi possível restaurar o áudio: {ex.Message}"); }
+        CoreAudio.SetDefault(ResolveEndpoint(backupId));
     }
 
     /// <summary>Output volume from 0 to 100, or null when it can't be read.</summary>

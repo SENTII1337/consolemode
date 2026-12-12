@@ -48,7 +48,9 @@ La tabla siguiente describe los inicios directos. Con **Menú de Console Mode**,
 | **Modo Xbox** | Manual: usa *Restaurar ahora*, el menú de la bandeja o vuelve a abrir la ventana |
 | **Aplicación personalizada** | Restauración automática cuando se cierra la aplicación (o el proceso que elegiste vigilar) |
 
-Si la aplicación se cierra o el PC se apaga en medio de una sesión, la próxima vez que Console Mode se abra (también al iniciar sesión en Windows, si arranca con Windows) restaura todo lo que la sesión cambió: pantallas, audio, RTSS, iconos del escritorio y el puntero, y lo avisa.
+Tras una interrupción, Console Mode intenta restaurar las pantallas, el audio, los ajustes de RTSS, los iconos y el puntero al volver a abrirse, incluso al iniciar sesión en Windows. Si no puede confirmar las pantallas del escritorio, evita poner el televisor en espera o cambiar la entrada. La copia se conserva tras dos intentos automáticos. Vuelve a conectar los dispositivos y elige **Restaurar pantallas** en la bandeja para reintentarlo.
+
+Si el cambio de equipo es permanente, inicia una sesión en la ventana principal y elige **Usar el escritorio actual**. La aplicación archiva los archivos anteriores en la subcarpeta `recovery-…` de la carpeta de datos y pide confirmar la nueva pantalla de juego. El inicio automático no toma esta decisión.
 
 También puedes restaurar en cualquier momento desde la bandeja (*Restaurar pantallas* / *Mostrar ventana*). Con las pantallas negras, **ESC** quita las cortinas.
 

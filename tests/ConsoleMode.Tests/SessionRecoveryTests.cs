@@ -1,0 +1,137 @@
+using ConsoleMode.Models;
+using ConsoleMode.Services;
+
+namespace ConsoleMode.Tests;
+
+public sealed class SessionRecoveryTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("cm-recovery-").FullName;
+    private string Journal => Path.Combine(_dir, "session.json");
+    private string Layout => Path.Combine(_dir, "display.cfg");
+    private string Audio => Path.Combine(_dir, "audio.txt");
+    private static SessionJournal Sample() => new() { StartedAt = new(2026, 11, 6), FullscreenMode = "bigPicture" };
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    [Fact]
+    public void Pending_layout_survives_two_automatic_failures_and_manual_retry_is_unlimited()
+    {
+        var recovery = new SessionRecovery(Journal, Layout);
+        Assert.True(recovery.CanStart());
+        Assert.Null(recovery.Prepare(true));
+        Assert.False(recovery.Pending);
+        SessionJournal.Write(Journal, Sample());
+        recovery.BeginRestore();
+        recovery.Finish(false);
+        Assert.False(recovery.CanStart());
+        for (var i = 1; i <= SessionJournal.MaxRecoveryAttempts; i++)
+        {
+            recovery = new SessionRecovery(Journal, Layout);
+            Assert.Equal(i, recovery.Prepare(true)!.RecoveryAttempts);
+            recovery.Finish(false);
+        }
+        Assert.Null(recovery.Prepare(true));
+        Assert.True(recovery.Pending);
+        Assert.False(recovery.CanStart());
+        for (var i = 0; i < 4; i++)
+            Assert.Equal(SessionJournal.MaxRecoveryAttempts, recovery.Prepare(false)!.RecoveryAttempts);
+        recovery.Finish(true);
+        Assert.False(recovery.Pending);
+        Assert.True(recovery.CanStart());
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("null")]
+    [InlineData("not json")]
+    [InlineData("""{"fullscreenMode":"steam"}""")]
+    [InlineData("""{"startedAt":"2026-03-09T10:00:00","fullscreenMode":"  "}""")]
+    [InlineData("""{"startedAt":"2026-03-09T10:00:00","fullscreenMode":"test","recoveryAttempts":-1}""")]
+    [InlineData("""{"startedAt":"2026-03-09T10:00:00","fullscreenMode":"test","desktopIcons":[{}]}""")]
+    public void Invalid_journal_never_applies_an_unrelated_backup_and_is_preserved(string content)
+    {
+        File.WriteAllText(Journal, content);
+        var recovery = new SessionRecovery(Journal, Layout, Audio);
+        Assert.Null(recovery.Prepare(true));
+        Assert.True(recovery.Pending);
+        Assert.False(recovery.CanStart());
+        Assert.Null(recovery.Prepare(false));
+        Assert.Equal(content, File.ReadAllText(Journal));
+        var archived = recovery.Archive()!;
+        Assert.Equal(content, File.ReadAllText(Path.Combine(archived, "session.json")));
+        Assert.True(recovery.CanStart());
+        Assert.Null(recovery.Archive());
+    }
+
+    [Fact]
+    public void Archiving_copies_before_releasing_originals_and_does_not_inherit_stale_audio()
+    {
+        SessionJournal.Write(Journal, Sample());
+        File.WriteAllText(Layout, "original");
+        File.WriteAllText(Audio, "old-audio");
+        var recovery = new SessionRecovery(Journal, Layout, Audio);
+        Assert.Null(recovery.Prepare(false)!.BackupAudioId);
+        var folder = recovery.Archive()!;
+        Assert.True(recovery.CanStart());
+        Assert.Equal("original", File.ReadAllText(Layout));
+        File.WriteAllText(Layout, "new");
+        Assert.Equal("original", File.ReadAllText(Path.Combine(folder, "display.cfg")));
+        Assert.Equal("old-audio", File.ReadAllText(Path.Combine(folder, "audio.txt")));
+        Assert.NotNull(SessionJournal.Read(Path.Combine(folder, "session.json")));
+    }
+
+    [Fact]
+    public void Failed_archive_keeps_the_journal_and_prevents_overwriting_the_desktop()
+    {
+        SessionJournal.Write(Journal, Sample());
+        File.WriteAllText(Layout, "original");
+        var recovery = new SessionRecovery(Journal, Layout, Layout); // second copy cannot overwrite the first
+        Assert.ThrowsAny<IOException>(() => recovery.Archive());
+        Assert.True(recovery.Pending);
+        Assert.False(recovery.CanStart());
+        Assert.NotNull(SessionJournal.Read(Journal));
+        Assert.Equal("original", File.ReadAllText(Layout));
+    }
+
+    [Fact]
+    public void An_unreadable_journal_is_not_the_same_as_a_clean_start()
+    {
+        Directory.CreateDirectory(Journal);
+        var recovery = new SessionRecovery(Journal);
+        Assert.ThrowsAny<UnauthorizedAccessException>(() => recovery.CanStart());
+        Assert.True(recovery.Pending);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void Only_confirmed_displays_allow_tv_standby_even_if_the_driver_throws(bool success, bool throws)
+    {
+        List<string> messages = [];
+        var steps = new RestoreSteps(messages.Add);
+        var changes = new List<string>();
+        steps.RestoreDisplays(() => throws ? throw new IOException("driver") : new RestoreResult { Success = success });
+        steps.Run("áudio", () => changes.Add("audio"));
+        Assert.False(steps.Run("falha", () => throw new InvalidOperationException("backend")));
+        steps.Run("ícones", () => changes.Add("icons"));
+        steps.RestoreTv(() => changes.Add("standby"));
+        Assert.Equal(success && !throws, steps.ScreensRestored);
+        Assert.Equal(success && !throws, changes.Contains("standby"));
+        Assert.Equal(["audio", "icons"], changes.Take(2));
+        Assert.True(steps.HadError);
+        Assert.NotEmpty(messages);
+    }
+
+    [Fact]
+    public void A_reported_issue_is_not_a_success_even_if_the_flag_was_left_true()
+    {
+        var steps = new RestoreSteps(_ => { });
+        var result = new RestoreResult();
+        result.Issues.Add("mode");
+        steps.RestoreDisplays(() => result);
+        Assert.False(steps.ScreensRestored);
+    }
+}

@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Se a restauração da mesa não for confirmada, a TV permanece na entrada atual e o app guarda a sessão para uma nova tentativa pela bandeja. Após trocar o equipamento, é possível arquivar o backup pela janela principal. O reposicionamento atrasado dos ícones para ao começar outra sessão. (PR pendente)
+
 - A restauração agora confere a identidade dos monitores após cada mudança e verifica resolução, taxa de atualização e rotação. Se o backup tem um identificador, o número antigo de uma tela desconectada não seleciona um aparelho diferente. (PR pendente)
 
 - O backup da mesa agora usa uma única leitura atual das telas. A troca é cancelada se faltar o monitor principal ou o modo de uma tela ativa. A espera pela TV dispensa a lista de resoluções e evita reaplicar o modo quando já está correto no principal. (PR pendente)

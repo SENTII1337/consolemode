@@ -144,11 +144,7 @@ public partial class MainViewModel : ObservableObject
         try { recovered = await Task.Run(Engine.RecoverInterruptedSession); }
         catch (Exception ex) { AppLog.Write($"Recuperação: {ex.Message}"); }
         await ReloadAsync();
-        if (recovered) SetStatus(LocalizationService.Get("SessionRecovered"), InfoBarSeverity.Warning);
-        if (Engine.Video.RestorePending) SetStatus(LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup")), InfoBarSeverity.Warning);
-        if (Engine.Rtss.RestorePending) SetStatus(LocalizationService.Get("RtssRestorePending"), InfoBarSeverity.Warning);
-        if (Engine.FocusMode.LastErrorKey is { } focusRecoveryWarning)
-            SetStatus(LocalizationService.Get(focusRecoveryWarning), InfoBarSeverity.Warning);
+        if (!ShowRestoreWarning() && recovered) SetStatus(LocalizationService.Get("SessionRecovered"), InfoBarSeverity.Warning);
         // Save the detected defaults so the tray/shortcut work right away.
         if (firstRun && HasMonitors) TrySave(BuildConfig());
         InitializeAppSettings();
@@ -279,7 +275,7 @@ public partial class MainViewModel : ObservableObject
             SetStatus(LocalizationService.Get("NoGameDisplayConfigured"), InfoBarSeverity.Warning);
             return false;
         }
-        await StartAsync();
+        await _operations.RunAsync(() => StartCoreAsync(interactive: false));
         return IsConsoleActive;
     }
 
@@ -676,13 +672,15 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public Task StartAsync() => _operations.RunAsync(StartCoreAsync);
+    public Task StartAsync() => _operations.RunAsync(() => StartCoreAsync(interactive: true));
 
-    private async Task StartCoreAsync()
+    private async Task StartCoreAsync(bool interactive)
     {
         if (IsUpdating || IsLoading) return;
         if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(); return; }
         if (IsConsoleActive || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
+        var replacingDesktop = Engine.DesktopRestorePending;
+        if (replacingDesktop && !await ResolvePreviousSessionAsync(interactive)) return;
         if (IsTvSamsung && string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
         {
             IsStarting = true;
@@ -695,6 +693,7 @@ public partial class MainViewModel : ObservableObject
             }
         }
         var config = BuildConfig();
+        if (replacingDesktop) config.ConfirmedSetup = "";
         if (string.IsNullOrWhiteSpace(config.FocusMonitor))
         {
             SetStatus(LocalizationService.Get("ChooseGameScreen"), InfoBarSeverity.Warning);
@@ -749,7 +748,7 @@ public partial class MainViewModel : ObservableObject
                 // Half-applied setup: put the desktop back instead of leaving it broken.
                 try { await Task.Run(() => Engine.Stop()); }
                 catch (Exception stopEx) { AppLog.Write($"Start rollback: {stopEx}"); }
-                IsConsoleActive = false;
+                IsConsoleActive = Engine.State.IsActive;
                 rolledBack = true;
             }
         }
@@ -764,6 +763,7 @@ public partial class MainViewModel : ObservableObject
         {
             Engine.Monitors.ClearCache();
             await ReloadAsync();
+            ShowRestoreWarning();
         }
     }
 
@@ -834,6 +834,55 @@ public partial class MainViewModel : ObservableObject
             confirmed ? InfoBarSeverity.Success : InfoBarSeverity.Informational);
     }
 
+    private async Task<bool> ResolvePreviousSessionAsync(bool interactive)
+    {
+        ShowRestoreWarning();
+        if (!interactive || !IsMainWindowActive || App.MainWindowInstance?.Content?.XamlRoot is not { } root) return false;
+        try
+        {
+            var answer = await new ContentDialog
+            {
+                XamlRoot = root,
+                Title = LocalizationService.Get("RestoreSetup"),
+                Content = LocalizationService.Get("PendingDesktopChoice"),
+                PrimaryButtonText = LocalizationService.Get("RestoreSetup"),
+                SecondaryButtonText = LocalizationService.Get("UseCurrentDesktop"),
+                CloseButtonText = LocalizationService.Get("Cancel"),
+                DefaultButton = ContentDialogButton.Primary
+            }.ShowAsync();
+            if (answer == ContentDialogResult.Primary)
+            {
+                // Start already holds the session lock.
+                await RestoreCoreAsync();
+                return false;
+            }
+            if (answer != ContentDialogResult.Secondary) return false;
+            await Task.Run(Engine.ArchivePendingDesktop);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"Recuperação da sessão anterior: {ex.Message}");
+            SetStatus(LocalizationService.Get("RestoreFailure", ex.Message), InfoBarSeverity.Error);
+            return false;
+        }
+    }
+
+    private bool ShowRestoreWarning()
+    {
+        var message = Engine.DesktopRestorePending
+            ? LocalizationService.Get("DesktopRestorePending", LocalizationService.Get("RestoreSetup"))
+            : Engine.Video.RestorePending ? LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup"))
+            : Engine.Rtss.RestorePending ? LocalizationService.Get("RtssRestorePending")
+            : Engine.FocusMode.LastErrorKey is { } key ? LocalizationService.Get(key)
+            : Engine.RestoreHadErrors ? LocalizationService.Get("PartialRestore")
+            : Engine.Rdr2.IsRestorePending ? LocalizationService.Get("Rdr2RestorePending")
+            : null;
+        if (message is null) return false;
+        SetStatus(message, InfoBarSeverity.Warning);
+        return true;
+    }
+
     [RelayCommand]
     public Task RestoreNowAsync() => _operations.RestoreAsync(RestoreCoreAsync);
 
@@ -845,9 +894,6 @@ public partial class MainViewModel : ObservableObject
         try
         {
             await Task.Run(() => Engine.Stop());
-            IsConsoleActive = false;
-            App.MainWindowInstance?.RestoreDesktopPlacement();
-            SetStatus(LocalizationService.Get("RestoreSuccess"), InfoBarSeverity.Success);
             restored = true;
         }
         catch (Exception ex)
@@ -858,17 +904,15 @@ public partial class MainViewModel : ObservableObject
         finally
         {
             IsRestoring = false;
+            IsConsoleActive = Engine.State.IsActive;
+            if (!IsConsoleActive) App.MainWindowInstance?.RestoreDesktopPlacement();
         }
 
         // Screens were renumbered/re-enabled; refresh names and resolutions.
         Engine.Monitors.ClearCache();
         await ReloadAsync();
-        if (restored && Engine.Rdr2.IsRestorePending)
-            SetStatus(LocalizationService.Get("Rdr2RestorePending"), InfoBarSeverity.Warning);
-        if (Engine.Video.RestorePending) SetStatus(LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup")), InfoBarSeverity.Warning);
-        if (Engine.Rtss.RestorePending) SetStatus(LocalizationService.Get("RtssRestorePending"), InfoBarSeverity.Warning);
-        if (restored && Engine.FocusMode.LastErrorKey is { } focusWarning)
-            SetStatus(LocalizationService.Get(focusWarning), InfoBarSeverity.Warning);
+        if (restored && !ShowRestoreWarning())
+            SetStatus(LocalizationService.Get("RestoreSuccess"), InfoBarSeverity.Success);
     }
 
     public bool TryCloseToTray() => IsStarting || IsRestoring || ControllerHomeAction.KeepInTray(

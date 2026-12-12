@@ -48,7 +48,9 @@ The table below describes direct launcher starts. With **Console Mode menu**, cl
 | **Xbox mode** | Manual — use *Restore now*, the tray menu, or reopen the window |
 | **Custom app** | Automatic restore when the app (or the process you chose to watch) closes |
 
-If the app closes or the PC shuts down in the middle of a session, the next time Console Mode opens (also at Windows sign-in, if it starts with Windows) it restores everything the session changed: displays, audio, RTSS, desktop icons and the pointer, and says so.
+After an interruption, Console Mode tries to restore the displays, audio, RTSS settings, icons and pointer the next time it opens, including at Windows sign-in. If it cannot confirm the desktop displays, it skips the TV standby and input commands. After two automatic attempts the backup stays available. Reconnect your devices and choose **Restore setup** in the tray to retry.
+
+If the hardware has changed permanently, start a session in the main window and choose **Use current desktop**. The app preserves the previous files in a `recovery-…` subfolder of the data folder and asks you to confirm the new game display. Automatic starts cannot make this choice.
 
 **Custom app** opens any `.exe` you pick (RetroArch, another launcher…) from its own folder, with optional arguments, and moves its window to the game screen. The session ends a few seconds after that process closes. You can add as many as you like: each one is a tile on Home with its program's icon (**+ Add app** at the end of the row), and System changes or removes the selected one. If the exe only starts another program and exits (a launcher stub), Console Mode follows that program by itself; **Process to watch** is only needed when it guesses wrong (type the real program's process name there). If the watched process never shows up, the session stays until you end it (hold Start + Select, the session menu or the tray).
 

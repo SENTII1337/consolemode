@@ -31,7 +31,7 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      oraz pozostałych ustawień DirectX. Nie zmieniać obcego monitora.
    - [x] Ograniczyć czas oczekiwania na programy pomocnicze. Zachować kopię RTSS
      po przerwanym nakładaniu limitu lub nieudanej próbie przywrócenia.
-   - [ ] Sprawdzić powtórne żądania zatrzymania, ostatni cykl obserwacji gry
+   - [x] Sprawdzić powtórne żądania zatrzymania, ostatni cykl obserwacji gry
      i komunikaty po częściowym odzyskaniu pulpitu.
 2. **Bezpieczeństwo**
    - [ ] Sprawdzić granice wejścia lokalnego API, danych z TV oraz pobierania
@@ -52,6 +52,14 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
    - [ ] Sprawdzić polskie teksty, obsługę fokusu padem i skalowanie menu na TV.
 
 ## Weryfikacja i kontynuacja
+
+Pierwszy etap obejmuje potwierdzenie obrazu, atomowe kopie, odzyskiwanie
+HDR, VRR i RTSS, synchronizację żądań oraz weryfikację tożsamości i trybów
+ekranów. Po tych zmianach na Windows x64 przeszło 1077 testów. Kompilacja
+Release WinUI zakończyła się bez błędów i ostrzeżeń. Nie sprawdzono fizycznej
+zmiany układu ani pracy kontrolerów. Po dwóch automatycznych próbach
+pozostaje ręczne odzyskiwanie z zasobnika lub świadome zachowanie
+poprzednich plików w folderze `recovery-…` w katalogu danych.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

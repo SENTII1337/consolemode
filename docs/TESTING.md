@@ -68,6 +68,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Verificar com o driver que informa 119 Hz ao pedir 120 Hz. Não deve haver reaplicação em sequência apenas pela diferença de 1 Hz. Conferir também o caso de 60 Hz no lugar de 120 Hz.
 - [ ] Com duas telas no modo Duplicar que compartilham um único nome de origem, conferir que a sessão não inicia com um backup ambíguo.
 
+## Restauração parcial e nova tentativa
+
+- [ ] Iniciar uma sessão com TV e áudio HDMI. Desconectar um monitor original antes de voltar. Conferir o aviso, o arquivo `session.json` preservado e a ausência dos comandos de espera e troca de entrada da TV.
+- [ ] Mesmo com falha de vídeo, conferir as tentativas de restaurar áudio, ícones, ponteiro, RTSS e notificações. Não mostrar mensagem de sucesso se houver pendências.
+- [ ] Abrir o app três vezes sem o monitor. Só as duas primeiras aberturas tentam a restauração automática. Reconectar e escolher **Restaurar setup** na bandeja. Confirmar que um Big Picture aberto depois da falha não é fechado pela tentativa manual.
+- [ ] Com uma cópia de teste pendente, conferir que `--start`, o atalho e a bandeja não substituem o backup. Na janela principal, cancelar e verificar os arquivos. Repetir com **Usar a mesa atual** e conferir o arquivo antigo na subpasta `recovery-…` e a nova confirmação de imagem.
+- [ ] Restaurar e iniciar outra sessão antes dos 8 s das correções de ícones. Conferir que a sessão anterior não move os ícones na nova.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

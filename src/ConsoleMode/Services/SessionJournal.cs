@@ -54,7 +54,7 @@ public sealed class SessionJournal
     /// <summary>
     /// Written next to it and flushed to the disk, then renamed over it, so the journal is never truncated in place:
     /// an app crash halfway through leaves the previous journal whole. On a power cut Windows doesn't promise the
-    /// rename itself, but the worst left behind is the old journal or none, and a broken one is dropped at startup.
+    /// rename itself. A broken journal is kept for explicit archiving instead of being applied at startup.
     /// </summary>
     public static void Write(string path, SessionJournal journal) => AtomicFile.WriteText(path, Serialize(journal));
 

@@ -48,7 +48,9 @@ A tabela abaixo descreve os inícios diretos dos iniciadores. Com **Menu do Cons
 | **Modo Xbox** | Manual — *Restaurar agora*, menu da bandeja ou reabrir a janela |
 | **Aplicativo personalizado** | Restauração automática quando o app (ou o processo escolhido para acompanhar) fecha |
 
-Se o app fechar ou o PC desligar no meio de uma sessão, na próxima vez que o Console Mode abrir (também ao entrar no Windows, se ele inicia com o Windows) ele restaura tudo o que a sessão mudou: telas, áudio, RTSS, ícones da área de trabalho e o ponteiro, e avisa.
+Após uma interrupção, o Console Mode tenta restaurar as telas, o áudio, os ajustes do RTSS, os ícones e o ponteiro na próxima abertura, inclusive ao entrar no Windows. Se não confirmar as telas da mesa, ele não coloca a TV em espera nem troca a entrada. O backup continua disponível depois de duas tentativas automáticas. Reconecte os dispositivos e escolha **Restaurar setup** na bandeja para tentar de novo.
+
+Se a mudança de equipamento for definitiva, inicie uma sessão pela janela principal e escolha **Usar a mesa atual**. O app arquiva os arquivos anteriores numa subpasta `recovery-…` da pasta de dados e pede a confirmação da nova tela de jogo. O início automático não faz essa escolha.
 
 **Aplicativo personalizado** abre qualquer `.exe` que você escolher (RetroArch, outro launcher…) a partir da própria pasta, com argumentos opcionais, e move a janela dele para a tela de jogo. A sessão termina alguns segundos depois que esse processo fecha. Dá para adicionar quantos quiser: cada um vira um bloco no Início com o ícone do programa (**+ Adicionar app** no fim da fileira), e em Sistema dá para trocar ou remover o selecionado. Se o exe só abre outro programa e fecha (um launcher intermediário), o Console Mode passa a acompanhar esse programa sozinho; **Processo a acompanhar** só é preciso quando ele errar (digite ali o nome do processo do programa de verdade). Se o processo acompanhado nunca aparecer, a sessão continua até você encerrá-la (segurar Start + Select, o menu da sessão ou a bandeja).
 

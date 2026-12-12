@@ -15,6 +15,19 @@ public sealed partial class ConsoleEngine
     public TvControlService Tv { get; } = new();
     public Rdr2DisplayService Rdr2 { get; } = new();
     public FocusModeService FocusMode { get; } = new();
+    private SessionRecovery? _recovery;
+    private SessionRecovery Recovery => _recovery ??= new SessionRecovery(AppPaths.SessionJournalFile,
+        AppPaths.BackupMonitorConfig, AppPaths.BackupMonitorMeta, AppPaths.BackupAudioFile);
+    public bool DesktopRestorePending => Recovery.Pending;
+    public bool RestoreHadErrors { get; private set; }
+    private readonly object _iconGate = new();
+    private long _iconGeneration;
+
+    public void ArchivePendingDesktop()
+    {
+        if (State.IsActive || State.RestoreInProgress) throw new InvalidOperationException(LocalizationService.Get("AlreadyConsoleActive"));
+        if (Recovery.Archive() is { } folder) AppLog.Write($"Recuperação: cópia anterior preservada em {folder}");
+    }
 
     public const string AudioOnConnectId = "__on_connect__";
 
@@ -38,6 +51,8 @@ public sealed partial class ConsoleEngine
     public void Start(AppConfig config, Func<ScreenRect?, bool>? confirmScreen = null)
     {
         if (State.IsActive) throw new InvalidOperationException(LocalizationService.Get("AlreadyConsoleActive"));
+        if (!Recovery.CanStart())
+            throw new InvalidOperationException(LocalizationService.Get("DesktopRestorePending", LocalizationService.Get("RestoreSetup")));
         // Before anything changes on screen: a custom app that can't be launched blocks the start.
         if (config.FullscreenMode == CustomApp.Mode && CustomApp.ProblemText(config.CustomAppPath) is { } problem)
             throw new InvalidOperationException(problem);
@@ -86,6 +101,7 @@ public sealed partial class ConsoleEngine
         OnUi(NativeWindows.StopBigPictureExitWatch);
 
         // Before any screen changes: Windows may reshuffle the icons once the primary moves.
+        lock (_iconGate) _iconGeneration++;
         State.DesktopIcons = config.RestoreDesktopIcons ? DesktopIcons.Read() : null;
         if (State.DesktopIcons is not null) AppLog.Write($"Ícones da área de trabalho: {State.DesktopIcons.Count} posições salvas");
         // The clean look of a console (issue #210): only icons that are showing get hidden, so only those come back.
@@ -142,6 +158,7 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(LocalizationService.Get("SessionJournalFailed", ex.Message));
         }
 
+        State.BackupAudioId = audioBefore;
         State.IsActive = true;
 
         if (State.DesktopIconsHidden)
@@ -149,7 +166,6 @@ public sealed partial class ConsoleEngine
                 ? "Ícones da área de trabalho: não foi possível esconder"
                 : "Ícones da área de trabalho: escondidos durante a sessão");
 
-        State.BackupAudioId = audioBefore;
         if (!string.IsNullOrWhiteSpace(State.BackupAudioId))
             AtomicFile.WriteText(AppPaths.BackupAudioFile, State.BackupAudioId);
 
@@ -367,66 +383,58 @@ public sealed partial class ConsoleEngine
     public void Stop()
     {
         if (State.RestoreInProgress) return;
-        Rdr2.RequestRestore();
         if (!State.IsActive)
         {
-            Video.RestoreHdr(State);
-            Video.RestoreVrr();
-            OnUi(() => FocusMode.Restore());
-            OnUi(BlackCurtain.Close);
-            Rtss.Restore(State);
-            Rtss.SetOverlay("", hideOthers: false);
+            RecoverInterruptedSession(automatic: false);
             return;
         }
+        RestoreActiveSession(interrupted: false);
+    }
 
+    private void RestoreActiveSession(bool interrupted)
+    {
         State.RestoreInProgress = true;
+        Recovery.BeginRestore();
+        RestoreHadErrors = false;
+        var steps = new RestoreSteps(AppLog.Write);
         AppLog.Write("Stop-ConsoleMode: iniciando restauração");
         try
         {
-            CloseSteamForRestore();
-            ReturnJoyChromiumToWindow();
-            OnUi(BlackCurtain.Close);
-            Video.RestoreHdr(State);
-            Video.RestoreVrr();
-            Thread.Sleep(800);
-            var restore = Monitors.RestoreBackup(State);
-            if (!restore.Success)
+            steps.Run("RDR2", () => Rdr2.RequestRestore());
+            if (!interrupted)
             {
-                foreach (var issue in restore.Issues)
-                    AppLog.Write($"Restauração do setup: {issue}");
+                steps.Run("Steam", CloseSteamForRestore);
+                steps.Run("JoyChromium", ReturnJoyChromiumToWindow);
             }
-            Audio.Restore(State.BackupAudioId);
-            if (State.DesktopIconsHidden)
-                AppLog.Write(DesktopIcons.SetHidden(false) is null
-                    ? "Ícones da área de trabalho: não foi possível mostrar de novo"
-                    : "Ícones da área de trabalho: visíveis de novo");
-            if (State.DesktopIcons is { Count: > 0 } icons) RestoreDesktopIconsLater(icons);
-            ReturnPointer();
-            Rtss.Restore(State);
-            Rtss.SetOverlay("", hideOthers: false);
+            steps.Run("cortinas", () => OnUi(BlackCurtain.Close));
+            steps.Run("HDR", () => Video.RestoreHdr(State));
+            steps.Run("VRR", Video.RestoreVrr);
+            // No pending launcher animation during a retry or after a restart.
+            if (!interrupted && State.ModeLaunched) Thread.Sleep(800);
+            steps.RestoreDisplays(() => Monitors.RestoreBackup(State));
+            var audioRestored = steps.Run("áudio", () => Audio.Restore(State.BackupAudioId));
+            var iconsRestored = !State.DesktopIconsHidden || steps.Run("ícones", () =>
+            {
+                if (DesktopIcons.SetHidden(false) is null)
+                    throw new InvalidOperationException("não foi possível mostrar os ícones de novo");
+                AppLog.Write("Ícones da área de trabalho: visíveis de novo");
+            });
+            if (steps.ScreensRestored && State.DesktopIcons is { Count: > 0 } icons)
+                _ = RestoreDesktopIconsLaterAsync(icons);
+            steps.Run("ponteiro", ReturnPointer);
+            steps.Run("RTSS", () => Rtss.Restore(State));
+            steps.Run("sobreposição", () => Rtss.SetOverlay("", hideOthers: false));
             Monitors.ClearCache();
             Audio.ClearCache();
-            if (State.Tv is { IsEnabled: true, HasRestoreStep: true } tv) Tv.Restore(tv);
-            AppLog.Write("Stop-ConsoleMode: restauração concluída");
-            // Only once the screens are back: a restore that threw or left them wrong is tried again on the next start.
-            if (!restore.Success)
-            {
-                AppLog.Write("Diário da sessão: mantido, as telas não voltaram por completo; nova tentativa na próxima abertura");
-            }
-            else
-            {
-                try { SessionJournal.Delete(AppPaths.SessionJournalFile); }
-                catch (Exception ex) { AppLog.Write($"Diário da sessão: não foi possível apagar: {ex.Message}"); }
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Stop-ConsoleMode: ERRO: {ex.Message}");
-            throw;
+            if (State.Tv is { IsEnabled: true, HasRestoreStep: true } tv) steps.RestoreTv(() => Tv.Restore(tv));
+            steps.Run("diário", () => Recovery.Finish(steps.ScreensRestored && iconsRestored && audioRestored));
+            AppLog.Write(DesktopRestorePending
+                ? "Diário da sessão: mantido, a restauração não foi confirmada"
+                : "Stop-ConsoleMode: restauração da mesa concluída");
         }
         finally
         {
-            OnUi(() => FocusMode.Restore());
+            steps.Run("notificações", () => OnUi(() => FocusMode.Restore()));
             State.RestoreInProgress = false;
             State.IsActive = false;
             State.NativeMenuSession = false;
@@ -440,6 +448,7 @@ public sealed partial class ConsoleEngine
             State.AbsenceCount = 0;
             State.FocusMonitorRect = null;
             State.OriginalPrimary = null;
+            State.BackupAudioId = null;
             State.FocusWasInactive = false;
             State.AudioDeviceId = null;
             State.AudioAutoSwitch = false;
@@ -474,14 +483,11 @@ public sealed partial class ConsoleEngine
             State.PointerBefore = null;
             // The restore above already put the screen, HDR, FPS and audio back as before the session.
             ResetGameProfileState();
-            OnUi(NativeWindows.StopBigPictureExitWatch);
+            steps.Run("monitoramento do Steam", () => OnUi(NativeWindows.StopBigPictureExitWatch));
+            RestoreHadErrors = steps.HadError;
         }
     }
 
-    /// <summary>
-    /// Explorer rearranges the icons a moment after the screens come back, sometimes more than once,
-    /// so they are put back in the background a few times instead of holding up the restore.
-    /// </summary>
     /// <summary>
     /// "Park the pointer" (issue #172): once the launcher is up, moves the mouse pointer to the bottom-right corner of
     /// the game screen, twice (Steam and others recenter it while their window opens). Xbox mode has no window to
@@ -514,22 +520,35 @@ public sealed partial class ConsoleEngine
         if (MousePointer.MoveTo(before.X, before.Y)) AppLog.Write($"Ponteiro: de volta a {before.X},{before.Y}");
     }
 
-    private static void RestoreDesktopIconsLater(List<DesktopIcon> saved) => Task.Run(async () =>
+    /// <summary>Explorer can rearrange icons for several seconds after a change. Never
+    /// apply a delayed correction after a new session has begun capturing its desktop.</summary>
+    private async Task RestoreDesktopIconsLaterAsync(List<DesktopIcon> saved)
     {
-        var total = 0;
-        foreach (var delay in new[] { 1500, 2500, 4000 })
+        long generation;
+        lock (_iconGate) generation = ++_iconGeneration;
+        try
         {
-            await Task.Delay(delay);
-            var current = DesktopIcons.Read();
-            if (current is null) break;
-            var moves = DesktopIconLayout.Moves(saved, current);
-            if (moves.Count == 0) continue;
-            var moved = DesktopIcons.Move(moves);
-            if (moved < 0) break;
-            total += moved;
+            var total = 0;
+            foreach (var delay in new[] { 1500, 2500, 4000 })
+            {
+                await Task.Delay(delay).ConfigureAwait(false);
+                lock (_iconGate) if (generation != _iconGeneration) return;
+                var current = DesktopIcons.Read();
+                if (current is null) break;
+                var moves = DesktopIconLayout.Moves(saved, current);
+                if (moves.Count == 0) continue;
+                lock (_iconGate)
+                {
+                    if (generation != _iconGeneration) return;
+                    var moved = DesktopIcons.Move(moves);
+                    if (moved < 0) break;
+                    total += moved;
+                }
+            }
+            AppLog.Write($"Ícones da área de trabalho: {total} reposicionados");
         }
-        AppLog.Write($"Ícones da área de trabalho: {total} reposicionados");
-    });
+        catch (Exception ex) { AppLog.Write($"Ícones da área de trabalho: {ex.Message}"); }
+    }
 
     /// <summary>
     /// Going back to the PC closes Big Picture and Steam's client window to the tray; the process remains running.
@@ -568,41 +587,35 @@ public sealed partial class ConsoleEngine
     }
 
     /// <summary>
-    /// At startup: the journal of a session that never got to its restore (the app died or the PC lost power) is
-    /// still on disk. The session is rebuilt from it and from the backup files, and restored like a normal one.
-    /// Returns whether there was one.
+    /// Automatic retries are limited. The tray can retry after the user reconnects a monitor.
+    /// The other backups are independent and may outlive the display journal.
     /// </summary>
-    public bool RecoverInterruptedSession()
+    public bool RecoverInterruptedSession() => RecoverInterruptedSession(automatic: true);
+
+    private bool RecoverInterruptedSession(bool automatic)
     {
         if (State.IsActive || State.RestoreInProgress) return false;
-        OnUi(() => FocusMode.Recover());
-        Rdr2.RequestRestore();
-        var journal = SessionJournal.Read(AppPaths.SessionJournalFile);
+        var steps = new RestoreSteps(AppLog.Write);
+        SessionJournal? journal = null;
+        steps.Run("diário", () => journal = Recovery.Prepare(automatic));
         if (journal is null)
         {
-            Video.RestoreHdr(State);
-            Video.RestoreVrr();
-            // RTSS can still need a retry after the display journal was cleared.
-            Rtss.Restore(State);
-            // A file that can't be read can't be used either: drop it so it doesn't come back every start.
-            try { SessionJournal.Delete(AppPaths.SessionJournalFile); } catch { /* not there */ }
+            if (DesktopRestorePending) AppLog.Write("Recuperação: diário indisponível, inválido ou com tentativas esgotadas. Cópia preservada.");
+            steps.Run("notificações", () => OnUi(() => FocusMode.Recover()));
+            steps.Run("RDR2", () => Rdr2.RequestRestore());
+            steps.Run("HDR", () => Video.RestoreHdr(State));
+            steps.Run("VRR", Video.RestoreVrr);
+            steps.Run("RTSS", () => Rtss.Restore(State));
+            if (!automatic)
+            {
+                steps.Run("cortinas", () => OnUi(BlackCurtain.Close));
+                steps.Run("sobreposição", () => Rtss.SetOverlay("", hideOthers: false));
+            }
+            RestoreHadErrors = steps.HadError;
             return false;
         }
 
-        if (!SessionJournal.ShouldRecover(journal))
-        {
-            Video.RestoreHdr(State);
-            Video.RestoreVrr();
-            Rtss.Restore(State);
-            // A screen that never comes back (a TV unplugged for good) must not restore the desk on every start.
-            AppLog.Write($"Recuperação: desistindo depois de {journal.RecoveryAttempts} tentativas; diário apagado");
-            try { SessionJournal.Delete(AppPaths.SessionJournalFile); } catch { /* not there */ }
-            return false;
-        }
-        journal.RecoveryAttempts++;
-        try { SessionJournal.Write(AppPaths.SessionJournalFile, journal); } catch { /* the count is a safety net only */ }
-
-        AppLog.Write($"Recuperação: a sessão de {journal.StartedAt:dd/MM HH:mm} não terminou; restaurando a mesa (tentativa {journal.RecoveryAttempts})");
+        AppLog.Write($"Recuperação: sessão de {journal.StartedAt:dd/MM HH:mm}, automática={automatic}, tentativas={journal.RecoveryAttempts}");
         var meta = Monitors.GetRestoreContext(State);
         State.FullscreenMode = journal.FullscreenMode;
         State.FocusMonitor = meta.FocusMonitor ?? "";
@@ -610,18 +623,18 @@ public sealed partial class ConsoleEngine
         State.HideStrategy = meta.HideStrategy;
         State.OriginalPrimary = meta.OriginalPrimary;
         State.FocusWasInactive = meta.FocusWasInactive;
-        State.BackupAudioId = journal.BackupAudioId
-                              ?? (File.Exists(AppPaths.BackupAudioFile) ? File.ReadAllText(AppPaths.BackupAudioFile).Trim() : null);
+        // A null output is intentional. backup_audio.txt may belong to a different session.
+        State.BackupAudioId = journal.BackupAudioId;
         State.DesktopIcons = journal.DesktopIcons;
         State.DesktopIconsHidden = journal.DesktopIconsHidden;
         State.PointerBefore = journal.PointerBefore;
-        // It was parked before the crash, or may have been: put it back if its old spot is on a screen again.
         State.PointerParks = journal.PointerBefore is null ? 0 : 1;
-        // Steam is left as it is; only Big Picture (if still open) is closed with the screens coming back.
         State.CloseSteamOnRestore = false;
         State.IsActive = true;
-        Stop();
-        return true;
+        // A later manual retry must not close a newly launched Big Picture window.
+        if (automatic && journal.RecoveryAttempts == 1) CloseSteamForRestore();
+        RestoreActiveSession(interrupted: true);
+        return !DesktopRestorePending && !RestoreHadErrors;
     }
 
     public void RequestExit() => State.ShouldExit = true;

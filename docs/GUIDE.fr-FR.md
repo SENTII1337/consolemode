@@ -48,7 +48,9 @@ Le tableau décrit les démarrages directs des lanceurs. Avec **Menu Console Mod
 | **Mode Xbox** | Manuelle : utilisez *Restaurer maintenant*, le menu de la zone de notification, ou rouvrez la fenêtre |
 | **Application personnalisée** | Restauration automatique quand l'application (ou le processus choisi à surveiller) se ferme |
 
-Si l'application se ferme ou si le PC s'éteint en pleine session, Console Mode restaure à sa prochaine ouverture (aussi à l'ouverture de session Windows, s'il démarre avec Windows) tout ce que la session a changé : écrans, son, RTSS, icônes du bureau et pointeur, et vous le signale.
+Après une interruption, Console Mode tente de rétablir les écrans, le son, les réglages de RTSS, les icônes et le pointeur à la prochaine ouverture, y compris à la connexion à Windows. Si les écrans du bureau ne sont pas confirmés, l’application évite de mettre le téléviseur en veille ou de changer de source. La sauvegarde reste disponible après deux tentatives automatiques. Rebranchez les périphériques et choisissez **Restaurer la configuration** dans la zone de notification pour réessayer.
+
+Si le changement de matériel est définitif, lancez une session depuis la fenêtre principale et choisissez **Utiliser le bureau actuel**. L’application archive les anciens fichiers dans le sous-dossier `recovery-…` du dossier de données et demande de confirmer le nouvel écran de jeu. Le démarrage automatique ne fait pas ce choix.
 
 Vous pouvez aussi restaurer à tout moment depuis la zone de notification (*Restaurer la configuration* / *Afficher la fenêtre*). Avec les écrans noirs, **Échap** retire les rideaux.
 
