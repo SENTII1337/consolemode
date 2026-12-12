@@ -82,9 +82,14 @@ public static class DiagnosticsReport
             apps = apps.Prepend($"Launches: {data.FullscreenMode}");
         Section(sb, "Programs", apps);
 
-        Section(sb, $"Log (last {LogLines} lines)", data.Log?.TakeLast(LogLines));
-
-        return Redact(sb.ToString().TrimEnd() + Environment.NewLine);
+        // Keep a cut-off log entry from swallowing the hardware sections above it.
+        var report = Redact(sb.ToString().TrimEnd());
+        sb.Clear();
+        var log = data.Log is { Count: > 0 }
+            ? new[] { Redact(string.Join(Environment.NewLine, data.Log.TakeLast(LogLines))) }
+            : data.Log;
+        Section(sb, $"Log (last {LogLines} lines)", log);
+        return report + Environment.NewLine + Environment.NewLine + sb.ToString().TrimEnd() + Environment.NewLine;
     }
 
     private static void Section(StringBuilder sb, string title, IEnumerable<string>? lines)
@@ -105,22 +110,38 @@ public static class DiagnosticsReport
         if (!any) sb.AppendLine("(none)");
     }
 
-    private static readonly Regex UserPath = new(@"(?i)\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n""']+", RegexOptions.Compiled);
-    private static readonly Regex Pem = new(@"-----BEGIN [A-Z ]+-----.*?(-----END [A-Z ]+-----|$)", RegexOptions.Compiled | RegexOptions.Singleline);
-    private static readonly Regex Dpapi = new(SecretPrefix + @"[A-Za-z0-9+/=]+", RegexOptions.Compiled);
+    // Values come from log files and external programs. Keep the expressions linear even
+    // for malformed inputs, and treat field names the same under every Windows locale.
+    private const RegexOptions MatchOptions = RegexOptions.NonBacktracking | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase;
+    private static readonly Regex UserPath = new(@"\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n""']+", MatchOptions);
+    private static readonly Regex Pem = new(@"-----BEGIN [A-Z0-9 -]+-----.*?(-----END [A-Z0-9 -]+-----|\z)", MatchOptions | RegexOptions.Singleline);
+    private static readonly Regex PemEnd = new(@"-----END [A-Z0-9 -]+-----", MatchOptions);
+    private static readonly Regex Dpapi = new(SecretPrefix + @"[A-Za-z0-9+/=]+", MatchOptions);
+    private static readonly Regex LegacyArguments = new(@"(Startup: exe=[^\r\n]*?, args=)[^\r\n]*", MatchOptions);
+    private static readonly Regex Authorization = new(@"(\bauthorization[ \t]*:[ \t]*)[^\r\n]+", MatchOptions);
     private static readonly Regex NamedSecret = new(
-        @"(?i)\b(token|password|passwd|secret|api[_-]?key|private[_-]?key|pairing[_-]?key|auth[_-]?key|authorization)(""?\s*[:=]\s*""?)(?:bearer\s+)?[^\s"",;]+",
-        RegexOptions.Compiled);
+        """(\b(?:(?:(?:access|refresh|auth|pairing|samsung|session|id)[_-]?)?token|password|passwd|(?:client[_-]?)?secret|(?:api|private|pairing|auth|client)[_-]?key|authorization)["']?[ \t]*[:=][ \t]*)(?:"(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?|(?:(?:bearer|basic)[ \t]+)?[^\s"',;&]+)""",
+        MatchOptions);
 
     // SecretProtector.Prefix, repeated so this file stays free of DPAPI (and testable anywhere).
     private const string SecretPrefix = "dpapi:";
 
-    /// <summary>Hides the Windows user name in profile paths and anything that looks like a key or token.</summary>
+    /// <summary>Hides the Windows user name in profile paths and known key and token formats.</summary>
     public static string Redact(string text)
     {
+        text = LegacyArguments.Replace(text, "$1[redacted]");
         text = Pem.Replace(text, "[redacted key]");
+        // A log tail may start partway through a key, without its BEGIN marker.
+        if (PemEnd.Match(text) is { Success: true } end)
+            text = "[redacted key]" + text[(end.Index + end.Length)..];
         text = Dpapi.Replace(text, SecretPrefix + "[redacted]");
-        text = NamedSecret.Replace(text, "$1$2[redacted]");
+        text = Authorization.Replace(text, "$1[redacted]");
+        text = NamedSecret.Replace(text, match =>
+        {
+            var prefix = match.Groups[1].Value;
+            var first = match.ValueSpan[prefix.Length];
+            return first is '"' or '\'' ? $"{prefix}{first}[redacted]{first}" : prefix + "[redacted]";
+        });
         return UserPath.Replace(text, "$1…");
     }
 }

@@ -21,7 +21,7 @@ public static class TvNetwork
         catch (Exception ex) when (IsUnreachable(ex) && wakeOnLan && WakeOnLan.TryParseMac(config.MacAddress, out var mac))
         {
             // Deep standby: no network until the magic packet wakes the TV.
-            AppLog.Write($"TV: {config.Host} sem resposta; enviando Wake-on-LAN");
+            AppLog.Write("TV: sem resposta, enviando Wake-on-LAN");
             await WakeOnLan.SendAsync(mac, ct);
         }
         catch (Exception ex) when (IsUnreachable(ex))

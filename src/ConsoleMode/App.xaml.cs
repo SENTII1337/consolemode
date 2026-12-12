@@ -77,8 +77,9 @@ public partial class App : Application
                 ConfigService.Load().AppLanguage, StartupService.ReadInstallerLanguage(), CultureInfo.CurrentUICulture.Name));
             ControllerInput.Warmup();
             ProtocolService.EnsureRegistered();
-            AppLog.Write($"Startup: exe={Environment.ProcessPath}, args={string.Join(' ', Environment.GetCommandLineArgs().Skip(1))}, " +
-                         $"rtss-cli={AppPaths.HasRtssCli}");
+            // A protocol URI can contain arbitrary query parameters. Log only the resolved action.
+            var action = autoStart ? "iniciar" : stopRequest ? "restaurar" : menuRequest ? "menu" : trayOnly ? "bandeja" : "mostrar";
+            AppLog.Write($"Início: ação={action}, instalado={AppPaths.IsInstalled}, rtss-cli={AppPaths.HasRtssCli}");
 
             ViewModel = new MainViewModel();
             _window = new MainWindow(ViewModel);

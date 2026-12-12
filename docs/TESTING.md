@@ -143,6 +143,11 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Em uma cópia portátil de teste, usar um log com mais de 500 KiB e caracteres acentuados. Gerar uma nova entrada e abrir o diagnóstico. Conferir os registros mais recentes e a ausência de linhas cortadas.
 - [ ] Com o log aberto em outro leitor, gerar entradas, fechar o leitor e gerar mais uma. Confirmar que os últimos registros permanecem no arquivo e que a próxima redução funciona.
 
+## Privacidade do diagnóstico
+
+- [ ] Em uma cópia de teste, abrir por um link do protocolo com parâmetros fictícios e conferir que o log registra apenas a ação escolhida e o estado da instalação.
+- [ ] Inserir no log de teste exemplos fictícios de `AccessToken`, `client-key` e argumentos antigos. Conferir a prévia e o texto copiado. Os valores devem ficar ocultos e as versões e telas devem continuar visíveis. Não usar dados reais nem enviar o relatório.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

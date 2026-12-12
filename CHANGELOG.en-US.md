@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Startup logs omit command-line arguments. Copied diagnostics also hide older startup parameters, more pairing fields and quoted credentials. (PR pending)
+
 - Large logs retain the most recent complete lines when rotated. Collecting diagnostics now reads only the end of the file. (PR pending)
 
 - A selected HDMI output stays selected while the TV is offline. Automatic switching detects outputs that appear during wake, retries temporary errors and stops polling after a successful choice. (PR pending)

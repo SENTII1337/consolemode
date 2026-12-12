@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O log de inicialização omite os argumentos da linha de comando. O diagnóstico copiado também oculta parâmetros antigos, mais campos de pareamento e credenciais entre aspas. (PR pendente)
+
 - Ao reduzir arquivos de log grandes, o aplicativo preserva as últimas linhas completas. A coleta de diagnóstico agora lê apenas o trecho final do arquivo. (PR pendente)
 
 - Uma saída HDMI escolhida continua selecionada mesmo com a TV desligada. A troca automática detecta saídas que aparecem durante o despertar, tenta de novo após falhas temporárias e para de consultar após a troca. (PR pendente)
