@@ -153,6 +153,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Em um PC com GPU integrada e dedicada, abrir um jogo na GPU dedicada e comparar o uso no modo detalhado e no Gerenciador de Tarefas. Conferir a VRAM antes, durante e depois do jogo.
 - [ ] Em um driver sem dados de frequência ou temperatura, verificar se os demais contadores continuam atualizando. Alternar entre janela e tela cheia e conferir a leitura após fechar o jogo.
 
+## Leituras conforme o estilo do contador
+
+- [ ] Alternar entre FPS, compacto, detalhado e personalizado no mesmo jogo. Verificar os valores de CPU, GPU, temperaturas, relógios e memória disponíveis no driver.
+- [ ] No personalizado, escolher apenas RAM, apenas CPU e apenas temperatura da GPU. Conferir os campos visíveis, inclusive após minimizar e restaurar o jogo.
+- [ ] Comparar uso de CPU e alocações em sessões iguais, incluindo o estilo externo. Verificar que o estilo externo e o de FPS simples não coletam estatísticas de hardware.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

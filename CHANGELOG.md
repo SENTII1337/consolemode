@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A sobreposição de FPS agora consulta apenas as fontes de hardware necessárias para o estilo escolhido. Ela reutiliza os buffers de contadores do Windows e aceita amostras novas e inalteradas. (PR pendente)
+
 - A leitura da GPU agrupa os contadores por identificadores numéricos de adaptador e motor. Contadores inválidos não interrompem mais a atualização da sobreposição. Nas GPUs sem nó 3D, o relógio vem do motor mais ocupado. (PR pendente)
 
 - O log de inicialização omite os argumentos da linha de comando. O diagnóstico copiado também oculta parâmetros antigos, mais campos de pareamento e credenciais entre aspas. (PR pendente)

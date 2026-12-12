@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using ConsoleMode.Services;
 
 namespace ConsoleMode.Native;
 
@@ -22,7 +23,7 @@ public sealed class PerfCounters : IDisposable
     private static extern int PdhCollectQueryData(nint query);
 
     [DllImport("pdh.dll")]
-    private static extern int PdhGetFormattedCounterValue(nint counter, uint format, out uint type, out FmtCounterValue value);
+    private static extern int PdhGetFormattedCounterValue(nint counter, uint format, out uint type, out PerformanceCounterBuffer.FormattedValue value);
 
     [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
     private static extern int PdhGetFormattedCounterArrayW(nint counter, uint format, ref uint bufferSize, out uint itemCount, nint buffer);
@@ -30,21 +31,8 @@ public sealed class PerfCounters : IDisposable
     [DllImport("pdh.dll")]
     private static extern int PdhCloseQuery(nint query);
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct FmtCounterValue
-    {
-        public uint Status;
-        public double Value;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct FmtCounterValueItem
-    {
-        public nint Name;
-        public FmtCounterValue Value;
-    }
-
     private nint _query;
+    private byte[] _buffer = [];
 
     public PerfCounters()
     {
@@ -64,40 +52,38 @@ public sealed class PerfCounters : IDisposable
     public double? Read(nint counter)
     {
         if (counter == 0) return null;
-        return PdhGetFormattedCounterValue(counter, PdhFmtDouble | PdhFmtNoCap100, out _, out var value) == 0 && value.Status == 0
+        return PdhGetFormattedCounterValue(counter, PdhFmtDouble | PdhFmtNoCap100, out _, out var value) == 0 && value.Valid
             ? value.Value : null;
     }
 
-    /// <summary>Every instance of a wildcard counter (…(*)\…) with its value.</summary>
-    public List<(string Instance, double Value)> ReadAll(nint counter)
+    /// <summary>The visitor consumes names while the query buffer is pinned. Reuse its capacity
+    /// between samples. If the set grew, ask PDH for a fresh required size before retrying.</summary>
+    internal unsafe void ReadAll(nint counter, PerformanceCounterBuffer.Visitor visit)
     {
-        var result = new List<(string, double)>();
-        if (counter == 0) return result;
-        uint size = 0;
-        if (PdhGetFormattedCounterArrayW(counter, PdhFmtDouble | PdhFmtNoCap100, ref size, out _, 0) != PdhMoreData || size == 0)
-            return result;
-        var buffer = Marshal.AllocHGlobal((int)size);
-        try
+        if (counter == 0 || _query == 0) return;
+        const uint format = PdhFmtDouble | PdhFmtNoCap100;
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            if (PdhGetFormattedCounterArrayW(counter, PdhFmtDouble | PdhFmtNoCap100, ref size, out var count, buffer) != 0)
-                return result;
-            var itemSize = Marshal.SizeOf<FmtCounterValueItem>();
-            for (var i = 0; i < count; i++)
+            uint size = 0;
+            if (PdhGetFormattedCounterArrayW(counter, format, ref size, out _, 0) != PdhMoreData
+                || size is 0 or > PerformanceCounterBuffer.MaximumSize) return;
+            if (_buffer.Length < size)
+                _buffer = new byte[Math.Min(PerformanceCounterBuffer.MaximumSize, (int)size + 4096)];
+            size = (uint)_buffer.Length;
+            fixed (byte* ptr = _buffer)
             {
-                var item = Marshal.PtrToStructure<FmtCounterValueItem>(buffer + i * itemSize);
-                if (item.Value.Status == 0 && Marshal.PtrToStringUni(item.Name) is { } name)
-                    result.Add((name, item.Value.Value));
+                var result = PdhGetFormattedCounterArrayW(counter, format, ref size, out var count, (nint)ptr);
+                if (result == PdhMoreData) continue;
+                if (result == 0 && size <= _buffer.Length)
+                    PerformanceCounterBuffer.Visit(_buffer.AsSpan(0, (int)size), (nuint)ptr, count, visit);
+                return;
             }
         }
-        finally
-        {
-            Marshal.FreeHGlobal(buffer);
-        }
-        return result;
     }
 
     public void Dispose()
     {
+        _buffer = [];
         if (_query == 0) return;
         PdhCloseQuery(_query);
         _query = 0;

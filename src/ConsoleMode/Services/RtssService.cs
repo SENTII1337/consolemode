@@ -100,10 +100,11 @@ public sealed class RtssService
     {
         try
         {
-            using var monitor = new HardwareMonitor();
+            using var monitor = new HardwareMonitor(style, layout);
             while (Volatile.Read(ref _overlayGeneration) == generation)
             {
                 Thread.Sleep(1000);
+                if (Volatile.Read(ref _overlayGeneration) != generation) return;
                 var text = RtssOverlay.Text(style, layout, monitor.Sample());
                 // Checked under the lock so a session that just ended can't get the counter back.
                 lock (_slotLock)

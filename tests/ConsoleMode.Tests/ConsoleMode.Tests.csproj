@@ -54,6 +54,7 @@
     <Compile Include="../../src/ConsoleMode/Services/VrrSession.cs" Link="VrrSession.cs" />
     <Compile Include="../../src/ConsoleMode/Services/HdrSession.cs" Link="HdrSession.cs" />
     <Compile Include="../../src/ConsoleMode/Services/HardwareStats.cs" Link="HardwareStats.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/PerformanceCounterBuffer.cs" Link="PerformanceCounterBuffer.cs" />
     <Compile Include="../../src/ConsoleMode/Services/AudioNaming.cs" Link="AudioNaming.cs" />
     <Compile Include="../../src/ConsoleMode/Services/AudioInventory.cs" Link="AudioInventory.cs" />
     <Compile Include="../../src/ConsoleMode/Services/AudioWatch.cs" Link="AudioWatch.cs" />

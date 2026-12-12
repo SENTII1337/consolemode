@@ -86,7 +86,7 @@ public static class GpuKmt
     public readonly record struct Reading(double? TemperatureC, double? ClockMhz, double? DedicatedMb);
 
     /// <summary>One read of the adapter (LUID as in the GPU performance counters) and its engine <paramref name="node"/>.</summary>
-    public static Reading Read(uint luidLow, int luidHigh, uint node)
+    public static Reading Read(uint luidLow, int luidHigh, uint node, bool readTemperature, bool readClock, bool readMemory)
     {
         var open = new OpenAdapterFromLuid { LuidLow = luidLow, LuidHigh = luidHigh };
         try
@@ -102,11 +102,11 @@ public static class GpuKmt
             var adapter = new AdapterPerfData();
             var engine = new NodePerfData { NodeOrdinal = node };
             var segments = new SegmentSizeInfo();
-            double? temperature = Query(open.Adapter, KmtqaiAdapterPerfData, ref adapter) && adapter.Temperature > 0
+            double? temperature = readTemperature && Query(open.Adapter, KmtqaiAdapterPerfData, ref adapter) && adapter.Temperature > 0
                 ? adapter.Temperature / 10.0 : null;
-            double? clock = Query(open.Adapter, KmtqaiNodePerfData, ref engine) && engine.Frequency > 0
+            double? clock = readClock && Query(open.Adapter, KmtqaiNodePerfData, ref engine) && engine.Frequency > 0
                 ? engine.Frequency / 1_000_000.0 : null;
-            double? dedicated = Query(open.Adapter, KmtqaiGetSegmentSize, ref segments) && segments.DedicatedVideoMemorySize > 0
+            double? dedicated = readMemory && Query(open.Adapter, KmtqaiGetSegmentSize, ref segments) && segments.DedicatedVideoMemorySize > 0
                 ? segments.DedicatedVideoMemorySize / (1024.0 * 1024.0) : null;
             return new Reading(temperature, clock, dedicated);
         }

@@ -90,10 +90,30 @@ public static partial class RtssOverlay
 
     /// <summary>Whether the style shows CPU/GPU/memory, which RTSS doesn't know: the text then needs a fresh sample every second.</summary>
     public static bool NeedsHardware(string? style, FpsOverlayLayout? layout = null) =>
-        (ItemsOf(Normalize(style), layout) & PcItems) != 0;
+        SamplingFor(style, layout).Fields != Item.None;
+
+    internal static SamplingPlan SamplingFor(string? style, FpsOverlayLayout? layout = null) =>
+        new(ItemsOf(Normalize(style), layout) & PcItems);
+
+    internal readonly record struct SamplingPlan(Item Fields)
+    {
+        public bool Cpu => (Fields & Item.Cpu) != 0;
+        public bool CpuClock => (Fields & Item.CpuClock) != 0;
+        public bool Gpu => (Fields & Item.Gpu) != 0;
+        public bool GpuClock => (Fields & Item.GpuClock) != 0;
+        public bool GpuTemp => (Fields & Item.GpuTemp) != 0;
+        public bool Vram => (Fields & Item.Vram) != 0;
+        public bool Ram => (Fields & Item.Ram) != 0;
+        public bool Driver => GpuClock || GpuTemp || Vram;
+        public bool Engines => Gpu || Driver;
+        // Dedicated memory breaks ties between idle adapters for hardware-specific data.
+        // A usage percentage alone is the same on every tied adapter.
+        public bool Dedicated => Driver;
+        public bool Counters => Cpu || CpuClock || Engines;
+    }
 
     [Flags]
-    private enum Item
+    internal enum Item
     {
         None = 0,
         Fps = 1, FrameTime = 2, Api = 4,

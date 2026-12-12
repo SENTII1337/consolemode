@@ -40,6 +40,32 @@ before and 117,600 after switching from regular expressions and string
 grouping to numeric keys. This includes constructing a new accumulator per
 call. A separate unit test reuses it and checks 10,000 warmed updates.
 
+### Hardware samples on Windows
+
+The read-only probe built `HardwareMonitor` and its dependencies from
+`635d0a1` and the working tree with the same Release SDK. Each new process
+constructed one detailed monitor, waited one second before each of six
+calls to `Sample()`, and discarded the first sample. The four runs used
+the original, updated, updated and original implementations, in that order.
+The thread allocation counter surrounded each call, excluding console output.
+
+| Detailed sample | Median managed bytes per call | Range over ten warmed calls |
+| --- | ---: | ---: |
+| Original | 831,560 | 831,560–831,768 |
+| Updated | 296 | 296–296 |
+
+Both versions returned CPU and GPU usage and clocks, GPU temperature, VRAM and
+RAM on this machine. A separate check returned only RAM, only CPU usage, only
+GPU temperature and the three compact fields for their respective layouts.
+The first call still allocates the reusable buffers. The number of active GPU
+engines varies. These measurements exclude text layout, native allocations,
+RTSS rendering and game FPS.
+
+The reader follows the Windows [PDH buffer contract](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhgetformattedcounterarrayw)
+and accepts both successful [sample status codes](https://learn.microsoft.com/en-us/windows/win32/perfctrs/checking-pdh-interface-return-values).
+Tests cover short buffers, invalid offsets, incomplete strings and every combination
+of the seven hardware fields.
+
 ## Process checks (unreleased)
 
 The Steam presence check used to query both process names, concatenate the results and

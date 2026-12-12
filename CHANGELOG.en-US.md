@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The FPS overlay now samples only the hardware sources its layout needs. It reuses Windows counter buffers and accepts both fresh and unchanged samples. (PR pending)
+
 - GPU sampling now groups counters by numeric adapter and engine IDs. Malformed counters no longer stop overlay updates, and GPUs without a 3D node use their busiest engine for the clock. (PR pending)
 
 - Startup logs omit command-line arguments. Copied diagnostics also hide older startup parameters, more pairing fields and quoted credentials. (PR pending)
