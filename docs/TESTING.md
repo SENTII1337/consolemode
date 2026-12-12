@@ -331,6 +331,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Repetir com arquivo bloqueado, maior que 8 MiB e removido. Verificar que não há substituição por padrões. Desbloquear ou corrigir o arquivo, atualizar e salvar novamente.
 - [ ] Testar durante recuperação, alteração de telas, busca de TVs e sessão ativa. Atualizar deve ficar indisponível durante essas operações.
 
+## Tela salva ausente antes de ligar a TV
+
+- [ ] Salvar a TV e 3840 × 2160 a 120 Hz. Colocar a TV em espera até sumir do Windows. Atualizar, trocar o idioma, fechar e reabrir. Conferir a tela salva e o modo marcado como salvo. Um segundo monitor desligado não deve assumir o foco.
+- [ ] Com o controle da TV ativo, iniciar a sessão e verificar o reconhecimento após o despertar mesmo com outro número no Windows. Conferir HDMI e a frequência real antes da confirmação. Ao retornar, conferir o monitor original e a desconexão da TV que estava ausente.
+- [ ] Com o controle da TV desligado ou uma referência antiga apenas por número de tela, tentar iniciar. O app deve pedir para reconectar e atualizar ou escolher outra tela. Verificar também uma TV que não responde.
+- [ ] Manter um terceiro monitor desconectado durante a edição. Reconectar e confirmar seu modo e função. Com monitores duplicados, verificar que nenhum comando de ocultar é enviado a uma origem ambígua.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

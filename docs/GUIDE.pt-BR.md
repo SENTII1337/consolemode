@@ -130,6 +130,8 @@ A integração atende TVs Samsung Tizen que oferecem a interface IP Remote local
 
 Nos próximos inícios, o app envia Wake-on-LAN, usa o pareamento salvo para pedir **ligar**, aguarda a TV informar que está ligada e então seleciona e confirma a entrada HDMI detectada. Um valor HDMI memorizado não é prova de que a TV acordou. O launcher só inicia depois que o Windows também confirma modo de vídeo ativo, área de trabalho e tela de jogo primária. Uma falha interrompe o início ou restaura a mesa se as alterações de tela já começaram.
 
+Se a TV em espera sumir do Windows, a tela salva e o modo escolhido continuam selecionados. Com o controle da TV ativado, o app aguarda a volta dessa tela ao ligar a TV. Caso contrário, reconecte-a e atualize as configurações e os dispositivos ou escolha outra tela. O Windows ainda precisa confirmar um modo marcado como salvo.
+
 Quando você escolhe uma resolução e uma taxa para a sessão, o Windows precisa informar esse modo antes da confirmação e da abertura do launcher. Para 4K a 120 Hz, o app aceita 3840 × 2160 a 119 ou 120 Hz. Se o Windows ficar em 60 Hz, a sessão é desfeita. Escolha o modo atual para manter a taxa em uso ou selecione um modo compatível e tente de novo.
 
 Para **somente ligar**, deixe o endereço da Samsung vazio e mantenha o MAC preenchido: apenas Wake-on-LAN é enviado, e o teste confirma o envio, não a resposta da TV. Esse modo não seleciona HDMI nem coloca a TV em espera. A TV precisa continuar ligada à energia. Modelos sem os comandos IP Remote necessários podem usar esse modo se tiverem Wake-on-LAN.

@@ -122,6 +122,8 @@ L’intégration vise les TV Samsung Tizen proposant l’interface locale IP Rem
 
 Au démarrage suivant, l’application envoie Wake-on-LAN, utilise l’appairage enregistré pour demander explicitement **l’allumage**, attend la confirmation de l’état allumé, puis choisit et confirme l’entrée HDMI détectée. Une valeur HDMI mémorisée ne prouve pas le réveil. Le lanceur ne démarre que si Windows confirme aussi un mode vidéo actif, une surface de bureau et l’écran de jeu comme écran principal. En cas d’échec, le démarrage s’arrête ou le bureau est restauré si les écrans ont déjà été modifiés.
 
+Si le téléviseur en veille disparaît de Windows, l’écran et le mode enregistrés restent sélectionnés. Quand le contrôle du téléviseur est activé, l’application attend le retour du même écran au réveil. Sinon, rebranchez-le et actualisez les paramètres et les appareils ou choisissez un autre écran. Windows doit aussi valider les modes marqués comme enregistrés.
+
 Si vous choisissez une résolution et une fréquence pour la session, Windows doit indiquer ce mode avant la confirmation et le démarrage du lanceur. Pour la 4K à 120 Hz, l’application accepte 3840 × 2160 à 119 ou 120 Hz. Si Windows reste à 60 Hz, le bureau est restauré. Choisissez le mode actuel pour conserver la fréquence ou sélectionnez un mode compatible et réessayez.
 
 Pour **réveiller uniquement**, laissez l’adresse Samsung vide et conservez le MAC : seul Wake-on-LAN est envoyé ; le test confirme l’envoi, pas la réponse de la TV. Ce mode ne choisit pas HDMI et ne met pas la TV en veille. La TV doit rester alimentée. Les modèles sans les commandes IP Remote requises peuvent utiliser ce mode s’ils prennent en charge Wake-on-LAN.

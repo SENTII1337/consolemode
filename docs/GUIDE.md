@@ -130,6 +130,8 @@ The integration targets Samsung Tizen TVs exposing the local IP Remote interface
 
 On later starts, the app sends Wake-on-LAN, uses the saved pairing to request **power on**, waits for the TV to report that it is on, then selects and confirms the detected HDMI input. A remembered HDMI value is not treated as proof that the TV woke up. The launcher starts only after Windows also confirms an active video mode, desktop area and primary status for the game display. A failure stops the start or restores the desk if display changes have already begun.
 
+If a sleeping TV disappears from Windows, its saved display and requested mode stay selected. With TV control enabled the app waits for that device to return when it wakes. Otherwise reconnect it and refresh settings and devices, or choose another display. A mode marked as saved still has to pass the Windows check.
+
 With an explicit session resolution and refresh rate, Windows must also report the requested mode before confirmation and launch. For 4K at 120 Hz, the app accepts 3840 × 2160 at 119 or 120 Hz. If Windows stays at 60 Hz, the session rolls back. Choose the current mode to keep the existing refresh rate or select a supported mode and try again.
 
 For **wake only**, leave the Samsung TV address empty and keep its MAC filled in: only Wake-on-LAN is sent, and the test confirms sending rather than the TV's response. This does not select HDMI or put the TV in standby. The TV must remain connected to power. Models without the required IP Remote commands can use this mode if they support Wake-on-LAN.

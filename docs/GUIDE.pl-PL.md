@@ -36,6 +36,8 @@ Aplikacja obsługuje również sterowanie przez ADB. Paruj urządzenie tylko we 
 
 ## Obraz i dźwięk
 
+Jeśli uśpiony TV znika z listy Windows, jego miejsce zajmuje **Zapisany ekran do grania**. Przy włączonym sterowaniu TV aplikacja czeka na powrót tego samego urządzenia po wybudzeniu. W pozostałych przypadkach podłącz TV i wybierz **Odśwież ustawienia i urządzenia** lub wskaż inny ekran. Tryb z dopiskiem **(zapisany)** nadal wymaga potwierdzenia przez Windows.
+
 W ustawieniu **Sposób wyłączania pozostałych ekranów** wybierz **Odłącz w Windows**, by zmienić układ ekranów, albo **Zasłoń czarnym ekranem**, by go zachować. **Wyłącz panel (DDC/CI)** wymaga obsługi tej funkcji przez monitor.
 
 | Cel | Co sprawdzić |

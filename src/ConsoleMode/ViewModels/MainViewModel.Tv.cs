@@ -55,6 +55,7 @@ public partial class MainViewModel
     partial void OnSelectedTvProviderChanged(ComboOption? value)
     {
         OnPropertyChanged(nameof(IsTvEnabled));
+        OnPropertyChanged(nameof(CanStart));
         OnPropertyChanged(nameof(IsTvAndroid));
         OnPropertyChanged(nameof(IsTvSamsung));
         OnPropertyChanged(nameof(UsesTvMac));

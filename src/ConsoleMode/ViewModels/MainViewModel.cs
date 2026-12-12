@@ -84,7 +84,8 @@ public partial class MainViewModel : ObservableObject
     public bool IsNativeConsoleMenu => IsConsoleActive && Engine.State.NativeMenuSession;
     public bool ShowActiveSession => IsConsoleActive && !IsNativeConsoleMenu;
     public bool IsIdle => !IsConsoleActive || IsNativeConsoleMenu;
-    public bool CanStart => HasMonitors && FocusRow is not null && !IsLoading && !IsStarting && !IsRestoring
+    private bool CanPrepareDisplay => DisplayPreferences.CanPrepare(FocusRow?.Monitor, IsTvEnabled);
+    public bool CanStart => HasMonitors && CanPrepareDisplay && !IsLoading && !IsStarting && !IsRestoring
         && (!IsConsoleActive || IsNativeConsoleMenu && Engine.State.FullscreenMode == ConsoleMenuSession.Mode
             && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
     public bool ShowTiles => HasMonitors && IsIdle;
@@ -302,9 +303,10 @@ public partial class MainViewModel : ObservableObject
     /// <summary>--start / tray: enter console mode with the saved config.</summary>
     public async Task<bool> TryAutoStartAsync()
     {
-        if (!HasMonitors || FocusRow is null)
+        if (!HasMonitors || !CanPrepareDisplay)
         {
-            SetStatus(LocalizationService.Get("NoGameDisplayConfigured"), InfoBarSeverity.Warning);
+            SetStatus(LocalizationService.Get(FocusRow?.Monitor.IsSavedOnly == true
+                ? "SetupCheckDisplayMissing" : "NoGameDisplayConfigured"), InfoBarSeverity.Warning);
             return false;
         }
         await _operations.RunAsync(() => StartCoreAsync(interactive: false));
@@ -449,6 +451,8 @@ public partial class MainViewModel : ObservableObject
         }
 
         if (data.Warning is not null) SetStatus(data.Warning, InfoBarSeverity.Warning);
+        else if (FocusRow?.Monitor.IsSavedOnly == true && !CanPrepareDisplay)
+            SetStatus(LocalizationService.Get("SetupCheckDisplayMissing"), InfoBarSeverity.Warning);
         UpdateSummary();
     }
 
@@ -466,15 +470,9 @@ public partial class MainViewModel : ObservableObject
 
         var ordered = loaded.OrderBy(m => ParseLeft(m.Info.LeftTop)).ThenBy(m => m.Info.WindowsDisplayNumber).ToList();
 
-        var focus = ordered.FirstOrDefault(m => m.Info.Matches(config.FocusMonitor))?.Info;
+        var focus = DisplayPreferences.Focus(ordered.Select(m => m.Info).ToList(), config.FocusMonitor);
         var firstRun = string.IsNullOrWhiteSpace(config.FocusMonitor);
-        if (focus is null)
-        {
-            // Typical setup: the game screen is the one that stays off while working.
-            focus = ordered.FirstOrDefault(m => !m.Info.IsActive)?.Info
-                    ?? ordered.FirstOrDefault(m => m.Info.IsPrimary)?.Info
-                    ?? ordered[0].Info;
-        }
+        if (focus is { IsSavedOnly: true }) ordered.Add(new LoadedMonitor(focus, []));
 
         foreach (var (monitor, monitorModes) in ordered)
         {
@@ -484,12 +482,9 @@ public partial class MainViewModel : ObservableObject
             };
             modes.AddRange(monitorModes);
 
-            var selected = modes[0];
-            if (config.MonitorModes.TryGetValue(monitor.StableId, out var saved) ||
-                config.MonitorModes.TryGetValue(monitor.Name, out saved))
-            {
-                selected = modes.FirstOrDefault(m => m.Key == saved.Key) ?? modes[0];
-            }
+            if (!config.MonitorModes.TryGetValue(monitor.StableId, out var saved))
+                config.MonitorModes.TryGetValue(monitor.Name, out saved);
+            var selected = DisplayPreferences.SelectMode(modes, saved);
 
             MonitorRole role;
             if (ReferenceEquals(monitor, focus)) role = MonitorRole.Focus;
@@ -715,6 +710,12 @@ public partial class MainViewModel : ObservableObject
         if (IsUpdating || IsLoading) return;
         if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(); return; }
         if (IsConsoleActive || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
+        if (!CanPrepareDisplay)
+        {
+            SetStatus(LocalizationService.Get(FocusRow?.Monitor.IsSavedOnly == true
+                ? "SetupCheckDisplayMissing" : "ChooseGameScreen"), InfoBarSeverity.Warning);
+            return;
+        }
         var replacingDesktop = Engine.DesktopRestorePending;
         if (replacingDesktop && !await ResolvePreviousSessionAsync(interactive)) return;
         if (IsTvSamsung && string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
@@ -1087,19 +1088,8 @@ public partial class MainViewModel : ObservableObject
 
         if (Monitors.Count == 0) return config;
 
-        config.FocusMonitor = FocusRow?.Monitor.StableId ?? "";
-        config.HideMonitors = [.. Monitors.Where(m => m.IsHide).Select(m => m.Monitor.StableId)];
-        config.MonitorModes = new Dictionary<string, SavedDisplayMode>(StringComparer.OrdinalIgnoreCase);
-        foreach (var row in Monitors)
-        {
-            if (row.SelectedMode is null || row.SelectedMode.UseCurrent) continue;
-            config.MonitorModes[row.Monitor.StableId] = new SavedDisplayMode
-            {
-                Width = row.SelectedMode.Width,
-                Height = row.SelectedMode.Height,
-                Frequency = row.SelectedMode.Frequency
-            };
-        }
+        DisplayPreferences.Update(config, Monitors.Select(row =>
+            (row.Monitor, row.IsFocus, row.IsHide, row.SelectedMode)));
         return config;
     }
 

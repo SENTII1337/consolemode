@@ -190,19 +190,20 @@ public sealed partial class ConsoleEngine
         // enumerate every resolution of every other desktop screen at launch.
         if (State.FocusWasInactive) Monitors.GetDisplayModes(ready.Monitor.Name, ready.Monitor, forceRefresh: true);
 
-        if (config.HideMonitors.Count > 0)
+        var hideNow = DisplayPreferences.ActiveToHide(saved, ready);
+        if (hideNow.Count > 0)
         {
             switch (config.HideStrategy)
             {
                 case "disconnect":
-                    Monitors.DisableWindows(config.HideMonitors);
+                    Monitors.DisableWindows(hideNow);
                     Thread.Sleep(500);
                     break;
                 case "blackCurtain":
-                    ShowCurtains(config.HideMonitors);
+                    ShowCurtains(hideNow);
                     break;
                 case "turnOff":
-                    Monitors.DisableDdc(config.HideMonitors);
+                    Monitors.DisableDdc(hideNow);
                     Thread.Sleep(400);
                     break;
             }

@@ -36,11 +36,9 @@ public partial class MonitorRowViewModel : ObservableObject
         _onSelected = onSelected;
     }
 
-    public string Title => Monitor.IsActive
-        ? Monitor.FriendlyName
-        : $"{Monitor.FriendlyName}  ·  {LocalizationService.Get("MonitorOff")}";
-    public string Name => Monitor.FriendlyName;
-    public string Details => Monitor.IsActive
+    public string Title => Monitor.IsActive ? Name : $"{Name}  ·  {LocalizationService.Get("MonitorOff")}";
+    public string Name => Monitor.IsSavedOnly ? LocalizationService.Get("SavedGameDisplay") : Monitor.FriendlyName;
+    public string Details => Monitor.IsSavedOnly ? LocalizationService.Get("SavedDisplayNotDetected") : Monitor.IsActive
         ? Monitor.ResolutionText
         : string.IsNullOrEmpty(Monitor.ResolutionText)
             ? LocalizationService.Get("DisplayOffNow")
@@ -122,6 +120,7 @@ public partial class MonitorRowViewModel : ObservableObject
 
     public void RefreshLocalizedText()
     {
+        OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(Details));
         OnPropertyChanged(nameof(RoleLabel));

@@ -1,0 +1,81 @@
+using ConsoleMode.Models;
+
+namespace ConsoleMode.Services;
+
+/// <summary>Keep the user's display choices separate from this boot's list of GDI devices.</summary>
+internal static class DisplayPreferences
+{
+    private static readonly StringComparer Names = StringComparer.OrdinalIgnoreCase;
+
+    private static bool IsTemporaryName(string id) =>
+        id.StartsWith(@"\\.\DISPLAY", StringComparison.OrdinalIgnoreCase);
+
+    internal static MonitorInfo? Focus(IReadOnlyList<MonitorInfo> ordered, string? saved)
+    {
+        if (ordered.Count == 0) return null;
+        if (string.IsNullOrWhiteSpace(saved))
+            return ordered.FirstOrDefault(m => !m.IsActive) ?? ordered.FirstOrDefault(m => m.IsPrimary) ?? ordered[0];
+
+        var found = ordered.FirstOrDefault(m => m.Matches(saved));
+        if (found is not null) return found;
+
+        // A sleeping TV can drop HDMI hotplug completely. This row is for the
+        // picker only. Never pass it to Windows as a detected screen.
+        return new MonitorInfo { MonitorId = saved, IsDisconnected = true, IsSavedOnly = true };
+    }
+
+    internal static bool CanPrepare(MonitorInfo? focus, bool controlsTv) =>
+        focus is not null && (!focus.IsSavedOnly || controlsTv && !IsTemporaryName(focus.StableId));
+
+    internal static DisplayModeOption SelectMode(List<DisplayModeOption> options, SavedDisplayMode? saved)
+    {
+        if (saved is null || !GameDisplayMode.Valid(saved)) return options[0];
+        if (options.FirstOrDefault(m => m.Key == saved.Key) is { } match) return match;
+
+        // Do not silently turn an explicit 4K/120 request into "don't change"
+        // while the TV is asleep. The driver still tests the mode at launch.
+        var choice = new DisplayModeOption
+        {
+            Width = saved.Width, Height = saved.Height, Frequency = saved.Frequency,
+            Key = saved.Key, TextKey = "SavedModeSuffix"
+        }.RefreshText();
+        options.Add(choice);
+        return choice;
+    }
+
+    /// <summary>Update visible rows, leaving unrelated stable devices intact.
+    /// Drop absent legacy DISPLAY numbers that may be reused on the next boot.</summary>
+    internal static void Update(AppConfig config,
+        IEnumerable<(MonitorInfo Screen, bool Focus, bool Hide, DisplayModeOption Mode)> rows)
+    {
+        var hidden = new HashSet<string>(config.HideMonitors.Where(id => !IsTemporaryName(id)), Names);
+        var modes = config.MonitorModes;
+        foreach (var key in modes.Keys.Where(IsTemporaryName).ToArray()) modes.Remove(key);
+        config.FocusMonitor = "";
+        foreach (var (screen, focus, hide, mode) in rows)
+        {
+            var id = screen.StableId;
+            if (focus) config.FocusMonitor = id;
+            if (hide && !focus) hidden.Add(id);
+            else hidden.Remove(id);
+            if (mode.UseCurrent) modes.Remove(id);
+            else modes[id] = new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency };
+        }
+        hidden.Remove(config.FocusMonitor);
+        config.HideMonitors = [.. hidden];
+    }
+
+    /// <summary>Never send an absent ID, a recycled number or a clone to a hide operation.</summary>
+    internal static List<string> ActiveToHide(AppConfig pinned, ReadyGameScreen ready)
+    {
+        var names = new HashSet<string>(Names);
+        foreach (var id in pinned.HideMonitors)
+        {
+            var screen = GameScreenReadiness.Unique(ready.Screens, id);
+            if (screen is not { IsActive: true } || screen.IsPrimary || Names.Equals(screen.Name, ready.Monitor.Name)
+                || !Names.Equals(screen.StableId, id)) continue;
+            names.Add(screen.Name);
+        }
+        return [.. names];
+    }
+}

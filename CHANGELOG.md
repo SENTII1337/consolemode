@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A TV em espera e o modo salvo continuam selecionados quando o Windows deixa de listar a tela. A sessão pode ligar a TV salva sem trocá-la por um monitor da mesa. Só telas ativas e identificadas sem ambiguidade são ocultadas. (PR pendente)
+
 - Atualize configurações e dispositivos na seção Tela de jogo fora de uma sessão. O Console Mode verifica edições externas antes de salvar, limita os arquivos de configuração a 8 MiB e mantém a área de trabalho se não conseguir salvar as configurações da sessão. (PR pendente)
 
 - Abra o menu da sessão pela bandeja ou diretamente por `consolemode://menu` após a configuração inicial. Os pedidos recebidos ao iniciar aguardam a recuperação e o carregamento das configurações. Parar tem prioridade sobre iniciar. (PR pendente)

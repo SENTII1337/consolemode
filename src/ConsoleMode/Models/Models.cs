@@ -266,6 +266,7 @@ public sealed class SavedDisplayMode
 
 public sealed class MonitorInfo
 {
+    internal bool IsSavedOnly { get; init; }
     internal LayoutEntry? ActiveLayout { get; init; }
     internal string DevicePath { get; init; } = "";
     public string Name { get; set; } = "";
@@ -394,7 +395,8 @@ public sealed class DisplayModeOption : System.ComponentModel.INotifyPropertyCha
         }
         var freq = Frequency > 0 ? $" @ {Frequency} Hz" : "";
         var suffix = TextKey is null ? "" : LocalizationService.Get(TextKey);
-        Text = $"{Width} x {Height}{freq}{suffix}";
+        Text = Width == 0 && Height == 0 && Frequency > 0
+            ? $"{Frequency} Hz{suffix}" : $"{Width} x {Height}{freq}{suffix}";
         return this;
     }
 
