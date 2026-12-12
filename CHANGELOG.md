@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A atualização escolhe o instalador ou pacote portátil exato para o processador. Console Mode, ControlFS e JoyChromium exigem repositório, tag, nome de arquivo e dados SHA-256 compatíveis antes de oferecer um executável. (PR pendente)
+
 - A API de controle local limita o tamanho das mensagens, o tempo de leitura e os clientes simultâneos. Os comandos `start` e `stop` aguardam a ação na interface sem reler o arquivo de ajustes. A resposta pode incluir `restorePending` após uma volta incompleta à mesa. (PR pendente)
 
 - Se a restauração da mesa não for confirmada, a TV permanece na entrada atual e o app guarda a sessão para uma nova tentativa pela bandeja. Após trocar o equipamento, é possível arquivar o backup pela janela principal. O reposicionamento atrasado dos ícones para ao começar outra sessão. (PR pendente)

@@ -225,7 +225,7 @@ public partial class MainViewModel
     private void OpenReleasePage()
     {
         var url = _update?.PageUrl ?? $"https://github.com/{UpdateService.Repository}/releases";
-        try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); }
+        try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true })?.Dispose(); }
         catch (Exception ex) { SetStatus(LocalizationService.Get("BrowserOpenFailure", ex.Message), InfoBarSeverity.Error); }
     }
 

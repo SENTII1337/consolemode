@@ -1,12 +1,14 @@
 using System.Diagnostics;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace ConsoleMode.Services;
 
-public sealed record UpdateInfo(string Version, string Name, string Notes, string PageUrl, string? AssetUrl, string? AssetName, string? AssetDigest, bool IsPrerelease);
+public sealed record UpdateInfo(string Version, string Name, string Notes, string PageUrl, string? AssetUrl, string? AssetName,
+    string? AssetDigest, bool IsPrerelease, long AssetSize = 0);
 
 /// <summary>
 /// Checks GitHub Releases for a newer version and applies it: the installed build runs the
@@ -14,9 +16,7 @@ public sealed record UpdateInfo(string Version, string Name, string Notes, strin
 /// </summary>
 public static partial class UpdateService
 {
-    public const string Repository = "SENTII1337/consolemode";
-    public const string SetupAssetPrefix = "ConsoleMode-Setup";
-    public const string PortableAssetPrefix = "ConsoleMode-Portable";
+    public const string Repository = ReleaseAsset.AppRepository;
 
     // Declared before Http: static initializers run in order and the User-Agent needs it.
     public static string CurrentVersion { get; } =
@@ -32,7 +32,8 @@ public static partial class UpdateService
 
     private static HttpClient CreateClient()
     {
-        var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        // Metadata requests are buffered. Package downloads use ResponseHeadersRead and a separate size limit.
+        var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 4 * 1024 * 1024 };
         // GitHub rejects API calls without a User-Agent.
         client.DefaultRequestHeaders.UserAgent.ParseAdd($"ConsoleMode/{CurrentVersion}");
         return client;
@@ -72,39 +73,21 @@ public static partial class UpdateService
             if (!UpdateChannel.IsOfferedLabel(version.PreLabel, current.PreLabel)) continue;
             if (bestVersion is not null && version.CompareTo(bestVersion) <= 0) continue;
 
-            var (assetUrl, assetName, assetDigest) = PickAsset(release);
+            var asset = ReleaseAsset.PickApp(release, AppPaths.IsInstalled, RuntimeInformation.ProcessArchitecture);
             best = new UpdateInfo(
                 version.ToString(),
                 string.IsNullOrWhiteSpace(name) ? tag : name,
                 release.TryGetProperty("body", out var body) ? body.GetString() ?? "" : "",
-                release.GetProperty("html_url").GetString() ?? $"https://github.com/{Repository}/releases",
-                assetUrl,
-                assetName,
-                assetDigest,
-                prerelease);
+                ReleaseAsset.AppPage(tag),
+                asset?.Url,
+                asset?.Name,
+                asset?.Digest,
+                prerelease,
+                asset?.Size ?? 0);
             bestVersion = version;
         }
 
         return best;
-    }
-
-    private static (string? Url, string? Name, string? Digest) PickAsset(JsonElement release)
-    {
-        if (!release.TryGetProperty("assets", out var assets)) return (null, null, null);
-        var prefix = AppPaths.IsInstalled ? SetupAssetPrefix : PortableAssetPrefix;
-        foreach (var asset in assets.EnumerateArray())
-        {
-            var name = asset.GetProperty("name").GetString() ?? "";
-            if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
-                name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-            {
-                var digest = asset.TryGetProperty("digest", out var d) ? d.GetString() : null;
-                // Without GitHub's SHA-256 digest, show the release page but never auto-run the asset.
-                if (!UpdateIntegrity.IsValidSha256Digest(digest)) return (null, null, null);
-                return (asset.GetProperty("browser_download_url").GetString(), name, digest);
-            }
-        }
-        return (null, null, null);
     }
 
     /// <summary>
@@ -113,7 +96,11 @@ public static partial class UpdateService
     /// </summary>
     public static async Task ApplyAsync(UpdateInfo update, IProgress<double>? progress, CancellationToken ct = default)
     {
-        if (update.AssetUrl is null || update.AssetName is null || update.AssetDigest is null)
+        if (update.AssetUrl is null || update.AssetName is null || update.AssetDigest is null
+            || !string.Equals(update.AssetName, ReleaseAsset.AppFile(AppPaths.IsInstalled, RuntimeInformation.ProcessArchitecture),
+                StringComparison.OrdinalIgnoreCase)
+            || !ReleaseAsset.IsDownload(update.AssetUrl, Repository, update.AssetName)
+            || !UpdateIntegrity.IsValidSha256Digest(update.AssetDigest))
             throw new InvalidOperationException(LocalizationService.Get("UpdateAssetMissing"));
 
         var dir = Path.Combine(Path.GetTempPath(), "ConsoleModeUpdate");

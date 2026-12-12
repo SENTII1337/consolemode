@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Updates select the exact installer or portable package for this processor. Console Mode, ControlFS and JoyChromium require matching repository, tag, file name and SHA-256 metadata before offering an executable. (PR pending)
+
 - The local control API limits request size, read time and concurrent clients. `start` and `stop` wait for the UI action without polling the settings file. Responses can report `restorePending` after an incomplete return to the desktop. (PR pending)
 
 - If the desktop cannot be confirmed, the TV stays on its current input and the app keeps the previous session for retry from the tray. After a hardware change, the main window can archive that backup explicitly. Delayed icon placement stops when another session begins. (PR pending)

@@ -82,6 +82,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Pedir `stop` durante a troca de telas. Conferir que a resposta só indica sucesso depois do retorno e que uma restauração pendente aparece como `restorePending`.
 - [ ] Verificar que o uso normal de um cliente local autorizado continua possível após desconectar um cliente ocioso e fechar a janela. Conferir a liberação do canal ao sair do app.
 
+## Pacotes de atualização e complementos
+
+- [ ] Com metadados simulados contendo pacotes Legacy, x64, x86 e ARM64 juntos, verificar a opção correspondente à arquitetura do processo e ao tipo instalado ou portátil.
+- [ ] Usar metadados simulados sem arquivo adequado ou com endereço, versão, tamanho ou resumo incompatíveis. A atualização deve oferecer somente a página de versões do repositório. Não iniciar programas.
+- [ ] Em ambiente descartável, conferir que os complementos usam apenas pacotes do repositório correto. Nenhum teste deve publicar uma nova versão.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

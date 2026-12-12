@@ -27,22 +27,15 @@ public static class ControlFsRelease
             if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) continue;
             foreach (var asset in assets.EnumerateArray())
             {
-                if (!string.Equals(Text(asset, "name"), SetupAssetName, StringComparison.OrdinalIgnoreCase)) continue;
-                var url = Text(asset, "browser_download_url");
-                var digest = Text(asset, "digest");
-                // The newest release decides: without a digest or from somewhere else, nothing is run.
-                if (!IsTrustedUrl(url) || !UpdateIntegrity.IsValidSha256Digest(digest)) return null;
-                var size = asset.TryGetProperty("size", out var s) && s.TryGetInt64(out var bytes) ? bytes : 0;
-                return new ControlFsSetup(Text(release, "tag_name").TrimStart('v', 'V'), url, SetupAssetName, digest, size);
+                if (!string.Equals(ReleaseAsset.Text(asset, "name"), SetupAssetName, StringComparison.OrdinalIgnoreCase)) continue;
+                var tag = ReleaseAsset.Text(release, "tag_name");
+                var package = ReleaseAsset.Validate(asset, Repository, tag);
+                if (package is null) return null;
+                return new ControlFsSetup(tag.TrimStart('v', 'V'), package.Url, package.Name, package.Digest, package.Size);
             }
         }
         return null;
     }
 
-    public static bool IsTrustedUrl(string? url) =>
-        url is not null && url.StartsWith(DownloadPrefix, StringComparison.Ordinal);
-
-    private static string Text(JsonElement element, string name) =>
-        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString() ?? "" : "";
+    public static bool IsTrustedUrl(string? url) => ReleaseAsset.IsDownload(url, Repository);
 }
