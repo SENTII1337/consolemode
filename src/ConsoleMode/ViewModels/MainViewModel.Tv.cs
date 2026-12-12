@@ -75,9 +75,16 @@ public partial class MainViewModel
     partial void OnSelectedDiscoveredSamsungTvChanged(SamsungDiscoveredTv? value)
     {
         if (value is null || !IsTvSamsung) return;
-        TvSamsungHost = value.Host;
-        TvMacAddress = value.MacAddress;
-        _tvSamsungDeviceId = value.DeviceId;
+        // Persist the selected host, MAC and stable ID as one change.
+        var applying = _applying;
+        _applying = true;
+        try
+        {
+            TvSamsungHost = value.Host;
+            TvMacAddress = value.MacAddress;
+            _tvSamsungDeviceId = value.DeviceId;
+        }
+        finally { _applying = applying; }
         SamsungDiscoveryStatus = value.MacAddress.Length > 0
             ? LocalizationService.Get("TvSamsungDiscoverySaved", value.Name)
             : LocalizationService.Get("TvSamsungDiscoveryMacMissing");

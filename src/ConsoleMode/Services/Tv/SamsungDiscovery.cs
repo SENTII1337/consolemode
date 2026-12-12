@@ -19,7 +19,12 @@ public sealed record SamsungDiscoveredTv(string Host, string Name, string Model,
 /// <summary>Read-only Samsung discovery: SSDP plus a bounded scan of directly connected LANs.</summary>
 public static class SamsungDiscovery
 {
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+    private static readonly string[] DeviceIdKeys = ["id", "duid", "DUID"];
     public sealed record Lan(IPAddress Address, IPAddress Mask);
+
+    internal static bool IsLocalHost(string? host) =>
+        IPAddress.TryParse(host?.Trim(), out var ip) && IsPrivate(ip) && host!.Trim() == ip.ToString();
 
     public static bool IsPrivate(IPAddress address)
     {
@@ -89,10 +94,26 @@ public static class SamsungDiscovery
         var mac = Text(device, "networkType").Equals("wireless", StringComparison.OrdinalIgnoreCase)
             ? NormalizeMac(Text(device, "wifiMac")) : "";
         if (mac.Length == 0) mac = NormalizeMac(neighborMac);
-        var id = Text(device, "id");
-        if (id.Length == 0) id = Text(device, "duid");
-        if (id.Length == 0) id = Text(device, "DUID");
+        var id = DeviceIdentity(device);
+        if (id is null) return null;
         return new(respondingHost, name, model, mac) { DeviceId = id };
+    }
+
+    // Display labels may be decoded and shortened. Distinct opaque IDs must never
+    // become the same identity through HTML decoding, filtering or truncation.
+    private static string? DeviceIdentity(JsonElement device)
+    {
+        foreach (var key in DeviceIdKeys)
+        {
+            if (!device.TryGetProperty(key, out var value)) continue;
+            if (device.EnumerateObject().Count(p => p.NameEquals(key)) != 1) return null;
+            if (value.ValueKind == JsonValueKind.Null) continue;
+            if (value.ValueKind != JsonValueKind.String) return null;
+            var id = value.GetString() ?? "";
+            if (id.Any(char.IsControl) || id.Length > 256) return null;
+            if (!string.IsNullOrWhiteSpace(id)) return id.Trim();
+        }
+        return "";
     }
 
     private static string Text(JsonElement item, string key) =>
@@ -103,7 +124,8 @@ public static class SamsungDiscovery
     public static async Task<SamsungDiscoveredTv?> ReadAsync(string host, Func<IPAddress, string?> neighborMac,
         CancellationToken ct)
     {
-        if (!IPAddress.TryParse(host?.Trim(), out var ip) || !IsPrivate(ip)) return null;
+        if (!IsLocalHost(host)) return null;
+        var ip = IPAddress.Parse(host.Trim());
         using var handler = new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false };
         using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
         return await ProbeAsync(http, ip, neighborMac, ct);
@@ -173,7 +195,7 @@ public static class SamsungDiscovery
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(2));
             using var response = await http.GetAsync($"http://{ip}:8001/api/v2/", HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-            if (!response.IsSuccessStatusCode) return null;
+            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > 65536) return null;
             await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
             using var data = new MemoryStream();
             var buffer = new byte[4096];
@@ -183,11 +205,12 @@ public static class SamsungDiscovery
                 if (data.Length + read > 65536) return null;
                 data.Write(buffer, 0, read);
             }
-            var json = Encoding.UTF8.GetString(data.ToArray());
+            var json = StrictUtf8.GetString(data.GetBuffer(), 0, (int)data.Length);
             var tv = Parse(json, ip.ToString(), null);
-            return tv is { MacAddress.Length: 0 } ? Parse(json, ip.ToString(), neighborMac(ip)) : tv;
+            return tv is { MacAddress.Length: 0 } ? tv with { MacAddress = NormalizeMac(neighborMac(ip)) } : tv;
         }
-        catch (Exception ex) when (ex is SocketException or HttpRequestException or IOException or JsonException) { return null; }
+        catch (Exception ex) when (ex is SocketException or HttpRequestException or IOException or JsonException
+            or InvalidOperationException or DecoderFallbackException) { return null; }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }
     }
 }

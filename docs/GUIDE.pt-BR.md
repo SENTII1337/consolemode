@@ -124,7 +124,7 @@ Nos próximos inícios, o app envia Wake-on-LAN, usa o pareamento salvo para ped
 
 Para **somente ligar**, deixe o endereço da Samsung vazio e mantenha o MAC preenchido: apenas Wake-on-LAN é enviado, e o teste confirma o envio, não a resposta da TV. Esse modo não seleciona HDMI nem coloca a TV em espera. A TV precisa continuar ligada à energia. Modelos sem os comandos IP Remote necessários podem usar esse modo se tiverem Wake-on-LAN.
 
-Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a mesma TV pela identidade salva ou pelo MAC ativo. O pareamento continua válido após a mudança de IP, sem substituir silenciosamente por outra TV. Essa recuperação ainda precisa ser conferida em cada rede e modelo.
+Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a mesma TV pela identidade salva ou pelo MAC ativo. O pareamento continua válido após a mudança de IP, sem substituir silenciosamente por outra TV. Essa recuperação ainda precisa ser conferida em cada rede e modelo. Informe o IPv4 privado da TV com os quatro números separados por pontos. Se mais de um aparelho corresponder, selecione a TV novamente nos ajustes antes de tentar de novo.
 
 ### Google TV / Android TV
 

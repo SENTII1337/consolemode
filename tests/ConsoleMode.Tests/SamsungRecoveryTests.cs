@@ -62,14 +62,91 @@ public sealed class SamsungRecoveryTests
     }
 
     [Fact]
-    public async Task Saved_address_is_rechecked_when_it_wakes_during_discovery()
+    public async Task Saved_address_that_wakes_promptly_avoids_discovery()
     {
         var reads = 0;
         var result = await SamsungRecovery.ResolveAsync("192.168.1.50", SavedMac, "tv-1",
             (_, _) => Task.FromResult<SamsungDiscoveredTv?>(++reads == 1 ? null : Tv()),
-            _ => Task.FromResult<IReadOnlyList<SamsungDiscoveredTv>>([]), default);
+            _ => throw new InvalidOperationException("discovery should not run"), default);
         Assert.Equal(Tv(), result);
         Assert.Equal(2, reads);
+    }
+
+    [Fact]
+    public async Task Saved_address_is_rechecked_when_it_wakes_during_discovery()
+    {
+        var scanned = false;
+        var result = await SamsungRecovery.ResolveAsync("192.168.1.50", SavedMac, "tv-1",
+            (_, _) => Task.FromResult<SamsungDiscoveredTv?>(scanned ? Tv() : null),
+            _ => { scanned = true; return Task.FromResult<IReadOnlyList<SamsungDiscoveredTv>>([]); }, default);
+        Assert.Equal(Tv(), result);
+    }
+
+    [Fact]
+    public async Task Ambiguity_cannot_be_overridden_by_a_late_answer_on_the_old_ip()
+    {
+        var reads = 0;
+        var result = await SamsungRecovery.ResolveAsync("192.168.1.50", SavedMac, "tv-1",
+            (_, _) => Task.FromResult<SamsungDiscoveredTv?>(++reads == 1 ? Tv(id: "different") : Tv()),
+            _ => Task.FromResult<IReadOnlyList<SamsungDiscoveredTv>>([Tv(), Tv("192.168.1.60")]), default);
+        Assert.Null(result);
+        Assert.Equal(1, reads);
+    }
+
+    [Fact]
+    public async Task No_identity_never_starts_network_work()
+    {
+        var result = await SamsungRecovery.ResolveAsync("192.168.1.50", "", "",
+            (_, _) => throw new InvalidOperationException(), _ => throw new InvalidOperationException(), default);
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task A_result_arriving_after_cancellation_is_ignored()
+    {
+        using var cts = new CancellationTokenSource();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => SamsungRecovery.ResolveAsync(
+            "192.168.1.50", SavedMac, "tv-1",
+            (_, _) => { cts.Cancel(); return Task.FromResult<SamsungDiscoveredTv?>(Tv()); },
+            _ => throw new InvalidOperationException(), cts.Token));
+    }
+
+    [Fact]
+    public void Identity_is_not_decoded_as_a_display_label_or_silently_truncated()
+    {
+        static SamsungDiscoveredTv? Parse(string id) =>
+            SamsungDiscovery.Parse(JsonSerializer.Serialize(new { type = "Samsung SmartTV", device = new { model = "q", id } }),
+                "192.168.1.50", SavedMac);
+        Assert.Equal("tv&amp;1", Parse("tv&amp;1")!.DeviceId);
+        Assert.NotEqual(Parse("tv&amp;1")!.DeviceId, Parse("tv&1")!.DeviceId);
+        Assert.Null(Parse("tv\r1"));
+        Assert.Null(Parse(new string('t', 257)));
+        Assert.Null(SamsungDiscovery.Parse("""{"type":"Samsung SmartTV","device":{"model":"a","id":"a","id":"b"}}""",
+            "192.168.1.50", SavedMac));
+        Assert.Null(SamsungDiscovery.Parse("""{"type":"Samsung SmartTV","device":{"model":"a","id":"a","id":null}}""",
+            "192.168.1.50", SavedMac));
+    }
+
+    [Theory]
+    [InlineData("127.0.0.1")]
+    [InlineData("192.168.123")]
+    [InlineData("203.0.113.1")]
+    [InlineData("example.invalid")]
+    [InlineData("0xa000001")]
+    public void Remote_commands_require_a_canonical_private_ipv4_address(string host) =>
+        Assert.Throws<TvControlException>(() => SamsungIpControl.Endpoint(host));
+
+    [Fact]
+    public void Only_the_selected_unambiguous_samsung_display_can_supply_the_hdmi_input()
+    {
+        var selected = new MonitorInfo { Name = "D1", MonitorId = "tv", ShortId = "SAM123", HdmiInput = 2 };
+        var other = new MonitorInfo { Name = "D2", MonitorId = "desk", ShortId = "DEL", HdmiInput = 4 };
+        Assert.Equal(2, HdmiEdid.SamsungInput([other, selected], "tv"));
+        Assert.Null(HdmiEdid.SamsungInput([other], "tv"));
+        Assert.Null(HdmiEdid.SamsungInput([other, selected], "desk"));
+        Assert.Null(HdmiEdid.SamsungInput([selected, selected], "tv"));
+        selected.HdmiInput = 5;
+        Assert.Null(HdmiEdid.SamsungInput([selected], "tv"));
     }
 
     [Fact]

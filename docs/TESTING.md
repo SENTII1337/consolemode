@@ -94,6 +94,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Simular interrupção no download e conteúdo truncado, maior que o anunciado e com SHA-256 diferente. Verificar que não há instalação nem indicação de 100% e que apenas o arquivo incompleto é descartado.
 - [ ] Em um ambiente isolado, cancelar o auxiliar de teste do instalador e conferir o retorno ao menu depois do limite de tempo. O botão deve voltar a responder.
 
+## Samsung Tizen após troca de IP
+
+- [ ] Acordar a TV no endereço salvo. Confirmar que a resposta válida na segunda tentativa dispensa a descoberta completa e que a entrada é lida só da tela Samsung escolhida.
+- [ ] Em cenário de teste com respostas duplicadas para a mesma identidade, conferir que a resposta tardia no endereço antigo não libera a seleção HDMI. Escolher a TV manualmente e conferir a gravação conjunta do IP, MAC e identificador.
+- [ ] Verificar a migração de Wi-Fi para Ethernet no mesmo aparelho, uma troca de IP por DHCP e a volta com outro aparelho no IP antigo.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

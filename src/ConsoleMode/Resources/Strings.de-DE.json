@@ -192,7 +192,7 @@
   "TvSamsungInputUnknown": "HDMI-Anschluss nicht erkennbar. Wähle den angeschlossenen Samsung als Spielbildschirm und aktualisiere die Bildschirme. Receiver, Adapter oder fehlende Anzeigedaten können die Erkennung verhindern.",
   "TvSamsungInputConfirmed": "Der Fernseher bestätigt HDMI {0}.",
   "TvSamsungInputUnconfirmed": "Der Fernseher hat HDMI {0} nicht bestätigt.",
-  "TvSamsungIpInvalid": "Gib die IPv4-Adresse des Fernsehers für die automatische Eingangswahl ein.",
+  "TvSamsungIpInvalid": "Gib die private IPv4-Adresse des Fernsehers ein, um den Eingang automatisch zu wählen.",
   "TvSamsungPairRequired": "Starte den TV-Test bei eingeschaltetem Fernseher und erlaube den Zugriff auf dessen Bildschirm. Ist der Zugriff abgelaufen, wiederhole den Test.",
   "TvSamsungInputUnsupported": "Dieser Fernseher unterstützt keine Eingangswahl über IP Remote. Wake-on-LAN bleibt verfügbar.",
   "TvSamsungHttpFailure": "Der Fernseher hat die Verbindungsanfrage abgelehnt (HTTP {0}). Prüfe, ob IP Remote aktiviert ist, und starte den TV-Test erneut.",

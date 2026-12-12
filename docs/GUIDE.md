@@ -124,7 +124,7 @@ On later starts, the app sends Wake-on-LAN, uses the saved pairing to request **
 
 For **wake only**, leave the Samsung TV address empty and keep its MAC filled in: only Wake-on-LAN is sent, and the test confirms sending rather than the TV's response. This does not select HDMI or put the TV in standby. The TV must remain connected to power. Models without the required IP Remote commands can use this mode if they support Wake-on-LAN.
 
-If DHCP changes the TV address, the app can search again and recover the same TV by its saved device identity or active MAC. It keeps the pairing across IP changes and does not silently substitute another TV. This recovery still needs checking on each network and TV model.
+If DHCP changes the TV address, the app can search again and recover the same TV by its saved device identity or active MAC. It keeps the pairing across IP changes and does not silently substitute another TV. This recovery still needs checking on each network and TV model. Enter the TV’s private IPv4 address in dotted decimal form. If more than one device matches, select your TV again in settings before retrying.
 
 ### Google TV / Android TV
 

@@ -1,8 +1,17 @@
+using ConsoleMode.Models;
+
 namespace ConsoleMode.Services.Tv;
 
 /// <summary>HDMI VSDB (OUI 00-0C-03) source physical address in CTA EDID extensions.</summary>
 public static class HdmiEdid
 {
+    internal static int? SamsungInput(IReadOnlyList<MonitorInfo> screens, string stableId)
+    {
+        var matches = screens.Where(m => m.Matches(stableId)).Take(2).ToArray();
+        if (matches.Length != 1 || !matches[0].ShortId.StartsWith("SAM", StringComparison.OrdinalIgnoreCase)) return null;
+        return matches[0].HdmiInput is >= 1 and <= 4 ? matches[0].HdmiInput : null;
+    }
+
     public static int? DetectInput(byte[]? edid)
     {
         if (edid is null || edid.Length < 128

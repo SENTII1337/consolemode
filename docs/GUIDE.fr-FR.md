@@ -116,7 +116,7 @@ Au démarrage suivant, l’application envoie Wake-on-LAN, utilise l’appairage
 
 Pour **réveiller uniquement**, laissez l’adresse Samsung vide et conservez le MAC : seul Wake-on-LAN est envoyé ; le test confirme l’envoi, pas la réponse de la TV. Ce mode ne choisit pas HDMI et ne met pas la TV en veille. La TV doit rester alimentée. Les modèles sans les commandes IP Remote requises peuvent utiliser ce mode s’ils prennent en charge Wake-on-LAN.
 
-Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouver la même TV grâce à son identité enregistrée ou son MAC actif. L’appairage est conservé après un changement d’IP ; aucune autre TV n’est choisie silencieusement. Cette récupération doit encore être vérifiée pour chaque réseau et modèle.
+Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouver la même TV grâce à son identité enregistrée ou son MAC actif. L’appairage est conservé après un changement d’IP ; aucune autre TV n’est choisie silencieusement. Cette récupération doit encore être vérifiée pour chaque réseau et modèle. Saisissez l’adresse IPv4 privée du téléviseur avec quatre nombres séparés par des points. Si plusieurs appareils correspondent, sélectionnez à nouveau le téléviseur dans les réglages avant de réessayer.
 
 ### Google TV / Android TV
 

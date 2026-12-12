@@ -19,7 +19,7 @@ public static class SamsungRecovery
     public static SamsungDiscoveredTv? FindMatch(IReadOnlyList<SamsungDiscoveredTv> found,
         string savedMac, string savedDeviceId)
     {
-        var matches = found.Where(tv => Matches(tv, savedMac, savedDeviceId)).ToArray();
+        var matches = found.Where(tv => Matches(tv, savedMac, savedDeviceId)).Take(2).ToArray();
         // Never use the UI's single-TV fallback when recovering a configured identity.
         return matches.Length == 1 ? matches[0] : null;
     }
@@ -29,19 +29,31 @@ public static class SamsungRecovery
         Func<CancellationToken, Task<IReadOnlyList<SamsungDiscoveredTv>>> discover, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        if (SamsungDiscovery.NormalizeMac(savedMac).Length == 0 && string.IsNullOrWhiteSpace(savedDeviceId))
+            return null;
         using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
         budget.CancelAfter(TimeSpan.FromSeconds(22));
         try
         {
             var current = await read(savedHost, budget.Token);
+            budget.Token.ThrowIfCancellationRequested();
+            if (current is null && SamsungDiscovery.IsLocalHost(savedHost))
+            {
+                // WoL can wake the saved endpoint just after the first connection
+                // attempt. Give it a moment before doing full LAN discovery.
+                await Task.Delay(400, budget.Token);
+                current = await read(savedHost, budget.Token);
+                budget.Token.ThrowIfCancellationRequested();
+            }
             if (current is not null && Matches(current, savedMac, savedDeviceId)) return current;
-            if (SamsungDiscovery.NormalizeMac(savedMac).Length == 0 && string.IsNullOrWhiteSpace(savedDeviceId))
-                return null;
             var found = await discover(budget.Token);
-            var recovered = FindMatch(found, savedMac, savedDeviceId);
-            if (recovered is not null) return recovered;
+            budget.Token.ThrowIfCancellationRequested();
+            // Ambiguity is a hard stop, even if the old IP begins responding now.
+            if (found.Any(tv => Matches(tv, savedMac, savedDeviceId)))
+                return FindMatch(found, savedMac, savedDeviceId);
             // WoL may have brought the saved address up while discovery was running.
             current = await read(savedHost, budget.Token);
+            budget.Token.ThrowIfCancellationRequested();
             return current is not null && Matches(current, savedMac, savedDeviceId) ? current : null;
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }

@@ -33,7 +33,7 @@ internal static class SamsungInputService
                 AppLog.Write("TV Samsung: conexão da TV conhecida atualizada pela descoberta local");
             var endpoint = SamsungIpControl.Endpoint(config.SamsungHost);
             // Wait for IP Remote after the identity endpoint becomes available.
-            var deadline = DateTime.UtcNow.AddSeconds(18);
+            var deadline = Environment.TickCount64 + 18000;
             while (true)
             {
                 using var tcp = new TcpClient();
@@ -43,7 +43,7 @@ internal static class SamsungInputService
                 catch (Exception ex) when (ex is SocketException || ex is OperationCanceledException && !ct.IsCancellationRequested)
                 {
                     ct.ThrowIfCancellationRequested();
-                    if (DateTime.UtcNow >= deadline)
+                    if (Environment.TickCount64 >= deadline)
                         throw new TvControlException(LocalizationService.Get("TvSamsungIpUnavailable"));
                     await Task.Delay(1000, ct);
                 }
@@ -122,9 +122,7 @@ internal static class SamsungInputService
         do
         {
             ct.ThrowIfCancellationRequested();
-            var monitor = monitors.Find(stableId, forceRefresh: true);
-            if (monitor is not null && monitor.ShortId.StartsWith("SAM", StringComparison.OrdinalIgnoreCase)
-                && monitor.HdmiInput is int input)
+            if (HdmiEdid.SamsungInput(monitors.CurrentLayout(), stableId) is int input)
             {
                 AppLog.Write($"TV Samsung: entrada HDMI {input} detectada nos dados EDID da tela selecionada");
                 return input;

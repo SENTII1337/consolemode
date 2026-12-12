@@ -116,7 +116,7 @@ En los siguientes inicios, la aplicación envía Wake-on-LAN, usa la vinculació
 
 Para **solo encender**, deja vacía la dirección de la Samsung y conserva el MAC: solo se envía Wake-on-LAN y la prueba confirma el envío, no la respuesta de la TV. Este modo no selecciona HDMI ni pone la TV en reposo. La TV debe seguir conectada a la corriente. Los modelos sin los comandos IP Remote necesarios pueden usar este modo si admiten Wake-on-LAN.
 
-Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar la misma TV por su identidad guardada o MAC activo. Conserva la vinculación al cambiar el IP y no sustituye silenciosamente la TV por otra. Hay que comprobar esta recuperación en cada red y modelo.
+Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar la misma TV por su identidad guardada o MAC activo. Conserva la vinculación al cambiar el IP y no sustituye silenciosamente la TV por otra. Hay que comprobar esta recuperación en cada red y modelo. Introduce la dirección IPv4 privada del televisor con cuatro números separados por puntos. Si hay varias coincidencias, vuelve a seleccionar el televisor en los ajustes antes de reintentarlo.
 
 ### Google TV / Android TV
 

@@ -116,7 +116,7 @@ Beim nächsten Start sendet die App Wake-on-LAN, fordert über die gespeicherte 
 
 Für **nur Aufwecken** lässt du die Samsung-Adresse leer und behältst die MAC-Adresse: Es wird nur Wake-on-LAN gesendet; der Test bestätigt das Senden, nicht die Antwort des Fernsehers. Dieser Modus wählt kein HDMI und schaltet den Fernseher nicht in den Standby. Der Fernseher muss am Strom bleiben. Modelle ohne die nötigen IP-Remote-Befehle können diesen Modus verwenden, wenn sie Wake-on-LAN unterstützen.
 
-Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Fernseher anhand seiner gespeicherten Gerätekennung oder aktiven MAC-Adresse finden. Die Kopplung bleibt bei IP-Änderungen erhalten; ein anderer Fernseher wird nicht stillschweigend gewählt. Diese Wiederherstellung muss je Netzwerk und TV-Modell geprüft werden.
+Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Fernseher anhand seiner gespeicherten Gerätekennung oder aktiven MAC-Adresse finden. Die Kopplung bleibt bei IP-Änderungen erhalten; ein anderer Fernseher wird nicht stillschweigend gewählt. Diese Wiederherstellung muss je Netzwerk und TV-Modell geprüft werden. Gib die private IPv4-Adresse des Fernsehers mit vier durch Punkte getrennten Zahlen ein. Bei mehreren Treffern wähle den Fernseher vor dem nächsten Versuch erneut in den Einstellungen aus.
 
 ### Google TV / Android TV
 

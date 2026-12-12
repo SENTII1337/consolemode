@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Após acordar a TV Samsung, o app tenta o endereço salvo mais uma vez, recusa identificações ambíguas e lê o HDMI de uma única tela Samsung selecionada. A escolha da TV salva o IP, o MAC e o identificador juntos. (PR pendente)
+
 - Cada atualização ou instalador de complemento usa uma pasta própria. Downloads incompletos ou grandes demais são rejeitados antes da instalação, o progresso chega a 100% após a verificação e a atualização portátil passa os caminhos separadamente para lidar com caracteres especiais. (PR pendente)
 
 - A atualização escolhe o instalador ou pacote portátil exato para o processador. Console Mode, ControlFS e JoyChromium exigem repositório, tag, nome de arquivo e dados SHA-256 compatíveis antes de oferecer um executável. (PR pendente)

@@ -17,11 +17,9 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
 
     public static Uri Endpoint(string host)
     {
-        if (!IPAddress.TryParse(host.Trim(), out var ip)
-            || ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork
-            || IPAddress.IsLoopback(ip) || ip.GetAddressBytes()[0] is 0 or >= 224)
+        if (!SamsungDiscovery.IsLocalHost(host))
             throw new TvControlException(LocalizationService.Get("TvSamsungIpInvalid"));
-        return new Uri($"https://{ip}:1516/");
+        return new Uri($"https://{host.Trim()}:1516/");
     }
 
     public async Task<string> PairAsync(CancellationToken ct)

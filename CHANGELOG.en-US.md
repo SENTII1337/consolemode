@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Samsung recovery retries the saved address briefly after wake, refuses ambiguous matches and reads HDMI from one selected Samsung display. Selecting a TV saves its IP, MAC and device ID together. (PR pending)
+
 - Each update or companion installer downloads into its own folder. Incomplete and oversized downloads are rejected before installation, progress reaches 100% after verification, and the portable updater passes paths separately to handle special characters. (PR pending)
 
 - Updates select the exact installer or portable package for this processor. Console Mode, ControlFS and JoyChromium require matching repository, tag, file name and SHA-256 metadata before offering an executable. (PR pending)

@@ -192,7 +192,7 @@
   "TvSamsungInputUnknown": "Não foi possível detectar a porta HDMI. Selecione a Samsung conectada como tela de jogo e atualize as telas. Receptores, adaptadores ou dados ausentes podem impedir a detecção.",
   "TvSamsungInputConfirmed": "A TV confirma HDMI {0}.",
   "TvSamsungInputUnconfirmed": "A TV não confirmou HDMI {0}.",
-  "TvSamsungIpInvalid": "Informe o IPv4 da TV para selecionar a entrada automaticamente.",
+  "TvSamsungIpInvalid": "Informe o endereço IPv4 privado da TV para selecionar a entrada automaticamente.",
   "TvSamsungPairRequired": "Use Testar a TV com a TV ligada e aceite a autorização na tela. Se o acesso expirou, repita o teste.",
   "TvSamsungInputUnsupported": "Esta TV não permite selecionar a entrada por IP Remote. Wake-on-LAN continua disponível.",
   "TvSamsungHttpFailure": "A TV recusou a solicitação de conexão (HTTP {0}). Confira se IP Remote está ativo e use Testar a TV novamente.",
