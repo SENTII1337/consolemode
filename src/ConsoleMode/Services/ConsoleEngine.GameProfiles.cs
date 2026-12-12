@@ -1,5 +1,4 @@
 using ConsoleMode.Models;
-using ConsoleMode.Native;
 
 namespace ConsoleMode.Services;
 
@@ -30,86 +29,127 @@ public sealed partial class ConsoleEngine
 
     private void BeginGame(int appId)
     {
-        State.GameBaseline = ReadGameBaseline();
+        var before = State.GameBaseline = ReadGameBaseline();
         State.GameProfileApplied = false;
         if (GameProfiles.Find(State.GameProfiles, appId) is not { } profile || GameProfiles.IsEmpty(profile))
         {
             AppLog.Write($"Perfil por jogo: {appId} começou, sem perfil");
             return;
         }
+        var fields = GameProfiles.Track(before, profile);
         AppLog.Write($"Perfil por jogo: aplicando o perfil de {profile.Name} ({appId})");
-        Apply(profile.Mode, profile.Hdr, profile.FpsLimit, profile.AudioDeviceId);
-        State.GameProfileApplied = true;
+        State.GameProfileApplied = fields != ProfileFields.None;
+        ApplyDisplay(fields, profile.Mode, profile.Hdr);
+        if (fields.HasFlag(ProfileFields.Fps) && profile.FpsLimit is { } fps && fps != State.FpsLimit)
+            ApplyFps(fps);
+        if (fields.HasFlag(ProfileFields.Audio) && profile.AudioDeviceId is { } audio && audio != before.AudioDeviceId)
+            Try("áudio", () =>
+            {
+                if (Audio.GetDevices().FirstOrDefault(d => d.FriendlyId == audio) is not { IsActive: true })
+                    throw new InvalidOperationException("saída indisponível");
+                SelectOutput(audio);
+            });
     }
 
     private void EndGame(int appId)
     {
-        if (State.GameProfileApplied && State.GameBaseline is { } baseline)
+        if (State.GameProfileApplied && State.GameBaseline is { } before)
         {
-            AppLog.Write($"Perfil por jogo: {appId} fechou; voltando a tela de antes");
-            Apply(baseline.Mode, baseline.Hdr, baseline.FpsLimit, baseline.AudioDeviceId);
+            AppLog.Write($"Perfil por jogo: {appId} fechou; voltando às configurações anteriores");
+            var fields = before.Overrides;
+            ApplyDisplay(fields, before.Mode, before.Hdr);
+            if (fields.HasFlag(ProfileFields.Fps))
+            {
+                // A game may have been the first to touch RTSS. Its original global
+                // limit can differ from both zero and the session's configured cap.
+                if (!before.HadSessionLimit && State.RtssBackup is not null)
+                    Try("FPS", () => Rtss.Restore(State));
+                else if (before.HadSessionLimit && (!State.RtssLimitApplied || before.FpsLimit != State.FpsLimit))
+                    ApplyFps(before.FpsLimit);
+            }
+            if (fields.HasFlag(ProfileFields.Audio))
+                Try("áudio", () =>
+                {
+                    Audio.Restore(before.AudioDeviceId, before.AudioDefaults);
+                    State.AudioDeviceId = before.AudioDeviceId;
+                });
         }
         State.GameBaseline = null;
         State.GameProfileApplied = false;
     }
 
-    /// <summary>
-    /// The session menu saved a profile for the game running now: closing it goes back to how the
-    /// screen was when it started, as if the profile had been applied then.
-    /// </summary>
-    public void OnGameProfileSaved(List<GameProfile> profiles)
+    /// <summary>A profile saved mid-game also restores its fields when this game ends.
+    /// Editing another game or deleting the profile does not erase the pending undo.</summary>
+    public void OnGameProfileSaved(List<GameProfile> profiles, int savedId = 0)
     {
         State.GameProfiles = [.. profiles];
-        if (State.RunningGameId > 0 && GameProfiles.Find(profiles, State.RunningGameId) is not null)
-            State.GameProfileApplied = true;
+        if (savedId > 0 && savedId == State.RunningGameId && State.GameBaseline is { } before
+            && GameProfiles.Find(profiles, savedId) is { } profile)
+        {
+            GameProfiles.Track(before, profile);
+            State.GameProfileApplied = before.Overrides != ProfileFields.None;
+        }
     }
 
-    /// <summary>The settings in effect now on the game screen.</summary>
+    private MonitorInfo? CurrentGameDisplay()
+    {
+        var id = State.FocusMonitorId ?? State.FocusMonitor ?? "";
+        return GameScreenReadiness.Unique(Monitors.CurrentLayout(), id) is
+            { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } } screen ? screen : null;
+    }
+
+    /// <summary>The settings in effect now on the game screen. Missing HDR support
+    /// or an unavailable display must not be recorded as an explicit HDR-off choice.</summary>
     public GameBaseline ReadGameBaseline()
     {
-        var focus = State.FocusMonitor ?? "";
-        var mode = NativeWindows.GetCurrentDisplayMode(focus);
-        return new GameBaseline
+        var audio = Audio.Snapshot(includeAllRoles: true);
+        var before = new GameBaseline
         {
-            Mode = mode is null ? null : new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency },
-            Hdr = Video.IsHdrOn(focus),
             FpsLimit = State.FpsLimit,
-            AudioDeviceId = string.IsNullOrWhiteSpace(State.AudioDeviceId) ? Audio.GetDefaultId() : State.AudioDeviceId
+            HadSessionLimit = State.RtssLimitApplied,
+            AudioDeviceId = audio?.DefaultId,
+            AudioDefaults = audio?.Defaults
         };
+        Try("leitura da tela", () =>
+        {
+            var screen = CurrentGameDisplay();
+            if (screen?.ActiveLayout is not { } mode) return;
+            before.Mode = new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency };
+            before.Hdr = Video.ReadHdrSetting(screen.Name);
+        });
+        return before;
     }
 
-    /// <summary>Each part on its own: one that fails is logged and the others still apply.</summary>
-    private void Apply(SavedDisplayMode? mode, bool? hdr, int? fpsLimit, string? audioId)
+    private void ApplyDisplay(ProfileFields fields, SavedDisplayMode? mode, bool? hdr)
     {
-        var focus = State.FocusMonitor!;
-        if (mode is { Width: > 0, Height: > 0 })
-        {
-            var current = NativeWindows.GetCurrentDisplayMode(focus);
-            // A TV at @59 for a profile saved at @60 is already there: re-applying would only blank it.
-            if (current is null || !DisplayModeMatch.IsSame(mode.Width, mode.Height, mode.Frequency, current.Width, current.Height, current.Frequency))
-                Try("resolução", () =>
-                {
-                    var screen = Monitors.ApplyFocusMode(State.FocusMonitorId ?? focus, mode);
-                    State.FocusMonitor = focus = screen.Name;
-                    Monitors.UpdateFocusRect(focus, State, false);
-                });
-        }
-        if (hdr is { } on && Video.IsHdrOn(focus) != on)
-            Try("HDR", () => { if (!Video.SetHdrFromMenu(focus, on, State)) throw new InvalidOperationException(focus); });
-        if (fpsLimit is { } fps && fps != State.FpsLimit && Rtss.IsReady)
-            Try("FPS", () =>
+        if (fields.HasFlag(ProfileFields.Mode) && mode is not null)
+            Try("resolução", () =>
             {
-                var result = Rtss.SetLimit(fps, State);
-                if (!result.Success) throw new InvalidOperationException(result.Message);
+                var screen = CurrentGameDisplay();
+                if (screen is null) throw new InvalidOperationException("tela de jogo indisponível");
+                if (!GameDisplayMode.Matches(screen, mode))
+                    screen = Monitors.ApplyFocusMode(screen.StableId, mode);
+                State.FocusMonitor = screen.Name;
+                Monitors.UpdateFocusRect(screen.Name, State, false);
             });
-        if (!string.IsNullOrWhiteSpace(audioId) && audioId != (State.AudioDeviceId ?? Audio.GetDefaultId()))
-            Try("áudio", () =>
+
+        if (fields.HasFlag(ProfileFields.Hdr) && hdr is { } on)
+            Try("HDR", () =>
             {
-                if (Audio.GetDevices(true).FirstOrDefault(d => d.FriendlyId == audioId) is not { IsActive: true })
-                    throw new InvalidOperationException($"saída {audioId} não está ativa");
-                SelectOutput(audioId);
+                var screen = CurrentGameDisplay();
+                if (screen is null || Video.ReadHdrSetting(screen.Name) is not { } current)
+                    throw new InvalidOperationException("HDR indisponível");
+                if (current != on && !Video.SetHdrFromMenu(screen.Name, on, State))
+                    throw new InvalidOperationException(screen.Name);
             });
     }
+
+    private void ApplyFps(int fps) => Try("FPS", () =>
+    {
+        if (!Rtss.IsReady) return;
+        var result = Rtss.SetLimit(fps, State);
+        if (!result.Success) throw new InvalidOperationException(result.Message);
+    });
 
     private static void Try(string what, Action action)
     {

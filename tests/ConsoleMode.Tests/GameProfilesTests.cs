@@ -54,6 +54,57 @@ public class GameProfilesTests
     }
 
     [Fact]
+    public void Fps_only_profiles_leave_unrelated_settings_alone()
+    {
+        var before = new GameBaseline
+        {
+            Mode = new() { Width = 3840, Height = 2160, Frequency = 120 },
+            Hdr = true, AudioDefaults = new("tv", "speakers", "headphones")
+        };
+        var changed = GameProfiles.Track(before, new() { FpsLimit = 60 });
+        Assert.Equal(ProfileFields.Fps, changed);
+        Assert.Equal(ProfileFields.Fps, before.Overrides);
+    }
+
+    [Fact]
+    public void Unreadable_settings_are_not_changed_or_reverted_to_assumed_defaults()
+    {
+        var before = new GameBaseline { AudioDefaults = new("tv", null, "headset") };
+        var profile = new GameProfile
+        {
+            Mode = new() { Width = 1280, Height = 720 }, Hdr = false, AudioDeviceId = "tv", FpsLimit = 0
+        };
+        Assert.Equal(ProfileFields.Fps, GameProfiles.Track(before, profile));
+        Assert.Equal(ProfileFields.Fps, before.Overrides);
+        Assert.Null(before.Hdr);
+        Assert.Equal("headset", before.AudioDefaults.Communications);
+    }
+
+    [Fact]
+    public void Replacing_a_running_profile_keeps_previously_changed_fields_in_the_undo()
+    {
+        var before = new GameBaseline
+        {
+            Mode = new() { Width = 3840, Height = 2160, Frequency = 120 },
+            Hdr = false, AudioDefaults = new("speakers", "monitor", "headphones")
+        };
+        Assert.Equal(ProfileFields.Mode | ProfileFields.Hdr,
+            GameProfiles.Track(before, new() { Mode = new() { Width = 1920, Height = 1080 }, Hdr = true }));
+        Assert.Equal(ProfileFields.Audio, GameProfiles.Track(before, new() { AudioDeviceId = "tv" }));
+        Assert.Equal(ProfileFields.None, GameProfiles.Track(before, new()));
+        Assert.Equal(ProfileFields.Mode | ProfileFields.Hdr | ProfileFields.Audio, before.Overrides);
+    }
+
+    [Fact]
+    public void Invalid_profile_fields_are_skipped_individually()
+    {
+        var before = new GameBaseline { Hdr = true, Mode = new() { Width = 3840, Height = 2160 } };
+        var invalid = new GameProfile { Mode = new() { Height = 1080 }, FpsLimit = -5, AudioDeviceId = " ", Hdr = false };
+        Assert.Equal(ProfileFields.Hdr, GameProfiles.Track(before, invalid));
+        Assert.Equal(ProfileFields.Hdr, before.Overrides);
+    }
+
+    [Fact]
     public void The_summary_lists_only_what_the_profile_changes()
     {
         var full = new GameProfile

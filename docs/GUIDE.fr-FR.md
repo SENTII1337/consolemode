@@ -80,6 +80,8 @@ Changer d'écran principal peut amener Windows à mélanger les icônes du burea
 
 Les **profils par jeu** donnent à chaque jeu Steam sa propre résolution, son HDR, sa limite de FPS et sa sortie audio. Pendant que le jeu tourne, ouvrez le menu de la session et choisissez **Profil du jeu → Enregistrer les réglages actuels pour…** : ce qu'utilise l'écran de jeu à ce moment-là est enregistré. La prochaine fois que ce jeu démarre pendant une session, Console Mode applique le profil et, quand le jeu se ferme, l'écran revient à son état précédent. Le jeu est détecté via Steam, qu'il soit lancé depuis Big Picture, Playnite ou l'application Xbox. Les profils enregistrés sont listés dans Système → À l'entrée en mode console → **Profils par jeu**, où vous pouvez les supprimer.
 
+Le profil restaure seulement les réglages qu’il contient et dont la valeur initiale était disponible. Par exemple, avec un profil limité aux FPS, un changement manuel de sortie audio est conservé à la fermeture du jeu. Si le jeu a défini la première limite RTSS de la session, les réglages globaux précédents du limiteur sont rétablis à sa fermeture.
+
 ## API de contrôle local
 
 Les liens `consolemode://` s'envoient sans attendre de réponse. Les outils qui ont besoin d'une réponse (un agent de contrôle à distance qui tourne comme service Windows, un plugin Stream Deck qui indique si le mode console est actif) peuvent utiliser le canal nommé `\\.\pipe\ConsoleMode.Control` tant que l'application tourne : envoyez une ligne JSON, recevez-en une en retour.

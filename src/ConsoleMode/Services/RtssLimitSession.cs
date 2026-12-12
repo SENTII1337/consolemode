@@ -32,6 +32,9 @@ internal sealed class RtssLimitSession(string path, Func<bool> ensureReady, Func
                 state.RtssBackup = original;
             }
 
+            // Either command may fail after modifying the driver. Do not let a
+            // previous successful value suppress the next attempt to restore it.
+            state.RtssLimitApplied = false;
             if (fps > 0) cli(["limit:set", fps.ToString(CultureInfo.InvariantCulture)]);
             cli(["limiter:set", fps > 0 ? "1" : "0"]);
             state.FpsLimit = fps;
@@ -62,6 +65,7 @@ internal sealed class RtssLimitSession(string path, Func<bool> ensureReady, Func
 
             File.Delete(path);
             state.RtssBackup = null;
+            state.FpsLimit = 0;
             state.RtssLimitApplied = false;
             RestorePending = false;
         }

@@ -96,14 +96,14 @@ public partial class MainViewModel
             AudioDeviceId = now.AudioDeviceId,
             AudioDeviceName = audioName
         };
-        SaveGameProfiles(GameProfiles.Upsert(_gameProfiles, profile));
+        SaveGameProfiles(GameProfiles.Upsert(_gameProfiles, profile), id);
         AppLog.Write($"Perfil por jogo: perfil de {profile.Name} ({id}) salvo: {GameProfileSummary(profile)}");
     }
 
-    private void SaveGameProfiles(List<GameProfile> profiles)
+    private void SaveGameProfiles(List<GameProfile> profiles, int savedId = 0)
     {
         _gameProfiles = profiles;
-        if (Engine.State.IsActive) Engine.OnGameProfileSaved(profiles);
+        if (Engine.State.IsActive) Engine.OnGameProfileSaved(profiles, savedId);
         RefreshGameProfileTexts();
         SaveQuietly();
     }

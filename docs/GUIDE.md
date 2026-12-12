@@ -88,6 +88,8 @@ Changing the main display can make Windows reshuffle the desktop icons. **Put de
 
 **Per-game profiles** give each Steam game its own resolution, HDR, FPS limit and audio output. With the game running, open the session menu and pick **Game profile → Save the current settings for…**: whatever the game screen uses at that moment is saved. Next time that game starts during a session, Console Mode applies it, and when the game closes the screen goes back to how it was. The game is detected from Steam, whether it was opened from Big Picture, Playnite or the Xbox app. The saved profiles are listed in System → When entering console mode → **Per-game profiles**, where you can delete them.
 
+A profile only restores settings it covers and for which the original value was available. For example, an FPS-only profile leaves a manual change of audio output in place when you quit the game. If the game was the first to set an RTSS limit in this session, closing it restores the prior global limiter settings.
+
 ## Local control API
 
 `consolemode://` links fire and forget. Tools that need an answer — a remote-control agent running as a Windows service, a Stream Deck plugin showing whether console mode is on — can use the named pipe `\\.\pipe\ConsoleMode.Control` while the app is running: send one JSON line, get one back.

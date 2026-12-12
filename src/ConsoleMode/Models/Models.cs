@@ -243,9 +243,12 @@ public sealed class GameProfile
 public sealed class GameBaseline
 {
     public SavedDisplayMode? Mode { get; set; }
-    public bool Hdr { get; set; }
+    public bool? Hdr { get; set; }
     public int FpsLimit { get; set; }
+    public bool HadSessionLimit { get; set; }
     public string? AudioDeviceId { get; set; }
+    public AudioDefaults? AudioDefaults { get; set; }
+    internal ProfileFields Overrides { get; set; }
 }
 
 public sealed class SavedDisplayMode

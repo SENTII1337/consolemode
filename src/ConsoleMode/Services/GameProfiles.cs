@@ -5,12 +5,31 @@ namespace ConsoleMode.Services;
 
 public enum GameChange { None, Started, Ended, Switched }
 
+[Flags]
+internal enum ProfileFields { None = 0, Mode = 1, Hdr = 2, Fps = 4, Audio = 8 }
+
 /// <summary>
 /// Pure rules for the per-game profiles (issue #69): noticing when a Steam game starts or closes,
 /// keeping the list, finding a game's name, and the one-line summary the settings show.
 /// </summary>
 public static partial class GameProfiles
 {
+    /// <summary>Track only requested settings with a usable original. Re-saving a
+    /// profile must not lose the old undo information while a game is running.</summary>
+    internal static ProfileFields Track(GameBaseline before, GameProfile profile)
+    {
+        var fields = ProfileFields.None;
+        if (before.Mode is { Width: > 0, Height: > 0 } && profile.Mode is { } mode && GameDisplayMode.Valid(mode))
+            fields |= ProfileFields.Mode;
+        if (before.Hdr.HasValue && profile.Hdr.HasValue) fields |= ProfileFields.Hdr;
+        if (profile.FpsLimit is >= 0) fields |= ProfileFields.Fps;
+        if (!string.IsNullOrWhiteSpace(profile.AudioDeviceId) && before.AudioDefaults is
+            { Console.Length: > 0, Multimedia.Length: > 0, Communications.Length: > 0 })
+            fields |= ProfileFields.Audio;
+        before.Overrides |= fields;
+        return fields;
+    }
+
     /// <summary>What happened between two reads of Steam's running game. An unknown read (null) changes nothing.</summary>
     public static GameChange Change(int previous, int? current)
     {

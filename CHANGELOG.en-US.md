@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Game profiles restore their own settings only. Separate Windows audio roles and a pre-existing global RTSS cap can be recovered when a game ends. Unavailable HDR is no longer saved as off. (PR pending)
+
 - The game menu reads the current Windows volume and mute state when opened. Rapid changes stay in order and target the original audio output even when devices share a name. (PR pending)
 
 - Windows now tests a requested game display mode before switching. If the resolution or refresh rate is still wrong after HDR, startup restores the desktop instead of remembering an unverified mode. Changing resolution outside a session keeps the existing primary display. (PR pending)

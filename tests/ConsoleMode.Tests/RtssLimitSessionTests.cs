@@ -62,6 +62,42 @@ public sealed class RtssLimitSessionTests : IDisposable
     }
 
     [Fact]
+    public void A_failed_game_change_marks_the_old_session_value_as_unconfirmed()
+    {
+        var session = NewSession();
+        session.SetLimit(90, _state);
+        _fail = "limiter:set";
+        Assert.Throws<TimeoutException>(() => session.SetLimit(144, _state));
+        Assert.Equal(144, _limit);
+        Assert.Equal(90, _state.FpsLimit);
+        Assert.False(_state.RtssLimitApplied);
+        _fail = null;
+        session.SetLimit(90, _state);
+        Assert.Equal(90, _limit);
+        Assert.True(_state.RtssLimitApplied);
+        session.Restore(_state);
+        Assert.Equal((75, false), (_limit, _enabled));
+    }
+
+    [Fact]
+    public void A_game_that_first_used_rtss_returns_ownership_after_exit()
+    {
+        _enabled = true;
+        var session = NewSession();
+        session.SetLimit(120, _state);
+        session.Restore(_state);
+        Assert.Equal((75, true), (_limit, _enabled));
+        Assert.False(_state.RtssLimitApplied);
+        Assert.Equal(0, _state.FpsLimit);
+        Assert.Null(_state.RtssBackup);
+        Assert.False(File.Exists(Backup));
+        _limit = 85;
+        session.SetLimit(60, _state);
+        session.Restore(_state);
+        Assert.Equal((85, true), (_limit, _enabled));
+    }
+
+    [Fact]
     public void A_partial_apply_followed_by_a_retry_does_not_replace_the_original()
     {
         var session = NewSession();

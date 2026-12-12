@@ -232,6 +232,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Usar duas saídas com nomes iguais ou desconectar o HDMI durante o ajuste. Verificar que o outro dispositivo não herda um volume pendente. Se a leitura falhar, o nível desconhecido não deve virar 5% ao tocar no controle.
 - [ ] Repetir fora da sessão, mudar a saída padrão no Windows e reabrir o menu. Conferir que a nova saída e o mudo reais aparecem.
 
+## Restauração dos ajustes de um jogo
+
+- [ ] Preparar um perfil só de FPS, mudar o áudio manualmente e fechar o jogo sem encerrar a sessão. Conferir que o áudio se mantém e o RTSS recupera o limite e o estado do limitador anteriores. Repetir com e sem limite próprio da sessão.
+- [ ] Usar saídas distintas para comunicação e reprodução e um perfil que escolhe outra saída. Conferir as três funções ao terminar o jogo.
+- [ ] Salvar o perfil em tela sem HDR e conferir que não foi gravada uma preferência para desligá-lo. Se a TV desaparecer, verificar que o perfil não afeta o monitor que recebeu o número antigo.
+- [ ] Substituir ou excluir o perfil durante o jogo. Ao sair, conferir que os ajustes anteriores à primeira aplicação ainda são restaurados, inclusive numa troca direta de jogos.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

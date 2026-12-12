@@ -73,7 +73,14 @@ public sealed class VideoFeaturesService
         }
     }
 
-    public bool IsHdrOn(string monitorName) => CcdHelper.GetHdrStatus(monitorName) == 2;
+    public bool? ReadHdrSetting(string monitorName) => CcdHelper.GetHdrStatus(monitorName) switch
+    {
+        2 => true,
+        1 => false,
+        _ => null
+    };
+
+    public bool IsHdrOn(string monitorName) => ReadHdrSetting(monitorName) == true;
 
     private const string GlobalSettings = "DirectXUserGlobalSettings";
     private VrrSession? _vrr;

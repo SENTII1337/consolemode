@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Perfis de jogo restauram apenas os próprios ajustes. As funções de áudio separadas do Windows e o limite global anterior do RTSS podem ser recuperados ao sair do jogo. HDR indisponível deixou de ser salvo como desligado. (PR pendente)
+
 - Ao abrir, o menu do jogo lê o volume e o estado de mudo do Windows. Ajustes rápidos mantêm a ordem e usam a saída original mesmo quando há dispositivos com o mesmo nome. (PR pendente)
 
 - O Windows agora testa o modo da tela de jogo antes da troca. Se a resolução ou a taxa ficar diferente da solicitada após o HDR, o início restaura a mesa sem memorizar um modo não verificado. Mudar a resolução fora de uma sessão preserva a tela principal. (PR pendente)
