@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O Windows agora testa o modo da tela de jogo antes da troca. Se a resolução ou a taxa ficar diferente da solicitada após o HDR, o início restaura a mesa sem memorizar um modo não verificado. Mudar a resolução fora de uma sessão preserva a tela principal. (PR pendente)
+
 - Ao iniciar, o aplicativo confere a tela principal de fato e evita a espera fixa de 900 ms. Uma TV que aparece tarde é ativada pela identidade sem reconectar outras saídas inativas. (PR pendente)
 
 - A cópia da área de trabalho agora é feita antes de acordar a TV. Uma falha de conexão com a Samsung desfaz as mudanças de HDMI sem fechar uma janela do Big Picture aberta antes da tentativa. (PR pendente)

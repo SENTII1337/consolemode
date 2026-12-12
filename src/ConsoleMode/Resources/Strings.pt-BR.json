@@ -396,6 +396,7 @@
   "AudioDisabledSuffix": " [Desabilitado]",
   "AlreadyConsoleActive": "O modo console já está ativo.",
   "GameScreenNotConfirmed": "Tela de jogo não confirmada.",
+  "RequestedModeUnavailable": "O Windows não confirmou o modo de vídeo solicitado ({0}). Escolha o modo atual ou outra resolução e taxa de atualização compatíveis.",
   "GameScreenDidNotTurnOn": "A tela de jogo não ligou. Confira se a TV está ligada e na entrada HDMI certa e tente de novo.",
   "ActivePlaynite": "Feche o Playnite e suas telas voltam sozinhas.",
   "ActiveXbox": "No Modo Xbox a volta é manual: use Restaurar agora ou o menu da bandeja.",

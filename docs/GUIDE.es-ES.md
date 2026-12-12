@@ -114,6 +114,8 @@ La integración está dirigida a TV Samsung Tizen que ofrecen la interfaz local 
 
 En los siguientes inicios, la aplicación envía Wake-on-LAN, usa la vinculación guardada para solicitar **encender**, espera a que la TV confirme que está encendida y selecciona y confirma el HDMI detectado. Un valor HDMI guardado no confirma que la TV se haya activado. El lanzador solo se inicia cuando Windows también confirma un modo de vídeo activo, área de escritorio y la pantalla de juego como principal. Un fallo detiene el inicio o restaura el escritorio si ya se habían cambiado las pantallas.
 
+Si eliges una resolución y una frecuencia para la sesión, Windows debe indicar ese modo antes de la confirmación y del inicio del lanzador. Para 4K a 120 Hz, la aplicación acepta 3840 × 2160 a 119 o 120 Hz. Si Windows sigue a 60 Hz, se restaura el escritorio. Elige el modo actual para mantener la frecuencia o selecciona uno compatible e inténtalo de nuevo.
+
 Para **solo encender**, deja vacía la dirección de la Samsung y conserva el MAC: solo se envía Wake-on-LAN y la prueba confirma el envío, no la respuesta de la TV. Este modo no selecciona HDMI ni pone la TV en reposo. La TV debe seguir conectada a la corriente. Los modelos sin los comandos IP Remote necesarios pueden usar este modo si admiten Wake-on-LAN.
 
 Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar la misma TV por su identidad guardada o MAC activo. Conserva la vinculación al cambiar el IP y no sustituye silenciosamente la TV por otra. Hay que comprobar esta recuperación en cada red y modelo. Introduce la dirección IPv4 privada del televisor con cuatro números separados por puntos. Si hay varias coincidencias, vuelve a seleccionar el televisor en los ajustes antes de reintentarlo.

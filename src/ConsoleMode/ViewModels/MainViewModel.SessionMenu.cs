@@ -55,11 +55,12 @@ public partial class MainViewModel
     public string BackToPcText => LocalizationService.Get(IsSessionMenuPreview ? "CloseMenu" : "BackToPc");
 
     /// <summary>The screen the menu acts on: the session's game screen, or in the preview the chosen game screen if it is on, else the primary one.</summary>
-    private string SessionMonitorName => IsConsoleActive
-        ? Engine.State.FocusMonitor ?? ""
-        : FocusRow?.Monitor is { IsActive: true } game ? game.Name
+    private MonitorInfo? PreviewMonitor => FocusRow?.Monitor is { IsActive: true } game ? game
         // The chosen game screen is often the TV, which is off until a session starts: use a live one.
-        : (Monitors.FirstOrDefault(m => m.Monitor.IsPrimary && m.Monitor.IsActive) ?? Monitors.FirstOrDefault(m => m.Monitor.IsActive))?.Monitor.Name ?? "";
+        : (Monitors.FirstOrDefault(m => m.Monitor.IsPrimary && m.Monitor.IsActive) ?? Monitors.FirstOrDefault(m => m.Monitor.IsActive))?.Monitor;
+
+    private string SessionMonitorName => (IsConsoleActive ? Engine.State.FocusMonitor : PreviewMonitor?.Name) ?? "";
+    private string SessionMonitorId => (IsConsoleActive ? Engine.State.FocusMonitorId : PreviewMonitor?.StableId) ?? "";
 
     partial void OnMenuOutsideSessionChanged(bool value)
     {
@@ -317,19 +318,24 @@ public partial class MainViewModel
         }
         IsSessionPickerOpen = false;
         var key = _sessionPickerKey;
+        var displayId = SessionMonitorId;
+        var preview = IsSessionMenuPreview;
         await RunSessionActionAsync(() =>
         {
             var state = Engine.State;
-            var screen = SessionMonitorName;
             switch (key)
             {
                 case "mode":
                     var parts = item.Value.Split('x', '@');
-                    Engine.Monitors.ApplyFocusMode(screen, new SavedDisplayMode
+                    var screen = Engine.Monitors.ApplyFocusMode(displayId, new SavedDisplayMode
                     {
                         Width = int.Parse(parts[0]), Height = int.Parse(parts[1]), Frequency = int.Parse(parts[2])
-                    });
-                    Engine.Monitors.UpdateFocusRect(screen, state, true);
+                    }, persist: preview);
+                    if (!preview)
+                    {
+                        state.FocusMonitor = screen.Name;
+                        Engine.Monitors.UpdateFocusRect(screen.Name, state, false);
+                    }
                     break;
                 case "audio":
                     Engine.SelectOutput(item.Value);

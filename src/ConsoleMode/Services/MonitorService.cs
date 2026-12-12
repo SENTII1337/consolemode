@@ -60,12 +60,6 @@ public sealed class MonitorService
         return _cache;
     }
 
-    public string? GetPrimaryName()
-    {
-        var monitors = CurrentLayout();
-        return monitors.FirstOrDefault(m => m.IsPrimary && m.IsActive)?.Name
-               ?? monitors.FirstOrDefault(m => m.IsPrimary)?.Name;
-    }
 
     internal DesktopSnapshot SaveBackup()
     {
@@ -216,8 +210,14 @@ public sealed class MonitorService
         for (var attempt = 1; plan.Ready && !plan.PrimaryRestored && attempt <= 3; attempt++)
         {
             if (plan.Primary is not { } name) break;
-            if (attempt == 2) SetPrimaryFromSpec(name, plan.Active[name]);
-            else _backend.SetPrimary(name);
+            if (attempt == 2)
+            {
+                RestorePrimaryMode(name, plan.Active[name]);
+                plan = read();
+                if (!plan.Ready || plan.PrimaryRestored || plan.Primary is null) break;
+                name = plan.Primary;
+            }
+            _backend.SetPrimary(name);
             plan = WaitForPlan(read, p => p.Ready && p.PrimaryRestored, 4000);
         }
         return plan;
@@ -257,13 +257,6 @@ public sealed class MonitorService
     }
 
 
-    public void SetPrimary(string monitorName)
-    {
-        _backend.SetPrimary(monitorName);
-        if (WaitPrimary(monitorName, 2000)) return;
-        CcdHelper.SetPrimary(monitorName);
-        WaitPrimary(monitorName, 3000);
-    }
 
     public bool EnsureActive(string id) =>
         GameScreenReadiness.EnsureActive(id, CurrentLayout, name => _backend.Enable([name]), () =>
@@ -288,32 +281,21 @@ public sealed class MonitorService
             _backend.PowerOff(name);
     }
 
-    public void ApplyFocusMode(string focusMonitor, SavedDisplayMode mode)
+    public MonitorInfo ApplyFocusMode(string id, SavedDisplayMode mode, bool persist = false)
     {
-        var monitors = CurrentLayout();
-        var focusInfo = monitors.FirstOrDefault(m => m.Name == focusMonitor);
-        if (DesktopSnapshot.AlreadyApplied(focusInfo, mode)) return;
-        ParseLeftTop(focusInfo?.LeftTop, out var posX, out var posY);
-
-        for (var attempt = 1; attempt <= 3; attempt++)
+        var result = GameDisplayMode.Apply(id, mode, CurrentLayout,
+            (name, test) => _backend.ChangeGameMode(name, mode, test, persist), Thread.Sleep);
+        if (result?.ActiveLayout is not { } current)
         {
-            SetMonitorMode(focusMonitor, mode.Width, mode.Height, mode.Frequency, focusInfo?.Colors, posX, posY, primary: true);
-            Thread.Sleep(400);
-            if (IsCurrentMode(focusMonitor, mode.Width, mode.Height, mode.Frequency)) break;
-            Thread.Sleep(400);
+            AppLog.Write($"Telas: o Windows não confirmou o modo {mode.Key} em {id}");
+            throw ModeUnavailable(mode);
         }
-
-        // What it really is in: the "@59" of a TV asked for "@60" is said, and a real failure says where it stayed.
-        var now = NativeWindows.GetCurrentDisplayMode(focusMonitor);
-        var shown = now is null ? "sem modo atual" : $"{now.Width}x{now.Height}@{now.Frequency}";
-        if (!IsCurrentMode(focusMonitor, mode.Width, mode.Height, mode.Frequency))
-            AppLog.Write($"Não foi possível aplicar {mode.Width}x{mode.Height}@{mode.Frequency} em {focusMonitor} (ficou em {shown})");
-        else
-            AppLog.Write($"Telas: {focusMonitor} em {shown} (pedido {mode.Width}x{mode.Height}@{mode.Frequency})");
-
-        SetPrimary(focusMonitor);
-        Thread.Sleep(300);
+        AppLog.Write($"Telas: {result.Name} em {current.Width}x{current.Height}@{current.Frequency} (pedido {mode.Key})");
+        return result;
     }
+
+    internal static InvalidOperationException ModeUnavailable(SavedDisplayMode mode) =>
+        new(LocalizationService.Get("RequestedModeUnavailable", mode.Key));
 
     public List<DisplayModeOption> GetDisplayModes(string monitorName, MonitorInfo? monitor, bool forceRefresh = false)
     {
@@ -376,42 +358,17 @@ public sealed class MonitorService
         return true;
     }
 
-    private void SetMonitorMode(string name, int width, int height, int frequency, string? colors, int? x, int? y, bool primary) =>
-        _backend.SetMode(name, width, height, frequency, colors, x, y, primary);
-
-    private bool IsCurrentMode(string name, int width, int height, int frequency)
+    private void RestorePrimaryMode(string name, Dictionary<string, string> spec)
     {
-        var current = NativeWindows.GetCurrentDisplayMode(name);
-        return current is not null
-               && DisplayModeMatch.IsSame(width, height, frequency, current.Width, current.Height, current.Frequency);
-    }
-
-
-    private void SetPrimaryFromSpec(string monitorName, Dictionary<string, string> spec)
-    {
-        if (int.TryParse(spec.GetValueOrDefault("Width"), out var w) &&
-            int.TryParse(spec.GetValueOrDefault("Height"), out var h) &&
-            w > 0 && h > 0)
+        if (!int.TryParse(spec.GetValueOrDefault("Width"), out var width) || width <= 0 ||
+            !int.TryParse(spec.GetValueOrDefault("Height"), out var height) || height <= 0) return;
+        int.TryParse(spec.GetValueOrDefault("DisplayFrequency") ?? spec.GetValueOrDefault("Frequency"), out var frequency);
+        int.TryParse(spec.GetValueOrDefault("BitsPerPixel"), out var bits);
+        if (NativeDisplays.QueueMode(name, width, height, frequency, bits, null, null) == 0)
         {
-            var freq = spec.GetValueOrDefault("DisplayFrequency") ?? spec.GetValueOrDefault("Frequency") ?? "";
-            int.TryParse(freq, out var frequency);
-            SetMonitorMode(monitorName, w, h, frequency, spec.GetValueOrDefault("BitsPerPixel"), null, null, true);
-            return;
+            var code = NativeDisplays.ApplyPending();
+            if (code != 0) AppLog.Write($"Telas: restaurar modo do primário {name} => {code}");
         }
-        _backend.SetPrimary(monitorName);
-    }
-
-
-
-    private bool WaitPrimary(string name, int timeoutMs = 4000)
-    {
-        var deadline = Environment.TickCount64 + timeoutMs;
-        do
-        {
-            if (GetPrimaryName() == name) return true;
-            Thread.Sleep(400);
-        } while (Environment.TickCount64 < deadline);
-        return false;
     }
 
 
@@ -450,15 +407,6 @@ public sealed class MonitorService
         };
     }
 
-    internal static void ParseLeftTop(string? leftTop, out int? x, out int? y)
-    {
-        x = y = null;
-        if (string.IsNullOrWhiteSpace(leftTop)) return;
-        var m = Regex.Match(leftTop, @"(-?\d+)\s*,\s*(-?\d+)");
-        if (!m.Success) return;
-        x = int.Parse(m.Groups[1].Value);
-        y = int.Parse(m.Groups[2].Value);
-    }
 
     /// <param name="suffixKey">Catalog key of a suffix such as " (cache)"; resolved in the current language.</param>
     private static DisplayModeOption ToOption(int width, int height, int frequency, string? suffixKey = null) =>

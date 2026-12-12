@@ -396,6 +396,7 @@
   "AudioDisabledSuffix": " [Wyłączone]",
   "AlreadyConsoleActive": "Tryb konsoli jest już aktywny.",
   "GameScreenNotConfirmed": "Nie potwierdzono obrazu na ekranie do grania.",
+  "RequestedModeUnavailable": "Windows nie potwierdził wybranego trybu obrazu ({0}). Wybierz bieżący tryb albo inną obsługiwaną rozdzielczość i częstotliwość odświeżania.",
   "GameScreenDidNotTurnOn": "Ekran do grania nie został włączony. Sprawdź, czy telewizor jest włączony i ma wybrane właściwe wejście HDMI, a potem spróbuj ponownie.",
   "ActivePlaynite": "Zamknij Playnite, aby automatycznie przywrócić ekrany.",
   "ActiveXbox": "W trybie Xbox ekrany przywraca się ręcznie: użyj opcji Przywróć lub menu zasobnika.",

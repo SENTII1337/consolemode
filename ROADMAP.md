@@ -53,10 +53,12 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
 4. **Funkcje i interfejs**
    - [x] Przetestować ponowne wykrywanie TV i potwierdzanie stanu zasilania
      na symulowanych odpowiedziach urządzeń Samsung.
-   - [ ] Zweryfikować dobór trybów 4K 120 Hz i zachowanie po zmianie numeracji.
+   - [x] Zweryfikować logikę doboru trybów 4K 120 Hz i zachowanie po zmianie numeracji.
+   - [ ] Wykonać próby na zestawie 4K 120 Hz z HDR, VRR i rzeczywistym przełączaniem HDMI.
    - [ ] Sprawdzić wykrywanie gier i zmianę profili. Ocenić integrację z Epic bez skanowania wszystkich
      procesów w pętli ani instalowania dodatkowych usług.
-   - [ ] Sprawdzić polskie teksty, obsługę fokusu padem i skalowanie menu na TV.
+   - [x] Ograniczyć nawigację padem do aktywnego panelu i chronić okna pod nim.
+   - [ ] Sprawdzić polskie teksty i skalowanie menu na TV.
 
 ## Weryfikacja i kontynuacja
 
@@ -82,6 +84,13 @@ po rozgrzaniu na tym komputerze spadła z 831 560 do 296 bajtów. W symulacji
 pięciu minut menu potrzebowało 10 odświeżeń czasu zamiast 300. Metodykę
 i ograniczenia opisuje `docs/PERFORMANCE.md`. Pomiary całego procesu, FPS
 w grze, odczytów baterii i reakcji kontrolera pozostają do wykonania.
+
+Czwarty etap obejmuje nawigację po panelach, kopię pulpitu sprzed wybudzenia
+TV, ponowne rozpoznawanie urządzeń i potwierdzanie faktycznego trybu obrazu.
+Przeszło 1360 testów i kompilacja Release x64 bez ostrzeżeń. Oddzielny program
+sprawdził przez `CDS_TEST` bieżące tryby dwóch monitorów 1080p, 240 i 75 Hz.
+Nie zmieniał ustawień. W testach symulowanych sterownik zwracający 119 Hz
+po wybraniu 120 Hz jest akceptowany, a 60 Hz powoduje wycofanie zmian.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

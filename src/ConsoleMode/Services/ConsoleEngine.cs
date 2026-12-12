@@ -212,7 +212,7 @@ public sealed partial class ConsoleEngine
 
         if (config.MonitorModes.TryGetValue(config.FocusMonitor, out var mode))
         {
-            Monitors.ApplyFocusMode(config.FocusMonitor, mode);
+            Monitors.ApplyFocusMode(saved.FocusMonitor, mode);
             ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true);
             config = FollowFocusRename(saved, config, ready.Screens);
         }
@@ -233,6 +233,8 @@ public sealed partial class ConsoleEngine
         {
             // HDR and HDMI changes can cause another renumbering.
             ready = RequireGameScreen(saved.FocusMonitor);
+            if (mode is not null && !GameDisplayMode.Matches(ready.Monitor, mode))
+                throw MonitorService.ModeUnavailable(mode);
             if (!confirmScreen(ready.Bounds))
             {
                 AppLog.Write("Start: tela de jogo não confirmada; restaurando");
@@ -251,6 +253,8 @@ public sealed partial class ConsoleEngine
 
         ready = RequireGameScreen(saved.FocusMonitor);
         config = FollowFocusRename(saved, config, ready.Screens);
+        if (mode is not null && !GameDisplayMode.Matches(ready.Monitor, mode))
+            throw MonitorService.ModeUnavailable(mode);
         if (config.Rdr2DisplaySyncEnabled)
             Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
         if (config.FocusModeEnabled) OnUi(() => FocusMode.Prepare());

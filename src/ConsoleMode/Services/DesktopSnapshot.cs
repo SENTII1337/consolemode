@@ -60,9 +60,11 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
 
     /// <summary>Skip the mode set only for an exact match on the current primary.
     /// Rate tolerance is for checking the driver's result after an explicit request.</summary>
-    public static bool AlreadyApplied(MonitorInfo? screen, SavedDisplayMode requested) =>
-        screen is { IsActive: true, IsPrimary: true, ActiveLayout: { } mode }
-        && mode.Width == requested.Width && mode.Height == requested.Height
+    public static bool AlreadyApplied(MonitorInfo? screen, SavedDisplayMode requested, bool requirePrimary = true) =>
+        screen is { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } mode }
+        && (!requirePrimary || screen.IsPrimary)
+        && (requested.Width == 0 || mode.Width == requested.Width)
+        && (requested.Height == 0 || mode.Height == requested.Height)
         && (requested.Frequency <= 0 || mode.Frequency == requested.Frequency);
 
     /// <summary>A missing or incomplete size is not a request to detach a monitor.</summary>

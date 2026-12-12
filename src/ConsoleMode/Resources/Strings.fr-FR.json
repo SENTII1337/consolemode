@@ -396,6 +396,7 @@
   "AudioDisabledSuffix": " [Désactivé]",
   "AlreadyConsoleActive": "Le mode console est déjà actif.",
   "GameScreenNotConfirmed": "L'écran de jeu n'a pas été confirmé.",
+  "RequestedModeUnavailable": "Windows n’a pas pu confirmer le mode d’affichage demandé ({0}). Choisissez le mode actuel ou une autre résolution et fréquence de rafraîchissement prises en charge.",
   "GameScreenDidNotTurnOn": "L'écran de jeu ne s'est pas allumé. Vérifiez que la TV est allumée et sur la bonne entrée HDMI, puis réessayez.",
   "ActivePlaynite": "Fermez Playnite pour restaurer automatiquement vos écrans.",
   "ActiveXbox": "En mode Xbox, la restauration est manuelle : utilisez Restaurer maintenant ou le menu de la zone de notification.",

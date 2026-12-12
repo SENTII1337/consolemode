@@ -153,6 +153,29 @@ internal static class NativeDisplays
         return code;
     }
 
+    /// <summary>Change one game display directly without flushing unrelated queued
+    /// changes. Only the outside-session menu persists its choice to the user profile.</summary>
+    public static int ChangeGameMode(string gdiName, int width, int height, int frequency, bool testOnly, bool persist)
+    {
+        var dm = new NativeWindows.DEVMODE { dmSize = (short)Marshal.SizeOf<NativeWindows.DEVMODE>() };
+        if (!NativeWindows.EnumDisplaySettings(gdiName, NativeWindows.ENUM_CURRENT_SETTINGS, ref dm)) return -1;
+        SetResolution(ref dm, width, height, frequency);
+        if (dm.dmFields == 0) return -1;
+        return ChangeDisplaySettingsEx(gdiName, ref dm, 0, testOnly ? CdsTest : persist ? CdsUpdateRegistry : 0, 0);
+    }
+
+    private static void SetResolution(ref NativeWindows.DEVMODE dm, int width, int height, int frequency)
+    {
+        dm.dmFields = 0;
+        if (width > 0 && height > 0)
+        {
+            dm.dmPelsWidth = width;
+            dm.dmPelsHeight = height;
+            dm.dmFields |= DmPelsWidth | DmPelsHeight;
+        }
+        if (frequency > 0) { dm.dmDisplayFrequency = frequency; dm.dmFields |= DmDisplayFrequency; }
+    }
+
     /// <summary>
     /// Queues a mode and/or position for a monitor (applied by <see cref="ApplyPending"/>);
     /// zero or null keeps the current value; a negative orientation leaves the rotation alone.
@@ -165,14 +188,7 @@ internal static class NativeDisplays
             AppLog.Write($"Telas: {gdiName} sem modo atual; posição e modo não aplicados");
             return -1;
         }
-        dm.dmFields = 0;
-        if (width > 0 && height > 0)
-        {
-            dm.dmPelsWidth = width;
-            dm.dmPelsHeight = height;
-            dm.dmFields |= DmPelsWidth | DmPelsHeight;
-        }
-        if (frequency > 0) { dm.dmDisplayFrequency = frequency; dm.dmFields |= DmDisplayFrequency; }
+        SetResolution(ref dm, width, height, frequency);
         if (bitsPerPixel > 0) { dm.dmBitsPerPel = bitsPerPixel; dm.dmFields |= DmBitsPerPel; }
         if (x is not null && y is not null)
         {
@@ -277,7 +293,7 @@ internal static class NativeDisplays
 
     private const int ErrorInsufficientBuffer = 122;
     private const int DmPosition = 0x20, DmDisplayOrientation = 0x80, DmBitsPerPel = 0x40000, DmPelsWidth = 0x80000, DmPelsHeight = 0x100000, DmDisplayFrequency = 0x400000;
-    private const uint CdsUpdateRegistry = 0x1, CdsNoReset = 0x10000000;
+    private const uint CdsUpdateRegistry = 0x1, CdsTest = 0x2, CdsNoReset = 0x10000000;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct TARGET_DEVICE_NAME

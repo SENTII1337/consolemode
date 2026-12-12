@@ -35,6 +35,15 @@ starting a session.
 These are reductions in particular operations, not a claim that the complete controller poll
 or the application allocates no memory.
 
+## Display mode preflight on Windows
+
+An isolated Windows x64 Release probe called the same native mode helper
+with only the test flag described by [Microsoft for ChangeDisplaySettingsExW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changedisplaysettingsexw).
+It checked the two active displays at their existing 1920 × 1080 modes,
+240 Hz and 75 Hz. Both tests returned zero and the subsequent reads matched
+the initial resolutions, rates and orientations. No mode was applied.
+Switching, HDMI negotiation at 4K, HDR and VRR require separate hardware checks.
+
 ## GPU counter aggregation (unreleased)
 
 A Windows x64 Release probe on .NET SDK 8.0.428 used 200 generated engine

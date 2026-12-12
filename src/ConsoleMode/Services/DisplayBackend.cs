@@ -82,6 +82,7 @@ internal sealed class DisplayBackend
 
     public void LoadLayout(IReadOnlyDictionary<string, Dictionary<string, string>> specs)
     {
+        var queued = false;
         foreach (var (name, spec) in specs)
         {
             int.TryParse(spec.GetValueOrDefault("Width"), out var w);
@@ -93,8 +94,9 @@ internal sealed class DisplayBackend
             int? y = int.TryParse(spec.GetValueOrDefault("PositionY"), out var py) ? py : null;
             // Missing (older backup) means: leave the rotation alone.
             var orientation = int.TryParse(spec.GetValueOrDefault("DisplayOrientation"), out var o) ? o : -1;
-            NativeDisplays.QueueMode(name, w, h, f, bits, x, y, orientation);
+            if (NativeDisplays.QueueMode(name, w, h, f, bits, x, y, orientation) == 0) queued = true;
         }
+        if (!queued) return;
         var code = NativeDisplays.ApplyPending();
         AppLog.Write($"Telas: layout restaurado => {code}");
     }
@@ -106,11 +108,10 @@ internal sealed class DisplayBackend
     public void PowerOn(string name) => NativeDisplays.SetPower(name, on: true);
     public void PowerOff(string name) => NativeDisplays.SetPower(name, on: false);
 
-    public void SetMode(string name, int width, int height, int frequency, string? colors, int? x, int? y, bool primary)
+    public int ChangeGameMode(string name, SavedDisplayMode mode, bool testOnly, bool persist)
     {
-        int.TryParse(colors, out var bits);
-        NativeDisplays.QueueMode(name, width, height, frequency, bits, x, y);
-        NativeDisplays.ApplyPending();
-        if (primary) CcdHelper.SetPrimary(name);
+        var code = NativeDisplays.ChangeGameMode(name, mode.Width, mode.Height, mode.Frequency, testOnly, persist);
+        if (code != 0) AppLog.Write($"Telas: modo {mode.Key} em {name}, teste={testOnly}, código {code}");
+        return code;
     }
 }

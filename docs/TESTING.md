@@ -217,6 +217,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Manter um terceiro monitor desconectado no Windows e ligar a TV com atraso. Verificar que o terceiro monitor continua desativado e o primário correto é confirmado antes de ocultar a mesa.
 - [ ] Com a TV indisponível ou em modo duplicado, verificar que a sessão não seleciona um monitor diferente. Repetir após a troca dos números das telas e ao abrir um launcher pelo menu nativo.
 
+## Resolução, taxa e confirmação após HDR
+
+- [ ] Em uma TV e porta compatíveis, selecionar 3840 × 2160 a 120 Hz com HDR ligado e desligado. Conferir a taxa nas configurações avançadas do Windows (119 ou 120 Hz) antes e depois do launcher. Testar VRR separadamente com um jogo compatível.
+- [ ] Com o modo de 120 Hz salvo e uma configuração de teste limitada a 60 Hz, iniciar. Verificar a mensagem no idioma escolhido, o retorno da mesa e a ausência de nova confirmação gravada. Repetir com o modo atual.
+- [ ] Trocar a numeração durante uma mudança de modo em bancada. Confirmar que nenhum pedido é enviado ao monitor substituto e que a recuperação continua disponível.
+- [ ] No menu fora de uma sessão, mudar a resolução de um monitor secundário. Confirmar que o primário e as posições foram mantidos. Voltar manualmente à resolução inicial.
+- [ ] Durante a sessão, escolher outro modo e encerrar. Conferir que o modo original persiste após novo login e que o monitor secundário não mudou de função.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

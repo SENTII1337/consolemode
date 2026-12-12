@@ -1,0 +1,114 @@
+using ConsoleMode.Models;
+using ConsoleMode.Services;
+
+namespace ConsoleMode.Tests;
+
+public sealed class GameDisplayModeTests
+{
+    private static SavedDisplayMode UHD(int hz = 120) => new() { Width = 3840, Height = 2160, Frequency = hz };
+    private static MonitorInfo Screen(int hz = 60, string name = "A", string id = "tv", bool active = true) => new()
+    {
+        Name = name, MonitorId = id, IsActive = active,
+        ActiveLayout = active ? new LayoutEntry(name, id, "", 32, 3840, 2160, hz, 0, 0) : null
+    };
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(-1, 0, 120)]
+    [InlineData(3840, 0, 120)]
+    [InlineData(0, 2160, 120)]
+    [InlineData(3840, 2160, -1)]
+    public void Invalid_modes_make_no_requests(int width, int height, int frequency)
+    {
+        var mode = new SavedDisplayMode { Width = width, Height = height, Frequency = frequency };
+        Assert.Null(GameDisplayMode.Apply("tv", mode, () => throw new Exception(),
+            (_, _) => throw new Exception(), _ => throw new Exception()));
+    }
+
+    [Theory]
+    [InlineData(120, true)]
+    [InlineData(119, true)]
+    [InlineData(118, false)]
+    [InlineData(60, false)]
+    [InlineData(0, false)]
+    public void The_actual_mode_is_required_before_confirmation_and_after_hdr(int hz, bool matches)
+    {
+        Assert.Equal(matches, GameDisplayMode.Matches(Screen(hz), UHD()));
+        Assert.False(GameDisplayMode.Matches(Screen(hz, active: false), UHD()));
+        Assert.False(GameDisplayMode.Matches(null, UHD()));
+    }
+
+    [Fact]
+    public void A_matching_mode_needs_no_write_even_on_a_secondary_desktop_screen()
+    {
+        var screen = Screen(120);
+        foreach (var request in new[] { UHD(), UHD(0), new SavedDisplayMode { Frequency = 120 } })
+            Assert.Same(screen, GameDisplayMode.Apply("tv", request, () => [screen],
+                (_, _) => throw new Exception(), _ => throw new Exception()));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_rejection_aborts_without_retrying_or_applying_a_failed_test(bool rejectTest)
+    {
+        var calls = new List<bool>();
+        Assert.Null(GameDisplayMode.Apply("tv", UHD(), () => [Screen()], (_, test) =>
+        {
+            calls.Add(test);
+            return test == rejectTest ? -2 : 0;
+        }, _ => throw new Exception()));
+        Assert.Equal(rejectTest ? new[] { true } : [true, false], calls);
+    }
+
+    [Fact]
+    public void A_success_code_is_not_confirmation_if_the_screen_stays_at_60_hz()
+    {
+        var elapsed = 0;
+        var calls = new List<bool>();
+        Assert.Null(GameDisplayMode.Apply("tv", UHD(), () => [Screen()],
+            (_, test) => { calls.Add(test); return 0; }, ms => elapsed += ms));
+        Assert.Equal([true, false, true, false, true, false], calls);
+        Assert.Equal(2400, elapsed);
+    }
+
+    [Fact]
+    public void A_driver_reporting_119_after_120_is_not_reapplied_after_a_brief_blackout()
+    {
+        var elapsed = 0;
+        var calls = new List<bool>();
+        var result = GameDisplayMode.Apply("tv", UHD(), () => elapsed switch
+        {
+            0 => [Screen(119)],
+            200 => [],
+            400 => [Screen(119, active: false)],
+            _ => [Screen(119, "B")]
+        }, (_, test) => { calls.Add(test); return 0; }, ms => elapsed += ms);
+        Assert.Equal([true, false], calls);
+        Assert.Equal(600, elapsed);
+        Assert.Equal("B", result!.Name);
+    }
+
+    [Fact]
+    public void A_display_renumbered_during_validation_is_tested_again_under_its_new_name()
+    {
+        var calls = new List<(string, bool)>();
+        var result = GameDisplayMode.Apply("tv", UHD(),
+            () => calls.Count == 0 ? [Screen()] : [Screen(120, id: "desk"), Screen(calls.Count == 3 ? 120 : 60, "B")],
+            (name, test) => { calls.Add((name, test)); return 0; }, _ => { });
+        Assert.Equal([("A", true), ("B", true), ("B", false)], calls);
+        Assert.Equal("B", result!.Name);
+    }
+
+    [Fact]
+    public void A_replacement_or_ambiguous_screen_never_receives_the_change()
+    {
+        MonitorInfo[][] scenarios =
+        [
+            [], [Screen(id: "desk")], [Screen(active: false)], [Screen(), Screen(name: "B")],
+            [Screen(), Screen(id: "desk")], [new() { Name = "A", MonitorId = "tv", IsActive = true }]
+        ];
+        foreach (var screens in scenarios)
+            Assert.Null(GameDisplayMode.Apply("tv", UHD(), () => screens, (_, _) => throw new Exception(), _ => { }));
+    }
+}

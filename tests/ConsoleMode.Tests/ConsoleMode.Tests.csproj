@@ -62,6 +62,7 @@
     <Compile Include="../../src/ConsoleMode/Services/AudioInventory.cs" Link="AudioInventory.cs" />
     <Compile Include="../../src/ConsoleMode/Services/AudioWatch.cs" Link="AudioWatch.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameScreenReadiness.cs" Link="GameScreenReadiness.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/GameDisplayMode.cs" Link="GameDisplayMode.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DisplayIdentity.cs" Link="DisplayIdentity.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DesktopSnapshot.cs" Link="DesktopSnapshot.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DisplayRestorePlan.cs" Link="DisplayRestorePlan.cs" />

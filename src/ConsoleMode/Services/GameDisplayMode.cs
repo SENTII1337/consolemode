@@ -1,0 +1,46 @@
+using ConsoleMode.Models;
+
+namespace ConsoleMode.Services;
+
+/// <summary>Validate the selected device and requested mode before each change.
+/// The driver may report e.g. 119 Hz after a successful 120 Hz request.</summary>
+internal static class GameDisplayMode
+{
+    internal static bool Valid(SavedDisplayMode mode) =>
+        mode.Frequency >= 0 && (mode is { Width: > 0, Height: > 0 }
+            || mode is { Width: 0, Height: 0, Frequency: > 0 });
+
+    internal static bool Matches(MonitorInfo? screen, SavedDisplayMode mode) =>
+        Valid(mode) && screen is { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } current }
+        && DisplayModeMatch.IsSame(mode.Width, mode.Height, mode.Frequency, current.Width, current.Height, current.Frequency);
+
+    internal static MonitorInfo? Apply(string id, SavedDisplayMode mode, Func<IReadOnlyList<MonitorInfo>> read,
+        Func<string, bool, int> change, Action<int> sleep)
+    {
+        if (!Valid(mode) || string.IsNullOrWhiteSpace(id)) return null;
+        var attempts = 0;
+        var nextAttempt = 0;
+        var accepted = false;
+        // Allow a desktop to disappear briefly while the driver negotiates a new mode.
+        for (var poll = 0; poll <= 12; poll++)
+        {
+            if (poll > 0) sleep(200);
+            var screen = GameScreenReadiness.Unique(read(), id);
+            if (screen is not { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } }) continue;
+            if (accepted ? Matches(screen, mode) : DesktopSnapshot.AlreadyApplied(screen, mode, requirePrimary: false))
+                return screen;
+            if (attempts == 3 || poll < nextAttempt || poll == 12) continue;
+
+            // CDS_TEST must succeed on the same display that will receive the write.
+            if (change(screen.Name, true) != 0) return null;
+            var target = GameScreenReadiness.Unique(read(), id);
+            if (target is not { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } }
+                || !string.Equals(target.Name, screen.Name, StringComparison.OrdinalIgnoreCase)) continue;
+            if (change(target.Name, false) != 0) return null;
+            accepted = true;
+            attempts++;
+            nextAttempt = poll + 4;
+        }
+        return null;
+    }
+}

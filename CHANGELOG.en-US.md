@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Windows now tests a requested game display mode before switching. If the resolution or refresh rate is still wrong after HDR, startup restores the desktop instead of remembering an unverified mode. Changing resolution outside a session keeps the existing primary display. (PR pending)
+
 - Session startup checks the actual primary display instead of always waiting 900 ms. A TV that appears late is enabled by identity without reconnecting other inactive outputs. (PR pending)
 
 - The desktop backup now precedes TV wake. A failed Samsung connection rolls back HDMI changes without closing an unrelated Big Picture window. (PR pending)

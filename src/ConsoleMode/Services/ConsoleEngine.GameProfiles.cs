@@ -89,8 +89,9 @@ public sealed partial class ConsoleEngine
             if (current is null || !DisplayModeMatch.IsSame(mode.Width, mode.Height, mode.Frequency, current.Width, current.Height, current.Frequency))
                 Try("resolução", () =>
                 {
-                    Monitors.ApplyFocusMode(focus, mode);
-                    Monitors.UpdateFocusRect(focus, State, true);
+                    var screen = Monitors.ApplyFocusMode(State.FocusMonitorId ?? focus, mode);
+                    State.FocusMonitor = focus = screen.Name;
+                    Monitors.UpdateFocusRect(focus, State, false);
                 });
         }
         if (hdr is { } on && Video.IsHdrOn(focus) != on)
