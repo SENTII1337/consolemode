@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Audio recovery now remembers separate console, multimedia and communications outputs before waking the TV. It verifies the original devices even when two have the same name. (PR pending)
+
 - Steam window tracking now checks the owner before moving a window. Playnite checks for a replacement less often while its own window is hidden by a game. (PR pending)
 
 - Steam, Playnite, Xbox, RTSS and ControlFS checks release process objects even on an early return. A running Steam client no longer triggers another process lookup just to check that Steam is open. (PR pending)

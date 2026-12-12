@@ -5,104 +5,76 @@ namespace ConsoleMode.Services;
 
 public sealed class AudioService
 {
-    private List<AudioDevice>? _cache;
-    private string? _cachedDefaultId;
-    // Friendly ID (what config and backups store) -> Core Audio endpoint ID.
-    private Dictionary<string, string> _endpointIds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly object _gate = new();
+    private AudioInventory? _inventory;
 
     public void ClearCache()
     {
-        _cache = null;
-        _cachedDefaultId = null;
+        lock (_gate) _inventory = null;
     }
 
-    public IReadOnlyList<AudioDevice> GetDevices(bool forceRefresh = false)
+    internal AudioInventory? Snapshot(bool forceRefresh = false, bool includeAllRoles = false)
     {
-        if (!forceRefresh && _cache is not null) return _cache;
-
-        try
+        lock (_gate)
         {
-            var devices = ReadNativeDevices();
-            _cache = [.. devices.OrderBy(d => d.IsActive ? 0 : 1).ThenBy(d => d.Name)];
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Áudio: não foi possível listar as saídas: {ex.Message}");
-            _cache = [];
-        }
-        _cachedDefaultId = _cache.FirstOrDefault(d => d.IsDefault)?.FriendlyId;
-        return _cache;
-    }
-
-    private List<AudioDevice> ReadNativeDevices()
-    {
-        var devices = new List<AudioDevice>();
-        var ids = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var endpoint in CoreAudio.ListRenderEndpoints())
-        {
-            var friendlyId = AudioNaming.FriendlyId(endpoint.AdapterName, endpoint.Name);
-            // Two outputs with the same names: keep the active / default one, like the ID can only name one.
-            if (ids.ContainsKey(friendlyId) && !endpoint.IsActive && !endpoint.IsDefault) continue;
-            ids[friendlyId] = endpoint.Id;
-            devices.RemoveAll(d => string.Equals(d.FriendlyId, friendlyId, StringComparison.OrdinalIgnoreCase));
-            devices.Add(new AudioDevice
+            if (!forceRefresh && !includeAllRoles && _inventory is not null) return _inventory;
+            try { return _inventory = CoreAudio.ReadInventory(includeAllRoles); }
+            catch (Exception ex)
             {
-                Name = AudioNaming.DisplayName(endpoint.Name, endpoint.AdapterName),
-                FriendlyId = friendlyId,
-                IsDefault = endpoint.IsDefault,
-                IsActive = endpoint.IsActive
-            });
+                AppLog.Write($"Áudio: não foi possível listar as saídas: {ex.Message}");
+                return _inventory = null;
+            }
         }
-        _endpointIds = ids;
-        return devices;
     }
 
-    public string? GetDefaultId()
-    {
-        if (_cachedDefaultId is not null) return _cachedDefaultId;
-        return GetDevices().FirstOrDefault(d => d.IsDefault)?.FriendlyId;
-    }
+    public IReadOnlyList<AudioDevice> GetDevices(bool forceRefresh = false) => Snapshot(forceRefresh)?.Devices ?? [];
+    public string? GetDefaultId() => Snapshot()?.DefaultId;
 
     public void SetOutput(string friendlyId)
     {
-        var endpointId = ResolveEndpoint(friendlyId);
-        if (GetDevices().FirstOrDefault(d => d.FriendlyId == friendlyId) is { IsActive: false })
-            CoreAudio.Enable(endpointId);
-        CoreAudio.SetDefault(endpointId);
-        AppLog.Write($"Áudio: saída padrão = {friendlyId}");
-        _cachedDefaultId = friendlyId;
-        _cache = null;
+        var (device, endpointId) = ResolveEndpoint(friendlyId);
+        try
+        {
+            if (!device.IsActive) CoreAudio.Enable(endpointId);
+            CoreAudio.SetDefaults(AudioDefaults.All(endpointId));
+            AppLog.Write($"Áudio: saída padrão = {friendlyId}");
+        }
+        finally { ClearCache(); } // A failed switch can still have changed one role.
     }
 
-    public void Restore(string? backupId)
+    public void Restore(string? backupId, AudioDefaults? defaults)
     {
-        if (string.IsNullOrWhiteSpace(backupId)) return;
-        CoreAudio.SetDefault(ResolveEndpoint(backupId));
+        if (defaults is null && string.IsNullOrWhiteSpace(backupId)) return;
+        ClearCache();
+        try
+        {
+            // Resolve a legacy friendly ID only after the desktop outputs are back.
+            CoreAudio.SetDefaults(defaults ?? AudioDefaults.All(ResolveEndpoint(backupId!).Id));
+        }
+        finally { ClearCache(); }
     }
 
     /// <summary>Output volume from 0 to 100, or null when it can't be read.</summary>
-    public int? GetVolumePercent(string friendlyId) => CoreAudio.GetVolumePercent(ResolveEndpoint(friendlyId));
+    public int? GetVolumePercent(string friendlyId) => CoreAudio.GetVolumePercent(ResolveEndpoint(friendlyId).Id);
 
     /// <summary>Sets the volume and unmutes, like turning the knob.</summary>
     public void SetVolumePercent(string friendlyId, int percent)
     {
-        var endpointId = ResolveEndpoint(friendlyId);
+        var endpointId = ResolveEndpoint(friendlyId).Id;
         CoreAudio.SetVolumePercent(endpointId, percent);
         CoreAudio.SetMute(endpointId, false);
     }
 
     public void SetMute(string friendlyId, bool mute)
     {
-        CoreAudio.SetMute(ResolveEndpoint(friendlyId), mute);
+        CoreAudio.SetMute(ResolveEndpoint(friendlyId).Id, mute);
     }
 
-    private string ResolveEndpoint(string friendlyId)
+    private (AudioDevice Device, string Id) ResolveEndpoint(string friendlyId)
     {
-        if (_endpointIds.TryGetValue(friendlyId, out var id)) return id;
-        GetDevices(forceRefresh: true);
-        return _endpointIds.TryGetValue(friendlyId, out id)
-            ? id
-            : throw new InvalidOperationException($"Saída de áudio não encontrada: {friendlyId}");
+        lock (_gate)
+            return _inventory?.Find(friendlyId) ?? Snapshot(forceRefresh: true)?.Find(friendlyId)
+                ?? throw new InvalidOperationException($"Saída de áudio não encontrada: {friendlyId}");
     }
 
     public AudioDevice? PickNewDevice(IReadOnlyList<AudioDevice> candidates, string? hint, MonitorInfo? focus)

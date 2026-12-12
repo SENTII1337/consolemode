@@ -117,6 +117,9 @@ public sealed partial class ConsoleEngine
         State.LastPointerPark = null;
         State.PointerBefore = config.ParkPointer ? MousePointer.Position() : null;
 
+        // Even waking the TV can make HDMI the default. The settings page may have an old snapshot.
+        var audioBefore = Audio.Snapshot(includeAllRoles: true);
+
         // Wake the TV and switch it to the PC first, so the game screen shows up in the fresh
         // read below (or in EnsureActive's wait). Samsung preparation errors abort the start.
         State.Tv = config.Tv;
@@ -137,8 +140,6 @@ public sealed partial class ConsoleEngine
             HideStrategy = config.HideStrategy
         });
 
-        var audioBefore = Audio.GetDefaultId();
-
         // Before the desk changes: if the app dies before the restore, the next start undoes the session from this
         // file. Without it there would be no way back after a crash, so the session doesn't start at all.
         try
@@ -147,7 +148,8 @@ public sealed partial class ConsoleEngine
             {
                 StartedAt = DateTime.Now,
                 FullscreenMode = config.FullscreenMode,
-                BackupAudioId = audioBefore,
+                BackupAudioId = audioBefore?.DefaultId,
+                BackupAudioDefaults = audioBefore?.Defaults,
                 DesktopIcons = State.DesktopIcons,
                 DesktopIconsHidden = State.DesktopIconsHidden,
                 PointerX = State.PointerBefore?.X,
@@ -160,7 +162,8 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(LocalizationService.Get("SessionJournalFailed", ex.Message));
         }
 
-        State.BackupAudioId = audioBefore;
+        State.BackupAudioId = audioBefore?.DefaultId;
+        State.BackupAudioDefaults = audioBefore?.Defaults;
         State.IsActive = true;
 
         if (State.DesktopIconsHidden)
@@ -415,7 +418,7 @@ public sealed partial class ConsoleEngine
             // No pending launcher animation during a retry or after a restart.
             if (!interrupted && State.ModeLaunched) Thread.Sleep(800);
             steps.RestoreDisplays(() => Monitors.RestoreBackup(State));
-            var audioRestored = steps.Run("áudio", () => Audio.Restore(State.BackupAudioId));
+            var audioRestored = steps.Run("áudio", () => Audio.Restore(State.BackupAudioId, State.BackupAudioDefaults));
             var iconsRestored = !State.DesktopIconsHidden || steps.Run("ícones", () =>
             {
                 if (DesktopIcons.SetHidden(false) is null)
@@ -452,6 +455,7 @@ public sealed partial class ConsoleEngine
             State.FocusMonitorRect = null;
             State.OriginalPrimary = null;
             State.BackupAudioId = null;
+            State.BackupAudioDefaults = null;
             State.FocusWasInactive = false;
             State.AudioDeviceId = null;
             State.AudioAutoSwitch = false;
@@ -634,6 +638,7 @@ public sealed partial class ConsoleEngine
         State.FocusWasInactive = meta.FocusWasInactive;
         // A null output is intentional. backup_audio.txt may belong to a different session.
         State.BackupAudioId = journal.BackupAudioId;
+        State.BackupAudioDefaults = journal.BackupAudioDefaults;
         State.DesktopIcons = journal.DesktopIcons;
         State.DesktopIconsHidden = journal.DesktopIconsHidden;
         State.PointerBefore = journal.PointerBefore;

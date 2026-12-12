@@ -184,6 +184,8 @@ Open the tray menu and choose **Restore setup**. If the layout still looks wrong
 
 Check that the target output is connected and available in Windows before starting console mode. For HDMI/TV outputs, reconnecting the cable and starting the mode again may be necessary.
 
+Before waking the TV, Console Mode saves the Windows defaults for console audio, multimedia and calls separately. If a previous device was unplugged, reconnect it and retry **Restore setup** from the tray.
+
 ### The controller shows up but does nothing (DualSense / DualShock)
 
 Open **System → Shortcut, help, and data → Test controller**: it shows live what Windows delivers from each pad. If the reading stays empty while you press buttons, Steam is most likely capturing the pad (Steam running with PlayStation support in Steam Input turns it into keyboard/mouse on the desktop). Close Steam, or turn off PlayStation support in Steam Input, and test again. If the reading still shows nothing, use **Copy diagnostics** and paste it into the feedback form.

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using ConsoleMode.Services;
 
 namespace ConsoleMode.Native;
 
@@ -10,8 +11,6 @@ namespace ConsoleMode.Native;
 /// </summary>
 internal static class CoreAudio
 {
-    public sealed record Endpoint(string Id, string Name, string AdapterName, bool IsActive, bool IsDefault);
-
     private const int ERender = 0;
     private const int EConsole = 0, EMultimedia = 1, ECommunications = 2;
     private const int DeviceStateActive = 0x1, DeviceStateDisabled = 0x2, DeviceStateUnplugged = 0x8;
@@ -25,13 +24,14 @@ internal static class CoreAudio
     private static readonly PropertyKey InterfaceFriendlyNameKey = new(new Guid("026e516e-b814-414b-83cd-856d6fef4822"), 2);
 
     /// <summary>Active, disabled and unplugged outputs.</summary>
-    public static List<Endpoint> ListRenderEndpoints()
+    public static AudioInventory ReadInventory(bool includeAllRoles)
     {
-        var result = new List<Endpoint>();
+        var result = new List<AudioEndpoint>();
         var enumerator = CreateEnumerator();
         try
         {
-            var defaultId = TryGetDefaultId(enumerator);
+            var defaults = includeAllRoles ? ReadDefaults(enumerator)
+                : new AudioDefaults(TryGetDefaultId(enumerator, EConsole), null, null);
             var collection = enumerator.EnumAudioEndpoints(ERender, DeviceStateActive | DeviceStateDisabled | DeviceStateUnplugged);
             try
             {
@@ -46,12 +46,11 @@ internal static class CoreAudio
                         var store = device.OpenPropertyStore(StgmRead);
                         try
                         {
-                            result.Add(new Endpoint(
+                            result.Add(new AudioEndpoint(
                                 id,
                                 GetString(store, DeviceDescKey),
                                 GetString(store, InterfaceFriendlyNameKey),
-                                state == DeviceStateActive,
-                                string.Equals(id, defaultId, StringComparison.OrdinalIgnoreCase)));
+                                state == DeviceStateActive));
                         }
                         finally { Release(store); }
                     }
@@ -59,21 +58,32 @@ internal static class CoreAudio
                 }
             }
             finally { Release(collection); }
+            return new AudioInventory(defaults, result);
         }
         finally { Release(enumerator); }
-        return result;
     }
 
-    /// <summary>Makes the output the default for every role (console, multimedia, communications).</summary>
-    public static void SetDefault(string endpointId)
+    private static AudioDefaults ReadDefaults(IMMDeviceEnumerator enumerator) => new(
+        TryGetDefaultId(enumerator, EConsole), TryGetDefaultId(enumerator, EMultimedia),
+        TryGetDefaultId(enumerator, ECommunications));
+
+    public static void SetDefaults(AudioDefaults targets)
     {
-        var policy = CreatePolicyConfig();
+        var enumerator = CreateEnumerator();
+        IPolicyConfig? policy = null;
         try
         {
-            foreach (var role in new[] { EConsole, EMultimedia, ECommunications })
-                Marshal.ThrowExceptionForHR(policy.SetDefaultEndpoint(endpointId, role));
+            targets.Apply(() => ReadDefaults(enumerator), (role, id) =>
+            {
+                policy ??= CreatePolicyConfig();
+                Marshal.ThrowExceptionForHR(policy.SetDefaultEndpoint(id, role));
+            });
         }
-        finally { Release(policy); }
+        finally
+        {
+            Release(policy);
+            Release(enumerator);
+        }
     }
 
     /// <summary>Enables an output disabled in Sound settings.</summary>
@@ -122,15 +132,15 @@ internal static class CoreAudio
         finally { Release(enumerator); }
     }
 
-    private static string? TryGetDefaultId(IMMDeviceEnumerator enumerator)
+    private static string? TryGetDefaultId(IMMDeviceEnumerator enumerator, int role)
     {
         try
         {
-            var device = enumerator.GetDefaultAudioEndpoint(ERender, EConsole);
+            var device = enumerator.GetDefaultAudioEndpoint(ERender, role);
             try { return device.GetId(); }
             finally { Release(device); }
         }
-        catch (COMException)
+        catch (COMException ex) when (ex.HResult == unchecked((int)0x80070490)) // E_NOTFOUND
         {
             return null; // no output at all
         }

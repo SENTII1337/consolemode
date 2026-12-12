@@ -124,6 +124,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Abrir o Playnite direto e pelo menu do Console Mode. Testar a troca da tela de carregamento pela janela principal e sair. Conferir o retorno ao destino correto.
 - [ ] Jogar por mais de um minuto com o Playnite minimizado ou oculto. Voltar ao launcher e fechá-lo. Repetir encerrando o Playnite enquanto está oculto. Conferir que a sessão continua durante o jogo e detecta o encerramento do launcher.
 
+## Restauração das saídas de áudio
+
+- [ ] Com caixas de som para multimídia e fone USB como dispositivo padrão de comunicação, acordar a TV via rede e selecionar o HDMI na sessão. Voltar ao PC e conferir os dois padrões originais no Windows.
+- [ ] Trocar o padrão no Windows depois de abrir as configurações e antes de iniciar a sessão. Repetir com duas saídas com nomes idênticos. Conferir os dispositivos reais após a saída normal e após interromper e reabrir o aplicativo.
+- [ ] Desconectar um dos dispositivos originais antes de restaurar. Conferir que as demais saídas voltam e que a recuperação permanece pendente. Reconectar e tentar pelo ícone da bandeja.
+- [ ] Com um diário da versão anterior, conferir a restauração pelo nome salvo. Sem uma saída anterior no diário, confirmar que um arquivo antigo de áudio não é usado.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

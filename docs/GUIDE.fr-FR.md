@@ -176,6 +176,8 @@ Ouvrez le menu de la zone de notification et choisissez **Restaurer la configura
 
 Vérifiez que la sortie cible est branchée et disponible dans Windows avant de lancer le mode console. Pour les sorties HDMI/TV, il peut être nécessaire de rebrancher le câble et de relancer le mode.
 
+Avant de réveiller le téléviseur, Console Mode enregistre séparément les sorties par défaut de Windows pour la console, le multimédia et les appels. Si un ancien appareil est débranché, reconnectez-le et relancez la restauration depuis la zone de notification.
+
 ### La manette est détectée mais ne fait rien (DualSense / DualShock)
 
 Ouvrez **Système → Raccourci, aide et données → Tester la manette** : la lecture en direct montre ce que Windows reçoit de chaque manette. Si elle reste vide quand vous appuyez sur les boutons, c'est très probablement Steam qui capture la manette (Steam lancé avec la prise en charge PlayStation activée dans Steam Input la transforme en clavier/souris sur le bureau). Fermez Steam, ou désactivez la prise en charge PlayStation dans Steam Input, puis testez à nouveau. Si la lecture n'affiche toujours rien, utilisez **Copier le diagnostic** et collez-le dans le formulaire de commentaires.

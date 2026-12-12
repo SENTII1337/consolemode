@@ -184,6 +184,8 @@ Abra o menu da bandeja e escolha **Restaurar setup**. Se o layout ainda estiver 
 
 Confira se a saída de destino está conectada e disponível no Windows antes de iniciar o modo console. Para saídas HDMI/TV, pode ser necessário reconectar o cabo e iniciar o modo novamente.
 
+Antes de acordar a TV, o Console Mode salva separadamente as saídas padrão do Windows para console, multimídia e chamadas. Se um dispositivo anterior foi desconectado, reconecte-o e tente restaurar a configuração pela bandeja.
+
 ### O controle aparece mas não faz nada (DualSense / DualShock)
 
 Abra **Sistema → Atalho, ajuda e dados → Testar controle**: ele mostra ao vivo o que o Windows entrega de cada controle. Se a leitura fica vazia enquanto você aperta botões, quase sempre é o Steam capturando o controle (Steam aberto com suporte a PlayStation no Steam Input vira teclado/mouse no desktop). Feche o Steam, ou desligue o suporte a PlayStation no Steam Input, e teste de novo. Se continuar vazio, use **Copiar diagnóstico** e cole no formulário de feedback.

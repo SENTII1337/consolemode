@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A restauração de áudio salva separadamente as saídas de console, multimídia e comunicações antes de acordar a TV. Os dispositivos originais são conferidos mesmo quando há nomes repetidos. (PR pendente)
+
 - O rastreio da Steam confere o processo dono da janela antes de movê-la. A busca por outra janela do Playnite fica menos frequente quando um jogo oculta a janela original. (PR pendente)
 
 - As consultas ao Steam, Playnite, Xbox, RTSS e ControlFS liberam os objetos de processo mesmo com retorno antecipado. Se o cliente Steam já está ativo, não é feita outra consulta de processos só para confirmar a presença do Steam. (PR pendente)

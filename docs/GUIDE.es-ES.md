@@ -176,6 +176,8 @@ Abre el menú de la bandeja y elige **Restaurar pantallas**. Si la disposición 
 
 Comprueba que la salida de destino está conectada y disponible en Windows antes de iniciar el modo consola. Con salidas HDMI o de TV, puede que haga falta volver a conectar el cable e iniciar el modo de nuevo.
 
+Antes de activar el televisor, Console Mode guarda por separado las salidas predeterminadas de Windows para consola, multimedia y llamadas. Si desconectaste un dispositivo anterior, vuelve a conectarlo y restaura la configuración desde la bandeja del sistema.
+
 ### El mando aparece pero no hace nada (DualSense / DualShock)
 
 Abre **Sistema → Acceso directo, ayuda y datos → Probar mando**: muestra en directo lo que Windows recibe de cada mando. Si la lectura sigue vacía mientras pulsas botones, lo más probable es que Steam esté capturando el mando (Steam abierto con la compatibilidad con PlayStation de Steam Input activada lo convierte en teclado y ratón en el escritorio). Cierra Steam, o desactiva la compatibilidad con PlayStation en Steam Input, y vuelve a probar. Si la lectura sigue sin mostrar nada, usa **Copiar diagnóstico** y pégalo en el formulario de comentarios.

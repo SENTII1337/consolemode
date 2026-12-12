@@ -482,6 +482,7 @@ public sealed class ConsoleRuntimeState
     public bool HdrTurnedOffByUser { get; set; }
     public DateTime? SessionStartedAt { get; set; }
     public string? BackupAudioId { get; set; }
+    public AudioDefaults? BackupAudioDefaults { get; set; }
     /// <summary>The desktop icons read before the session; null when they aren't restored.</summary>
     public List<DesktopIcon>? DesktopIcons { get; set; }
     /// <summary>The session hid the desktop icons (they were showing): the restore shows them again.</summary>

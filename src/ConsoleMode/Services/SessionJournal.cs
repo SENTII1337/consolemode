@@ -13,6 +13,8 @@ public sealed class SessionJournal
     public string FullscreenMode { get; set; } = "";
     /// <summary>The default audio output before the session.</summary>
     public string? BackupAudioId { get; set; }
+    /// <summary>Native IDs saved before waking the TV. Older journals only have BackupAudioId.</summary>
+    public AudioDefaults? BackupAudioDefaults { get; set; }
     /// <summary>The desktop icons before the session; null when they aren't restored.</summary>
     public List<DesktopIcon>? DesktopIcons { get; set; }
     /// <summary>The session hid the desktop icons: an interrupted one still shows them again.</summary>
