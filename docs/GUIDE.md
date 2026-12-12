@@ -97,7 +97,7 @@ Changing the main display can make Windows reshuffle the desktop icons. **Put de
 ← {"ok":true,"active":true,"restoring":false,"mode":"xboxMode","version":"1.5.0"}
 ```
 
-`start`, `stop` and `show` do exactly what the matching `consolemode://` link does, then reply once the app has settled (`ok:false` with an `error` if console mode didn't start or the restore didn't finish). `status` only reads. Only the signed-in user and LocalSystem can connect; nothing is exposed to the network.
+Send one UTF-8 line of at most 4096 bytes with a single `cmd` field within five seconds. The pipe accepts up to eight local clients at a time, limited to the signed-in user and LocalSystem. `status` only reads state. `start`, `stop` and `show` use the app’s normal actions. A failed operation returns `ok:false` and an `error`. If `restorePending:true` appears, check the app before starting another session.
 
 ## First-run setup and Polish
 

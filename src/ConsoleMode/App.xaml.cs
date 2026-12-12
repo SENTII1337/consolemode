@@ -93,10 +93,8 @@ public partial class App : Application
             _tray = new TrayService(_window, ViewModel);
             ListenForSignals();
             // same requests as consolemode:// links, plus a status reply (see ControlPipeService)
-            _control = new ControlPipeService(ViewModel, _window.DispatcherQueue,
-                requestStart: () => _startSignal?.Set(),
-                requestStop: () => _stopSignal?.Set(),
-                requestShow: () => _showSignal?.Set());
+            _control = new ControlPipeService(ViewModel, _window.DispatcherQueue, HandleStartRequestAsync, _tray.ShowWindow);
+            _window.Closed += (_, _) => _control.Dispose();
             WatchGuideButton();
 
             // A stop request with nothing running just opens the window.

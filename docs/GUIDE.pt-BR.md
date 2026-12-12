@@ -97,7 +97,7 @@ Os links `consolemode://` não dão resposta. Ferramentas que precisam de uma �
 ← {"ok":true,"active":true,"restoring":false,"mode":"xboxMode","version":"1.5.0"}
 ```
 
-`start`, `stop` e `show` fazem o mesmo que o link `consolemode://` correspondente e respondem quando o app terminou (`ok:false` com `error` se o modo console não entrou ou a restauração não terminou). `status` só consulta. Só o usuário logado e o LocalSystem conseguem conectar; nada fica exposto na rede.
+Envie uma linha UTF-8 de até 4096 bytes com um único campo `cmd` em até cinco segundos. O canal aceita até oito clientes locais simultâneos, apenas do usuário conectado ou do LocalSystem. `status` apenas consulta o estado. `start`, `stop` e `show` usam as ações normais do app. Em caso de falha, a resposta traz `ok:false` e `error`. Se aparecer `restorePending:true`, confira o app antes de iniciar outra sessão.
 
 ## Configuração inicial e polonês
 

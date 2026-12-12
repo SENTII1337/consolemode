@@ -34,8 +34,10 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
    - [x] Sprawdzić powtórne żądania zatrzymania, ostatni cykl obserwacji gry
      i komunikaty po częściowym odzyskaniu pulpitu.
 2. **Bezpieczeństwo**
-   - [ ] Sprawdzić granice wejścia lokalnego API, danych z TV oraz pobierania
-     aktualizacji. Utrzymać szyfrowanie danych parowania i ochronę Windows.
+   - [x] Ograniczyć rozmiar i czas odczytu polecenia lokalnego API, wyłączyć
+     odpytywanie konfiguracji i przetestować osobny kanał Windows.
+   - [ ] Sprawdzić granice danych z TV oraz pobierania aktualizacji.
+     Utrzymać szyfrowanie danych parowania i ochronę Windows.
 3. **Wydajność**
    - [x] Sprawdzać gotowość TV i zapisywać układ bez wyliczania wszystkich
      rozdzielczości. Pominąć przełączenie przy zgodnym trybie ekranu głównego.

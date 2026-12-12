@@ -39,6 +39,10 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>Last config read from disk; monitor fields survive a failed monitor listing.</summary>
     private AppConfig _loadedConfig = new();
+    internal string SavedFullscreenMode => _loadedConfig.FullscreenMode;
+    internal bool RestorePending => !IsConsoleActive && !IsRestoring &&
+        (Engine.DesktopRestorePending || Engine.Video.RestorePending || Engine.Rtss.RestorePending
+            || Engine.RestoreHadErrors || Engine.FocusMode.LastErrorKey == "FocusModeRestoreFailed");
     private List<AudioDevice> _availableAudioDevices = [];
 
     public MainViewModel() => LocalizationService.LanguageChanged += OnLanguageChanged;

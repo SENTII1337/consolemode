@@ -89,7 +89,7 @@ Ein Wechsel des Hauptbildschirms kann Windows dazu bringen, die Desktopsymbole n
 ← {"ok":true,"active":true,"restoring":false,"mode":"xboxMode","version":"1.5.0"}
 ```
 
-`start`, `stop` und `show` tun genau das, was der passende `consolemode://`-Link tut, und antworten, sobald die App fertig ist (`ok:false` mit einem `error`, wenn der Konsolenmodus nicht gestartet ist oder die Wiederherstellung nicht abgeschlossen wurde). `status` liest nur. Verbinden können sich nur der angemeldete Benutzer und LocalSystem; nichts wird ins Netzwerk freigegeben.
+Sende binnen fünf Sekunden eine UTF-8-Zeile mit höchstens 4096 Byte und einem einzigen Feld `cmd`. Die Pipe nimmt bis zu acht lokale Clients gleichzeitig an, nur vom angemeldeten Benutzer und von LocalSystem. `status` liest nur den Zustand aus. `start`, `stop` und `show` führen die üblichen App-Aktionen aus. Bei einem Fehler enthält die Antwort `ok:false` und `error`. Bei `restorePending:true` prüfe die App vor der nächsten Sitzung.
 
 ## Ersteinrichtung und Polnisch
 

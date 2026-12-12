@@ -89,7 +89,7 @@ Los enlaces `consolemode://` se lanzan sin esperar respuesta. Las herramientas q
 ← {"ok":true,"active":true,"restoring":false,"mode":"xboxMode","version":"1.5.0"}
 ```
 
-`start`, `stop` y `show` hacen exactamente lo mismo que el enlace `consolemode://` correspondiente y responden cuando la aplicación termina (`ok:false` con un `error` si el modo consola no se inició o la restauración no terminó). `status` solo lee. Solo pueden conectarse el usuario que ha iniciado sesión y LocalSystem; nada se expone a la red.
+Envía en cinco segundos una línea UTF-8 de hasta 4096 bytes con un único campo `cmd`. Se admiten hasta ocho clientes locales simultáneos del usuario conectado o de LocalSystem. `status` solo consulta el estado. `start`, `stop` y `show` ejecutan las acciones habituales de la aplicación. Si la operación falla, la respuesta incluye `ok:false` y `error`. Si aparece `restorePending:true`, comprueba la aplicación antes de iniciar otra sesión.
 
 ## Configuración inicial e idioma polaco
 

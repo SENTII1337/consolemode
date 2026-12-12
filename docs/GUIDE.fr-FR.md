@@ -89,7 +89,7 @@ Les liens `consolemode://` s'envoient sans attendre de réponse. Les outils qui 
 ← {"ok":true,"active":true,"restoring":false,"mode":"xboxMode","version":"1.5.0"}
 ```
 
-`start`, `stop` et `show` font exactement ce que fait le lien `consolemode://` correspondant, puis répondent une fois l'application stabilisée (`ok:false` avec un `error` si le mode console n'a pas démarré ou si la restauration n'a pas abouti). `status` se contente de lire. Seuls l'utilisateur connecté et LocalSystem peuvent se connecter ; rien n'est exposé sur le réseau.
+Envoyez en cinq secondes une ligne UTF-8 de 4096 octets maximum avec un seul champ `cmd`. Le canal accepte huit clients locaux simultanés au maximum, réservés à l’utilisateur connecté et à LocalSystem. `status` consulte uniquement l’état. `start`, `stop` et `show` exécutent les actions habituelles de l’application. En cas d’échec, la réponse contient `ok:false` et `error`. Si `restorePending:true` apparaît, vérifiez l’application avant une nouvelle session.
 
 ## Configuration initiale et polonais
 

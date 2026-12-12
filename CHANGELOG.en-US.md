@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The local control API limits request size, read time and concurrent clients. `start` and `stop` wait for the UI action without polling the settings file. Responses can report `restorePending` after an incomplete return to the desktop. (PR pending)
+
 - If the desktop cannot be confirmed, the TV stays on its current input and the app keeps the previous session for retry from the tray. After a hardware change, the main window can archive that backup explicitly. Delayed icon placement stops when another session begins. (PR pending)
 
 - Desktop recovery now rechecks monitor identities after each change and verifies resolution, refresh rate and rotation. An unplugged screen's old display number no longer selects a replacement device when a saved ID exists. (PR pending)

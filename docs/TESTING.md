@@ -76,6 +76,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Com uma cópia de teste pendente, conferir que `--start`, o atalho e a bandeja não substituem o backup. Na janela principal, cancelar e verificar os arquivos. Repetir com **Usar a mesa atual** e conferir o arquivo antigo na subpasta `recovery-…` e a nova confirmação de imagem.
 - [ ] Restaurar e iniciar outra sessão antes dos 8 s das correções de ícones. Conferir que a sessão anterior não move os ícones na nova.
 
+## Canal local de controle
+
+- [ ] Em uma instância de teste, verificar que o cliente do usuário local recebe uma linha de resposta para `status`, `show`, `start` e `stop`. Confirmar a imagem na TV antes de esperar o sucesso de `start`.
+- [ ] Pedir `stop` durante a troca de telas. Conferir que a resposta só indica sucesso depois do retorno e que uma restauração pendente aparece como `restorePending`.
+- [ ] Verificar que o uso normal de um cliente local autorizado continua possível após desconectar um cliente ocioso e fechar a janela. Conferir a liberação do canal ao sair do app.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

@@ -36,6 +36,7 @@ public static class ProtocolService
     /// <summary>Points the scheme at this exe; a no-op when it already does (portable moves included).</summary>
     public static void EnsureRegistered()
     {
+        if (!OperatingSystem.IsWindows()) return;
         try
         {
             var exe = Environment.ProcessPath;
