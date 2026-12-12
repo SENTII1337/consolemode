@@ -138,6 +138,11 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Ligar um receiver após a entrada, simular uma falha temporária de troca e conferir a nova tentativa. Escolher outra saída no menu da sessão antes do HDMI aparecer e verificar que a escolha manual prevalece.
 - [ ] Com “Não alterar”, confirmar que a sessão não força outra saída, inclusive quando a TV já está ligada.
 
+## Rotação do log e diagnóstico
+
+- [ ] Em uma cópia portátil de teste, usar um log com mais de 500 KiB e caracteres acentuados. Gerar uma nova entrada e abrir o diagnóstico. Conferir os registros mais recentes e a ausência de linhas cortadas.
+- [ ] Com o log aberto em outro leitor, gerar entradas, fechar o leitor e gerar mais uma. Confirmar que os últimos registros permanecem no arquivo e que a próxima redução funciona.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

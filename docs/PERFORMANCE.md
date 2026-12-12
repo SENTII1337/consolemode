@@ -24,6 +24,7 @@ starting a session.
 | Playnite while playing | Query the process and look for another window on every hidden tick | Check the window owner every tick and search for replacements on hiding, after 30 seconds or immediately if ownership changes | Two process lookups in a simulated minute with a valid hidden window and 2 s ticks. A visible, valid window needs none |
 | Audio while waiting for HDMI | A fixed missing output triggers a full device lookup on every tick, in addition to the initial target and baseline reads | Reuse the pre-wake backup for detection. Check immediately, then no more often than every 3 s for the first 10 s and every 8 s afterwards | With 4 s ticks, a fixed unavailable target requires 9 probes during the first minute and 8 during the second. A successful choice stops the watch |
 | Download progress | Post a notification per network read | Post at most one update per percentage point | A simulated response in 10,000 single-byte fragments produces 100 updates, including verification |
+| Diagnostics log | Read the entire file into a list and then select the last 50 lines | Read the last 64 KiB with one boundary byte, retaining at most 50 complete lines | File tests cover long UTF-8 lines, rotation and a concurrent reader |
 
 These are reductions in particular operations, not a claim that the complete controller poll
 or the application allocates no memory.

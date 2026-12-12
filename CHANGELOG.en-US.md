@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Large logs retain the most recent complete lines when rotated. Collecting diagnostics now reads only the end of the file. (PR pending)
+
 - A selected HDMI output stays selected while the TV is offline. Automatic switching detects outputs that appear during wake, retries temporary errors and stops polling after a successful choice. (PR pending)
 
 - Audio recovery now remembers separate console, multimedia and communications outputs before waking the TV. It verifies the original devices even when two have the same name. (PR pending)

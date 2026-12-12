@@ -95,7 +95,7 @@ public partial class MainViewModel
             FoundApp("ControlFS", ControlFsService.FindExe())
         }),
         FullscreenMode = config.FullscreenMode,
-        Log = Try("log", () => ReadLogLines())
+        Log = Try("log", () => LogFile.RecentLines(Path.Combine(AppPaths.DataDir, "consolemode.log"), DiagnosticsReport.LogLines))
     };
 
     /// <summary>
@@ -176,17 +176,5 @@ public partial class MainViewModel
         var ubr = key?.GetValue("UBR") is int u ? $".{u}" : "";
         var parts = new[] { name, edition, release }.Where(p => !string.IsNullOrWhiteSpace(p));
         return $"{string.Join(" ", parts)} (build {build}{ubr}, {RuntimeInformation.OSArchitecture})";
-    }
-
-    private static List<string> ReadLogLines()
-    {
-        var path = Path.Combine(AppPaths.DataDir, "consolemode.log");
-        if (!File.Exists(path)) return [];
-        // AppLog may be writing at the same time.
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var reader = new StreamReader(stream);
-        var lines = new List<string>();
-        while (reader.ReadLine() is { } line) lines.Add(line);
-        return lines.Count > DiagnosticsReport.LogLines ? lines.GetRange(lines.Count - DiagnosticsReport.LogLines, DiagnosticsReport.LogLines) : lines;
     }
 }

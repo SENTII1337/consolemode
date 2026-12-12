@@ -13,17 +13,15 @@ public static class AppLog
         {
             // DataDir is empty until AppPaths.Initialize; early crashes still need a log.
             var dir = !string.IsNullOrEmpty(AppPaths.DataDir) ? AppPaths.DataDir : AppPaths.ResolveDataDir(AppPaths.ResolveExeDir());
-            Directory.CreateDirectory(dir);
             var path = Path.Combine(dir, "consolemode.log");
             var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}  {message}";
             lock (Gate)
             {
-                File.AppendAllText(path, line + Environment.NewLine);
-                var info = new FileInfo(path);
-                if (info.Length > 500 * 1024)
+                try { LogFile.Append(path, line); }
+                catch (DirectoryNotFoundException)
                 {
-                    var tail = File.ReadLines(path).TakeLast(1000);
-                    File.WriteAllLines(path, tail);
+                    Directory.CreateDirectory(dir);
+                    LogFile.Append(path, line);
                 }
             }
         }
