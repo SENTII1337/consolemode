@@ -29,6 +29,17 @@ starting a session.
 These are reductions in particular operations, not a claim that the complete controller poll
 or the application allocates no memory.
 
+## GPU counter aggregation (unreleased)
+
+A Windows x64 Release probe on .NET SDK 8.0.428 used 200 generated engine
+names with distinct PIDs, one adapter and four nodes. One node totaled 50%
+usage, the others 5%. After ten warmups, each of three batches aggregated
+the same input 100 times. The summed result stayed at 5,000 in every batch.
+`GC.GetAllocatedBytesForCurrentThread` measured 23,958,400 bytes per batch
+before and 117,600 after switching from regular expressions and string
+grouping to numeric keys. This includes constructing a new accumulator per
+call. A separate unit test reuses it and checks 10,000 warmed updates.
+
 ## Process checks (unreleased)
 
 The Steam presence check used to query both process names, concatenate the results and

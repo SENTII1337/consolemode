@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace ConsoleMode.Services;
 
@@ -21,7 +20,7 @@ public sealed record HardwareSample
 /// Reads the "GPU Engine" / "GPU Adapter Memory" performance counter instances the way Task Manager
 /// does: an adapter's usage is its busiest engine, each engine summed over every process.
 /// </summary>
-public static partial class GpuCounters
+public static class GpuCounters
 {
     /// <summary>The adapter the game runs on (the busiest one) and the engine node to read its clock from.</summary>
     public readonly record struct Adapter(string Key, uint LuidLow, int LuidHigh, uint Node, double Usage);
@@ -33,58 +32,134 @@ public static partial class GpuCounters
     /// </summary>
     public static Adapter? Busiest(IEnumerable<(string Instance, double Value)> engines, IEnumerable<(string Instance, double Value)>? dedicated = null)
     {
-        var perEngine = new Dictionary<(string Key, uint Node), (double Sum, bool Is3D)>();
-        foreach (var (instance, value) in engines)
-        {
-            var m = EngineInstance().Match(instance);
-            if (!m.Success) continue;
-            var key = (AdapterKey(m), uint.Parse(m.Groups["node"].Value, CultureInfo.InvariantCulture));
-            var is3D = string.Equals(m.Groups["type"].Value, "3D", StringComparison.OrdinalIgnoreCase);
-            perEngine[key] = perEngine.TryGetValue(key, out var e) ? (e.Sum + value, e.Is3D || is3D) : (value, is3D);
-        }
-        if (perEngine.Count == 0) return null;
-
-        var memory = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (instance, value) in dedicated ?? [])
-        {
-            var m = AdapterInstance().Match(instance);
-            if (m.Success) memory[AdapterKey(m)] = value;
-        }
-
-        return perEngine.GroupBy(e => e.Key.Key)
-            .Select(g =>
-            {
-                // The clock is read from the 3D engine (the one games load), else the busiest one.
-                var node = g.OrderByDescending(e => e.Value.Is3D).ThenBy(e => e.Key.Node).First().Key.Node;
-                var m = AdapterInstance().Match(g.Key);
-                return new Adapter(g.Key, Hex(m.Groups["low"].Value), (int)Hex(m.Groups["high"].Value), node,
-                    Math.Clamp(g.Max(e => e.Value.Sum), 0, 100));
-            })
-            .OrderByDescending(a => a.Usage)
-            .ThenByDescending(a => memory.GetValueOrDefault(a.Key))
-            .First();
+        var sample = new Accumulator();
+        foreach (var (name, value) in engines) sample.AddEngine(name, value);
+        if (dedicated is not null)
+            foreach (var (name, value) in dedicated) sample.AddMemory(name, value);
+        return sample.Busiest();
     }
 
-    /// <summary>"\GPU Adapter Memory(*)\Dedicated Usage" of one adapter, in MB.</summary>
+    /// <summary>Dedicated memory in use by one adapter, in MiB.</summary>
     public static double? DedicatedMb(IEnumerable<(string Instance, double Value)> dedicated, string adapterKey)
     {
-        foreach (var (instance, value) in dedicated)
-        {
-            var m = AdapterInstance().Match(instance);
-            if (m.Success && string.Equals(AdapterKey(m), adapterKey, StringComparison.OrdinalIgnoreCase))
+        if (!TryAdapter(adapterKey, out var selected, out _)) return null;
+        foreach (var (name, value) in dedicated)
+            if (Valid(value) && TryAdapter(name, out var adapter, out _) && adapter == selected)
                 return value / (1024 * 1024);
-        }
         return null;
     }
 
-    private static string AdapterKey(Match m) =>
-        $"luid_0x{m.Groups["high"].Value}_0x{m.Groups["low"].Value}_phys_{m.Groups["phys"].Value}".ToLowerInvariant();
+    private readonly record struct Id(uint High, uint Low, uint Physical)
+    {
+        public override string ToString() =>
+            string.Create(CultureInfo.InvariantCulture, $"luid_0x{High:x8}_0x{Low:x8}_phys_{Physical}");
+    }
 
-    private static uint Hex(string value) => uint.Parse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+    /// <summary>Collect numeric keys directly from the counter buffer. Clear between
+    /// samples to reuse storage without keeping any names or processes alive.</summary>
+    internal sealed class Accumulator
+    {
+        private readonly Dictionary<(Id Adapter, uint Node), (double Sum, bool Is3D)> _engines = [];
+        private readonly Dictionary<Id, double> _memory = [];
+        private readonly Dictionary<Id, (uint Node, bool Is3D, double Usage)> _adapters = [];
 
-    [GeneratedRegex(@"luid_0x(?<high>[0-9A-Fa-f]{8})_0x(?<low>[0-9A-Fa-f]{8})_phys_(?<phys>\d+)_eng_(?<node>\d+)_engtype_(?<type>.*)$")]
-    private static partial Regex EngineInstance();
+        public void Clear()
+        {
+            _engines.Clear();
+            _memory.Clear();
+            _adapters.Clear();
+        }
 
-    [GeneratedRegex(@"luid_0x(?<high>[0-9A-Fa-f]{8})_0x(?<low>[0-9A-Fa-f]{8})_phys_(?<phys>\d+)")]
-    private static partial Regex AdapterInstance();
+        public void AddEngine(ReadOnlySpan<char> instance, double value)
+        {
+            if (!Valid(value) || !TryAdapter(instance, out var id, out var rest)
+                || !Eat(ref rest, "_eng_") || !Number(ref rest, out var node)
+                || !Eat(ref rest, "_engtype_") || rest.IsEmpty) return;
+            var key = (id, node);
+            var prior = _engines.GetValueOrDefault(key);
+            var is3D = rest.Equals("3D", StringComparison.OrdinalIgnoreCase) || rest.StartsWith("3D#", StringComparison.OrdinalIgnoreCase);
+            _engines[key] = (prior.Sum + value, prior.Is3D || is3D);
+        }
+
+        public void AddMemory(ReadOnlySpan<char> instance, double value)
+        {
+            if (Valid(value) && TryAdapter(instance, out var id, out _)) _memory[id] = value;
+        }
+
+        public Adapter? Busiest()
+        {
+            _adapters.Clear();
+            foreach (var ((id, node), (usage, is3D)) in _engines)
+            {
+                if (!_adapters.TryGetValue(id, out var previous))
+                {
+                    _adapters[id] = (node, is3D, usage);
+                    continue;
+                }
+                // Prefer the first 3D node for the clock. Without one use the busiest engine.
+                var prefer = is3D
+                    ? !previous.Is3D || node < previous.Node
+                    : !previous.Is3D && (usage > previous.Usage || usage == previous.Usage && node < previous.Node);
+                _adapters[id] = (prefer ? node : previous.Node, previous.Is3D || is3D, Math.Max(previous.Usage, usage));
+            }
+
+            Id selected = default;
+            var best = -1d;
+            uint clockNode = 0;
+            foreach (var (id, values) in _adapters)
+            {
+                var usage = Math.Min(100, values.Usage);
+                if (usage < best || usage == best && _memory.GetValueOrDefault(id) <= _memory.GetValueOrDefault(selected))
+                    continue;
+                selected = id;
+                best = usage;
+                clockNode = values.Node;
+            }
+            return best < 0 ? null : new Adapter(selected.ToString(), selected.Low, unchecked((int)selected.High), clockNode, best);
+        }
+
+        public double? DedicatedMb(string adapterKey) =>
+            TryAdapter(adapterKey, out var id, out _) && _memory.TryGetValue(id, out var bytes)
+                ? bytes / (1024 * 1024) : null;
+    }
+
+    private static bool Valid(double value) => value >= 0 && double.IsFinite(value);
+
+    // Names include a dynamic PID prefix and often repeat the same adapter hundreds of times.
+    private static bool TryAdapter(ReadOnlySpan<char> text, out Id id, out ReadOnlySpan<char> rest)
+    {
+        id = default;
+        const string prefix = "luid_0x";
+        var offset = text.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
+        rest = offset < 0 ? default : text[(offset + prefix.Length)..];
+        if (!Hex(ref rest, out var high) || !Eat(ref rest, "_0x") || !Hex(ref rest, out var low)
+            || !Eat(ref rest, "_phys_") || !Number(ref rest, out var physical)) return false;
+        id = new Id(high, low, physical);
+        return true;
+    }
+
+    private static bool Eat(ref ReadOnlySpan<char> text, string prefix)
+    {
+        if (!text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
+        text = text[prefix.Length..];
+        return true;
+    }
+
+    private static bool Number(ref ReadOnlySpan<char> text, out uint value)
+    {
+        var length = 0;
+        while (length < text.Length && char.IsAsciiDigit(text[length])) length++;
+        if (!uint.TryParse(text[..length], NumberStyles.None, CultureInfo.InvariantCulture, out value)) return false;
+        text = text[length..];
+        return true;
+    }
+
+    private static bool Hex(ref ReadOnlySpan<char> text, out uint value)
+    {
+        value = 0;
+        if (text.Length < 8 || !uint.TryParse(text[..8], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out value))
+            return false;
+        text = text[8..];
+        return true;
+    }
 }

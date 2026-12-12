@@ -148,6 +148,11 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Em uma cópia de teste, abrir por um link do protocolo com parâmetros fictícios e conferir que o log registra apenas a ação escolhida e o estado da instalação.
 - [ ] Inserir no log de teste exemplos fictícios de `AccessToken`, `client-key` e argumentos antigos. Conferir a prévia e o texto copiado. Os valores devem ficar ocultos e as versões e telas devem continuar visíveis. Não usar dados reais nem enviar o relatório.
 
+## Contadores de GPU na sobreposição
+
+- [ ] Em um PC com GPU integrada e dedicada, abrir um jogo na GPU dedicada e comparar o uso no modo detalhado e no Gerenciador de Tarefas. Conferir a VRAM antes, durante e depois do jogo.
+- [ ] Em um driver sem dados de frequência ou temperatura, verificar se os demais contadores continuam atualizando. Alternar entre janela e tela cheia e conferir a leitura após fechar o jogo.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.
