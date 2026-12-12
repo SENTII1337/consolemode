@@ -88,7 +88,19 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         // The Home logos are shrunk to the screen's own pixels, which now also follow the interface's scale.
-        Controls.UiScaleHost.Attach(RootGrid, UiScaleBox, HomeView, ViewModel.SetLogoScale);
+        var layoutScale = 1.0;
+        void UpdateTitleBarSpace()
+        {
+            var fullscreen = AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen;
+            AppTitleBar.Visibility = fullscreen ? Visibility.Collapsed : Visibility.Visible;
+            HomeView.SetTitleBarSpace(UiScale.HomeTopMargin(layoutScale, fullscreen));
+        }
+        Controls.UiScaleHost.Attach(RootGrid, UiScaleBox, HomeView, view =>
+        {
+            layoutScale = view.Scale;
+            UpdateTitleBarSpace();
+            ViewModel.SetLogoScale(view.PixelScale);
+        });
 
         var hwnd = WindowNative.GetWindowHandle(this);
         var appWindow = AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(hwnd));
@@ -132,7 +144,9 @@ public sealed partial class MainWindow : Window
         // With "Minimize to the system tray" on, minimizing leaves the taskbar; the tray icon brings it back.
         appWindow.Changed += (_, e) =>
         {
-            if (!e.DidPresenterChange || !ViewModel.MinimizeToTray) return;
+            if (!e.DidPresenterChange) return;
+            UpdateTitleBarSpace();
+            if (!ViewModel.MinimizeToTray) return;
             if (appWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }) appWindow.Hide();
         };
     }

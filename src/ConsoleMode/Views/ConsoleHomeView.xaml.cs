@@ -140,6 +140,11 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void OnPickBackgroundImage() => _ = PickBackgroundImageAsync();
 
+    internal void SetTitleBarSpace(double top)
+    {
+        if (IdleContent.Margin.Top != top) IdleContent.Margin = new Thickness(0, top, 0, 0);
+    }
+
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ViewModel.PropertyChanged -= OnViewModelChanged;

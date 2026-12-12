@@ -14,22 +14,36 @@ public static class UiScaleHost
     /// Keeps <paramref name="content"/> (the Viewbox's child) at the layout size for <paramref name="area"/>, and tells
     /// <paramref name="changed"/> the screen pixels per layout pixel (for images drawn to the pixel).
     /// </summary>
-    public static void Attach(FrameworkElement area, Viewbox box, FrameworkElement content, Action<double>? changed = null)
+    internal static void Attach(FrameworkElement area, Viewbox box, FrameworkElement content, Action<UiViewport>? changed = null)
     {
         box.Stretch = Microsoft.UI.Xaml.Media.Stretch.Uniform;
+        XamlRoot? subscribed = null;
+        UiViewport? last = null;
         void Update()
         {
-            if (area.ActualWidth <= 0 || area.ActualHeight <= 0) return;
-            var (width, height) = UiScale.LayoutSize(area.ActualWidth, area.ActualHeight);
-            content.Width = width;
-            content.Height = height;
-            changed?.Invoke(UiScale.For(area.ActualWidth, area.ActualHeight) * (area.XamlRoot?.RasterizationScale ?? 1));
+            if (subscribed is null || UiScale.Measure(area.ActualWidth, area.ActualHeight,
+                    subscribed.RasterizationScale) is not { } view || last == view) return;
+            last = view;
+            if (content.Width != view.Width) content.Width = view.Width;
+            if (content.Height != view.Height) content.Height = view.Height;
+            changed?.Invoke(view);
         }
+        void OnRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => Update();
+        void Detach()
+        {
+            if (subscribed is not null) subscribed.Changed -= OnRootChanged;
+            subscribed = null;
+            last = null;
+        }
+
         area.SizeChanged += (_, _) => Update();
+        area.Unloaded += (_, _) => Detach();
         area.Loaded += (_, _) =>
         {
+            Detach();
+            subscribed = area.XamlRoot;
+            if (subscribed is not null) subscribed.Changed += OnRootChanged;
             Update();
-            if (area.XamlRoot is { } root) root.Changed += (_, _) => Update();
         };
     }
 }

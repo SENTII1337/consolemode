@@ -36,4 +36,47 @@ public class UiScaleTests
 
     [Fact]
     public void NoSizeYetLeavesItAlone() => Assert.Equal(1, UiScale.For(0, 0));
+
+    [Theory]
+    [InlineData(0, 1080, 1)]
+    [InlineData(1920, -1, 1)]
+    [InlineData(double.NaN, 1080, 1)]
+    [InlineData(1280, double.PositiveInfinity, 1)]
+    [InlineData(3840, 2160, 0)]
+    [InlineData(1920, 1080, double.NaN)]
+    public void Invalid_transient_bounds_do_not_produce_a_layout(double w, double h, double dpi) =>
+        Assert.Null(UiScale.Measure(w, h, dpi));
+
+    [Theory]
+    [InlineData(1920, 1080)]
+    [InlineData(2560, 1440)]
+    [InlineData(3840, 2160)]
+    [InlineData(3440, 1440)]
+    [InlineData(1600, 1200)]
+    [InlineData(900, 640)]
+    public void Dpi_does_not_change_physical_layout_or_allow_tabs_under_the_drag_region(double w, double h)
+    {
+        var physical = UiScale.Measure(w, h, 1)!.Value;
+        foreach (var dpi in new[] { 1, 1.25, 1.5, 1.75, 2, 2.5, 3 })
+        {
+            var view = UiScale.Measure(w / dpi, h / dpi, dpi)!.Value;
+            Assert.Equal(physical.Width, view.Width, 6);
+            Assert.Equal(physical.Height, view.Height, 6);
+            Assert.Equal(physical.PixelScale, view.PixelScale, 6);
+            Assert.Equal(w, view.Width * view.PixelScale, 6);
+            Assert.Equal(h, view.Height * view.PixelScale, 6);
+            Assert.Equal(16, UiScale.HomeTopMargin(view.Scale, fullscreen: true));
+            var top = UiScale.HomeTopMargin(view.Scale, fullscreen: false);
+            Assert.True((48 + top) * view.Scale >= 48);
+            Assert.True(top >= 16);
+        }
+    }
+
+    [Fact]
+    public void Scale_changes_are_detected_even_when_the_logical_window_size_stays_the_same()
+    {
+        var hd = UiScale.Measure(1920, 1080, 1);
+        Assert.Equal(hd, UiScale.Measure(1920, 1080, 1));
+        Assert.NotEqual(hd, UiScale.Measure(1920, 1080, 2));
+    }
 }

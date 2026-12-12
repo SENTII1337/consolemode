@@ -1,5 +1,7 @@
 namespace ConsoleMode.Services;
 
+internal readonly record struct UiViewport(double Width, double Height, double Scale, double PixelScale);
+
 /// <summary>
 /// The interface's size, like a console's: it is laid out for a screen 1080 tall and drawn in proportion to the
 /// window, so it looks the same on a 1080p monitor, a 1440p one or a 4K TV, whatever scale Windows is set to.
@@ -20,7 +22,7 @@ public static class UiScale
     /// </summary>
     public static double For(double width, double height)
     {
-        if (width <= 0 || height <= 0) return 1;
+        if (!Valid(width) || !Valid(height)) return 1;
         return Math.Min(height / DesignHeight, width / MinimumWidth);
     }
 
@@ -30,4 +32,20 @@ public static class UiScale
         var scale = For(width, height);
         return (width / scale, height / scale);
     }
+
+    private static bool Valid(double value) => double.IsFinite(value) && value > 0;
+
+    /// <summary>Ignore transient invalid sizes during minimize and DPI changes.</summary>
+    internal static UiViewport? Measure(double width, double height, double rasterization)
+    {
+        if (!Valid(width) || !Valid(height) || !Valid(rasterization)) return null;
+        var scale = For(width, height);
+        var view = new UiViewport(width / scale, height / scale, scale, scale * rasterization);
+        return Valid(view.Width) && Valid(view.Height) && Valid(view.PixelScale) ? view : null;
+    }
+
+    /// <summary>The draggable title bar uses window units. The Home grid already
+    /// has 48 design pixels of top padding, with another 16 before the tabs.</summary>
+    internal static double HomeTopMargin(double scale, bool fullscreen) =>
+        fullscreen || !Valid(scale) ? 16 : Math.Max(16, Math.Ceiling(48 / scale) + 8 - 48);
 }

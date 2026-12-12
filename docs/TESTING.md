@@ -290,6 +290,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Alterne a janela entre 1080p e 4K e entre telas com escalas de 100%, 150% e 200%. Confira ícones quadrados, retangulares, com transparência e com fundo escuro. Verifique a nitidez ao mover o foco.
 - [ ] Mude rapidamente o tamanho da janela, o idioma e o caminho do Playnite. Confira que as bordas não ficam cortadas, que cada ícone aparece no bloco correto e que o símbolo padrão aparece quando não há ícone.
 
+## Escala, avisos e área de arraste
+
+- [ ] Em 1080p, 1440p e 4K, mova a janela entre telas com escalas diferentes. Use 100%, 125%, 150%, 200% e, se disponível, 300%. Clique na borda superior de cada aba e arraste apenas a barra de título. Verifique a primeira linha em tela cheia e depois de sair dela.
+- [ ] Em janela estreita, confira as dicas de controle em polonês, alemão, francês e russo. Todas devem estar visíveis e os painéis devem continuar rolando com o controle.
+- [ ] Em uma instalação de teste com aviso de atualização, mostre uma mensagem de configuração ou recuperação. Os dois avisos devem ficar legíveis e as ações de atualização devem continuar acessíveis sem iniciar uma atualização.
+- [ ] Abra e feche o menu de sessão várias vezes e altere a escala depois. Verifique que o número de atualizações de layout não aumenta a cada reabertura e que as janelas fechadas são liberadas.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

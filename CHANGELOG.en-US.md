@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The home tabs stay below the draggable title bar at high DPI. Controller hints can wrap, and an update notice no longer covers recovery messages. Unloaded views release their display-scale subscription. (PR pending)
+
 - Home launcher logos reuse small work buffers when scaled for different display sizes, reducing allocations while resizing the window or switching to the TV. (PR pending)
 
 - Per-game profiles now also work with the explicit Process to watch on a custom app, including a game started through Epic Games Launcher. Steam keeps priority, and games in different folders have separate profiles. (PR pending)
