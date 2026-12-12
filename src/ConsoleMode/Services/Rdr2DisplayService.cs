@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using ConsoleMode.Models;
 using ConsoleMode.Native;
 
@@ -115,10 +114,5 @@ public sealed class Rdr2DisplayService
         ex is Rdr2SettingsException settings ? LocalizationService.Get(settings.MessageKey)
             : LocalizationService.Get("Rdr2SettingsFailed", ex.Message), ex);
 
-    private static bool IsRunning()
-    {
-        var processes = Process.GetProcessesByName("RDR2");
-        try { return processes.Length > 0; }
-        finally { foreach (var process in processes) process.Dispose(); }
-    }
+    private static bool IsRunning() => ProcessCatalog.IsRunning("RDR2");
 }

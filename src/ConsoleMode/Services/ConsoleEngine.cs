@@ -574,7 +574,8 @@ public sealed partial class ConsoleEngine
     /// <summary>Going back to the PC with JoyChromium (opened from the session menu) still open: it leaves full screen and stays as a window, tabs and all.</summary>
     private void ReturnJoyChromiumToWindow()
     {
-        if (!JoyChromium.ShouldReturnToWindow(State.JoyChromiumOpened, LaunchService.IsProcessRunning(JoyChromium.ProcessName))) return;
+        var running = State.JoyChromiumOpened && LaunchService.IsProcessRunning(JoyChromium.ProcessName);
+        if (!JoyChromium.ShouldReturnToWindow(State.JoyChromiumOpened, running)) return;
         try
         {
             Launch.ReturnJoyChromiumToWindow();

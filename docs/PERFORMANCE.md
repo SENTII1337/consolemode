@@ -26,6 +26,23 @@ starting a session.
 These are reductions in particular operations, not a claim that the complete controller poll
 or the application allocates no memory.
 
+## Process checks (unreleased)
+
+The Steam presence check used to query both process names, concatenate the results and
+dispose each object. It now checks the second name only when the first is absent.
+For an isolated Windows x64 check with .NET SDK 8.0.428, Release, use the test host's
+own process name first and an absent name second. Warm up each implementation 12 times,
+then alternate three batches of 100 successful checks. Use `Stopwatch` and
+`GC.GetAllocatedBytesForCurrentThread` around the synchronous loop.
+
+| 100 checks | Elapsed time in ms | Managed bytes per batch |
+| --- | --- | ---: |
+| Previous | 462.046, 446.729, 470.014 | 556,800 |
+| Current | 235.257, 218.798, 219.784 | 323,200 |
+
+This measures a first-name hit on this machine. A missing first process still requires a
+second lookup. In-game FPS and whole-app memory use require separate measurements.
+
 ## RTSS polling check (unreleased)
 
 A Windows x64 Release microbenchmark with .NET SDK 8.0.428 used a synthetic

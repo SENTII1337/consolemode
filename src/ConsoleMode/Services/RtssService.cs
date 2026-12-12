@@ -17,14 +17,8 @@ public sealed class RtssService
 
     public string? GetInstallPath() => InstallCandidates.FirstOrDefault(File.Exists);
 
-    public bool IsRunning()
-    {
-        foreach (var name in new[] { "RTSS", "RTSSHooksLoader64", "RTSSHooksLoader" })
-        {
-            if (Process.GetProcessesByName(name).Length > 0) return true;
-        }
-        return false;
-    }
+    public bool IsRunning() => ProcessCatalog.IsRunning("RTSS") ||
+        ProcessCatalog.IsRunning("RTSSHooksLoader64") || ProcessCatalog.IsRunning("RTSSHooksLoader");
 
     public bool EnsureRunning()
     {
@@ -33,7 +27,7 @@ public sealed class RtssService
         if (exe is null) return false;
         try
         {
-            Process.Start(new ProcessStartInfo { FileName = exe, WindowStyle = ProcessWindowStyle.Hidden, UseShellExecute = true });
+            Process.Start(new ProcessStartInfo { FileName = exe, WindowStyle = ProcessWindowStyle.Hidden, UseShellExecute = true })?.Dispose();
             Thread.Sleep(1500);
             return IsRunning();
         }

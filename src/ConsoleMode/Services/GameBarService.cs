@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Win32;
 
 namespace ConsoleMode.Services;
@@ -40,7 +39,7 @@ public static class GameBarService
 
     public static bool IsSteamRunning()
     {
-        try { return Process.GetProcessesByName("steam").Length > 0; }
+        try { return ProcessCatalog.IsRunning("steam"); }
         catch { return false; }
     }
 }

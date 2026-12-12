@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Steam, Playnite, Xbox, RTSS and ControlFS checks release process objects even on an early return. A running Steam client no longer triggers another process lookup just to check that Steam is open. (PR pending)
+
 - While a Samsung TV wakes up, temporary connection failures trigger another power-state read within the existing deadline. The app sends power-on at most once and waits for confirmation before reading HDMI. (PR pending)
 
 - Samsung authorization is saved atomically and old pairings migrate only after the TV confirms the input. A rejection no longer deletes pairings from earlier IP addresses. ADB key writes also preserve an existing key on an I/O failure. (PR pending)

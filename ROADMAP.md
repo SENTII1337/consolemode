@@ -45,8 +45,9 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      rozdzielczości. Pominąć przełączenie przy zgodnym trybie ekranu głównego.
    - [x] Ograniczyć częstotliwość pracy RTSS i wyeliminować alokacje przy
      sprawdzaniu właściciela wpisu. Wynik mikrotestu w `docs/PERFORMANCE.md`.
-   - [ ] Ograniczyć trzymanie uchwytów procesów i zbędne wyliczanie urządzeń
-     w trakcie sesji. Zmierzyć koszty, które można odtworzyć bez sprzętu.
+   - [x] Zwalniać obiekty procesów po każdym odczycie. Porównanie sprawdzania
+     dwóch nazw przy trafieniu pierwszej zapisano w `docs/PERFORMANCE.md`.
+   - [ ] Ograniczyć wyliczanie procesów Playnite i urządzeń audio w trakcie sesji.
    - [ ] Sprawdzić obciążenie ukrytego menu, odpytywanie kontrolerów i nakładkę.
      Zachować czasy reakcji skrótów i zabezpieczenia obrazu.
 4. **Funkcje i interfejs**

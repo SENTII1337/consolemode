@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Win32;
 using System.Text;
 using ConsoleMode.Native;
@@ -10,12 +9,8 @@ public static class SteamSession
 {
     private const string SteamKey = @"Software\Valve\Steam";
 
-    public static bool IsRunning()
-    {
-        var processes = Process.GetProcessesByName("steam").Concat(Process.GetProcessesByName("steamwebhelper")).ToArray();
-        try { return processes.Length > 0; }
-        finally { foreach (var process in processes) process.Dispose(); }
-    }
+    public static bool IsRunning() =>
+        ProcessCatalog.IsRunning("steam") || ProcessCatalog.IsRunning("steamwebhelper");
 
     /// <summary>The id of the game Steam is running, 0 if none, or null if the state is unknown.</summary>
     public static int? RunningAppId()
@@ -80,21 +75,24 @@ public static class SteamSession
     /// <summary>Closes the Steam client window so Steam can move itself to the tray. Never shuts down the process.</summary>
     public static bool CloseWindowToTray()
     {
-        var processes = Process.GetProcessesByName("steam").Concat(Process.GetProcessesByName("steamwebhelper")).ToArray();
         try
         {
-            var processNames = processes.ToDictionary(process => process.Id, process => process.ProcessName);
+            var processNames = new Dictionary<int, string>();
+            foreach (var name in new[] { "steam", "steamwebhelper" })
+                foreach (var id in ProcessCatalog.Ids(name)) processNames[id] = name;
             nint target = 0;
+            var title = new StringBuilder(256);
+            var className = new StringBuilder(256);
             NativeWindows.EnumWindows((hwnd, _) =>
             {
                 NativeWindows.GetWindowThreadProcessId(hwnd, out var processId);
-                var title = new StringBuilder(256);
-                var className = new StringBuilder(256);
+                if (!processNames.TryGetValue(unchecked((int)processId), out var processName)) return true;
+                title.Clear();
+                className.Clear();
                 NativeWindows.GetWindowText(hwnd, title, title.Capacity);
                 NativeWindows.GetClassName(hwnd, className, className.Capacity);
                 var hasOwner = NativeWindows.GetWindow(hwnd, GwOwner) != 0;
-                if (processNames.TryGetValue(unchecked((int)processId), out var processName) &&
-                    SteamShutdown.IsClientWindowCandidate(processName, title.ToString(), className.ToString(), NativeWindows.IsWindowVisible(hwnd), hasOwner))
+                if (SteamShutdown.IsClientWindowCandidate(processName, title.ToString(), className.ToString(), NativeWindows.IsWindowVisible(hwnd), hasOwner))
                 {
                     target = hwnd;
                     return false;
@@ -108,7 +106,6 @@ public static class SteamSession
             AppLog.Write($"Steam: fechar janela para a bandeja falhou: {ex.Message}");
             return false;
         }
-        finally { foreach (var process in processes) process.Dispose(); }
     }
 
     private const uint GwOwner = 4;

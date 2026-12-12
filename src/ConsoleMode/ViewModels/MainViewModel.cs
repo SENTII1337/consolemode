@@ -654,7 +654,7 @@ public partial class MainViewModel : ObservableObject
     {
         try
         {
-            Process.Start(new ProcessStartInfo { FileName = AppPaths.DataDir, UseShellExecute = true });
+            Process.Start(new ProcessStartInfo { FileName = AppPaths.DataDir, UseShellExecute = true })?.Dispose();
         }
         catch (Exception ex)
         {
@@ -671,7 +671,7 @@ public partial class MainViewModel : ObservableObject
             System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString(),
             LocalizationService.Language);
         var url = FeedbackService.BuildIssueUrl(UpdateService.Repository, environment);
-        try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); }
+        try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true })?.Dispose(); }
         catch (Exception ex) { SetStatus(LocalizationService.Get("BrowserOpenFailure", ex.Message), InfoBarSeverity.Error); }
     }
 

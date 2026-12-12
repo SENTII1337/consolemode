@@ -75,13 +75,7 @@ public sealed class LaunchService
         return CustomApp.DisplayName(exePath, description);
     }
 
-    public static bool IsProcessRunning(string processName)
-    {
-        if (string.IsNullOrWhiteSpace(processName)) return false;
-        var processes = Process.GetProcessesByName(processName);
-        foreach (var p in processes) p.Dispose();
-        return processes.Length > 0;
-    }
+    public static bool IsProcessRunning(string processName) => ProcessCatalog.IsRunning(processName);
 
     /// <summary>
     /// The processes' main windows, largest first. Windows may report a tooltip as an app's "main" window
@@ -89,16 +83,8 @@ public sealed class LaunchService
     /// </summary>
     public static nint[] GetProcessWindows(string processName)
     {
-        if (string.IsNullOrWhiteSpace(processName)) return [];
-        var handles = new List<nint>();
-        foreach (var p in Process.GetProcessesByName(processName))
-        {
-            using (p)
-            {
-                if (p.MainWindowHandle != 0) handles.Add(p.MainWindowHandle);
-            }
-        }
-        return [.. handles.OrderByDescending(NativeWindows.GetWindowArea)];
+        var handles = ProcessCatalog.Windows(processName).Handles;
+        return handles.Length < 2 ? handles : [.. handles.OrderByDescending(NativeWindows.GetWindowArea)];
     }
 
     public bool IsPlayniteAvailable() => GetPlaynitePath() is not null;
@@ -149,17 +135,19 @@ public sealed class LaunchService
 
         if (candidates.Count == 0)
         {
-            foreach (var p in Process.GetProcessesByName("steamwebhelper"))
+            foreach (var handle in ProcessCatalog.Windows("steamwebhelper").Handles)
             {
-                if (p.MainWindowHandle == 0) continue;
-                var area = NativeWindows.GetWindowArea(p.MainWindowHandle);
+                var area = NativeWindows.GetWindowArea(handle);
                 if (area <= 0) continue;
-                if (!p.MainWindowTitle.Contains("Big Picture", StringComparison.OrdinalIgnoreCase) &&
-                    !NativeWindows.IsFullscreen(p.MainWindowHandle)) continue;
+                var text = new System.Text.StringBuilder(512);
+                NativeWindows.GetWindowText(handle, text, text.Capacity);
+                var title = text.ToString();
+                if (!title.Contains("Big Picture", StringComparison.OrdinalIgnoreCase) &&
+                    !NativeWindows.IsFullscreen(handle)) continue;
                 candidates.Add(new NativeWindows.WindowMatch
                 {
-                    Handle = p.MainWindowHandle,
-                    Title = p.MainWindowTitle,
+                    Handle = handle,
+                    Title = title,
                     Area = area
                 });
             }
@@ -178,15 +166,9 @@ public sealed class LaunchService
         return [best.Handle];
     }
 
-    public nint[] GetPlayniteHandles()
-    {
-        return Process.GetProcessesByName("Playnite.FullscreenApp")
-            .Where(p => p.MainWindowHandle != 0)
-            .Select(p => p.MainWindowHandle)
-            .ToArray();
-    }
+    public nint[] GetPlayniteHandles() => ProcessCatalog.Windows("Playnite.FullscreenApp").Handles;
 
-    public bool IsPlayniteRunning() => Process.GetProcessesByName("Playnite.FullscreenApp").Length > 0;
+    public bool IsPlayniteRunning() => ProcessCatalog.IsRunning("Playnite.FullscreenApp");
 
     /// <summary>
     /// Playnite puts its window away while a game runs ("Minimize after game startup" in its fullscreen settings, on in
@@ -300,12 +282,11 @@ public sealed class LaunchService
 
         foreach (var procName in new[] { "XboxGameCallableUI", "GamingApp", "XboxPcApp" })
         {
-            foreach (var p in Process.GetProcessesByName(procName))
+            foreach (var handle in ProcessCatalog.Windows(procName).Handles)
             {
-                if (p.MainWindowHandle == 0) continue;
-                var area = NativeWindows.GetWindowArea(p.MainWindowHandle);
+                var area = NativeWindows.GetWindowArea(handle);
                 if (area <= 250000) continue;
-                state.CachedXboxHandle = p.MainWindowHandle;
+                state.CachedXboxHandle = handle;
                 return true;
             }
         }

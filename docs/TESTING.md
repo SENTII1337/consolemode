@@ -112,6 +112,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Conferir que uma recusa explícita, o cancelamento ou a falta de confirmação de energia impedem a troca de HDMI e o início do launcher.
 - [ ] Com a TV já ligada, verificar que a leitura de energia é suficiente e a entrada HDMI é confirmada após o comando.
 
+## Processos e janelas dos launchers
+
+- [ ] Com várias janelas de Steam, Xbox e ControlFS, alternar entre a sessão e a mesa repetidamente. Verificar os identificadores de processo do Console Mode no Gerenciador de Tarefas e comparar depois de o sistema estabilizar.
+- [ ] Fechar um launcher durante a identificação de sua janela principal. Conferir que o app responde e o restante das janelas continua funcional.
+- [ ] Iniciar e encerrar Playnite e um app personalizado com mais de uma janela. Verificar a colocação da janela principal e a volta à mesa.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

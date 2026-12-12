@@ -103,14 +103,9 @@ public static class ControlFsService
 
     private static nint FindOpenWindow()
     {
-        foreach (var process in Process.GetProcessesByName("ControlFS"))
+        foreach (var hwnd in ProcessCatalog.Windows("ControlFS").Handles)
         {
-            using (process)
-            {
-                process.Refresh();
-                var hwnd = process.MainWindowHandle;
-                if (hwnd != 0 && NativeWindows.IsWindowStillVisible(hwnd)) return hwnd;
-            }
+            if (NativeWindows.IsWindowStillVisible(hwnd)) return hwnd;
         }
         return 0;
     }

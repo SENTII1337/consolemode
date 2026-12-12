@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 using ConsoleMode.Models;
 using ConsoleMode.Services;
@@ -217,14 +216,8 @@ internal static class NativeDisplays
     /// <summary>Moves the main windows of a process onto a rectangle.</summary>
     public static void MoveProcessWindows(string processName, ScreenRect rect)
     {
-        foreach (var p in Process.GetProcessesByName(processName))
-        {
-            using (p)
-            {
-                if (p.MainWindowHandle != 0)
-                    NativeWindows.MoveWindowToRect(p.MainWindowHandle, rect.X, rect.Y, rect.Width, rect.Height);
-            }
-        }
+        foreach (var handle in ProcessCatalog.Windows(processName).Handles)
+            NativeWindows.MoveWindowToRect(handle, rect.X, rect.Y, rect.Width, rect.Height);
     }
 
     private static bool Query(uint flags, out PATH_INFO[] paths, out MODE_INFO[] modes)
