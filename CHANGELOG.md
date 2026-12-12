@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Cada atualização ou instalador de complemento usa uma pasta própria. Downloads incompletos ou grandes demais são rejeitados antes da instalação, o progresso chega a 100% após a verificação e a atualização portátil passa os caminhos separadamente para lidar com caracteres especiais. (PR pendente)
+
 - A atualização escolhe o instalador ou pacote portátil exato para o processador. Console Mode, ControlFS e JoyChromium exigem repositório, tag, nome de arquivo e dados SHA-256 compatíveis antes de oferecer um executável. (PR pendente)
 
 - A API de controle local limita o tamanho das mensagens, o tempo de leitura e os clientes simultâneos. Os comandos `start` e `stop` aguardam a ação na interface sem reler o arquivo de ajustes. A resposta pode incluir `restorePending` após uma volta incompleta à mesa. (PR pendente)

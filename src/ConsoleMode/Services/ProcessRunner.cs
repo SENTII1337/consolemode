@@ -89,6 +89,37 @@ public static class ProcessRunner
         return text.ToString();
     }
 
+    /// <summary>Companion installers can have their own child processes and no console.
+    /// Even a refused termination must not leave the menu waiting indefinitely.</summary>
+    internal static async Task<int> RunSetupAsync(string path, IEnumerable<string> arguments,
+        TimeSpan timeout, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(timeout);
+        var info = new ProcessStartInfo { FileName = path, UseShellExecute = false, CreateNoWindow = true };
+        foreach (var argument in arguments) info.ArgumentList.Add(argument);
+        using var setup = Process.Start(info) ?? throw new InvalidOperationException(LocalizationService.Get("UpdateLaunchFailed"));
+        try
+        {
+            await setup.WaitForExitAsync(deadline.Token).ConfigureAwait(false);
+            return setup.ExitCode;
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        {
+            try
+            {
+                setup.Kill(entireProcessTree: true);
+                using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+                await setup.WaitForExitAsync(cleanup.Token).ConfigureAwait(false);
+            }
+            catch (InvalidOperationException) { }
+            catch (Exception ex) { AppLog.Write($"Instalador: encerramento não confirmado ({ex.GetType().Name})"); }
+            token.ThrowIfCancellationRequested();
+            throw new TimeoutException(LocalizationService.Get("ProcessTimeout", Path.GetFileName(path), $"{timeout.TotalSeconds:0} s"));
+        }
+    }
+
     public static void StartDetached(string fileName, string? arguments = null)
     {
         Process.Start(new ProcessStartInfo

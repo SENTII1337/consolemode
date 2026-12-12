@@ -28,7 +28,6 @@ public static partial class UpdateService
     // Deadlines are per request: a whole-client Timeout also cut off downloads that were
     // still progressing on slow connections.
     private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(15);
-    private static readonly TimeSpan StallTimeout = TimeSpan.FromSeconds(30);
 
     private static HttpClient CreateClient()
     {
@@ -103,47 +102,41 @@ public static partial class UpdateService
             || !UpdateIntegrity.IsValidSha256Digest(update.AssetDigest))
             throw new InvalidOperationException(LocalizationService.Get("UpdateAssetMissing"));
 
-        var dir = Path.Combine(Path.GetTempPath(), "ConsoleModeUpdate");
-        Directory.CreateDirectory(dir);
-        var file = Path.Combine(dir, update.AssetName);
-        await DownloadAsync(update.AssetUrl, file, progress, ct);
-        if (!await UpdateIntegrity.VerifyFileAsync(file, update.AssetDigest, ct))
-        {
-            try { File.Delete(file); } catch { /* do not keep an untrusted update */ }
-            throw new InvalidDataException(LocalizationService.Get("UpdateHashMismatch"));
-        }
+        var asset = new ReleaseAsset(update.AssetName, update.AssetUrl, update.AssetDigest, update.AssetSize);
+        using var download = await DownloadAsync(Repository, asset, progress, ct);
+        var file = download.FilePath;
+        ct.ThrowIfCancellationRequested();
         AppLog.Write($"Atualização {update.Version}: baixada e verificada em {file}");
 
         if (AppPaths.IsInstalled)
         {
             // Inno Setup: closes this app through Restart Manager and reopens it when done.
-            Process.Start(new ProcessStartInfo
+            using var setup = Process.Start(new ProcessStartInfo
             {
                 FileName = file,
                 Arguments = "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS",
                 UseShellExecute = true
-            });
+            }) ?? throw new InvalidOperationException(LocalizationService.Get("UpdateLaunchFailed"));
+            download.HandOff();
             return;
         }
 
         // Portable: a running exe can't be overwritten, so a tiny script waits for us to exit,
         // swaps the file and starts the new version.
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException(LocalizationService.Get("UnknownExecutablePath"));
-        var script = Path.Combine(dir, "swap.cmd");
-        File.WriteAllText(script,
-            "@echo off\r\n" +
-            // ping as a sleep: timeout.exe fails without an interactive console.
-            $":wait\r\ntasklist /fi \"PID eq {Environment.ProcessId}\" | find \"{Environment.ProcessId}\" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)\r\n" +
-            $"move /y \"{file}\" \"{exe}\" >nul\r\n" +
-            $"start \"\" \"{exe}\"\r\n");
-        Process.Start(new ProcessStartInfo
+        var script = Path.Combine(download.Folder, PortableUpdate.ScriptName);
+        AtomicFile.WriteText(script, PortableUpdate.Script.ReplaceLineEndings("\r\n") + "\r\n", overwrite: false);
+        try
         {
-            FileName = "cmd.exe",
-            Arguments = $"/c \"{script}\"",
-            CreateNoWindow = true,
-            UseShellExecute = false,
-            WorkingDirectory = dir
-        });
+            using var swap = Process.Start(PortableUpdate.StartInfo(download.Folder, file, exe))
+                ?? throw new InvalidOperationException(LocalizationService.Get("UpdateLaunchFailed"));
+            download.HandOff();
+        }
+        catch
+        {
+            try { File.Delete(script); } catch (IOException) { }
+            throw;
+        }
     }
 
     /// <summary>The installer of ControlFS's newest release (see <see cref="ControlFsRelease"/>), or null when there is none to trust.</summary>
@@ -173,34 +166,9 @@ public static partial class UpdateService
         return JoyChromium.PickSetup(doc.RootElement, arm64);
     }
 
-    internal static async Task DownloadAsync(string url, string file, IProgress<double>? progress, CancellationToken ct)
-    {
-        // Cancelled only when no bytes arrive for StallTimeout, not after a fixed total time.
-        using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        stall.CancelAfter(StallTimeout);
-        try
-        {
-            using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, stall.Token);
-            response.EnsureSuccessStatusCode();
-            var total = response.Content.Headers.ContentLength ?? -1;
-            await using var source = await response.Content.ReadAsStreamAsync(stall.Token);
-            await using var target = File.Create(file);
-            var buffer = new byte[81920];
-            long done = 0;
-            int read;
-            while ((read = await source.ReadAsync(buffer, stall.Token)) > 0)
-            {
-                stall.CancelAfter(StallTimeout);
-                await target.WriteAsync(buffer.AsMemory(0, read), ct);
-                done += read;
-                if (total > 0) progress?.Report((double)done / total);
-            }
-        }
-        catch (OperationCanceledException) when (stall.IsCancellationRequested && !ct.IsCancellationRequested)
-        {
-            throw new TimeoutException($"Download stalled: no data for {StallTimeout.TotalSeconds:0} s.");
-        }
-    }
+    internal static Task<StagedDownload> DownloadAsync(string repository, ReleaseAsset asset,
+        IProgress<double>? progress, CancellationToken ct) =>
+        StagedDownload.FetchAsync(Http, repository, asset, progress, ct);
 
     /// <summary>Minimal semantic version: 1.3.0, 1.3.0-beta.2 (prerelease sorts below release).</summary>
     public sealed partial class SemVer : IComparable<SemVer>

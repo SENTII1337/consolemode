@@ -24,40 +24,13 @@ public static class ControlFsInstaller
 
         var setup = await UpdateService.FindControlFsSetupAsync(ct)
             ?? throw new InvalidOperationException("nenhuma release com instalador verificável");
-        var dir = Path.Combine(Path.GetTempPath(), "ConsoleModeUpdate");
-        Directory.CreateDirectory(dir);
-        var file = Path.Combine(dir, setup.Name);
-        try
-        {
-            await UpdateService.DownloadAsync(setup.Url, file, progress, ct);
-            if (!await UpdateIntegrity.VerifyFileAsync(file, setup.Digest, ct))
-                throw new InvalidDataException("o SHA-256 do instalador não confere");
-            AppLog.Write($"ControlFS: instalador {setup.Version} baixado e verificado");
-
-            progress?.Report(double.PositiveInfinity);
-            using var process = Process.Start(new ProcessStartInfo
-            {
-                FileName = file,
-                Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
-                UseShellExecute = false
-            }) ?? throw new InvalidOperationException("o instalador não iniciou");
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(SetupTimeout);
-            try { await process.WaitForExitAsync(timeout.Token); }
-            catch (OperationCanceledException)
-            {
-                // Given up on: stop it (Inno runs a second, child process), or it could finish later and a new
-                // attempt from the menu would start a second installer next to it.
-                try { process.Kill(entireProcessTree: true); } catch { /* already gone */ }
-                await process.WaitForExitAsync(CancellationToken.None);
-                throw new TimeoutException($"o instalador não terminou em {SetupTimeout.TotalMinutes:0} min e foi encerrado");
-            }
-            if (process.ExitCode != 0) throw new InvalidOperationException($"o instalador saiu com o código {process.ExitCode}");
-        }
-        finally
-        {
-            try { File.Delete(file); } catch { /* the temp folder is cleaned by Windows */ }
-        }
+        var asset = new ReleaseAsset(setup.Name, setup.Url, setup.Digest, setup.Size);
+        using var download = await UpdateService.DownloadAsync(ControlFsRelease.Repository, asset, progress, ct);
+        AppLog.Write($"ControlFS: instalador {setup.Version} baixado e verificado");
+        progress?.Report(double.PositiveInfinity);
+        var exitCode = await ProcessRunner.RunSetupAsync(download.FilePath,
+            ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], SetupTimeout, ct);
+        if (exitCode != 0) throw new InvalidOperationException($"o instalador saiu com o código {exitCode}");
 
         return ControlFsService.FindExe() ?? throw new InvalidOperationException("instalado, mas o ControlFS.exe não foi encontrado");
     }

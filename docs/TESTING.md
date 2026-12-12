@@ -88,6 +88,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Usar metadados simulados sem arquivo adequado ou com endereço, versão, tamanho ou resumo incompatíveis. A atualização deve oferecer somente a página de versões do repositório. Não iniciar programas.
 - [ ] Em ambiente descartável, conferir que os complementos usam apenas pacotes do repositório correto. Nenhum teste deve publicar uma nova versão.
 
+## Download, cancelamento e versão portátil
+
+- [ ] Em ambiente descartável, conferir que a versão portátil pode atualizar em uma pasta com espaços, acentos e os caracteres `&`, `%` e `!`. Conferir a reabertura e os dados da sessão anterior.
+- [ ] Simular interrupção no download e conteúdo truncado, maior que o anunciado e com SHA-256 diferente. Verificar que não há instalação nem indicação de 100% e que apenas o arquivo incompleto é descartado.
+- [ ] Em um ambiente isolado, cancelar o auxiliar de teste do instalador e conferir o retorno ao menu depois do limite de tempo. O botão deve voltar a responder.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

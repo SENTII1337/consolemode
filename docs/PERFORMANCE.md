@@ -20,6 +20,8 @@ starting a session.
 | Persisted display modes | Read JSON twice and write once per monitor | Load once, batch changed monitors into one atomic write; unchanged modes do not write | Cache tests cover counts, old JSON shape, missing refresh rate, errors and invalidation during a batch |
 | Controller wake query | Start PowerShell during initialization | Query on entry to System → Controller and after enabling; share an in-flight query | Startup/UI smoke checks; adapter enablement remains manual |
 | Background art | Read selected background during hidden startup | Load on first visible main UI, share duplicate requests and reject stale mode/path results | Startup/UI smoke checks; rapid image switching checklist |
+| Local control | Read settings and poll the UI every 500 ms while waiting | Await the same UI operation as the tray and use the loaded mode | Separate Windows test pipes cover idle clients, eight simultaneous calls and shutdown |
+| Download progress | Post a notification per network read | Post at most one update per percentage point | A simulated response in 10,000 single-byte fragments produces 100 updates, including verification |
 
 These are reductions in particular operations, not a claim that the complete controller poll
 or the application allocates no memory.

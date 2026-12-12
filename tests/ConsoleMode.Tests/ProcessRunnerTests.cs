@@ -17,6 +17,25 @@ public sealed class ProcessRunnerTests
     private static string[] Slow => Script("Start-Sleep -Seconds 30", "sleep 30");
 
     [Fact]
+    public async Task Silent_setup_runner_reports_real_exit_code_without_installing_anything()
+    {
+        var code = await ProcessRunner.RunSetupAsync(Shell, Script("exit 7", "exit 7"), TimeSpan.FromSeconds(10), default);
+        Assert.Equal(7, code);
+    }
+
+    [Fact]
+    public async Task Silent_setup_deadline_is_bounded_and_distinct_from_cancellation()
+    {
+        var running = ProcessRunner.RunSetupAsync(Shell, Slow, TimeSpan.FromMilliseconds(300), default);
+        Assert.Same(running, await Task.WhenAny(running, Task.Delay(TimeSpan.FromSeconds(12))));
+        await Assert.ThrowsAsync<TimeoutException>(() => running);
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ProcessRunner.RunSetupAsync(
+            "should-not-start", [], TimeSpan.FromMinutes(5), stop.Token));
+    }
+
+    [Fact]
     public async Task Both_pipes_are_drained_even_when_stderr_fills_first()
     {
         var args = Script("[Console]::Error.Write('x' * 300000); [Console]::Write(' 123 ')",

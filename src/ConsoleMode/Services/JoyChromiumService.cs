@@ -88,38 +88,13 @@ public static class JoyChromiumService
         var arm64 = RuntimeInformation.OSArchitecture == Architecture.Arm64;
         var setup = await UpdateService.FindJoyChromiumSetupAsync(arm64, ct)
             ?? throw new InvalidOperationException("nenhuma release com instalador verificável");
-        var dir = Path.Combine(Path.GetTempPath(), "ConsoleModeUpdate");
-        Directory.CreateDirectory(dir);
-        var file = Path.Combine(dir, setup.Name);
-        try
-        {
-            await UpdateService.DownloadAsync(setup.Url, file, progress, ct);
-            if (!await UpdateIntegrity.VerifyFileAsync(file, setup.Digest, ct))
-                throw new InvalidDataException("o SHA-256 do instalador não confere");
-            AppLog.Write($"JoyChromium: instalador {setup.Version} baixado e verificado");
-
-            progress?.Report(double.PositiveInfinity);
-            using var process = Process.Start(new ProcessStartInfo
-            {
-                FileName = file,
-                Arguments = JoyChromium.SilentArgument,
-                UseShellExecute = false
-            }) ?? throw new InvalidOperationException("o instalador não iniciou");
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(SetupTimeout);
-            try { await process.WaitForExitAsync(timeout.Token); }
-            catch (OperationCanceledException)
-            {
-                try { process.Kill(entireProcessTree: true); } catch { /* already gone */ }
-                await process.WaitForExitAsync(CancellationToken.None);
-                throw new TimeoutException($"o instalador não terminou em {SetupTimeout.TotalMinutes:0} min e foi encerrado");
-            }
-            if (process.ExitCode != 0) throw new InvalidOperationException($"o instalador saiu com o código {process.ExitCode}");
-        }
-        finally
-        {
-            try { File.Delete(file); } catch { /* the temp folder is cleaned by Windows */ }
-        }
+        var asset = new ReleaseAsset(setup.Name, setup.Url, setup.Digest, setup.Size);
+        using var download = await UpdateService.DownloadAsync(JoyChromium.Repository, asset, progress, ct);
+        AppLog.Write($"JoyChromium: instalador {setup.Version} baixado e verificado");
+        progress?.Report(double.PositiveInfinity);
+        var exitCode = await ProcessRunner.RunSetupAsync(download.FilePath,
+            [JoyChromium.SilentArgument], SetupTimeout, ct);
+        if (exitCode != 0) throw new InvalidOperationException($"o instalador saiu com o código {exitCode}");
 
         return FindExe() ?? throw new InvalidOperationException("instalado, mas o JoyChromium.exe não foi encontrado");
     }
