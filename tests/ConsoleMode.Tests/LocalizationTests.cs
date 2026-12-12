@@ -64,7 +64,7 @@ public sealed class LocalizationTests
         foreach (var language in LocalizationService.SupportedLanguages.Select(l => l.Code))
         {
             var keys = LocalizationService.GetKeys(language).ToHashSet();
-            Assert.Empty(properties.Where(p => !keys.Contains(p)));
+            Assert.DoesNotContain(properties, p => !keys.Contains(p));
         }
     }
 

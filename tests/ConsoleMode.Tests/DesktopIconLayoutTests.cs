@@ -20,7 +20,7 @@ public class DesktopIconLayoutTests
 
     [Fact]
     public void Icons_removed_during_the_session_are_skipped() =>
-        Assert.Empty(DesktopIconLayout.Moves([Bin, Game], [Bin with { X = 200 }]).Where(m => m.Name == Game.Name));
+        Assert.DoesNotContain(DesktopIconLayout.Moves([Bin, Game], [Bin with { X = 200 }]), m => m.Name == Game.Name);
 
     [Fact]
     public void Icons_added_during_the_session_are_left_alone()
