@@ -154,7 +154,7 @@ public sealed partial class ConsoleEngine
 
         State.BackupAudioId = audioBefore;
         if (!string.IsNullOrWhiteSpace(State.BackupAudioId))
-            File.WriteAllText(AppPaths.BackupAudioFile, State.BackupAudioId);
+            AtomicFile.WriteText(AppPaths.BackupAudioFile, State.BackupAudioId);
 
         if (focusInfo is null || !focusInfo.IsActive)
         {

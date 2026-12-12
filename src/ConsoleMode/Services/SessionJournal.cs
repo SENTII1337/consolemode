@@ -56,17 +56,7 @@ public sealed class SessionJournal
     /// an app crash halfway through leaves the previous journal whole. On a power cut Windows doesn't promise the
     /// rename itself, but the worst left behind is the old journal or none, and a broken one is dropped at startup.
     /// </summary>
-    public static void Write(string path, SessionJournal journal)
-    {
-        var temp = path + ".tmp";
-        using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-        {
-            var bytes = System.Text.Encoding.UTF8.GetBytes(Serialize(journal));
-            stream.Write(bytes);
-            stream.Flush(flushToDisk: true);
-        }
-        File.Move(temp, path, overwrite: true);
-    }
+    public static void Write(string path, SessionJournal journal) => AtomicFile.WriteText(path, Serialize(journal));
 
     public static void Delete(string path)
     {

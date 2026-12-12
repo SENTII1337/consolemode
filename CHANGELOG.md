@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Gravar configurações e cópias da sessão em arquivos temporários antes da troca. Carregar a cópia anterior quando o JSON estiver danificado, avisar antes de jogar e preservar o arquivo original ao salvar. Evitar gravações repetidas. (PR pendente)
+
 - Reverter o novo ajuste das telas se a confirmação não abrir, a tela de jogo desaparecer ou a interface parar de responder. (PR pendente)
 
 - Adicionar README em polonês sobre configuração da Samsung, navegação pelo controle, instalação e compilação, com links nas outras traduções do README. (PR pendente)

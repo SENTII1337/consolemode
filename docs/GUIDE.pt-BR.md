@@ -164,6 +164,10 @@ Limita a taxa de quadros global durante o modo console (útil em TV 60 Hz). Exig
 
 ## Solução de problemas
 
+### Não foi possível ler as configurações
+
+Se `config.json` estiver corrompido, o app tenta a cópia anterior em `config.json.bak`. Confira a tela de jogo e confirme de novo antes de jogar. Ao salvar, o app guarda o arquivo danificado como `config.json.invalid-…`. Se as duas cópias falharem, confira os ajustes padrão antes de salvar. Se o arquivo estiver bloqueado, feche o outro editor e recarregue as configurações.
+
 ### O layout da área de trabalho não foi restaurado
 
 Abra o menu da bandeja e escolha **Restaurar setup**. Se o layout ainda estiver errado, escolha **Restaurar setup** novamente depois que o Windows terminar de aplicar a alteração do monitor. Você também pode reabrir a janela pela bandeja e restaurar manualmente.

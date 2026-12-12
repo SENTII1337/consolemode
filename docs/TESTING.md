@@ -13,6 +13,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Com o depurador, atrasar só a thread de interface por mais de 10 s antes de criar a confirmação. Soltar a thread e conferir a restauração, sem janela atrasada, cortinas presas ou exceção ao sair.
 - [ ] Com a janela já aberta, atrasar a interface além do limite de resposta. Conferir que a janela fecha ao retomar e que não fica um controle navegando nela.
 
+## Recuperação das configurações
+
+- [ ] Em um perfil portátil de teste, alterar e salvar dois ajustes. Conferir que `config.json.bak` contém a versão anterior e que salvar de novo sem alterações preserva a cópia.
+- [ ] Com o app fechado, truncar apenas o `config.json` de teste. Reabrir, conferir o aviso no idioma escolhido e confirmar a tela antes de jogar. Ao salvar, verificar a cópia íntegra e o arquivo `config.json.invalid-…`.
+- [ ] Bloquear a leitura do arquivo de teste em outro editor. Verificar o aviso e a recusa de salvar sobre ele. Liberar e atualizar as configurações. Repetir com as duas cópias ilegíveis.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

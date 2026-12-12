@@ -369,6 +369,8 @@
   "SessionRecovered": "Die letzte Sitzung wurde nicht richtig beendet (die App wurde geschlossen oder der PC ging mittendrin aus). Bildschirme, Ton, Symbole und Zeiger wurden wiederhergestellt.",
   "SessionJournalFailed": "Das Sitzungsprotokoll konnte nicht im Datenordner gespeichert werden ({0}). Ohne es gäbe es nach einem Absturz keinen Weg zurück, deshalb wurde nichts geändert.",
   "RestoreFailure": "Bildschirme konnten nicht wiederhergestellt werden: {0}",
+  "ConfigBackupLoaded": "Die Einstellungsdatei ist beschädigt. Die vorherige Kopie wurde geladen. Prüfe vor dem Spielen den Spielbildschirm.",
+  "ConfigDefaultsLoaded": "Die Einstellungen konnten nicht gelesen werden. Prüfe die Standardeinstellungen vor dem Spielen.",
   "ConfigSaveFailure": "Einstellungen konnten nicht gespeichert werden: {0}",
   "SummaryChooseScreen": "Wähle den Bildschirm aus, auf dem du spielen möchtest",
   "SummaryFocusOnly": "Auf {0} spielen",

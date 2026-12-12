@@ -369,6 +369,8 @@
   "SessionRecovered": "La dernière session ne s'est pas terminée correctement (l'application s'est fermée ou le PC s'est éteint en cours de route). Vos écrans, le son, les icônes et le pointeur ont été restaurés.",
   "SessionJournalFailed": "Impossible d'écrire le journal de session dans le dossier de données ({0}). Sans lui, il n'y aurait aucun retour possible après un plantage ; rien n'a donc été modifié.",
   "RestoreFailure": "Impossible de restaurer les écrans : {0}",
+  "ConfigBackupLoaded": "Le fichier de paramètres est endommagé. La copie précédente a été chargée. Vérifiez l’écran de jeu avant de jouer.",
+  "ConfigDefaultsLoaded": "Impossible de lire les paramètres. Vérifiez les réglages par défaut avant de jouer.",
   "ConfigSaveFailure": "Impossible d'enregistrer les paramètres : {0}",
   "SummaryChooseScreen": "Choisissez l'écran sur lequel vous voulez jouer",
   "SummaryFocusOnly": "Jouer sur {0}",

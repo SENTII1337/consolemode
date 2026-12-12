@@ -164,6 +164,10 @@ Cap the global frame rate while console mode runs (helpful on a 60 Hz TV). Requi
 
 ## Troubleshooting
 
+### Settings could not be read
+
+If `config.json` is damaged, the app tries the previous settings in `config.json.bak`. Check the game screen and confirm it again before playing. The next save keeps the damaged file as `config.json.invalid-…`. If both copies are unusable, check the defaults before saving. For a locked file, close the other editor and reload the settings.
+
 ### Desktop layout did not restore
 
 Open the tray menu and choose **Restore setup**. If the layout still looks wrong, choose **Restore setup** again after Windows finishes applying the monitor change. You can also reopen the window from the tray and restore manually.

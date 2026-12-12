@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 
 namespace ConsoleMode.Services;
@@ -44,11 +43,11 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
             var prepared = Rdr2VideoSettings.Apply(current, width, height, frequency);
             RequireStopped();
             var backup = new VideoBackup { SettingsPath = _settingsPath, OriginalVideo = original };
-            WriteBackup(backup); // durable before touching the game's configuration
+            WriteBackup(backup, overwrite: false); // durable before touching the game's configuration
             try
             {
                 RequireStopped();
-                AtomicWrite(_settingsPath, prepared);
+                AtomicFile.WriteText(_settingsPath, prepared);
             }
             catch
             {
@@ -87,7 +86,7 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
         var backup = ReadBackup();
         var restored = Rdr2VideoSettings.Restore(ReadSettings(), backup.OriginalVideo);
         if (isGameRunning()) return false;
-        AtomicWrite(_settingsPath, restored);
+        AtomicFile.WriteText(_settingsPath, restored);
         File.Delete(_journalPath); // a failed write/deletion always leaves a retryable backup
         return true;
     }
@@ -119,26 +118,8 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
         catch (ArgumentException ex) { throw new Rdr2SettingsException("Rdr2SettingsInvalid", ex); }
     }
 
-    private void WriteBackup(VideoBackup backup) => AtomicWrite(_journalPath, JsonSerializer.Serialize(backup, Options));
-
-    private static void AtomicWrite(string path, string content)
-    {
-        var temporary = path + ".consolemode.tmp";
-        try
-        {
-            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                var bytes = new UTF8Encoding(false).GetBytes(content);
-                stream.Write(bytes);
-                stream.Flush(flushToDisk: true);
-            }
-            File.Move(temporary, path, overwrite: true);
-        }
-        finally
-        {
-            if (File.Exists(temporary)) File.Delete(temporary);
-        }
-    }
+    private void WriteBackup(VideoBackup backup, bool overwrite = true) =>
+        AtomicFile.WriteText(_journalPath, JsonSerializer.Serialize(backup, Options), overwrite: overwrite);
 
     private sealed class VideoBackup
     {

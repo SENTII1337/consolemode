@@ -369,6 +369,8 @@
   "SessionRecovered": "The last session didn't end properly (the app closed or the PC shut down halfway). Your displays, audio, icons and pointer were restored.",
   "SessionJournalFailed": "Couldn't write the session journal to the data folder ({0}). Without it there would be no way back after a crash, so nothing was changed.",
   "RestoreFailure": "Could not restore displays: {0}",
+  "ConfigBackupLoaded": "Your settings file is damaged. We loaded the previous copy. Check your game screen before you play.",
+  "ConfigDefaultsLoaded": "Could not read the settings. Check the defaults before you play.",
   "ConfigSaveFailure": "Could not save settings: {0}",
   "SummaryChooseScreen": "Choose the display you want to play on",
   "SummaryFocusOnly": "Play on {0}",

@@ -280,12 +280,12 @@ public partial class MainViewModel : ObservableObject
 
     private sealed record LoadedMonitor(MonitorInfo Info, List<DisplayModeOption> Modes);
 
-    private sealed record LoadResult(AppConfig Config, List<LoadedMonitor> Monitors, List<AudioDevice> Audio, string? MonitorError);
+    private sealed record LoadResult(AppConfig Config, List<LoadedMonitor> Monitors, List<AudioDevice> Audio, string? Warning);
 
     private static LoadResult LoadData(ConsoleEngine engine)
     {
-        var config = ConfigService.Load();
-        string? error = null;
+        var config = ConfigService.Load(out var warningKey);
+        string? error = warningKey is null ? null : LocalizationService.Get(warningKey);
         var monitors = new List<LoadedMonitor>();
         try
         {
@@ -404,7 +404,7 @@ public partial class MainViewModel : ObservableObject
             _applying = false;
         }
 
-        if (data.MonitorError is not null) SetStatus(data.MonitorError, InfoBarSeverity.Warning);
+        if (data.Warning is not null) SetStatus(data.Warning, InfoBarSeverity.Warning);
         UpdateSummary();
     }
 

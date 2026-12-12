@@ -369,6 +369,8 @@
   "SessionRecovered": "Poprzednia sesja nie zakończyła się prawidłowo — aplikacja lub PC zostały wyłączone w jej trakcie. Przywrócono ekrany, dźwięk, ikony i położenie wskaźnika.",
   "SessionJournalFailed": "Nie udało się zapisać dziennika sesji w folderze danych ({0}). Bez niego przywrócenie po awarii byłoby niemożliwe, dlatego niczego nie zmieniono.",
   "RestoreFailure": "Nie udało się przywrócić ekranów: {0}",
+  "ConfigBackupLoaded": "Plik ustawień jest uszkodzony. Wczytano poprzednią kopię. Sprawdź ekran do grania przed rozpoczęciem sesji.",
+  "ConfigDefaultsLoaded": "Nie udało się odczytać ustawień. Przed grą sprawdź ustawienia domyślne.",
   "ConfigSaveFailure": "Nie udało się zapisać ustawień: {0}",
   "SummaryChooseScreen": "Wybierz ekran, na którym chcesz grać",
   "SummaryFocusOnly": "Graj na ekranie {0}",

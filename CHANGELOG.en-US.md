@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Write settings and session backups through temporary files. Load the previous settings if JSON is damaged, warn before play and keep the unreadable file on repair. Skip unchanged saves. (PR pending)
+
 - Revert a new display setup if the confirmation window cannot open, the game screen disappears or the interface stops responding. (PR pending)
 
 - Add a Polish README covering Samsung setup, controller navigation, installation and building; link it from the other README translations. (PR pending)

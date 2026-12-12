@@ -13,12 +13,7 @@ public sealed class MonitorService
     private readonly Dictionary<string, NativeWindows.DisplayModeInfo[]> _rawModes = new(StringComparer.OrdinalIgnoreCase);
     private readonly DisplayModeCacheStore _modeStore = new(AppPaths.MonitorModesCacheFile,
         path => File.Exists(path) ? File.ReadAllText(path) : null,
-        (path, text) =>
-        {
-            var temporary = path + ".tmp";
-            File.WriteAllText(temporary, text);
-            File.Move(temporary, path, true);
-        },
+        (path, text) => AtomicFile.WriteText(path, text, flushToDisk: false),
         ex => AppLog.Write($"Modos: cache indisponível ({ex.GetType().Name})"));
     private readonly Dictionary<string, List<DisplayModeOption>> _modesCache = new(StringComparer.OrdinalIgnoreCase);
 
@@ -81,7 +76,7 @@ public sealed class MonitorService
 
     public void SaveBackupMeta(MonitorBackupMeta meta)
     {
-        File.WriteAllText(AppPaths.BackupMonitorMeta, JsonSerializer.Serialize(meta, JsonUtil.Options));
+        AtomicFile.WriteText(AppPaths.BackupMonitorMeta, JsonSerializer.Serialize(meta, JsonUtil.Options));
     }
 
     /// <param name="rename">

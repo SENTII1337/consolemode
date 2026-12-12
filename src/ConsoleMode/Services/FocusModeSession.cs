@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 
 namespace ConsoleMode.Services;
@@ -105,24 +104,8 @@ public sealed class FocusModeSession(string journalPath, IFocusModeProfile profi
         return backup;
     }
 
-    private void WriteBackup(ProfileBackup backup)
-    {
-        var temporary = _journalPath + ".tmp";
-        try
-        {
-            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                var bytes = new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(backup, Options));
-                stream.Write(bytes);
-                stream.Flush(flushToDisk: true);
-            }
-            File.Move(temporary, _journalPath, overwrite: false);
-        }
-        finally
-        {
-            if (File.Exists(temporary)) File.Delete(temporary);
-        }
-    }
+    private void WriteBackup(ProfileBackup backup) =>
+        AtomicFile.WriteText(_journalPath, JsonSerializer.Serialize(backup, Options), overwrite: false);
 
     private sealed class ProfileBackup
     {

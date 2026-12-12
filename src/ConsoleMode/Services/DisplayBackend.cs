@@ -86,7 +86,7 @@ internal sealed class DisplayBackend
                 current?.Width ?? 0, current?.Height ?? 0, current?.Frequency ?? 0, x ?? 0, y ?? 0,
                 m.IsActive ? NativeWindows.GetCurrentOrientation(m.Name) : 0);
         });
-        File.WriteAllText(path, DisplayIdentity.FormatLayout(entries));
+        AtomicFile.WriteText(path, DisplayIdentity.FormatLayout(entries));
     }
 
     public void LoadLayout(string path)

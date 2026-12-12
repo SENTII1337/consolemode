@@ -156,6 +156,10 @@ Limita la tasa de fotogramas global mientras el modo consola está en marcha (ú
 
 ## Solución de problemas
 
+### No se han podido leer los ajustes
+
+Si `config.json` está dañado, la aplicación intenta cargar la copia anterior de `config.json.bak`. Revisa y confirma de nuevo la pantalla de juego. Al guardar, se conserva el archivo dañado como `config.json.invalid-…`. Si fallan las dos copias, revisa los valores predeterminados antes de guardar. Si el archivo está bloqueado, cierra el otro editor y vuelve a cargar los ajustes.
+
 ### La disposición del escritorio no se restauró
 
 Abre el menú de la bandeja y elige **Restaurar pantallas**. Si la disposición sigue sin estar bien, vuelve a elegir **Restaurar pantallas** cuando Windows termine de aplicar el cambio de monitores. También puedes volver a abrir la ventana desde la bandeja y restaurar a mano.

@@ -156,6 +156,10 @@ Plafonne la fréquence d'images globale pendant le mode console (utile sur une T
 
 ## Dépannage
 
+### Impossible de lire les paramètres
+
+Si `config.json` est endommagé, l’application essaie de charger la copie précédente dans `config.json.bak`. Vérifiez et confirmez à nouveau l’écran de jeu. Le prochain enregistrement conserve le fichier endommagé sous le nom `config.json.invalid-…`. Si les deux copies sont inutilisables, vérifiez les réglages par défaut avant d’enregistrer. Si le fichier est verrouillé, fermez l’autre éditeur et rechargez les paramètres.
+
 ### La disposition du bureau n'a pas été restaurée
 
 Ouvrez le menu de la zone de notification et choisissez **Restaurer la configuration**. Si la disposition semble encore incorrecte, choisissez à nouveau **Restaurer la configuration** une fois que Windows a fini d'appliquer le changement d'écrans. Vous pouvez aussi rouvrir la fenêtre depuis la zone de notification et restaurer manuellement.

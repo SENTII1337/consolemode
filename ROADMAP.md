@@ -25,7 +25,7 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
 1. **Stabilność i odzyskiwanie**
    - [x] Cofnąć zmianę ekranów także wtedy, gdy okno potwierdzenia nie może się otworzyć.
      Nie wykonywać spóźnionych operacji po upływie limitu kolejkowania.
-   - [ ] Chronić zapis ustawień i kopii. Sprawdzić niepełne dane, stare formaty
+   - [x] Chronić zapis ustawień i kopii. Sprawdzić niepełne dane, stare formaty
      i ponowne próby po błędach zapisu lub odtwarzania.
    - [ ] Przywracać HDR i VRR po awarii z uwzględnieniem tożsamości ekranu
      oraz pozostałych ustawień DirectX. Nie zmieniać obcego monitora.
