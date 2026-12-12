@@ -239,6 +239,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Salvar o perfil em tela sem HDR e conferir que não foi gravada uma preferência para desligá-lo. Se a TV desaparecer, verificar que o perfil não afeta o monitor que recebeu o número antigo.
 - [ ] Substituir ou excluir o perfil durante o jogo. Ao sair, conferir que os ajustes anteriores à primeira aplicação ainda são restaurados, inclusive numa troca direta de jogos.
 
+## Identidade e ícones no seletor de janelas
+
+- [ ] Com duas janelas de teste abertas, pedir para fechar uma delas. Fechá-la por fora e abrir outra antes de confirmar. Nenhuma janela nova deve receber o pedido antigo.
+- [ ] Mudar o documento ou a aba ativa enquanto o pedido de fechamento está aberto. A confirmação anterior é cancelada quando o título muda. Confirmar novamente com o título atualizado e conferir que uma pergunta para salvar mantém o cartão.
+- [ ] Abrir e fechar rapidamente o menu com várias janelas de teste enquanto os ícones carregam. Verificar que não aparecem cartões antigos, o foco continua utilizável e as imagens podem ser liberadas após fechar o menu.
+- [ ] Conferir que a troca e o fechamento não gravam o título no log e que o diagnóstico oculta títulos de registros antigos.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

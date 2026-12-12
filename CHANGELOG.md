@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O seletor de janelas confere o processo antes de alternar ou fechar, cancela o fechamento se o título mudar e deixa de carregar ícones pendentes ao sair do menu. Os novos registros omitem títulos de janelas e o diagnóstico filtra os registros antigos. (PR pendente)
+
 - Perfis de jogo restauram apenas os próprios ajustes. As funções de áudio separadas do Windows e o limite global anterior do RTSS podem ser recuperados ao sair do jogo. HDR indisponível deixou de ser salvo como desligado. (PR pendente)
 
 - Ao abrir, o menu do jogo lê o volume e o estado de mudo do Windows. Ajustes rápidos mantêm a ordem e usam a saída original mesmo quando há dispositivos com o mesmo nome. (PR pendente)

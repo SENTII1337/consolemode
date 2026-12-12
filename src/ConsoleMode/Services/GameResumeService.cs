@@ -27,7 +27,8 @@ public sealed class GameResumeService
         {
             AppLog.Write($"Menu Console Mode: janela do RDR2 indisponível: {ex.Message}");
         }
-        if (WindowSwitcher.List().Any(w => w.Handle == foreground) && ReadWindow(foreground) is { } previous)
+        if (WindowSwitcher.Read(foreground) is { } candidate && ReadWindow(foreground) is { } previous
+            && candidate.ProcessId == previous.ProcessId)
             candidates.Add(previous);
 
         if (GameResumeRules.Select(candidates, foreground, (uint)Environment.ProcessId) is { } selected)

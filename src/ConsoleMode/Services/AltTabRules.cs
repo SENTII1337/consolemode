@@ -1,5 +1,17 @@
 namespace ConsoleMode.Services;
 
+/// <summary>Identity of a window card when the list was captured. A title can
+/// change normally, but the close prompt must still describe the document.</summary>
+public sealed record SwitchWindow(nint Handle, string Title, string ProcessName, string? ExePath,
+    uint ProcessId, uint ThreadId, long Created, string ClassName)
+{
+    public bool Matches(SwitchWindow? current, bool closing = false) =>
+        current is not null && Handle != 0 && ProcessId > 0 && ThreadId > 0 && Created > 0
+        && Handle == current.Handle && ProcessId == current.ProcessId && ThreadId == current.ThreadId
+        && Created == current.Created && ClassName.Length > 0 && ClassName == current.ClassName
+        && (!closing || Title == current.Title);
+}
+
 /// <summary>What the window switcher needs to know about a top-level window to decide if it is listed.</summary>
 public readonly record struct WindowFacts(
     string Title, string ClassName, bool Visible, bool Cloaked, bool HasOwner,

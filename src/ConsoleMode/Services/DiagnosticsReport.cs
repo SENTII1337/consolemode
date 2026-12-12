@@ -118,6 +118,7 @@ public static class DiagnosticsReport
     private static readonly Regex PemEnd = new(@"-----END [A-Z0-9 -]+-----", MatchOptions);
     private static readonly Regex Dpapi = new(SecretPrefix + @"[A-Za-z0-9+/=]+", MatchOptions);
     private static readonly Regex LegacyArguments = new(@"(Startup: exe=[^\r\n]*?, args=)[^\r\n]*", MatchOptions);
+    private static readonly Regex LegacyWindowTitle = new(@"(Janelas: (?:trocar para|fechar) )""[^\r\n]*", MatchOptions);
     private static readonly Regex Authorization = new(@"(\bauthorization[ \t]*:[ \t]*)[^\r\n]+", MatchOptions);
     private static readonly Regex NamedSecret = new(
         """(\b(?:(?:(?:access|refresh|auth|pairing|samsung|session|id)[_-]?)?token|password|passwd|(?:client[_-]?)?secret|(?:api|private|pairing|auth|client)[_-]?key|authorization)["']?[ \t]*[:=][ \t]*)(?:"(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?|(?:(?:bearer|basic)[ \t]+)?[^\s"',;&]+)""",
@@ -130,6 +131,7 @@ public static class DiagnosticsReport
     public static string Redact(string text)
     {
         text = LegacyArguments.Replace(text, "$1[redacted]");
+        text = LegacyWindowTitle.Replace(text, "$1[redacted]");
         text = Pem.Replace(text, "[redacted key]");
         // A log tail may start partway through a key, without its BEGIN marker.
         if (PemEnd.Match(text) is { Success: true } end)

@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The window switcher rechecks the owner before switching or closing, rejects a changed close prompt and stops loading unused icons when the menu closes. Window titles are omitted from new logs and filtered from older diagnostic entries. (PR pending)
+
 - Game profiles restore their own settings only. Separate Windows audio roles and a pre-existing global RTSS cap can be recovered when a game ends. Unavailable HDR is no longer saved as off. (PR pending)
 
 - The game menu reads the current Windows volume and mute state when opened. Rapid changes stay in order and target the original audio output even when devices share a name. (PR pending)

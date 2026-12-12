@@ -111,6 +111,7 @@ public partial class MainViewModel
             _sessionRead++;
             _sessionMenu = null;
             IsSessionMenuOpen = false;
+            DropSwitcher();
             StopSessionClock();
             DropSessionTour();
         };

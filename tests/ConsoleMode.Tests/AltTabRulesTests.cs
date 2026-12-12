@@ -4,6 +4,43 @@ namespace ConsoleMode.Tests;
 
 public class AltTabRulesTests
 {
+    private static readonly SwitchWindow Card = new(7, "Document A", "Editor", "editor.exe", 20, 42, 1000, "EditorWindow");
+
+    [Fact]
+    public void The_switcher_rejects_recycled_handles_threads_and_processes()
+    {
+        Assert.True(Card.Matches(Card with { }, closing: true));
+        Assert.False(Card.Matches(null));
+        Assert.False(Card.Matches(Card with { Handle = 8 }));
+        Assert.False(Card.Matches(Card with { ProcessId = 21 }));
+        Assert.False(Card.Matches(Card with { ThreadId = 43 }));
+        Assert.False(Card.Matches(Card with { Created = 1001 }));
+        Assert.False(Card.Matches(Card with { ClassName = "Dialog" }));
+    }
+
+    [Fact]
+    public void An_unreadable_owner_cannot_be_confirmed_even_if_both_reads_agree()
+    {
+        SwitchWindow[] invalid =
+        [
+            Card with { Handle = 0 }, Card with { ProcessId = 0 }, Card with { ThreadId = 0 },
+            Card with { Created = 0 }, Card with { ClassName = "" }
+        ];
+        foreach (var target in invalid)
+        {
+            Assert.False(target.Matches(target));
+            Assert.False(target.Matches(target, closing: true));
+        }
+    }
+
+    [Fact]
+    public void A_title_change_invalidates_close_confirmation_but_allows_switching()
+    {
+        var changed = Card with { Title = "Document B" };
+        Assert.True(Card.Matches(changed));
+        Assert.False(Card.Matches(changed, closing: true));
+    }
+
     private static WindowFacts Normal(string title = "Discord") =>
         new(title, "Chrome_WidgetWin_1", Visible: true, Cloaked: false, HasOwner: false, IsToolWindow: false, IsAppWindow: false, IsOwnProcess: false);
 

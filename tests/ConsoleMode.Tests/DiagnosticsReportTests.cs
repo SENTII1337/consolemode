@@ -76,6 +76,8 @@ public sealed class DiagnosticsReportTests
     [InlineData("\"pairingKey\": \"s3cr3t\"", "\"pairingKey\": \"[redacted]\"")]
     [InlineData("Authorization: Bearer abc.def", "Authorization: [redacted]")]
     [InlineData("password=hunter2;", "password=[redacted];")]
+    [InlineData("Janelas: fechar \"Arquivo pessoal\" (Editor)", "Janelas: fechar [redacted]")]
+    [InlineData("12:03 Janelas: trocar para \"Consulta médica\" (Browser) => ok\nDepois", "12:03 Janelas: trocar para [redacted]\nDepois")]
     public void Secrets_are_redacted(string input, string expected) =>
         Assert.Equal(expected, DiagnosticsReport.Redact(input));
 

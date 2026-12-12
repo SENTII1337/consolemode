@@ -32,6 +32,13 @@ starting a session.
 | Volume keys | Independent worker per press and separate COM activations to set volume and unmute | One on-demand worker coalesces pending requests per endpoint. Volume and mute use the same COM object | With a blocked first write, 75 queued steps and a final mute result in two writes in total. Five read-only Windows samples returned consistent volume and mute. Device writes were simulated |
 | Download progress | Post a notification per network read | Post at most one update per percentage point | A simulated response in 10,000 single-byte fragments produces 100 updates, including verification |
 | Diagnostics log | Read the entire file into a list and then select the last 50 lines | Read the last 64 KiB with one boundary byte, retaining at most 50 complete lines | File tests cover long UTF-8 lines, rotation and a concurrent reader |
+| Window switcher | One task per icon and a full window list after a close request or when checking a foreground game | At most two in-flight icon requests per open menu, cancel pending work on close and recheck a single window for each action | Tests simulate recycled window handles, process IDs and title changes. Shell latency and icon memory require a desktop run |
+
+The switcher rechecks the process and window identity as late as possible.
+Windows can recycle window handles, so a separate existence check cannot
+guarantee the next call acts on the same window. See [IsWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow)
+and [GetProcessTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes).
+The list reads creation time and the executable path through one limited-access handle.
 
 These are reductions in particular operations, not a claim that the complete controller poll
 or the application allocates no memory.
