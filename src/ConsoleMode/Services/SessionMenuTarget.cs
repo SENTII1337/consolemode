@@ -1,0 +1,61 @@
+using ConsoleMode.Models;
+
+namespace ConsoleMode.Services;
+
+/// <summary>Outside a session a live primary can be the target. During a session
+/// it can host the recovery menu, but never inherit another display's settings.</summary>
+internal sealed record SessionMenuTarget(MonitorInfo? Display, ScreenRect? Bounds)
+{
+    internal static readonly SessionMenuTarget Unavailable = new(null, null);
+
+    internal static SessionMenuTarget Select(IReadOnlyList<MonitorInfo> screens, string id, bool preview,
+        Func<string, ScreenRect?> bounds)
+    {
+        var selected = GameScreenReadiness.Unique(screens, id);
+        if (selected is not null && string.Equals(selected.StableId, id, StringComparison.OrdinalIgnoreCase)
+            && GameScreenReadiness.VerifiedBounds(selected, bounds) is { } own)
+            return new(selected, own);
+
+        MonitorInfo? primary = null;
+        foreach (var screen in screens)
+        {
+            if (!screen.IsActive || !screen.IsPrimary) continue;
+            if (primary is not null) return Unavailable;
+            primary = screen;
+        }
+        if (primary is null || primary == selected || GameScreenReadiness.Unique(screens, primary.StableId) != primary
+            || GameScreenReadiness.VerifiedBounds(primary, bounds) is not { } fallback) return Unavailable;
+        return new(preview ? primary : null, fallback);
+    }
+}
+
+/// <summary>One pending menu request on the UI thread. A second press cancels it.
+/// If a driver stalls, the user must still be able to leave console mode.</summary>
+internal sealed class SessionMenuLookup
+{
+    private object? _pending;
+
+    internal void Cancel() => _pending = null;
+
+    internal async Task<SessionMenuTarget?> ToggleAsync(Func<Task<SessionMenuTarget>> read,
+        TimeSpan timeout, Action<Exception> report)
+    {
+        if (_pending is not null)
+        {
+            Cancel();
+            return null;
+        }
+        var request = _pending = new object();
+        SessionMenuTarget target;
+        try { target = await read().WaitAsync(timeout); }
+        catch (Exception ex)
+        {
+            if (_pending != request) return null;
+            report(ex);
+            target = SessionMenuTarget.Unavailable;
+        }
+        if (_pending != request) return null;
+        _pending = null;
+        return target;
+    }
+}

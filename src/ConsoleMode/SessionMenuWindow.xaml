@@ -265,7 +265,8 @@
                             </Grid>
                         </Button>
 
-                        <Button x:Name="ModeRow" Tag="row" Style="{StaticResource SideRow}" Command="{x:Bind ViewModel.OpenSessionPickerCommand}" CommandParameter="mode">
+                        <Button x:Name="ModeRow" Tag="row" Style="{StaticResource SideRow}" Command="{x:Bind ViewModel.OpenSessionPickerCommand}" CommandParameter="mode"
+                                IsEnabled="{x:Bind ViewModel.CanEditMenuDisplay}">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource RowIcon}"><FontIcon Glyph="&#xE7F4;" FontSize="19"/></Border>
@@ -311,7 +312,8 @@
                             </Grid>
                         </Button>
 
-                        <Button x:Name="HdrRow" Tag="row" Style="{StaticResource SideRow}" Command="{x:Bind ViewModel.ToggleSessionHdrCommand}">
+                        <Button x:Name="HdrRow" Tag="row" Style="{StaticResource SideRow}" Command="{x:Bind ViewModel.ToggleSessionHdrCommand}"
+                                IsEnabled="{x:Bind ViewModel.CanEditMenuDisplay}">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource RowIcon}"><FontIcon Glyph="&#xE706;" FontSize="19"/></Border>

@@ -393,6 +393,7 @@
   "RestoreFailure": "Could not restore displays: {0}",
   "ConfigBackupLoaded": "Your settings file is damaged. We loaded a backup. Check the display and launcher, then start the session manually.",
   "ConfigDefaultsLoaded": "Could not read the settings. Check the defaults or reload the file before starting a session manually.",
+  "SessionDisplayUnavailable": "The game display is unavailable. Reconnect it and reopen the menu to change resolution or HDR.",
   "SessionActionFailed": "Couldn’t apply this change. Check the current setting and try again.",
   "SessionOptionsUnavailable": "No options are available. Check the device connection and try again.",
   "SessionWindowChanged": "This window is unavailable. Select it again from the refreshed list.",

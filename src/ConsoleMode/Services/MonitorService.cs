@@ -334,17 +334,6 @@ public sealed class MonitorService
     private static CachedDisplayMode[] ConvertModes(NativeWindows.DisplayModeInfo[] modes) =>
         Array.ConvertAll(modes, static m => new CachedDisplayMode(m.Width, m.Height, m.Frequency));
 
-    public ScreenRect? GetMonitorRect(string monitorName, ConsoleRuntimeState state)
-    {
-        var screen = DisplayScreens.GetBounds(monitorName);
-        if (screen is not null) return screen;
-        if (state.FocusMonitorRect is not null && state.FocusMonitor == monitorName) return state.FocusMonitorRect;
-
-        var info = GetMonitors().FirstOrDefault(m => m.Name == monitorName)
-                   ?? GetMonitors(true).FirstOrDefault(m => m.Name == monitorName);
-        return RectFromInfo(info);
-    }
-
     internal static void UpdateFocusRect(string monitorName, ConsoleRuntimeState state) =>
         state.FocusMonitorRect = DisplayScreens.GetBounds(monitorName);
 
@@ -382,21 +371,6 @@ public sealed class MonitorService
         int.TryParse(m.Groups[1].Value, out w);
         int.TryParse(m.Groups[2].Value, out h);
     }
-
-    private static ScreenRect? RectFromInfo(MonitorInfo? monitor)
-    {
-        if (monitor is null || string.IsNullOrWhiteSpace(monitor.LeftTop)) return null;
-        var m = Regex.Match(monitor.LeftTop, @"(-?\d+)\s*,\s*(-?\d+)");
-        if (!m.Success || monitor.Width <= 0 || monitor.Height <= 0) return null;
-        return new ScreenRect
-        {
-            X = int.Parse(m.Groups[1].Value),
-            Y = int.Parse(m.Groups[2].Value),
-            Width = monitor.Width,
-            Height = monitor.Height
-        };
-    }
-
 
     private NativeWindows.DisplayModeInfo[] ReadRawModes(string name)
     {

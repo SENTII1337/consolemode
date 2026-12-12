@@ -393,6 +393,7 @@
   "RestoreFailure": "No se pudieron restaurar las pantallas: {0}",
   "ConfigBackupLoaded": "El archivo de ajustes está dañado. Se ha cargado una copia anterior. Comprueba la pantalla y el iniciador e inicia la sesión manualmente.",
   "ConfigDefaultsLoaded": "No se han podido leer los ajustes. Comprueba los valores predeterminados o vuelve a cargar el archivo antes de iniciar la sesión manualmente.",
+  "SessionDisplayUnavailable": "La pantalla de juego no está disponible. Vuelve a conectarla y abre de nuevo el menú para cambiar la resolución o el HDR.",
   "SessionActionFailed": "No se pudo aplicar el cambio. Comprueba el ajuste actual y vuelve a intentarlo.",
   "SessionOptionsUnavailable": "No hay opciones disponibles. Comprueba la conexión del dispositivo y vuelve a intentarlo.",
   "SessionWindowChanged": "Esta ventana no está disponible. Vuelve a seleccionarla en la lista actualizada.",

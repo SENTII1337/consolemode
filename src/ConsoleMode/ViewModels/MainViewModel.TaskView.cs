@@ -49,6 +49,7 @@ public partial class MainViewModel
             return;
         }
         // The session menu sits on top of everything: Task View opens instead of it.
+        CancelPendingMenu();
         if (IsSessionMenuOpen) CloseSessionMenu();
         if (_taskViewHintsShown >= TaskViewHintUses)
         {
@@ -90,9 +91,7 @@ public partial class MainViewModel
     {
         try
         {
-            var screen = IsConsoleActive
-                ? Engine.State.FocusMonitorRect
-                : Engine.Monitors.GetMonitorRect(SessionMonitorName, Engine.State);
+            var screen = SessionBounds;
             // Long enough to read before Task View covers it; it slides out behind Task View.
             _ = new SessionHintWindow(LocalizationService.Get("ShortcutTaskView"),
                 LocalizationService.Get("TaskViewHint", HintConfirm, HintBack),

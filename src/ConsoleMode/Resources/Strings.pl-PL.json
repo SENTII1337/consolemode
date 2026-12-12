@@ -393,6 +393,7 @@
   "RestoreFailure": "Nie udało się przywrócić ekranów: {0}",
   "ConfigBackupLoaded": "Plik ustawień jest uszkodzony. Wczytano poprzednią kopię. Sprawdź ekran i program do uruchomienia, a potem rozpocznij sesję ręcznie.",
   "ConfigDefaultsLoaded": "Nie udało się odczytać ustawień. Sprawdź ustawienia domyślne lub wczytaj plik ponownie przed ręcznym uruchomieniem sesji.",
+  "SessionDisplayUnavailable": "Ekran do grania jest niedostępny. Podłącz go i otwórz menu ponownie, aby zmienić rozdzielczość lub HDR.",
   "SessionActionFailed": "Nie udało się zastosować zmiany. Sprawdź bieżące ustawienie i spróbuj ponownie.",
   "SessionOptionsUnavailable": "Brak dostępnych opcji. Sprawdź połączenie z urządzeniem i spróbuj ponownie.",
   "SessionWindowChanged": "To okno jest niedostępne. Wybierz je ponownie z odświeżonej listy.",

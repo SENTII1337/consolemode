@@ -83,7 +83,7 @@ public partial class MainViewModel
             _ = InstallJoyChromiumAsync();
             return;
         }
-        var screen = IsConsoleActive ? Engine.State.FocusMonitorRect : Engine.Monitors.GetMonitorRect(SessionMonitorName, Engine.State);
+        var screen = SessionBounds;
         CloseSessionMenu();
         if (installed && JoyChromiumService.Open())
         {

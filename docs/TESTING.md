@@ -382,6 +382,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Teste Big Picture, Playnite e um aplicativo personalizado. Se a TV ficar ausente, clonada ou com o modo em transição, confira que o programa não desloca a janela nem o ponteiro para o monitor que herdou o número antigo. Feche o iniciador e verifique a restauração.
 - [ ] Ative o estacionamento do ponteiro, use escalas de 100% a 200% e altere resolução e orientação. Confira a posição no canto da TV e o retorno do ponteiro após a sessão.
 
+## Abrir o menu com mudança de tela
+
+- [ ] Com a TV ligada, confirme que o menu usa a tela selecionada mesmo após uma troca de número. Teste o atalho, a bandeja, o tour e a inicialização a frio por `consolemode://menu`.
+- [ ] Desligue a TV deixando outro monitor ativo. Fora de uma sessão, confirme que o menu permite ajustar a tela principal. Durante uma sessão, confirme que o menu mantém a saída para o PC, mas bloqueia os ajustes de resolução e HDR de outra tela.
+- [ ] Reconecte a TV e reabra o menu. Verifique a resolução, o HDR, o som e o foco do controle, inclusive depois de fechar com B durante uma leitura lenta. Pressione o atalho duas vezes ou abra a Visão de Tarefas durante a consulta e confira que o menu não aparece atrasado.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

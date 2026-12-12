@@ -107,15 +107,21 @@ public partial class MainViewModel : ObservableObject
         : LocalizationService.Get("FocusApplied", FocusRow.Name);
 
     partial void OnHasMonitorsChanged(bool value) => NotifyStartState();
-    partial void OnIsRestoringChanged(bool value) => NotifyStartState();
+    partial void OnIsRestoringChanged(bool value)
+    {
+        if (value) CancelPendingMenu();
+        NotifyStartState();
+    }
     partial void OnIsLoadingChanged(bool value)
     {
+        if (value) CancelPendingMenu();
         NotifyStartState();
         ScheduleLaunchLogos();
     }
 
     partial void OnIsStartingChanged(bool value)
     {
+        if (value) CancelPendingMenu();
         NotifyStartState();
         ScheduleLaunchLogos();
     }

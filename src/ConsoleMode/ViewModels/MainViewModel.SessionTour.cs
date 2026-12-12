@@ -127,7 +127,7 @@ public partial class MainViewModel
 
     /// <summary>Settings → "Show the tour": opens the menu (a preview outside a session) with the tour running.</summary>
     [RelayCommand]
-    private void ShowSessionMenuTour()
+    private async Task ShowSessionMenuTourAsync()
     {
         if (IsSessionMenuOpen)
         {
@@ -135,7 +135,7 @@ public partial class MainViewModel
             return;
         }
         _sessionTourOnOpen = true;
-        ToggleSessionMenu();
+        await ToggleSessionMenuAsync();
         if (!IsSessionMenuOpen) _sessionTourOnOpen = false;
     }
 }

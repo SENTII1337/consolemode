@@ -393,6 +393,7 @@
   "RestoreFailure": "Falha ao restaurar: {0}",
   "ConfigBackupLoaded": "O arquivo de configurações está danificado. Carregamos uma cópia anterior. Confira a tela e o iniciador, depois inicie a sessão manualmente.",
   "ConfigDefaultsLoaded": "Não foi possível ler as configurações. Confira os ajustes padrão ou recarregue o arquivo antes de iniciar a sessão manualmente.",
+  "SessionDisplayUnavailable": "A tela de jogo está indisponível. Reconecte a tela e abra o menu novamente para ajustar a resolução ou o HDR.",
   "SessionActionFailed": "Não foi possível aplicar a alteração. Confira o ajuste atual e tente de novo.",
   "SessionOptionsUnavailable": "Nenhuma opção disponível. Verifique a conexão do dispositivo e tente de novo.",
   "SessionWindowChanged": "Esta janela está indisponível. Selecione-a de novo na lista atualizada.",

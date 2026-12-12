@@ -23,6 +23,10 @@ public partial class MainViewModel
     private DispatcherQueueTimer? _sessionClockTimer;
     private string _sessionPickerKey = "";
     private string _menuMonitorId = "";
+    private readonly SessionMenuLookup _menuLookup = new();
+    private ScreenRect? _menuBounds;
+    public bool CanEditMenuDisplay => _menuMonitorId.Length > 0;
+    internal void CancelPendingMenu() => _menuLookup.Cancel();
 
     [ObservableProperty] private IReadOnlyList<PickerItem> _sessionPickerOptions = [];
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasSessionNotice))] private string _sessionNotice = "";
@@ -65,7 +69,11 @@ public partial class MainViewModel
         // The chosen game screen is often the TV, which is off until a session starts: use a live one.
         : (Monitors.FirstOrDefault(m => m.Monitor.IsPrimary && m.Monitor.IsActive) ?? Monitors.FirstOrDefault(m => m.Monitor.IsActive))?.Monitor;
 
-    private string SessionMonitorName => (IsConsoleActive ? Engine.State.FocusMonitor : PreviewMonitor?.Name) ?? "";
+    private string RequestedMenuDisplayId => (IsConsoleActive ? Engine.State.FocusMonitorId : FocusRow?.Monitor.StableId) ?? "";
+    private ScreenRect? SessionBounds => IsSessionMenuOpen ? _menuBounds : IsConsoleActive
+        ? Engine.State.FocusMonitorRect : PreviewMonitor is { } preview ? DisplayScreens.GetBounds(preview.Name) : null;
+    private bool CanOpenSessionMenu => !_operations.Busy && !IsUpdating && !IsLoading && !IsStarting && !IsRestoring
+        && !IsSetupWizardOpen && ActiveDialog is null && !IsSessionMenuBusy && !IsSessionMenuOpen;
     private bool IsCurrentMenu(SessionMenuWindow? menu) =>
         menu is { IsClosing: false } && menu == _sessionMenu && IsSessionMenuOpen
         && !IsStarting && !IsRestoring && !IsUpdating && IsSessionMenuPreview != Engine.State.IsActive;
@@ -90,41 +98,61 @@ public partial class MainViewModel
     partial void OnIsMutedChanged(bool value) => OnPropertyChanged(nameof(VolumeText));
 
     /// <summary>Select + Y, the tray, or consolemode://menu.</summary>
-    public void ToggleSessionMenu()
+    public void ToggleSessionMenu() => _ = ToggleSessionMenuAsync();
+
+    internal async Task ToggleSessionMenuAsync()
     {
         if (IsSessionMenuOpen) { CloseSessionMenu(); return; }
-        if (_operations.Busy || IsUpdating || IsLoading || IsSetupWizardOpen || ActiveDialog is not null || IsSessionMenuBusy) return;
-
-        IsSessionMenuPreview = !IsConsoleActive;
-        _menuMonitorId = (IsConsoleActive ? Engine.State.FocusMonitorId : PreviewMonitor?.StableId) ?? "";
-        var screen = IsConsoleActive
-            ? Engine.State.FocusMonitorRect
-            : Engine.Monitors.GetMonitorRect(SessionMonitorName, Engine.State);
+        if (!CanOpenSessionMenu) return;
+        var preview = !IsConsoleActive;
+        var id = RequestedMenuDisplayId;
+        var target = await _menuLookup.ToggleAsync(
+            () => Task.Run(() => SessionMenuTarget.Select(Engine.Monitors.CurrentLayout(), id, preview, DisplayScreens.GetBounds)),
+            TimeSpan.FromMilliseconds(750),
+            ex => AppLog.Write($"Menu da sessão: tela indisponível ({ex.GetType().Name})"));
+        if (target is null || !CanOpenSessionMenu || preview == IsConsoleActive || id != RequestedMenuDisplayId) return;
         try
         {
-            _sessionMenu = new SessionMenuWindow(this, screen);
+            ShowSessionMenu(target, preview);
         }
         catch (Exception ex)
         {
             // A menu that fails to build must never take the app (and the session) down with it.
             AppLog.Write($"Menu da sessão: não abriu: {ex}");
-            _sessionMenu = null;
-            return;
+            var failed = _sessionMenu;
+            ResetSessionMenu();
+            try { failed?.Close(); }
+            catch (Exception close) { AppLog.Write($"Menu da sessão: falha ao fechar ({close.GetType().Name})"); }
         }
-        _sessionMenu.Closed += (_, _) =>
+    }
+
+    private void ResetSessionMenu()
+    {
+        _sessionRead++;
+        _sessionMenu = null;
+        _menuBounds = null;
+        _menuMonitorId = "";
+        IsSessionMenuOpen = false;
+        IsSessionPickerOpen = false;
+        SessionPickerOptions = [];
+        DropSwitcher();
+        StopSessionClock();
+        DropSessionTour();
+    }
+
+    private void ShowSessionMenu(SessionMenuTarget target, bool preview)
+    {
+        IsSessionMenuPreview = preview;
+        _menuMonitorId = target.Display?.StableId ?? "";
+        _menuBounds = target.Bounds;
+        var menu = _sessionMenu = new SessionMenuWindow(this, target.Bounds);
+        menu.Closed += (_, _) =>
         {
-            _sessionRead++;
-            _sessionMenu = null;
-            IsSessionMenuOpen = false;
-            IsSessionPickerOpen = false;
-            SessionPickerOptions = [];
-            DropSwitcher();
-            StopSessionClock();
-            DropSessionTour();
+            if (ReferenceEquals(menu, _sessionMenu)) ResetSessionMenu();
         };
         ResetMenuVolume();
         ClearSessionGame();
-        SessionNotice = "";
+        SessionNotice = CanEditMenuDisplay ? "" : LocalizationService.Get("SessionDisplayUnavailable");
         SessionModeText = "";
         SessionHdrOn = false;
         IsSessionMenuOpen = true;
@@ -138,9 +166,10 @@ public partial class MainViewModel
         RefreshSessionController();
         StartSessionClock();
         _ = RefreshBatteryAsync();
-        _sessionMenu.Activate();
-        _sessionMenu.BringToFront();
-        _ = LoadSessionValuesAsync();
+        menu.Activate();
+        if (!IsCurrentMenu(menu)) return;
+        menu.BringToFront();
+        _ = LoadSessionValuesAsync(target);
         _ = RefreshSwitcherAsync();
         AppLog.Write(IsSessionMenuPreview ? "Menu da sessão: aberto (prévia, fora da sessão)" : "Menu da sessão: aberto");
     }
@@ -234,34 +263,38 @@ public partial class MainViewModel
         SessionAudioText = "";
     }
 
-    private async Task LoadSessionValuesAsync()
+    private async Task LoadSessionValuesAsync(SessionMenuTarget? initial = null)
     {
         var menu = _sessionMenu;
         if (!IsCurrentMenu(menu)) return;
         var read = ++_sessionRead;
-        try { await ReadMenuValuesAsync(read, menu); }
+        try { await ReadMenuValuesAsync(read, menu, initial); }
         catch (Exception ex)
         {
             if (read == _sessionRead && IsCurrentMenu(menu)) MenuActionFailed(ex);
         }
     }
 
-    private async Task ReadMenuValuesAsync(int read, SessionMenuWindow? menu)
+    private async Task ReadMenuValuesAsync(int read, SessionMenuWindow? menu, SessionMenuTarget? initial)
     {
         var revision = _volumeRevision;
         var state = Engine.State;
         var displayId = _menuMonitorId;
         await _volumeWrites.Idle;
         if (read != _sessionRead || !IsCurrentMenu(menu)) return;
-        var (mode, hdr, audio) = await Task.Run(() =>
+        var (mode, hdr, audio, bounds) = await Task.Run(() =>
         {
-            var screen = GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId);
+            var screen = initial is not null ? initial.Display : displayId.Length > 0
+                ? GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId) : null;
             var current = screen?.ActiveLayout;
             var modeText = current is null ? "—" : $"{current.Width} × {current.Height} @ {current.Frequency} Hz";
             var hdrOn = screen is { IsActive: true } && Engine.Video.ReadHdrSetting(screen.Name, screen.DevicePath) == true;
-            return (modeText, hdrOn, Engine.Audio.ReadMenuVolume());
+            var rect = initial is not null ? initial.Bounds
+                : screen is null ? null : GameScreenReadiness.VerifiedBounds(screen, DisplayScreens.GetBounds);
+            return (modeText, hdrOn, Engine.Audio.ReadMenuVolume(), rect);
         });
         if (read != _sessionRead || !IsCurrentMenu(menu)) return;
+        if (displayId.Length > 0) _menuBounds = bounds;
         SessionModeText = mode;
         SessionHdrOn = hdr;
         SessionAudioText = audio.Name ?? LocalizationService.Get("AudioNoChange");
@@ -334,6 +367,7 @@ public partial class MainViewModel
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task OpenSessionPickerAsync(string key)
     {
+        if (key == "mode" && !CanEditMenuDisplay) return;
         var menu = _sessionMenu;
         if (!IsCurrentMenu(menu) || IsSessionMenuBusy || IsSessionPickerOpen || IsSessionTourOpen) return;
         SessionNotice = "";
@@ -446,6 +480,7 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task ToggleSessionHdrAsync()
     {
+        if (!CanEditMenuDisplay) return;
         var displayId = _menuMonitorId;
         var target = !SessionHdrOn;
         await RunSessionActionAsync(() => Task.Run(() =>
@@ -527,7 +562,7 @@ public partial class MainViewModel
             _ = InstallControlFsAsync();
             return;
         }
-        var screen = IsConsoleActive ? Engine.State.FocusMonitorRect : Engine.Monitors.GetMonitorRect(SessionMonitorName, Engine.State);
+        var screen = SessionBounds;
         CloseSessionMenu();
         if (installed && ControlFsService.Open())
         {

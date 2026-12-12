@@ -393,6 +393,7 @@
   "RestoreFailure": "Bildschirme konnten nicht wiederhergestellt werden: {0}",
   "ConfigBackupLoaded": "Die Einstellungsdatei ist beschädigt. Eine Sicherung wurde geladen. Prüfe Bildschirm und Launcher und starte die Sitzung anschließend manuell.",
   "ConfigDefaultsLoaded": "Die Einstellungen konnten nicht gelesen werden. Prüfe die Standardwerte oder lade die Datei erneut, bevor du die Sitzung manuell startest.",
+  "SessionDisplayUnavailable": "Der Spielbildschirm ist nicht verfügbar. Schließe ihn wieder an und öffne das Menü erneut, um Auflösung oder HDR zu ändern.",
   "SessionActionFailed": "Die Änderung konnte nicht übernommen werden. Prüfe die aktuelle Einstellung und versuche es erneut.",
   "SessionOptionsUnavailable": "Keine Optionen verfügbar. Prüfe die Geräteverbindung und versuche es erneut.",
   "SessionWindowChanged": "Dieses Fenster ist nicht verfügbar. Wähle es in der aktualisierten Liste erneut aus.",

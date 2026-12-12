@@ -33,10 +33,9 @@ public static class GameScreenReadiness
     {
         var id = state.FocusMonitorId ?? state.FocusMonitor ?? "";
         var screen = Unique(screens, id);
-        if (screen is { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } mode }
+        if (screen is not null
             && (state.FocusMonitorId is null || string.Equals(screen.StableId, id, StringComparison.OrdinalIgnoreCase))
-            && bounds(screen.Name) is { } rect && rect.Width == mode.Width && rect.Height == mode.Height
-            && rect.X == mode.PositionX && rect.Y == mode.PositionY)
+            && VerifiedBounds(screen, bounds) is { } rect)
         {
             state.FocusMonitorId = screen.StableId;
             state.FocusMonitor = screen.Name;
@@ -44,6 +43,11 @@ public static class GameScreenReadiness
         }
         return state.FocusMonitorRect = null;
     }
+
+    internal static ScreenRect? VerifiedBounds(MonitorInfo screen, Func<string, ScreenRect?> bounds) =>
+        screen is { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } mode }
+        && bounds(screen.Name) is { } rect && rect.Width == mode.Width && rect.Height == mode.Height
+        && rect.X == mode.PositionX && rect.Y == mode.PositionY ? rect : null;
 
     /// <summary>Wait for a sleeping output to appear and attach just that device.
     /// The global extend fallback is safe only when no other output is detached.</summary>

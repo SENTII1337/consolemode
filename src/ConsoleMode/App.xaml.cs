@@ -113,8 +113,8 @@ public partial class App : Application
             if (request == ActivationAction.Menu && ActivationSignals.CanPreview(
                 initial.Settings.SetupWizardDone, ViewModel.HasMonitors, ViewModel.IsStatusOpen || initial.WarningKey is not null))
             {
-                if (!ViewModel.IsSessionMenuOpen) ViewModel.ToggleSessionMenu();
-                if (ViewModel.IsSessionMenuOpen) return;
+                if (!ViewModel.IsSessionMenuOpen) await ViewModel.ToggleSessionMenuAsync();
+                if (_signals is null || ViewModel.IsSessionMenuOpen) return;
             }
             if (!interactive)
             {
@@ -217,6 +217,7 @@ public partial class App : Application
 
     private void DisposeWatchers()
     {
+        ViewModel?.CancelPendingMenu();
         if (ViewModel is not null) ViewModel.PropertyChanged -= OnViewModelChangedForGuide;
         _shortcuts?.Dispose();
         _connect?.Dispose();

@@ -393,6 +393,7 @@
   "RestoreFailure": "Impossible de restaurer les écrans : {0}",
   "ConfigBackupLoaded": "Le fichier de paramètres est endommagé. Une sauvegarde a été chargée. Vérifiez l’écran et le lanceur, puis démarrez la session manuellement.",
   "ConfigDefaultsLoaded": "Impossible de lire les paramètres. Vérifiez les valeurs par défaut ou rechargez le fichier avant de démarrer la session manuellement.",
+  "SessionDisplayUnavailable": "L’écran de jeu est indisponible. Rebranchez-le et rouvrez le menu pour modifier la résolution ou le HDR.",
   "SessionActionFailed": "Impossible d’appliquer la modification. Vérifiez le réglage actuel et réessayez.",
   "SessionOptionsUnavailable": "Aucune option disponible. Vérifiez la connexion de l’appareil et réessayez.",
   "SessionWindowChanged": "Cette fenêtre n’est pas disponible. Sélectionnez-la à nouveau dans la liste actualisée.",

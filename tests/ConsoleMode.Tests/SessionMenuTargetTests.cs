@@ -1,0 +1,105 @@
+using ConsoleMode.Models;
+using ConsoleMode.Services;
+
+namespace ConsoleMode.Tests;
+
+public sealed class SessionMenuTargetTests
+{
+    private static MonitorInfo Screen(string id, string name, bool primary = false, bool active = true) => new()
+    {
+        Name = name, MonitorId = id, IsPrimary = primary, IsActive = active,
+        ActiveLayout = active ? new LayoutEntry(name, id, "", 32, 1920, 1080, 60, primary ? 0 : -1920, 0) : null
+    };
+
+    private static ScreenRect Bounds(string name) =>
+        new() { Width = 1920, Height = 1080, X = name == "desk" ? 0 : -1920 };
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_menu_uses_the_current_name_and_coordinates_of_the_selected_device(bool preview)
+    {
+        var selected = Screen("TV", "new");
+        List<string> requests = [];
+        var target = SessionMenuTarget.Select([Screen("PC", "desk", true), selected], "tv", preview,
+            name => { requests.Add(name); return Bounds(name); });
+        Assert.Same(selected, target.Display);
+        Assert.Equal(-1920, target.Bounds!.X);
+        Assert.Equal(["new"], requests);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void The_primary_can_host_the_menu_but_cannot_inherit_the_game_TVs_controls(bool preview, bool disconnected)
+    {
+        var primary = Screen("PC", "desk", true);
+        var screens = new List<MonitorInfo> { primary };
+        if (!disconnected) screens.Add(Screen("TV", "sleeping", active: false));
+        var target = SessionMenuTarget.Select(screens, "TV", preview, Bounds);
+        Assert.Same(preview ? primary : null, target.Display);
+        Assert.Equal(0, target.Bounds!.X);
+    }
+
+    [Fact]
+    public void Ambiguous_or_inconsistent_primary_displays_offer_recovery_without_display_controls()
+    {
+        var primary = Screen("PC", "desk", true);
+        MonitorInfo[][] ambiguous =
+        [
+            [], [Screen("other", "none")], [primary, Screen("second", "other", true)],
+            [primary, Screen("clone", "desk")], [primary, Screen("pc", "other")]
+        ];
+        foreach (var screens in ambiguous)
+            Assert.Same(SessionMenuTarget.Unavailable, SessionMenuTarget.Select(screens, "missing", true, Bounds));
+        Assert.Same(SessionMenuTarget.Unavailable, SessionMenuTarget.Select([primary], "PC", true, _ => null));
+        Assert.Same(SessionMenuTarget.Unavailable, SessionMenuTarget.Select([primary], "PC", true, _ => Bounds("other")));
+    }
+
+    [Fact]
+    public async Task Toggling_again_cancels_the_first_open_and_late_results_cannot_cancel_a_new_one()
+    {
+        var request = new SessionMenuLookup();
+        var original = new TaskCompletionSource<SessionMenuTarget>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var next = new TaskCompletionSource<SessionMenuTarget>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var wait = TimeSpan.FromSeconds(10);
+        var first = request.ToggleAsync(() => original.Task, wait, Fail);
+        Assert.Null(await request.ToggleAsync(() => throw new InvalidOperationException(), wait, Fail));
+        var second = request.ToggleAsync(() => next.Task, wait, Fail);
+        original.SetException(new IOException());
+        Assert.Null(await first);
+        var target = new SessionMenuTarget(Screen("TV", "new"), Bounds("new"));
+        next.SetResult(target);
+        Assert.Same(target, await second);
+    }
+
+    [Fact]
+    public async Task Starting_a_session_or_opening_task_view_discards_a_delayed_menu()
+    {
+        var request = new SessionMenuLookup();
+        var slow = new TaskCompletionSource<SessionMenuTarget>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var open = request.ToggleAsync(() => slow.Task, TimeSpan.FromSeconds(10), Fail);
+        request.Cancel();
+        slow.SetResult(SessionMenuTarget.Unavailable);
+        Assert.Null(await open);
+    }
+
+    [Fact]
+    public async Task A_stalled_or_failed_driver_cannot_hide_recovery_actions()
+    {
+        var request = new SessionMenuLookup();
+        var slow = new TaskCompletionSource<SessionMenuTarget>(TaskCreationOptions.RunContinuationsAsynchronously);
+        List<Exception> errors = [];
+        Assert.Same(SessionMenuTarget.Unavailable, await request.ToggleAsync(() => slow.Task, TimeSpan.Zero, errors.Add));
+        Assert.IsType<TimeoutException>(Assert.Single(errors));
+        slow.SetResult(SessionMenuTarget.Unavailable);
+        Assert.Same(SessionMenuTarget.Unavailable, await request.ToggleAsync(() => throw new IOException(), TimeSpan.Zero, errors.Add));
+        Assert.IsType<IOException>(errors[1]);
+        var ready = new SessionMenuTarget(Screen("PC", "desk", true), Bounds("desk"));
+        Assert.Same(ready, await request.ToggleAsync(() => Task.FromResult(ready), TimeSpan.Zero, Fail));
+    }
+
+    private static void Fail(Exception ex) => Assert.Fail(ex.Message);
+}

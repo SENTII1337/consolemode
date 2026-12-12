@@ -65,6 +65,8 @@ W **System → Pad** przypisz osobne skróty do otwierania aplikacji, menu sesji
 
 **Menu sesji** otwiera panel z oknami, głośnością i ustawieniami obrazu. **Wróć do gry** zamyka panel i przekazuje sterowanie grze. **Wróć do PC** przywraca pulpit. Poza sesją zmiany ekranu, HDR i dźwięku pozostają w Windows. Przed zmianą sprawdź, czy widzisz oznaczenie **Poza sesją**.
 
+Jeśli TV odłączy się **w trakcie sesji**, otwórz menu na dostępnym ekranie i wybierz **Wróć do PC**. Aby zmienić rozdzielczość lub HDR, podłącz ekran do grania i otwórz menu ponownie. **Poza sesją** menu działa na aktywnym ekranie do grania lub na głównym ekranie Windows, gdy TV jest wyłączony.
+
 Gdy pad nie reaguje, otwórz **System → Skrót, pomoc i dane → Testuj pad**. Przy podwójnych ruchach w Widoku zadań sprawdź, czy inne narzędzie nie emuluje pada Xbox. Możesz wtedy wyłączyć **Obsługuj Widok zadań padem PlayStation**. Jeśli skrót PS lub Xbox otwiera Big Picture, sprawdź przypisania przycisku Guide w Steam.
 
 ## Profile gier
