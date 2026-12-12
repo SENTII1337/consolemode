@@ -106,6 +106,7 @@ Tylko wybrane opcje wymagają zatwierdzenia uprawnień administratora. Instalato
 - Wyłączanie innych ekranów przez odłączenie w Windows, czarne zasłony lub DDC/CI.
 - Rozdzielczość, odświeżanie, HDR, VRR, dźwięk i opcjonalny limit FPS na czas sesji.
 - Profile dla gier Steam i wskazanych procesów oraz nakładka FPS przez RTSS. Dla gier z Epic dodaj Epic Games Launcher jako własną aplikację, a w polu **Obserwowany proces** wpisz nazwę pliku gry, np. `Gra.exe`. Uruchom ten kafelek i grę, a następnie zapisz jej ustawienia w menu sesji.
+- **System → Dodatkowe opcje → Oszczędzanie zasobów** zwalnia grafiki nieaktywnego ekranu głównego i odświeża dane sprzętowe co 3 s. Licznik FPS, czas klatki i skróty pada działają jak zwykle.
 - Obsługa myszy padem, przywracanie kursora i układu ikon pulpitu.
 - Własne pliki `.exe` jako kafelki launcherów.
 - Eksplorator plików [ControlFS](https://github.com/nextestudios/ControlFS) i przeglądarka [JoyChromium](https://github.com/lippdev/joychromium) dostępne z menu sesji.
@@ -115,7 +116,7 @@ Tylko wybrane opcje wymagają zatwierdzenia uprawnień administratora. Instalato
 
 ## Uruchamianie i praca w tle
 
-Odczyt pada ponownie wykorzystuje bufory. Odświeżanie ekranów współdzieli wyniki odczytu trybów i zapisuje opcjonalny cache tylko po zmianach. Grafika tła ładuje się po pierwszym pokazaniu głównego okna, a sprawdzanie możliwości wybudzania PC padem odbywa się po wejściu w **System → Pad** i po włączeniu tej funkcji. Interwały odczytu pada oraz mechanizmy przywracania ekranów pozostają zachowane.
+Aplikacja ponownie wykorzystuje bufory odczytu pada. Przy odświeżaniu ekranów odczytuje listę trybów raz na monitor i zapisuje tylko zmienione listy. Grafiki ekranu głównego wczytuje po otwarciu okna. Możliwość wybudzania PC padem sprawdza po wejściu w **System → Pad** oraz po włączeniu tej funkcji. [Opis pomiarów wydajności](docs/PERFORMANCE.md) obejmuje częstotliwość odczytów, alokacje pamięci i tryb oszczędzania zasobów.
 
 Metodę pomiarów, wyniki i ograniczenia opisuje [raport wydajności po angielsku](docs/PERFORMANCE.md). Testy fizycznego TV, pada i przełączania HDMI są zebrane w [checkliście po portugalsku](docs/TESTING.md).
 

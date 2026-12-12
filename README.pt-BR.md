@@ -106,6 +106,7 @@ Configure os atalhos em Sistema → Controle. A Visão de tarefas começa com Se
 - Esconde as outras telas **desconectando**, com **cortinas pretas** ou por **DDC/CI**, tudo pelas APIs do próprio Windows: nenhuma ferramenta de terceiros para telas ou áudio vem embutida
 - **Resolução e Hz** por tela, **HDR**, **VRR** e **limite de FPS** (RTSS) enquanto você joga
 - **Contador de FPS** sobre o jogo (RTSS) num card em três tamanhos: apenas FPS, compacto (uso de CPU, GPU e RAM), detalhado (clocks, temperatura da GPU e memória) ou do seu jeito
+- **Sistema → Extras opcionais → Modo de baixo consumo de recursos** libera as imagens do Início em segundo plano e atualiza os dados de hardware a cada 3 s. FPS, tempo de quadro e atalhos do controle mantêm o ritmo normal.
 - O áudio vai para a TV (ou qualquer saída) e volta depois
 - [Controle da TV pela rede](docs/GUIDE.pt-BR.md#controle-da-tv): Samsung Tizen com busca de TVs, confirmação de energia e seleção automática de HDMI; Google TV / Android TV com comandos opcionais e espera ao voltar ao PC
 - Abre **Steam Big Picture**, **Playnite em tela cheia** ou o **Modo Xbox**, e manda a Steam para a bandeja ao voltar ao PC
@@ -160,4 +161,4 @@ Licença [GNU Affero General Public License v3.0 only](LICENSE) · [Avisos de te
 
 ## Inicialização e tarefas em segundo plano
 
-A leitura do controle reutiliza seus buffers. A atualização das telas compartilha a enumeração de modos e só grava o cache opcional quando há mudanças. O fundo é carregado ao mostrar a janela principal; a capacidade de despertar pelo controle é consultada ao abrir Sistema → Controle e após ativá-la. Os intervalos de leitura e a recuperação das telas são mantidos.
+A leitura do controle reutiliza os buffers. A atualização das telas consulta os modos uma vez por monitor e só salva as listas alteradas. As imagens do Início são carregadas ao abrir a janela. A verificação do suporte ao despertar pelo controle ocorre ao abrir **Sistema → Controle** e após ativar a função. Os [testes de desempenho](docs/PERFORMANCE.md) cobrem leituras, alocações e o modo de baixo consumo de recursos.

@@ -99,6 +99,8 @@ El atajo del mando para volver al PC solo funciona si lo configuras en **Sistema
 - Oculta las demás pantallas **desconectándolas**, con **pantallas negras** o por **DDC/CI**, todo con las propias API de Windows: no se incluye ninguna herramienta de terceros de pantalla o audio
 - **Resolución y frecuencia de actualización** por pantalla, **HDR**, **VRR** y **límite de FPS** (RTSS) mientras juegas
 - **Contador de FPS** sobre el juego (RTSS) en una tarjeta de tres tamaños: solo FPS, compacto (uso de CPU, GPU y RAM), detallado (relojes, temperatura y memoria de la GPU) o tu propia disposición
+- **Sistema → Extras opcionales → Modo de bajo consumo de recursos** libera las imágenes de Inicio en segundo plano y actualiza los datos del equipo cada 3 s. Los FPS, el tiempo de fotograma y los atajos del mando mantienen su ritmo habitual.
+- **Perfiles por juego** para Steam y procesos de juego indicados manualmente, incluso si se inician desde Epic Games Launcher. Guarda la resolución, el HDR, el límite de FPS y el audio en el menú de la sesión.
 - El audio va a la TV (o a cualquier salida) y vuelve después
 - [Control de la TV por la red](docs/GUIDE.es-ES.md#control-de-la-tv): Samsung Tizen con búsqueda de TV, confirmación de encendido y selección automática de HDMI; Google TV / Android TV con comandos opcionales y reposo al volver al PC
 - Abre **Steam Big Picture**, **Playnite a pantalla completa** o el **modo Xbox**, y envía Steam a la bandeja al volver al PC

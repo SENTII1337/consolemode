@@ -37,6 +37,12 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      zmiany pliku ustawień i umożliwić ponowny odczyt z poziomu menu.
    - [x] Zachować tożsamość znikającego TV i jego tryb obrazu. Rozdzielić
      zapamiętane listy trybów różnych monitorów po zmianie numeracji Windows.
+   - [x] Ograniczyć przywracanie do ekranów objętych kopią. Sprawdzić stan
+     przed odczekaniem i ponowić odczyt, jeśli sterownik wciąż stosuje zmiany.
+   - [x] Po błędzie odczytu ustawień wstrzymać automatyczny start przed
+     wybudzeniem TV. Wstrzymać edycje na czas odświeżania i przełączenia.
+   - [x] Ponownie sprawdzić położenie ekranu przy otwieraniu aplikacji
+     i menu sesji. Pozostawić dostęp do przywracania po odłączeniu TV.
 2. **Bezpieczeństwo**
    - [x] Ograniczyć rozmiar i czas odczytu polecenia lokalnego API, wyłączyć
      odpytywanie konfiguracji i przetestować osobny kanał Windows.
@@ -44,6 +50,8 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      instalacją. Odizolować pliki tymczasowe i ograniczyć czas oczekiwania.
    - [x] Rozdzielić tożsamość Samsung od nazwy wyświetlanej i adresu IP.
      Chronić migrację parowania i nie usuwać kluczy innych urządzeń.
+   - [x] Sprawdzić zależności bezpośrednie i przechodnie obu projektów
+     poleceniem `dotnet list <projekt> package --vulnerable --include-transitive`.
 3. **Wydajność**
    - [x] Sprawdzać gotowość TV i zapisywać układ bez wyliczania wszystkich
      rozdzielczości. Pominąć przełączenie przy zgodnym trybie ekranu głównego.
@@ -56,6 +64,10 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      Zachować czasy reakcji skrótów i zabezpieczenia obrazu.
    - [x] Wczytywać ustawienia raz przy uruchomieniu, odczytywać opisy i ikony
      na potrzeby widocznego okna oraz ograniczyć rozmiar buforów skalowania.
+   - [x] Dodać opcjonalne **Oszczędzanie zasobów**. Zwolnić grafiki
+     nieaktywnego okna i ograniczyć odczyty sprzętowe oraz baterii w grze.
+   - [ ] Porównać obciążenie całego procesu, czasy klatek i czas powrotu do menu
+     na tej samej scenie z trybem włączonym i wyłączonym.
 4. **Funkcje i interfejs**
    - [x] Przetestować ponowne wykrywanie TV i potwierdzanie stanu zasilania
      na symulowanych odpowiedziach urządzeń Samsung.
@@ -144,6 +156,29 @@ Odśwież ustawienia i urządzenia**. Zachowano wszystkie 117 i 69 trybów dwóc
 podłączonych monitorów w odczycie porównawczym. Na sprzęcie sprawdzić osobno
 wybudzanie TV, który znika z listy urządzeń Windows, oraz odbiór poleceń
 w trakcie faktycznego uruchamiania WinUI.
+
+Dziewiąty etap obejmuje przywracanie tylko właściwych ekranów, oczekiwanie
+na rzeczywistą gotowość TV i opcjonalne **System → Dodatkowe opcje →
+Oszczędzanie zasobów** (`98fc425`, `cc7feab`, `7089ac6`). Opcja jest
+domyślnie wyłączona. W symulacji minuty liczba odczytów podzespołów zmalała
+z 60 do 20. Nie zmieniono częstotliwości aktualizacji FPS przez RTSS ani
+obsługi skrótów. Po tym etapie przeszły 1524 testy.
+
+Dziesiąty etap obejmuje start po uszkodzeniu konfiguracji, wstrzymanie
+edycji, ponowne ustalenie położenia TV i dostęp do menu po odłączeniu
+ekranu (`da48cfd`, `9c89a7a`, `aba8785`, `f2c19b6`). Na Windows x64
+przeszło po 1547 testów Debug i Release, bez pominiętych przypadków.
+Kompilacje WinUI Release dla x64, x86 i ARM64 zakończyły się bez błędów
+i ostrzeżeń. Nie uruchamiano aplikacji na tych architekturach. W pięciu
+odczytach dwóch aktywnych ekranów pozycje i wymiary CCD oraz GDI były zgodne.
+Nie przenoszono okien użytkownika. Przy braku odpowiedzi w ciągu 750 ms
+menu otwiera się bez edycji rozdzielczości i HDR. Na sprzęcie sprawdzić
+powrót sterowania po ponownym podłączeniu TV i otwarciu menu.
+
+Sprawdzono 196 lokalnych odnośników w 14 plikach README i GUIDE.
+W ponownym przebiegu przeszło 12 testów PowerShell z symulowanym zapisem
+ustawień. W dniu 12.12.2026 polecenie NuGet nie zgłosiło znanych podatności
+w pakietach obu projektów. Powtórzyć sprawdzenie po zmianie zależności.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

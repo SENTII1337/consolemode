@@ -106,6 +106,7 @@ Configure shortcuts in System → Controller. Task View starts as Select + X (Cr
 - Hide the other screens by **disconnecting** them, **black overlays** or **DDC/CI**, all with Windows' own APIs: no third-party display or audio tool is bundled
 - Per-screen **resolution and refresh rate**, **HDR**, **VRR** and an **FPS limit** (RTSS) while you play
 - **FPS counter** over the game (RTSS) on a card in three sizes: FPS only, compact (CPU, GPU and RAM usage), detailed (clocks, GPU temperature and memory) or your own layout
+- **System → Optional extras → Low resource mode** releases Home images in the background and refreshes hardware data every 3 s. FPS, frame time and controller shortcuts keep their normal timing.
 - Audio goes to the TV (or any output) and comes back afterwards
 - [Network TV control](docs/GUIDE.md#tv-control): Samsung Tizen with TV discovery, power confirmation and automatic HDMI selection; Google TV / Android TV with optional commands and standby when returning to the PC
 - Launches **Steam Big Picture**, **Playnite fullscreen** or **Xbox** mode, and sends Steam to the tray when you go back to the PC
@@ -160,4 +161,4 @@ All the details in the [release notes](https://github.com/lippdev/consolemode/re
 
 ## Startup and background work
 
-Controller input reuses its buffers. Display refreshes share mode enumeration and write the optional cache only when it changes. Background artwork loads when the main window is first shown; controller wake capability is checked when opening System → Controller, and after enabling it. These changes keep the existing input intervals and display recovery behavior.
+Controller input reuses its buffers. Display refreshes enumerate supported modes once per monitor and only save changed lists. Home artwork loads when the window opens. Controller wake support is checked when you open **System → Controller** and after you enable it. [Performance checks](docs/PERFORMANCE.md) cover sampling, allocations and the optional low resource mode.

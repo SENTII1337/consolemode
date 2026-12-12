@@ -99,6 +99,8 @@ Le raccourci manette pour revenir au PC fonctionne seulement après sa configura
 - Masquer les autres écrans en les **déconnectant**, avec des **écrans noirs** ou par **DDC/CI**, uniquement avec les API de Windows : aucun outil tiers d'affichage ou de son n'est inclus
 - **Résolution et fréquence** par écran, **HDR**, **VRR** et **limite de FPS** (RTSS) pendant que vous jouez
 - **Compteur de FPS** par-dessus le jeu (RTSS) sur une carte en trois tailles : FPS seulement, compact (utilisation CPU, GPU et RAM), détaillé (fréquences, température et mémoire du GPU) ou votre propre disposition
+- **Système → Options supplémentaires → Économie de ressources** libère les images de l’accueil en arrière-plan et actualise les données matérielles toutes les 3 s. Les FPS, le temps par image et les raccourcis gardent leur rythme habituel.
+- **Profils par jeu** pour Steam et les processus de jeu indiqués manuellement, y compris via Epic Games Launcher. Enregistrez la résolution, le HDR, la limite de FPS et le son dans le menu de session.
 - Le son passe sur la TV (ou n'importe quelle sortie) et revient ensuite
 - [Contrôle de la TV par le réseau](docs/GUIDE.fr-FR.md#contrôle-de-la-tv) : Samsung Tizen avec recherche de TV, confirmation d’allumage et choix automatique de HDMI ; Google TV / Android TV avec commandes facultatives et veille au retour sur le PC
 - Lance **Steam Big Picture**, **Playnite en plein écran** ou le mode **Xbox**, et réduit Steam dans la zone de notification quand vous revenez au PC

@@ -99,6 +99,8 @@ Die Controller-Tastenkombination für die Rückkehr funktioniert erst nach der E
 - Andere Bildschirme ausblenden durch **Trennen**, **schwarze Bildschirme** oder **DDC/CI**, alles mit den Windows-eigenen APIs: Es werden keine Bildschirm- oder Audio-Tools von Drittanbietern mitgeliefert
 - **Auflösung und Bildwiederholrate** pro Bildschirm, **HDR**, **VRR** und eine **FPS-Begrenzung** (RTSS) während du spielst
 - **FPS-Anzeige** über dem Spiel (RTSS) als Kachel in drei Größen: Nur FPS, Kompakt (CPU-, GPU- und RAM-Auslastung), Detailliert (Taktraten, GPU-Temperatur und Speicher) oder dein eigenes Layout
+- **System → Optionale Extras → Ressourcensparmodus** gibt die Bilder der inaktiven Startseite frei und aktualisiert Hardwaredaten alle 3 s. FPS, Framezeit und Controller-Kürzel behalten ihren gewohnten Takt.
+- **Spielprofile** für Steam und manuell gewählte Spielprozesse, auch bei einem Start über den Epic Games Launcher. Speichere Auflösung, HDR, FPS-Limit und Audio im Sitzungsmenü.
 - Der Ton geht an den Fernseher (oder einen beliebigen Ausgang) und kommt danach zurück
 - [Fernsehersteuerung über das Netzwerk](docs/GUIDE.de-DE.md#fernsehersteuerung): Samsung Tizen mit Fernseher-Suche, Einschaltbestätigung und automatischer HDMI-Wahl; Google TV / Android TV mit optionalen Befehlen und Standby bei der Rückkehr zum PC
 - Startet **Steam Big Picture**, **Playnite im Vollbild** oder den **Xbox-Modus** und minimiert Steam in den Infobereich, wenn du zum PC zurückkehrst
