@@ -23,7 +23,7 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
 ## Priorytety
 
 1. **Stabilność i odzyskiwanie**
-   - [ ] Cofnąć zmianę ekranów także wtedy, gdy okno potwierdzenia nie może się otworzyć.
+   - [x] Cofnąć zmianę ekranów także wtedy, gdy okno potwierdzenia nie może się otworzyć.
      Nie wykonywać spóźnionych operacji po upływie limitu kolejkowania.
    - [ ] Chronić zapis ustawień i kopii. Sprawdzić niepełne dane, stare formaty
      i ponowne próby po błędach zapisu lub odtwarzania.

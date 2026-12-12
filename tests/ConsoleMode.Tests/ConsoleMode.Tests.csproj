@@ -57,6 +57,7 @@
     <Compile Include="../../src/ConsoleMode/Services/IconPixels.cs" Link="IconPixels.cs" />
     <Compile Include="../../src/ConsoleMode/Services/TaskViewKeys.cs" Link="TaskViewKeys.cs" />
     <Compile Include="../../src/ConsoleMode/Services/UiScale.cs" Link="UiScale.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/UiDispatch.cs" Link="UiDispatch.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControlFsLocator.cs" Link="ControlFsLocator.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControlFsRelease.cs" Link="ControlFsRelease.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SteamShutdown.cs" Link="SteamShutdown.cs" />

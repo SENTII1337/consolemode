@@ -769,14 +769,23 @@ public partial class MainViewModel : ObservableObject
     private bool ConfirmOnGameScreen(ScreenRect? gameScreen)
     {
         ConfirmWindow? window = null;
-        RunOnUi(() =>
+        var shown = TryRunOnUi(() =>
         {
             window = new ConfirmWindow(gameScreen, ConfirmSeconds);
             window.ShowPrompt();
         });
-        if (window is null) return true; // could not show the prompt: don't block the user
-        var answer = window.Result;
-        var confirmed = answer.Wait(TimeSpan.FromSeconds(ConfirmSeconds + 10)) && answer.Result;
+        var answer = window?.Result;
+        if (!shown || window is null || answer is null || !answer.Wait(TimeSpan.FromSeconds(ConfirmSeconds + 10)))
+        {
+            // The UI can resume midway through ShowPrompt after the worker has given up.
+            _dispatcher.TryEnqueue(() =>
+            {
+                if (window is { Result.IsCompleted: false }) window.Close();
+            });
+            AppLog.Write("Confirmação na tela de jogo: janela indisponível ou sem resposta; restaurando");
+            return false;
+        }
+        var confirmed = answer.Result;
         AppLog.Write($"Confirmação na tela de jogo: {(confirmed ? "sim" : "não")} ({window.AnsweredBy})");
         return confirmed;
     }
@@ -899,32 +908,23 @@ public partial class MainViewModel : ObservableObject
         _loopCts = null;
     }
 
-    private void RunOnUi(Action action)
+    private void RunOnUi(Action action) => TryRunOnUi(action, keepQueued: true);
+
+    private bool TryRunOnUi(Action action, bool keepQueued = false)
     {
-        if (_dispatcher.HasThreadAccess)
+        try
         {
-            action();
-            return;
+            if (_dispatcher.HasThreadAccess)
+            {
+                action();
+                return true;
+            }
+            if (UiDispatch.TryRun(callback => _dispatcher.TryEnqueue(() => callback()), action, TimeSpan.FromSeconds(10), keepQueued))
+                return true;
+            AppLog.Write("UI: fila indisponível ou ação não concluída em 10 s");
         }
-
-        using var done = new ManualResetEventSlim();
-        Exception? error = null;
-        var queued = _dispatcher.TryEnqueue(() =>
-        {
-            try { action(); }
-            catch (Exception ex) { error = ex; }
-            finally { done.Set(); }
-        });
-        if (!queued)
-        {
-            action();
-            return;
-        }
-
-        if (!done.Wait(TimeSpan.FromSeconds(10)))
-            AppLog.Write("UI: ação na thread de UI não terminou em 10s");
-        if (error is not null)
-            AppLog.Write($"UI: {error}");
+        catch (Exception ex) { AppLog.Write($"UI: {ex}"); }
+        return false;
     }
 
     private AppConfig BuildConfig()

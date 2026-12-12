@@ -230,8 +230,15 @@ public sealed partial class ConsoleEngine
 
         if (confirmScreen is not null)
         {
-            Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: true);
-            if (!confirmScreen(State.FocusMonitorRect))
+            // Never confirm a cached rectangle on a different screen during a mode change.
+            if (!Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false))
+            {
+                RequireGameScreen(saved.FocusMonitor);
+                config = FollowFocusRename(saved, config);
+                if (!Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false))
+                    throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
+            }
+            if (State.FocusMonitorRect is not { Width: > 0, Height: > 0 } || !confirmScreen(State.FocusMonitorRect))
             {
                 AppLog.Write("Start: tela de jogo não confirmada; restaurando");
                 throw new OperationCanceledException(LocalizationService.Get("GameScreenNotConfirmed"));

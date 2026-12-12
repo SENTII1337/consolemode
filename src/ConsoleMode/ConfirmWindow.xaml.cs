@@ -34,7 +34,6 @@ public sealed partial class ConfirmWindow : Window
         _secondsLeft = seconds;
         CountdownBar.Maximum = seconds;
         UpdateCountdown();
-        LocalizationService.LanguageChanged += OnLanguageChanged;
 
         var hwnd = WindowNative.GetWindowHandle(this);
         var appWindow = AppWindow.GetFromWindowId(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd));
@@ -94,6 +93,7 @@ public sealed partial class ConfirmWindow : Window
             _controller.Dispose();
             _result.TrySetResult(false);
         };
+        LocalizationService.LanguageChanged += OnLanguageChanged;
     }
 
     /// <summary>Show the prompt above the menu and give its default button keyboard focus.</summary>

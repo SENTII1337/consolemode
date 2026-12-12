@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Revert a new display setup if the confirmation window cannot open, the game screen disappears or the interface stops responding. (PR pending)
+
 - Add a Polish README covering Samsung setup, controller navigation, installation and building; link it from the other README translations. (PR pending)
 
 - Reuse controller sampling and mouse buffers, remove HID shortcut snapshots, share display mode enumeration and batch optional cache writes. Defer controller wake checks and artwork until their UI is needed, and coalesce concurrent requests. (PR pending)

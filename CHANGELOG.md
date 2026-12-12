@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Reverter o novo ajuste das telas se a confirmação não abrir, a tela de jogo desaparecer ou a interface parar de responder. (PR pendente)
+
 - Adicionar README em polonês sobre configuração da Samsung, navegação pelo controle, instalação e compilação, com links nas outras traduções do README. (PR pendente)
 
 - Reutilizar buffers de leitura do controle e do mouse, remover cópias de estados dos atalhos HID, compartilhar a enumeração de modos de tela e agrupar as gravações do cache opcional. Adiar a consulta de despertar pelo controle e o fundo até abrir a interface correspondente, agrupando solicitações simultâneas. (PR pendente)

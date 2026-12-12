@@ -6,6 +6,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 > **Desde a 1.7.0 o app só tem a interface Console.** Itens antigos deste roteiro que falam da interface Desktop, de "Ajustes" ou do "modo PC" valem para a aba **Sistema** (ou não se aplicam mais, como o botão "Modo desktop" e a opção Interface). O roteiro da interface única e do tour está em "Interface única e tour guiado", no fim.
 
+## Confirmação de imagem e recuperação da interface
+
+- [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.
+- [ ] Durante a troca de modo, desconectar a TV antes da confirmação. Conferir que a janela não aparece em outro monitor e que a mesa volta sem abrir o jogo.
+- [ ] Com o depurador, atrasar só a thread de interface por mais de 10 s antes de criar a confirmação. Soltar a thread e conferir a restauração, sem janela atrasada, cortinas presas ou exceção ao sair.
+- [ ] Com a janela já aberta, atrasar a interface além do limite de resposta. Conferir que a janela fecha ao retomar e que não fica um controle navegando nela.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.
