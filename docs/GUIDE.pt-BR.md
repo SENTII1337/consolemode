@@ -153,6 +153,8 @@ O Console Mode pode alterar a opção de VRR do Windows. Para melhor resultado, 
 
 ### Limite de FPS (RTSS)
 
+Se o limite não voltar, confira o RTSS e escolha **Restaurar setup** na bandeja. O Console Mode mantém `backup_rtss_fps.json` até confirmar o limite e o estado ligado ou desligado do limitador. O app tenta de novo na próxima abertura.
+
 Limita a taxa de quadros global durante o modo console (útil em TV 60 Hz). Exige RTSS instalado e em execução. O limite anterior volta ao sair.
 
 ## Limitações

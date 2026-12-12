@@ -29,7 +29,7 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      i ponowne próby po błędach zapisu lub odtwarzania.
    - [ ] Przywracać HDR i VRR po awarii z uwzględnieniem tożsamości ekranu
      oraz pozostałych ustawień DirectX. Nie zmieniać obcego monitora.
-   - [ ] Ograniczyć czas oczekiwania na programy pomocnicze. Zachować kopię RTSS
+   - [x] Ograniczyć czas oczekiwania na programy pomocnicze. Zachować kopię RTSS
      po przerwanym nakładaniu limitu lub nieudanej próbie przywrócenia.
    - [ ] Sprawdzić powtórne żądania zatrzymania, ostatni cykl obserwacji gry
      i komunikaty po częściowym odzyskaniu pulpitu.

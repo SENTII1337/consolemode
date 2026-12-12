@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO.MemoryMappedFiles;
-using System.Text.Json;
 using ConsoleMode.Models;
 
 namespace ConsoleMode.Services;
@@ -44,104 +43,29 @@ public sealed class RtssService
         }
     }
 
-    public OperationResult Enable(int fpsLimit, ConsoleRuntimeState state)
-    {
-        if (fpsLimit <= 0) return new OperationResult { Success = false };
-        if (!IsInstalled)
-            return new OperationResult { Success = false, Message = "RivaTuner Statistics Server nao encontrado. Instale via MSI Afterburner para usar limite de FPS." };
-        if (!AppPaths.HasRtssCli)
-            return new OperationResult { Success = false, Message = "rtss-cli.exe nao encontrado. Execute build\\Get-RtssCli.ps1." };
-        if (!EnsureRunning())
-            return new OperationResult { Success = false, Message = "Nao foi possivel iniciar o RivaTuner Statistics Server." };
-        if (!Backup(state))
-            return new OperationResult { Success = false, Message = "Nao foi possivel ler as configuracoes atuais do RTSS." };
+    private RtssLimitSession? _limits;
+    private RtssLimitSession Limits => _limits ??= new RtssLimitSession(AppPaths.BackupRtssFpsFile,
+        () => IsReady && EnsureRunning(), args => ProcessRunner.RunCapture(AppPaths.RtssCliPath, args));
 
-        try
-        {
-            Cli("limit:set", fpsLimit.ToString());
-            Cli("limiter:set", "1");
-            state.FpsLimit = fpsLimit;
-            state.RtssLimitApplied = true;
-            return new OperationResult { Success = true, Message = $"Limite de FPS global definido para {fpsLimit} via RTSS." };
-        }
-        catch (Exception ex)
-        {
-            state.RtssBackup = null;
-            return new OperationResult { Success = false, Message = $"Falha ao aplicar limite no RTSS: {ex.Message}" };
-        }
-    }
+    public bool RestorePending => Limits.RestorePending;
 
-    /// <summary>
-    /// Mid-session change from the session menu. Backs the user's settings up only the first
-    /// time (Enable may already have), so Restore still puts back what they had. 0 = no limit.
-    /// </summary>
     public OperationResult SetLimit(int fpsLimit, ConsoleRuntimeState state)
     {
-        if (!IsReady || !EnsureRunning())
-            return new OperationResult { Success = false, Message = "RTSS indisponível." };
-        if (SessionMenuMath.NeedsRtssBackup(state.RtssLimitApplied) && !Backup(state))
-            return new OperationResult { Success = false, Message = "Nao foi possivel ler as configuracoes atuais do RTSS." };
         try
         {
-            if (fpsLimit > 0)
-            {
-                Cli("limit:set", fpsLimit.ToString());
-                Cli("limiter:set", "1");
-            }
-            else
-            {
-                Cli("limiter:set", "0");
-            }
-            state.FpsLimit = fpsLimit;
-            state.RtssLimitApplied = true;
+            Limits.SetLimit(fpsLimit, state);
             return new OperationResult { Success = true };
         }
         catch (Exception ex)
         {
-            return new OperationResult { Success = false, Message = ex.Message };
+            return new OperationResult { Success = false, Message = $"Falha ao aplicar limite no RTSS: {ex.Message}" };
         }
     }
 
     public void Restore(ConsoleRuntimeState state)
     {
-        var hasFile = File.Exists(AppPaths.BackupRtssFpsFile);
-        if (!state.RtssLimitApplied && !hasFile) return;
-
-        var backup = state.RtssBackup;
-        if (backup is null && hasFile)
-        {
-            try { backup = JsonSerializer.Deserialize<RtssBackup>(File.ReadAllText(AppPaths.BackupRtssFpsFile), JsonUtil.Options); }
-            catch { /* ignore */ }
-        }
-
-        try
-        {
-            if (AppPaths.HasRtssCli && EnsureRunning())
-            {
-                if (backup is not null)
-                {
-                    Cli("limit:set", backup.FramerateLimit.ToString());
-                    Cli("limiter:set", backup.LimiterEnabled ? "1" : "0");
-                }
-                else
-                {
-                    Cli("limiter:set", "0");
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Nao foi possivel restaurar RTSS: {ex.Message}");
-        }
-        finally
-        {
-            state.RtssLimitApplied = false;
-            state.RtssBackup = null;
-            if (hasFile)
-            {
-                try { File.Delete(AppPaths.BackupRtssFpsFile); } catch { /* ignore */ }
-            }
-        }
+        try { Limits.Restore(state); }
+        catch (Exception ex) { AppLog.Write($"RTSS: restauração pendente: {ex.Message}"); }
     }
 
     /// <summary>
@@ -381,31 +305,4 @@ public sealed class RtssService
 
     private static unsafe bool IsOwner(byte* entry, byte[] owner) =>
         new ReadOnlySpan<byte>(entry + EntryOwner, owner.Length + 1).SequenceEqual([.. owner, (byte)0]);
-
-    private bool Backup(ConsoleRuntimeState state)
-    {
-        if (!AppPaths.HasRtssCli || !EnsureRunning()) return false;
-        try
-        {
-            var limitRaw = Cli("limit:get");
-            var limiterRaw = Cli("limiter:get");
-            if (!int.TryParse(limitRaw, out var limit)) return false;
-            var limiterOn = limiterRaw == "1" || (int.TryParse(limiterRaw, out var n) && n != 0);
-            var backup = new RtssBackup
-            {
-                FramerateLimit = limit,
-                LimiterEnabled = limiterOn,
-                SavedAt = DateTime.Now.ToString("o")
-            };
-            state.RtssBackup = backup;
-            File.WriteAllText(AppPaths.BackupRtssFpsFile, JsonSerializer.Serialize(backup, JsonUtil.Options));
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private static string Cli(params string[] args) => ProcessRunner.RunCapture(AppPaths.RtssCliPath, args);
 }

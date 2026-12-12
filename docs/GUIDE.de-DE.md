@@ -145,6 +145,8 @@ Console Mode kann die Windows-Einstellung zur VRR-Optimierung umschalten. Für b
 
 ### FPS-Begrenzung (RTSS)
 
+Wenn das Limit nicht wiederhergestellt wurde, prüfe RTSS und wähle **Konfiguration wiederherstellen** im Infobereich. Console Mode behält `backup_rtss_fps.json`, bis das Limit und der Ein/Aus-Status bestätigt sind. Beim nächsten Start versucht die App es erneut.
+
 Begrenzt die Bildrate global, solange der Konsolenmodus läuft (praktisch bei einem 60-Hz-Fernseher). Dafür muss RTSS installiert sein und laufen. Beim Beenden wird die vorherige Begrenzung wiederhergestellt.
 
 ## Einschränkungen

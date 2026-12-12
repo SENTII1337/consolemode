@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Keep the original RTSS frame limit and limiter state until both are confirmed, including after a partial change or a restart. Report failed restores and allow retry from the tray. (PR pending)
+
 - Enforce helper timeouts while reading output, cap diagnostics and read controller wake information asynchronously with the system PowerShell. (PR pending)
 
 - Write settings and session backups through temporary files. Load the previous settings if JSON is damaged, warn before play and keep the unreadable file on repair. Skip unchanged saves. (PR pending)

@@ -24,6 +24,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Abrir Sistema → Controle e conferir a consulta de despertar. Com PowerShell restrito, esperar uma indicação de indisponibilidade sem bloquear o menu. Não alterar a política do Windows.
 - [ ] Com RTSS instalado, verificar leitura e alteração do limite. Em um perfil de teste com o auxiliar sem resposta, confirmar que a restauração continua após o limite de tempo e não ficam processos auxiliares presos.
 
+## Recuperação do limite do RTSS
+
+- [ ] Anotar o limite global e o estado do limitador. Iniciar uma sessão, mudar o limite pelo menu e por um perfil, voltar ao PC e confirmar os dois valores originais. Repetir com o limitador inicialmente desativado.
+- [ ] Interromper só o Console Mode durante uma sessão de teste. Deixar o auxiliar do RTSS indisponível e reabrir. Conferir o aviso, a volta das telas e a permanência de `backup_rtss_fps.json`.
+- [ ] Disponibilizar o auxiliar e usar **Restaurar setup** na bandeja. A cópia deve desaparecer apenas após a leitura confirmar ambos os valores. Repetir reabrindo o app sem `session.json`.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

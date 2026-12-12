@@ -145,6 +145,8 @@ Console Mode peut activer ou désactiver le paramètre Windows de fréquence d'a
 
 ### Limite de FPS (RTSS)
 
+Si la limite n’est pas rétablie, vérifiez RTSS et choisissez **Restaurer la configuration** dans la zone de notification. Console Mode conserve `backup_rtss_fps.json` jusqu’à confirmation de la limite et de l’état du limiteur. Il réessaie au prochain démarrage.
+
 Plafonne la fréquence d'images globale pendant le mode console (utile sur une TV 60 Hz). Nécessite RTSS installé et lancé. La limite précédente est rétablie à la sortie.
 
 ## Limitations

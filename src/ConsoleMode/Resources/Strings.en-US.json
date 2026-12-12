@@ -366,6 +366,7 @@
   "EstimatedModeSuffix": " (estimated)",
   "UpdateAssetMissing": "This release doesn't have a verifiable asset for this installation type.",
   "UpdateHashMismatch": "The downloaded file's SHA-256 does not match the digest published by GitHub.",
+  "RtssRestorePending": "The original FPS limit could not be verified. Check RTSS and choose Restore setup from the tray to retry.",
   "RestoreSuccess": "Your displays are back to normal.",
   "SessionRecovered": "The last session didn't end properly (the app closed or the PC shut down halfway). Your displays, audio, icons and pointer were restored.",
   "SessionJournalFailed": "Couldn't write the session journal to the data folder ({0}). Without it there would be no way back after a crash, so nothing was changed.",

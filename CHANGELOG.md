@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Guardar o limite de FPS e o estado do limitador do RTSS até confirmar os dois, inclusive após alteração parcial ou reinício. Avisar quando a restauração falhar e permitir nova tentativa pela bandeja. (PR pendente)
+
 - Respeitar o tempo limite dos processos auxiliares mesmo durante a leitura da saída, limitar diagnósticos e consultar o despertar pelo controle de forma assíncrona com o PowerShell do sistema. (PR pendente)
 
 - Gravar configurações e cópias da sessão em arquivos temporários antes da troca. Carregar a cópia anterior quando o JSON estiver danificado, avisar antes de jogar e preservar o arquivo original ao salvar. Evitar gravações repetidas. (PR pendente)

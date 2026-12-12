@@ -501,8 +501,8 @@ public sealed class ConsoleRuntimeState
 
 public sealed class RtssBackup
 {
-    public int FramerateLimit { get; set; }
-    public bool LimiterEnabled { get; set; }
+    [JsonRequired] public int FramerateLimit { get; set; }
+    [JsonRequired] public bool LimiterEnabled { get; set; }
     public string SavedAt { get; set; } = "";
 }
 

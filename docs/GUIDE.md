@@ -153,6 +153,8 @@ Console Mode can toggle the Windows VRR optimize setting. For best results, also
 
 ### FPS limit (RTSS)
 
+If restoring the limit fails, check RTSS and choose **Restore setup** in the tray. Console Mode keeps `backup_rtss_fps.json` until it verifies the limit and the limiter’s on/off state. It also retries when you next open the app.
+
 Cap the global frame rate while console mode runs (helpful on a 60 Hz TV). Requires RTSS installed and running. The previous limit is restored when you exit.
 
 ## Limitations

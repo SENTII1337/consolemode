@@ -78,7 +78,7 @@ public sealed partial class ConsoleEngine
         State.CachedXboxHandle = 0;
         State.AudioWatchComplete = false;
         State.BigPictureWatchActive = false;
-        State.FpsLimit = config.FpsLimit;
+        State.FpsLimit = 0;
         State.RtssBackup = null;
         State.RtssLimitApplied = false;
         State.GameProfiles = [.. config.GameProfiles];
@@ -247,7 +247,7 @@ public sealed partial class ConsoleEngine
 
         if (config.FpsLimit > 0 && Rtss.IsReady)
         {
-            var rtss = Rtss.Enable(config.FpsLimit, State);
+            var rtss = Rtss.SetLimit(config.FpsLimit, State);
             if (!rtss.Success && !string.IsNullOrWhiteSpace(rtss.Message))
                 AppLog.Write(rtss.Message);
         }
@@ -578,6 +578,8 @@ public sealed partial class ConsoleEngine
         var journal = SessionJournal.Read(AppPaths.SessionJournalFile);
         if (journal is null)
         {
+            // RTSS can still need a retry after the display journal was cleared.
+            Rtss.Restore(State);
             // A file that can't be read can't be used either: drop it so it doesn't come back every start.
             try { SessionJournal.Delete(AppPaths.SessionJournalFile); } catch { /* not there */ }
             return false;
@@ -585,6 +587,7 @@ public sealed partial class ConsoleEngine
 
         if (!SessionJournal.ShouldRecover(journal))
         {
+            Rtss.Restore(State);
             // A screen that never comes back (a TV unplugged for good) must not restore the desk on every start.
             AppLog.Write($"Recuperação: desistindo depois de {journal.RecoveryAttempts} tentativas; diário apagado");
             try { SessionJournal.Delete(AppPaths.SessionJournalFile); } catch { /* not there */ }

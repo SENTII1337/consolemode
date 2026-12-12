@@ -145,6 +145,8 @@ Console Mode puede activar o desactivar el ajuste de optimización de VRR de Win
 
 ### Límite de FPS (RTSS)
 
+Si el límite no se restaura, revisa RTSS y elige **Restaurar pantallas** en la bandeja. Console Mode conserva `backup_rtss_fps.json` hasta confirmar el límite y si el limitador estaba activado. Lo vuelve a intentar al iniciar la aplicación.
+
 Limita la tasa de fotogramas global mientras el modo consola está en marcha (útil en una TV de 60 Hz). Requiere RTSS instalado y en ejecución. El límite anterior se restaura al salir.
 
 ## Limitaciones
