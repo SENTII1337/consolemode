@@ -26,7 +26,7 @@ public partial class MainViewModel
         CanEnableControllerWake = false;
         ControllerWakeStatus = LocalizationService.Get("ControllerWakeChecking");
         ControllerWakeValue = ControllerWakeStatus;
-        _wakeDevices = await Task.Run(ControllerWakeService.Read);
+        _wakeDevices = await Task.Run(ControllerWakeService.ReadAsync);
         _wakeChecked = true;
         CanEnableControllerWake = true;
         RefreshControllerWakeText();

@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Enforce helper timeouts while reading output, cap diagnostics and read controller wake information asynchronously with the system PowerShell. (PR pending)
+
 - Write settings and session backups through temporary files. Load the previous settings if JSON is damaged, warn before play and keep the unreadable file on repair. Skip unchanged saves. (PR pending)
 
 - Revert a new display setup if the confirmation window cannot open, the game screen disappears or the interface stops responding. (PR pending)

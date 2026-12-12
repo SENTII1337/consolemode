@@ -19,6 +19,11 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Com o app fechado, truncar apenas o `config.json` de teste. Reabrir, conferir o aviso no idioma escolhido e confirmar a tela antes de jogar. Ao salvar, verificar a cópia íntegra e o arquivo `config.json.invalid-…`.
 - [ ] Bloquear a leitura do arquivo de teste em outro editor. Verificar o aviso e a recusa de salvar sobre ele. Liberar e atualizar as configurações. Repetir com as duas cópias ilegíveis.
 
+## Processos auxiliares
+
+- [ ] Abrir Sistema → Controle e conferir a consulta de despertar. Com PowerShell restrito, esperar uma indicação de indisponibilidade sem bloquear o menu. Não alterar a política do Windows.
+- [ ] Com RTSS instalado, verificar leitura e alteração do limite. Em um perfil de teste com o auxiliar sem resposta, confirmar que a restauração continua após o limite de tempo e não ficam processos auxiliares presos.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

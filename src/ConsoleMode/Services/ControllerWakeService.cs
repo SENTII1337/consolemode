@@ -9,16 +9,17 @@ namespace ConsoleMode.Services;
 /// </summary>
 public static class ControllerWakeService
 {
-    private const string PowerShell = "powershell.exe";
+    private static readonly string PowerShell = Path.Combine(Environment.SystemDirectory,
+        "WindowsPowerShell", "v1.0", "powershell.exe");
 
     /// <summary>The controller-related devices that can wake the PC, or null when they couldn't be read.</summary>
-    public static List<WakeDevice>? Read()
+    public static async Task<List<WakeDevice>?> ReadAsync()
     {
         try
         {
-            var json = ProcessRunner.RunCapture(PowerShell,
-                ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", ControllerWake.Encode(ControllerWake.QueryScript)],
-                timeoutMs: 20000);
+            var json = await ProcessRunner.RunCaptureAsync(PowerShell,
+                ["-NoProfile", "-NonInteractive", "-EncodedCommand", ControllerWake.Encode(ControllerWake.QueryScript)],
+                timeoutMs: 20000).ConfigureAwait(false);
             return ControllerWake.Relevant(ControllerWake.Parse(json));
         }
         catch (Exception ex)
@@ -40,7 +41,7 @@ public static class ControllerWakeService
             using var process = Process.Start(new ProcessStartInfo
             {
                 FileName = PowerShell,
-                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand {ControllerWake.Encode(script)}",
+                Arguments = $"-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand {ControllerWake.Encode(script)}",
                 UseShellExecute = true,
                 Verb = "runas",
                 WindowStyle = ProcessWindowStyle.Hidden

@@ -359,6 +359,7 @@
   "ShortcutDescription": "Startet den Konsolenmodus mit einem Klick",
   "ShortcutUnavailable": "WScript.Shell ist in dieser Windows-Version nicht verfügbar.",
   "UnknownExecutablePath": "Der Pfad zur ausführbaren Datei ist unbekannt.",
+  "ProcessOutputTooLarge": "Die Antwort von {0} ist zu groß zum Lesen.",
   "ProcessTimeout": "Zeitüberschreitung bei {0}: {1}",
   "ProcessFailure": "{0} fehlgeschlagen ({1}): {2}",
   "CachedModeSuffix": " (zwischengespeichert)",

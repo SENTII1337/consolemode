@@ -359,6 +359,7 @@
   "ShortcutDescription": "Включает режим консоли в один клик",
   "ShortcutUnavailable": "WScript.Shell недоступен в этой версии Windows.",
   "UnknownExecutablePath": "Путь к исполняемому файлу неизвестен.",
+  "ProcessOutputTooLarge": "Ответ программы {0} слишком большой для чтения.",
   "ProcessTimeout": "{0}: превышено время ожидания ({1})",
   "ProcessFailure": "{0}: ошибка ({1}): {2}",
   "CachedModeSuffix": " (из кэша)",

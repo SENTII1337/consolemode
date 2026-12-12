@@ -359,6 +359,7 @@
   "ShortcutDescription": "Entra en modo consola con un clic",
   "ShortcutUnavailable": "WScript.Shell no está disponible en esta versión de Windows.",
   "UnknownExecutablePath": "No se conoce la ruta del ejecutable.",
+  "ProcessOutputTooLarge": "La respuesta de {0} es demasiado grande para leerla.",
   "ProcessTimeout": "{0} agotó el tiempo de espera: {1}",
   "ProcessFailure": "{0} falló ({1}): {2}",
   "CachedModeSuffix": " (en caché)",

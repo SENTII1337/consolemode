@@ -359,6 +359,7 @@
   "ShortcutDescription": "Uruchamia tryb konsoli jednym kliknięciem",
   "ShortcutUnavailable": "WScript.Shell jest niedostępny w tej wersji Windows.",
   "UnknownExecutablePath": "Nieznana ścieżka pliku wykonywalnego.",
+  "ProcessOutputTooLarge": "Odpowiedź programu {0} jest zbyt duża do odczytania.",
   "ProcessTimeout": "{0}: upłynął limit czasu: {1}",
   "ProcessFailure": "{0} zakończył się błędem ({1}): {2}",
   "CachedModeSuffix": " (z pamięci)",

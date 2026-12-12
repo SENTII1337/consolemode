@@ -5,33 +5,40 @@ namespace ConsoleMode.Services;
 
 public static class ProcessRunner
 {
-    public static int Run(string fileName, IEnumerable<string> arguments, int timeoutMs = 20000)
-    {
-        var psi = new ProcessStartInfo
-        {
-            FileName = fileName,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
-        foreach (var arg in arguments)
-        {
-            psi.ArgumentList.Add(arg);
-        }
+    // Helpers return a small integer, "OK", or a JSON list of controller adapters.
+    internal const int MaxOutputChars = 256 * 1024;
+    private const int MaxErrorChars = 4096;
 
-        using var process = new Process { StartInfo = psi };
-        process.Start();
-        if (!process.WaitForExit(timeoutMs))
+    public static int Run(string fileName, IEnumerable<string> arguments, int timeoutMs = 20000) =>
+        RunAsync(fileName, arguments, timeoutMs, capture: false).GetAwaiter().GetResult().ExitCode;
+
+    public static string RunCapture(string fileName, IEnumerable<string> arguments, int timeoutMs = 8000) =>
+        RunCaptureAsync(fileName, arguments, timeoutMs).GetAwaiter().GetResult();
+
+    public static async Task<string> RunCaptureAsync(string fileName, IEnumerable<string> arguments,
+        int timeoutMs = 8000, CancellationToken token = default)
+    {
+        var result = await RunAsync(fileName, arguments, timeoutMs, capture: true, token).ConfigureAwait(false);
+        var name = Path.GetFileName(fileName);
+        if (result.Output.Length > MaxOutputChars)
+            throw new InvalidDataException(LocalizationService.Get("ProcessOutputTooLarge", name));
+
+        var stdout = result.Output.Trim();
+        if (result.ExitCode != 0 && stdout != "OK")
         {
-            try { process.Kill(true); } catch { /* ignore */ }
-            throw new TimeoutException(LocalizationService.Get("ProcessTimeout", Path.GetFileName(fileName), string.Join(' ', arguments)));
+            var msg = !string.IsNullOrWhiteSpace(result.Error) ? result.Error.Trim() : stdout;
+            if (msg.Length > MaxErrorChars) msg = msg[..MaxErrorChars] + "…";
+            if (string.IsNullOrWhiteSpace(msg)) msg = $"exit {result.ExitCode}";
+            throw new InvalidOperationException(LocalizationService.Get("ProcessFailure", name, result.ExitCode, msg));
         }
-        return process.ExitCode;
+        return stdout;
     }
 
-    public static string RunCapture(string fileName, IEnumerable<string> arguments, int timeoutMs = 8000)
+    private static async Task<(int ExitCode, string Output, string Error)> RunAsync(string fileName,
+        IEnumerable<string> arguments, int timeoutMs, bool capture, CancellationToken token = default)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(timeoutMs, Timeout.Infinite);
+        token.ThrowIfCancellationRequested();
         var psi = new ProcessStartInfo
         {
             FileName = fileName,
@@ -41,30 +48,45 @@ public static class ProcessRunner
             RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8
         };
-        foreach (var arg in arguments)
-        {
-            psi.ArgumentList.Add(arg);
-        }
+        foreach (var arg in arguments) psi.ArgumentList.Add(arg);
 
         using var process = new Process { StartInfo = psi };
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         process.Start();
-        var stdout = process.StandardOutput.ReadToEnd();
-        var stderr = process.StandardError.ReadToEnd();
-        if (!process.WaitForExit(timeoutMs))
+        deadline.CancelAfter(timeoutMs);
+        using var output = process.StandardOutput;
+        using var error = process.StandardError;
+        try
         {
-            try { process.Kill(true); } catch { /* ignore */ }
-            throw new TimeoutException(LocalizationService.Get("ProcessTimeout", Path.GetFileName(fileName), string.Join(' ', arguments)));
+            // Read both pipes concurrently. A helper may fill stderr before it writes any stdout.
+            // Include EOF in the deadline, even when a descendant inherited an open pipe.
+            var stdout = DrainAsync(output, capture ? MaxOutputChars : 0, deadline.Token);
+            var stderr = DrainAsync(error, capture ? MaxErrorChars : 0, deadline.Token);
+            await Task.WhenAll(process.WaitForExitAsync(deadline.Token), stdout, stderr)
+                .WaitAsync(deadline.Token).ConfigureAwait(false);
+            return (process.ExitCode, await stdout.ConfigureAwait(false), await stderr.ConfigureAwait(false));
         }
-
-        stdout = stdout.Trim();
-        if (process.ExitCode != 0 && stdout != "OK")
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         {
-            var msg = !string.IsNullOrWhiteSpace(stderr) ? stderr.Trim() : stdout;
-            if (string.IsNullOrWhiteSpace(msg)) msg = $"exit {process.ExitCode}";
-            throw new InvalidOperationException(LocalizationService.Get("ProcessFailure", Path.GetFileName(fileName), string.Join(' ', arguments), msg));
+            try { process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { /* already exited */ }
+            catch (Exception ex) { AppLog.Write($"Processo auxiliar: falha ao encerrar ({ex.GetType().Name})"); }
+            token.ThrowIfCancellationRequested();
+            throw new TimeoutException(LocalizationService.Get("ProcessTimeout", Path.GetFileName(fileName), $"{timeoutMs} ms"));
         }
+    }
 
-        return stdout;
+    private static async Task<string> DrainAsync(StreamReader reader, int limit, CancellationToken token)
+    {
+        var buffer = new char[4096];
+        var text = new StringBuilder();
+        int count;
+        while ((count = await reader.ReadAsync(buffer.AsMemory(), token).ConfigureAwait(false)) != 0)
+        {
+            // Keep one extra character to detect truncation. Never return partial JSON as a success.
+            if (limit > 0 && text.Length <= limit) text.Append(buffer, 0, Math.Min(count, limit + 1 - text.Length));
+        }
+        return text.ToString();
     }
 
     public static void StartDetached(string fileName, string? arguments = null)
@@ -74,6 +96,6 @@ public static class ProcessRunner
             FileName = fileName,
             Arguments = arguments ?? "",
             UseShellExecute = true
-        });
+        })?.Dispose();
     }
 }

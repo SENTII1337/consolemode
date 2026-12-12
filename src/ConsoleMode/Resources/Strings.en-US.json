@@ -359,6 +359,7 @@
   "ShortcutDescription": "Enters console mode with one click",
   "ShortcutUnavailable": "WScript.Shell is unavailable on this version of Windows.",
   "UnknownExecutablePath": "The executable path is unknown.",
+  "ProcessOutputTooLarge": "The response from {0} was too large to read.",
   "ProcessTimeout": "{0} timed out: {1}",
   "ProcessFailure": "{0} failed ({1}): {2}",
   "CachedModeSuffix": " (cached)",
