@@ -2,7 +2,7 @@
 
 Les détails qui ne tiennent pas dans le [README](../README.fr-FR.md).
 
-[English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · Français · [Русский](GUIDE.ru-RU.md)
+[English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · Français · [Русский](GUIDE.ru-RU.md) · [Polski](GUIDE.pl-PL.md)
 
 ## Vérification et raccourcis manette
 

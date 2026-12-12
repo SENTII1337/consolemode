@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Added a Polish guide covering the first TV session, Samsung pairing, game profiles, desktop recovery and local control. (PR pending)
+
 - Custom tiles show file names immediately and fetch descriptions with their icons while Home is active. Scrolling and changing settings no longer read executable metadata. A missing file still blocks its launch before the desktop changes. (PR pending)
 
 - Startup reads settings once for the language, opening and launcher list. Playnite and RTSS detection run in the background on load. Refresh keeps the selected custom tile and checks for newly available launchers. (PR pending)

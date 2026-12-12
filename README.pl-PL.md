@@ -49,7 +49,7 @@ Jeśli router zmieni adres IP, aplikacja może ponownie odnaleźć zapisany tele
 
 Do **samego wybudzania** możesz pozostawić MAC i usunąć IP telewizora. Wtedy aplikacja wysyła pakiet Wake-on-LAN, ale nie potwierdza włączenia ani nie wybiera HDMI. Automatyczne wyłączanie Samsunga po powrocie na PC nie jest zaimplementowane.
 
-Obsługa zależy od funkcji sieciowych danego modelu i jego oprogramowania. Protokół sprawdzano z Samsungiem Q77D; nie oznacza to zgodności z każdym telewizorem Tizen. Nieudane przygotowanie TV lub niedostępny ekran do grania zatrzymują rozpoczęcie sesji i powodują przywrócenie wykonanych zmian. Więcej opisuje [poradnik sterowania TV po angielsku](docs/GUIDE.md#tv-control).
+Obsługa zależy od funkcji sieciowych danego modelu i jego oprogramowania. Protokół sprawdzano z Samsungiem Q77D; nie oznacza to zgodności z każdym telewizorem Tizen. Nieudane przygotowanie TV lub niedostępny ekran do grania zatrzymują rozpoczęcie sesji i powodują przywrócenie wykonanych zmian. Więcej opisuje [poradnik sterowania telewizorem](docs/GUIDE.pl-PL.md#sterowanie-telewizorem).
 
 ## Przycisk PS / Xbox i menu na telewizorze
 
@@ -110,8 +110,8 @@ Tylko wybrane opcje wymagają zatwierdzenia uprawnień administratora. Instalato
 - Własne pliki `.exe` jako kafelki launcherów.
 - Eksplorator plików [ControlFS](https://github.com/nextestudios/ControlFS) i przeglądarka [JoyChromium](https://github.com/lippdev/joychromium) dostępne z menu sesji.
 - Opcjonalne wybudzanie PC padem, zależne od możliwości sprzętu i ustawień Windows.
-- Przywracanie konfiguracji po przerwaniu sesji lub awarii aplikacji.
-- Automatyzacja przez `consolemode://start`, `consolemode://stop`, `consolemode://menu` i [lokalne API sterowania opisane po angielsku](docs/GUIDE.md#local-control-api).
+- [Przywracanie konfiguracji po przerwaniu sesji lub awarii aplikacji](docs/GUIDE.pl-PL.md#odzyskiwanie-pulpitu).
+- Automatyzacja przez `consolemode://start`, `consolemode://stop`, `consolemode://menu` i [lokalne API sterowania](docs/GUIDE.pl-PL.md#sterowanie-lokalne).
 
 ## Uruchamianie i praca w tle
 
@@ -121,7 +121,7 @@ Metodę pomiarów, wyniki i ograniczenia opisuje [raport wydajności po angielsk
 
 ## Kompilacja ze źródeł
 
-Aplikację zbudujesz na Windows. Potrzebujesz .NET 8 SDK, składników wskazanych w [instrukcji kompilacji po angielsku](docs/GUIDE.md#build-from-source-windows) oraz Inno Setup do utworzenia instalatora.
+Aplikację zbudujesz na Windows. Potrzebujesz .NET 8 SDK, składników wskazanych w [instrukcji kompilacji](docs/GUIDE.pl-PL.md#kompilacja-ze-źródeł) oraz Inno Setup do utworzenia instalatora.
 
 ```powershell
 .\build\Publish-ConsoleMode.ps1
@@ -135,7 +135,8 @@ dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj
 
 ## Dokumentacja, pomoc i licencja
 
-- [Pełny poradnik po angielsku](docs/GUIDE.md): konfiguracja, odzyskiwanie sesji, API, HDR/VRR/FPS i rozwiązywanie problemów.
+- [Poradnik po polsku](docs/GUIDE.pl-PL.md) opisuje pierwszą sesję, profile gier, odzyskiwanie pulpitu i sterowanie lokalne.
+- [Pełny poradnik po angielsku](docs/GUIDE.md) zawiera także szczegóły sterowania TV przez ADB i przygotowania pakietów.
 - [Zgłoszenia błędów tego forka](https://github.com/SENTII1337/consolemode/issues).
 - [Historia zmian po angielsku](CHANGELOG.en-US.md) i [po portugalsku](CHANGELOG.md).
 - [Instrukcja tłumaczenia aplikacji](docs/TRANSLATING.md).

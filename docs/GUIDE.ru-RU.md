@@ -2,7 +2,7 @@
 
 Подробности, которые не поместились в [README](../README.ru-RU.md).
 
-[English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · Русский
+[English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · Русский · [Polski](GUIDE.pl-PL.md)
 
 ## Проверка настроек и сочетания геймпада
 

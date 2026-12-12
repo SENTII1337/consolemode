@@ -1,0 +1,134 @@
+# Poradnik Console Mode
+
+[Pobieranie i instalacja](../README.pl-PL.md#pobieranie-i-instalacja) · [Samsung i HDMI](#samsung-tizen) · [Profile gier](#profile-gier) · [Odzyskiwanie pulpitu](#odzyskiwanie-pulpitu)
+
+[English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md) · Polski
+
+## Pierwsza sesja
+
+1. Włącz TV i wybierz na nim wejście komputera. Sprawdź w ustawieniach ekranu Windows, czy telewizor jest widoczny.
+2. Otwórz Console Mode. Jeśli chcesz zmienić język, wybierz **System → Aplikacja → Język → Polski**. W tej samej sekcji możesz ponownie otworzyć **Pierwszą konfigurację**.
+3. Na telewizorze ustaw **Graj tutaj**. Na drugim ekranie wybierz **Pozostaw włączony** lub **Wyłącz**. Na pierwszą próbę zostaw rozdzielczość i dźwięk **Bez zmian**.
+4. Na karcie **Start** wybierz **Sprawdź zestaw**. To sprawdzenie dotyczy ekranu Windows i ustawień obrazu. Połączenie sieciowe z telewizorem ma osobny test.
+5. Wybierz kafelek **Menu Console Mode** i naciśnij **Graj teraz**. Gdy pojawi się pytanie **Czy widzisz ten ekran?**, potwierdź je na ekranie do grania w ciągu 15 sekund. Przy braku obrazu poczekaj na automatyczny powrót pulpitu.
+6. W menu na TV wybierz launcher i naciśnij **Uruchom wybrany launcher**. Po zamknięciu Big Picture, Playnite lub obserwowanej gry wrócisz do tego menu. Aby zakończyć całą sesję, wybierz **Wróć do PC**.
+
+Jeśli za każdym razem korzystasz z tego samego launchera, możesz wybrać jego kafelek od razu na karcie **Start**. Przy takim uruchomieniu zamknięcie Big Picture lub Playnite przywraca pulpit. **Tryb Xbox (eksperymentalny)** wymaga ręcznego zakończenia sesji.
+
+## Sterowanie telewizorem
+
+### Samsung Tizen
+
+Podłącz komputer bezpośrednio do wejścia HDMI telewizora. Przez HDMI płyną obraz i dźwięk. Połączenie sieciowe służy do wysyłania poleceń.
+
+1. Włącz TV pilotem i podłącz go do tej samej sieci lokalnej co komputer. W ustawieniach sieci telewizora poszukaj opcji **Power On with Mobile** i **IP Remote**. Nazwy i dostępność zależą od modelu.
+2. W **System → Telewizor** wybierz **Samsung Tizen (sieć)**, a następnie **Znajdź telewizory Samsung**. Jeśli na liście jest kilka urządzeń, wskaż swoje. W razie potrzeby wpisz prywatny adres IPv4 oraz MAC aktywnego połączenia. Wi-Fi i Ethernet mają różne adresy MAC.
+3. Upewnij się, że wybrany ekran do grania to ten sam Samsung. Aplikacja ustala port HDMI 1–4 z danych ekranu (EDID). Gdy po drodze jest amplituner lub przejściówka, numer wejścia może być niedostępny.
+4. Wybierz **Testuj telewizor** i pilotem zaakceptuj prośbę o dostęp. Test może włączyć TV i zmienić wejście. Dane parowania są szyfrowane dla bieżącego użytkownika Windows. Po zmianie konta lub komputera powtórz parowanie.
+
+Przy starcie sesji aplikacja wysyła Wake-on-LAN, prosi telewizor o włączenie i czeka na potwierdzenie. Dopiero wtedy wybiera wykryty port i sprawdza odpowiedź TV. Jeśli po zmianie adresu IP kilka urządzeń pasuje do zapisu, ponownie wybierz telewizor w ustawieniach.
+
+**Tylko wybudzanie** przydaje się, gdy TV nie obsługuje wyboru HDMI przez sieć. Zostaw MAC i wyczyść adres IP. W tym trybie udany test potwierdza wysłanie pakietu. Wybierz wejście pilotem. Po powrocie na PC Samsung pozostaje włączony.
+
+### Google TV i Android TV
+
+Aplikacja obsługuje również sterowanie przez ADB. Paruj urządzenie tylko we własnej, zaufanej sieci. Sprawdź na TV prośbę o dostęp i potwierdź, że pochodzi z Twojego komputera. Dostępność poleceń wejścia i czuwania zależy od urządzenia. [Szczegóły konfiguracji po angielsku](GUIDE.md#google-tv--android-tv).
+
+## Obraz i dźwięk
+
+W ustawieniu **Sposób wyłączania pozostałych ekranów** wybierz **Odłącz w Windows**, by zmienić układ ekranów, albo **Zasłoń czarnym ekranem**, by go zachować. **Wyłącz panel (DDC/CI)** wymaga obsługi tej funkcji przez monitor.
+
+| Cel | Co sprawdzić |
+| --- | --- |
+| 4K przy 120 Hz | Wybierz 3840 × 2160 i 120 Hz w **Rozdzielczość i odświeżanie**. Aplikacja akceptuje też odczyt 119 Hz. Jeśli Windows pozostanie przy 60 Hz, sesja zostanie cofnięta. Sprawdź kartę, przewód, wejście TV i dostępne tryby Windows. |
+| HDR | Włącz **HDR na ekranie do grania**. Sprawdź, czy Windows udostępnia HDR dla tego konkretnego ekranu. Po sesji aplikacja próbuje przywrócić poprzedni stan. |
+| VRR | Opcja **Zmienna częstotliwość odświeżania (VRR)** dotyczy ustawienia Windows. Sprawdź też możliwości TV i ustawienia sterownika karty, np. G-SYNC lub FreeSync. |
+| Dźwięk na TV | W **Wyjście dźwięku** wybierz urządzenie HDMI lub **Wyjście pojawiające się po podłączeniu (TV)**. Wybrane ręcznie wyjście pozostaje na liście także po odłączeniu. |
+
+Tryb automatyczny najpierw szuka nowego wyjścia audio. Po 10 sekundach może też wybrać już aktywne wyjście o nazwie ekranu do grania. Przed wybudzeniem TV aplikacja zapamiętuje osobno domyślne wyjścia systemu, multimediów i rozmów.
+
+Gra może używać innego trybu obrazu niż pulpit. Dla Red Dead Redemption 2 dostępna jest opcja **Dopasuj obraz RDR2 do ekranu do grania**. Jeśli aplikacja czeka z przywróceniem ustawień RDR2, najpierw zamknij grę.
+
+## Pad i menu sesji
+
+W **System → Pad** przypisz osobne skróty do otwierania aplikacji, menu sesji i powrotu na PC. Skrót Home może otwierać główne menu lub uruchamiać sesję. Krótkie naciśnięcie PS / Xbox jest opcjonalne.
+
+| Działanie | Obsługa |
+| --- | --- |
+| Wybór i zatwierdzenie | Krzyżak lub lewy drążek, następnie **A / ✕** |
+| Cofnięcie | **B / ○** zamyka najpierw otwarty panel |
+| Widok zadań Windows | Domyślnie **Select + X** albo **Create + □** |
+| Menu sesji | Przypisz np. **Select + Y** albo **Create + △** |
+| Zakończenie sesji | Przypisz np. **Start + Select** albo **Options + Create** |
+
+**Menu sesji** otwiera panel z oknami, głośnością i ustawieniami obrazu. **Wróć do gry** zamyka panel i przekazuje sterowanie grze. **Wróć do PC** przywraca pulpit. Poza sesją zmiany ekranu, HDR i dźwięku pozostają w Windows. Przed zmianą sprawdź, czy widzisz oznaczenie **Poza sesją**.
+
+Gdy pad nie reaguje, otwórz **System → Skrót, pomoc i dane → Testuj pad**. Przy podwójnych ruchach w Widoku zadań sprawdź, czy inne narzędzie nie emuluje pada Xbox. Możesz wtedy wyłączyć **Obsługuj Widok zadań padem PlayStation**. Jeśli skrót PS lub Xbox otwiera Big Picture, sprawdź przypisania przycisku Guide w Steam.
+
+## Profile gier
+
+**Steam** zgłasza aktywną grę również wtedy, gdy uruchomiono ją przez inny launcher. Przy przenośnej instalacji **Playnite** wskaż **Folder Playnite** zawierający `Playnite.FullscreenApp.exe`.
+
+Dla gry spoza Steam możesz wskazać konkretny proces. Przykład z Epic Games Launcher wygląda następująco.
+
+1. Na karcie **Start** wybierz **+ Dodaj aplikację** i wskaż plik wykonywalny launchera.
+2. W ustawieniach tego kafelka wpisz nazwę procesu samej gry, np. `Gra.exe`, w polu **Obserwowany proces**. Sprawdź nazwę w Menedżerze zadań Windows.
+3. Uruchom ten kafelek i grę. W menu sesji wybierz rozdzielczość, HDR, wyjście dźwięku i ewentualnie limit FPS.
+4. Wybierz **Profil gry**. Sprawdź nazwę wykrytej gry i użyj **Zapisz bieżące ustawienia dla…**. Po ponownym uruchomieniu tej gry w sesji aplikacja zastosuje profil.
+5. Aby usunąć profil, otwórz **System → Przy wchodzeniu w tryb konsoli → Profile gier** i wybierz go z listy.
+
+Wykryta gra Steam ma pierwszeństwo. Do dopasowania innej gry potrzebny jest jednoznaczny proces z dostępną ścieżką. Aplikacja zapisuje skrót tej ścieżki. Gry korzystające z tego samego pliku współdzielą profil, a po przeniesieniu gry trzeba zapisać go ponownie. Biblioteka Epic nie jest importowana.
+
+Po zamknięciu gry aplikacja przywraca ustawienia objęte profilem, których poprzedni stan mogła odczytać. Zamknięcie obserwowanej gry może zakończyć sesję lub przenieść Cię do menu na TV, nawet jeśli launcher nadal działa. Jeśli proces w ogóle się nie pojawi, wróć ręcznie do menu lub na PC.
+
+## Licznik FPS i praca w tle
+
+Limit i licznik wymagają zainstalowanego, uruchomionego RTSS (RivaTuner Statistics Server). Limit jest globalny. Obejmuje również inne gry uruchomione w tym czasie.
+
+- Wybierz **Tylko FPS**, jeśli zależy Ci wyłącznie na liczbie klatek. W tym wariancie Console Mode pomija odczyt parametrów podzespołów.
+- W stylu **Własny** zaznacz potrzebne dane. Dostępność temperatury GPU, taktowania i pamięci zależy od sprzętu i sterownika.
+- **Afterburner (bez zmian)** pozostawia wyświetlanie danych zewnętrznemu narzędziu. **Wyłączony (ukryj wszystko)** ukrywa licznik także podczas gry.
+- Zamknij podgląd **Testuj pad** po sprawdzeniu przycisków. Gdy okno główne jest nieaktywne, aplikacja wstrzymuje odczyty diagnostyczne i wczytywanie ikon. Aby pominąć powitanie, wybierz **Styl powitania → Brak (otwórz od razu)**.
+
+[Pomiary i ograniczenia testów wydajności](PERFORMANCE.md) dotyczą wybranych operacji. Rzeczywiste obciążenie i płynność zależą od gry i konfiguracji komputera.
+
+## Odzyskiwanie pulpitu
+
+1. Jeśli po przerwaniu sesji pulpit nie wrócił, ponownie uruchom Console Mode. Aplikacja próbuje odtworzyć zapisany stan. Poczekaj, aż Windows wykryje ekrany i urządzenia audio.
+2. Jeśli pojawi się ostrzeżenie, podłącz poprzedni ekran, słuchawki lub głośniki. W przypadku problemu z limitem FPS sprawdź, czy RTSS działa. Z menu ikony w zasobniku wybierz **Przywróć konfigurację**.
+3. Po dwóch automatycznych próbach kopia pulpitu jest nadal dostępna do ręcznego przywracania. Przy problemie z HDR upewnij się, że Windows rozróżnia ekrany. W trybie duplikowania może pomóc przejście na rozszerzony pulpit.
+4. Gdy sprzęt zmienił się na stałe, rozpocznij sesję z okna głównego. Wybierz **Użyj bieżącego układu** tylko wtedy, gdy chcesz odtąd wracać do obecnej konfiguracji. Stare pliki trafią do podfolderu `recovery-…`. Trzeba będzie ponownie potwierdzić ekran do grania.
+
+**Folder danych** znajdziesz w sekcji **System → Aplikacja**. Wersja instalowana korzysta z `%LOCALAPPDATA%\ConsoleMode`, a przenośna z `ConsoleMode_Data` obok pliku EXE. Zachowaj pliki odzyskiwania do zakończenia przywracania.
+
+Gdy `config.json` jest uszkodzony, aplikacja próbuje wczytać `config.json.bak`. Przy kolejnym zapisie zachowuje uszkodzony plik pod nazwą `config.json.invalid-…`. Jeżeli obie kopie są nieczytelne, sprawdź ustawienia domyślne przed zapisaniem zmian. Jeśli inny program blokuje plik, zwolnij blokadę i odśwież ustawienia.
+
+Przed zgłoszeniem problemu przejrzyj skopiowaną diagnostykę. Usuń prywatne nazwy, adresy i ścieżki, których nie chcesz udostępniać. Zachowaj pliki parowania na swoim komputerze.
+
+## Sterowanie lokalne
+
+Odnośniki `consolemode://start`, `consolemode://stop` i `consolemode://menu` odpowiednio rozpoczynają sesję, kończą ją lub otwierają menu sesji. Nie zwracają wyniku operacji.
+
+Gdy potrzebujesz odpowiedzi, działająca aplikacja udostępnia lokalny potok nazwany `\\.\pipe\ConsoleMode.Control` dla bieżącego użytkownika i LocalSystem. Wyślij jeden wiersz JSON w UTF-8 z polem `cmd`. Poniższe zapytanie odczytuje stan.
+
+```json
+{"cmd":"status"}
+```
+
+Dostępne polecenia to `status`, `start`, `stop` i `show`. Limit wynosi 4096 bajtów na wiersz i pięć sekund na przesłanie żądania. Aplikacja obsługuje do ośmiu jednoczesnych połączeń. Odpowiedź zawiera wynik `ok`, a przy błędzie także `error`. Jeśli otrzymasz `restorePending:true`, sprawdź stan przywracania w aplikacji przed kolejną sesją.
+
+## Kompilacja ze źródeł
+
+Zainstaluj .NET 8 SDK. Testy logiki działają również poza Windows.
+
+```powershell
+dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj
+```
+
+Aplikację WinUI 3 zbuduj na Windows. Poniższe polecenie sprawdza kompilację wersji x64.
+
+```powershell
+dotnet build src/ConsoleMode/ConsoleMode.csproj -c Release -r win-x64 --nologo -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+```
+
+Do przygotowania instalatora potrzebny jest także Inno Setup. [Instrukcja budowania pakietów](GUIDE.md#build-from-source-windows) jest dostępna po angielsku, a [lista testów sprzętowych](TESTING.md) po portugalsku.

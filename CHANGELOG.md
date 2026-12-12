@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Novo guia em polonês sobre a primeira sessão na TV, pareamento da Samsung, perfis de jogos, recuperação da área de trabalho e controle local. (PR pendente)
+
 - Os blocos personalizados mostram o nome do arquivo de imediato e leem a descrição junto com o ícone enquanto o Início está ativo. Navegar e mudar configurações deixa de consultar os metadados dos executáveis. Um arquivo ausente ainda impede o início antes de alterar a área de trabalho. (PR pendente)
 
 - A inicialização lê as configurações uma vez para o idioma, a abertura e a lista de aplicativos. A detecção do Playnite e do RTSS ocorre em segundo plano ao carregar. Atualizar mantém o bloco personalizado escolhido e procura os aplicativos disponíveis. (PR pendente)
