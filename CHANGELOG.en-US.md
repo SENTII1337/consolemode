@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Controller shortcuts share one 100 ms button sample across all four actions. The same controller must finish a hold, even if a second pad presses the same buttons. (PR pending)
+
 - Rapid changes to the FPS counter now respect the last choice. Closing the session cancels pending updates and clears the slot after any previous write finishes. (PR pending)
 
 - The FPS overlay now samples only the hardware sources its layout needs. It reuses Windows counter buffers and accepts both fresh and unchanged samples. (PR pending)

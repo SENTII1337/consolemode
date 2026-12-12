@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Os quatro atalhos do controle compartilham uma leitura de botões a cada 100 ms. O mesmo controle precisa completar o tempo de pressão, mesmo quando outro aperta os mesmos botões. (PR pendente)
+
 - Ao mudar o contador de FPS rapidamente, a última escolha prevalece. Encerrar a sessão cancela as atualizações pendentes e limpa o espaço no RTSS após a última escrita em andamento. (PR pendente)
 
 - A sobreposição de FPS agora consulta apenas as fontes de hardware necessárias para o estilo escolhido. Ela reutiliza os buffers de contadores do Windows e aceita amostras novas e inalteradas. (PR pendente)

@@ -16,10 +16,7 @@ public partial class App : Application
 
     private MainWindow? _window;
     private TrayService? _tray;
-    private ControllerHoldWatcher? _guide;
-    private ControllerHoldWatcher? _exitChord;
-    private ControllerHoldWatcher? _taskViewChord;
-    private ControllerHoldWatcher? _menuChord;
+    private ControllerHoldWatcher? _shortcuts;
     private ControllerConnectWatcher? _connect;
     private Mutex? _instanceMutex;
     private EventWaitHandle? _showSignal;
@@ -95,7 +92,7 @@ public partial class App : Application
             ListenForSignals();
             // same requests as consolemode:// links, plus a status reply (see ControlPipeService)
             _control = new ControlPipeService(ViewModel, _window.DispatcherQueue, HandleStartRequestAsync, _tray.ShowWindow);
-            _window.Closed += (_, _) => _control.Dispose();
+            _window.Closed += (_, _) => DisposeWatchers();
             WatchGuideButton();
 
             // A stop request with nothing running just opens the window.
@@ -186,23 +183,32 @@ public partial class App : Application
     private void WatchGuideButton()
     {
         if (_window is null || ViewModel is null) return;
-        _guide = new ControllerHoldWatcher(_window.DispatcherQueue, 0, "atalho Home");
-        _guide.Held += () =>
+        _shortcuts = new ControllerHoldWatcher(_window.DispatcherQueue);
+        _shortcuts.Held += slot =>
         {
             if (ViewModel is null) return;
-            ViewModel.LaunchedByController = true;
-            if (ViewModel.HomeShortcutShowsMenu) _tray?.ShowWindow();
-            else _ = HandleStartRequestAsync();
+            switch (slot)
+            {
+                case ShortcutSlot.Home:
+                    AppLog.Write("Controle: atalho Home");
+                    ViewModel.LaunchedByController = true;
+                    if (ViewModel.HomeShortcutShowsMenu) _tray?.ShowWindow();
+                    else _ = HandleStartRequestAsync();
+                    break;
+                case ShortcutSlot.Exit when ViewModel.IsConsoleActive:
+                    AppLog.Write("Controle: atalho Voltar ao PC");
+                    _ = ViewModel.RestoreNowAsync();
+                    break;
+                case ShortcutSlot.Menu:
+                    AppLog.Write("Controle: atalho Menu da sessão");
+                    ViewModel.ToggleSessionMenu();
+                    break;
+                case ShortcutSlot.TaskView:
+                    AppLog.Write("Controle: atalho Visão de tarefas");
+                    ViewModel.ToggleTaskView();
+                    break;
+            }
         };
-        _exitChord = new ControllerHoldWatcher(_window.DispatcherQueue, 0, "atalho Voltar ao PC");
-        _exitChord.Held += () => { if (ViewModel?.IsConsoleActive == true) _ = ViewModel.RestoreNowAsync(); };
-        _menuChord = new ControllerHoldWatcher(_window.DispatcherQueue, 0, "atalho Menu da sessão")
-        {
-            HoldDuration = TimeSpan.FromMilliseconds(250)
-        };
-        _menuChord.Held += () => ViewModel?.ToggleSessionMenu();
-        _taskViewChord = new ControllerHoldWatcher(_window.DispatcherQueue, 0, "atalho Visão de tarefas");
-        _taskViewChord.Held += () => ViewModel?.ToggleTaskView();
         ViewModel.PropertyChanged += OnViewModelChangedForGuide;
         RefreshGuideWatch();
 
@@ -219,6 +225,22 @@ public partial class App : Application
         };
     }
 
+    private void DisposeWatchers()
+    {
+        if (ViewModel is not null) ViewModel.PropertyChanged -= OnViewModelChangedForGuide;
+        _shortcuts?.Dispose();
+        _connect?.Dispose();
+        _control?.Dispose();
+        foreach (var wait in _signalWaits) wait.Unregister(null);
+        _signalWaits.Clear();
+        _showSignal?.Dispose();
+        _startSignal?.Dispose();
+        _stopSignal?.Dispose();
+        _menuSignal?.Dispose();
+        _tray?.Dispose();
+        _instanceMutex?.Dispose();
+    }
+
     private void OnViewModelChangedForGuide(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is MainViewModel.ShortcutsProperty or nameof(MainViewModel.HomeButtonShortPress)
@@ -230,31 +252,22 @@ public partial class App : Application
 
     private void RefreshGuideWatch()
     {
-        if (_guide is null || _exitChord is null || _menuChord is null || _taskViewChord is null || ViewModel is null) return;
-        _guide.Mask = ViewModel.GetShortcut(ShortcutSlot.Home);
-        _menuChord.Mask = ViewModel.GetShortcut(ShortcutSlot.Menu);
-        _exitChord.Mask = ViewModel.GetShortcut(ShortcutSlot.Exit);
-        _taskViewChord.Mask = ViewModel.GetShortcut(ShortcutSlot.TaskView);
-        // The Xbox button alone is a deliberate hold, like on the console; a combo of buttons is quick.
-        _taskViewChord.HoldDuration = _taskViewChord.Mask == ControllerShortcuts.Guide ? TimeSpan.FromMilliseconds(600) : TimeSpan.FromMilliseconds(250);
-        _guide.HoldDuration = ViewModel.HomeButtonShortPress ? TimeSpan.Zero : ControllerHoldWatcher.LongHold;
-
-        // Picking a shortcut presses buttons on purpose: nothing may fire meanwhile. A shortcut
-        // that isn't set never runs, and the three do not depend on each other.
+        if (_shortcuts is null || ViewModel is null) return;
+        var home = ViewModel.GetShortcut(ShortcutSlot.Home);
+        var task = ViewModel.GetShortcut(ShortcutSlot.TaskView);
+        var active = ViewModel.IsConsoleActive;
         var idle = !ViewModel.IsCapturingShortcut;
-        Apply(_guide, ControllerHomeAction.ShouldWatch(
+        var watchHome = ControllerHomeAction.ShouldWatch(
             ViewModel.HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start,
-            _guide.Mask != 0, ViewModel.IsCapturingShortcut, ViewModel.IsConsoleActive));
-        // Outside a session too, unless turned off in System → Controller (a game may use the same buttons).
-        Apply(_menuChord, idle && _menuChord.Mask != 0 && (ViewModel.IsConsoleActive || ViewModel.MenuOutsideSession));
-        Apply(_exitChord, idle && _exitChord.Mask != 0 && ViewModel.IsConsoleActive);
-        // Anytime, in a session or not: Windows' Task View is always there.
-        Apply(_taskViewChord, idle && _taskViewChord.Mask != 0);
-    }
-
-    private static void Apply(ControllerHoldWatcher watcher, bool run)
-    {
-        if (run) watcher.Start();
-        else watcher.Stop();
+            home != 0, !idle, active);
+        _shortcuts.Configure(ShortcutSlot.Home, watchHome ? home : (ushort)0,
+            ViewModel.HomeButtonShortPress ? TimeSpan.Zero : ControllerHoldWatcher.LongHold);
+        _shortcuts.Configure(ShortcutSlot.Menu, idle && (active || ViewModel.MenuOutsideSession)
+            ? ViewModel.GetShortcut(ShortcutSlot.Menu) : (ushort)0, TimeSpan.FromMilliseconds(250));
+        _shortcuts.Configure(ShortcutSlot.Exit, idle && active
+            ? ViewModel.GetShortcut(ShortcutSlot.Exit) : (ushort)0, ControllerHoldWatcher.LongHold);
+        _shortcuts.Configure(ShortcutSlot.TaskView, idle ? task : (ushort)0,
+            TimeSpan.FromMilliseconds(task == ControllerShortcuts.Guide ? 600 : 250));
+        _shortcuts.Refresh();
     }
 }

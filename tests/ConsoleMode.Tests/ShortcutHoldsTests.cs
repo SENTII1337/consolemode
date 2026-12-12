@@ -1,0 +1,160 @@
+using ConsoleMode.Services;
+using static ConsoleMode.Services.ControllerShortcuts;
+
+namespace ConsoleMode.Tests;
+
+public sealed class ShortcutHoldsTests
+{
+    private static readonly TimeSpan Long = TimeSpan.FromMilliseconds(900);
+    private static readonly TimeSpan Quick = TimeSpan.FromMilliseconds(250);
+    private const ushort Chord = Back | Y;
+    private static ShortcutHolds Create(ushort mask = Chord)
+    {
+        var holds = new ShortcutHolds();
+        holds.Configure(ShortcutSlot.Menu, mask, Quick);
+        return holds;
+    }
+
+    private static bool Sample(ShortcutHolds state, long now, ushort first, ushort second = 0)
+    {
+        state.BeginSample(i => i == 0 ? first : i == 1 ? second : null);
+        return state.Fired(ShortcutSlot.Menu, now);
+    }
+
+    [Fact]
+    public void A_disabled_or_invalid_shortcut_needs_no_readers()
+    {
+        var state = Create(A);
+        Assert.False(state.Enabled);
+        Assert.False(state.NeedsHomeReader);
+        state.BeginSample(_ => throw new Exception());
+        Assert.False(state.Fired(ShortcutSlot.Menu, 1000));
+    }
+
+    [Fact]
+    public void Switching_shortcuts_does_not_restart_the_others()
+    {
+        var state = Create();
+        Assert.False(Sample(state, 0, 0));
+        Assert.False(Sample(state, 100, Chord));
+        state.Configure(ShortcutSlot.TaskView, Guide, Long);
+        state.Configure(ShortcutSlot.Menu, Chord, Quick);
+        Assert.True(state.NeedsHomeReader);
+        Assert.True(Sample(state, 350, Chord));
+        state.Configure(ShortcutSlot.TaskView, 0, Long);
+        Assert.False(state.NeedsHomeReader);
+        Assert.True(state.Enabled);
+        state.Configure(ShortcutSlot.Menu, 0, Quick);
+        Assert.False(state.Enabled);
+    }
+
+    [Fact]
+    public void Only_guide_alone_can_be_reported_by_the_other_home_button_reader()
+    {
+        var state = Create(Guide | Y);
+        Assert.True(state.Enabled);
+        Assert.False(state.NeedsHomeReader);
+        state.Configure(ShortcutSlot.Menu, Guide, Quick);
+        Assert.True(state.NeedsHomeReader);
+    }
+
+    [Fact]
+    public void A_hold_requires_release_on_start_resume_or_reconfiguration_and_fires_once()
+    {
+        var state = Create();
+        Assert.False(Sample(state, 0, Chord));
+        Assert.False(Sample(state, 1000, Chord));
+        Assert.False(Sample(state, 1100, 0));
+        Assert.False(Sample(state, 1200, Chord));
+        Assert.False(Sample(state, 1449, Chord));
+        Assert.True(Sample(state, 1450, Chord));
+        Assert.False(Sample(state, 5000, Chord));
+        state.Configure(ShortcutSlot.Menu, 0, Quick);
+        state.Configure(ShortcutSlot.Menu, Chord, Quick);
+        Assert.False(Sample(state, 6000, Chord));
+        Assert.False(Sample(state, 7000, Chord));
+        state.Configure(ShortcutSlot.Menu, Guide, TimeSpan.Zero);
+        Assert.False(Sample(state, 7100, Guide));
+        Assert.False(Sample(state, 7200, 0));
+        Assert.True(Sample(state, 7300, Guide));
+        Assert.False(Sample(state, 7400, Guide));
+    }
+
+    [Fact]
+    public void Two_pads_cannot_complete_each_others_chord_or_hold_time()
+    {
+        var state = Create();
+        Assert.False(Sample(state, 0, 0));
+        Assert.False(Sample(state, 100, Back, Y));
+        Assert.False(Sample(state, 500, Back, Y));
+        Assert.False(Sample(state, 600, Chord));
+        Assert.False(Sample(state, 900, 0, Chord));
+        Assert.False(Sample(state, 1149, 0, Chord));
+        Assert.True(Sample(state, 1150, 0, Chord));
+        Assert.False(Sample(state, 2000, Chord));
+    }
+
+    [Fact]
+    public void A_second_pad_does_not_interrupt_the_original_one()
+    {
+        var state = Create();
+        Assert.False(Sample(state, 0, 0));
+        Assert.False(Sample(state, 100, 0, Chord));
+        Assert.True(Sample(state, 350, Chord, Chord));
+    }
+
+    [Fact]
+    public void Sony_devices_keep_their_own_identity_and_never_combine_with_XInput()
+    {
+        var state = Create();
+        Assert.False(Sample(state, 0, 0));
+        var devices = new Dictionary<string, ushort> { ["pad1"] = Y, ["pad2"] = Back };
+        bool Hid(long now)
+        {
+            state.BeginSample(i => i == 0 ? Back : null);
+            state.AddHid(devices);
+            return state.Fired(ShortcutSlot.Menu, now);
+        }
+        Assert.False(Hid(100));
+        Assert.False(Hid(400));
+        devices["pad1"] = Chord;
+        Assert.False(Hid(500));
+        devices.Remove("pad1");
+        devices["pad2"] = Chord;
+        Assert.False(Hid(800));
+        Assert.True(Hid(1050));
+    }
+
+    [Fact]
+    public void A_hundred_ticks_with_four_active_shortcuts_read_each_slot_only_once_per_tick()
+    {
+        var state = Create();
+        foreach (var slot in Slots) state.Configure(slot, Suggested(slot), Long);
+        var reads = new int[4];
+        for (var tick = 0; tick < 100; tick++)
+        {
+            state.BeginSample(i => { reads[i]++; return null; });
+            foreach (var slot in Slots) Assert.False(state.Fired(slot, tick * 100));
+        }
+        Assert.Equal([100, 100, 100, 100], reads);
+    }
+
+    [Fact]
+    public void Polling_after_warmup_allocates_no_device_snapshots()
+    {
+        var state = Create();
+        var hid = new Dictionary<string, ushort> { ["a"] = Chord, ["b"] = Y };
+        Func<uint, ushort?> read = i => i == 1 ? Guide : null;
+        void Poll(int now)
+        {
+            state.BeginSample(read);
+            state.AddHid(hid);
+            foreach (var slot in Slots) state.Fired(slot, now);
+        }
+        for (var i = 0; i < 10; i++) Poll(i);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 10_000; i++) Poll(i);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(0, allocated);
+    }
+}

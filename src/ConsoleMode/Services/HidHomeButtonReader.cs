@@ -40,9 +40,9 @@ public static class HidHomeButtonReader
         lock (Gate) return new Dictionary<string, ushort>(Held, StringComparer.OrdinalIgnoreCase);
     }
 
-    public static bool IsHeldOnAnyDevice(ushort mask)
+    internal static void AddShortcutStates(ShortcutHolds sample)
     {
-        lock (Gate) return ControllerShortcuts.IsHeldOnAnyDevice(mask, Held);
+        lock (Gate) sample.AddHid(Held);
     }
 
     public static void Acquire()

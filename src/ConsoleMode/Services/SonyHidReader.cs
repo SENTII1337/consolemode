@@ -38,9 +38,9 @@ public static class SonyHidReader
         lock (Gate) return new Dictionary<string, ushort>(Buttons, StringComparer.OrdinalIgnoreCase);
     }
 
-    public static bool IsHeldOnAnyDevice(ushort mask)
+    internal static void AddShortcutStates(ShortcutHolds sample)
     {
-        lock (Gate) return ControllerShortcuts.IsHeldOnAnyDevice(mask, Buttons);
+        lock (Gate) sample.AddHid(Buttons);
     }
 
     /// <summary>Mouse sample under one lock, without copying the per-device collections.</summary>

@@ -165,6 +165,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Alterar campos do estilo personalizado e encerrar a sessão imediatamente. Após cinco segundos, confirmar que o contador não reaparece e que o MSI Afterburner pode voltar a exibir os próprios dados.
 - [ ] Iniciar nova sessão com o estilo externo, escolher o detalhado e voltar ao externo. Confirmar que os contadores do Console Mode param de atualizar sem alterar as preferências do RTSS.
 
+## Atalhos compartilhando a leitura dos controles
+
+- [ ] Configurar Home, Menu, Voltar ao PC e Visão de tarefas com combinações diferentes. Testar Xbox e DualSense por USB e Bluetooth, dentro e fora da sessão. Conferir os tempos de pressão e que cada gesto dispara uma vez.
+- [ ] Segurar parte do atalho em cada controle. Repetir trocando de um controle para o outro antes de concluir a pressão longa. O atalho só deve disparar depois do tempo completo no mesmo dispositivo.
+- [ ] Editar e limpar os atalhos enquanto um botão está pressionado. Conferir que é preciso soltar e apertar de novo. Testar o botão central de outro fabricante com o atalho Home configurado.
+- [ ] Encerrar pelo menu da sessão e pela bandeja. Reabrir e confirmar o funcionamento da bandeja, dos atalhos, do teste dos controles e dos links do protocolo.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.
