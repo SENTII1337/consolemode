@@ -99,7 +99,7 @@ App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl
 
 ## Fernsehersteuerung
 
-Unter System → **Fernseher** kann die App einen unterstützten Fernseher aufwecken und den HDMI-Eingang des PCs wählen, bevor der Konsolenmodus die Windows-Bildschirme ändert. **Nicht steuern** sendet nichts. Die Android-TV-Steuerung wird versucht, ohne den Start zu blockieren; ein Fehler bei der Samsung-Vorbereitung stoppt die Sitzung vor Bildschirmänderungen. Android TV kann beim Wiederherstellen des Schreibtischs auch einen Befehl ausführen und in den Standby wechseln; Samsung bleibt eingeschaltet.
+Unter System → **Fernseher** kann die App einen unterstützten Fernseher aufwecken und den HDMI-Eingang des PCs wählen. **Nicht steuern** sendet nichts. Vor dem Aufwecken zu Sitzungsbeginn speichert Console Mode die Bildschirmanordnung und die Standard-Audioausgänge, um Änderungen von Windows beim HDMI-Anschluss rückgängig machen zu können. Schlägt die Vorbereitung eines Samsung-Fernsehers fehl, bricht der Start ab und die Wiederherstellung beginnt. Der Samsung-Fernseher bleibt eingeschaltet. Fehler bei der Android-TV-Steuerung blockieren den Start nicht. Android TV kann nach der Wiederherstellung des Desktops auch einen Befehl ausführen und in den Standby wechseln.
 
 Die meisten PC-Grafikkarten senden kein HDMI-CEC, deshalb verwenden diese Integrationen das lokale Netzwerk. Bild und Ton werden weiterhin über das HDMI-Kabel des PCs übertragen.
 

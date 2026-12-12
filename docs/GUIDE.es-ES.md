@@ -99,7 +99,7 @@ La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamen
 
 ## Control de la TV
 
-Sistema → **TV** puede activar una TV compatible y seleccionar el HDMI del PC antes de que el modo consola cambie las pantallas de Windows. **No controlarla** no envía nada. El control de Android TV se intenta sin bloquear el inicio; un fallo al preparar Samsung detiene la sesión antes de cambiar las pantallas. Android TV también puede ejecutar un comando y entrar en reposo al restaurar el escritorio; Samsung sigue encendida.
+Sistema → **TV** puede activar una TV compatible y seleccionar el HDMI del PC. **No controlarla** no envía nada. Antes de encender la TV al iniciar la sesión, Console Mode guarda la disposición de las pantallas y las salidas de audio predeterminadas para poder deshacer los cambios que hace Windows al conectar el HDMI. Un fallo al preparar Samsung cancela el inicio y activa la restauración. Samsung sigue encendida. Los fallos del control de Android TV no bloquean el inicio. Android TV también puede ejecutar un comando y entrar en reposo tras restaurar el escritorio.
 
 La mayoría de las tarjetas gráficas de PC no envían HDMI-CEC, por lo que estas integraciones usan la red local. La imagen y el audio siguen pasando por el cable HDMI del PC.
 

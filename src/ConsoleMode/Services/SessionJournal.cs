@@ -11,6 +11,11 @@ public sealed class SessionJournal
 {
     public DateTime StartedAt { get; set; }
     public string FullscreenMode { get; set; } = "";
+    /// <summary>False during setup. Old journals have no marker and retain the original behavior.</summary>
+    public bool? BigPictureLaunched { get; set; }
+
+    public bool ShouldCloseSteamOnRecovery(bool automatic) =>
+        automatic && RecoveryAttempts == 1 && FullscreenMode == "bigPicture" && BigPictureLaunched != false;
     /// <summary>The default audio output before the session.</summary>
     public string? BackupAudioId { get; set; }
     /// <summary>Native IDs saved before waking the TV. Older journals only have BackupAudioId.</summary>

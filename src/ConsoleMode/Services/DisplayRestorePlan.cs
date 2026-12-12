@@ -80,10 +80,13 @@ internal sealed class DisplayRestorePlan
 
         // A sleeping TV may not have had a section in the backup at all. In that case
         // the saved focus is its stable ID. A reused display number alone is insufficient.
-        if (context.FocusWasInactive && context.FocusMonitor is { Length: > 0 } focus && !saved.ContainsKey(focus)
-            && Unique(screens, m => Names.Equals(m.StableId, focus) && !Names.Equals(m.Name, focus)) is { IsActive: true } tv
-            && !known.Contains(tv.Name))
-            plan.Disable.Add(tv.Name);
+        if (context.FocusWasInactive && context.FocusMonitor is { Length: > 0 } focus && !saved.ContainsKey(focus))
+        {
+            bool MatchesTv(MonitorInfo m) => Names.Equals(m.StableId, focus) && !Names.Equals(m.Name, focus);
+            var tv = Unique(screens, MatchesTv);
+            if (tv is null && screens.Any(MatchesTv)) plan.Missing.Add(focus);
+            else if (tv is { IsActive: true } && !known.Contains(tv.Name)) plan.Disable.Add(tv.Name);
+        }
         return plan;
     }
 

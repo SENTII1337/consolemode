@@ -99,7 +99,7 @@ L’application et l’installateur proposent **Polski**. Un Windows polonais ou
 
 ## Contrôle de la TV
 
-Système → **TV** peut réveiller une TV compatible et choisir l’entrée HDMI du PC avant que le mode console modifie les écrans Windows. **Ne pas la contrôler** n’envoie rien. La commande Android TV est tentée sans bloquer le démarrage ; un échec de préparation Samsung arrête la session avant de modifier les écrans. Android TV peut aussi exécuter une commande et se mettre en veille au retour sur le bureau ; Samsung reste allumée.
+Système → **TV** peut réveiller une TV compatible et choisir l’entrée HDMI du PC. **Ne pas la contrôler** n’envoie rien. Avant de réveiller la TV au début de la session, Console Mode enregistre la disposition des écrans et les sorties audio par défaut pour pouvoir annuler les modifications effectuées par Windows à la connexion HDMI. Si la préparation de la TV Samsung échoue, le démarrage est annulé et la restauration commence. La TV Samsung reste allumée. Les erreurs de commande d’Android TV ne bloquent pas le démarrage. Android TV peut aussi exécuter une commande et se mettre en veille une fois le bureau restauré.
 
 La plupart des cartes graphiques de PC ne transmettent pas de HDMI-CEC ; ces intégrations utilisent donc le réseau local. L’image et le son passent toujours par le câble HDMI du PC.
 

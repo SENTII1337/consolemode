@@ -59,7 +59,10 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(problem);
         if (config.Rdr2DisplaySyncEnabled) Rdr2.ValidateForStart();
         var saved = config;
-        config = DesktopSnapshot.Resolve(config, Monitors.CurrentLayout());
+        // Even a failed pairing can make the TV appear as an active display.
+        // Take the backup before any command that can wake the HDMI sink.
+        var desktop = Monitors.SaveBackup();
+        config = DesktopSnapshot.Resolve(config, desktop.Screens);
         AppLog.Write($"Start: foco={config.FocusMonitor}, esconder={string.Join('+', config.HideMonitors)}, estratégia={config.HideStrategy}, modo={config.FullscreenMode}");
 
         State.FocusMonitor = config.FocusMonitor;
@@ -118,42 +121,26 @@ public sealed partial class ConsoleEngine
         // Even waking the TV can make HDMI the default. The settings page may have an old snapshot.
         var audioBefore = Audio.Snapshot(includeAllRoles: true);
 
-        // Wake the TV and switch it to the PC first, so the game screen shows up in the fresh
-        // read below (or in EnsureActive's wait). Samsung preparation errors abort the start.
-        State.Tv = config.Tv;
-        config.Tv.SamsungMonitorId = saved.FocusMonitor;
-        if (config.Tv is { IsEnabled: true } tv) Tv.TurnOn(tv);
-        // A pre-wake UI row can be stale. Use one fresh inventory for the backup and its metadata.
-        var desktop = Monitors.SaveBackup();
-        config = FollowFocusRename(saved, config, desktop.Screens);
-        var focusInfo = desktop.Screens.FirstOrDefault(m => m.Name == config.FocusMonitor);
-        State.FocusWasInactive = focusInfo is null || !focusInfo.IsActive;
-        State.OriginalPrimary = desktop.Primary;
-        Monitors.SaveBackupMeta(new MonitorBackupMeta
-        {
-            OriginalPrimary = State.OriginalPrimary,
-            FocusWasInactive = State.FocusWasInactive,
-            FocusMonitor = config.FocusMonitor,
-            HideMonitors = [.. config.HideMonitors],
-            HideStrategy = config.HideStrategy
-        });
+        var meta = desktop.Metadata(config);
+        State.FocusWasInactive = meta.FocusWasInactive;
+        State.OriginalPrimary = meta.OriginalPrimary;
+        Monitors.SaveBackupMeta(meta);
 
         // Before the desk changes: if the app dies before the restore, the next start undoes the session from this
         // file. Without it there would be no way back after a crash, so the session doesn't start at all.
-        try
+        var journal = new SessionJournal
         {
-            SessionJournal.Write(AppPaths.SessionJournalFile, new SessionJournal
-            {
-                StartedAt = DateTime.Now,
-                FullscreenMode = config.FullscreenMode,
-                BackupAudioId = audioBefore?.DefaultId,
-                BackupAudioDefaults = audioBefore?.Defaults,
-                DesktopIcons = State.DesktopIcons,
-                DesktopIconsHidden = State.DesktopIconsHidden,
-                PointerX = State.PointerBefore?.X,
-                PointerY = State.PointerBefore?.Y
-            });
-        }
+            StartedAt = DateTime.Now,
+            FullscreenMode = config.FullscreenMode,
+            BigPictureLaunched = false,
+            BackupAudioId = audioBefore?.DefaultId,
+            BackupAudioDefaults = audioBefore?.Defaults,
+            DesktopIcons = State.DesktopIcons,
+            DesktopIconsHidden = State.DesktopIconsHidden,
+            PointerX = State.PointerBefore?.X,
+            PointerY = State.PointerBefore?.Y
+        };
+        try { SessionJournal.Write(AppPaths.SessionJournalFile, journal); }
         catch (Exception ex)
         {
             AppLog.Write($"Diário da sessão: não foi possível gravar: {ex.Message}; a sessão não começa");
@@ -162,7 +149,21 @@ public sealed partial class ConsoleEngine
 
         State.BackupAudioId = audioBefore?.DefaultId;
         State.BackupAudioDefaults = audioBefore?.Defaults;
+        State.Tv = null;
         State.IsActive = true;
+
+        // From here a failed wake or pairing rolls the desktop back too. Never
+        // send a standby command to a device that failed preparation.
+        var screens = desktop.Screens;
+        if (config.Tv is { IsEnabled: true } tv)
+        {
+            tv.SamsungMonitorId = saved.FocusMonitor;
+            Tv.TurnOn(tv);
+            State.Tv = tv;
+            screens = Monitors.CurrentLayout();
+            config = FollowFocusRename(saved, config, screens);
+        }
+        var focusInfo = screens.FirstOrDefault(m => m.Name == config.FocusMonitor);
 
         if (State.DesktopIconsHidden)
             AppLog.Write(DesktopIcons.SetHidden(true) is null
@@ -267,7 +268,15 @@ public sealed partial class ConsoleEngine
         if (State.NativeMenuSession)
             AppLog.Write("Start: menu do Console Mode na tela de jogo; aguardando escolha do launcher");
         else
+        {
             StartLauncher(config);
+            if (config.FullscreenMode == "bigPicture")
+            {
+                journal.BigPictureLaunched = true;
+                try { SessionJournal.Write(AppPaths.SessionJournalFile, journal); }
+                catch (Exception ex) { AppLog.Write($"Diário da sessão: não foi possível registrar a abertura do Steam: {ex.Message}"); }
+            }
+        }
         Monitors.ClearCache();
     }
 
@@ -391,7 +400,7 @@ public sealed partial class ConsoleEngine
             steps.Run("RDR2", () => Rdr2.RequestRestore());
             if (!interrupted)
             {
-                steps.Run("Steam", CloseSteamForRestore);
+                if (State.ModeLaunched) steps.Run("Steam", CloseSteamForRestore);
                 steps.Run("JoyChromium", ReturnJoyChromiumToWindow);
             }
             steps.Run("cortinas", () => OnUi(BlackCurtain.Close));
@@ -622,7 +631,7 @@ public sealed partial class ConsoleEngine
         State.CloseSteamOnRestore = false;
         State.IsActive = true;
         // A later manual retry must not close a newly launched Big Picture window.
-        if (automatic && journal.RecoveryAttempts == 1) CloseSteamForRestore();
+        if (journal.ShouldCloseSteamOnRecovery(automatic)) CloseSteamForRestore();
         RestoreActiveSession(interrupted: true);
         return !DesktopRestorePending && !RestoreHadErrors;
     }

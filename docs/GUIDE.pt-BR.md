@@ -107,7 +107,7 @@ Na primeira abertura interativa, um assistente de três etapas ajuda a escolher 
 
 ## Controle da TV
 
-Sistema → **TV** pode acordar uma TV compatível e selecionar a entrada HDMI do PC antes de o modo console alterar as telas do Windows. **Não controlar** não envia nada. O controle Android TV é uma tentativa sem bloquear o início; uma falha na preparação da Samsung interrompe a sessão antes de alterar as telas. Android TV também pode executar um comando e entrar em espera ao restaurar a mesa; Samsung continua ligada.
+Sistema → **TV** pode acordar uma TV compatível e selecionar a entrada HDMI do PC. **Não controlar** não envia nada. Antes de acordar a TV no início da sessão, o Console Mode salva a disposição das telas e as saídas de áudio padrão para poder desfazer as mudanças feitas pelo Windows ao conectar o HDMI. Uma falha na preparação da Samsung cancela o início e aciona a restauração. A Samsung continua ligada. Falhas no controle da Android TV não bloqueiam o início. A Android TV também pode executar um comando e entrar em espera após a restauração da mesa.
 
 A maioria das placas de vídeo de PC não envia HDMI-CEC, então essas integrações usam a rede local. A imagem e o áudio continuam passando pelo cabo HDMI do PC.
 

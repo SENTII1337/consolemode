@@ -107,7 +107,7 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 
 ## TV control
 
-System → **TV** can wake a supported TV and select the PC's HDMI input before console mode changes the Windows displays. **Don't control it** sends nothing. Android TV control is best effort; a Samsung setup failure stops the session before display changes. Android TV can also run a command and optionally enter standby when the desk is restored; Samsung stays on.
+System → **TV** can wake a supported TV and select the PC's HDMI input. **Don't control it** sends nothing. Before a session wakes the TV, Console Mode saves the desktop layout and audio defaults so it can undo changes Windows makes when HDMI connects. A Samsung setup failure cancels the start and triggers recovery. Samsung stays on. Android TV control is optional and a failure does not block the start. Android TV can also run a command and optionally enter standby once the desktop is restored.
 
 Most PC graphics cards cannot send HDMI-CEC, so these integrations use the local network. The image and audio still travel through the PC's HDMI cable.
 

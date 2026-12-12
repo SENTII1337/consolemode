@@ -204,6 +204,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] No menu durante o jogo, abrir o seletor de áudio e pressionar X/Quadrado e Delete. Nenhuma janela deve fechar ou perder som. Alternar de janela durante a confirmação de fechamento e conferir a seleção de Cancelar quando não houver foco.
 - [ ] Fechar o menu e apertar A durante a animação de saída. Verificar que o item anterior não é acionado e que o menu continua utilizável ao reabrir.
 
+## Cópia anterior à ativação do HDMI
+
+- [ ] Começar com a TV ausente da lista do Windows e a mesa em uso. Registrar primário, posições, saídas de áudio e ícones. Iniciar a sessão e verificar que a cópia e o diário já existem durante o pareamento.
+- [ ] Recusar o pareamento em uma TV de teste após a conexão HDMI. Conferir que a mesa volta ao estado original, nenhuma tela errada é desativada e o Big Picture já aberto permanece como estava.
+- [ ] Interromper uma sessão de teste durante a espera pela TV. Reabrir o app e verificar a restauração da mesa, inclusive se o Windows tiver trocado a numeração. Repetir com a TV inicialmente ativa e confirmar que continua ativa.
+- [ ] Se a TV passar a aparecer com identidade ambígua, conferir que a restauração fica pendente e nenhuma das duas saídas é desconectada por engano.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

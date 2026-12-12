@@ -10,7 +10,8 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
     {
         var primary = screens.FirstOrDefault(m => m.IsActive && m.IsPrimary);
         if (primary is null || screens.Count(m => m.IsPrimary && m.IsActive) != 1
-            || screens.DistinctBy(m => m.Name, StringComparer.OrdinalIgnoreCase).Count() != screens.Count)
+            || screens.DistinctBy(m => m.Name, StringComparer.OrdinalIgnoreCase).Count() != screens.Count
+            || screens.DistinctBy(m => m.StableId, StringComparer.OrdinalIgnoreCase).Count() != screens.Count)
             return null;
         var entries = new List<LayoutEntry>(screens.Count);
         foreach (var screen in screens)
@@ -27,6 +28,17 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
         }
         return new DesktopSnapshot(screens, primary.Name, entries);
     }
+
+    /// <summary>Preserve the pre-wake GDI names used in the backup. If the TV
+    /// isn't listed yet, its saved ID will let restore find it after HDMI wakes.</summary>
+    public MonitorBackupMeta Metadata(AppConfig resolved) => new()
+    {
+        OriginalPrimary = Primary,
+        FocusWasInactive = !Screens.Any(m => m.IsActive && m.Matches(resolved.FocusMonitor)),
+        FocusMonitor = resolved.FocusMonitor,
+        HideMonitors = [.. resolved.HideMonitors],
+        HideStrategy = resolved.HideStrategy
+    };
 
     public static AppConfig Resolve(AppConfig saved, IReadOnlyList<MonitorInfo> screens)
     {

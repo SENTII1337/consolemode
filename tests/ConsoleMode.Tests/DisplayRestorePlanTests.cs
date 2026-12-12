@@ -106,6 +106,67 @@ public sealed class DisplayRestorePlanTests
     }
 
     [Fact]
+    public void A_wake_that_swaps_the_primary_display_preserves_the_original_restore_targets()
+    {
+        var saved = new AppConfig
+        {
+            FocusMonitor = "tv", HideMonitors = ["desk"], HideStrategy = "turnOff"
+        };
+        var desktop = DesktopSnapshot.Capture([Screen("A", "desk", true)])!;
+        var meta = desktop.Metadata(DesktopSnapshot.Resolve(saved, desktop.Screens));
+        Assert.True(meta.FocusWasInactive);
+        Assert.Equal("tv", meta.FocusMonitor);
+        Assert.Equal("A", meta.OriginalPrimary);
+        Assert.Equal(["A"], meta.HideMonitors);
+
+        var context = new MonitorRestoreContext
+        {
+            FocusMonitor = meta.FocusMonitor, FocusWasInactive = meta.FocusWasInactive, OriginalPrimary = meta.OriginalPrimary,
+            HideMonitors = meta.HideMonitors, HideStrategy = meta.HideStrategy!
+        };
+        var backup = Backup([.. desktop.Entries]);
+        MonitorInfo[] awake = [Screen("A", "tv", true), Screen("B", "desk")];
+        var resolved = DesktopSnapshot.Resolve(saved, awake);
+        Assert.Equal("A", resolved.FocusMonitor);
+        Assert.Equal(["B"], resolved.HideMonitors);
+        var plan = DisplayRestorePlan.Create(backup, context, awake);
+        Assert.Equal("B", plan.Primary);
+        Assert.Equal(["B"], plan.PowerOn);
+        Assert.False(plan.CanDetach);
+        Assert.Equal(["A"], plan.Disable);
+        Assert.True(DisplayRestorePlan.Create(backup, context, [Screen("B", "desk", true), Screen("A", "tv")]).CanDetach);
+        Assert.True(DisplayRestorePlan.Create(backup, context, [Screen("B", "desk", true)]).Complete);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_tv_already_listed_before_wake_keeps_its_original_activity(bool active)
+    {
+        var saved = new AppConfig { FocusMonitor = "tv" };
+        var desktop = DesktopSnapshot.Capture([Screen("A", "desk", true), Screen("B", "tv", active: active)])!;
+        var meta = desktop.Metadata(DesktopSnapshot.Resolve(saved, desktop.Screens));
+        Assert.Equal("B", meta.FocusMonitor);
+        Assert.Equal(!active, meta.FocusWasInactive);
+        var plan = DisplayRestorePlan.Create(Backup([.. desktop.Entries]),
+            new() { FocusMonitor = meta.FocusMonitor, FocusWasInactive = meta.FocusWasInactive, OriginalPrimary = meta.OriginalPrimary },
+            [Screen("B", "desk", true), Screen("A", "tv")]);
+        Assert.Equal(!active, plan.CanDetach);
+        Assert.Equal(active, plan.Complete);
+    }
+
+    [Fact]
+    public void A_duplicate_device_id_blocks_capture_and_late_tv_detachment()
+    {
+        MonitorInfo[] screens = [Screen("A", "desk", true), Screen("B", "tv"), Screen("C", "TV")];
+        Assert.Null(DesktopSnapshot.Capture(screens));
+        var plan = DisplayRestorePlan.Create(Backup(Desk), new() { FocusWasInactive = true, FocusMonitor = "tv" }, screens);
+        Assert.False(plan.Complete);
+        Assert.False(plan.CanDetach);
+        Assert.Equal(["tv"], plan.Missing);
+    }
+
+    [Fact]
     public void A_tv_absent_at_backup_time_can_only_be_detached_by_its_id()
     {
         var context = new MonitorRestoreContext { FocusWasInactive = true, FocusMonitor = "tv" };

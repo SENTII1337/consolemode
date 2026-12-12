@@ -8,6 +8,23 @@ public class SessionJournalTests : IDisposable
 
     public SessionJournalTests() => Directory.CreateDirectory(_dir);
 
+    [Theory]
+    [InlineData("bigPicture", false, 1, true, false)]
+    [InlineData("bigPicture", true, 1, true, true)]
+    [InlineData("bigPicture", null, 1, true, true)]
+    [InlineData("bigPicture", true, 2, true, false)]
+    [InlineData("bigPicture", true, 1, false, false)]
+    [InlineData("playnite", true, 1, true, false)]
+    public void Recovery_skips_steam_during_setup_or_on_a_retry(string mode, bool? launched, int attempts, bool automatic, bool expected)
+    {
+        var journal = new SessionJournal
+        {
+            FullscreenMode = mode, BigPictureLaunched = launched, RecoveryAttempts = attempts
+        };
+        var read = SessionJournal.Parse(SessionJournal.Serialize(journal))!;
+        Assert.Equal(expected, read.ShouldCloseSteamOnRecovery(automatic));
+    }
+
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     [Fact]
