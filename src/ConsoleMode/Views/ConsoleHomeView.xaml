@@ -1422,6 +1422,13 @@
                      Message="{x:Bind ViewModel.StatusText, Mode=OneWay}" Severity="{x:Bind ViewModel.StatusSeverity, Mode=OneWay}"/>
         </StackPanel>
 
+        <Border x:Name="LoadingNotice" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720" Padding="32,20"
+                Background="#FA161C2C" BorderBrush="#52FFFFFF" BorderThickness="1" CornerRadius="16">
+            <TextBlock Text="{x:Bind ViewModel.Texts.SettingsLoading, Mode=OneWay}" FontSize="23" FontWeight="SemiBold"
+                       TextAlignment="Center" TextWrapping="Wrap" Foreground="White" AutomationProperties.LiveSetting="Polite"/>
+        </Border>
+
         <!-- ───────────── Opening (over everything while the app loads) ─────────────
              "Aproximação": the logo comes from close to the camera, big and blurred, and settles sharp in the middle, then
              the name; shown and faded out from code (ConsoleHomeView.ShowIntro / HideIntro), skipped by any press, click or key. -->

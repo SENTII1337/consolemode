@@ -17,7 +17,7 @@ public sealed partial class ConsoleHomeView : UserControl
 {
     public MainViewModel ViewModel { get; }
     private ConsoleNavigation Navigation => new(
-        Dialog: ViewModel.ActiveDialog is not null || ViewModel.IsSetupWizardOpen,
+        Dialog: ViewModel.ActiveDialog is not null || (ViewModel.IsSetupWizardOpen && !ViewModel.IsLoading),
         Intro: ViewModel.IsIntroShowing,
         Session: ViewModel.ShowActiveSession,
         ControllerTest: ViewModel.IsControllerTestOpen,
@@ -26,12 +26,14 @@ public sealed partial class ConsoleHomeView : UserControl
         Picker: ViewModel.IsPickerOpen,
         Role: ViewModel.IsRolePanelOpen,
         Settings: ViewModel.IsConsoleSettingsOpen,
-        Update: ViewModel.IsUpdateOpen);
+        Update: ViewModel.IsUpdateOpen,
+        Transition: ViewModel.IsLoading || ViewModel.IsStarting || ViewModel.IsRestoring);
 
     private DependencyObject NavigationRoot() => Navigation.Layer switch
     {
         ConsoleLayer.Dialog when ViewModel.ActiveDialog is { } dialog => dialog,
         ConsoleLayer.Intro => IntroPanel,
+        ConsoleLayer.Transition => LoadingNotice,
         ConsoleLayer.Session => ActiveSessionPanel,
         ConsoleLayer.ControllerTest => ControllerTestPanel,
         ConsoleLayer.Shortcut => ShortcutEditorPanel,
@@ -188,6 +190,7 @@ public sealed partial class ConsoleHomeView : UserControl
         _navigator.BackRequested += GoBack;
         _navigator.Intercept = action =>
         {
+            if (!IsEnabled) return true;
             if (ViewModel.ActiveDialog is not null)
                 return action is ControllerAction.Menu or ControllerAction.Alt or ControllerAction.Option
                     or ControllerAction.PreviousTab or ControllerAction.NextTab;
@@ -211,6 +214,7 @@ public sealed partial class ConsoleHomeView : UserControl
             if (ViewModel.IsConsoleSettingsOpen) ViewModel.CloseConsoleSettingsCommand.Execute(null);
             else ViewModel.OpenFullSettingsCommand.Execute(null);
         };
+        UpdateTransition();
         RefreshWindowActivity();
         if (_windowActive) FocusDefault();
     }
@@ -292,8 +296,15 @@ public sealed partial class ConsoleHomeView : UserControl
                 });
                 break;
             case nameof(MainViewModel.IsIntroShowing):
+                UpdateTransition();
                 if (ViewModel.IsIntroShowing) ShowIntro();
                 else HideIntro();
+                break;
+            case nameof(MainViewModel.IsLoading):
+            case nameof(MainViewModel.IsStarting):
+            case nameof(MainViewModel.IsRestoring):
+            case nameof(MainViewModel.IsSetupWizardOpen):
+                UpdateTransition();
                 break;
             case nameof(MainViewModel.IsConsoleTourOpen):
                 if (!ViewModel.IsConsoleTourOpen)
@@ -326,6 +337,24 @@ public sealed partial class ConsoleHomeView : UserControl
         }
     }
 
+    // Saving is suspended while a new settings snapshot is applied. Prevent input across
+    // all tabs (including keyboard and pointer) until the UI and the stored state agree.
+    private void UpdateTransition()
+    {
+        var enabled = Navigation.Layer != ConsoleLayer.Transition;
+        if (IsEnabled == enabled) return;
+        IsEnabled = enabled;
+        RefreshNavigator();
+        if (!enabled) return;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (!_windowActive || !IsEnabled) return;
+            if (Navigation.Layer == ConsoleLayer.Settings && _lastSettingsRow is { } row
+                && _navigator?.CanFocus(row) == true && row.Focus(FocusState.Keyboard)) return;
+            FocusDefault();
+        });
+    }
+
     /// <summary>
     /// Only listen while the window is in front: A pressed inside Big Picture must not click something
     /// in a hidden window. (XInput reads without focus.)
@@ -333,7 +362,7 @@ public sealed partial class ConsoleHomeView : UserControl
     private void RefreshNavigator()
     {
         if (_navigator is null) return;
-        var listen = _windowActive;
+        var listen = _windowActive && IsEnabled;
         if (listen && !_navigator.IsRunning) _navigator.Start();
         else if (!listen && _navigator.IsRunning) _navigator.Stop();
     }
@@ -365,7 +394,8 @@ public sealed partial class ConsoleHomeView : UserControl
                 if (ViewModel.ActiveDialog is { } dialog && _navigator?.Focused() is null)
                     (FocusManager.FindFirstFocusableElement(dialog) as Control)?.Focus(FocusState.Keyboard);
                 return;
-            case ConsoleLayer.Intro: return;
+            case ConsoleLayer.Intro:
+            case ConsoleLayer.Transition: return;
             case ConsoleLayer.Session: (ViewModel.CanResumeGame ? ActiveResumeButton : RestoreButton).Focus(FocusState.Keyboard); return;
             case ConsoleLayer.ControllerTest: CopyDiagnosticsButton.Focus(FocusState.Keyboard); return;
             case ConsoleLayer.Shortcut: FocusShortcutEditorTarget(); return;
@@ -471,6 +501,7 @@ public sealed partial class ConsoleHomeView : UserControl
                 ViewModel.ActiveDialog?.Hide();
                 return;
             case ConsoleLayer.Intro: ViewModel.SkipIntro(); return;
+            case ConsoleLayer.Transition: return;
             case ConsoleLayer.Session:
                 if (ViewModel.CanResumeGame) ViewModel.ResumeGameCommand.Execute(null);
                 return;

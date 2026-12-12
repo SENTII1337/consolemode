@@ -105,6 +105,7 @@ public static class LocalizationService
 public sealed class LocalizedStrings : INotifyPropertyChanged
 {
     public string SetupCheckTitle => LocalizationService.Get(nameof(SetupCheckTitle));
+    public string SettingsLoading => LocalizationService.Get(nameof(SettingsLoading));
     public string RefreshSettingsCard => LocalizationService.Get(nameof(RefreshSettingsCard));
     public string ConsoleTourShortcutsTitle => LocalizationService.Get(nameof(ConsoleTourShortcutsTitle));
     public string ShortcutMenu => LocalizationService.Get(nameof(ShortcutMenu));

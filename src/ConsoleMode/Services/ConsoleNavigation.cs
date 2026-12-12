@@ -2,7 +2,7 @@ namespace ConsoleMode.Services;
 
 internal enum ConsoleLayer
 {
-    Page, Settings, Role, Picker, Tour, Shortcut, ControllerTest, Session, Intro, Dialog
+    Page, Settings, Role, Picker, Tour, Shortcut, ControllerTest, Session, Transition, Intro, Dialog
 }
 
 /// <summary>Mirror the stacking order in ConsoleHomeView. The update notice is a banner on
@@ -10,11 +10,12 @@ internal enum ConsoleLayer
 internal readonly record struct ConsoleNavigation(
     bool Dialog = false, bool Intro = false, bool Session = false, bool ControllerTest = false,
     bool Shortcut = false, bool Tour = false, bool Picker = false, bool Role = false,
-    bool Settings = false, bool Update = false)
+    bool Settings = false, bool Update = false, bool Transition = false)
 {
     internal ConsoleLayer Layer =>
         Dialog ? ConsoleLayer.Dialog :
         Intro ? ConsoleLayer.Intro :
+        Transition ? ConsoleLayer.Transition :
         Session ? ConsoleLayer.Session :
         ControllerTest ? ConsoleLayer.ControllerTest :
         Shortcut ? ConsoleLayer.Shortcut :

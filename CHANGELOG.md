@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A janela principal pausa as edições e a navegação pelo controle enquanto carrega os ajustes ou muda de modo. Ainda é possível pular a abertura e o foco volta ao fim da operação. (PR pendente)
+
 - Se as configurações estiverem danificadas ou ilegíveis, o início automático abre a janela principal para revisão. Isso evita que uma cópia antiga ligue outra TV ou abra um aplicativo antes da conferência. (PR pendente)
 
 - Novo modo de baixo consumo de recursos em Sistema → Extras opcionais. Durante a sessão, libera imagens do Início em segundo plano e reduz as leituras de hardware e bateria, mantendo a frequência do FPS e dos atalhos. (PR pendente)

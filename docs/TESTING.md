@@ -370,6 +370,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Confira tela e iniciador, inicie manualmente e confirme o modo de vídeo. Verifique a cópia `config.json.invalid-…`. Depois de encerrar a sessão, teste o início automático normal.
 - [ ] Repita com arquivo bloqueado. Feche o editor e recarregue uma configuração válida em **Sistema → Tela de jogo**. Confirme que o início automático voltou a funcionar. Em uma instalação nova sem arquivo, confira que o assistente continua disponível.
 
+## Interação durante a atualização dos ajustes
+
+- [ ] Inicie com e sem abertura. Ao pular a animação durante uma leitura lenta, verifique o aviso de carregamento e tente trocar de aba, editar campos e iniciar o jogo com teclado, mouse e controle.
+- [ ] Use **Atualizar configurações e dispositivos** e segure o botão de confirmação. A conferência deve ocorrer uma única vez. Após a leitura, confira que o foco voltou à linha se ela ainda estiver disponível.
+- [ ] Confira que a janela principal pausa edições ao entrar e sair da sessão, que a pergunta de confirmação da tela continua interativa e que um erro de inicialização devolve a navegação. Repita com o assistente e o menu nativo.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

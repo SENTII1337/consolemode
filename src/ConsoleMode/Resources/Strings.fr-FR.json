@@ -1,4 +1,5 @@
 {
+  "SettingsLoading": "Chargement des paramètres et des appareils…",
   "RefreshSettingsCard": "Actualiser les paramètres et les appareils",
   "SettingsRefreshed": "Les paramètres et les appareils ont été actualisés.",
   "SetupCheckTitle": "Vérifier la configuration",

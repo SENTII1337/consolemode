@@ -4,6 +4,25 @@ namespace ConsoleMode.Tests;
 
 public sealed class ConsoleNavigationTests
 {
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, true, true)]
+    public void A_pending_transition_protects_the_current_screen_and_keeps_the_intro_skippable(
+        bool settings, bool session, bool update)
+    {
+        var current = new ConsoleNavigation(Settings: settings, Session: session, Update: update);
+        var busy = current with { Transition = true };
+        Assert.Equal(ConsoleLayer.Transition, busy.Layer);
+        Assert.False(busy.CanSwitchTabs);
+        Assert.False(busy.CanToggleSettings);
+        Assert.False(busy.CanUseMenuShortcut);
+        Assert.Equal(ConsoleLayer.Intro, (busy with { Intro = true }).Layer);
+        Assert.Equal(ConsoleLayer.Dialog, (busy with { Dialog = true }).Layer);
+        Assert.Equal(current.Layer, (busy with { Transition = false }).Layer);
+    }
+
     [Fact]
     public void Focus_and_back_follow_the_visible_stack()
     {
@@ -35,7 +54,7 @@ public sealed class ConsoleNavigationTests
     {
         ConsoleNavigation[] layers =
         [
-            new(Dialog: true), new(Intro: true), new(Session: true), new(ControllerTest: true),
+            new(Dialog: true), new(Intro: true), new(Transition: true), new(Session: true), new(ControllerTest: true),
             new(Shortcut: true), new(Tour: true), new(Picker: true), new(Role: true)
         ];
         foreach (var panel in layers)
