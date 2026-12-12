@@ -265,54 +265,16 @@ public sealed class MonitorService
         WaitPrimary(monitorName, 3000);
     }
 
-    public void EnableMonitors(IReadOnlyList<string> names, bool windowsEnable)
-    {
-        if (names.Count == 0) return;
-        if (windowsEnable)
+    public bool EnsureActive(string id) =>
+        GameScreenReadiness.EnsureActive(id, CurrentLayout, name => _backend.Enable([name]), () =>
         {
-            _backend.Enable(names);
-            MarkActive(names);
-            return;
-        }
-
-        foreach (var name in names)
-        {
-            _backend.PowerOn(name);
-            _backend.Enable([name]);
-        }
-        MarkActive(names);
-    }
-
-    /// <summary>
-    /// Waits for a screen that was just enabled to show up as active (a TV waking from
-    /// standby can take seconds), retrying /enable and then CCD "extend all".
-    /// </summary>
-    public bool EnsureActive(string name)
-    {
-        if (WaitMonitorsActive([name], 3000)) return true;
-        AppLog.Write($"Ativar {name}: ainda inativo; repetindo /enable");
-        var screen = CurrentLayout().FirstOrDefault(m => m.Matches(name));
-        if (screen is not null) _backend.Enable([screen.Name]);
-        if (WaitMonitorsActive([name], 3000)) return true;
-        AppLog.Write($"Ativar {name}: /enable não confirmou; usando ExtendAll");
-        CcdHelper.ExtendAll();
-        return WaitMonitorsActive([name], 5000);
-    }
+            AppLog.Write($"Ativar {id}: a ativação direta não confirmou; usando ExtendAll");
+            CcdHelper.ExtendAll();
+        }, Thread.Sleep);
 
     /// <summary>Requires a real desktop surface, never EDID dimensions or a cached active flag.</summary>
-    public bool WaitForGameScreen(string stableId)
-    {
-        var deadline = Environment.TickCount64 + 5000;
-        do
-        {
-            var monitor = CurrentLayout().FirstOrDefault(m => m.Matches(stableId));
-            var mode = monitor?.ActiveLayout;
-            var bounds = monitor is null ? null : DisplayScreens.GetBounds(monitor.Name);
-            if (GameScreenReadiness.IsReady(monitor, mode?.Width, mode?.Height, bounds)) return true;
-            Thread.Sleep(250);
-        } while (Environment.TickCount64 < deadline);
-        return false;
-    }
+    internal ReadyGameScreen? WaitForGameScreen(string stableId, bool makePrimary) =>
+        GameScreenReadiness.Wait(stableId, CurrentLayout, DisplayScreens.GetBounds, makePrimary ? _backend.SetPrimary : null, Thread.Sleep);
 
     public void DisableWindows(IReadOnlyList<string> names)
     {
@@ -440,17 +402,6 @@ public sealed class MonitorService
     }
 
 
-    private bool WaitMonitorsActive(IReadOnlyList<string> names, int timeoutMs = 6000)
-    {
-        var deadline = Environment.TickCount64 + timeoutMs;
-        do
-        {
-            var monitors = CurrentLayout();
-            if (names.All(n => monitors.Any(m => m.Matches(n) && m.IsActive && m.ActiveLayout is { Width: > 0, Height: > 0 }))) return true;
-            Thread.Sleep(400);
-        } while (Environment.TickCount64 < deadline);
-        return false;
-    }
 
     private bool WaitPrimary(string name, int timeoutMs = 4000)
     {
@@ -464,19 +415,6 @@ public sealed class MonitorService
     }
 
 
-    private void MarkActive(IReadOnlyList<string> names)
-    {
-        lock (_gate)
-        {
-            if (_cache is null) return;
-            foreach (var m in _cache)
-            {
-                if (!names.Contains(m.Name, StringComparer.OrdinalIgnoreCase)) continue;
-                m.IsActive = true;
-                m.IsDisconnected = false;
-            }
-        }
-    }
 
     private static Dictionary<string, Dictionary<string, string>> GetBackupMonitorSpecs(string path) =>
         DisplayIdentity.ParseLayout(File.ReadAllLines(path));

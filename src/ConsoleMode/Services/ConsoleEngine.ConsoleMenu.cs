@@ -20,7 +20,7 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         try
         {
-            RequireGameScreen(State.FocusMonitor ?? config.FocusMonitor);
+            RequireGameScreen(State.FocusMonitorId ?? State.FocusMonitor ?? config.FocusMonitor);
             StartLauncher(config);
         }
         catch

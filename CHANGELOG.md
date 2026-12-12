@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Ao iniciar, o aplicativo confere a tela principal de fato e evita a espera fixa de 900 ms. Uma TV que aparece tarde é ativada pela identidade sem reconectar outras saídas inativas. (PR pendente)
+
 - A cópia da área de trabalho agora é feita antes de acordar a TV. Uma falha de conexão com a Samsung desfaz as mudanças de HDMI sem fechar uma janela do Big Picture aberta antes da tentativa. (PR pendente)
 
 - A confirmação, o botão Voltar e o foco do controle acompanham o painel em primeiro plano, inclusive na configuração e na recuperação da área de trabalho. O seletor durante o jogo bloqueia ações de fechar janela e silenciar por trás dele. (PR pendente)

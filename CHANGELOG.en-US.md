@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Session startup checks the actual primary display instead of always waiting 900 ms. A TV that appears late is enabled by identity without reconnecting other inactive outputs. (PR pending)
+
 - The desktop backup now precedes TV wake. A failed Samsung connection rolls back HDMI changes without closing an unrelated Big Picture window. (PR pending)
 
 - Controller confirmation, Back and focus now follow the front panel, including setup and desktop recovery. The in-game picker blocks window close and mute actions behind it. (PR pending)

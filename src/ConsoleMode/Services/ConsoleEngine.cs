@@ -58,14 +58,15 @@ public sealed partial class ConsoleEngine
         if (config.FullscreenMode == CustomApp.Mode && CustomApp.ProblemText(config.CustomAppPath) is { } problem)
             throw new InvalidOperationException(problem);
         if (config.Rdr2DisplaySyncEnabled) Rdr2.ValidateForStart();
-        var saved = config;
         // Even a failed pairing can make the TV appear as an active display.
         // Take the backup before any command that can wake the HDMI sink.
         var desktop = Monitors.SaveBackup();
-        config = DesktopSnapshot.Resolve(config, desktop.Screens);
+        var saved = desktop.PinIdentities(config);
+        config = DesktopSnapshot.Resolve(saved, desktop.Screens);
         AppLog.Write($"Start: foco={config.FocusMonitor}, esconder={string.Join('+', config.HideMonitors)}, estratégia={config.HideStrategy}, modo={config.FullscreenMode}");
 
         State.FocusMonitor = config.FocusMonitor;
+        State.FocusMonitorId = saved.FocusMonitor;
         State.FocusMonitorRect = null;
         State.HideMonitors = [.. config.HideMonitors];
         State.HideStrategy = config.HideStrategy;
@@ -163,7 +164,7 @@ public sealed partial class ConsoleEngine
             screens = Monitors.CurrentLayout();
             config = FollowFocusRename(saved, config, screens);
         }
-        var focusInfo = screens.FirstOrDefault(m => m.Name == config.FocusMonitor);
+        var focusInfo = GameScreenReadiness.Unique(screens, saved.FocusMonitor);
 
         if (State.DesktopIconsHidden)
             AppLog.Write(DesktopIcons.SetHidden(true) is null
@@ -173,26 +174,21 @@ public sealed partial class ConsoleEngine
         if (!string.IsNullOrWhiteSpace(State.BackupAudioId))
             AtomicFile.WriteText(AppPaths.BackupAudioFile, State.BackupAudioId);
 
-        if (focusInfo is null || !focusInfo.IsActive)
+        if (focusInfo is not { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } })
         {
-            Monitors.EnableMonitors([config.FocusMonitor], windowsEnable: true);
             // Never hide the other screens while the game screen is still dark.
             if (!Monitors.EnsureActive(saved.FocusMonitor))
             {
                 AppLog.Write($"Start: {config.FocusMonitor} não ativou; restaurando");
                 throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
             }
-            config = FollowFocusRename(saved, config);
-            focusInfo = Monitors.GetMonitors(true).FirstOrDefault(m => m.Name == config.FocusMonitor);
-            // The refreshed inventory already read the native modes for this display.
-            Monitors.GetDisplayModes(config.FocusMonitor, focusInfo);
         }
 
-        Monitors.SetPrimary(config.FocusMonitor);
-        Thread.Sleep(400);
-
-        RequireGameScreen(saved.FocusMonitor);
-        config = FollowFocusRename(saved, config);
+        var ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true);
+        config = FollowFocusRename(saved, config, ready.Screens);
+        // Keep the offline picker populated for a newly attached TV. Don't
+        // enumerate every resolution of every other desktop screen at launch.
+        if (State.FocusWasInactive) Monitors.GetDisplayModes(ready.Monitor.Name, ready.Monitor, forceRefresh: true);
 
         if (config.HideMonitors.Count > 0)
         {
@@ -210,14 +206,16 @@ public sealed partial class ConsoleEngine
                     Thread.Sleep(400);
                     break;
             }
-            config = FollowFocusRename(saved, config);
+            ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true);
+            config = FollowFocusRename(saved, config, ready.Screens);
         }
 
-        Monitors.SetPrimary(config.FocusMonitor);
-        Thread.Sleep(500);
-
         if (config.MonitorModes.TryGetValue(config.FocusMonitor, out var mode))
+        {
             Monitors.ApplyFocusMode(config.FocusMonitor, mode);
+            ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true);
+            config = FollowFocusRename(saved, config, ready.Screens);
+        }
 
         // A disconnected TV may only be available for a pending restore after it wakes.
         if (Video.HdrRestorePending) Video.RestoreHdr(State);
@@ -226,23 +224,16 @@ public sealed partial class ConsoleEngine
 
         Monitors.ClearCache();
         Audio.ClearCache();
-        Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: true);
 
         _audioWatch = AudioWatch.Create(audioBefore, State.AudioAutoSwitch, config.AudioDeviceId,
-            config.AudioDeviceName, focusInfo?.MonitorName, Environment.TickCount64);
+            config.AudioDeviceName, ready.Monitor.MonitorName, Environment.TickCount64);
         TickAudio();
 
         if (confirmScreen is not null)
         {
-            // Never confirm a cached rectangle on a different screen during a mode change.
-            if (!Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false))
-            {
-                RequireGameScreen(saved.FocusMonitor);
-                config = FollowFocusRename(saved, config);
-                if (!Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false))
-                    throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
-            }
-            if (State.FocusMonitorRect is not { Width: > 0, Height: > 0 } || !confirmScreen(State.FocusMonitorRect))
+            // HDR and HDMI changes can cause another renumbering.
+            ready = RequireGameScreen(saved.FocusMonitor);
+            if (!confirmScreen(ready.Bounds))
             {
                 AppLog.Write("Start: tela de jogo não confirmada; restaurando");
                 throw new OperationCanceledException(LocalizationService.Get("GameScreenNotConfirmed"));
@@ -258,9 +249,8 @@ public sealed partial class ConsoleEngine
 
         Rtss.BeginOverlay(config.FpsOverlay, config.FpsOverlayLayout);
 
-        RequireGameScreen(saved.FocusMonitor);
-        config = FollowFocusRename(saved, config);
-        Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: false);
+        ready = RequireGameScreen(saved.FocusMonitor);
+        config = FollowFocusRename(saved, config, ready.Screens);
         if (config.Rdr2DisplaySyncEnabled)
             Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
         if (config.FocusModeEnabled) OnUi(() => FocusMode.Prepare());
@@ -443,6 +433,7 @@ public sealed partial class ConsoleEngine
             State.LaunchTime = null;
             State.AbsenceCount = 0;
             State.FocusMonitorRect = null;
+            State.FocusMonitorId = null;
             State.OriginalPrimary = null;
             State.BackupAudioId = null;
             State.BackupAudioDefaults = null;
@@ -658,21 +649,26 @@ public sealed partial class ConsoleEngine
     /// out as DISPLAY1 once the desk screens were detached): it is looked up again by its id, so the mode, HDR and
     /// the window placement land on it and not on a name that is now another screen's, or nobody's.
     /// </summary>
-    private AppConfig FollowFocusRename(AppConfig saved, AppConfig resolved, IReadOnlyList<MonitorInfo>? screens = null)
+    private AppConfig FollowFocusRename(AppConfig saved, AppConfig resolved, IReadOnlyList<MonitorInfo> screens)
     {
         Monitors.ClearCache();
-        var now = DesktopSnapshot.Resolve(saved, screens ?? Monitors.CurrentLayout());
+        var now = DesktopSnapshot.Resolve(saved, screens);
         State.HideMonitors = [.. now.HideMonitors];
         if (string.Equals(now.FocusMonitor, resolved.FocusMonitor, StringComparison.OrdinalIgnoreCase)) return now;
         AppLog.Write($"Telas: a tela de jogo passou de {resolved.FocusMonitor} para {now.FocusMonitor}");
+        if (State.FocusMonitor != now.FocusMonitor) State.FocusMonitorRect = null;
         State.FocusMonitor = now.FocusMonitor;
-        State.FocusMonitorRect = null;
         return now;
     }
 
-    private void RequireGameScreen(string stableId)
+    private ReadyGameScreen RequireGameScreen(string stableId, bool makePrimary = false)
     {
-        if (Monitors.WaitForGameScreen(stableId)) return;
+        if (Monitors.WaitForGameScreen(stableId, makePrimary) is { } ready)
+        {
+            State.FocusMonitor = ready.Monitor.Name;
+            State.FocusMonitorRect = ready.Bounds;
+            return ready;
+        }
         AppLog.Write($"Start: tela de jogo {stableId} sem modo ativo, limites ou primário; cancelando antes de iniciar o launcher");
         throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
     }

@@ -40,15 +40,21 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
         HideStrategy = resolved.HideStrategy
     };
 
-    public static AppConfig Resolve(AppConfig saved, IReadOnlyList<MonitorInfo> screens)
+    /// <summary>Bind any legacy display numbers to the devices present before the first change.</summary>
+    public AppConfig PinIdentities(AppConfig saved) =>
+        Remap(saved, id => GameScreenReadiness.Unique(Screens, id)?.StableId ?? id);
+
+    public static AppConfig Resolve(AppConfig saved, IReadOnlyList<MonitorInfo> screens) =>
+        Remap(saved, id => GameScreenReadiness.Unique(screens, id)?.Name ?? id);
+
+    private static AppConfig Remap(AppConfig saved, Func<string, string> nameOf)
     {
-        string NameOf(string id) => screens.FirstOrDefault(m => m.Matches(id))?.Name ?? id;
-        var focus = NameOf(saved.FocusMonitor);
-        var hide = saved.HideMonitors.Select(NameOf)
+        var focus = nameOf(saved.FocusMonitor);
+        var hide = saved.HideMonitors.Select(nameOf)
             .Where(n => !string.Equals(n, focus, StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var modes = new Dictionary<string, SavedDisplayMode>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (id, mode) in saved.MonitorModes) modes[NameOf(id)] = mode;
+        foreach (var (id, mode) in saved.MonitorModes) modes[nameOf(id)] = mode;
         return saved.WithMonitors(focus, hide, modes);
     }
 

@@ -439,6 +439,8 @@ public sealed class ConsoleRuntimeState
     public int AbsenceCount { get; set; }
     public string? FocusMonitor { get; set; }
     public ScreenRect? FocusMonitorRect { get; set; }
+    /// <summary>The selected device, independent of its current Windows display number.</summary>
+    public string? FocusMonitorId { get; set; }
     public string? OriginalPrimary { get; set; }
     public bool FocusWasInactive { get; set; }
     public List<string> HideMonitors { get; set; } = [];

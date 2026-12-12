@@ -211,6 +211,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Interromper uma sessão de teste durante a espera pela TV. Reabrir o app e verificar a restauração da mesa, inclusive se o Windows tiver trocado a numeração. Repetir com a TV inicialmente ativa e confirmar que continua ativa.
 - [ ] Se a TV passar a aparecer com identidade ambígua, conferir que a restauração fica pendente e nenhuma das duas saídas é desconectada por engano.
 
+## Ativação da tela de jogo
+
+- [ ] Medir do início até o launcher com uma única tela principal ativa e modo atual. Conferir que a sessão não muda o primário e continua pedindo confirmação de uma configuração nova.
+- [ ] Manter um terceiro monitor desconectado no Windows e ligar a TV com atraso. Verificar que o terceiro monitor continua desativado e o primário correto é confirmado antes de ocultar a mesa.
+- [ ] Com a TV indisponível ou em modo duplicado, verificar que a sessão não seleciona um monitor diferente. Repetir após a troca dos números das telas e ao abrir um launcher pelo menu nativo.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.
