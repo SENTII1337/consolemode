@@ -101,10 +101,20 @@ public partial class MainViewModel : ObservableObject
         : LocalizationService.Get("FocusApplied", FocusRow.Name);
 
     partial void OnHasMonitorsChanged(bool value) => NotifyStartState();
-    partial void OnIsLoadingChanged(bool value) => NotifyStartState();
-    partial void OnIsStartingChanged(bool value) => NotifyStartState();
+    partial void OnIsLoadingChanged(bool value)
+    {
+        NotifyStartState();
+        ScheduleLaunchLogos();
+    }
+
+    partial void OnIsStartingChanged(bool value)
+    {
+        NotifyStartState();
+        ScheduleLaunchLogos();
+    }
     partial void OnIsConsoleActiveChanged(bool value)
     {
+        ScheduleLaunchLogos();
         if (!value) ClearResumeGameTarget();
         UpdateBatteryPolling();
         OnPropertyChanged(nameof(IsIdle));
@@ -347,6 +357,7 @@ public partial class MainViewModel : ObservableObject
         {
             var data = await Task.Run(() => LoadData(Engine));
             Apply(data);
+            _launcherTilesReady = true;
         }
         finally
         {

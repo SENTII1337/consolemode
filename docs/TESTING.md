@@ -297,6 +297,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Em uma instalação de teste com aviso de atualização, mostre uma mensagem de configuração ou recuperação. Os dois avisos devem ficar legíveis e as ações de atualização devem continuar acessíveis sem iniciar uma atualização.
 - [ ] Abra e feche o menu de sessão várias vezes e altere a escala depois. Verifique que o número de atualizações de layout não aumenta a cada reabertura e que as janelas fechadas são liberadas.
 
+## Leitura de ícones com a janela oculta
+
+- [ ] Inicie na bandeja e confira que as leituras de imagens do Xbox, Steam, Playnite e apps personalizados só começam ao abrir a janela. A inicialização da sessão e as verificações de instalação ainda podem consultar os executáveis.
+- [ ] Adicione vários blocos, inclusive dois para o mesmo aplicativo. Alterne idioma, remova um bloco e mude o tamanho da janela enquanto os ícones carregam. Confira se os blocos duplicados recebem o ícone correto e se o removido não reaparece.
+- [ ] Inicie uma partida e volte ao menu. Confira se as imagens reaparecem sem perder a seleção. Repita com um programa indisponível e confirme o ícone padrão.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

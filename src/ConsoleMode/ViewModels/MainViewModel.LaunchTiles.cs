@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Models;
 using ConsoleMode.Native;
 using ConsoleMode.Services;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -24,7 +25,8 @@ public sealed partial class LaunchTile : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasLogo), nameof(ShowGlyph))] private ImageSource? _logo;
     public bool HasLogo => Logo is not null;
     /// <summary>The app whose logo this tile is waiting for (exe path or Store app id).</summary>
-    public string? LogoKey { get; set; }
+    public string? LogoKey { get; init; }
+    internal int DrawnAt { get; set; }
     public bool ShowGlyph => Logo is null;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Opacity))] private bool _isSelected;
     /// <summary>The other launchers fade back, so the one that opens stands out.</summary>
@@ -42,6 +44,8 @@ public partial class MainViewModel
 
     private void RebuildLaunchTiles()
     {
+        var paths = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var app in _customApps) paths.TryAdd(app.Id, CustomApp.CleanPath(app.Path));
         LaunchTiles.Clear();
         foreach (var option in LaunchOptions)
         {
@@ -50,6 +54,7 @@ public partial class MainViewModel
             {
                 Option = option,
                 Glyph = art.Glyph,
+                LogoKey = LogoSource(option.Value, paths),
                 Background = TileGradient(art.From, art.To),
                 IsSelected = ReferenceEquals(option, SelectedLaunch)
             });
@@ -62,49 +67,117 @@ public partial class MainViewModel
             Background = TileGradient(add.From, add.To),
             IsAdd = true
         });
-        foreach (var tile in LaunchTiles.Where(t => !t.IsAdd)) _ = LoadLaunchLogoAsync(tile);
+        ScheduleLaunchLogos();
     }
 
     /// <summary>Read at this size (pixels), enough for a 4K TV; each tile then gets it shrunk to what it draws.</summary>
     private const int LaunchLogoSize = 256;
 
-    /// <summary>The logo's size on a tile (ConsoleHomeView.xaml), grown by the focused tile's 1.14 (ConsoleHomeView.ScaleTile).</summary>
-    private const double LaunchLogoShown = 64 * 1.14;
+    private readonly LaunchLogoJobs _logoJobs = new();
+    private readonly Dictionary<string, IconBitmap> _launchLogos = new(StringComparer.OrdinalIgnoreCase);
+    private DispatcherQueueTimer? _logoTimer;
+    private int _logoRequest;
+    private int _logoSize = LaunchLogoJobs.PixelSize(1);
 
-    /// <summary>The screen's pixels per interface pixel (Windows' scale times the interface's, UiScaleHost), from the window.</summary>
-    private double _logoScale = 1;
+    private static string? LogoSource(string mode, IReadOnlyDictionary<string, string> paths) => mode switch
+    {
+        "bigPicture" or "playnite" => mode,
+        "xboxMode" => LaunchArt.XboxAppId,
+        _ when CustomApp.EntryId(mode) is { } id => paths.GetValueOrDefault(id),
+        _ => null
+    };
 
-    // The logos are read once per app: the tiles are rebuilt on every language switch.
-    // A Store app's logo is a file of its package; a program's, the icon pixels of its exe. Both end up as pixels.
-    private readonly Dictionary<string, IconBitmap?> _launchLogos = new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>The window moved to a screen with another scale: the logos are shrunk again for it.</summary>
     public void SetLogoScale(double scale)
     {
-        if (scale <= 0 || Math.Abs(scale - _logoScale) < 0.01) return;
-        _logoScale = scale;
-        foreach (var tile in LaunchTiles)
-            if (tile.LogoKey is { } key && _launchLogos.TryGetValue(key, out var logo) && logo is not null) ShowLaunchLogo(tile, logo);
+        var size = LaunchLogoJobs.PixelSize(scale);
+        if (size <= 0 || size == _logoSize) return;
+        _logoSize = size;
+        ScheduleLaunchLogos(resizing: true);
     }
 
-    /// <summary>
-    /// The logo shrunk here, averaging every pixel, to the pixels the tile shows: left to the screen, a 256-pixel
-    /// logo drawn at 64 comes out with jagged edges.
-    /// </summary>
-    private void ShowLaunchLogo(LaunchTile tile, IconBitmap logo)
+    private bool _launcherTilesReady;
+    private bool CanLoadLogos => _launcherTilesReady && IsMainWindowActive && IsIdle && !IsStarting && !IsLoading;
+
+    private void ScheduleLaunchLogos(bool resizing = false)
     {
-        var (width, height) = IconPixels.FitInside(logo.Width, logo.Height, (int)Math.Ceiling(LaunchLogoShown * _logoScale));
-        if (width <= 0 || height <= 0) return;
-        var size = width * height * 4;
-        var pixels = ArrayPool<byte>.Shared.Rent(size);
-        try
+        _logoRequest = _logoJobs.Invalidate();
+        _logoTimer?.Stop();
+        if (!IsMainWindowActive || !IsIdle || IsStarting)
         {
-            IconPixels.ShrinkInto(logo.Pixels, logo.Width, logo.Height, width, height, pixels);
-            var image = new WriteableBitmap(width, height);
-            using (var stream = image.PixelBuffer.AsStream()) stream.Write(pixels, 0, size);
-            tile.Logo = image;
+            // Keep the small displayed bitmaps. Release the full-size source pixels during play.
+            _launchLogos.Clear();
+            return;
         }
-        finally { ArrayPool<byte>.Shared.Return(pixels); }
+        if (!CanLoadLogos || LaunchTiles.Count == 0) return;
+        if (_logoTimer is null)
+        {
+            _logoTimer = _dispatcher.CreateTimer();
+            _logoTimer.IsRepeating = false;
+            _logoTimer.Tick += (_, _) => _ = LoadVisibleLogosAsync(_logoRequest, _logoSize);
+        }
+        _logoTimer.Interval = TimeSpan.FromMilliseconds(resizing ? 120 : 1);
+        _logoTimer.Start();
+    }
+
+    private async Task LoadVisibleLogosAsync(int request, int size)
+    {
+        if (!CanLoadLogos || !_logoJobs.IsCurrent(request)) return;
+        var groups = LaunchTiles.Where(t => !string.IsNullOrWhiteSpace(t.LogoKey))
+            .GroupBy(t => t.LogoKey!, StringComparer.OrdinalIgnoreCase).ToArray();
+        var keys = groups.Select(g => g.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var old in _launchLogos.Keys.Where(k => !keys.Contains(k)).ToArray()) _launchLogos.Remove(old);
+        await _logoJobs.RunAsync(request, groups, async group =>
+        {
+            if (group.All(t => t.DrawnAt == size)) return;
+            try
+            {
+                if (!_launchLogos.TryGetValue(group.Key, out var source))
+                {
+                    source = await Task.Run(() => ReadLogoSourceAsync(group.Key));
+                    if (!_logoJobs.IsCurrent(request) || source is null) return;
+                    if (_launchLogos.Count < 16) _launchLogos[group.Key] = source;
+                }
+
+                var (width, height) = IconPixels.FitInside(source.Width, source.Height, size);
+                if (width <= 0 || height <= 0) return;
+                var length = width * height * 4;
+                var pixels = ArrayPool<byte>.Shared.Rent(length);
+                try
+                {
+                    await Task.Run(() => IconPixels.ShrinkInto(source.Pixels, source.Width, source.Height, width, height, pixels));
+                    if (!_logoJobs.IsCurrent(request)) return;
+                    var image = new WriteableBitmap(width, height);
+                    using (var stream = image.PixelBuffer.AsStream()) stream.Write(pixels, 0, length);
+                    foreach (var tile in group)
+                    {
+                        tile.Logo = image;
+                        tile.DrawnAt = size;
+                    }
+                }
+                finally { ArrayPool<byte>.Shared.Return(pixels); }
+            }
+            catch (Exception ex) { AppLog.Write($"Início: ícone indisponível ({ex.GetType().Name})"); }
+        });
+    }
+
+    private async Task<IconBitmap?> ReadLogoSourceAsync(string key)
+    {
+        if (key == LaunchArt.XboxAppId)
+        {
+            if (PackageLogos.Find(key) is { } file)
+            {
+                try { return await ReadLogoFileAsync(file); }
+                catch (Exception ex) { AppLog.Write($"Início: logo do Xbox indisponível ({ex.GetType().Name})"); }
+            }
+            return WindowIcons.ForApp(null, key, LaunchLogoSize);
+        }
+        var exe = key switch
+        {
+            "bigPicture" => SteamSession.FindSteamExe(),
+            "playnite" => Engine.Launch.GetPlaynitePath(),
+            _ => key
+        };
+        return WindowIcons.ForApp(exe, null, LaunchLogoSize);
     }
 
     /// <summary>A package's logo file as premultiplied BGRA, no larger than <see cref="LaunchLogoSize"/>.</summary>
@@ -127,49 +200,6 @@ public partial class MainViewModel
         return new IconBitmap(width, height, data.DetachPixelData());
     }
 
-    /// <summary>A launcher's path changed: its tile shows the new app's logo (or the glyph).</summary>
-    private void RefreshLaunchLogo(string mode)
-    {
-        foreach (var tile in LaunchTiles.Where(t => t.Option.Value == mode))
-        {
-            tile.Logo = null;
-            _ = LoadLaunchLogoAsync(tile);
-        }
-    }
-
-    private async Task LoadLaunchLogoAsync(LaunchTile tile)
-    {
-        var custom = CustomApp.EntryId(tile.Option.Value) is { } id ? _customApps.FirstOrDefault(a => a.Id == id) : null;
-        var (exe, appId) = tile.Option.Value switch
-        {
-            "bigPicture" => (SteamSession.FindSteamExe(), (string?)null),
-            "playnite" => (Engine.Launch.GetPlaynitePath(), null),
-            "xboxMode" => (null, LaunchArt.XboxAppId),
-            _ when custom is not null => (CustomApp.CleanPath(custom.Path), null),
-            _ => (null, null)
-        };
-        var key = appId ?? exe;
-        // The app this tile now waits for: a slower load for a previous path must not land after this one.
-        tile.LogoKey = key;
-        if (string.IsNullOrWhiteSpace(key)) return;
-        try
-        {
-            if (!_launchLogos.TryGetValue(key, out var logo))
-            {
-                var file = appId is null ? null : await Task.Run(() => PackageLogos.Find(appId));
-                logo = file is not null
-                    ? await Task.Run(() => ReadLogoFileAsync(file))
-                    : await Task.Run(() => WindowIcons.ForApp(exe, appId, LaunchLogoSize));
-                _launchLogos[key] = logo;
-            }
-            if (!string.Equals(tile.LogoKey, key, StringComparison.OrdinalIgnoreCase) || logo is null) return;
-            ShowLaunchLogo(tile, logo);
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Início: ícone de \"{key}\": {ex.Message}");
-        }
-    }
 
     private void SyncLaunchTiles()
     {

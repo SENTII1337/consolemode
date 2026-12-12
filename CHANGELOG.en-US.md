@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Launcher artwork waits for the home window to be active. Duplicate tiles share an image, at most two logos load at once, and resizing waits briefly for the window to settle. (PR pending)
+
 - The home tabs stay below the draggable title bar at high DPI. Controller hints can wrap, and an update notice no longer covers recovery messages. Unloaded views release their display-scale subscription. (PR pending)
 
 - Home launcher logos reuse small work buffers when scaled for different display sizes, reducing allocations while resizing the window or switching to the TV. (PR pending)

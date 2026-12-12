@@ -23,6 +23,7 @@ public partial class MainViewModel
 
     partial void OnIsMainWindowActiveChanged(bool value)
     {
+        ScheduleLaunchLogos();
         UpdateSessionPointer();
         UpdateBatteryPolling();
         UpdateControllerTest();

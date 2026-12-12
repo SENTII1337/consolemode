@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- As imagens dos iniciadores aguardam a ativação da janela inicial. Blocos repetidos compartilham a imagem, no máximo dois ícones são lidos ao mesmo tempo e o redimensionamento aguarda a janela estabilizar. (PR pendente)
+
 - As abas da tela inicial ficam abaixo da barra de título em escalas altas. As dicas do controle podem ocupar outra linha e um aviso de atualização não encobre mais mensagens de recuperação. Telas descarregadas deixam de observar a escala. (PR pendente)
 
 - Os ícones dos iniciadores na tela inicial reutilizam pequenos buffers ao mudar de tamanho, reduzindo as alocações ao redimensionar a janela ou trocar para a TV. (PR pendente)
