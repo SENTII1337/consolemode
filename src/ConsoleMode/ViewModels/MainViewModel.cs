@@ -268,7 +268,14 @@ public partial class MainViewModel : ObservableObject
                 Value = device.FriendlyId
             });
         AudioHintText = LocalizationService.Get("AudioHint");
-        SelectedAudio = AudioOptions.FirstOrDefault(x => x.Value == selectedValue) ?? AudioOptions[0];
+        var selected = AudioOptions.FirstOrDefault(x => string.Equals(x.Value, selectedValue, StringComparison.OrdinalIgnoreCase));
+        if (selected is null && !string.IsNullOrWhiteSpace(selectedValue))
+        {
+            var name = AudioNaming.SavedName(_availableAudioDevices, selectedValue, _loadedConfig.AudioDeviceName);
+            selected = new ComboOption { Text = LocalizationService.Get("AudioUnavailable", name), Value = selectedValue };
+            AudioOptions.Add(selected);
+        }
+        SelectedAudio = selected ?? AudioOptions[0];
     }
 
     /// <summary>--start / tray: enter console mode with the saved config.</summary>
@@ -1007,7 +1014,7 @@ public partial class MainViewModel : ObservableObject
             CustomAppArguments = CustomAppArguments.Trim(),
             CustomAppWatchProcess = CustomAppWatchProcess.Trim(),
             AudioDeviceId = auto ? "" : audioId,
-            AudioDeviceName = auto ? "" : SelectedAudio?.Text ?? "",
+            AudioDeviceName = auto ? "" : AudioNaming.SavedName(_availableAudioDevices, audioId, _loadedConfig.AudioDeviceName),
             AudioAutoSwitch = auto,
             FpsLimit = ReadFpsLimit(),
             FpsOverlay = FpsOverlayStyle,

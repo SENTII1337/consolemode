@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Uma saída HDMI escolhida continua selecionada mesmo com a TV desligada. A troca automática detecta saídas que aparecem durante o despertar, tenta de novo após falhas temporárias e para de consultar após a troca. (PR pendente)
+
 - A restauração de áudio salva separadamente as saídas de console, multimídia e comunicações antes de acordar a TV. Os dispositivos originais são conferidos mesmo quando há nomes repetidos. (PR pendente)
 
 - O rastreio da Steam confere o processo dono da janela antes de movê-la. A busca por outra janela do Playnite fica menos frequente quando um jogo oculta a janela original. (PR pendente)

@@ -1,3 +1,5 @@
+using ConsoleMode.Models;
+
 namespace ConsoleMode.Services;
 
 /// <summary>
@@ -20,6 +22,21 @@ public static class AudioNaming
         if (string.IsNullOrWhiteSpace(endpointName)) return adapterName;
         if (!string.IsNullOrWhiteSpace(adapterName) && adapterName != endpointName) return $"{endpointName} ({adapterName})";
         return endpointName;
+    }
+
+    /// <summary>The saved choice must survive an offline TV or an unsuccessful refresh.
+    /// Never save a translated availability suffix as part of the output name.</summary>
+    public static string SavedName(IEnumerable<AudioDevice> devices, string? id, string? previousName)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return "";
+        var known = devices.FirstOrDefault(d => string.Equals(d.FriendlyId, id, StringComparison.OrdinalIgnoreCase));
+        if (known is not null) return known.Name;
+        const string separator = @"\Device\", suffix = @"\Render";
+        var split = id.IndexOf(separator, StringComparison.OrdinalIgnoreCase);
+        var start = split + separator.Length;
+        if (split >= 0 && id.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) && id.Length > start + suffix.Length)
+            return DisplayName(id[start..^suffix.Length], id[..split]);
+        return string.IsNullOrWhiteSpace(previousName) ? id : previousName;
     }
 
     /// <summary>

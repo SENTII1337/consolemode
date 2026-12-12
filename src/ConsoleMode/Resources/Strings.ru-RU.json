@@ -392,6 +392,7 @@
   "MonitorOff": "выкл.",
   "DisplayOffNow": "сейчас выключен",
   "CurrentModeSuffix": " (текущий)",
+  "AudioUnavailable": "{0} [Недоступно]",
   "AudioDisabledSuffix": " [Отключено]",
   "AlreadyConsoleActive": "Режим консоли уже включён.",
   "GameScreenNotConfirmed": "Игровой экран не был подтверждён.",

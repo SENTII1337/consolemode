@@ -174,7 +174,7 @@ Abre el menú de la bandeja y elige **Restaurar pantallas**. Si la disposición 
 
 ### El audio se quedó en la salida anterior
 
-Comprueba que la salida de destino está conectada y disponible en Windows antes de iniciar el modo consola. Con salidas HDMI o de TV, puede que haga falta volver a conectar el cable e iniciar el modo de nuevo.
+Comprueba que la salida deseada esté disponible en Windows. Console Mode mantiene la selección de HDMI con el televisor apagado y vuelve a intentarlo durante la sesión. El cambio automático da prioridad a las salidas recién activadas. Tras diez segundos también puede usar una salida ya activa con el nombre de la pantalla de juego.
 
 Antes de activar el televisor, Console Mode guarda por separado las salidas predeterminadas de Windows para consola, multimedia y llamadas. Si desconectaste un dispositivo anterior, vuelve a conectarlo y restaura la configuración desde la bandeja del sistema.
 

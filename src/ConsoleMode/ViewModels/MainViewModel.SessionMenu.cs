@@ -322,9 +322,7 @@ public partial class MainViewModel
                     Engine.Monitors.UpdateFocusRect(screen, state, true);
                     break;
                 case "audio":
-                    Engine.Audio.SetOutput(item.Value);
-                    state.AudioDeviceId = item.Value;
-                    state.AudioWatchComplete = true;   // the auto-switch must not undo a manual choice
+                    Engine.SelectOutput(item.Value);
                     break;
                 case "fps":
                     var result = Engine.Rtss.SetLimit(int.Parse(item.Value), state);

@@ -392,6 +392,7 @@
   "MonitorOff": "wyłączony",
   "DisplayOffNow": "teraz wyłączony",
   "CurrentModeSuffix": " (bieżący)",
+  "AudioUnavailable": "{0} [Niedostępne]",
   "AudioDisabledSuffix": " [Wyłączone]",
   "AlreadyConsoleActive": "Tryb konsoli jest już aktywny.",
   "GameScreenNotConfirmed": "Nie potwierdzono obrazu na ekranie do grania.",

@@ -174,7 +174,7 @@ Ist `config.json` beschädigt, versucht die App, die vorherige Kopie aus `config
 
 ### Der Ton blieb auf dem vorherigen Ausgang
 
-Prüfe vor dem Start des Konsolenmodus, ob der Zielausgang angeschlossen und in Windows verfügbar ist. Bei HDMI-/Fernseher-Ausgängen kann es nötig sein, das Kabel neu einzustecken und den Modus erneut zu starten.
+Prüfe, ob der gewünschte Ausgang in Windows verfügbar ist. Console Mode merkt sich den HDMI-Ausgang bei ausgeschaltetem Fernseher und versucht es während der Sitzung erneut. Die Automatik bevorzugt neu aktivierte Ausgänge. Nach zehn Sekunden kann sie auch einen bereits aktiven Ausgang mit dem Namen des Spielbildschirms verwenden.
 
 Vor dem Aufwecken des Fernsehers speichert Console Mode die Windows-Standardausgänge für Konsole, Multimedia und Anrufe getrennt. Falls ein vorheriges Gerät getrennt wurde, schließe es wieder an und stelle die Konfiguration über das Infobereichssymbol erneut her.
 

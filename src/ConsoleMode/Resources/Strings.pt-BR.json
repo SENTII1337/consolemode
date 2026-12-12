@@ -392,6 +392,7 @@
   "MonitorOff": "desligada",
   "DisplayOffNow": "desligada agora",
   "CurrentModeSuffix": " (atual)",
+  "AudioUnavailable": "{0} [Indisponível]",
   "AudioDisabledSuffix": " [Desabilitado]",
   "AlreadyConsoleActive": "O modo console já está ativo.",
   "GameScreenNotConfirmed": "Tela de jogo não confirmada.",

@@ -131,6 +131,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Desconectar um dos dispositivos originais antes de restaurar. Conferir que as demais saídas voltam e que a recuperação permanece pendente. Reconectar e tentar pelo ícone da bandeja.
 - [ ] Com um diário da versão anterior, conferir a restauração pelo nome salvo. Sem uma saída anterior no diário, confirmar que um arquivo antigo de áudio não é usado.
 
+## Saída HDMI indisponível e detecção automática
+
+- [ ] Salvar a saída HDMI, desligar a TV, reabrir o aplicativo e alterar outra opção e o idioma. A saída indisponível continua selecionada sem acumular sufixos. Ligar a TV durante a sessão e conferir a troca.
+- [ ] Testar “Ao conectar” acordando a TV pela rede. Repetir com a saída da TV já ativa, sem iniciar nenhum launcher no menu nativo. Aguardar pelo menos dez segundos e verificar a saída escolhida.
+- [ ] Ligar um receiver após a entrada, simular uma falha temporária de troca e conferir a nova tentativa. Escolher outra saída no menu da sessão antes do HDMI aparecer e verificar que a escolha manual prevalece.
+- [ ] Com “Não alterar”, confirmar que a sessão não força outra saída, inclusive quando a TV já está ligada.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

@@ -174,7 +174,7 @@ Ouvrez le menu de la zone de notification et choisissez **Restaurer la configura
 
 ### Le son est resté sur la sortie précédente
 
-Vérifiez que la sortie cible est branchée et disponible dans Windows avant de lancer le mode console. Pour les sorties HDMI/TV, il peut être nécessaire de rebrancher le câble et de relancer le mode.
+Vérifiez que la sortie souhaitée est disponible dans Windows. Console Mode conserve la sélection HDMI quand le téléviseur est éteint et réessaie pendant la session. Le mode automatique privilégie les sorties qui viennent de s’activer. Après dix secondes, il peut aussi choisir une sortie déjà active portant le nom de l’écran de jeu.
 
 Avant de réveiller le téléviseur, Console Mode enregistre séparément les sorties par défaut de Windows pour la console, le multimédia et les appels. Si un ancien appareil est débranché, reconnectez-le et relancez la restauration depuis la zone de notification.
 

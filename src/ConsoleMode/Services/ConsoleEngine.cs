@@ -9,6 +9,7 @@ public sealed partial class ConsoleEngine
     public ConsoleRuntimeState State { get; } = new();
     public MonitorService Monitors { get; } = new();
     public AudioService Audio { get; } = new();
+    private AudioWatch? _audioWatch;
     public RtssService Rtss { get; } = new();
     public LaunchService Launch { get; } = new();
     public VideoFeaturesService Video { get; } = new();
@@ -68,11 +69,9 @@ public sealed partial class ConsoleEngine
         State.FullscreenMode = config.FullscreenMode;
         State.NativeMenuSession = config.FullscreenMode == ConsoleMenuSession.Mode;
         State.CloseSteamOnRestore = config.CloseSteamOnRestore;
-        State.AudioDeviceId = config.AudioAutoSwitch ? null : config.AudioDeviceId;
+        State.AudioDeviceId = null; // Only a switch that actually succeeded belongs here.
         State.AudioAutoSwitch = config.AudioAutoSwitch;
-        State.AudioDeviceHint = config.AudioDeviceName;
-        State.LastAudioSwitchName = null;
-        State.AudioPendingTarget = false;
+        _audioWatch = null;
         State.ShouldExit = false;
         State.SteamMoved = false;
         State.MoveCount = 0;
@@ -93,7 +92,6 @@ public sealed partial class ConsoleEngine
         State.CustomAppFollowChildren = false;
         State.CustomAppHandedOff = false;
         State.CachedXboxHandle = 0;
-        State.AudioWatchComplete = false;
         State.BigPictureWatchActive = false;
         State.FpsLimit = 0;
         State.RtssBackup = null;
@@ -229,24 +227,9 @@ public sealed partial class ConsoleEngine
         Audio.ClearCache();
         Monitors.UpdateFocusRect(config.FocusMonitor, State, allowListFallback: true);
 
-        if (!string.IsNullOrWhiteSpace(config.AudioDeviceId) && !config.AudioAutoSwitch)
-        {
-            var devices = Audio.GetDevices(true);
-            var target = devices.FirstOrDefault(d => d.FriendlyId == config.AudioDeviceId);
-            if (target is { IsActive: true })
-            {
-                TrySetOutput(config.AudioDeviceId);
-                CompleteAudioWatch();
-            }
-            else
-            {
-                State.AudioPendingTarget = true;
-            }
-        }
-
-        InitializeAudioWatch();
-        if (!config.AudioAutoSwitch && !State.AudioPendingTarget && string.IsNullOrWhiteSpace(config.AudioDeviceId))
-            CompleteAudioWatch();
+        _audioWatch = AudioWatch.Create(audioBefore, State.AudioAutoSwitch, config.AudioDeviceId,
+            config.AudioDeviceName, focusInfo?.MonitorName, Environment.TickCount64);
+        TickAudio();
 
         if (confirmScreen is not null)
         {
@@ -382,7 +365,7 @@ public sealed partial class ConsoleEngine
     {
         if (State.FullscreenMode is ConsoleMenuSession.Mode or "xboxMode") return 5000;
         if (!State.HasAppeared) return 1500;
-        if (AudioWatchNeeded()) return 4000;
+        if (_audioWatch is not null) return 4000;
         return 2000;
     }
 
@@ -459,11 +442,7 @@ public sealed partial class ConsoleEngine
             State.FocusWasInactive = false;
             State.AudioDeviceId = null;
             State.AudioAutoSwitch = false;
-            State.AudioDeviceHint = null;
-            State.AudioBaselineActiveIds.Clear();
-            State.LastAudioPoll = null;
-            State.LastAudioSwitchName = null;
-            State.AudioPendingTarget = false;
+            _audioWatch = null;
             State.CachedBigPictureHandle = 0;
             State.CachedLauncherProcessId = 0;
             State.PlayniteLastHiddenCheck = null;
@@ -477,7 +456,6 @@ public sealed partial class ConsoleEngine
             State.CustomAppFollowChildren = false;
             State.CustomAppHandedOff = false;
             State.CachedXboxHandle = 0;
-            State.AudioWatchComplete = false;
             State.BigPictureWatchActive = false;
             State.FpsLimit = 0;
             State.RtssBackup = null;
@@ -828,101 +806,21 @@ public sealed partial class ConsoleEngine
         if (!WindowSwitcher.Activate(handle)) AppLog.Write($"Loop: janela de {name} não veio para frente");
     }
 
-    private bool AudioWatchNeeded()
-    {
-        if (State.AudioWatchComplete) return false;
-        return State.AudioAutoSwitch || State.AudioPendingTarget;
-    }
-
-    private void CompleteAudioWatch()
-    {
-        State.AudioWatchComplete = true;
-        State.AudioPendingTarget = false;
-    }
-
-    private void InitializeAudioWatch()
-    {
-        var devices = Audio.GetDevices(true);
-        State.AudioBaselineActiveIds = devices.Where(d => d.IsActive).Select(d => d.FriendlyId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        State.LastAudioPoll = DateTime.Now;
-    }
-
     private void TickAudio()
     {
-        if (!AudioWatchNeeded()) return;
-        if (State.AudioAutoSwitch) UpdateAutoSwitch();
-        else UpdatePendingTarget();
+        if (_audioWatch is null) return;
+        var selected = _audioWatch.Poll(Environment.TickCount64, () => Audio.Snapshot(forceRefresh: true), TrySetOutput);
+        if (selected is null) return;
+        State.AudioDeviceId = selected.FriendlyId;
+        _audioWatch = null;
     }
 
-    private void UpdateAutoSwitch()
+    /// <summary>A manual or profile choice supersedes any pending automatic switch.</summary>
+    internal void SelectOutput(string friendlyId)
     {
-        var now = DateTime.Now;
-        if (State.LastAudioPoll is not null)
-        {
-            var min = State.HasAppeared ? 8 : 3;
-            if ((now - State.LastAudioPoll.Value).TotalSeconds < min) return;
-        }
-        State.LastAudioPoll = now;
-
-        var devices = Audio.GetDevices(true);
-        var newly = devices.Where(d => d.IsActive && !State.AudioBaselineActiveIds.Contains(d.FriendlyId)).ToList();
-        if (newly.Count == 0)
-        {
-            UseGameScreenOutputAlreadyOn(devices, now);
-            return;
-        }
-
-        var focus = FocusMonitorInfo();
-        var pick = Audio.PickNewDevice(newly, State.AudioDeviceHint, focus);
-        if (pick is null) return;
-        if (TrySetOutput(pick.FriendlyId))
-        {
-            State.AudioDeviceId = pick.FriendlyId;
-            State.LastAudioSwitchName = pick.Name;
-        }
-        CompleteAudioWatch();
-    }
-
-    private MonitorInfo? FocusMonitorInfo()
-    {
-        if (string.IsNullOrWhiteSpace(State.FocusMonitor)) return null;
-        return Monitors.GetMonitors().FirstOrDefault(m => m.Name == State.FocusMonitor)
-               ?? Monitors.GetMonitors(true).FirstOrDefault(m => m.Name == State.FocusMonitor);
-    }
-
-    /// <summary>
-    /// "The one that shows up when connecting" with nothing new showing up: the TV's own output was already on
-    /// before the session (issue #149), so it never "appeared". After a while, that one is used.
-    /// </summary>
-    private void UseGameScreenOutputAlreadyOn(IReadOnlyList<AudioDevice> devices, DateTime now)
-    {
-        if (State.LaunchTime is not { } launched || now - launched < AudioNaming.ActiveOutputFallbackAfter) return;
-        var focus = FocusMonitorInfo();
-        var own = devices.FirstOrDefault(d => d.IsActive && AudioNaming.BelongsToScreen(d.Name, focus?.MonitorName));
-        if (own is null) return;
-
-        if (own.IsDefault)
-        {
-            AppLog.Write($"Áudio: a saída da tela de jogo já é a padrão: {own.Name}");
-        }
-        else
-        {
-            AppLog.Write($"Áudio: nenhuma saída nova; usando a saída já ativa da tela de jogo: {own.Name}");
-            if (!TrySetOutput(own.FriendlyId)) return;
-        }
-        State.AudioDeviceId = own.FriendlyId;
-        State.LastAudioSwitchName = own.Name;
-        CompleteAudioWatch();
-    }
-
-    private void UpdatePendingTarget()
-    {
-        if (!State.AudioPendingTarget || string.IsNullOrWhiteSpace(State.AudioDeviceId)) return;
-        var devices = Audio.GetDevices(true);
-        var target = devices.FirstOrDefault(d => d.FriendlyId == State.AudioDeviceId);
-        if (target is not { IsActive: true }) return;
-        if (TrySetOutput(target.FriendlyId)) State.LastAudioSwitchName = target.Name;
-        CompleteAudioWatch();
+        Audio.SetOutput(friendlyId);
+        State.AudioDeviceId = friendlyId;
+        _audioWatch = null;
     }
 
     /// <summary>

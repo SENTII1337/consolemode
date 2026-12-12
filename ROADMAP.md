@@ -47,7 +47,7 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      sprawdzaniu właściciela wpisu. Wynik mikrotestu w `docs/PERFORMANCE.md`.
    - [x] Zwalniać obiekty procesów po każdym odczycie. Porównanie sprawdzania
      dwóch nazw przy trafieniu pierwszej zapisano w `docs/PERFORMANCE.md`.
-   - [ ] Ograniczyć wyliczanie procesów Playnite i urządzeń audio w trakcie sesji.
+   - [x] Ograniczyć wyliczanie procesów Playnite i urządzeń audio w trakcie sesji.
    - [ ] Sprawdzić obciążenie ukrytego menu, odpytywanie kontrolerów i nakładkę.
      Zachować czasy reakcji skrótów i zabezpieczenia obrazu.
 4. **Funkcje i interfejs**
@@ -65,6 +65,13 @@ Release WinUI zakończyła się bez błędów i ostrzeżeń. Nie sprawdzono fizy
 zmiany układu ani pracy kontrolerów. Po dwóch automatycznych próbach
 pozostaje ręczne odzyskiwanie z zasobnika lub świadome zachowanie
 poprzednich plików w folderze `recovery-…` w katalogu danych.
+
+Drugi etap obejmuje lokalne API, aktualizacje, ponowne połączenie z Samsungiem,
+identyfikację okien Steam i Playnite oraz dźwięk. Po tym etapie przeszło
+1206 testów i kompilacja Release x64 bez ostrzeżeń. Pięć niezależnych odczytów
+Core Audio na Windows dało spójną listę sześciu wyjść i ten sam domyślny sprzęt.
+Weryfikacja obejmowała odczyt trzech ról. Przełączanie, odłączenie HDMI,
+wybudzanie TV i odtwarzanie po awarii nadal wymagają prób sprzętowych.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

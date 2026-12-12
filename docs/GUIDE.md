@@ -182,7 +182,7 @@ Open the tray menu and choose **Restore setup**. If the layout still looks wrong
 
 ### Audio stayed on the previous output
 
-Check that the target output is connected and available in Windows before starting console mode. For HDMI/TV outputs, reconnecting the cable and starting the mode again may be necessary.
+Check that the desired output is available in Windows. Console Mode keeps a saved HDMI output selected while the TV is offline and retries during the session. Automatic switching looks for newly active outputs first. After ten seconds it can also use an already active output with the game screen’s name.
 
 Before waking the TV, Console Mode saves the Windows defaults for console audio, multimedia and calls separately. If a previous device was unplugged, reconnect it and retry **Restore setup** from the tray.
 

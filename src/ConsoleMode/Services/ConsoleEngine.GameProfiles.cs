@@ -106,9 +106,7 @@ public sealed partial class ConsoleEngine
             {
                 if (Audio.GetDevices(true).FirstOrDefault(d => d.FriendlyId == audioId) is not { IsActive: true })
                     throw new InvalidOperationException($"saída {audioId} não está ativa");
-                Audio.SetOutput(audioId);
-                State.AudioDeviceId = audioId;
-                State.AudioWatchComplete = true;   // the auto-switch must not undo it
+                SelectOutput(audioId);
             });
     }
 

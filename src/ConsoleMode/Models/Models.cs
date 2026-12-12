@@ -447,11 +447,6 @@ public sealed class ConsoleRuntimeState
     public bool CloseSteamOnRestore { get; set; } = true;
     public string? AudioDeviceId { get; set; }
     public bool AudioAutoSwitch { get; set; }
-    public string? AudioDeviceHint { get; set; }
-    public HashSet<string> AudioBaselineActiveIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
-    public DateTime? LastAudioPoll { get; set; }
-    public string? LastAudioSwitchName { get; set; }
-    public bool AudioPendingTarget { get; set; }
     public nint CachedBigPictureHandle { get; set; }
     public uint CachedLauncherProcessId { get; set; }
     public long? PlayniteLastHiddenCheck { get; set; }
@@ -471,7 +466,6 @@ public sealed class ConsoleRuntimeState
     public bool CustomAppHandedOff { get; set; }
     public nint CachedXboxHandle { get; set; }
     public bool BigPictureWatchActive { get; set; }
-    public bool AudioWatchComplete { get; set; }
     public int FpsLimit { get; set; }
     public RtssBackup? RtssBackup { get; set; }
     public bool RtssLimitApplied { get; set; }

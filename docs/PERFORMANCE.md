@@ -22,6 +22,7 @@ starting a session.
 | Background art | Read selected background during hidden startup | Load on first visible main UI, share duplicate requests and reject stale mode/path results | Startup/UI smoke checks; rapid image switching checklist |
 | Local control | Read settings and poll the UI every 500 ms while waiting | Await the same UI operation as the tray and use the loaded mode | Separate Windows test pipes cover idle clients, eight simultaneous calls and shutdown |
 | Playnite while playing | Query the process and look for another window on every hidden tick | Check the window owner every tick and search for replacements on hiding, after 30 seconds or immediately if ownership changes | Two process lookups in a simulated minute with a valid hidden window and 2 s ticks. A visible, valid window needs none |
+| Audio while waiting for HDMI | A fixed missing output triggers a full device lookup on every tick, in addition to the initial target and baseline reads | Reuse the pre-wake backup for detection. Check immediately, then no more often than every 3 s for the first 10 s and every 8 s afterwards | With 4 s ticks, a fixed unavailable target requires 9 probes during the first minute and 8 during the second. A successful choice stops the watch |
 | Download progress | Post a notification per network read | Post at most one update per percentage point | A simulated response in 10,000 single-byte fragments produces 100 updates, including verification |
 
 These are reductions in particular operations, not a claim that the complete controller poll
