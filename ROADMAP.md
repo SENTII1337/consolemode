@@ -33,6 +33,10 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      po przerwanym nakładaniu limitu lub nieudanej próbie przywrócenia.
    - [x] Sprawdzić powtórne żądania zatrzymania, ostatni cykl obserwacji gry
      i komunikaty po częściowym odzyskaniu pulpitu.
+   - [x] Zachować żądania wysłane podczas uruchamiania. Chronić zewnętrzne
+     zmiany pliku ustawień i umożliwić ponowny odczyt z poziomu menu.
+   - [x] Zachować tożsamość znikającego TV i jego tryb obrazu. Rozdzielić
+     zapamiętane listy trybów różnych monitorów po zmianie numeracji Windows.
 2. **Bezpieczeństwo**
    - [x] Ograniczyć rozmiar i czas odczytu polecenia lokalnego API, wyłączyć
      odpytywanie konfiguracji i przetestować osobny kanał Windows.
@@ -69,6 +73,8 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
    - [x] Ograniczyć nawigację padem do aktywnego panelu i chronić okna pod nim.
    - [x] Przeliczać odstępy zakładek po zmianie skali i pozostawić miejsce
      na jednoczesne wyświetlenie ostrzeżenia i powiadomienia o aktualizacji.
+   - [x] Uzupełnić polski poradnik i udostępnić menu sesji z zasobnika oraz
+     przez odnośnik po zamknięciu aplikacji. Sprawdzić odnośniki lokalne.
    - [ ] Sprawdzić polskie teksty i skalowanie menu na TV.
 
 ## Weryfikacja i kontynuacja
@@ -128,6 +134,16 @@ Sprawdzono też 12 przypadków skryptu `build/Test-OptionalWindowsSettings.ps1`
 z podstawionymi funkcjami systemowymi. Nie zmieniano ustawień zabezpieczeń.
 Sprawdzić na sprzęcie zachowanie po przeniesieniu na TV i odłączeniu dysku
 z programami, wygląd opisów po zmianie języka oraz działanie czytnika ekranu.
+
+Ósmy etap obejmuje polski poradnik, sterowanie przy starcie, ochronę ustawień
+i listy ekranów. Przeszło 1500 testów Debug, kompilacja Windows x64 Release
+bez ostrzeżeń i weryfikacja 193 lokalnych odnośników w 14 plikach. Test
+zdarzeń Windows korzystał z osobnej przestrzeni nazw. Plik ustawień ma limit
+8 MiB. Zewnętrzną zmianę wczytuje się przez **System → Ekran do grania →
+Odśwież ustawienia i urządzenia**. Zachowano wszystkie 117 i 69 trybów dwóch
+podłączonych monitorów w odczycie porównawczym. Na sprzęcie sprawdzić osobno
+wybudzanie TV, który znika z listy urządzeń Windows, oraz odbiór poleceń
+w trakcie faktycznego uruchamiania WinUI.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

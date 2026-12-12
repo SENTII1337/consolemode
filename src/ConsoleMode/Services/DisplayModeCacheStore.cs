@@ -29,9 +29,10 @@ public sealed class DisplayModeCacheStore(string path, Func<string, string?> rea
     {
         lock (_gate)
         {
-            var incoming = modes.Distinct().OrderBy(m => m.Width).ThenBy(m => m.Height).ThenBy(m => m.Frequency).ToList();
+            var incoming = Normalize(modes);
+            if (incoming.Count == 0) return;
             var values = Values();
-            if (values.TryGetValue(name, out var old) && old.ToHashSet().SetEquals(incoming)) return;
+            if (values.TryGetValue(name, out var old) && old.SequenceEqual(incoming)) return;
             values[name] = incoming;
             _dirty = true;
             if (_batches == 0) Flush();
@@ -54,6 +55,10 @@ public sealed class DisplayModeCacheStore(string path, Func<string, string?> rea
         }
     }
 
+    private static List<CachedDisplayMode> Normalize(IEnumerable<CachedDisplayMode> modes) =>
+        modes.Where(m => m is { Width: > 0, Height: > 0, Frequency: >= 0 }).Distinct()
+            .OrderBy(m => m.Width).ThenBy(m => m.Height).ThenBy(m => m.Frequency).ToList();
+
     private Dictionary<string, List<CachedDisplayMode>> Values()
     {
         if (_values is not null) return _values;
@@ -66,7 +71,7 @@ public sealed class DisplayModeCacheStore(string path, Func<string, string?> rea
             if (loaded is not null)
                 foreach (var (name, modes) in loaded)
                     if (modes is not null)
-                        _values[name] = modes.Where(m => m.Width > 0 && m.Height > 0).Distinct().ToList();
+                        _values[name] = Normalize(modes);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {

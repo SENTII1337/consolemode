@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Cached resolutions now follow each physical display when Windows renumbers monitors. Refresh formats the available modes once and skips unused labels during TV wake. (PR pending)
+
 - Keep a sleeping TV and its saved mode selected when Windows temporarily removes the display. A session can wake the saved TV without substituting a desktop monitor. Only active, unambiguous screens are hidden. (PR pending)
 
 - Refresh settings and devices from the gaming display section outside a session. Console Mode checks for outside edits before saving, limits settings files to 8 MiB and keeps the desktop unchanged if the session settings cannot be saved. (PR pending)

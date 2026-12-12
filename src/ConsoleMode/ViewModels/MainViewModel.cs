@@ -337,7 +337,7 @@ public partial class MainViewModel : ObservableObject
             }
             using var modeCacheBatch = engine.Monitors.BeginModeCacheBatch();
             foreach (var monitor in list)
-                monitors.Add(new LoadedMonitor(monitor, engine.Monitors.GetDisplayModes(monitor.Name, monitor)));
+                monitors.Add(new LoadedMonitor(monitor, engine.Monitors.GetDisplayModes(monitor)));
             if (list.Count == 0)
             {
                 error = LocalizationService.Get("NoDisplayTryRefresh");

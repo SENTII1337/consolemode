@@ -183,8 +183,6 @@ public static class NativeWindows
         public int Frequency { get; set; }
         public int BitsPerPel { get; set; }
         public int Orientation { get; set; }
-        public string Key { get; set; } = "";
-        public string Text { get; set; } = "";
     }
 
     public static long GetWindowArea(nint hWnd)
@@ -328,39 +326,27 @@ public static class NativeWindows
         return true;
     }
 
-    private static DisplayModeInfo BuildDisplayModeInfo(int width, int height, int frequency, int bitsPerPel, string suffix)
-    {
-        var freqPart = frequency > 0 ? $" @ {frequency} Hz" : "";
-        return new DisplayModeInfo
-        {
-            Width = width,
-            Height = height,
-            Frequency = frequency,
-            BitsPerPel = bitsPerPel,
-            Key = $"{width}x{height}@{frequency}",
-            Text = $"{width} x {height}{freqPart}{suffix}"
-        };
-    }
-
     public static DisplayModeInfo[] EnumerateDisplayModes(string deviceName)
     {
         var list = new List<DisplayModeInfo>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<(int Width, int Height, int Frequency)>();
         var i = 0;
-        var dm = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
+        var size = (short)Marshal.SizeOf<DEVMODE>();
+        var dm = new DEVMODE { dmSize = size };
         while (EnumDisplaySettings(deviceName, i, ref dm))
         {
             if (dm.dmPelsWidth >= 800 && dm.dmPelsHeight >= 600 &&
                 (dm.dmBitsPerPel is 32 or 24 or 16))
             {
-                var key = $"{dm.dmPelsWidth}x{dm.dmPelsHeight}@{dm.dmDisplayFrequency}";
-                if (seen.Add(key))
-                {
-                    list.Add(BuildDisplayModeInfo(dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency, dm.dmBitsPerPel, ""));
-                }
+                if (seen.Add((dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency)))
+                    list.Add(new DisplayModeInfo
+                    {
+                        Width = dm.dmPelsWidth, Height = dm.dmPelsHeight,
+                        Frequency = dm.dmDisplayFrequency, BitsPerPel = dm.dmBitsPerPel
+                    });
             }
             i++;
-            dm = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
+            dm = new DEVMODE { dmSize = size };
         }
 
         list.Sort((a, b) =>
@@ -377,9 +363,10 @@ public static class NativeWindows
     {
         var dm = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
         if (!EnumDisplaySettings(deviceName, ENUM_CURRENT_SETTINGS, ref dm)) return null;
-        var current = BuildDisplayModeInfo(dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency, dm.dmBitsPerPel,
-            ConsoleMode.Services.LocalizationService.Get("CurrentModeSuffix"));
-        current.Orientation = dm.dmDisplayOrientation;
-        return current;
+        return new DisplayModeInfo
+        {
+            Width = dm.dmPelsWidth, Height = dm.dmPelsHeight, Frequency = dm.dmDisplayFrequency,
+            BitsPerPel = dm.dmBitsPerPel, Orientation = dm.dmDisplayOrientation
+        };
     }
 }

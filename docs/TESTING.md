@@ -338,6 +338,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Com o controle da TV desligado ou uma referência antiga apenas por número de tela, tentar iniciar. O app deve pedir para reconectar e atualizar ou escolher outra tela. Verificar também uma TV que não responde.
 - [ ] Manter um terceiro monitor desconectado durante a edição. Reconectar e confirmar seu modo e função. Com monitores duplicados, verificar que nenhum comando de ocultar é enviado a uma origem ambígua.
 
+## Cache de modos por tela
+
+- [ ] Com duas telas de capacidades diferentes, atualizar, trocar a numeração das telas no Windows e repetir com uma delas em espera. Conferir os modos em cache de cada tela e as marcações de modos estimados e salvos.
+- [ ] Iniciar com um cache antigo por número de tela. Verificar que nenhum modo da outra tela aparece como confirmado. Após ligar a TV e voltar ao PC, conferir se o cache da TV foi renovado.
+- [ ] Testar telas clonadas e uma tela sem identificação. Conferir que essas leituras não apagam a lista de modos de outra tela.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

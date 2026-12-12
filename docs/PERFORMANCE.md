@@ -72,6 +72,21 @@ bytes and now checks 2,000 completed holds over 10,000 samples after warmup.
 
 ## Display mode preflight on Windows
 
+The mode picker keys its persistent list by monitor identity. A device path
+or a hardware ID with serial number can supply that identity when the driver
+key is unavailable. Lists that only have a Windows display number cannot be
+attributed safely after renumbering. The next live read repopulates them.
+At HDMI wake the app saves numeric modes without formatting any UI labels.
+
+An isolated read-only probe on Windows x64, Release, .NET SDK 8.0.428 compared
+`NativeWindows.EnumerateDisplayModes` from `fb8d8cc` with numeric deduplication
+and removal of unused strings. The two monitors returned the same 117 and 69
+modes, in the same order, including bit depths. Current mode and orientation
+also matched. Each of three alternating pairs measured 30 enumerations of
+both displays after five warmups. Median managed bytes per batch from
+`GC.GetAllocatedBytesForCurrentThread` fell from 2,956,080 to 1,412,640.
+The measurement excludes the WinUI picker, native allocations and game FPS.
+
 An isolated Windows x64 Release probe called the same native mode helper
 with only the test flag described by [Microsoft for ChangeDisplaySettingsExW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changedisplaysettingsexw).
 It checked the two active displays at their existing 1920 × 1080 modes,

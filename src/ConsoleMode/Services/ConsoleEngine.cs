@@ -188,7 +188,7 @@ public sealed partial class ConsoleEngine
         config = FollowFocusRename(saved, config, ready.Screens);
         // Keep the offline picker populated for a newly attached TV. Don't
         // enumerate every resolution of every other desktop screen at launch.
-        if (State.FocusWasInactive) Monitors.GetDisplayModes(ready.Monitor.Name, ready.Monitor, forceRefresh: true);
+        if (State.FocusWasInactive) Monitors.RememberDisplayModes(ready.Monitor);
 
         var hideNow = DisplayPreferences.ActiveToHide(saved, ready);
         if (hideNow.Count > 0)

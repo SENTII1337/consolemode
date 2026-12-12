@@ -297,39 +297,43 @@ public sealed class MonitorService
     internal static InvalidOperationException ModeUnavailable(SavedDisplayMode mode) =>
         new(LocalizationService.Get("RequestedModeUnavailable", mode.Key));
 
-    public List<DisplayModeOption> GetDisplayModes(string monitorName, MonitorInfo? monitor, bool forceRefresh = false)
+    public List<DisplayModeOption> GetDisplayModes(MonitorInfo monitor)
     {
-        lock (_gate) return ReadDisplayModes(monitorName, monitor, forceRefresh);
+        lock (_gate)
+        {
+            var unique = _cache is not null && ReferenceEquals(GameScreenReadiness.Unique(_cache, monitor.StableId), monitor);
+            var key = DisplayModeOptions.CacheKey(monitor) ?? monitor.Name;
+            if (unique && _modesCache.TryGetValue(key, out var cached)) return cached;
+            CachedDisplayMode[] live = [];
+            try
+            {
+                if (unique) live = ConvertModes(ReadRawModes(monitor.Name));
+            }
+            catch { /* the display can disconnect during enumeration */ }
+            var options = DisplayModeOptions.Build(monitor, live, _modeStore, unique);
+            if (unique)
+            {
+                _modesCache[key] = options;
+                _rawModes.Remove(monitor.Name);
+            }
+            return options;
+        }
     }
 
-    private List<DisplayModeOption> ReadDisplayModes(string monitorName, MonitorInfo? monitor, bool forceRefresh)
+    /// <summary>After HDMI wake there is no picker to draw. Retain the numeric modes only.</summary>
+    internal void RememberDisplayModes(MonitorInfo monitor)
     {
-        if (!forceRefresh && _modesCache.TryGetValue(monitorName, out var cached)) return cached;
-
-        var live = new List<DisplayModeOption>();
+        if (!monitor.IsActive || DisplayModeOptions.CacheKey(monitor) is not { } key) return;
         try
         {
-            foreach (var mode in ReadRawModes(monitorName, forceRefresh))
-                live.Add(ToOption(mode.Width, mode.Height, mode.Frequency));
+            var live = NativeWindows.EnumerateDisplayModes(monitor.Name);
+            if (live.Length > 0) _modeStore.Update(key, ConvertModes(live));
         }
-        catch { /* native enum can fail for disconnected displays */ }
-
-        if (live.Count > 0) PersistModes(monitorName, live);
-
-        var persisted = _modeStore.Get(monitorName).Select(m => ToOption(m.Width, m.Height, m.Frequency)).ToList();
-        var modes = MergeModes(live, persisted, "CachedModeSuffix");
-        if (modes.Count == 0)
-        {
-            modes = FallbackModes(monitor);
-        }
-        else if (live.Count == 0 && monitor is { IsActive: false })
-        {
-            modes = MergeModes(modes, FallbackModes(monitor), "EstimatedModeSuffix");
-        }
-
-        _modesCache[monitorName] = modes;
-        return modes;
+        catch (Exception ex) { AppLog.Write($"Modos: não foi possível guardar a lista ({ex.GetType().Name})"); }
     }
+
+    private static CachedDisplayMode[] ConvertModes(NativeWindows.DisplayModeInfo[] modes) =>
+        Array.ConvertAll(modes, static m => new CachedDisplayMode(m.Width, m.Height, m.Frequency));
 
     public ScreenRect? GetMonitorRect(string monitorName, ConsoleRuntimeState state)
     {
@@ -408,88 +412,11 @@ public sealed class MonitorService
     }
 
 
-    /// <param name="suffixKey">Catalog key of a suffix such as " (cache)"; resolved in the current language.</param>
-    private static DisplayModeOption ToOption(int width, int height, int frequency, string? suffixKey = null) =>
-        new DisplayModeOption
-        {
-            Width = width,
-            Height = height,
-            Frequency = frequency,
-            Key = $"{width}x{height}@{frequency}",
-            TextKey = suffixKey
-        }.RefreshText();
-
-    private static List<DisplayModeOption> MergeModes(List<DisplayModeOption> primary, List<DisplayModeOption> secondary, string secondarySuffixKey)
+    private NativeWindows.DisplayModeInfo[] ReadRawModes(string name)
     {
-        var merged = new List<DisplayModeOption>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var list in new[] { primary, secondary })
-        {
-            foreach (var mode in list)
-            {
-                if (!seen.Add(mode.Key)) continue;
-                // Primary entries keep their own suffix, e.g. "(cache)" survives a merge with estimates.
-                var suffixKey = list == secondary ? secondarySuffixKey : mode.TextKey;
-                merged.Add(ToOption(mode.Width, mode.Height, mode.Frequency, suffixKey));
-            }
-        }
-        return [.. merged.OrderByDescending(m => m.Width).ThenByDescending(m => m.Height).ThenByDescending(m => m.Frequency)];
-    }
-
-    private static List<DisplayModeOption> FallbackModes(MonitorInfo? monitor)
-    {
-        var resolutions = new List<(int W, int H)>();
-        var maxW = monitor?.MaxWidth ?? 0;
-        var maxH = monitor?.MaxHeight ?? 0;
-        if (maxW <= 0) maxW = monitor?.Width ?? 0;
-        if (maxH <= 0) maxH = monitor?.Height ?? 0;
-        if (maxW > 0 && maxH > 0)
-        {
-            resolutions.Add((maxW, maxH));
-            if (maxW >= 3840 && maxH >= 2160)
-            {
-                resolutions.Add((2560, 1440));
-                resolutions.Add((1920, 1080));
-            }
-            else if (maxW >= 2560 && maxH >= 1440)
-            {
-                resolutions.Add((1920, 1080));
-            }
-        }
-        else
-        {
-            resolutions.Add((3840, 2160));
-            resolutions.Add((2560, 1440));
-            resolutions.Add((1920, 1080));
-        }
-
-        int[] hz = [24, 30, 50, 59, 60, 75, 100, 120, 144, 165, 240, 300];
-        var modes = new List<DisplayModeOption>();
-        var seen = new HashSet<string>();
-        foreach (var (w, h) in resolutions)
-        {
-            foreach (var rate in hz)
-            {
-                if (w >= 3840 && rate > 120) continue;
-                if (w >= 2560 && rate > 165) continue;
-                var key = $"{w}x{h}@{rate}";
-                if (!seen.Add(key)) continue;
-                modes.Add(ToOption(w, h, rate, "EstimatedModeSuffix"));
-            }
-        }
-        return modes;
-    }
-
-    private NativeWindows.DisplayModeInfo[] ReadRawModes(string name) => ReadRawModes(name, false);
-
-    private NativeWindows.DisplayModeInfo[] ReadRawModes(string name, bool refresh)
-    {
-        if (!refresh && _rawModes.TryGetValue(name, out var cached)) return cached;
+        if (_rawModes.TryGetValue(name, out var cached)) return cached;
         return _rawModes[name] = NativeWindows.EnumerateDisplayModes(name);
     }
 
     public IDisposable BeginModeCacheBatch() => _modeStore.BeginBatch();
-
-    private void PersistModes(string monitorName, List<DisplayModeOption> modes) =>
-        _modeStore.Update(monitorName, modes.Select(m => new CachedDisplayMode(m.Width, m.Height, m.Frequency)));
 }
