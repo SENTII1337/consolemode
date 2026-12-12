@@ -10,6 +10,7 @@ public sealed partial class ConsoleEngine
     public MonitorService Monitors { get; } = new();
     public AudioService Audio { get; } = new();
     private AudioWatch? _audioWatch;
+    private CustomProcessWatch? _customWatch;
     public RtssService Rtss { get; } = new();
     public LaunchService Launch { get; } = new();
     public VideoFeaturesService Video { get; } = new();
@@ -366,6 +367,7 @@ public sealed partial class ConsoleEngine
     public int PollDelayMs()
     {
         if (State.FullscreenMode is ConsoleMenuSession.Mode or "xboxMode") return 5000;
+        if (State.FullscreenMode == CustomApp.Mode && State.CustomAppTimeoutLogged && !State.HasAppeared) return 5000;
         if (!State.HasAppeared) return 1500;
         if (_audioWatch is not null) return 4000;
         return 2000;
@@ -453,6 +455,7 @@ public sealed partial class ConsoleEngine
             State.PlayniteWindowPutAway = false;
             State.PlayniteWindowMissingSince = null;
             State.CustomAppWatchName = "";
+            ReleaseCustomWatch();
             State.CustomAppGoneSince = null;
             State.CustomAppTimeoutLogged = false;
             State.CustomAppLaunchPid = null;
@@ -742,13 +745,20 @@ public sealed partial class ConsoleEngine
     {
         var name = State.CustomAppWatchName;
         var now = DateTime.Now;
-        var running = LaunchService.IsProcessRunning(name);
-        if (!running && FollowHandOff()) return false;
+        var preferred = State.CustomAppFollowChildren && !State.CustomAppHandedOff ? State.CustomAppLaunchPid : null;
+        var previous = _customWatch?.Current;
+        var running = _customWatch?.Observe(name, preferred) ?? LaunchService.IsProcessRunning(name);
+        if (!running && !CustomApp.HasTimedOut(State.HasAppeared, State.LaunchTime, now) && FollowHandOff()) return false;
         if (running)
         {
             State.CustomAppGoneSince = null;
             if (!State.HasAppeared) AppLog.Write($"Loop: processo {name} apareceu");
             State.HasAppeared = true;
+            if (_customWatch?.Current is { } current && current != previous)
+            {
+                State.SteamMoved = false;
+                State.MoveCount = 0;
+            }
             PlaceCustomAppWindow(name);
         }
         else if (State.HasAppeared)
@@ -775,14 +785,14 @@ public sealed partial class ConsoleEngine
     {
         if (!State.CustomAppFollowChildren || State.CustomAppHandedOff || State.CustomAppLaunchPid is not { } pid) return false;
         string? target;
-        try { target = CustomApp.HandOffTarget(ProcessTree.Snapshot(), pid); }
-        catch (Exception ex) { AppLog.Write($"Loop: árvore de processos: {ex.Message}"); return false; }
-        if (target is null || target.Equals(State.CustomAppWatchName, StringComparison.OrdinalIgnoreCase)) return false;
+        try { target = _customWatch?.Follow(pid, State.CustomAppWatchName, Environment.TickCount64); }
+        catch (Exception ex) { AppLog.Write($"Loop: árvore de processos indisponível ({ex.GetType().Name})"); return false; }
+        if (target is null) return false;
         AppLog.Write($"Loop: {State.CustomAppWatchName} abriu {target} e fechou; a sessão passa a acompanhar {target}");
         State.CustomAppHandedOff = true;
         State.CustomAppWatchName = target;
         State.CustomAppGoneSince = null;
-        State.HasAppeared = false;
+        State.HasAppeared = true;
         State.SteamMoved = false;
         State.MoveCount = 0;
         return true;
@@ -791,18 +801,20 @@ public sealed partial class ConsoleEngine
     /// <summary>Once its main window shows: moves it to the game screen (a few tries) and brings it to the front.</summary>
     private void PlaceCustomAppWindow(string name)
     {
-        if (State.SteamMoved || string.IsNullOrWhiteSpace(State.FocusMonitor)) return;
-        var handles = LaunchService.GetProcessWindows(name);
-        if (handles.Length == 0) return;
+        if (State.SteamMoved || string.IsNullOrWhiteSpace(State.FocusMonitor) || _customWatch?.Current is not { } process) return;
+        if (!_customWatch.ShouldFindWindow(Environment.TickCount64)) return;
+        var window = WindowSwitcher.Read(ProcessCatalog.MainWindow(process.Id));
+        if (window is null || !_customWatch.Owns(window)) return;
+        _customWatch.WindowFound();
 
         Monitors.UpdateFocusRect(State.FocusMonitor, State, true);
         var rect = Monitors.GetMonitorRect(State.FocusMonitor, State);
-        var handle = handles[0];
+        var handle = window.Handle;
         if (rect is not null && !NativeWindows.IsWindowCenterOnRect(handle, rect.X, rect.Y, rect.Width, rect.Height))
         {
             if (State.MoveCount < 8)
             {
-                // Only the app's own window (the largest): a tooltip reported as "main" must not be stretched over the TV.
+                if (!_customWatch.Owns(window) || !window.Matches(WindowSwitcher.Read(handle))) return;
                 NativeWindows.MoveWindowToRect(handle, rect.X, rect.Y, rect.Width, rect.Height);
                 State.MoveCount++;
                 return;
@@ -811,7 +823,13 @@ public sealed partial class ConsoleEngine
         }
 
         State.SteamMoved = true;
-        if (!WindowSwitcher.Activate(handle)) AppLog.Write($"Loop: janela de {name} não veio para frente");
+        if (!WindowSwitcher.Activate(window)) AppLog.Write($"Loop: janela de {name} não veio para frente");
+    }
+
+    private void ReleaseCustomWatch()
+    {
+        _customWatch?.Dispose();
+        _customWatch = null;
     }
 
     private void TickAudio()

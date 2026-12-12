@@ -48,6 +48,8 @@ Le tableau décrit les démarrages directs des lanceurs. Avec **Menu Console Mod
 | **Mode Xbox** | Manuelle : utilisez *Restaurer maintenant*, le menu de la zone de notification, ou rouvrez la fenêtre |
 | **Application personnalisée** | Restauration automatique quand l'application (ou le processus choisi à surveiller) se ferme |
 
+Si plusieurs processus sont possibles, indiquez le nom de l’exécutable du jeu comme processus à surveiller. Console Mode ne déplace qu’une fenêtre identifiée et limite la recherche automatique du programme démarré par le lanceur. Vous pouvez revenir à tout moment par le menu de session ou la zone de notification.
+
 Après une interruption, Console Mode tente de rétablir les écrans, le son, les réglages de RTSS, les icônes et le pointeur à la prochaine ouverture, y compris à la connexion à Windows. Si les écrans du bureau ne sont pas confirmés, l’application évite de mettre le téléviseur en veille ou de changer de source. La sauvegarde reste disponible après deux tentatives automatiques. Rebranchez les périphériques et choisissez **Restaurer la configuration** dans la zone de notification pour réessayer.
 
 Si le changement de matériel est définitif, lancez une session depuis la fenêtre principale et choisissez **Utiliser le bureau actuel**. L’application archive les anciens fichiers dans le sous-dossier `recovery-…` du dossier de données et demande de confirmer le nouvel écran de jeu. Le démarrage automatique ne fait pas ce choix.

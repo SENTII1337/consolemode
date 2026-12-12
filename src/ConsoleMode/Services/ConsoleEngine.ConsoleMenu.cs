@@ -37,6 +37,7 @@ public sealed partial class ConsoleEngine
         OnUi(NativeWindows.StopBigPictureExitWatch);
         NativeWindows.ConsumeBigPictureExitRequest();
         if (!ConsoleMenuSession.TryReturnToMenu(State)) return;
+        ReleaseCustomWatch();
         AppLog.Write("Sessão: voltando ao menu do Console Mode sem restaurar a mesa");
     }
 
@@ -70,7 +71,11 @@ public sealed partial class ConsoleEngine
                 Monitors.UpdateFocusRect(focus, State, true);
                 State.CustomAppWatchName = CustomApp.WatchedProcess(config.CustomAppPath, config.CustomAppWatchProcess);
                 AppLog.Write($"Start: aplicativo personalizado {CustomApp.CleanPath(config.CustomAppPath)}, acompanhando o processo {State.CustomAppWatchName}");
+                var started = DateTime.UtcNow.ToFileTimeUtc();
                 State.CustomAppLaunchPid = Launch.StartCustomApp(config.CustomAppPath, config.CustomAppArguments);
+                ReleaseCustomWatch();
+                _customWatch = new CustomProcessWatch(started, ProcessCatalog.Ids, ProcessLifetime.Open, ProcessTree.Snapshot,
+                    CustomApp.CleanPath(config.CustomAppPath));
                 // A process named by hand is what counts; otherwise the app follows a launcher's hand-off by itself.
                 State.CustomAppFollowChildren = CustomApp.NormalizeProcessName(config.CustomAppWatchProcess).Length == 0;
                 State.CustomAppHandedOff = false;

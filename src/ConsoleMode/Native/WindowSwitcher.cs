@@ -50,7 +50,7 @@ public static class WindowSwitcher
             var facts = new WindowFacts(title.ToString(), className.ToString(), true, cloaked != 0,
                 GetWindow(hwnd, GwOwner) != 0, (style & WsExToolWindow) != 0, (style & WsExAppWindow) != 0, false);
             if (!AltTabRules.ShouldList(facts)) return null;
-            var (exe, created) = OwnerOf(pid);
+            var (exe, created) = ProcessLifetime.OwnerOf(pid);
             if (GetWindowThreadProcessId(hwnd, out var owner) != thread || owner != pid) return null;
             return new SwitchWindow(hwnd, facts.Title, AltTabRules.ProcessDisplayName(Path.GetFileName(exe)), exe,
                 pid, thread, created, facts.ClassName);
@@ -88,22 +88,6 @@ public static class WindowSwitcher
     public static bool RequestClose(SwitchWindow saved) =>
         saved.Matches(Read(saved.Handle), closing: true) && PostMessage(saved.Handle, WmClose, 0, 0);
 
-    private static (string? Path, long Created) OwnerOf(uint pid)
-    {
-        var process = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, false, pid);
-        if (process == 0) return default;
-        try
-        {
-            var path = new StringBuilder(1024);
-            var size = path.Capacity;
-            var exe = QueryFullProcessImageName(process, 0, path, ref size) ? path.ToString() : null;
-            return (exe, GetProcessTimes(process, out var created, out _, out _, out _) ? created : 0);
-        }
-        finally
-        {
-            CloseHandle(process);
-        }
-    }
 
     private delegate bool EnumProc(nint hwnd, nint lParam);
 
@@ -123,9 +107,5 @@ public static class WindowSwitcher
     [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint attach, uint to, bool on);
     [DllImport("user32.dll")] private static extern bool PostMessage(nint hwnd, uint message, nint wParam, nint lParam);
     [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
-    [DllImport("kernel32.dll")] private static extern nint OpenProcess(uint access, bool inherit, uint pid);
-    [DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
-    [DllImport("kernel32.dll")] private static extern bool GetProcessTimes(nint process, out long creation, out long exit, out long kernel, out long user);
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern bool QueryFullProcessImageName(nint process, uint flags, StringBuilder name, ref int size);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(nint hwnd, int attribute, out int value, int size);
 }

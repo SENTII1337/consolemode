@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Os aplicativos personalizados agora usam um único identificador de processo durante a partida, limitam as buscas pelo programa aberto pelo launcher e verificam a janela antes de movê-la. Em caso de dúvida, ainda é possível encerrar pelo menu ou pela bandeja. (PR pendente)
+
 - O fundo com capas da Steam para de consultar os arquivos ao preencher as 48 posições. Arquivos de biblioteca ausentes ou grandes demais não impedem a busca em outras bibliotecas ou no cache de capas. (PR pendente)
 
 - A linha de perfil acompanha a troca de jogo com o menu aberto. Salvar ou excluir um perfil confere o jogo atual e só altera a lista depois de gravar o arquivo de configurações. (PR pendente)

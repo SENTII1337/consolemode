@@ -37,4 +37,14 @@ internal static class ProcessCatalog
 
     public static int[] Ids(string name) =>
         Inspect(Find(name), static items => Array.ConvertAll(items, process => process.Id));
+
+    public static nint MainWindow(int id)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(id);
+            return process.MainWindowHandle;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception) { return 0; }
+    }
 }

@@ -9,8 +9,14 @@ starting a session.
 
 ## Deterministic checks
 
+The custom launcher asks Windows for [limited query and synchronization rights](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights).
+The [zero-time process wait](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject)
+returns immediately. A protected process can still keep the session open by name.
+
 | Path | Previous work | Current work | Evidence |
 | --- | --- | --- | --- |
+| Custom app during play | Look up processes by name on every tick and again for the main window | Retain a read-only handle for the verified process until it exits. Back off after eight unsuccessful window probes | 10,000 simulated observations of a live instance need one name lookup. A Windows test observes an isolated helper before and after it exits |
+| Missing launcher child | Repeat full process tree snapshots while waiting | Up to six attempts, and no new tree searches once the initial 90 s wait expires. A late named app can still be detected | A simulated hour of misses at 1.5 s intervals makes six tree queries. Ambiguous siblings and a reused parent PID are rejected |
 | Steam cover collage | Check every installed game's cover before shuffling | Draw distinct IDs at random and stop probing files when the collage is full. Publish one list to WinUI | With 10,000 distinct IDs and every cover available, the test needs 48 cover checks for 48 positions. Missing artwork may require checking every ID. No disk latency was measured |
 | Steam game name | Read all of the library index and each manifest into memory | Try the registry and primary manifest first. Limit the library index to 2 MiB, each manifest to 256 KiB and other library entries to 64 | Tests use temporary libraries with Unicode names, invalid UTF-8, unavailable, oversized and truncated files |
 | HID shortcut match | Copy each reader's device dictionary per check | Reuse a list of active device states filled under the reader locks | Separate devices cannot complete a chord or hand off a partial hold |

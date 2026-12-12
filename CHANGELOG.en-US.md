@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Custom apps now use one process handle during play, limit searches for launcher hand-offs and verify the owner before moving a window. An ambiguous launch can still be ended from the menu or tray. (PR pending)
+
 - Steam backgrounds stop checking cover files when all 48 positions are filled. Missing or oversized library files no longer prevent fallback to other libraries or locally cached covers. (PR pending)
 
 - The game profile row follows the running game while the menu stays open. Saving or deleting a profile checks the current game and only changes the list after the settings file is saved. (PR pending)

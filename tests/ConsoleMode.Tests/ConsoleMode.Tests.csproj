@@ -35,6 +35,8 @@
     <Compile Include="../../src/ConsoleMode/Services/ControllerActivity.cs" Link="ControllerActivity.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PlayniteExitPolicy.cs" Link="PlayniteExitPolicy.cs" />
     <Compile Include="../../src/ConsoleMode/Services/CustomApp.cs" Link="CustomApp.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/CustomProcessWatch.cs" Link="CustomProcessWatch.cs" />
+    <Compile Include="../../src/ConsoleMode/Native/ProcessLifetime.cs" Link="ProcessLifetime.cs" />
     <Compile Include="../../src/ConsoleMode/Services/JoyChromium.cs" Link="JoyChromium.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PointerParking.cs" Link="PointerParking.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionJournal.cs" Link="SessionJournal.cs" />

@@ -48,9 +48,14 @@ public static class CustomApp
     /// started that is still running, followed from parent to child. Console helpers that come with any program
     /// don't count. Null when it started nothing that still runs.
     /// </summary>
-    public static string? HandOffTarget(IEnumerable<(int Pid, int ParentPid, string Name)> processes, int launchedPid)
+    public static string? HandOffTarget(IEnumerable<(int Pid, int ParentPid, string Name)> processes, int launchedPid) =>
+        FindHandOff(processes.ToList(), launchedPid)?.Name;
+
+    internal static (int Id, string Name)? FindHandOff(List<(int Pid, int ParentPid, string Name)> all, int launchedPid)
     {
-        var all = processes.ToList();
+        // The parent must be gone. A live process with its recycled PID is not evidence of ancestry.
+        if (launchedPid <= 0 || all.Any(p => p.Pid == launchedPid)) return null;
+        (int Id, string Name)? target = null;
         var frontier = new Queue<int>([launchedPid]);
         var seen = new HashSet<int> { launchedPid };
         while (frontier.Count > 0)
@@ -59,11 +64,15 @@ public static class CustomApp
             foreach (var child in all.Where(p => p.ParentPid == parent && p.Pid != parent && seen.Add(p.Pid)))
             {
                 var name = NormalizeProcessName(child.Name);
-                if (!Helpers.Contains(name)) return name;
-                frontier.Enqueue(child.Pid);
+                if (Helpers.Contains(name)) frontier.Enqueue(child.Pid);
+                else if (name.Length > 0 && child.Pid > 0)
+                {
+                    if (target is not null) return null; // ambiguous sibling processes
+                    target = (child.Pid, name);
+                }
             }
         }
-        return null;
+        return target;
     }
 
     private static readonly HashSet<string> Helpers = new(StringComparer.OrdinalIgnoreCase) { "conhost", "cmd", "WerFault" };

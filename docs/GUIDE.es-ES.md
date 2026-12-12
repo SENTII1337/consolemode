@@ -48,6 +48,8 @@ La tabla siguiente describe los inicios directos. Con **Menú de Console Mode**,
 | **Modo Xbox** | Manual: usa *Restaurar ahora*, el menú de la bandeja o vuelve a abrir la ventana |
 | **Aplicación personalizada** | Restauración automática cuando se cierra la aplicación (o el proceso que elegiste vigilar) |
 
+Si hay varios procesos posibles, indica el nombre del ejecutable del juego como proceso a vigilar. Console Mode solo mueve una ventana identificada y limita la búsqueda automática del programa iniciado por el lanzador. Puedes volver desde el menú de sesión o la bandeja.
+
 Tras una interrupción, Console Mode intenta restaurar las pantallas, el audio, los ajustes de RTSS, los iconos y el puntero al volver a abrirse, incluso al iniciar sesión en Windows. Si no puede confirmar las pantallas del escritorio, evita poner el televisor en espera o cambiar la entrada. La copia se conserva tras dos intentos automáticos. Vuelve a conectar los dispositivos y elige **Restaurar pantallas** en la bandeja para reintentarlo.
 
 Si el cambio de equipo es permanente, inicia una sesión en la ventana principal y elige **Usar el escritorio actual**. La aplicación archiva los archivos anteriores en la subcarpeta `recovery-…` de la carpeta de datos y pide confirmar la nueva pantalla de juego. El inicio automático no toma esta decisión.

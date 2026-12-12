@@ -48,6 +48,8 @@ Die Tabelle beschreibt direkte Launcher-Starts. Bei **Menü von Console Mode** k
 | **Xbox-Modus** | Manuell: Verwende *Jetzt wiederherstellen*, das Menü im Infobereich oder öffne das Fenster erneut |
 | **Eigene App** | Automatische Wiederherstellung, wenn die App (oder der gewählte überwachte Prozess) geschlossen wird |
 
+Wenn mehrere Prozesse infrage kommen, gib den Dateinamen der ausführbaren Spieldatei als zu überwachenden Prozess an. Console Mode verschiebt nur ein eindeutig zugeordnetes Fenster und begrenzt die automatische Suche nach dem gestarteten Programm. Du kannst jederzeit über das Sitzungsmenü oder den Infobereich zurückkehren.
+
 Nach einer Unterbrechung versucht Console Mode beim nächsten Öffnen, auch bei der Windows-Anmeldung, Bildschirme, Ton, RTSS-Einstellungen, Symbole und Mauszeiger wiederherzustellen. Sind die Desktop-Bildschirme nicht bestätigt, schaltet die App den Fernseher weder in den Standby noch auf einen anderen Eingang. Nach zwei automatischen Versuchen bleibt die Sicherung erhalten. Schließe die Geräte wieder an und wähle im Infobereich **Konfiguration wiederherstellen**.
 
 Bei einem dauerhaften Gerätewechsel starte eine Sitzung im Hauptfenster und wähle **Aktuellen Desktop verwenden**. Die App archiviert die bisherigen Dateien im Unterordner `recovery-…` des Datenordners und bittet um Bestätigung des neuen Spielbildschirms. Ein automatischer Start trifft diese Wahl nicht.

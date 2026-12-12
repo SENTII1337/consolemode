@@ -268,6 +268,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Em uma biblioteca de teste, deixe uma pasta de jogos indisponível e rode um jogo instalado em outra. Confira o nome na linha de perfil. Se o nome não puder ser lido, confira o identificador no idioma selecionado.
 - [ ] Verifique o fundo com poucas capas, sem Steam e com imagem própria indisponível. A tela deve continuar utilizável mesmo sem nenhuma capa.
 
+## Aplicativos personalizados e processos com nomes repetidos
+
+- [ ] Inicie dois programas com o mesmo nome em pastas diferentes. Abra o segundo pelo Console Mode e confira que somente a janela escolhida é movida. Feche e inicie de novo durante o intervalo de oito segundos.
+- [ ] Com um programa que reaproveita uma instância aberta, confira a pasta do executável e a janela que recebeu o foco. Um programa diferente com o mesmo nome não deve ser movido.
+- [ ] Teste um launcher que sai logo após iniciar o jogo e outro que deixa dois processos candidatos. No segundo caso, defina explicitamente o processo do jogo e confirme a troca de tela na próxima sessão.
+- [ ] Aguarde mais de 90 segundos sem abrir o jogo. Confira o retorno manual e o início tardio de um processo indicado explicitamente. Verifique que não há varredura contínua da árvore de processos.
+- [ ] Volte ao menu nativo, inicie outro programa e encerre a sessão. No Gerenciador de Tarefas, confira se a contagem de identificadores se estabiliza após repetir o ciclo.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.
