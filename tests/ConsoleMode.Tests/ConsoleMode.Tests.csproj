@@ -69,6 +69,7 @@
     <Compile Include="../../src/ConsoleMode/Services/ControllerShortcuts.cs" Link="ControllerShortcuts.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ShortcutHolds.cs" Link="ShortcutHolds.cs" />
     <Compile Include="../../src/ConsoleMode/Native/HidInventory.cs" Link="HidInventory.cs" />
+    <Compile Include="../../src/ConsoleMode/Native/HidButtonState.cs" Link="HidButtonState.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerHomeAction.cs" Link="ControllerHomeAction.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ConsoleMenuSession.cs" Link="ConsoleMenuSession.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerBattery.cs" Link="ControllerBattery.cs" />

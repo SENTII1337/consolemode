@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Home button readers now reuse their input buffers and copy a diagnostic snapshot only when the controller test requests it. (PR pending)
+
 - Sony, Home button and Bluetooth battery readers share HID discovery. Reconnecting a pad refreshes device information and late reader shutdown no longer removes a new connection's button state. (PR pending)
 
 - Controller shortcuts share one 100 ms button sample across all four actions. The same controller must finish a hold, even if a second pad presses the same buttons. (PR pending)

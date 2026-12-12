@@ -130,15 +130,12 @@ internal static class HidDevices
     /// Every button usage pressed in one input report (any page), or null when the report isn't one this parse
     /// applies to (another report id): the caller keeps the state it had.
     /// </summary>
-    internal static IReadOnlyList<(ushort Page, ushort Id)>? PressedButtons(nint preparsed, byte[] report, int length)
+    internal static uint? PressedButtons(nint preparsed, byte[] report, int length, UsageAndPage[] list)
     {
-        var list = new UsageAndPage[64];
+        if (length <= 0 || length > report.Length || list.Length == 0) return null;
         uint count = (uint)list.Length;
         var status = HidP_GetUsagesEx(HidpInput, 0, list, ref count, preparsed, report, (uint)length);
-        if (status != HidpStatusSuccess) return null;
-        var pressed = new (ushort, ushort)[count];
-        for (var i = 0; i < count; i++) pressed[i] = (list[i].UsagePage, list[i].Usage);
-        return pressed;
+        return status == HidpStatusSuccess && count <= list.Length ? count : null;
     }
 
     /// <summary>Releases the preparsed data an <see cref="HidReader"/> holds.</summary>
@@ -223,13 +220,6 @@ internal static class HidDevices
     private const int CrBufferSmall = 0x1A;
     private const uint DevPropTypeByte = 0x03;
     private const uint DevPropTypeString = 0x12;
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct UsageAndPage
-    {
-        public ushort Usage;
-        public ushort UsagePage;
-    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct DevPropKey
@@ -348,8 +338,8 @@ internal sealed class HidReader : IDisposable
     public HidInfo Info { get; }
 
     /// <summary>Pressed buttons in one report (see HidDevices.PressedButtons); null for a report it can't parse.</summary>
-    public IReadOnlyList<(ushort Page, ushort Id)>? Pressed(byte[] report, int length) =>
-        _preparsed == 0 ? null : HidDevices.PressedButtons(_preparsed, report, length);
+    public uint? Pressed(byte[] report, int length, UsageAndPage[] buffer) =>
+        _preparsed == 0 ? null : HidDevices.PressedButtons(_preparsed, report, length, buffer);
 
     public void Dispose()
     {

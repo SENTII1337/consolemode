@@ -178,6 +178,11 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Alternar rapidamente entre captura, teste, sessão e bandeja. Reconectar o mesmo controle por USB e por Bluetooth e verificar que os botões voltam sem reiniciar e não ficam presos.
 - [ ] Conectar mouse, teclado ou fone de ouvido Sony. Confirmar que esses dispositivos não aparecem como controles e que a entrada em outros aplicativos continua funcionando.
 
+## Relatórios HID do botão central
+
+- [ ] Em um controle de outra marca com botão central padrão, manter o teste aberto, pressionar e soltar vários botões e repetir com apenas um. Comparar a lista com os botões reais e conferir que uma leitura curta não deixa botões presos.
+- [ ] Fechar o teste, reconectar o controle e usar o atalho Home na bandeja. Verificar que o atalho continua disponível sem deixar a tela de teste aberta.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

@@ -31,7 +31,7 @@ public static class HidHomeButtonReader
         public string? HomeUsage { get; } = homeUsage;
         public bool Unreadable { get; set; }
         public CancellationTokenSource? Stop { get; set; }
-        public IReadOnlyList<(ushort Page, ushort Id)> Pressed { get; set; } = [];
+        public HidButtonState Pressed { get; } = new();
     }
 
     /// <summary>Guide (0x0400) for each collection whose centre button is held right now, 0 for the others.</summary>
@@ -106,7 +106,7 @@ public static class HidHomeButtonReader
             lock (Gate)
             {
                 reading = Open.ContainsKey(i.Path);
-                pressed = c.Pressed;
+                pressed = c.Pressed.Snapshot();
             }
             var home = c.HomeUsage is null ? "sem botão central padrão" : $"botão central = {c.HomeUsage}";
             var state = c.Unreadable ? "o Windows não deixa ler" : reading ? "lido" : "não lido";
@@ -212,7 +212,7 @@ public static class HidHomeButtonReader
                         {
                             Held.Remove(info.Path);
                             Open.Remove(info.Path);
-                            collection.Pressed = [];
+                            collection.Pressed.Clear();
                             if (collection.HomeUsage is not null) Seen.Remove(info.Path);
                         }
                     }
@@ -229,18 +229,19 @@ public static class HidHomeButtonReader
         {
             await using var stream = new FileStream(reader.Handle, FileAccess.Read, 0, isAsync: true);
             var buffer = new byte[reader.Info.InputReportLength];
+            var usages = new UsageAndPage[HidButtonState.Capacity];
             while (!ct.IsCancellationRequested)
             {
                 var read = await stream.ReadAsync(buffer.AsMemory(0, buffer.Length), ct);
                 if (read <= 0) break;
                 // A report of another id says nothing about the buttons: keep what they were.
-                if (reader.Pressed(buffer, read) is not { } pressed) continue;
+                if (reader.Pressed(buffer, read, usages) is not { } count) continue;
                 lock (Gate)
                 {
                     if (ct.IsCancellationRequested) return;
-                    collection.Pressed = pressed;
+                    if (!collection.Pressed.Update(usages, count)) continue;
                     if (collection.HomeUsage is not null)
-                        Held[path] = pressed.Any(u => ControllerMapping.IsHomeUsage(u.Page, u.Id)) ? ControllerShortcuts.Guide : (ushort)0;
+                        Held[path] = collection.Pressed.Home ? ControllerShortcuts.Guide : (ushort)0;
                 }
             }
         }

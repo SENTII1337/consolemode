@@ -12,6 +12,7 @@ starting a session.
 | Path | Previous work | Current work | Evidence |
 | --- | --- | --- | --- |
 | HID shortcut match | Copy each reader's device dictionary per check | Reuse a list of active device states filled under the reader locks | Separate devices cannot complete a chord or hand off a partial hold |
+| HID centre button | Allocate usage and button arrays on every input report | Reuse a buffer per reader and copy individual diagnostic snapshots on demand | 10,000 warmed state updates allocated 0 managed bytes. Native parsing and diagnostic snapshots are outside this test |
 | Global controller shortcuts | Up to four timers, each reading all four XInput slots every 100 ms | One 100 ms timer and one shared sample per device. The separate HID Home reader only runs for a Guide-only shortcut or explicit capture/diagnostics | With four shortcuts and idle pads, 100 simulated ticks use 400 slot reads instead of 1,600. The warmed sampling loop with HID and XInput allocates 0 bytes in 10,000 ticks |
 | Menu navigation | Allocate held state, raw input arrays and scratch sets per sample | Reuse a sampler workspace; replace device arrays when counts change; evict disconnected devices | Windows build and existing mapping/shortcut tests; reconnect checks in TESTING.md |
 | Sony controller mouse | Copy stick list and button dictionary per sample | Read strongest sticks and button under one lock | Source path review; physical mouse/gesture checks in TESTING.md |
