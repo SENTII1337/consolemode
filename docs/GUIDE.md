@@ -186,6 +186,8 @@ Cap the global frame rate while console mode runs (helpful on a 60 Hz TV). Requi
 
 If `config.json` is damaged, the app tries the previous settings in `config.json.bak`. Check the game screen and confirm it again before playing. The next save keeps the damaged file as `config.json.invalid-…`. If both copies are unusable, check the defaults before saving. For a locked file, close the other editor and reload the settings.
 
+If another program edits or removes `config.json`, Console Mode stops the next save and leaves the file alone. Outside a session, choose **System → Gaming display → Refresh settings and devices** to load the settings on disk and check for connected displays, audio outputs and launchers. The settings file is limited to 8 MiB.
+
 ### Desktop layout did not restore
 
 Open the tray menu and choose **Restore setup**. If the layout still looks wrong, choose **Restore setup** again after Windows finishes applying the monitor change. You can also reopen the window from the tray and restore manually.

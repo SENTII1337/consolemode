@@ -15,7 +15,7 @@ public partial class MainViewModel
     public ObservableCollection<ComboOption> TvHdmiInputs { get; } = [];
     public ObservableCollection<SamsungDiscoveredTv> DiscoveredSamsungTvs { get; } = [];
     [ObservableProperty] private SamsungDiscoveredTv? _selectedDiscoveredSamsungTv;
-    [ObservableProperty] private bool _isDiscoveringSamsungTv;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRefresh))] private bool _isDiscoveringSamsungTv;
     [ObservableProperty] private string _samsungDiscoveryStatus = "";
     public bool CanDiscoverSamsungTv => !IsDiscoveringSamsungTv && !IsTestingTv;
 
@@ -27,7 +27,7 @@ public partial class MainViewModel
     [ObservableProperty] private string _tvInputCommand = "";
     [ObservableProperty] private bool _tvTurnOffOnRestore;
     [ObservableProperty] private string _tvRestoreCommand = "";
-    [ObservableProperty] private bool _isTestingTv;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRefresh))] private bool _isTestingTv;
     private string _tvSamsungDeviceId = "";
 
     private string TvProvider => SelectedTvProvider?.Value ?? TvControlConfig.None;

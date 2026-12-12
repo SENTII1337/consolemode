@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using ConsoleMode.Models;
 
@@ -7,6 +8,11 @@ namespace ConsoleMode.Services;
 /// the last good copy or silently replace a file we lacked permission to read.</summary>
 internal sealed class ConfigStore(string path, JsonSerializerOptions options, Action<string> log)
 {
+    // Measure bytes before allocating the JSON string, including for a damaged backup.
+    internal const int MaxBytes = 8 * 1024 * 1024;
+    internal sealed class ChangedException() : IOException(LocalizationService.Get("ConfigFileChanged"));
+    internal sealed class SizeException() : IOException(LocalizationService.Get("ConfigFileTooLarge"));
+
     private readonly object _gate = new();
     private string? _lastJson;
     private bool _invalid;
@@ -24,10 +30,9 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
             _readFailure = null;
             try
             {
-                var json = File.ReadAllText(path);
-                var config = Parse(json);
-                _lastJson = json;
-                return config;
+                using var file = OpenSettings(path);
+                _lastJson = file.ReadToEnd();
+                return Parse(_lastJson);
             }
             catch (FileNotFoundException) { return new AppConfig(); }
             catch (JsonException)
@@ -36,7 +41,8 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
                 log("Configuração: arquivo inválido, tentando a cópia anterior");
                 try
                 {
-                    var previous = Parse(File.ReadAllText(path + ".bak"));
+                    using var file = OpenSettings(path + ".bak");
+                    var previous = Parse(file.ReadToEnd());
                     previous.ConfirmedSetup = "";
                     warningKey = "ConfigBackupLoaded";
                     return previous;
@@ -53,7 +59,7 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
             }
 
             // Do not trigger an automatic migration of defaults on a failed read.
-            warningKey = "ConfigDefaultsLoaded";
+            warningKey = _readFailure is SizeException ? "ConfigFileTooLarge" : "ConfigDefaultsLoaded";
             return new AppConfig { Version = currentVersion };
         }
     }
@@ -62,14 +68,63 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
     {
         lock (_gate)
         {
+            if (_readFailure is SizeException) throw new SizeException();
             if (_readFailure is not null) throw new IOException(_readFailure.Message, _readFailure);
             var json = JsonSerializer.Serialize(config, options);
-            if (json == _lastJson && File.Exists(path)) return;
-            var backup = _invalid ? path + ".invalid-" + Guid.NewGuid().ToString("N") : path + ".bak";
-            AtomicFile.WriteText(path, json, flushToDisk: false, backupPath: backup);
+            if (Encoding.UTF8.GetByteCount(json) > MaxBytes) throw new SizeException();
+            if (_lastJson is null)
+            {
+                // A file first created by another writer is not ours to replace.
+                try { AtomicFile.WriteText(path, json, flushToDisk: false, overwrite: false); }
+                catch (IOException) when (File.Exists(path)) { throw new ChangedException(); }
+            }
+            else
+            {
+                // Keep the handle open across replacement. Allow renames but exclude in-place writers.
+                using var current = OpenCurrent();
+                if (!Matches(current, _lastJson)) throw new ChangedException();
+                if (!_invalid && json == _lastJson) return;
+                var backup = _invalid ? path + ".invalid-" + Guid.NewGuid().ToString("N") : path + ".bak";
+                AtomicFile.WriteText(path, json, flushToDisk: false, backupPath: backup);
+            }
             _invalid = false;
             _lastJson = json;
         }
+    }
+
+    private StreamReader OpenCurrent()
+    {
+        try { return OpenSettings(path); }
+        catch (FileNotFoundException) { throw new ChangedException(); }
+    }
+
+    private static StreamReader OpenSettings(string file)
+    {
+        var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        try
+        {
+            if (stream.Length > MaxBytes) throw new SizeException();
+            return new StreamReader(stream);
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+    }
+
+    // An editor can preserve both the length and timestamp. Compare the content
+    // incrementally without parsing or keeping another full copy of the file.
+    private static bool Matches(StreamReader reader, ReadOnlySpan<char> expected)
+    {
+        Span<char> buffer = stackalloc char[1024];
+        int read;
+        while ((read = reader.Read(buffer)) > 0)
+        {
+            if (!expected.StartsWith(buffer[..read])) return false;
+            expected = expected[read..];
+        }
+        return expected.IsEmpty;
     }
 
     private AppConfig Parse(string json)

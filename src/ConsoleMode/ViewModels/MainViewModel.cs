@@ -79,6 +79,8 @@ public partial class MainViewModel : ObservableObject
 
     public bool HasSelectedMonitor => SelectedMonitor is not null;
     public bool HasFocusRow => FocusRow is not null;
+    public bool CanRefresh => !IsLoading && !IsStarting && !IsRestoring && !IsConsoleActive
+        && !IsUpdating && !IsDiscoveringSamsungTv && !IsTestingTv && !IsSessionMenuOpen;
     public bool IsNativeConsoleMenu => IsConsoleActive && Engine.State.NativeMenuSession;
     public bool ShowActiveSession => IsConsoleActive && !IsNativeConsoleMenu;
     public bool IsIdle => !IsConsoleActive || IsNativeConsoleMenu;
@@ -101,6 +103,7 @@ public partial class MainViewModel : ObservableObject
         : LocalizationService.Get("FocusApplied", FocusRow.Name);
 
     partial void OnHasMonitorsChanged(bool value) => NotifyStartState();
+    partial void OnIsRestoringChanged(bool value) => NotifyStartState();
     partial void OnIsLoadingChanged(bool value)
     {
         NotifyStartState();
@@ -137,6 +140,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowActiveSession));
         OnPropertyChanged(nameof(IsIdle));
         OnPropertyChanged(nameof(CanStart));
+        OnPropertyChanged(nameof(CanRefresh));
         OnPropertyChanged(nameof(ShowTiles));
         OnPropertyChanged(nameof(ShowEmpty));
         OnPropertyChanged(nameof(StartButtonText));
@@ -188,7 +192,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(UpdateActionText));
         if (IsConsoleActive) ActiveDescText = DescribeActive(_loadedConfig);
         if (IsStatusOpen) IsStatusOpen = false;
-        BuildLocalizedOptions();
+        if (!_applying) BuildLocalizedOptions();
         foreach (var monitor in Monitors) monitor.RefreshLocalizedText();
         UpdateSummary();
         RefreshUpdateStrings();
@@ -320,7 +324,15 @@ public partial class MainViewModel : ObservableObject
         try
         {
             var list = engine.Monitors.GetMonitors(true);
-            if (ConfigService.Exists && ConfigService.Migrate(config, list)) ConfigService.Save(config);
+            if (ConfigService.Exists && ConfigService.Migrate(config, list))
+            {
+                try { ConfigService.Save(config); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    AppLog.Write($"Configuração: falha ao salvar a migração ({ex.GetType().Name})");
+                    error = LocalizationService.Get("ConfigSaveFailure", ex.Message);
+                }
+            }
             using var modeCacheBatch = engine.Monitors.BeginModeCacheBatch();
             foreach (var monitor in list)
                 monitors.Add(new LoadedMonitor(monitor, engine.Monitors.GetDisplayModes(monitor.Name, monitor)));
@@ -371,6 +383,7 @@ public partial class MainViewModel : ObservableObject
         {
             var config = data.Config;
             _loadedConfig = config;
+            if (!string.IsNullOrWhiteSpace(config.AppLanguage)) LocalizationService.SetLanguage(config.AppLanguage);
             _playnite = data.Playnite;
             IsPlayniteAvailable = _playnite.Executable is not null;
             PlaynitePath = config.PlaynitePath ?? "";
@@ -637,14 +650,19 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task RefreshAsync()
+    private Task RefreshAsync() => _operations.RunAsync(RefreshCoreAsync);
+
+    private async Task RefreshCoreAsync()
     {
-        if (IsConsoleActive || IsLoading) return;
-        if (HasMonitors) TrySave(BuildConfig());
+        if (!CanRefresh || IsSetupWizardOpen || ActiveDialog is not null) return;
+        // Settings save on edit. Refresh must be able to pick up a file edited elsewhere.
         Engine.Monitors.ClearCache();
         Engine.Audio.ClearCache();
         IsStatusOpen = false;
         await ReloadAsync();
+        if (!ShowRestoreWarning() && !IsStatusOpen)
+            SetStatus(LocalizationService.Get("SettingsRefreshed"), InfoBarSeverity.Success);
+        if (IsMainWindowActive) _ = EnsureBackgroundAsync();
     }
 
     [RelayCommand]
@@ -717,7 +735,7 @@ public partial class MainViewModel : ObservableObject
             SetStatus(LocalizationService.Get("ChooseGameScreen"), InfoBarSeverity.Warning);
             return;
         }
-        TrySave(config);
+        if (!TrySave(config)) return;
         var previousTvConnection = SamsungConnection();
         if (config.FullscreenMode == ConsoleMenuSession.Mode) App.MainWindowInstance?.CaptureDesktopPlacement();
         IsStarting = true;

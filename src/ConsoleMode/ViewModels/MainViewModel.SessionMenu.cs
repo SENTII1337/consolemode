@@ -33,7 +33,7 @@ public partial class MainViewModel
     /// <summary>The open picker was rebuilt in place (the FPS counter picker): focus SessionPickerFocusIndex again.</summary>
     public event Action? SessionPickerRefocus;
 
-    [ObservableProperty] private bool _isSessionMenuOpen;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRefresh))] private bool _isSessionMenuOpen;
     [ObservableProperty] private bool _isSessionMenuBusy;
     /// <summary>The menu is open outside a session (the property name is from when that was an alpha preview).</summary>
     [ObservableProperty] private bool _isSessionMenuPreview;

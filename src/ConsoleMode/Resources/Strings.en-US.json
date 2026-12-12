@@ -1,4 +1,6 @@
 {
+  "RefreshSettingsCard": "Refresh settings and devices",
+  "SettingsRefreshed": "Settings and devices refreshed.",
   "SetupCheckTitle": "Check setup",
   "SetupCheckDescription": "Checks the Windows display, selected mode and RDR2 file. The TV connection test is available in TV settings.",
   "SetupCheckDisplayMissing": "The selected game display is unavailable. Refresh the display list.",
@@ -390,6 +392,8 @@
   "SessionWindowChanged": "This window is unavailable. Select it again from the refreshed list.",
   "SessionProfileChanged": "The running game changed or could not be verified. Open the game profile again.",
   "SessionProfileSaveFailed": "Couldn’t save the changes. The game profile is unchanged.",
+  "ConfigFileChanged": "Settings changed outside Console Mode. Refresh to load the file before trying again.",
+  "ConfigFileTooLarge": "The settings file exceeds 8 MiB. Check config.json and refresh. The file has been left untouched.",
   "ConfigSaveFailure": "Could not save settings: {0}",
   "SummaryChooseScreen": "Choose the display you want to play on",
   "SummaryFocusOnly": "Play on {0}",

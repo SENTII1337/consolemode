@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Refresh settings and devices from the gaming display section outside a session. Console Mode checks for outside edits before saving, limits settings files to 8 MiB and keeps the desktop unchanged if the session settings cannot be saved. (PR pending)
+
 - Open the session menu from the tray or directly with `consolemode://menu` after setup. Commands sent during startup now wait for recovery and settings, with stop taking priority over start. (PR pending)
 
 - Added a Polish guide covering the first TV session, Samsung pairing, game profiles, desktop recovery and local control. (PR pending)

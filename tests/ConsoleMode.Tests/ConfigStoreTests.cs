@@ -13,6 +13,96 @@ public sealed class ConfigStoreTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Same_size_external_edits_are_preserved_even_if_the_timestamp_and_ui_state_match(bool editUi)
+    {
+        var store = Open();
+        store.Save(new AppConfig { AppLanguage = "pl-PL" });
+        var config = store.Load(2);
+        var time = File.GetLastWriteTimeUtc(PathName);
+        var replacement = File.ReadAllText(PathName).Replace("pl-PL", "fr-FR");
+        File.WriteAllText(PathName, replacement);
+        File.SetLastWriteTimeUtc(PathName, time);
+        if (editUi) config.AppLanguage = "de-DE";
+        Assert.Throws<ConfigStore.ChangedException>(() => store.Save(config));
+        Assert.Equal(replacement, File.ReadAllText(PathName));
+        Assert.False(File.Exists(PathName + ".bak"));
+        var reloaded = store.Load(2);
+        Assert.Equal("fr-FR", reloaded.AppLanguage);
+        reloaded.AppLanguage = "es-ES";
+        store.Save(reloaded);
+        Assert.Equal(replacement, File.ReadAllText(PathName + ".bak"));
+    }
+
+    [Fact]
+    public void A_second_writer_cannot_undo_a_first_creation_or_an_intentional_reset()
+    {
+        var first = Open();
+        var second = Open();
+        var stale = second.Load(2);
+        first.Save(new AppConfig { AppLanguage = "pl-PL" });
+        Assert.Throws<ConfigStore.ChangedException>(() => second.Save(stale));
+        Assert.Equal("pl-PL", second.Load(2).AppLanguage);
+        File.Delete(PathName);
+        Assert.Throws<ConfigStore.ChangedException>(() => first.Save(new AppConfig()));
+        Assert.False(File.Exists(PathName));
+        Assert.Empty(Directory.GetFiles(_dir, "*.tmp"));
+    }
+
+    [Fact]
+    public void A_repair_by_another_editor_is_not_treated_as_the_damaged_copy()
+    {
+        File.WriteAllText(PathName, "broken");
+        File.WriteAllText(PathName + ".bak", "{}");
+        var store = Open();
+        var fallback = store.Load(2);
+        File.WriteAllText(PathName, """{"appLanguage":"fr-FR"}""");
+        Assert.Throws<ConfigStore.ChangedException>(() => store.Save(fallback));
+        Assert.Equal("fr-FR", store.Load(2).AppLanguage);
+        Assert.Equal("{}", File.ReadAllText(PathName + ".bak"));
+        Assert.Empty(Directory.GetFiles(_dir, "*.invalid-*"));
+    }
+
+    [Fact]
+    public void Large_settings_do_not_get_loaded_or_overwritten_with_defaults()
+    {
+        using (var file = File.Create(PathName)) file.SetLength(ConfigStore.MaxBytes + 1);
+        var store = Open();
+        var settings = store.Load(2, out var warning);
+        Assert.Equal("ConfigFileTooLarge", warning);
+        Assert.Throws<ConfigStore.SizeException>(() => store.Save(settings));
+        Assert.Equal(ConfigStore.MaxBytes + 1, new FileInfo(PathName).Length);
+    }
+
+    [Fact]
+    public void Size_limit_is_in_bytes_and_a_failed_save_preserves_the_original()
+    {
+        var store = Open();
+        store.Save(new AppConfig { AppLanguage = "pl-PL" });
+        var config = store.Load(2);
+        config.CustomAppArguments = new string('a', ConfigStore.MaxBytes);
+        Assert.Throws<ConfigStore.SizeException>(() => store.Save(config));
+        Assert.Equal("pl-PL", Open().Load(2).AppLanguage);
+        Assert.False(File.Exists(PathName + ".bak"));
+    }
+
+    [Fact]
+    public void A_long_utf8_file_with_a_bom_compares_in_chunks_and_detects_a_changed_tail()
+    {
+        var text = new string('ą', 2048) + "🎮";
+        var original = $$"""{"customAppArguments":"{{text}}","focusMonitor":"tv"}""";
+        File.WriteAllText(PathName, original, new System.Text.UTF8Encoding(true));
+        var store = Open();
+        var config = store.Load(2);
+        Assert.Equal(text, config.CustomAppArguments);
+        File.WriteAllText(PathName, original.Replace("tv", "pc"), new System.Text.UTF8Encoding(true));
+        Assert.Throws<ConfigStore.ChangedException>(() => store.Save(config));
+        store.Save(store.Load(2));
+        Assert.Equal("pc", Open().Load(2).FocusMonitor);
+    }
+
     [Fact]
     public void A_missing_file_starts_fresh_even_after_an_intentional_reset()
     {

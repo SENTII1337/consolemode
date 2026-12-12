@@ -666,6 +666,13 @@
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.Rdr2DisplaySyncEnabled), Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.RefreshCommand}"
+                                                IsEnabled="{x:Bind ViewModel.CanRefresh, Mode=OneWay}">
+                                            <Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.RefreshSettingsCard, Mode=OneWay}"/>
+                                                <FontIcon Grid.Column="1" Glyph="&#xE72C;" FontSize="20"/>
+                                            </Grid>
+                                        </Button>
                                     </StackPanel>
                                     <StackPanel x:Name="SystemSection1" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 1), Mode=OneWay}">
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="focusmode"

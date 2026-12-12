@@ -178,6 +178,8 @@ Plafonne la fréquence d'images globale pendant le mode console (utile sur une T
 
 Si `config.json` est endommagé, l’application essaie de charger la copie précédente dans `config.json.bak`. Vérifiez et confirmez à nouveau l’écran de jeu. Le prochain enregistrement conserve le fichier endommagé sous le nom `config.json.invalid-…`. Si les deux copies sont inutilisables, vérifiez les réglages par défaut avant d’enregistrer. Si le fichier est verrouillé, fermez l’autre éditeur et rechargez les paramètres.
 
+Si un autre programme modifie ou supprime `config.json`, Console Mode annule la prochaine sauvegarde et préserve les modifications. Hors session, choisissez **Système → Écran de jeu → Actualiser les paramètres et les appareils** pour relire le fichier et détecter les écrans, sorties audio et lanceurs. La taille du fichier est limitée à 8 Mio.
+
 ### La disposition du bureau n'a pas été restaurée
 
 Ouvrez le menu de la zone de notification et choisissez **Restaurer la configuration**. Si la disposition semble encore incorrecte, choisissez à nouveau **Restaurer la configuration** une fois que Windows a fini d'appliquer le changement d'écrans. Vous pouvez aussi rouvrir la fenêtre depuis la zone de notification et restaurer manuellement.

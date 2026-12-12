@@ -324,6 +324,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Executar `--tray` e enviar `consolemode://menu` enquanto ainda carrega. Conferir que o menu abre uma única vez. Repetir com `--start` e `--stop` durante o carregamento e conferir que o último impede a troca de telas.
 - [ ] Verificar a tradução do comando do menu da sessão na bandeja após trocar o idioma. Testar também `--tray`, `--start`, `consolemode://show` e os atalhos já existentes.
 
+## Atualizar configurações e dispositivos
+
+- [ ] Em uma cópia de teste aberta, editar `config.json` externamente e mudar uma opção na interface. Conferir o aviso, o arquivo externo intacto e a interrupção antes de ligar a TV se tentar iniciar uma sessão.
+- [ ] Em **Sistema → Tela de jogo → Atualizar configurações e dispositivos**, conferir o idioma, as telas, as saídas HDMI e a disponibilidade dos iniciadores. Verificar a navegação pelo controle e o aviso de sucesso.
+- [ ] Repetir com arquivo bloqueado, maior que 8 MiB e removido. Verificar que não há substituição por padrões. Desbloquear ou corrigir o arquivo, atualizar e salvar novamente.
+- [ ] Testar durante recuperação, alteração de telas, busca de TVs e sessão ativa. Atualizar deve ficar indisponível durante essas operações.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

@@ -186,6 +186,8 @@ Limita a taxa de quadros global durante o modo console (útil em TV 60 Hz). Exig
 
 Se `config.json` estiver corrompido, o app tenta a cópia anterior em `config.json.bak`. Confira a tela de jogo e confirme de novo antes de jogar. Ao salvar, o app guarda o arquivo danificado como `config.json.invalid-…`. Se as duas cópias falharem, confira os ajustes padrão antes de salvar. Se o arquivo estiver bloqueado, feche o outro editor e recarregue as configurações.
 
+Se outro programa editar ou remover o `config.json`, o Console Mode interrompe a próxima gravação e preserva o arquivo. Fora da sessão, escolha **Sistema → Tela de jogo → Atualizar configurações e dispositivos** para ler as configurações do disco e verificar telas, saídas de áudio e aplicativos disponíveis. O limite do arquivo é 8 MiB.
+
 ### O layout da área de trabalho não foi restaurado
 
 Abra o menu da bandeja e escolha **Restaurar setup**. Se o layout ainda estiver errado, escolha **Restaurar setup** novamente depois que o Windows terminar de aplicar a alteração do monitor. Você também pode reabrir a janela pela bandeja e restaurar manualmente.

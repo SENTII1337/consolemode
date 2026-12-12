@@ -1,4 +1,6 @@
 {
+  "RefreshSettingsCard": "Actualizar ajustes y dispositivos",
+  "SettingsRefreshed": "Se han actualizado los ajustes y dispositivos.",
   "SetupCheckTitle": "Comprobar configuración",
   "SetupCheckDescription": "Comprueba la pantalla de Windows, el modo elegido y el archivo de RDR2. La prueba de conexión al televisor está en sus ajustes.",
   "SetupCheckDisplayMissing": "La pantalla de juego elegida no está disponible. Actualiza la lista de pantallas.",
@@ -390,6 +392,8 @@
   "SessionWindowChanged": "Esta ventana no está disponible. Vuelve a seleccionarla en la lista actualizada.",
   "SessionProfileChanged": "El juego ha cambiado o no se ha podido identificar. Vuelve a abrir el perfil del juego.",
   "SessionProfileSaveFailed": "No se pudieron guardar los cambios. El perfil del juego sigue igual.",
+  "ConfigFileChanged": "La configuración cambió fuera de Console Mode. Actualiza para cargar el archivo antes de volver a intentarlo.",
+  "ConfigFileTooLarge": "El archivo de configuración supera los 8 MiB. Revisa config.json y actualiza. El archivo sigue intacto.",
   "ConfigSaveFailure": "No se pudieron guardar los ajustes: {0}",
   "SummaryChooseScreen": "Elige la pantalla en la que quieres jugar",
   "SummaryFocusOnly": "Jugar en {0}",

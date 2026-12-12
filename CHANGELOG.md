@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Atualize configurações e dispositivos na seção Tela de jogo fora de uma sessão. O Console Mode verifica edições externas antes de salvar, limita os arquivos de configuração a 8 MiB e mantém a área de trabalho se não conseguir salvar as configurações da sessão. (PR pendente)
+
 - Abra o menu da sessão pela bandeja ou diretamente por `consolemode://menu` após a configuração inicial. Os pedidos recebidos ao iniciar aguardam a recuperação e o carregamento das configurações. Parar tem prioridade sobre iniciar. (PR pendente)
 
 - Novo guia em polonês sobre a primeira sessão na TV, pareamento da Samsung, perfis de jogos, recuperação da área de trabalho e controle local. (PR pendente)

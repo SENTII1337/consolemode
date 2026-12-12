@@ -30,7 +30,7 @@ public partial class MainViewModel
     [ObservableProperty] private bool _isUpdateOpen;
     [ObservableProperty] private string _updateTitle = "";
     [ObservableProperty] private string _updateMessage = "";
-    [ObservableProperty] private bool _isUpdating;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRefresh))] private bool _isUpdating;
     [ObservableProperty] private double _updateProgress;
     [ObservableProperty] private bool _isCheckingUpdates;
     [ObservableProperty] private string _updateStatusText = "";
