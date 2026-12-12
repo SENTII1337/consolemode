@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- While a Samsung TV wakes up, temporary connection failures trigger another power-state read within the existing deadline. The app sends power-on at most once and waits for confirmation before reading HDMI. (PR pending)
+
 - Samsung authorization is saved atomically and old pairings migrate only after the TV confirms the input. A rejection no longer deletes pairings from earlier IP addresses. ADB key writes also preserve an existing key on an I/O failure. (PR pending)
 
 - Samsung recovery retries the saved address briefly after wake, refuses ambiguous matches and reads HDMI from one selected Samsung display. Selecting a TV saves its IP, MAC and device ID together. (PR pending)

@@ -106,6 +106,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Simular recusa da autorização e confirmar que o app pede novo pareamento, sem apagar arquivos de outros endereços. Fechar durante o salvamento e verificar que a cópia anterior não ficou truncada.
 - [ ] Com uma chave Android TV de teste válida e a pasta temporariamente indisponível para gravação, confirmar que a falha não substitui a chave. Não usar chaves reais nos registros de teste.
 
+## Samsung com rede ainda inicializando
+
+- [ ] Com a TV em espera, verificar que uma resposta de energia atrasada mantém a espera limitada. O app não deve enviar o comando de ligar mais de uma vez durante a mesma tentativa.
+- [ ] Conferir que uma recusa explícita, o cancelamento ou a falta de confirmação de energia impedem a troca de HDMI e o início do launcher.
+- [ ] Com a TV já ligada, verificar que a leitura de energia é suficiente e a entrada HDMI é confirmada após o comando.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

@@ -8,9 +8,10 @@ namespace ConsoleMode.Services.Tv;
 
 /// <summary>Samsung consumer IP Remote, HTTPS JSON-RPC on port 1516 (2020+).</summary>
 public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
-    TimeSpan? selectionTimeout = null, TimeSpan? retryDelay = null)
+    TimeSpan? selectionTimeout = null, TimeSpan? retryDelay = null, TimeSpan? powerTimeout = null)
 {
     private int _id;
+    private readonly TimeSpan _powerTimeout = PositiveDuration(powerTimeout ?? TimeSpan.FromSeconds(20), nameof(powerTimeout));
     private readonly TimeSpan _selectionTimeout = PositiveDuration(selectionTimeout ?? TimeSpan.FromSeconds(15), nameof(selectionTimeout));
     private readonly TimeSpan _retryDelay = PositiveDuration(retryDelay ?? TimeSpan.FromMilliseconds(500), nameof(retryDelay));
     public bool AuthorizationRejected { get; private set; }
@@ -53,19 +54,33 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
     public async Task PowerOnAsync(string token, CancellationToken ct)
     {
         using var wake = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        wake.CancelAfter(TimeSpan.FromSeconds(20));
+        wake.CancelAfter(_powerTimeout);
         try
         {
-            var state = await CallAsync("powerControl", token, null, wake.Token);
-            if (!IsPoweredOn(state))
+            var requested = false;
+            while (true)
             {
-                // Explicit powerOn is idempotent. Never use the remote's toggle-power key.
-                await CallAsync("powerControl", token, null, wake.Token, power: "powerOn");
-                do
+                wake.Token.ThrowIfCancellationRequested();
+                var sending = false;
+                try
                 {
-                    await Task.Delay(500, wake.Token);
-                    state = await CallAsync("powerControl", token, null, wake.Token);
-                } while (!IsPoweredOn(state));
+                    var state = await CallAsync("powerControl", token, null, wake.Token);
+                    wake.Token.ThrowIfCancellationRequested();
+                    if (IsPoweredOn(state)) return;
+                    if (!requested)
+                    {
+                        // Never toggle or repeat a command after an uncertain transport failure.
+                        requested = sending = true;
+                        await CallAsync("powerControl", token, null, wake.Token, power: "powerOn");
+                    }
+                }
+                catch (Exception ex) when (IsTransientRemoteError(ex) && !(sending && ex is TvControlException))
+                {
+                    // A warming TV may reset a read, or close the connection after accepting powerOn.
+                    // An explicit rejection of the power command, however, must abort immediately.
+                    wake.Token.ThrowIfCancellationRequested();
+                }
+                await Task.Delay(_retryDelay, wake.Token);
             }
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
@@ -119,7 +134,7 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
                 }
             }
         }
-        catch (Exception ex) when (selection.IsCancellationRequested && IsTransientInputError(ex))
+        catch (Exception ex) when (selection.IsCancellationRequested && IsTransientRemoteError(ex))
         {
             ct.ThrowIfCancellationRequested();
             throw new TvControlException(LocalizationService.Get("TvSamsungInputUnconfirmed", input),
@@ -128,9 +143,9 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
     }
 
     private static bool CanRetryInput(Exception error, CancellationToken selectionToken) =>
-        !selectionToken.IsCancellationRequested && IsTransientInputError(error);
+        !selectionToken.IsCancellationRequested && IsTransientRemoteError(error);
 
-    private static bool IsTransientInputError(Exception error) => error switch
+    private static bool IsTransientRemoteError(Exception error) => error switch
     {
         TvControlException rpc => rpc.RpcCode is -32002 or -32003,
         // Q77D may reset the TLS connection after confirming powerOn while its input

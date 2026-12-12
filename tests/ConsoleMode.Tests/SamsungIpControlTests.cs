@@ -502,6 +502,72 @@ public sealed class SamsungIpControlTests
         AssertSafePowerCommands(handler.Requests);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Power_read_resumes_after_transport_loss_without_repeating_the_power_command(int failure)
+    {
+        var reads = 0;
+        var writes = 0;
+        using var handler = new Handler(r =>
+        {
+            Assert.Equal("powerControl", r.GetProperty("method").GetString());
+            if (r.GetProperty("params").TryGetProperty("power", out _))
+            {
+                writes++;
+                throw WarmupFailure(failure);
+            }
+            return ++reads switch
+            {
+                1 or 3 => throw WarmupFailure(failure),
+                2 or 4 => Result(r, new { power = "powerOff" }),
+                _ => Result(r, new { power = "powerOn" })
+            };
+        });
+        using var http = new HttpClient(handler);
+        await Remote(http, retryDelay: TimeSpan.FromMilliseconds(5)).PowerOnAsync("test-token", default);
+        Assert.Equal(1, writes);
+        Assert.Equal(5, reads);
+        AssertSafePowerCommands(handler.Requests);
+    }
+
+    [Theory]
+    [InlineData(-32002)]
+    [InlineData(-32003)]
+    public async Task A_busy_power_query_is_retried_without_toggling_an_already_on_panel(int code)
+    {
+        var calls = 0;
+        using var handler = new Handler(r => ++calls == 1 ? new { code } : Result(r, new { power = "powerOn" }));
+        using var http = new HttpClient(handler);
+        await Remote(http, retryDelay: TimeSpan.FromMilliseconds(5)).PowerOnAsync("test-token", default);
+        Assert.Equal(2, calls);
+        Assert.DoesNotContain(handler.Requests, r => r.GetProperty("params").TryGetProperty("power", out _));
+    }
+
+    [Fact]
+    public async Task Power_transport_deadline_never_reaches_input_detection()
+    {
+        using var handler = new Handler(_ => throw WarmupFailure(0));
+        using var http = new HttpClient(handler);
+        var remote = new SamsungIpControl(http, SamsungIpControl.Endpoint("192.168.1.50"),
+            retryDelay: TimeSpan.FromMilliseconds(5), powerTimeout: TimeSpan.FromMilliseconds(150));
+        var ex = await Assert.ThrowsAsync<TvControlException>(() => remote.TurnOnAndSelectAsync(
+            "test-token", _ => throw new InvalidOperationException("unexpected input"), default));
+        Assert.Equal(ConsoleMode.Services.LocalizationService.Get("TvSamsungPowerUnconfirmed"), ex.Message);
+        Assert.All(handler.Requests, r => Assert.Equal("powerControl", r.GetProperty("method").GetString()));
+    }
+
+    [Fact]
+    public async Task A_cancelled_power_request_does_not_retry_after_transport_failure()
+    {
+        using var stop = new CancellationTokenSource();
+        using var handler = new Handler(_ => { stop.Cancel(); throw WarmupFailure(0); });
+        using var http = new HttpClient(handler);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Remote(http).PowerOnAsync("test-token", stop.Token));
+        Assert.Single(handler.Requests);
+    }
+
     [Fact]
     public async Task Rejected_power_on_blocks_all_input_requests()
     {
