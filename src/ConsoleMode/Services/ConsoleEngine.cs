@@ -197,7 +197,6 @@ public sealed partial class ConsoleEngine
             {
                 case "disconnect":
                     Monitors.DisableWindows(hideNow);
-                    Thread.Sleep(500);
                     break;
                 case "blackCurtain":
                     ShowCurtains(hideNow);
@@ -207,7 +206,8 @@ public sealed partial class ConsoleEngine
                     Thread.Sleep(400);
                     break;
             }
-            ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true);
+            ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true,
+                disconnecting: config.HideStrategy == "disconnect" ? saved.HideMonitors : null);
             config = FollowFocusRename(saved, config, ready.Screens);
         }
 
@@ -253,13 +253,13 @@ public sealed partial class ConsoleEngine
 
         Rtss.BeginOverlay(config.FpsOverlay, config.FpsOverlayLayout);
 
+        if (config.FocusModeEnabled) OnUi(() => FocusMode.Prepare());
         ready = RequireGameScreen(saved.FocusMonitor);
         config = FollowFocusRename(saved, config, ready.Screens);
         if (mode is not null && !GameDisplayMode.Matches(ready.Monitor, mode))
             throw MonitorService.ModeUnavailable(mode);
         if (config.Rdr2DisplaySyncEnabled)
             Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
-        if (config.FocusModeEnabled) OnUi(() => FocusMode.Prepare());
 
         if (State.NativeMenuSession)
             AppLog.Write("Start: menu do Console Mode na tela de jogo; aguardando escolha do launcher");
@@ -669,9 +669,10 @@ public sealed partial class ConsoleEngine
         return now;
     }
 
-    private ReadyGameScreen RequireGameScreen(string stableId, bool makePrimary = false)
+    private ReadyGameScreen RequireGameScreen(string stableId, bool makePrimary = false,
+        IReadOnlyList<string>? disconnecting = null)
     {
-        if (Monitors.WaitForGameScreen(stableId, makePrimary) is { } ready)
+        if (Monitors.WaitForGameScreen(stableId, makePrimary, disconnecting) is { } ready)
         {
             State.FocusMonitor = ready.Monitor.Name;
             State.FocusMonitorRect = ready.Bounds;

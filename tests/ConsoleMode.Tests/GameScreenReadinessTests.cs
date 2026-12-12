@@ -64,6 +64,41 @@ public sealed class GameScreenReadinessTests
         Assert.Same(Bounds, ready.Bounds);
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(250, 250)]
+    [InlineData(5000, 500)]
+    public void Detaching_waits_only_while_the_expected_desktop_is_still_active(int disappearsAt, int expectedWait)
+    {
+        var waited = 0;
+        var layout = GameScreenReadiness.Wait("tv",
+            () => [Screen("B", true), Screen("A", id: "desk", active: waited < disappearsAt), Screen("C", id: "other")],
+            _ => Bounds, null, ms => waited += ms, ["DESK"]);
+        Assert.NotNull(layout);
+        Assert.Equal(expectedWait, waited);
+    }
+
+    [Fact]
+    public void A_reused_desktop_number_does_not_hold_up_the_renumbered_game_screen()
+    {
+        var waited = 0;
+        var layout = GameScreenReadiness.Wait("tv", () => waited == 0
+                ? [Screen("B", true), Screen("A", id: "desk")]
+                : [Screen("A", true), Screen("B", id: "other")],
+            name => name == "A" ? Bounds : null, null, ms => waited += ms, ["desk"]);
+        Assert.Equal("A", layout!.Monitor.Name);
+        Assert.Equal(250, waited);
+    }
+
+    [Fact]
+    public void Detaching_does_not_waive_the_primary_requirement_or_accept_an_adjacent_display()
+    {
+        var waited = 0;
+        Assert.Null(GameScreenReadiness.Wait("tv", () => [Screen("A", true, id: "other")],
+            _ => Bounds, _ => Assert.Fail("Unrelated monitor"), ms => waited += ms, ["desk"]));
+        Assert.Equal(5000, waited);
+    }
+
     [Fact]
     public void A_second_primary_request_follows_the_tv_after_renumbering()
     {

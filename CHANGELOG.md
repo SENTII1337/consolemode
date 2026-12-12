@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O Steam, o Playnite e os aplicativos personalizados usam a tela de jogo assim que ela é confirmada. Ao desconectar as telas da mesa, o Console Mode só aguarda enquanto essas telas estão ativas e verifica novamente a tela principal. (PR pendente)
+
 - A restauração consulta o modo e a posição de imediato e aguarda quando o Windows ainda está aplicando as mudanças. A extensão global é evitada quando poderia ativar uma tela alheia à sessão. (PR pendente)
 
 - As resoluções em cache acompanham a identidade de cada tela quando o Windows muda a numeração. A atualização formata os modos disponíveis uma única vez e dispensa os rótulos ao ligar a TV. (PR pendente)

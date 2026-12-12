@@ -264,8 +264,9 @@ public sealed class MonitorService
         }, Thread.Sleep);
 
     /// <summary>Requires a real desktop surface, never EDID dimensions or a cached active flag.</summary>
-    internal ReadyGameScreen? WaitForGameScreen(string stableId, bool makePrimary) =>
-        GameScreenReadiness.Wait(stableId, CurrentLayout, DisplayScreens.GetBounds, makePrimary ? _backend.SetPrimary : null, Thread.Sleep);
+    internal ReadyGameScreen? WaitForGameScreen(string stableId, bool makePrimary, IReadOnlyList<string>? disconnecting) =>
+        GameScreenReadiness.Wait(stableId, CurrentLayout, DisplayScreens.GetBounds,
+            makePrimary ? _backend.SetPrimary : null, Thread.Sleep, disconnecting);
 
     public void DisableWindows(IReadOnlyList<string> names)
     {

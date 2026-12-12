@@ -350,6 +350,11 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Comparar retorno após fechar Big Picture, Playnite ou um aplicativo próprio e após sair manualmente pelo menu. Conferir posição, rotação e taxa dos monitores, inclusive com HDR ativo e durante uma renegociação HDMI demorada.
 - [ ] No monitor que precisa de uma segunda tentativa de ativação, conferir que a opção de estender todas as telas não é usada se houver uma saída que já estava desativada.
 
+## Abertura do iniciador após confirmar a tela
+
+- [ ] Iniciar Big Picture, Playnite e um aplicativo personalizado diretamente e pelo menu da TV. Conferir a tela, a posição da janela, HDR e o retorno depois de fechar o iniciador.
+- [ ] Repetir com a mesa já desconectada, depois com uma troca rápida e uma demorada. Verificar que o iniciador só abre na tela principal confirmada, inclusive se a numeração mudar. Validar também a estratégia DDC/CI em separado.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

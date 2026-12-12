@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Steam, Playnite and custom apps use the verified game display immediately. When disconnecting desktop screens, Console Mode waits only while those screens are still active and rechecks the primary display. (PR pending)
+
 - Desktop restore checks the actual mode and position immediately, waits when Windows is still applying them, and avoids the global extend fallback if it could activate an unrelated screen. (PR pending)
 
 - Cached resolutions now follow each physical display when Windows renumbers monitors. Refresh formats the available modes once and skips unused labels during TV wake. (PR pending)

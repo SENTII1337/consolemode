@@ -54,25 +54,20 @@ public sealed partial class ConsoleEngine
 
     private void StartLauncher(AppConfig config)
     {
-        var focus = State.FocusMonitor ?? config.FocusMonitor;
+        // Both entry points just obtained a verified primary and its bounds from
+        // RequireGameScreen. A second lookup by GDI number could target another TV.
         switch (config.FullscreenMode)
         {
             case "bigPicture":
-                Thread.Sleep(400);
-                Monitors.UpdateFocusRect(focus, State, true);
                 Launch.StartBigPicture();
                 break;
             case "xboxMode":
                 Launch.StartXbox();
                 break;
             case "playnite":
-                Thread.Sleep(400);
-                Monitors.UpdateFocusRect(focus, State, true);
                 Launch.StartPlaynite();
                 break;
             case CustomApp.Mode:
-                Thread.Sleep(400);
-                Monitors.UpdateFocusRect(focus, State, true);
                 State.CustomAppWatchName = CustomApp.WatchedProcess(config.CustomAppPath, config.CustomAppWatchProcess);
                 AppLog.Write($"Start: aplicativo personalizado {CustomApp.CleanPath(config.CustomAppPath)}, acompanhando o processo {State.CustomAppWatchName}");
                 var started = DateTime.UtcNow.ToFileTimeUtc();

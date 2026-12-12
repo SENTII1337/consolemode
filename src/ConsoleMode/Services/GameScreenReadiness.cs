@@ -56,7 +56,8 @@ public static class GameScreenReadiness
     /// <summary>Up to five seconds of polling. Re-resolve the display on every
     /// attempt, including the second request to make it primary after two seconds.</summary>
     internal static ReadyGameScreen? Wait(string id, Func<IReadOnlyList<MonitorInfo>> read,
-        Func<string, ScreenRect?> bounds, Action<string>? makePrimary, Action<int> sleep)
+        Func<string, ScreenRect?> bounds, Action<string>? makePrimary, Action<int> sleep,
+        IReadOnlyList<string>? disconnecting = null)
     {
         var changes = 0;
         var nextChange = 0;
@@ -64,6 +65,10 @@ public static class GameScreenReadiness
         {
             if (poll > 0) sleep(250);
             var screens = read();
+            // Windows can return the previous layout for a short time after SetDisplayConfig.
+            // Stop waiting as soon as the requested devices have left the active desktop.
+            if (poll < 2 && disconnecting is { Count: > 0 } && screens.Any(s => s.IsActive
+                && disconnecting.Contains(s.StableId, StringComparer.OrdinalIgnoreCase))) continue;
             var target = Unique(screens, id);
             if (target is not { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } mode }) continue;
             if (!target.IsPrimary)

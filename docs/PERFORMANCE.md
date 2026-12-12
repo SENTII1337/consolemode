@@ -72,6 +72,15 @@ bytes and now checks 2,000 completed holds over 10,000 samples after warmup.
 
 ## Display mode preflight on Windows
 
+The verified primary and its bounds are reused at launch. Steam, Playnite
+and custom launchers no longer add a fixed 400 ms pause. Simulations of
+desktop disconnection observed 0, 250 or 500 ms of settling waits depending
+on how soon Windows reported the target outputs inactive. The independent
+primary, resolution and confirmation checks still run. DDC/CI retains its
+own delay because a panel's power state is separate from the Windows layout.
+Restore also checks the actual layout before sleeping. These are control-flow
+checks, not end-to-end startup or restoration benchmarks.
+
 The mode picker keys its persistent list by monitor identity. A device path
 or a hardware ID with serial number can supply that identity when the driver
 key is unavailable. Lists that only have a Windows display number cannot be
