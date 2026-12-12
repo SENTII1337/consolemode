@@ -103,6 +103,13 @@ It checked the two active displays at their existing 1920 × 1080 modes,
 the initial resolutions, rates and orientations. No mode was applied.
 Switching, HDMI negotiation at 4K, HDR and VRR require separate hardware checks.
 
+On Windows x64, a separate read-only process using the application's PerMonitorV2
+manifest compared the CCD position and current display mode with GDI monitor
+bounds. Five passes over the two active monitors matched in all ten comparisons.
+The tests also simulate a rotated display at negative coordinates, a reused
+number, clones, disconnection and a transient disagreement between the two APIs.
+No launcher was moved and no hardware layout was changed by this check.
+
 ## Low resource mode
 
 The optional setting releases the references to inactive Home images during a

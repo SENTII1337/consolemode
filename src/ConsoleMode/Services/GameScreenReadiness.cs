@@ -26,6 +26,25 @@ public static class GameScreenReadiness
             ? found : null;
     }
 
+    /// <summary>Recheck the device at the point of placement. While a launcher opens,
+    /// Windows can hand its old DISPLAY number and rectangle to another monitor.</summary>
+    internal static ScreenRect? Placement(ConsoleRuntimeState state, IReadOnlyList<MonitorInfo> screens,
+        Func<string, ScreenRect?> bounds)
+    {
+        var id = state.FocusMonitorId ?? state.FocusMonitor ?? "";
+        var screen = Unique(screens, id);
+        if (screen is { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } mode }
+            && (state.FocusMonitorId is null || string.Equals(screen.StableId, id, StringComparison.OrdinalIgnoreCase))
+            && bounds(screen.Name) is { } rect && rect.Width == mode.Width && rect.Height == mode.Height
+            && rect.X == mode.PositionX && rect.Y == mode.PositionY)
+        {
+            state.FocusMonitorId = screen.StableId;
+            state.FocusMonitor = screen.Name;
+            return state.FocusMonitorRect = rect;
+        }
+        return state.FocusMonitorRect = null;
+    }
+
     /// <summary>Wait for a sleeping output to appear and attach just that device.
     /// The global extend fallback is safe only when no other output is detached.</summary>
     internal static bool EnsureActive(string id, Func<IReadOnlyList<MonitorInfo>> read,

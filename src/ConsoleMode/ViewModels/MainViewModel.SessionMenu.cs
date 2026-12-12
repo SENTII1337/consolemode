@@ -429,7 +429,7 @@ public partial class MainViewModel
                     if (!preview)
                     {
                         state.FocusMonitor = screen.Name;
-                        Engine.Monitors.UpdateFocusRect(screen.Name, state, false);
+                        MonitorService.UpdateFocusRect(screen.Name, state);
                     }
                     break;
                 case "audio":

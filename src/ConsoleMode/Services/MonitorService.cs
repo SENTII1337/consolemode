@@ -345,21 +345,8 @@ public sealed class MonitorService
         return RectFromInfo(info);
     }
 
-    public bool UpdateFocusRect(string monitorName, ConsoleRuntimeState state, bool allowListFallback)
-    {
-        var screen = DisplayScreens.GetBounds(monitorName);
-        if (screen is not null)
-        {
-            state.FocusMonitorRect = screen;
-            return true;
-        }
-
-        if (!allowListFallback) return false;
-        var rect = RectFromInfo(GetMonitors().FirstOrDefault(m => m.Name == monitorName));
-        if (rect is null) return false;
-        state.FocusMonitorRect = rect;
-        return true;
-    }
+    internal static void UpdateFocusRect(string monitorName, ConsoleRuntimeState state) =>
+        state.FocusMonitorRect = DisplayScreens.GetBounds(monitorName);
 
     private void RestorePrimaryMode(string name, Dictionary<string, string> spec)
     {

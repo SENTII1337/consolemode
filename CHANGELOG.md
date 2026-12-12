@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- As janelas da Steam, do Playnite e de aplicativos personalizados agora acompanham a tela escolhida quando o Windows troca a numeração durante a abertura. Se a identificação falhar, a janela e o ponteiro ficam onde estão. (PR pendente)
+
 - A janela principal pausa as edições e a navegação pelo controle enquanto carrega os ajustes ou muda de modo. Ainda é possível pular a abertura e o foco volta ao fim da operação. (PR pendente)
 
 - Se as configurações estiverem danificadas ou ilegíveis, o início automático abre a janela principal para revisão. Isso evita que uma cópia antiga ligue outra TV ou abra um aplicativo antes da conferência. (PR pendente)

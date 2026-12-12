@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Steam, Playnite and custom app windows now follow the selected display when Windows renumbers it during launch. If the screen cannot be identified, the app leaves the window and pointer in place. (PR pending)
+
 - While loading settings or switching modes, the main window now pauses edits and controller navigation. The opening can still be skipped and focus returns when the operation finishes. (PR pending)
 
 - Automatic starts now open the main window for review when settings are damaged or unreadable. A backup can no longer wake the wrong TV or launch an old application before review. (PR pending)

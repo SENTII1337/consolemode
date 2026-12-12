@@ -376,6 +376,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Use **Atualizar configurações e dispositivos** e segure o botão de confirmação. A conferência deve ocorrer uma única vez. Após a leitura, confira que o foco voltou à linha se ela ainda estiver disponível.
 - [ ] Confira que a janela principal pausa edições ao entrar e sair da sessão, que a pergunta de confirmação da tela continua interativa e que um erro de inicialização devolve a navegação. Repita com o assistente e o menu nativo.
 
+## Numeração das telas durante a abertura do iniciador
+
+- [ ] Com duas telas, atrase a abertura do iniciador e faça a TV reaparecer com outro número no Windows. Confira que a janela usa a tela escolhida, inclusive com o monitor à esquerda ou acima da tela principal.
+- [ ] Teste Big Picture, Playnite e um aplicativo personalizado. Se a TV ficar ausente, clonada ou com o modo em transição, confira que o programa não desloca a janela nem o ponteiro para o monitor que herdou o número antigo. Feche o iniciador e verifique a restauração.
+- [ ] Ative o estacionamento do ponteiro, use escalas de 100% a 200% e altere resolução e orientação. Confira a posição no canto da TV e o retorno do ponteiro após a sessão.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

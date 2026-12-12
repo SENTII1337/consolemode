@@ -281,6 +281,7 @@ public sealed partial class ConsoleEngine
         if (!State.IsActive) return "inactive";
         if (State.ShouldExit) return "exit";
 
+        _placementChecked = false;
         var mode = State.FullscreenMode;
         if (mode == ConsoleMenuSession.Mode)
         {
@@ -316,8 +317,7 @@ public sealed partial class ConsoleEngine
             var handles = Launch.GetFullscreenHandles(mode);
             if (handles.Length > 0)
             {
-                Monitors.UpdateFocusRect(State.FocusMonitor, State, true);
-                var focusRect = Monitors.GetMonitorRect(State.FocusMonitor, State);
+                var focusRect = PlacementBounds();
                 var bpHandle = handles[0];
                 var bpArea = NativeWindows.GetWindowArea(bpHandle);
                 var onFocus = focusRect is not null &&
@@ -497,9 +497,13 @@ public sealed partial class ConsoleEngine
             : State.HasAppeared;
         if (!PointerParking.IsDue(State.ParkPointer, State.PointerParks, ready, State.LastPointerPark, now)) return;
 
-        var rect = State.FocusMonitorRect
-                   ?? (State.FocusMonitor is { Length: > 0 } name ? Monitors.GetMonitorRect(name, State) : null);
-        if (rect is null) return;
+        var rect = PlacementBounds();
+        if (rect is null)
+        {
+            // Avoid a late pointer jump after a disconnect, or probing every tick during play.
+            State.ParkPointer = false;
+            return;
+        }
 
         var (x, y) = PointerParking.BottomRight(rect);
         if (MousePointer.MoveTo(x, y)) AppLog.Write($"Ponteiro: estacionado em {x},{y}");
@@ -674,12 +678,29 @@ public sealed partial class ConsoleEngine
     {
         if (Monitors.WaitForGameScreen(stableId, makePrimary, disconnecting) is { } ready)
         {
+            State.FocusMonitorId = ready.Monitor.StableId;
             State.FocusMonitor = ready.Monitor.Name;
             State.FocusMonitorRect = ready.Bounds;
             return ready;
         }
         AppLog.Write($"Start: tela de jogo {stableId} sem modo ativo, limites ou primário; cancelando antes de iniciar o launcher");
         throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
+    }
+
+    // Both the launcher and the first pointer park can need the same fresh rectangle.
+    // Only read the active layout when one of those actions is due, once per engine tick.
+    private bool _placementChecked;
+    private ScreenRect? PlacementBounds()
+    {
+        if (_placementChecked) return State.FocusMonitorRect;
+        _placementChecked = true;
+        try { return GameScreenReadiness.Placement(State, Monitors.CurrentLayout(), DisplayScreens.GetBounds); }
+        catch (Exception ex)
+        {
+            // A transient driver error must not prevent exit tracking or audio recovery.
+            AppLog.Write($"Telas: posição da tela de jogo indisponível ({ex.GetType().Name})");
+            return State.FocusMonitorRect = null;
+        }
     }
 
     private void MoveToFocus(nint[] handles, ScreenRect? rect)
@@ -808,10 +829,14 @@ public sealed partial class ConsoleEngine
         if (window is null || !_customWatch.Owns(window)) return;
         _customWatch.WindowFound();
 
-        Monitors.UpdateFocusRect(State.FocusMonitor, State, true);
-        var rect = Monitors.GetMonitorRect(State.FocusMonitor, State);
+        var rect = PlacementBounds();
+        if (rect is null)
+        {
+            if (++State.MoveCount >= 8) State.SteamMoved = true;
+            return;
+        }
         var handle = window.Handle;
-        if (rect is not null && !NativeWindows.IsWindowCenterOnRect(handle, rect.X, rect.Y, rect.Width, rect.Height))
+        if (!NativeWindows.IsWindowCenterOnRect(handle, rect.X, rect.Y, rect.Width, rect.Height))
         {
             if (State.MoveCount < 8)
             {

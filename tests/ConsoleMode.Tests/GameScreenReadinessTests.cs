@@ -14,6 +14,71 @@ public sealed class GameScreenReadinessTests
     private static readonly ScreenRect Bounds = new() { Width = 3840, Height = 2160 };
 
     [Fact]
+    public void Placement_follows_the_selected_display_after_another_screen_takes_its_number()
+    {
+        var state = new ConsoleRuntimeState { FocusMonitor = "A", FocusMonitorId = "tv", FocusMonitorRect = Bounds };
+        var tv = new MonitorInfo
+        {
+            Name = "B", MonitorId = "TV", IsActive = true,
+            ActiveLayout = new LayoutEntry("B", "TV", "", 32, 2160, 3840, 120, -2160, -350, 1)
+        };
+        var rotated = new ScreenRect { X = -2160, Y = -350, Width = 2160, Height = 3840 };
+        List<string> requests = [];
+        var actual = GameScreenReadiness.Placement(state, [Screen("A", true, "desk"), tv],
+            name => { requests.Add(name); return rotated; });
+        Assert.Equal(["B"], requests);
+        Assert.Same(rotated, actual);
+        Assert.Same(actual, state.FocusMonitorRect);
+        Assert.Equal("B", state.FocusMonitor);
+        Assert.Equal("TV", state.FocusMonitorId);
+    }
+
+    [Fact]
+    public void A_missing_inactive_or_ambiguous_target_clears_stale_coordinates_without_a_GDI_lookup()
+    {
+        MonitorInfo[][] unavailable =
+        [
+            [], [Screen("A", true, "desk")], [Screen("A", active: false)],
+            [Screen("A"), Screen("B")], [Screen("A"), Screen("A", id: "clone")],
+            [new MonitorInfo { Name = "A", MonitorId = "tv", IsActive = true, Width = 3840, Height = 2160 }]
+        ];
+        foreach (var screens in unavailable)
+        {
+            var state = new ConsoleRuntimeState { FocusMonitor = "A", FocusMonitorId = "tv", FocusMonitorRect = Bounds };
+            Assert.Null(GameScreenReadiness.Placement(state, screens, _ => throw new InvalidOperationException()));
+            Assert.Null(state.FocusMonitorRect);
+            Assert.Equal("tv", state.FocusMonitorId);
+            Assert.Same(Bounds, GameScreenReadiness.Placement(state, [Screen("C")], _ => Bounds));
+            Assert.Equal("C", state.FocusMonitor);
+        }
+    }
+
+    [Fact]
+    public void A_legacy_number_is_pinned_on_first_use_and_cannot_follow_a_replacement_screen()
+    {
+        var state = new ConsoleRuntimeState { FocusMonitor = "A" };
+        Assert.Same(Bounds, GameScreenReadiness.Placement(state, [Screen("A")], _ => Bounds));
+        Assert.Equal("tv", state.FocusMonitorId);
+        Assert.Null(GameScreenReadiness.Placement(state, [Screen("A", id: "desk")], _ => Bounds));
+        Assert.Null(state.FocusMonitorRect);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 1920, 1080)]
+    [InlineData(1, 0, 3840, 2160)]
+    [InlineData(0, -1, 3840, 2160)]
+    [InlineData(0, 0, 3840, 0)]
+    public void An_inconsistent_layout_never_uses_the_previous_screen_rectangle(int x, int y, int width, int height)
+    {
+        var state = new ConsoleRuntimeState { FocusMonitor = "A", FocusMonitorId = "tv", FocusMonitorRect = Bounds };
+        var changed = new ScreenRect { X = x, Y = y, Width = width, Height = height };
+        Assert.Null(GameScreenReadiness.Placement(state, [Screen("A")], _ => changed));
+        Assert.Null(state.FocusMonitorRect);
+        Assert.Null(GameScreenReadiness.Placement(state, [Screen("B")], _ => null));
+        Assert.Equal("A", state.FocusMonitor);
+    }
+
+    [Fact]
     public void The_first_enable_targets_the_display_that_just_appeared()
     {
         var elapsed = 0;

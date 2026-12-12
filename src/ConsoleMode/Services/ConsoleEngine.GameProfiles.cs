@@ -136,7 +136,7 @@ public sealed partial class ConsoleEngine
                 if (!GameDisplayMode.Matches(screen, mode))
                     screen = Monitors.ApplyFocusMode(screen.StableId, mode);
                 State.FocusMonitor = screen.Name;
-                Monitors.UpdateFocusRect(screen.Name, State, false);
+                MonitorService.UpdateFocusRect(screen.Name, State);
             });
 
         if (fields.HasFlag(ProfileFields.Hdr) && hdr is { } on)
