@@ -172,6 +172,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Editar e limpar os atalhos enquanto um botão está pressionado. Conferir que é preciso soltar e apertar de novo. Testar o botão central de outro fabricante com o atalho Home configurado.
 - [ ] Encerrar pelo menu da sessão e pela bandeja. Reabrir e confirmar o funcionamento da bandeja, dos atalhos, do teste dos controles e dos links do protocolo.
 
+## Reconexão e identificação dos dispositivos HID
+
+- [ ] Conectar um DualSense e um controle de outro fabricante, abrir o teste dos controles e verificar atalhos, indicadores dos botões e bateria. Desconectar um enquanto o outro continua acionando os atalhos.
+- [ ] Alternar rapidamente entre captura, teste, sessão e bandeja. Reconectar o mesmo controle por USB e por Bluetooth e verificar que os botões voltam sem reiniciar e não ficam presos.
+- [ ] Conectar mouse, teclado ou fone de ouvido Sony. Confirmar que esses dispositivos não aparecem como controles e que a entrada em outros aplicativos continua funcionando.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

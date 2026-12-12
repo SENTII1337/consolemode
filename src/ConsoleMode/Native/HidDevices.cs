@@ -3,21 +3,16 @@ using Microsoft.Win32.SafeHandles;
 
 namespace ConsoleMode.Native;
 
-/// <summary>What a HID collection says about itself, read without opening it for input.</summary>
-internal sealed record HidInfo(string Path, ushort VendorId, ushort ProductId, ushort UsagePage, ushort Usage, int InputReportLength)
-{
-    /// <summary>Usage page 1 (Generic Desktop), joystick or gamepad: a game controller, not a keyboard, a headset or a mouse.</summary>
-    public bool IsGameController => UsagePage == 0x01 && Usage is 0x04 or 0x05;
-}
-
 /// <summary>
 /// Lists the HID collections Windows knows, and walks the device tree above one of them. Opening a collection
 /// "for query" (no read access) works even while XInput, Steam or a game has it open.
 /// </summary>
 internal static class HidDevices
 {
+    public static HidInventory Inventory { get; } = new(EnumeratePaths, Query, () => Environment.TickCount64);
+
     /// <summary>Every present HID collection, as a device interface path.</summary>
-    public static IEnumerable<string> EnumeratePaths()
+    private static IEnumerable<string> EnumeratePaths()
     {
         HidD_GetHidGuid(out var guid);
         var set = SetupDiGetClassDevs(ref guid, 0, 0, DigcfPresent | DigcfDeviceInterface);
@@ -51,7 +46,7 @@ internal static class HidDevices
     }
 
     /// <summary>Vendor, product and top-level usage of a collection; null when it can't be queried.</summary>
-    public static HidInfo? Query(string path)
+    private static HidInfo? Query(string path)
     {
         using var handle = CreateFile(path, 0, FileShareRead | FileShareWrite, 0, OpenExisting, 0, 0);
         if (handle.IsInvalid) return null;
@@ -77,9 +72,35 @@ internal static class HidDevices
     {
         if (info.InputReportLength == 0) return null;
         var handle = CreateFile(info.Path, GenericRead, FileShareRead | FileShareWrite, 0, OpenExisting, FileFlagOverlapped, 0);
-        if (handle.IsInvalid) { handle.Dispose(); return null; }
-        if (!HidD_GetPreparsedData(handle, out var preparsed)) { handle.Dispose(); return null; }
-        return new HidReader(handle, preparsed, info);
+        nint preparsed = 0;
+        var acquired = false;
+        try
+        {
+            if (handle.IsInvalid) return null;
+            // A reconnected pad may have reused a path. Verify the opened collection itself.
+            var attributes = new HiddAttributes { Size = Marshal.SizeOf<HiddAttributes>() };
+            if (!HidD_GetAttributes(handle, ref attributes) || !HidD_GetPreparsedData(handle, out var descriptor)) return null;
+            preparsed = descriptor;
+            if (HidP_GetCaps(preparsed, out var caps) != HidpStatusSuccess ||
+                attributes.VendorId != info.VendorId || attributes.ProductId != info.ProductId ||
+                caps.UsagePage != info.UsagePage || caps.Usage != info.Usage ||
+                caps.InputReportByteLength != info.InputReportLength)
+            {
+                Inventory.Invalidate();
+                return null;
+            }
+            var reader = new HidReader(handle, preparsed, info);
+            acquired = true;
+            return reader;
+        }
+        finally
+        {
+            if (!acquired)
+            {
+                if (preparsed != 0) HidD_FreePreparsedData(preparsed);
+                handle.Dispose();
+            }
+        }
     }
 
     /// <summary>The usages among <paramref name="wanted"/> that a collection declares as input buttons.</summary>

@@ -1,4 +1,5 @@
 using Microsoft.UI.Dispatching;
+using ConsoleMode.Native;
 using Windows.Gaming.Input;
 
 namespace ConsoleMode.Services;
@@ -14,6 +15,7 @@ public sealed class ControllerConnectWatcher : IDisposable
     private readonly DispatcherQueue _dispatcher;
     private readonly DateTime _startedAt = DateTime.UtcNow;
     private DateTime _quietUntil = DateTime.MinValue;
+    private volatile bool _disposed;
 
     /// <summary>Should we act right now? (setting on, window hidden, no session.)</summary>
     public Func<bool>? CanTrigger { get; set; }
@@ -46,11 +48,13 @@ public sealed class ControllerConnectWatcher : IDisposable
     /// </summary>
     private void OnAdded(object? sender, RawGameController controller)
     {
+        if (_disposed) return;
+        HidDevices.Inventory.Invalidate();
         var now = DateTime.UtcNow;
-        var name = controller.DisplayName;
-        var devices = ControllerInput.DescribeDevices().ReplaceLineEndings(" | ");
+        var name = SafeName(controller);
         _dispatcher.TryEnqueue(() =>
         {
+            if (_disposed) return;
             bool can;
             try { can = CanTrigger?.Invoke() ?? false; }
             catch (Exception ex)
@@ -59,7 +63,7 @@ public sealed class ControllerConnectWatcher : IDisposable
                 can = false;
             }
             var trigger = ControllerConnectPolicy.ShouldTrigger(now, _startedAt, _quietUntil, can);
-            AppLog.Write($"Controle conectado: {name}; auto-start {(trigger ? "sim" : "não")}; {devices}");
+            AppLog.Write($"Controle conectado: {name}, início automático {(trigger ? "sim" : "não")}");
             PresenceChanged?.Invoke();
             if (trigger) Connected?.Invoke();
         });
@@ -67,12 +71,21 @@ public sealed class ControllerConnectWatcher : IDisposable
 
     private void OnRemoved(object? sender, RawGameController controller)
     {
-        AppLog.Write($"Controle desconectado: {controller.DisplayName}");
-        _dispatcher.TryEnqueue(() => PresenceChanged?.Invoke());
+        if (_disposed) return;
+        HidDevices.Inventory.Invalidate();
+        AppLog.Write($"Controle desconectado: {SafeName(controller)}");
+        _dispatcher.TryEnqueue(() => { if (!_disposed) PresenceChanged?.Invoke(); });
+    }
+
+    private static string SafeName(RawGameController controller)
+    {
+        try { return controller.DisplayName; }
+        catch { return "desconhecido"; } // It may already have disconnected.
     }
 
     public void Dispose()
     {
+        _disposed = true;
         try
         {
             RawGameController.RawGameControllerAdded -= OnAdded;

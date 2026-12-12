@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- As leituras de controles Sony, botão central e bateria Bluetooth compartilham a detecção HID. Reconectar um controle atualiza seus dados e a finalização atrasada de uma leitura não remove o estado da nova conexão. (PR pendente)
+
 - Os quatro atalhos do controle compartilham uma leitura de botões a cada 100 ms. O mesmo controle precisa completar o tempo de pressão, mesmo quando outro aperta os mesmos botões. (PR pendente)
 
 - Ao mudar o contador de FPS rapidamente, a última escolha prevalece. Encerrar a sessão cancela as atualizações pendentes e limpa o espaço no RTSS após a última escrita em andamento. (PR pendente)

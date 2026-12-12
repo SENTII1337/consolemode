@@ -1,5 +1,4 @@
-using System.Runtime.InteropServices;
-using Microsoft.Win32.SafeHandles;
+using ConsoleMode.Native;
 
 namespace ConsoleMode.Services;
 
@@ -107,17 +106,34 @@ public static class SonyHidReader
         {
             try
             {
-                foreach (var path in EnumerateHidPaths())
+                foreach (var info in HidDevices.Inventory.Read())
                 {
+                    if (ct.IsCancellationRequested) return;
+                    if (!info.IsGameController || info.VendorId != ControllerMapping.SonyVendorId) continue;
+                    var path = info.Path;
                     lock (reading) { if (reading.Contains(path)) continue; }
-                    if (TryOpenSony(path) is not { } pad) continue;
+                    if (HidDevices.OpenForRead(info) is not { } reader) continue;
+                    var pad = new Pad(reader, ControllerMapping.IsDualSense(info.ProductId), info.InputReportLength);
                     lock (reading) { reading.Add(path); }
                     AppLog.Write($"Controle: lendo PlayStation via HID para os atalhos ({(pad.DualSense ? "DualSense" : "DualShock 4")})");
                     _ = Task.Run(async () =>
                     {
-                        await ReadLoopAsync(path, pad, ct);
-                        lock (Gate) { Buttons.Remove(path); Sticks.Remove(path); Batteries.Remove(path); }
-                        lock (reading) { reading.Remove(path); }
+                        try { await ReadLoopAsync(path, pad, ct); }
+                        catch (Exception ex) { AppLog.Write($"Controle: leitura do PlayStation: {ex.Message}"); }
+                        finally
+                        {
+                            // An earlier watch may finish after a new one opened the same path.
+                            lock (Gate)
+                            {
+                                if (!ct.IsCancellationRequested)
+                                {
+                                    Buttons.Remove(path);
+                                    Sticks.Remove(path);
+                                    Batteries.Remove(path);
+                                }
+                            }
+                            lock (reading) { reading.Remove(path); }
+                        }
                     });
                 }
             }
@@ -129,13 +145,13 @@ public static class SonyHidReader
         }
     }
 
-    private sealed record Pad(SafeFileHandle Handle, bool DualSense, int ReportLength);
+    private sealed record Pad(HidReader Reader, bool DualSense, int ReportLength);
 
     private static async Task ReadLoopAsync(string path, Pad pad, CancellationToken ct)
     {
         try
         {
-            await using var stream = new FileStream(pad.Handle, FileAccess.Read, 0, isAsync: true);
+            await using var stream = new FileStream(pad.Reader.Handle, FileAccess.Read, 0, isAsync: true);
             var buffer = new byte[Math.Max(pad.ReportLength, 64)];
             var loggedFirst = false;
             var loggedUnknown = false;
@@ -163,6 +179,7 @@ public static class SonyHidReader
                 if (now >= nextBattery) nextBattery = now + 5000;
                 lock (Gate)
                 {
+                    if (ct.IsCancellationRequested) return;
                     Buttons[path] = bits;
                     if (sticks is { } s) Sticks[path] = s;
                     if (battery is { } b)
@@ -176,146 +193,7 @@ public static class SonyHidReader
         }
         finally
         {
-            pad.Handle.Dispose();
+            pad.Reader.Dispose();
         }
     }
-
-    private static Pad? TryOpenSony(string path)
-    {
-        var handle = CreateFile(path, GenericRead, FileShareRead | FileShareWrite, 0, OpenExisting, FileFlagOverlapped, 0);
-        if (handle.IsInvalid) { handle.Dispose(); return null; }
-        var attributes = new HiddAttributes { Size = Marshal.SizeOf<HiddAttributes>() };
-        if (!HidD_GetAttributes(handle, ref attributes) || attributes.VendorId != ControllerMapping.SonyVendorId)
-        {
-            handle.Dispose();
-            return null;
-        }
-        // Only gamepads (usage page 1, joystick or gamepad): Sony also ships headsets and other HID devices.
-        if (!HidD_GetPreparsedData(handle, out var preparsed)) { handle.Dispose(); return null; }
-        var ok = HidP_GetCaps(preparsed, out var caps) == HidpStatusSuccess;
-        HidD_FreePreparsedData(preparsed);
-        if (!ok || caps.UsagePage != 0x01 || caps.Usage is not (0x04 or 0x05) || caps.InputReportByteLength == 0)
-        {
-            handle.Dispose();
-            return null;
-        }
-        return new Pad(handle, ControllerMapping.IsDualSense(attributes.ProductId), caps.InputReportByteLength);
-    }
-
-    private static IEnumerable<string> EnumerateHidPaths()
-    {
-        HidD_GetHidGuid(out var guid);
-        var set = SetupDiGetClassDevs(ref guid, 0, 0, DigcfPresent | DigcfDeviceInterface);
-        if (set == -1) yield break;
-        try
-        {
-            var data = new SpDeviceInterfaceData { Size = Marshal.SizeOf<SpDeviceInterfaceData>() };
-            for (uint i = 0; SetupDiEnumDeviceInterfaces(set, 0, ref guid, i, ref data); i++)
-            {
-                SetupDiGetDeviceInterfaceDetail(set, ref data, 0, 0, out var needed, 0);
-                if (needed == 0) continue;
-                var detail = Marshal.AllocHGlobal((int)needed);
-                try
-                {
-                    // cbSize of SP_DEVICE_INTERFACE_DETAIL_DATA_W: 8 on x64, 6 on x86.
-                    Marshal.WriteInt32(detail, IntPtr.Size == 8 ? 8 : 6);
-                    if (!SetupDiGetDeviceInterfaceDetail(set, ref data, detail, needed, out _, 0)) continue;
-                    var path = Marshal.PtrToStringUni(detail + 4);
-                    if (!string.IsNullOrEmpty(path)) yield return path;
-                }
-                finally
-                {
-                    Marshal.FreeHGlobal(detail);
-                }
-            }
-        }
-        finally
-        {
-            SetupDiDestroyDeviceInfoList(set);
-        }
-    }
-
-    private const uint GenericRead = 0x80000000;
-    private const uint FileShareRead = 0x1;
-    private const uint FileShareWrite = 0x2;
-    private const uint OpenExisting = 3;
-    private const uint FileFlagOverlapped = 0x40000000;
-    private const uint DigcfPresent = 0x2;
-    private const uint DigcfDeviceInterface = 0x10;
-    private const int HidpStatusSuccess = 0x00110000;
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct HiddAttributes
-    {
-        public int Size;
-        public ushort VendorId;
-        public ushort ProductId;
-        public ushort VersionNumber;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct HidpCaps
-    {
-        public ushort Usage;
-        public ushort UsagePage;
-        public ushort InputReportByteLength;
-        public ushort OutputReportByteLength;
-        public ushort FeatureReportByteLength;
-        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 17)] public ushort[] Reserved;
-        public ushort NumberLinkCollectionNodes;
-        public ushort NumberInputButtonCaps;
-        public ushort NumberInputValueCaps;
-        public ushort NumberInputDataIndices;
-        public ushort NumberOutputButtonCaps;
-        public ushort NumberOutputValueCaps;
-        public ushort NumberOutputDataIndices;
-        public ushort NumberFeatureButtonCaps;
-        public ushort NumberFeatureValueCaps;
-        public ushort NumberFeatureDataIndices;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct SpDeviceInterfaceData
-    {
-        public int Size;
-        public Guid InterfaceClassGuid;
-        public uint Flags;
-        public nint Reserved;
-    }
-
-    [DllImport("hid.dll")]
-    private static extern void HidD_GetHidGuid(out Guid guid);
-
-    [DllImport("hid.dll")]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static extern bool HidD_GetAttributes(SafeFileHandle device, ref HiddAttributes attributes);
-
-    [DllImport("hid.dll")]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static extern bool HidD_GetPreparsedData(SafeFileHandle device, out nint preparsed);
-
-    [DllImport("hid.dll")]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static extern bool HidD_FreePreparsedData(nint preparsed);
-
-    [DllImport("hid.dll")]
-    private static extern int HidP_GetCaps(nint preparsed, out HidpCaps caps);
-
-    [DllImport("setupapi.dll", CharSet = CharSet.Unicode)]
-    private static extern nint SetupDiGetClassDevs(ref Guid classGuid, nint enumerator, nint parent, uint flags);
-
-    [DllImport("setupapi.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetupDiEnumDeviceInterfaces(nint set, nint deviceInfo, ref Guid classGuid, uint index, ref SpDeviceInterfaceData data);
-
-    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetupDiGetDeviceInterfaceDetail(nint set, ref SpDeviceInterfaceData data, nint detail, uint detailSize, out uint requiredSize, nint deviceInfo);
-
-    [DllImport("setupapi.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetupDiDestroyDeviceInfoList(nint set);
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern SafeFileHandle CreateFile(string name, uint access, uint share, nint security, uint creation, uint flags, nint template);
 }

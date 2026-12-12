@@ -65,6 +65,7 @@ public static class HidHomeButtonReader
             _cts = null;
             _diagnosticUsers = 0;
             Held.Clear();
+            Open.Clear();
             Seen.Clear();
         }
     }
@@ -133,20 +134,30 @@ public static class HidHomeButtonReader
 
     private static void Scan(CancellationToken ct)
     {
-        var all = HidDevices.EnumeratePaths().Select(HidDevices.Query).OfType<HidInfo>().ToList();
+        var all = HidDevices.Inventory.Read();
+        if (ct.IsCancellationRequested) return;
         // The devices that are game controllers, by vendor and product: their other collections count too.
         var pads = all.Where(i => i.IsGameController && ControllerMapping.ReadsHomeFromHid(i.VendorId))
             .Select(i => (i.VendorId, i.ProductId)).ToHashSet();
         bool diagnostics;
         lock (Gate)
         {
+            if (ct.IsCancellationRequested) return;
             diagnostics = _diagnosticUsers > 0;
+            foreach (var (path, old) in Seen)
+            {
+                // Retry denied devices after a fresh descriptor query (including a reconnect).
+                if (old.Unreadable ? all.Any(info => ReferenceEquals(info, old.Info)) : all.Contains(old.Info)) continue;
+                old.Stop?.Cancel();
+                Seen.Remove(path);
+            }
             // A collection opened for the test by a scan that raced its closing: close it now.
             if (!diagnostics)
                 foreach (var c in Open.Values.Where(c => c.HomeUsage is null)) c.Stop?.Cancel();
         }
         foreach (var info in all)
         {
+            if (ct.IsCancellationRequested) return;
             if (!pads.Contains((info.VendorId, info.ProductId))) continue;
             Collection? collection;
             lock (Gate)
@@ -158,7 +169,11 @@ public static class HidHomeButtonReader
             {
                 var declared = HidDevices.DeclaredButtons(info.Path, ControllerMapping.HomeUsages.Select(u => (u.Page, u.Id)));
                 collection = new Collection(info, declared.Count == 0 ? null : ControllerMapping.DescribeUsage(declared[0].Page, declared[0].Id));
-                lock (Gate) Seen[info.Path] = collection;
+                lock (Gate)
+                {
+                    if (ct.IsCancellationRequested) return;
+                    Seen[info.Path] = collection;
+                }
             }
             // Without a centre button, a collection is only read for the controller test.
             if (collection.Unreadable || (collection.HomeUsage is null && !diagnostics)) continue;
@@ -173,7 +188,7 @@ public static class HidHomeButtonReader
             lock (Gate)
             {
                 // The test may have closed since this scan started: then a collection without a centre button isn't wanted.
-                if (collection.HomeUsage is null && _diagnosticUsers == 0)
+                if (ct.IsCancellationRequested || collection.HomeUsage is null && _diagnosticUsers == 0)
                 {
                     stop.Dispose();
                     reader.Dispose();
@@ -186,15 +201,22 @@ public static class HidHomeButtonReader
                 AppLog.Write($"Controle: lendo o botão central pelo HID ({info.VendorId:X4}:{info.ProductId:X4}, {collection.HomeUsage})");
             _ = Task.Run(async () =>
             {
-                await ReadLoopAsync(reader, collection, stop.Token);
-                stop.Dispose();
-                lock (Gate)
+                try { await ReadLoopAsync(reader, collection, stop.Token); }
+                catch (Exception ex) { AppLog.Write($"Controle: leitura do botão central: {ex.Message}"); }
+                finally
                 {
-                    Held.Remove(info.Path);
-                    Open.Remove(info.Path);
-                    collection.Pressed = [];
-                    // Unplugged: when it comes back it is looked at again.
-                    if (!ct.IsCancellationRequested && collection.HomeUsage is not null) Seen.Remove(info.Path);
+                    lock (Gate)
+                    {
+                        collection.Stop = null;
+                        if (Open.GetValueOrDefault(info.Path) == collection)
+                        {
+                            Held.Remove(info.Path);
+                            Open.Remove(info.Path);
+                            collection.Pressed = [];
+                            if (collection.HomeUsage is not null) Seen.Remove(info.Path);
+                        }
+                    }
+                    stop.Dispose();
                 }
             });
         }
@@ -215,6 +237,7 @@ public static class HidHomeButtonReader
                 if (reader.Pressed(buffer, read) is not { } pressed) continue;
                 lock (Gate)
                 {
+                    if (ct.IsCancellationRequested) return;
                     collection.Pressed = pressed;
                     if (collection.HomeUsage is not null)
                         Held[path] = pressed.Any(u => ControllerMapping.IsHomeUsage(u.Page, u.Id)) ? ControllerShortcuts.Guide : (ushort)0;

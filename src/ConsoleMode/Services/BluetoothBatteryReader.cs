@@ -23,9 +23,10 @@ public static class BluetoothBatteryReader
         var list = new List<BatteryReading>();
         // A pad can expose several HID collections; each Bluetooth device is listed once.
         var seen = new HashSet<uint>();
-        foreach (var path in HidDevices.EnumeratePaths())
+        foreach (var info in HidDevices.Inventory.Read())
         {
-            if (HidDevices.Query(path) is not { IsGameController: true } info) continue;
+            if (!info.IsGameController) continue;
+            var path = info.Path;
             var node = HidDevices.DevNodeOf(path);
             for (var depth = 0; node != 0 && depth < MaxDepth; depth++, node = HidDevices.ParentOf(node))
             {

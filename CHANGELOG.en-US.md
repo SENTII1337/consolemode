@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Sony, Home button and Bluetooth battery readers share HID discovery. Reconnecting a pad refreshes device information and late reader shutdown no longer removes a new connection's button state. (PR pending)
+
 - Controller shortcuts share one 100 ms button sample across all four actions. The same controller must finish a hold, even if a second pad presses the same buttons. (PR pending)
 
 - Rapid changes to the FPS counter now respect the last choice. Closing the session cancels pending updates and clears the slot after any previous write finishes. (PR pending)
