@@ -1,0 +1,56 @@
+# Console Mode — plan prac nad forkiem Samsung
+
+Stan na 12.12.2026. Punktem wyjścia jest lokalny commit `635d0a1` z gałęzi
+`feat/samsung-tizen-v1.7.1`. Zmiany powstają na `fix/session-recovery-and-efficiency`.
+Kod forka jest nowszy niż część wpisów w `docs/PRD.md`. Przed kolejną zmianą
+sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
+
+## Architektura i stan wyjściowy
+
+- `App` obsługuje pojedynczą instancję, zasobnik, skróty i polecenia lokalne.
+  `MainViewModel` koordynuje operacje WinUI i zadania w tle. `ConsoleEngine`
+  zapisuje stan, przygotowuje ekran i launcher, obserwuje sesję oraz przywraca pulpit.
+- `MonitorService`, `AudioService` i katalog `Native` obsługują Windows.
+  `session.json` wiąże kopie układu ekranów i audio z ikonami oraz kursorem.
+  RTSS, wyciszenie i synchronizacja obrazu RDR2 mają dodatkowe pliki odzyskiwania.
+- Działają już wykrywanie, parowanie i wybudzanie Samsung Tizen, wybór HDMI
+  z EDID, tryby obrazu, menu z obsługą padów, siedem języków w tym polski,
+  profile Steam i nakładka RTSS. Gry ze Steam są wykrywane również po uruchomieniu
+  z innego launchera. Tryb Xbox wymaga ręcznego zakończenia sesji.
+- Bazowe testy logiki na Windows x64, .NET SDK 8.0.428, przeszły w liczbie 944.
+  Sprzęt i rzeczywista płynność gier wymagają odrębnych pomiarów.
+
+## Priorytety
+
+1. **Stabilność i odzyskiwanie**
+   - [ ] Cofnąć zmianę ekranów także wtedy, gdy okno potwierdzenia nie może się otworzyć.
+     Nie wykonywać spóźnionych operacji po upływie limitu kolejkowania.
+   - [ ] Chronić zapis ustawień i kopii. Sprawdzić niepełne dane, stare formaty
+     i ponowne próby po błędach zapisu lub odtwarzania.
+   - [ ] Przywracać HDR i VRR po awarii z uwzględnieniem tożsamości ekranu
+     oraz pozostałych ustawień DirectX. Nie zmieniać obcego monitora.
+   - [ ] Ograniczyć czas oczekiwania na programy pomocnicze. Zachować kopię RTSS
+     po przerwanym nakładaniu limitu lub nieudanej próbie przywrócenia.
+   - [ ] Sprawdzić powtórne żądania zatrzymania, ostatni cykl obserwacji gry
+     i komunikaty po częściowym odzyskaniu pulpitu.
+2. **Bezpieczeństwo**
+   - [ ] Sprawdzić granice wejścia lokalnego API, danych z TV oraz pobierania
+     aktualizacji. Utrzymać szyfrowanie danych parowania i ochronę Windows.
+3. **Wydajność**
+   - [ ] Ograniczyć trzymanie uchwytów procesów i zbędne wyliczanie urządzeń
+     w trakcie sesji. Zmierzyć koszty, które można odtworzyć bez sprzętu.
+   - [ ] Sprawdzić obciążenie ukrytego menu, odpytywanie kontrolerów i nakładkę.
+     Zachować czasy reakcji skrótów i zabezpieczenia obrazu.
+4. **Funkcje i interfejs**
+   - [ ] Zweryfikować ponowne wykrywanie TV, dobór trybów 4K 120 Hz, wykrywanie
+     gier i zmianę profili. Ocenić integrację z Epic bez skanowania wszystkich
+     procesów w pętli ani instalowania dodatkowych usług.
+   - [ ] Sprawdzić polskie teksty, obsługę fokusu padem i skalowanie menu na TV.
+
+## Weryfikacja i kontynuacja
+
+Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
+Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.
+Zapisuj tu wyniki i otwarte ograniczenia. Checklistę sprzętową rozszerzaj
+w `docs/TESTING.md`. Wpisy z oznaczeniem „PR pending” wymagają numerów
+dopiero po otwarciu odpowiednich PR. Nie publikuj wydania w ramach tych prac.
