@@ -266,13 +266,13 @@
                                     <Button Style="{StaticResource LaunchTileButton}" Background="{x:Bind Background}"
                                             Command="{Binding ViewModel.ChooseLaunchTileCommand, ElementName=Page}" CommandParameter="{x:Bind}"
                                             Click="OnLaunchTileClick" RightTapped="OnLaunchTileRightTapped"
-                                            AutomationProperties.Name="{x:Bind Text}">
+                                            AutomationProperties.Name="{x:Bind Text, Mode=OneWay}">
                                         <Grid>
                                             <FontIcon Glyph="{x:Bind Glyph}" FontSize="48" Margin="0,0,0,20" Visibility="{x:Bind ShowGlyph, Mode=OneWay}"/>
                                             <!-- The launcher's own logo, from the installed app -->
                                             <Image Source="{x:Bind Logo, Mode=OneWay}" Width="64" Height="64" Margin="0,0,0,24" Stretch="Uniform"
                                                    Visibility="{x:Bind HasLogo, Mode=OneWay}"/>
-                                            <TextBlock Text="{x:Bind Text}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                                            <TextBlock Text="{x:Bind Text, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Bottom" HorizontalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1" Foreground="#E6FFFFFF"/>
                                             <!-- What opens: a check in the corner -->
                                             <Grid Width="26" Height="26" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-2,0"

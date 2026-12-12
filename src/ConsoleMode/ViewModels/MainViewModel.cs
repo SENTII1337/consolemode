@@ -261,7 +261,7 @@ public partial class MainViewModel : ObservableObject
                 LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchPlaynite"), Value = "playnite" });
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchXbox"), Value = "xboxMode" });
             foreach (var app in _customApps)
-                LaunchOptions.Add(new ComboOption { Text = LaunchService.GetCustomAppName(app.Path), Value = CustomApp.EntryMode(app.Id) });
+                LaunchOptions.Add(new ComboOption { Text = DetailsFor(app.Path).Name, Value = CustomApp.EntryMode(app.Id) });
             SelectedLaunch = LaunchOptions.FirstOrDefault(x => x.Value == value) ?? LaunchOptions[0];
             RebuildLaunchTiles();
         }
@@ -717,12 +717,6 @@ public partial class MainViewModel : ObservableObject
             SetStatus(LocalizationService.Get("ChooseGameScreen"), InfoBarSeverity.Warning);
             return;
         }
-        if (config.FullscreenMode == CustomApp.Mode && CustomApp.ProblemText(config.CustomAppPath) is { } problem)
-        {
-            SetStatus(problem, InfoBarSeverity.Warning);
-            return;
-        }
-
         TrySave(config);
         var previousTvConnection = SamsungConnection();
         if (config.FullscreenMode == ConsoleMenuSession.Mode) App.MainWindowInstance?.CaptureDesktopPlacement();
@@ -753,6 +747,10 @@ public partial class MainViewModel : ObservableObject
             }
             if (Engine.FocusMode.LastErrorKey is { } focusWarning)
                 SetStatus(LocalizationService.Get(focusWarning), InfoBarSeverity.Warning);
+        }
+        catch (CustomApp.UnavailableException ex)
+        {
+            ShowUnavailableApp(config, ex);
         }
         catch (Exception ex)
         {
@@ -1154,12 +1152,12 @@ public partial class MainViewModel : ObservableObject
                LocalizationService.Get("ListConjunction") + values[^1];
     }
 
-    private static string DescribeActive(AppConfig config) => config.FullscreenMode switch
+    private string DescribeActive(AppConfig config) => config.FullscreenMode switch
     {
         ConsoleMenuSession.Mode => LocalizationService.Get("ConsoleMenuReady"),
         "playnite" => LocalizationService.Get("ActivePlaynite"),
         "xboxMode" => LocalizationService.Get("ActiveXbox"),
-        CustomApp.Mode => LocalizationService.Get("ActiveCustomApp", LaunchService.GetCustomAppName(config.CustomAppPath)),
+        CustomApp.Mode => LocalizationService.Get("ActiveCustomApp", DetailsFor(config.CustomAppPath).Name),
         _ => LocalizationService.Get("ActiveSteam")
     };
 

@@ -50,6 +50,8 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
    - [x] Ograniczyć wyliczanie procesów Playnite i urządzeń audio w trakcie sesji.
    - [x] Sprawdzić obciążenie ukrytego menu, odpytywanie kontrolerów i nakładkę.
      Zachować czasy reakcji skrótów i zabezpieczenia obrazu.
+   - [x] Wczytywać ustawienia raz przy uruchomieniu, odczytywać opisy i ikony
+     na potrzeby widocznego okna oraz ograniczyć rozmiar buforów skalowania.
 4. **Funkcje i interfejs**
    - [x] Przetestować ponowne wykrywanie TV i potwierdzanie stanu zasilania
      na symulowanych odpowiedziach urządzeń Samsung.
@@ -65,6 +67,8 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
    - [ ] Sprawdzić na rzeczywistych grach zwrot do menu, priorytet Steam,
      różne instalacje tego samego pliku i odtwarzanie ustawień po restarcie.
    - [x] Ograniczyć nawigację padem do aktywnego panelu i chronić okna pod nim.
+   - [x] Przeliczać odstępy zakładek po zmianie skali i pozostawić miejsce
+     na jednoczesne wyświetlenie ostrzeżenia i powiadomienia o aktualizacji.
    - [ ] Sprawdzić polskie teksty i skalowanie menu na TV.
 
 ## Weryfikacja i kontynuacja
@@ -115,6 +119,15 @@ uruchomienie i zakończenie własnego procesu pomocniczego. W symulacji
 Do profilu trafia skrót ścieżki pliku gry. Wspólny plik oznacza wspólny profil.
 Automatycznie wykryte procesy potomne i niejednoznaczne instancje nie dostają
 profilu. Nie uruchamiano gier ani zewnętrznych launcherów.
+
+Siódmy etap obejmuje skalowanie interfejsu i kafelków, wczytywanie konfiguracji
+i wykrywanie aplikacji. Przeszło 1460 testów Debug i kompilacja Windows x64
+Release bez ostrzeżeń. Porównanie 1000 obrazów z poprzednim filtrem dało
+identyczne piksele. Szczegóły pomiaru alokacji są w `docs/PERFORMANCE.md`.
+Sprawdzono też 12 przypadków skryptu `build/Test-OptionalWindowsSettings.ps1`
+z podstawionymi funkcjami systemowymi. Nie zmieniano ustawień zabezpieczeń.
+Sprawdzić na sprzęcie zachowanie po przeniesieniu na TV i odłączeniu dysku
+z programami, wygląd opisów po zmianie języka oraz działanie czytnika ekranu.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

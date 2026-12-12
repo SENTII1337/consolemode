@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices.WindowsRuntime;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -19,6 +20,12 @@ public sealed partial class LaunchTile : ObservableObject
     /// <summary>The "+" tile after the launchers: A on it adds a custom app; the focus on it picks nothing.</summary>
     public bool IsAdd { get; init; }
     public string Text => Option.Text;
+    internal void UpdateName(string name)
+    {
+        if (name == Option.Text) return;
+        Option.Text = name;
+        OnPropertyChanged(nameof(Text));
+    }
     public string Glyph { get; init; } = "";
     public Brush Background { get; init; } = null!;
     /// <summary>The launcher's own logo (Steam's, Playnite's, the Xbox app's, the custom app's); until then, or without it, the glyph.</summary>
@@ -46,6 +53,8 @@ public partial class MainViewModel
     {
         var paths = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var app in _customApps) paths.TryAdd(app.Id, CustomApp.CleanPath(app.Path));
+        var keep = paths.Values.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var old in _customDetails.Keys.Where(k => !keep.Contains(k)).ToArray()) _customDetails.Remove(old);
         LaunchTiles.Clear();
         foreach (var option in LaunchOptions)
         {
@@ -129,9 +138,37 @@ public partial class MainViewModel
         foreach (var old in _launchLogos.Keys.Where(k => !keys.Contains(k)).ToArray()) _launchLogos.Remove(old);
         await _logoJobs.RunAsync(request, groups, async group =>
         {
-            if (group.All(t => t.DrawnAt == size)) return;
             try
             {
+                if (!_customDetails.ContainsKey(group.Key) && group.Any(t => CustomApp.IsEntryMode(t.Option.Value)))
+                {
+                    var details = await Task.Run(() => CustomApp.ReadDetails(group.Key,
+                        static path => FileVersionInfo.GetVersionInfo(path).FileDescription));
+                    if (!_logoJobs.IsCurrent(request)) return;
+                    _customDetails[group.Key] = details;
+                    foreach (var tile in group)
+                        if (CustomApp.IsEntryMode(tile.Option.Value)) tile.UpdateName(details.Name);
+                    if (string.Equals(CustomApp.CleanPath(CustomAppPath), group.Key, StringComparison.OrdinalIgnoreCase))
+                    {
+                        OnPropertyChanged(nameof(CustomAppName));
+                        OnPropertyChanged(nameof(CustomAppPathText));
+                        if (IsCustomApp)
+                        {
+                            OnPropertyChanged(nameof(SelectedLaunch));
+                            UpdateSummary();
+                        }
+                    }
+                }
+                if (_customDetails.TryGetValue(group.Key, out var current) && current.Issue != CustomApp.Problem.None)
+                {
+                    foreach (var tile in group)
+                    {
+                        tile.Logo = null;
+                        tile.DrawnAt = 0;
+                    }
+                    return;
+                }
+                if (group.All(t => t.DrawnAt == size)) return;
                 if (!_launchLogos.TryGetValue(group.Key, out var source))
                 {
                     source = await Task.Run(() => ReadLogoSourceAsync(group.Key));

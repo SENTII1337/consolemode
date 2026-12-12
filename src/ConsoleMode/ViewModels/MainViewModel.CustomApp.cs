@@ -16,6 +16,7 @@ public partial class MainViewModel
     [ObservableProperty] private string _customAppWatchProcess = "";
 
     private List<CustomAppEntry> _customApps = [];
+    private readonly Dictionary<string, CustomApp.Details> _customDetails = new(StringComparer.OrdinalIgnoreCase);
     private string _customAppId = "";
     /// <summary>Showing another app's values: they are not edits to save.</summary>
     private bool _showingCustomApp;
@@ -25,11 +26,23 @@ public partial class MainViewModel
     private CustomAppEntry? SelectedCustomApp => _customApps.FirstOrDefault(a => a.Id == _customAppId);
 
     /// <summary>The exe's description or file name, shown in summaries.</summary>
-    public string CustomAppName => CustomApp.Validate(CustomAppPath) == CustomApp.Problem.None
-        ? LaunchService.GetCustomAppName(CustomAppPath)
+    public string CustomAppName => DetailsFor(CustomAppPath) is { Issue: CustomApp.Problem.None } details
+        ? details.Name
         : LocalizationService.Get("LaunchCustomApp");
 
-    public string CustomAppPathText => CustomApp.ProblemText(CustomAppPath) ?? CustomApp.CleanPath(CustomAppPath);
+    public string CustomAppPathText => CustomApp.ProblemText(CustomAppPath, DetailsFor(CustomAppPath).Issue)
+        ?? CustomApp.CleanPath(CustomAppPath);
+
+    private CustomApp.Details DetailsFor(string? path) =>
+        _customDetails.TryGetValue(CustomApp.CleanPath(path), out var details) ? details : CustomApp.Preview(path);
+
+    private void ShowUnavailableApp(AppConfig config, CustomApp.UnavailableException error)
+    {
+        var key = CustomApp.CleanPath(config.CustomAppPath);
+        _customDetails.Remove(key);
+        _launchLogos.Remove(key);
+        SetStatus(error.Message, InfoBarSeverity.Warning);
+    }
 
     /// <summary>The selected launcher as the summaries show it: a custom app by its own name.</summary>
     private string LaunchSummaryText => IsCustomApp
@@ -39,6 +52,8 @@ public partial class MainViewModel
     /// <summary>The config's custom apps (an older config's one app becomes the first) and the one in use.</summary>
     private void LoadCustomApps(AppConfig config)
     {
+        _customDetails.Clear();
+        _launchLogos.Clear();
         _customApps = CustomApp.Entries(config);
         _customAppId = CustomApp.Selected(_customApps, config.CustomAppId)?.Id ?? "";
         ShowSelectedCustomApp();
@@ -104,8 +119,7 @@ public partial class MainViewModel
         _customApps.Add(app);
         _customAppId = app.Id;
         ShowSelectedCustomApp();
-        RebuildLaunchOptions();
-        SelectedLaunch = LaunchOptions.FirstOrDefault(o => o.Value == CustomApp.EntryMode(app.Id)) ?? SelectedLaunch;
+        RebuildLaunchOptions(CustomApp.EntryMode(app.Id));
         AppLog.Write($"Aplicativo personalizado: adicionado {path}");
         SettingChanged();
     }

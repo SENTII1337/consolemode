@@ -92,22 +92,58 @@ public static class CustomApp
 
     public static string CleanPath(string? path) => (path ?? "").Trim().Trim('"').Trim();
 
+    private static Problem CheckName(string clean)
+    {
+        if (clean.Length == 0) return Problem.Missing;
+        if (!clean.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return Problem.NotExe;
+        return Problem.None;
+    }
+
     public static Problem Validate(string? path)
     {
         var clean = CleanPath(path);
-        if (clean.Length == 0) return Problem.Missing;
-        if (!clean.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return Problem.NotExe;
+        var issue = CheckName(clean);
+        if (issue != Problem.None) return issue;
         return File.Exists(clean) ? Problem.None : Problem.NotFound;
     }
 
+    internal readonly record struct Details(string Name, Problem Issue);
+
+    /// <summary>Initial UI label. Never access a disk or network share from a binding.</summary>
+    internal static Details Preview(string? path) => new(DisplayName(path, null), CheckName(CleanPath(path)));
+
+    internal static Details ReadDetails(string path, Func<string, string?> description)
+    {
+        var clean = CleanPath(path);
+        var issue = Validate(clean);
+        string? text = null;
+        if (issue == Problem.None)
+        {
+            try { text = description(clean); }
+            catch { /* Missing version resources or a file removed after the check. */ }
+        }
+        return new(DisplayName(clean, text), issue);
+    }
+
     /// <summary>The message that blocks starting, or null when the exe can be launched.</summary>
-    public static string? ProblemText(string? path) => Validate(path) switch
+    public static string? ProblemText(string? path) => ProblemText(path, Validate(path));
+
+    internal static string? ProblemText(string? path, Problem issue) => issue switch
     {
         Problem.Missing => LocalizationService.Get("CustomAppMissing"),
         Problem.NotExe => LocalizationService.Get("CustomAppNotExe", CleanPath(path)),
         Problem.NotFound => LocalizationService.Get("CustomAppNotFound", CleanPath(path)),
         _ => null
     };
+
+    internal sealed class UnavailableException(string message) : InvalidOperationException(message);
+
+    /// <summary>Always recheck on the launch worker, independent of the last Home preview.</summary>
+    internal static void RequireAvailable(AppConfig config)
+    {
+        if (config.FullscreenMode == Mode && ProblemText(config.CustomAppPath) is { } problem)
+            throw new UnavailableException(problem);
+    }
 
     /// <summary>A process name as Process.GetProcessesByName wants it: no folder, no ".exe".</summary>
     public static string NormalizeProcessName(string? name)

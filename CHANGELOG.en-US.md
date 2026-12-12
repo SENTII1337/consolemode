@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Custom tiles show file names immediately and fetch descriptions with their icons while Home is active. Scrolling and changing settings no longer read executable metadata. A missing file still blocks its launch before the desktop changes. (PR pending)
+
 - Startup reads settings once for the language, opening and launcher list. Playnite and RTSS detection run in the background on load. Refresh keeps the selected custom tile and checks for newly available launchers. (PR pending)
 
 - Launcher artwork waits for the home window to be active. Duplicate tiles share an image, at most two logos load at once, and resizing waits briefly for the window to settle. (PR pending)

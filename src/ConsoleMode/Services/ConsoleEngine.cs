@@ -56,8 +56,7 @@ public sealed partial class ConsoleEngine
         if (!Recovery.CanStart())
             throw new InvalidOperationException(LocalizationService.Get("DesktopRestorePending", LocalizationService.Get("RestoreSetup")));
         // Before anything changes on screen: a custom app that can't be launched blocks the start.
-        if (config.FullscreenMode == CustomApp.Mode && CustomApp.ProblemText(config.CustomAppPath) is { } problem)
-            throw new InvalidOperationException(problem);
+        CustomApp.RequireAvailable(config);
         if (config.Rdr2DisplaySyncEnabled) Rdr2.ValidateForStart();
         // Even a failed pairing can make the TV appear as an active display.
         // Take the backup before any command that can wake the HDMI sink.

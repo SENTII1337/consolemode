@@ -310,6 +310,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Com dois aplicativos personalizados, selecionar o segundo e atualizar. Conferir o bloco, o caminho, os argumentos e o processo acompanhado após a atualização e após mudar o idioma.
 - [ ] Com o Playnite portátil, mudar a pasta e depois desconectar o disco antes de atualizar. Conferir o aviso, a detecção padrão quando disponível e o ícone correto ao reconectar.
 
+## Nomes e disponibilidade dos aplicativos personalizados
+
+- [ ] Adicionar dois blocos com o mesmo executável e argumentos diferentes. Conferir os dois nomes, a descrição, o título, a identificação para leitor de tela e a seleção após trocar idioma e escala.
+- [ ] Com uma unidade externa desconectada, abrir o Início e navegar pelo controle. O bloco mantém o nome do arquivo e mostra o aviso no Sistema. Outros iniciadores continuam disponíveis.
+- [ ] Desconectar a unidade após carregar os ícones. Tentar abrir o executável tanto pela área de trabalho quanto pelo menu nativo. Verificar o aviso e a preservação das telas. Reconectar e testar novamente. Ao atualizar, o nome e o ícone devem reaparecer.
+- [ ] Trocar ou remover o bloco durante a leitura do arquivo e sair para a bandeja. Verificar que nenhum resultado atrasado altera o bloco novo.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

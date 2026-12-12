@@ -62,19 +62,6 @@ public sealed class LaunchService
         return JoyChromium.Resolve(string.IsNullOrWhiteSpace(local) ? null : JoyChromium.DefaultPath(local), displayIcon, File.Exists);
     }
 
-    /// <summary>The exe's FileDescription ("RetroArch"), else its file name.</summary>
-    public static string GetCustomAppName(string exePath)
-    {
-        string? description = null;
-        try
-        {
-            var exe = CustomApp.CleanPath(exePath);
-            if (File.Exists(exe)) description = FileVersionInfo.GetVersionInfo(exe).FileDescription;
-        }
-        catch { /* no version info: fall back to the file name */ }
-        return CustomApp.DisplayName(exePath, description);
-    }
-
     public static bool IsProcessRunning(string processName) => ProcessCatalog.IsRunning(processName);
 
     /// <summary>

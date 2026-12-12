@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Os blocos personalizados mostram o nome do arquivo de imediato e leem a descrição junto com o ícone enquanto o Início está ativo. Navegar e mudar configurações deixa de consultar os metadados dos executáveis. Um arquivo ausente ainda impede o início antes de alterar a área de trabalho. (PR pendente)
+
 - A inicialização lê as configurações uma vez para o idioma, a abertura e a lista de aplicativos. A detecção do Playnite e do RTSS ocorre em segundo plano ao carregar. Atualizar mantém o bloco personalizado escolhido e procura os aplicativos disponíveis. (PR pendente)
 
 - As imagens dos iniciadores aguardam a ativação da janela inicial. Blocos repetidos compartilham a imagem, no máximo dois ícones são lidos ao mesmo tempo e o redimensionamento aguarda a janela estabilizar. (PR pendente)

@@ -1,3 +1,4 @@
+using ConsoleMode.Models;
 using ConsoleMode.Services;
 
 namespace ConsoleMode.Tests;
@@ -10,6 +11,60 @@ public class CustomAppTests : IDisposable
     public CustomAppTests() => Directory.CreateDirectory(_dir);
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    [Fact]
+    public void The_initial_label_depends_only_on_the_path()
+    {
+        var path = Path.Combine(_dir, "Example.exe");
+        var before = CustomApp.Preview(path);
+        File.WriteAllText(path, "");
+        Assert.Equal(new CustomApp.Details("Example", CustomApp.Problem.None), before);
+        Assert.Equal(before, CustomApp.Preview(path));
+        Assert.Equal(CustomApp.Problem.Missing, CustomApp.Preview(null).Issue);
+        Assert.Equal(CustomApp.Problem.NotExe, CustomApp.Preview("Example.txt").Issue);
+    }
+
+    [Fact]
+    public void One_description_lookup_supplies_the_display_label_and_status()
+    {
+        var exe = Path.Combine(_dir, "Game.exe");
+        File.WriteAllText(exe, "");
+        var paths = new List<string>();
+        var details = CustomApp.ReadDetails($"\"{exe}\"", path => { paths.Add(path); return " The Game "; });
+        Assert.Equal([exe], paths);
+        Assert.Equal(new CustomApp.Details("The Game", CustomApp.Problem.None), details);
+        Assert.Null(CustomApp.ProblemText(exe, details.Issue));
+        Assert.Equal("Game", CustomApp.ReadDetails(exe, _ => throw new IOException()).Name);
+    }
+
+    [Fact]
+    public void Missing_executables_do_not_trigger_version_queries()
+    {
+        var calls = 0;
+        var exe = Path.Combine(_dir, "Missing.exe");
+        var details = CustomApp.ReadDetails(exe, _ => { calls++; return "Wrong"; });
+        Assert.Equal(0, calls);
+        Assert.Equal(new CustomApp.Details("Missing", CustomApp.Problem.NotFound), details);
+        Assert.Equal(CustomApp.ProblemText(exe), CustomApp.ProblemText(exe, details.Issue));
+    }
+
+    [Fact]
+    public void Launch_rechecks_a_drive_that_disappeared_or_reconnected_after_loading()
+    {
+        var exe = Path.Combine(_dir, "Example.exe");
+        var config = new AppConfig { FullscreenMode = CustomApp.Mode, CustomAppPath = exe };
+        File.WriteAllText(exe, "");
+        Assert.Equal(CustomApp.Problem.None, CustomApp.ReadDetails(exe, _ => "Example").Issue);
+        File.Delete(exe);
+        var error = Assert.Throws<CustomApp.UnavailableException>(() => CustomApp.RequireAvailable(config));
+        Assert.Equal(CustomApp.ProblemText(exe), error.Message);
+        File.WriteAllText(exe, "");
+        CustomApp.RequireAvailable(config);
+    }
+
+    [Fact]
+    public void An_offline_custom_app_never_blocks_a_different_launcher() =>
+        CustomApp.RequireAvailable(new AppConfig { FullscreenMode = "bigPicture", CustomAppPath = "" });
 
     [Theory]
     [InlineData(@"C:\Games\RetroArch\retroarch.exe", "retroarch")]

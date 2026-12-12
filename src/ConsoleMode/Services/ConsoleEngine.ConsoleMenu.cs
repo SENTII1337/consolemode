@@ -12,8 +12,7 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         if (!ConsoleMenuSession.IsExternalLauncher(config.FullscreenMode))
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuLauncherInvalid"));
-        if (config.FullscreenMode == CustomApp.Mode && CustomApp.ProblemText(config.CustomAppPath) is { } problem)
-            throw new InvalidOperationException(problem);
+        CustomApp.RequireAvailable(config);
 
         OnUi(NativeWindows.StopBigPictureExitWatch);
         if (!ConsoleMenuSession.TryBeginLauncher(State, config.FullscreenMode))

@@ -12,14 +12,16 @@ public partial class MainViewModel
         var config = BuildConfig();
         config.FullscreenMode = CustomApp.IsEntryMode(SelectedLaunch?.Value)
             ? CustomApp.Mode : SelectedLaunch?.Value ?? ConsoleMenuSession.Mode;
-        if (config.FullscreenMode == CustomApp.Mode && CustomApp.ProblemText(config.CustomAppPath) is { } problem)
-        { SetStatus(problem, InfoBarSeverity.Warning); return; }
         IsStarting = true;
         StopLoop();
         try
         {
             await Task.Run(() => Engine.LaunchFromConsoleMenu(config));
             ActiveDescText = DescribeActive(config);
+        }
+        catch (CustomApp.UnavailableException ex)
+        {
+            ShowUnavailableApp(config, ex);
         }
         catch (Exception ex)
         {
