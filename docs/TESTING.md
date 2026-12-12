@@ -30,6 +30,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Interromper só o Console Mode durante uma sessão de teste. Deixar o auxiliar do RTSS indisponível e reabrir. Conferir o aviso, a volta das telas e a permanência de `backup_rtss_fps.json`.
 - [ ] Disponibilizar o auxiliar e usar **Restaurar setup** na bandeja. A cópia deve desaparecer apenas após a leitura confirmar ambos os valores. Repetir reabrindo o app sem `session.json`.
 
+## Memória e atividade do contador
+
+- [ ] Em RTSS com e sem MSI Afterburner, alternar entre Externo, Desligado, Somente FPS e Detalhado. Conferir que outros clientes e seus textos permanecem intactos.
+- [ ] Iniciar e encerrar o Afterburner enquanto o contador está visível. Verificar sobreposição, inclusive em 4K a 120 Hz, e se o OSD do Afterburner volta após a sessão.
+- [ ] Fechar o RTSS durante uma leitura. Conferir que a sessão continua e a restauração não trava. Medir a atividade da thread do OSD com e sem o Afterburner.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

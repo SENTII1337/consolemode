@@ -42,6 +42,7 @@
     <Compile Include="../../src/ConsoleMode/Services/BootIntro.cs" Link="BootIntro.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMouseMath.cs" Link="ControllerMouseMath.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssOverlay.cs" Link="RtssOverlay.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/RtssSharedMemory.cs" Link="RtssSharedMemory.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssLimitSession.cs" Link="RtssLimitSession.cs" />
     <Compile Include="../../src/ConsoleMode/Services/HardwareStats.cs" Link="HardwareStats.cs" />
     <Compile Include="../../src/ConsoleMode/Services/AudioNaming.cs" Link="AudioNaming.cs" />

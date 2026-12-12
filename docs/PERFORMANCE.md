@@ -23,6 +23,21 @@ starting a session.
 These are reductions in particular operations, not a claim that the complete controller poll
 or the application allocates no memory.
 
+## RTSS polling check (unreleased)
+
+A Windows x64 Release microbenchmark with .NET SDK 8.0.428 used a synthetic
+RTSS v2.14 buffer with eight 4,608-byte slots. Slot zero belonged to
+`MSIAfterburner` and contained no text. After 10,000 warm-up calls, each of
+three runs of 100,000 calls allocated 4,000,000 bytes for the old owner check
+(`SequenceEqual([.. owner, (byte)0])`) and zero bytes for the new poll including
+layout validation. Allocation counts use `GC.GetAllocatedBytesForCurrentThread`.
+The new poll does more validation per call. This comparison concerns allocations
+only. The regression test is `RtssSharedMemoryTests.Warmed_polling_does_not_allocate_per_check`.
+
+The worker now requests 4 ms between checks while Afterburner owns the slot
+and 100 ms while it does not, up from 1 ms in both cases. Actual scheduling,
+overlay visibility and game FPS need the hardware checks in [TESTING.md](TESTING.md).
+
 ## Repeatable process sampling
 
 Run the same Release configuration, controller connection, display topology and foreground

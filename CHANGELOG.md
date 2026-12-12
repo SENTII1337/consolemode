@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Validar o formato da memória compartilhada do RTSS antes de acessar o contador. Reduzir as consultas quando o Afterburner estiver ausente e eliminar alocações a cada leitura. (PR pendente)
+
 - Guardar o limite de FPS e o estado do limitador do RTSS até confirmar os dois, inclusive após alteração parcial ou reinício. Avisar quando a restauração falhar e permitir nova tentativa pela bandeja. (PR pendente)
 
 - Respeitar o tempo limite dos processos auxiliares mesmo durante a leitura da saída, limitar diagnósticos e consultar o despertar pelo controle de forma assíncrona com o PowerShell do sistema. (PR pendente)
