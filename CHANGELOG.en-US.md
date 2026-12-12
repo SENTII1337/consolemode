@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The game profile row follows the running game while the menu stays open. Saving or deleting a profile checks the current game and only changes the list after the settings file is saved. (PR pending)
+
 - The session menu loads display modes and audio outputs in the background. It checks the selected device again before a change, drops stale choices and shows an error when the device or window is no longer available. (PR pending)
 
 - The window switcher rechecks the owner before switching or closing, rejects a changed close prompt and stops loading unused icons when the menu closes. Window titles are omitted from new logs and filtered from older diagnostic entries. (PR pending)

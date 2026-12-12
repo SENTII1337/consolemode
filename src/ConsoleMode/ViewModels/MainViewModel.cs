@@ -953,6 +953,8 @@ public partial class MainViewModel : ObservableObject
                 catch (OperationCanceledException) { return; }
 
                 string? result;
+                var previousGame = Engine.State.RunningGameId;
+                var previousOutput = Engine.State.AudioDeviceId;
                 try { result = _operations.TryTick(() => token.IsCancellationRequested ? "inactive" : Engine.Tick()); }
                 catch (Exception ex)
                 {
@@ -970,6 +972,9 @@ public partial class MainViewModel : ObservableObject
                 }
                 if (result == "menu")
                     _dispatcher.TryEnqueue(() => { if (_loopCts == cts) ShowConsoleMenuOnTv(); });
+                if (result is "running" or "menu" && (previousGame != Engine.State.RunningGameId
+                    || previousOutput != Engine.State.AudioDeviceId))
+                    _dispatcher.TryEnqueue(() => { if (_loopCts == cts) RefreshChangedSession(); });
             }
         });
     }
@@ -1090,17 +1095,19 @@ public partial class MainViewModel : ObservableObject
         TrySave(BuildConfig());
     }
 
-    private void TrySave(AppConfig config)
+    private bool TrySave(AppConfig config)
     {
         try
         {
             ConfigService.Save(config);
             _loadedConfig = config;
+            return true;
         }
         catch (Exception ex)
         {
-            AppLog.Write($"Config save: {ex}");
+            AppLog.Write($"Configuração: falha ao salvar: {ex}");
             SetStatus(LocalizationService.Get("ConfigSaveFailure", ex.Message), InfoBarSeverity.Error);
+            return false;
         }
     }
 

@@ -55,8 +55,12 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      na symulowanych odpowiedziach urządzeń Samsung.
    - [x] Zweryfikować logikę doboru trybów 4K 120 Hz i zachowanie po zmianie numeracji.
    - [ ] Wykonać próby na zestawie 4K 120 Hz z HDR, VRR i rzeczywistym przełączaniem HDMI.
-   - [ ] Sprawdzić wykrywanie gier i zmianę profili. Ocenić integrację z Epic bez skanowania wszystkich
-     procesów w pętli ani instalowania dodatkowych usług.
+   - [x] Sprawdzić zapis i zmianę profili Steam przy zmianie gry, odłączeniu
+     ekranu lub wyjścia audio i niejednoznacznym odczycie identyfikatora.
+   - [x] Odrzucać nieaktualne pozycje menu i kart okien. Ograniczyć ponowne
+     odczyty, poprawić obsługę wyciszenia i sprawdzać docelowe urządzenie.
+   - [ ] Ograniczyć odczyty metadanych Steam oraz śledzenie procesów aplikacji
+     własnych. Ocenić integrację z Epic bez stałego skanowania listy procesów.
    - [x] Ograniczyć nawigację padem do aktywnego panelu i chronić okna pod nim.
    - [ ] Sprawdzić polskie teksty i skalowanie menu na TV.
 
@@ -91,6 +95,14 @@ Przeszło 1360 testów i kompilacja Release x64 bez ostrzeżeń. Oddzielny progr
 sprawdził przez `CDS_TEST` bieżące tryby dwóch monitorów 1080p, 240 i 75 Hz.
 Nie zmieniał ustawień. W testach symulowanych sterownik zwracający 119 Hz
 po wybraniu 120 Hz jest akceptowany, a 60 Hz powoduje wycofanie zmian.
+
+Piąty etap obejmuje głośność, wybór sprzętu w menu, kontrolę właściciela okna
+i zapis profilu w trakcie gry. Przeszło 1389 testów i kompilacja Release x64
+bez ostrzeżeń. Jeden pomiar alokacji podczas wcześniejszego pełnego przebiegu
+dał wynik odstający. Po izolacji pomiarów i rozszerzeniu scenariusza przeszły
+cztery pełne przebiegi Debug oraz jeden Release z 1374 testami każdy.
+Na Windows odczytano bieżącą głośność i wyciszenie. Zmiany głośności, ekranu,
+HDR, kart rzeczywistych okien i profili podczas gry wymagają testów ręcznych.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

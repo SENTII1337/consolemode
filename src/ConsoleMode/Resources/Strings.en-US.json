@@ -385,6 +385,8 @@
   "SessionActionFailed": "Couldn’t apply this change. Check the current setting and try again.",
   "SessionOptionsUnavailable": "No options are available. Check the device connection and try again.",
   "SessionWindowChanged": "This window is unavailable. Select it again from the refreshed list.",
+  "SessionProfileChanged": "The running game changed or could not be verified. Open the game profile again.",
+  "SessionProfileSaveFailed": "Couldn’t save the changes. The game profile is unchanged.",
   "ConfigSaveFailure": "Could not save settings: {0}",
   "SummaryChooseScreen": "Choose the display you want to play on",
   "SummaryFocusOnly": "Play on {0}",

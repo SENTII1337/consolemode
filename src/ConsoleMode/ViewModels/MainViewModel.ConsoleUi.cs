@@ -278,9 +278,9 @@ public partial class MainViewModel
     }
 
     [RelayCommand]
-    private void PickOption(PickerItem? item)
+    private async Task PickOptionAsync(PickerItem? item)
     {
-        if (item is null) return;
+        if (item is null || !IsPickerOpen || !PickerOptions.Any(row => ReferenceEquals(row, item))) return;
         switch (_pickerKey)
         {
             case "launch": SelectedLaunch = LaunchOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedLaunch; break;
@@ -298,9 +298,10 @@ public partial class MainViewModel
             case "overlaycolor": SelectedFpsOverlayColor = FpsOverlayColorOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedFpsOverlayColor; break;
             case "tile": PickTileMenu(item.Value); break;
             case "profiles":
+                IsPickerOpen = false;
                 if (int.TryParse(item.Value, out var appId))
-                    RemoveGameProfile(GameProfileItems.FirstOrDefault(p => p.AppId == appId));
-                break;
+                    await RemoveGameProfileAsync(GameProfileItems.FirstOrDefault(p => p.AppId == appId));
+                return;
             case "mode":
                 if (FocusRow?.Modes.FirstOrDefault(m => m.Key == item.Value) is { } mode)
                 {

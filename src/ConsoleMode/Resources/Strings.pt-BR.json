@@ -385,6 +385,8 @@
   "SessionActionFailed": "Não foi possível aplicar a alteração. Confira o ajuste atual e tente de novo.",
   "SessionOptionsUnavailable": "Nenhuma opção disponível. Verifique a conexão do dispositivo e tente de novo.",
   "SessionWindowChanged": "Esta janela está indisponível. Selecione-a de novo na lista atualizada.",
+  "SessionProfileChanged": "O jogo mudou ou não pôde ser identificado. Abra o perfil de jogo novamente.",
+  "SessionProfileSaveFailed": "Não foi possível salvar as alterações. O perfil do jogo continua como antes.",
   "ConfigSaveFailure": "Não foi possível salvar a configuração: {0}",
   "SummaryChooseScreen": "Escolha a tela onde você quer jogar",
   "SummaryFocusOnly": "Jogar em {0}",

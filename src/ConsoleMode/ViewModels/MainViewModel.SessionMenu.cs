@@ -123,6 +123,7 @@ public partial class MainViewModel
             DropSessionTour();
         };
         ResetMenuVolume();
+        ClearSessionGame();
         SessionNotice = "";
         SessionModeText = "";
         SessionHdrOn = false;
@@ -274,7 +275,7 @@ public partial class MainViewModel
         SessionOverlayText = FpsOverlayShortName;
         OnPropertyChanged(nameof(IsFpsMenuAvailable));
         OnPropertyChanged(nameof(IsFpsOverlayAvailable));
-        await LoadSessionGameAsync();
+        await LoadSessionGameAsync(read);
     }
 
     /// <summary>Left/Right on the volume row.</summary>
@@ -404,7 +405,9 @@ public partial class MainViewModel
         if (_sessionPickerKey == "profile")
         {
             IsSessionPickerOpen = false;
-            await PickSessionProfileAsync(item.Value);
+            var game = _sessionGameId;
+            var name = _sessionGameName;
+            await RunSessionActionAsync(() => PickSessionProfileAsync(item.Value, game, name));
             return;
         }
         IsSessionPickerOpen = false;
@@ -468,10 +471,14 @@ public partial class MainViewModel
         IsSessionMenuBusy = true;
         try
         {
+            var accepted = false;
             await _operations.RunAsync(async () =>
             {
-                if (IsCurrentMenu(menu)) await action();
+                if (!IsCurrentMenu(menu)) return;
+                accepted = true;
+                await action();
             });
+            if (!accepted && IsCurrentMenu(menu)) SessionNotice = LocalizationService.Get("SessionActionFailed");
         }
         catch (Exception ex)
         {

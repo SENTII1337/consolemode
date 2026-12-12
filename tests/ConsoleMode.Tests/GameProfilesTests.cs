@@ -24,6 +24,38 @@ public class GameProfilesTests
     public void Steam_reads_turn_into_game_changes(int previous, int? current, GameChange expected) =>
         Assert.Equal(expected, GameProfiles.Change(previous, current));
 
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(570, 0, 570)]
+    [InlineData(570, 730, 570)]
+    [InlineData(570, 570, 730)]
+    [InlineData(570, 570, 0)]
+    [InlineData(570, 570, null)]
+    public void A_stale_or_uncertain_selection_cannot_remove_or_capture_a_profile(int selected, int tracked, int? live)
+    {
+        Assert.False(GameProfiles.CanEdit(selected, tracked, () => live));
+        Assert.Null(GameProfiles.Capture(selected, tracked, () => live, () => throw new Exception()));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(730)]
+    [InlineData(null)]
+    public void A_game_change_during_a_device_read_discards_the_capture(int? after)
+    {
+        var readings = new Queue<int?>([570, after]);
+        Assert.Null(GameProfiles.Capture(570, 570, readings.Dequeue, () => new GameProfile { SteamAppId = 570 }));
+        Assert.Empty(readings);
+    }
+
+    [Fact]
+    public void A_capture_must_belong_to_the_game_shown_in_the_picker()
+    {
+        var profile = new GameProfile { SteamAppId = 570, FpsLimit = 60 };
+        Assert.Null(GameProfiles.Capture(730, 730, () => 730, () => profile));
+        Assert.Same(profile, GameProfiles.Capture(570, 570, () => 570, () => profile));
+    }
+
     [Fact]
     public void Saving_again_replaces_the_profile_and_keeps_the_list_sorted()
     {

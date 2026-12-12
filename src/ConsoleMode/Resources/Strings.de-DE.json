@@ -385,6 +385,8 @@
   "SessionActionFailed": "Die Änderung konnte nicht übernommen werden. Prüfe die aktuelle Einstellung und versuche es erneut.",
   "SessionOptionsUnavailable": "Keine Optionen verfügbar. Prüfe die Geräteverbindung und versuche es erneut.",
   "SessionWindowChanged": "Dieses Fenster ist nicht verfügbar. Wähle es in der aktualisierten Liste erneut aus.",
+  "SessionProfileChanged": "Das laufende Spiel hat sich geändert oder konnte nicht erkannt werden. Öffne das Spielprofil erneut.",
+  "SessionProfileSaveFailed": "Die Änderungen konnten nicht gespeichert werden. Das Spielprofil ist unverändert.",
   "ConfigSaveFailure": "Einstellungen konnten nicht gespeichert werden: {0}",
   "SummaryChooseScreen": "Wähle den Bildschirm aus, auf dem du spielen möchtest",
   "SummaryFocusOnly": "Auf {0} spielen",

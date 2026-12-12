@@ -385,6 +385,8 @@
   "SessionActionFailed": "Impossible d’appliquer la modification. Vérifiez le réglage actuel et réessayez.",
   "SessionOptionsUnavailable": "Aucune option disponible. Vérifiez la connexion de l’appareil et réessayez.",
   "SessionWindowChanged": "Cette fenêtre n’est pas disponible. Sélectionnez-la à nouveau dans la liste actualisée.",
+  "SessionProfileChanged": "Le jeu a changé ou n’a pas pu être identifié. Rouvrez le profil du jeu.",
+  "SessionProfileSaveFailed": "Impossible d’enregistrer les modifications. Le profil du jeu reste inchangé.",
   "ConfigSaveFailure": "Impossible d'enregistrer les paramètres : {0}",
   "SummaryChooseScreen": "Choisissez l'écran sur lequel vous voulez jouer",
   "SummaryFocusOnly": "Jouer sur {0}",

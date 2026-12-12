@@ -255,6 +255,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Mude a numeração das telas entre a abertura do menu e a escolha de HDR ou resolução. Só a tela escolhida pode mudar. Confira o aviso se ela tiver sido desligada. Em modo duplicado, não altere um alvo ambíguo.
 - [ ] Feche uma janela por outro meio antes de ativar o cartão dela. Confira o aviso na lista atualizada. Alterne itens do contador de FPS e confira se o foco continua na mesma linha.
 
+## Perfil do jogo com o menu aberto
+
+- [ ] Abra o perfil de A, encerre A ou inicie B sem fechar o menu. A lista antiga deve fechar, avisar e exibir o jogo atual. Tente confirmar rapidamente durante a troca e verifique que nenhum ajuste de B foi gravado em A.
+- [ ] Abra o menu antes de iniciar um jogo. Confira o aparecimento e o desaparecimento da linha do perfil e a atualização de volume e saída quando o jogo troca o áudio.
+- [ ] Em uma instalação de teste com configuração descartável, impeça a gravação do arquivo. Tente salvar e excluir perfis. Confira o aviso, a lista e o comportamento na próxima partida. Restaure o acesso e repita as duas operações.
+- [ ] Feche o menu durante a leitura da tela e reabra depois. O nome da partida anterior não deve substituir o atual. Apague um perfil pelo menu da tela inicial e confira a lista após reiniciar.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

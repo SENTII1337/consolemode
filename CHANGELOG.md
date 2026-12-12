@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A linha de perfil acompanha a troca de jogo com o menu aberto. Salvar ou excluir um perfil confere o jogo atual e só altera a lista depois de gravar o arquivo de configurações. (PR pendente)
+
 - O menu da sessão carrega os modos de vídeo e as saídas de áudio em segundo plano. Ele confere o dispositivo antes de alterar o ajuste, descarta opções antigas e avisa quando o dispositivo ou a janela não está mais disponível. (PR pendente)
 
 - O seletor de janelas confere o processo antes de alternar ou fechar, cancela o fechamento se o título mudar e deixa de carregar ícones pendentes ao sair do menu. Os novos registros omitem títulos de janelas e o diagnóstico filtra os registros antigos. (PR pendente)

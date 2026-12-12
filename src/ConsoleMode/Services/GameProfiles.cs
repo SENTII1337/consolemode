@@ -49,6 +49,18 @@ public static partial class GameProfiles
     public static List<GameProfile> Remove(IEnumerable<GameProfile>? profiles, int appId) =>
         [.. (profiles ?? []).Where(p => p.SteamAppId != appId)];
 
+    /// <summary>The game can exit while the menu is open or during a display query.
+    /// An unknown Steam read is safe to ignore on a tick, but cannot authorize an edit.</summary>
+    internal static bool CanEdit(int selected, int tracked, Func<int?> live) =>
+        selected > 0 && selected == tracked && live() == selected;
+
+    internal static GameProfile? Capture(int selected, int tracked, Func<int?> live, Func<GameProfile> read)
+    {
+        if (!CanEdit(selected, tracked, live)) return null;
+        var profile = read();
+        return profile.SteamAppId == selected && live() == selected ? profile : null;
+    }
+
     /// <summary>Whether a profile would change anything at all.</summary>
     public static bool IsEmpty(GameProfile profile) =>
         profile.Mode is null && profile.Hdr is null && profile.FpsLimit is null && string.IsNullOrWhiteSpace(profile.AudioDeviceId);
