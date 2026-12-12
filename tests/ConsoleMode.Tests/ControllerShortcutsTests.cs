@@ -4,6 +4,7 @@ using ConsoleMode.Services;
 
 namespace ConsoleMode.Tests;
 
+[Collection(nameof(AllocationMeasurements))]
 public class ControllerShortcutsTests
 {
     [Fact]

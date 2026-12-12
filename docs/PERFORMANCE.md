@@ -43,6 +43,12 @@ The list reads creation time and the executable path through one limited-access 
 These are reductions in particular operations, not a claim that the complete controller poll
 or the application allocates no memory.
 
+The allocation tests run in an xUnit collection with parallelization disabled.
+One full Debug run had reported 7,592 bytes in the shortcut test. Eight
+isolated repetitions and a full retry with the same code measured zero.
+The source of the outlier was not established. The test still requires zero
+bytes and now checks 2,000 completed holds over 10,000 samples after warmup.
+
 ## Display mode preflight on Windows
 
 An isolated Windows x64 Release probe called the same native mode helper

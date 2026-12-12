@@ -3,6 +3,7 @@ using ConsoleMode.Native;
 
 namespace ConsoleMode.Tests;
 
+[Collection(nameof(AllocationMeasurements))]
 public sealed class HidButtonStateTests
 {
     private static readonly UsageAndPage Button = new() { Usage = 8, UsagePage = 9 };

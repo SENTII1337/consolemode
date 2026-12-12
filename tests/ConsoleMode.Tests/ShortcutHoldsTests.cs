@@ -3,6 +3,7 @@ using static ConsoleMode.Services.ControllerShortcuts;
 
 namespace ConsoleMode.Tests;
 
+[Collection(nameof(AllocationMeasurements))]
 public sealed class ShortcutHoldsTests
 {
     private static readonly TimeSpan Long = TimeSpan.FromMilliseconds(900);
@@ -145,16 +146,23 @@ public sealed class ShortcutHoldsTests
         var state = Create();
         var hid = new Dictionary<string, ushort> { ["a"] = Chord, ["b"] = Y };
         Func<uint, ushort?> read = i => i == 1 ? Guide : null;
-        void Poll(int now)
+        int Poll(int sample)
         {
+            hid["a"] = sample % 5 == 0 ? (ushort)0 : Chord;
             state.BeginSample(read);
             state.AddHid(hid);
-            foreach (var slot in Slots) state.Fired(slot, now);
+            var matches = 0;
+            foreach (var slot in Slots)
+                if (state.Fired(slot, sample * 100L)) matches++;
+            return matches;
         }
-        for (var i = 0; i < 10; i++) Poll(i);
+        // Warm up release, tracking, completed hold and suppression paths.
+        for (var i = 0; i < 1000; i++) Poll(i);
+        var fired = 0;
         var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 10_000; i++) Poll(i);
+        for (var i = 1000; i < 11_000; i++) fired += Poll(i);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(2000, fired);
         Assert.Equal(0, allocated);
     }
 }

@@ -2,6 +2,7 @@ using ConsoleMode.Services;
 
 namespace ConsoleMode.Tests;
 
+[Collection(nameof(AllocationMeasurements))]
 public sealed class GpuAggregationTests
 {
     private const string First = "luid_0xFFFFFFFE_0x1234ABCD_phys_0";

@@ -4,6 +4,7 @@ using ConsoleMode.Services;
 
 namespace ConsoleMode.Tests;
 
+[Collection(nameof(AllocationMeasurements))]
 public sealed class RtssSharedMemoryTests
 {
     private const int Start = 64, Size = 4608, Owner = 256, Extended = 512;

@@ -5,6 +5,7 @@ using static ConsoleMode.Services.PerformanceCounterBuffer;
 
 namespace ConsoleMode.Tests;
 
+[Collection(nameof(AllocationMeasurements))]
 public sealed class PerformanceCounterBufferTests
 {
     private const nuint Address = 0x1000;
