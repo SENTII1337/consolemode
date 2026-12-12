@@ -14,7 +14,7 @@ public partial class MainViewModel
     {
         if (IsIntroShowing || IsLoading) return;
         if (SetupWizard.ShouldOffer(_loadedConfig.SetupWizardDone, interactive: true,
-                IsConsoleActive, _busy || IsLoading || IsSetupWizardOpen))
+                IsConsoleActive, _operations.Busy || IsLoading || IsSetupWizardOpen))
             await RunSetupAsync();
         else if (!IsSetupWizardOpen && !IsLoading) OfferConsoleTour();
     }
@@ -22,7 +22,7 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task RunSetupAsync()
     {
-        if (_busy || IsLoading || IsIntroShowing || IsConsoleActive || IsSetupWizardOpen
+        if (_operations.Busy || IsLoading || IsIntroShowing || IsConsoleActive || IsSetupWizardOpen
             || App.MainWindowInstance?.Content?.XamlRoot is not { } root) return;
         IsSetupWizardOpen = true;
         ConsoleTourIndex = -1;

@@ -33,6 +33,7 @@
     <Compile Include="../../src/ConsoleMode/Services/JoyChromium.cs" Link="JoyChromium.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PointerParking.cs" Link="PointerParking.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionJournal.cs" Link="SessionJournal.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/SessionOperations.cs" Link="SessionOperations.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ConfigStore.cs" Link="ConfigStore.cs" />
     <Compile Include="../../src/ConsoleMode/Services/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionMenuMath.cs" Link="SessionMenuMath.cs" />

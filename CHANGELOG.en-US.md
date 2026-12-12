@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Serialize startup, menu changes, per-game adjustments and restore. Repeated stop requests now wait for the same restore, including when quitting from the tray. (PR pending)
+
 - Record session HDR changes before applying them. On exit or restart, restore HDR only on the same display and keep a pending copy if it is disconnected or ambiguous. (PR pending)
 
 - Restore the original Windows VRR preference after a crash, including an absent flag. Preserve changes to other DirectX settings and skip ambiguous values. (PR pending)

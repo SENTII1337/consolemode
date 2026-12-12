@@ -8,13 +8,12 @@ public partial class MainViewModel
 {
     private async Task OpenLauncherFromMenuAsync()
     {
-        if (_busy || !CanStart || IsSetupWizardOpen) return;
+        if (!CanStart || IsSetupWizardOpen) return;
         var config = BuildConfig();
         config.FullscreenMode = CustomApp.IsEntryMode(SelectedLaunch?.Value)
             ? CustomApp.Mode : SelectedLaunch?.Value ?? ConsoleMenuSession.Mode;
         if (config.FullscreenMode == CustomApp.Mode && CustomApp.ProblemText(config.CustomAppPath) is { } problem)
         { SetStatus(problem, InfoBarSeverity.Warning); return; }
-        _busy = true;
         IsStarting = true;
         StopLoop();
         try
@@ -29,7 +28,6 @@ public partial class MainViewModel
         }
         finally
         {
-            _busy = false;
             IsStarting = false;
             NotifyStartState();
             if (Engine.State.IsActive) StartLoop();

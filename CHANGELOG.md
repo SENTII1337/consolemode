@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Coordenar o início, os ajustes do menu, os perfis por jogo e a restauração. Pedidos repetidos de saída aguardam a mesma restauração, inclusive ao sair pela bandeja. (PR pendente)
+
 - Registrar alterações de HDR antes de aplicá-las na sessão. Ao sair ou reabrir, restaurar o HDR apenas na mesma tela e manter uma cópia pendente se ela estiver desconectada ou for ambígua. (PR pendente)
 
 - Restaurar a opção de VRR do Windows após uma queda, inclusive quando a opção não existia. Preservar alterações nas outras preferências do DirectX e evitar valores ambíguos. (PR pendente)

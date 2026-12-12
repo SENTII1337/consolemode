@@ -33,7 +33,8 @@ public partial class MainViewModel : ObservableObject
 
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private CancellationTokenSource? _loopCts;
-    private volatile bool _busy;
+    private readonly SessionOperations _operations = new();
+    public bool SessionInProgress => IsConsoleActive || IsStarting || IsRestoring || _operations.Busy;
     private bool _applying;
 
     /// <summary>Last config read from disk; monitor fields survive a failed monitor listing.</summary>
@@ -127,7 +128,9 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <param name="interactive">False for --start: no tour while the window stays hidden.</param>
-    public async Task InitializeAsync(bool interactive = true)
+    public Task InitializeAsync(bool interactive = true) => _operations.RunAsync(() => InitializeCoreAsync(interactive));
+
+    private async Task InitializeCoreAsync(bool interactive)
     {
         Engine.UiInvoker = RunOnUi;
 
@@ -673,16 +676,18 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public async Task StartAsync()
+    public Task StartAsync() => _operations.RunAsync(StartCoreAsync);
+
+    private async Task StartCoreAsync()
     {
+        if (IsUpdating || IsLoading) return;
         if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(); return; }
-        if (_busy || IsConsoleActive || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
+        if (IsConsoleActive || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
         if (IsTvSamsung && string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
         {
-            _busy = true;
             IsStarting = true;
             try { await DiscoverSamsungTvAsync(); }
-            finally { _busy = false; IsStarting = false; }
+            finally { IsStarting = false; }
             if (!IsTvSamsung || string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
             {
                 SetStatus(SamsungDiscoveryStatus, InfoBarSeverity.Warning);
@@ -704,7 +709,6 @@ public partial class MainViewModel : ObservableObject
         TrySave(config);
         var previousTvConnection = SamsungConnection();
         if (config.FullscreenMode == ConsoleMenuSession.Mode) App.MainWindowInstance?.CaptureDesktopPlacement();
-        _busy = true;
         IsStarting = true;
         IsStatusOpen = false;
 
@@ -755,7 +759,6 @@ public partial class MainViewModel : ObservableObject
             SaveRecoveredSamsung(config.Tv, previousTvConnection);
             if (!IsConsoleActive) App.MainWindowInstance?.RestoreDesktopPlacement();
             IsStarting = false;
-            _busy = false;
         }
 
         if (rolledBack)
@@ -833,12 +836,12 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public async Task RestoreNowAsync()
+    public Task RestoreNowAsync() => _operations.RestoreAsync(RestoreCoreAsync);
+
+    private async Task RestoreCoreAsync()
     {
-        if (_busy && !Engine.State.IsActive) return;
         var restored = false;
         StopLoop();
-        _busy = true;
         IsRestoring = true;
         try
         {
@@ -856,7 +859,6 @@ public partial class MainViewModel : ObservableObject
         finally
         {
             IsRestoring = false;
-            _busy = false;
         }
 
         // Screens were renumbered/re-enabled; refresh names and resolutions.
@@ -870,25 +872,25 @@ public partial class MainViewModel : ObservableObject
             SetStatus(LocalizationService.Get(focusWarning), InfoBarSeverity.Warning);
     }
 
-    public bool TryCloseToTray() => ControllerHomeAction.KeepInTray(
+    public bool TryCloseToTray() => IsStarting || IsRestoring || ControllerHomeAction.KeepInTray(
         HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start, HomeShortcutSet, IsConsoleActive);
 
     private void StartLoop()
     {
         StopLoop();
         var cts = new CancellationTokenSource();
+        var token = cts.Token;
         _loopCts = cts;
-        // Tick shells out to MMT/SVV; keep it off the UI thread.
+        // A tick can apply a game profile or call the UI while the user requests a restore.
         _ = Task.Run(async () =>
         {
-            while (!cts.IsCancellationRequested)
+            while (!token.IsCancellationRequested)
             {
-                try { await Task.Delay(Engine.PollDelayMs(), cts.Token); }
+                try { await Task.Delay(Engine.PollDelayMs(), token); }
                 catch (OperationCanceledException) { return; }
-                if (_busy) continue;
 
-                string result;
-                try { result = Engine.Tick(); }
+                string? result;
+                try { result = _operations.TryTick(() => token.IsCancellationRequested ? "inactive" : Engine.Tick()); }
                 catch (Exception ex)
                 {
                     AppLog.Write($"Loop: {ex.Message}");
@@ -897,11 +899,14 @@ public partial class MainViewModel : ObservableObject
 
                 if (result == "exit")
                 {
-                    _dispatcher.TryEnqueue(() => _ = RestoreNowAsync());
+                    _dispatcher.TryEnqueue(() =>
+                    {
+                        if (_loopCts == cts) _ = RestoreNowAsync();
+                    });
                     return;
                 }
                 if (result == "menu")
-                    _dispatcher.TryEnqueue(ShowConsoleMenuOnTv);
+                    _dispatcher.TryEnqueue(() => { if (_loopCts == cts) ShowConsoleMenuOnTv(); });
             }
         });
     }
@@ -909,6 +914,7 @@ public partial class MainViewModel : ObservableObject
     private void StopLoop()
     {
         _loopCts?.Cancel();
+        _loopCts?.Dispose();
         _loopCts = null;
     }
 

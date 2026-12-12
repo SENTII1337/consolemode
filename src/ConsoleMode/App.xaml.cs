@@ -165,7 +165,7 @@ public partial class App : Application
             _window?.DispatcherQueue.TryEnqueue(() =>
             {
                 if (ViewModel is null) return;
-                if (ViewModel.IsConsoleActive) _ = ViewModel.RestoreNowAsync();
+                if (ViewModel.IsConsoleActive || ViewModel.IsStarting || ViewModel.IsRestoring) _ = ViewModel.RestoreNowAsync();
                 else _tray?.ShowWindow();
             }), null, Timeout.Infinite, executeOnlyOnce: false));
     }

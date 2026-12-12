@@ -43,19 +43,10 @@ public sealed class TrayService : IDisposable
         _restoreItem.Text = LocalizationService.Get("RestoreSetup");
         _restoreItem.Command = new AsyncRelayCommand(_vm.RestoreNowAsync);
         _exitItem.Text = LocalizationService.Get("Exit");
-        _exitItem.Command = new RelayCommand(() =>
+        _exitItem.Command = new AsyncRelayCommand(async () =>
         {
-            if (_vm.IsConsoleActive)
-            {
-                _ = _vm.RestoreNowAsync().ContinueWith(_ =>
-                {
-                    window.DispatcherQueue.TryEnqueue(Application.Current.Exit);
-                });
-            }
-            else
-            {
-                Application.Current.Exit();
-            }
+            if (_vm.SessionInProgress) await _vm.RestoreNowAsync();
+            Application.Current.Exit();
         });
         menu.Items.Add(_showItem);
         menu.Items.Add(_startItem);

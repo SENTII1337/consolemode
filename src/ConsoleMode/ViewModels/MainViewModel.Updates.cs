@@ -192,7 +192,7 @@ public partial class MainViewModel
     private async Task ApplyUpdateAsync()
     {
         if (_update is null || IsUpdating) return;
-        if (IsConsoleActive)
+        if (SessionInProgress)
         {
             // The app restarts during an update; never leave the desk screens off.
             SetStatus(LocalizationService.Get("ExitConsoleBeforeUpdate"), InfoBarSeverity.Warning);

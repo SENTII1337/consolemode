@@ -48,6 +48,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Desligar a TV antes de reabrir e deixar outro monitor com o número antigo. Conferir que o HDR dele não muda e que o aviso aparece. Reconectar a TV e usar **Restaurar setup**. Repetir com telas clonadas, sem forçar a alteração em um destino ambíguo.
 - [ ] Alternar HDR duas vezes e mudar de launcher dentro da sessão do menu. Conferir que sair não inverte o estado original. Fora da sessão, uma alteração feita no menu de prévia deve permanecer após uma nova sessão.
 
+## Pedidos simultâneos na sessão
+
+- [ ] Acionar a volta ao PC pelo controle e logo em seguida **Sair** na bandeja. Conferir que a restauração termina uma vez antes do encerramento, sem cortar áudio, RTSS ou o retorno das telas.
+- [ ] Solicitar a volta durante uma alteração de resolução, HDR ou limite de FPS pelo menu ou perfil de jogo. Conferir que a mesa permanece restaurada após o último ciclo de detecção.
+- [ ] Testar saída pela bandeja durante a confirmação da tela. Recusar e depois repetir confirmando. Não deve ficar uma sessão sem processo ou ser criada uma segunda cópia do setup.
+- [ ] Trocar de launcher no menu da TV, voltar ao PC e iniciar outra sessão rapidamente. Conferir que um pedido de saída antigo não encerra a nova sessão. A atualização do app deve aguardar o fim da sessão.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

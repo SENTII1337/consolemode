@@ -84,6 +84,7 @@ public partial class MainViewModel
     public void ToggleSessionMenu()
     {
         if (IsSessionMenuOpen) { CloseSessionMenu(); return; }
+        if (_operations.Busy || IsUpdating) return;
 
         IsSessionMenuPreview = !IsConsoleActive;
         var screen = IsConsoleActive
@@ -348,15 +349,14 @@ public partial class MainViewModel
     }
 
     /// <summary>Blocking engine call off the UI thread, never overlapping the session Tick.</summary>
-    private async Task RunSessionActionAsync(Action action)
+    private Task RunSessionActionAsync(Action action) => _operations.RunAsync(async () =>
     {
-        if (IsSessionMenuBusy || _busy) return;
+        if (IsSessionMenuBusy || IsUpdating) return;
         IsSessionMenuBusy = true;
-        _busy = true;
         try { await Task.Run(action); }
         catch (Exception ex) { AppLog.Write($"Menu da sessão: {ex.Message}"); }
-        finally { _busy = false; IsSessionMenuBusy = false; }
-    }
+        finally { IsSessionMenuBusy = false; }
+    });
 
     /// <summary>Whether ControlFS is installed; decides what the pinned row says. Read each time the menu opens.</summary>
     [ObservableProperty] private bool _controlFsInstalled;
@@ -454,7 +454,7 @@ public partial class MainViewModel
     {
         var preview = IsSessionMenuPreview;
         CloseSessionMenu();
-        if (!preview) await RestoreNowAsync();
+        if (!preview || SessionInProgress) await RestoreNowAsync();
         Application.Current.Exit();
     }
 }
