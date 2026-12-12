@@ -130,6 +130,7 @@
   "GameProfilesCount": "Сохранено: {0}",
   "GameProfilesPickerTitle": "Выберите профиль для удаления",
   "GameProfileRow": "Профиль игры",
+  "SteamGameId": "Игра Steam {0}",
   "GameProfileNoGame": "Игра Steam не запущена",
   "GameProfileNone": "{0}: без профиля",
   "GameProfileActive": "{0}: профиль сохранён",

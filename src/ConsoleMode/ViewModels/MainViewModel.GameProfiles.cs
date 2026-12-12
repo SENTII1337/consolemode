@@ -80,7 +80,7 @@ public partial class MainViewModel
         var name = await Task.Run(() => SteamSession.GameName(id));
         if (_sessionRead != read || !IsCurrentMenu(_sessionMenu) || id != Engine.State.RunningGameId) return;
         _sessionGameId = id;
-        _sessionGameName = name;
+        _sessionGameName = name ?? LocalizationService.Get("SteamGameId", id);
         RefreshSessionProfileText();
     }
 

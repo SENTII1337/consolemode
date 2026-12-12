@@ -130,6 +130,7 @@
   "GameProfilesCount": "{0} salvos",
   "GameProfilesPickerTitle": "Escolha o perfil a apagar",
   "GameProfileRow": "Perfil do jogo",
+  "SteamGameId": "Jogo Steam {0}",
   "GameProfileNoGame": "Nenhum jogo da Steam rodando",
   "GameProfileNone": "{0}: sem perfil",
   "GameProfileActive": "{0}: perfil salvo",

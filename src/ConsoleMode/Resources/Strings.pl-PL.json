@@ -130,6 +130,7 @@
   "GameProfilesCount": "Zapisane: {0}",
   "GameProfilesPickerTitle": "Wybierz profil do usunięcia",
   "GameProfileRow": "Profil gry",
+  "SteamGameId": "Gra Steam {0}",
   "GameProfileNoGame": "Nie działa żadna gra Steam",
   "GameProfileNone": "{0}: brak profilu",
   "GameProfileActive": "{0}: profil zapisany",

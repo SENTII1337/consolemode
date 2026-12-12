@@ -11,6 +11,8 @@ starting a session.
 
 | Path | Previous work | Current work | Evidence |
 | --- | --- | --- | --- |
+| Steam cover collage | Check every installed game's cover before shuffling | Draw distinct IDs at random and stop probing files when the collage is full. Publish one list to WinUI | With 10,000 distinct IDs and every cover available, the test needs 48 cover checks for 48 positions. Missing artwork may require checking every ID. No disk latency was measured |
+| Steam game name | Read all of the library index and each manifest into memory | Try the registry and primary manifest first. Limit the library index to 2 MiB, each manifest to 256 KiB and other library entries to 64 | Tests use temporary libraries with Unicode names, invalid UTF-8, unavailable, oversized and truncated files |
 | HID shortcut match | Copy each reader's device dictionary per check | Reuse a list of active device states filled under the reader locks | Separate devices cannot complete a chord or hand off a partial hold |
 | HID centre button | Allocate usage and button arrays on every input report | Reuse a buffer per reader and copy individual diagnostic snapshots on demand | 10,000 warmed state updates allocated 0 managed bytes. Native parsing and diagnostic snapshots are outside this test |
 | Global controller shortcuts | Up to four timers, each reading all four XInput slots every 100 ms | One 100 ms timer and one shared sample per device. The separate HID Home reader only runs for a Guide-only shortcut or explicit capture/diagnostics | With four shortcuts and idle pads, 100 simulated ticks use 400 slot reads instead of 1,600. The warmed sampling loop with HID and XInput allocates 0 bytes in 10,000 ticks |

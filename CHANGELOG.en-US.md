@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Steam backgrounds stop checking cover files when all 48 positions are filled. Missing or oversized library files no longer prevent fallback to other libraries or locally cached covers. (PR pending)
+
 - The game profile row follows the running game while the menu stays open. Saving or deleting a profile checks the current game and only changes the list after the settings file is saved. (PR pending)
 
 - The session menu loads display modes and audio outputs in the background. It checks the selected device again before a change, drops stale choices and shows an error when the device or window is no longer available. (PR pending)

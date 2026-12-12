@@ -262,6 +262,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Em uma instalação de teste com configuração descartável, impeça a gravação do arquivo. Tente salvar e excluir perfis. Confira o aviso, a lista e o comportamento na próxima partida. Restaure o acesso e repita as duas operações.
 - [ ] Feche o menu durante a leitura da tela e reabra depois. O nome da partida anterior não deve substituir o atual. Apague um perfil pelo menu da tela inicial e confira a lista após reiniciar.
 
+## Fundo e bibliotecas da Steam
+
+- [ ] Escolha o fundo com capas numa biblioteca grande. Confira o mosaico e troque rapidamente entre capas, imagem própria e gradiente. A seleção mais recente deve continuar visível e a navegação deve responder durante a busca.
+- [ ] Em uma biblioteca de teste, deixe uma pasta de jogos indisponível e rode um jogo instalado em outra. Confira o nome na linha de perfil. Se o nome não puder ser lido, confira o identificador no idioma selecionado.
+- [ ] Verifique o fundo com poucas capas, sem Steam e com imagem própria indisponível. A tela deve continuar utilizável mesmo sem nenhuma capa.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

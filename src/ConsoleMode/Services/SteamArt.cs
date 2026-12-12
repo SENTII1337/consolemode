@@ -42,13 +42,18 @@ public static partial class SteamArt
     /// </summary>
     public static List<int> Pick(IEnumerable<int> candidates, Func<int, bool> hasCover, int count, Random random)
     {
-        var withCover = candidates.Where(hasCover).Distinct().ToList();
-        for (var i = withCover.Count - 1; i > 0; i--)
+        if (count <= 0) return [];
+        // Draw without replacement. Check the disk only until the collage is full.
+        var ids = candidates.Distinct().ToArray();
+        var picked = new List<int>(Math.Min(count, ids.Length));
+        for (var remaining = ids.Length; remaining > 0 && picked.Count < count; remaining--)
         {
-            var j = random.Next(i + 1);
-            (withCover[i], withCover[j]) = (withCover[j], withCover[i]);
+            var index = random.Next(remaining);
+            var id = ids[index];
+            ids[index] = ids[remaining - 1];
+            if (hasCover(id)) picked.Add(id);
         }
-        return withCover.Take(Math.Max(0, count)).ToList();
+        return picked;
     }
 
     /// <summary>Extensions the "my own image" option accepts.</summary>

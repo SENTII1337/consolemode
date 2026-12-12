@@ -27,31 +27,20 @@ public static class SteamSession
         }
     }
 
-    /// <summary>
-    /// A game's name: Steam keeps it in the registry for most games, and always in the
-    /// appmanifest of the library it is installed in. Falls back to "Steam app ID".
-    /// </summary>
-    public static string GameName(int appId)
+    /// <summary>Prefer Steam's registry entry. A missing or unreadable entry
+    /// leaves the library manifests available as a fallback.</summary>
+    public static string? GameName(int appId)
     {
+        if (appId <= 0) return null;
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey($@"{SteamKey}\Apps\{appId}");
-            if (key?.GetValue("Name") is string name && !string.IsNullOrWhiteSpace(name)) return name.Trim();
-
-            var steam = Path.GetDirectoryName(FindSteamExe() ?? "");
-            if (!string.IsNullOrWhiteSpace(steam))
-            {
-                var vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
-                var libraries = File.Exists(vdf) ? GameProfiles.ParseLibraryPaths(File.ReadAllText(vdf)) : [];
-                foreach (var library in libraries.Prepend(steam))
-                {
-                    var manifest = Path.Combine(library, "steamapps", $"appmanifest_{appId}.acf");
-                    if (File.Exists(manifest) && GameProfiles.ParseManifestName(File.ReadAllText(manifest)) is { } found) return found;
-                }
-            }
+            if (SteamMetadata.DisplayName(key?.GetValue("Name") as string) is { } name) return name;
         }
-        catch (Exception ex) { AppLog.Write($"Steam: nome do jogo {appId}: {ex.Message}"); }
-        return $"Steam app {appId}";
+        catch (Exception ex) { AppLog.Write($"Steam: nome no registro indisponível ({ex.GetType().Name})"); }
+
+        var steam = Path.GetDirectoryName(FindSteamExe());
+        return string.IsNullOrWhiteSpace(steam) ? null : SteamMetadata.FindName(steam, appId);
     }
 
     public static string? FindSteamExe()

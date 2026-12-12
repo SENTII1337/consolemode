@@ -130,6 +130,7 @@
   "GameProfilesCount": "{0} saved",
   "GameProfilesPickerTitle": "Pick the profile to delete",
   "GameProfileRow": "Game profile",
+  "SteamGameId": "Steam game {0}",
   "GameProfileNoGame": "No Steam game running",
   "GameProfileNone": "{0}: no profile",
   "GameProfileActive": "{0}: profile saved",

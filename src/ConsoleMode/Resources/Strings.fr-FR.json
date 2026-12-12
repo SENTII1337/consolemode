@@ -130,6 +130,7 @@
   "GameProfilesCount": "{0} enregistrés",
   "GameProfilesPickerTitle": "Choisissez le profil à supprimer",
   "GameProfileRow": "Profil du jeu",
+  "SteamGameId": "Jeu Steam {0}",
   "GameProfileNoGame": "Aucun jeu Steam en cours",
   "GameProfileNone": "{0} : pas de profil",
   "GameProfileActive": "{0} : profil enregistré",

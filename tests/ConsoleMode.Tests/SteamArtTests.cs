@@ -67,6 +67,26 @@ public class SteamArtTests
     }
 
     [Fact]
+    public void A_full_collage_does_not_probe_the_rest_of_a_large_library()
+    {
+        var probes = new HashSet<int>();
+        var ids = Enumerable.Range(1, 10_000);
+        var picked = SteamArt.Pick(ids.Concat(ids), probes.Add, 48, new Random(7));
+        Assert.Equal(48, picked.Count);
+        Assert.Equal(48, probes.Count);
+        Assert.True(probes.SetEquals(picked));
+    }
+
+    [Fact]
+    public void Missing_covers_and_duplicates_are_only_checked_once()
+    {
+        var checks = 0;
+        var picked = SteamArt.Pick([1, 1, 1, 2, 2, 3], id => { checks++; return id == 2; }, 48, new Random(1));
+        Assert.Equal([2], picked);
+        Assert.Equal(3, checks);
+    }
+
+    [Fact]
     public void Pick_shuffles_so_the_collage_changes_between_launches()
     {
         var ids = Enumerable.Range(1, 60).ToList();
@@ -79,7 +99,7 @@ public class SteamArtTests
     [InlineData(0)]
     [InlineData(-3)]
     public void Pick_with_no_room_returns_nothing(int count) =>
-        Assert.Empty(SteamArt.Pick([1, 2, 3], _ => true, count, new Random(1)));
+        Assert.Empty(SteamArt.Pick([1, 2, 3], _ => throw new Exception(), count, new Random(1)));
 
     [Theory]
     [InlineData("C:/pics/wall.JPG", true)]

@@ -130,6 +130,7 @@
   "GameProfilesCount": "{0} guardados",
   "GameProfilesPickerTitle": "Elige el perfil que quieres borrar",
   "GameProfileRow": "Perfil del juego",
+  "SteamGameId": "Juego de Steam {0}",
   "GameProfileNoGame": "Ningún juego de Steam en marcha",
   "GameProfileNone": "{0}: sin perfil",
   "GameProfileActive": "{0}: perfil guardado",

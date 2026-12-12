@@ -35,12 +35,12 @@ public static class ConsoleBackgroundService
     /// <summary>Cover files of up to <paramref name="count"/> installed games, or an empty list (no Steam, no covers).</summary>
     public static List<string> FindCovers(int count)
     {
+        if (count <= 0) return [];
         try
         {
             var steam = FindSteamPath();
             if (steam is null) return [];
-            var vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
-            var installed = File.Exists(vdf) ? SteamArt.ParseInstalledAppIds(File.ReadAllText(vdf)) : [];
+            var installed = SteamMetadata.ReadLibraryIndex(steam) is { } vdf ? SteamArt.ParseInstalledAppIds(vdf) : [];
             bool HasCover(int id) => File.Exists(SteamArt.CoverPath(steam, id));
 
             // The installed games first; if they don't fill the screen, other covers Steam has cached
@@ -52,9 +52,10 @@ public static class ConsoleBackgroundService
                 var cached = Directory.Exists(cache)
                     ? Directory.EnumerateDirectories(cache).Select(d => int.TryParse(Path.GetFileName(d), out var id) ? id : 0).Where(id => id > 0)
                     : [];
-                ids.AddRange(SteamArt.Pick(cached.Except(ids), HasCover, count - ids.Count, Random.Shared));
+                // A short first pass already tested every installed ID, even the ones without artwork.
+                ids.AddRange(SteamArt.Pick(cached.Except(installed), HasCover, count - ids.Count, Random.Shared));
+                Random.Shared.Shuffle(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(ids));
             }
-            ids = SteamArt.Pick(ids, _ => true, count, Random.Shared);
             return [.. ids.Select(id => SteamArt.CoverPath(steam, id))];
         }
         catch (Exception ex)

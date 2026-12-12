@@ -130,6 +130,7 @@
   "GameProfilesCount": "{0} gespeichert",
   "GameProfilesPickerTitle": "Wähle das Profil zum Löschen",
   "GameProfileRow": "Spielprofil",
+  "SteamGameId": "Steam-Spiel {0}",
   "GameProfileNoGame": "Kein Steam-Spiel läuft",
   "GameProfileNone": "{0}: kein Profil",
   "GameProfileActive": "{0}: Profil gespeichert",

@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ConsoleMode.Services;
 using Microsoft.UI.Xaml.Media;
@@ -14,7 +13,7 @@ public partial class MainViewModel
     /// <summary>Covers in the collage: enough to fill a 4K screen of 220 px posters.</summary>
     private const int BackgroundCoverCount = 48;
 
-    public ObservableCollection<ImageSource> BackgroundCovers { get; } = [];
+    [ObservableProperty] private IReadOnlyList<ImageSource> _backgroundCovers = [];
 
     [ObservableProperty] private string _consoleBackgroundMode = ConsoleBackgroundService.ModeAuto;
     [ObservableProperty] private string _consoleBackgroundImage = "";
@@ -115,14 +114,13 @@ public partial class MainViewModel
             var covers = mode == ConsoleBackgroundService.ModeCovers
                 ? await Task.Run(() => ConsoleBackgroundService.FindCovers(BackgroundCoverCount))
                 : [];
+            var hasImage = mode == ConsoleBackgroundService.ModeImage && SteamArt.IsSupportedImage(custom)
+                && await Task.Run(() => File.Exists(custom));
             if (request != _backgroundRequest || mode != ConsoleBackgroundMode || custom != ConsoleBackgroundImage) return;   // changed while reading
 
-            BackgroundCovers.Clear();
-            foreach (var path in covers)
-                BackgroundCovers.Add(new BitmapImage(new Uri(path)) { DecodePixelWidth = 240 });
-
-            BackgroundCustomImage = mode == ConsoleBackgroundService.ModeImage && SteamArt.IsSupportedImage(custom) && File.Exists(custom)
-                ? new BitmapImage(new Uri(custom)) { DecodePixelWidth = 1920 }
+            BackgroundCovers = covers.Select(path => (ImageSource)new BitmapImage { DecodePixelWidth = 240, UriSource = new Uri(path) }).ToArray();
+            BackgroundCustomImage = hasImage
+                ? new BitmapImage { DecodePixelWidth = 1920, UriSource = new Uri(custom) }
                 : null;
             _backgroundLoadedKey = key;
             NotifyBackground();
