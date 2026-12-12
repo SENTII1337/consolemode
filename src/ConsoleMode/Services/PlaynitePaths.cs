@@ -1,9 +1,14 @@
 namespace ConsoleMode.Services;
 
+internal readonly record struct PlayniteLocation(string? Executable, bool IsCustom);
+
 /// <summary>Turns a user-chosen Playnite folder or exe into the fullscreen exe. Pure, so it's tested.</summary>
 public static class PlaynitePaths
 {
     public const string FullscreenExe = "Playnite.FullscreenApp.exe";
+
+    internal static PlayniteLocation Locate(string? chosen, Func<string?> detect) =>
+        ResolveCustom(chosen) is { } exe ? new(exe, true) : new(detect(), false);
 
     /// <summary>The fullscreen exe for a chosen folder or exe path, or null when it isn't there.</summary>
     public static string? ResolveCustom(string? chosen)

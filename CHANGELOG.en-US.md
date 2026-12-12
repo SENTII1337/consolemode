@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Startup reads settings once for the language, opening and launcher list. Playnite and RTSS detection run in the background on load. Refresh keeps the selected custom tile and checks for newly available launchers. (PR pending)
+
 - Launcher artwork waits for the home window to be active. Duplicate tiles share an image, at most two logos load at once, and resizing waits briefly for the window to settle. (PR pending)
 
 - The home tabs stay below the draggable title bar at high DPI. Controller hints can wrap, and an update notice no longer covers recovery messages. Unloaded views release their display-scale subscription. (PR pending)

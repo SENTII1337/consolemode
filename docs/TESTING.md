@@ -303,6 +303,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Adicione vários blocos, inclusive dois para o mesmo aplicativo. Alterne idioma, remova um bloco e mude o tamanho da janela enquanto os ícones carregam. Confira se os blocos duplicados recebem o ícone correto e se o removido não reaparece.
 - [ ] Inicie uma partida e volte ao menu. Confira se as imagens reaparecem sem perder a seleção. Repita com um programa indisponível e confirme o ícone padrão.
 
+## Inicialização e atualização de aplicativos
+
+- [ ] Abrir normalmente com idioma e abertura personalizados, pelo ícone da bandeja e com `--start`. Verificar a seleção de áudio, FPS, aplicativo e a ausência da abertura nos dois modos ocultos.
+- [ ] Em uma cópia de teste com configuração danificada, confirmar o aviso e o uso da cópia de segurança. Conferir também a escolha de idioma na primeira execução.
+- [ ] Com dois aplicativos personalizados, selecionar o segundo e atualizar. Conferir o bloco, o caminho, os argumentos e o processo acompanhado após a atualização e após mudar o idioma.
+- [ ] Com o Playnite portátil, mudar a pasta e depois desconectar o disco antes de atualizar. Conferir o aviso, a detecção padrão quando disponível e o ícone correto ao reconectar.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

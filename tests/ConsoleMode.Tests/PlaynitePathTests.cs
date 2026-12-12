@@ -11,6 +11,29 @@ public class PlaynitePathTests : IDisposable
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     [Fact]
+    public void Portable_choice_skips_detection_and_keeps_the_resolved_executable()
+    {
+        var exe = Path.Combine(_dir, PlaynitePaths.FullscreenExe);
+        File.WriteAllText(exe, "");
+
+        var found = PlaynitePaths.Locate(_dir, () => throw new InvalidOperationException());
+
+        Assert.Equal(new PlayniteLocation(exe, true), found);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("installed.exe")]
+    public void Missing_portable_choice_detects_once_and_is_not_reported_as_valid(string? installed)
+    {
+        var calls = 0;
+        var found = PlaynitePaths.Locate(_dir, () => { calls++; return installed; });
+
+        Assert.Equal(new PlayniteLocation(installed, false), found);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
     public void Folder_resolves_to_the_fullscreen_exe_inside_it()
     {
         var exe = Path.Combine(_dir, PlaynitePaths.FullscreenExe);

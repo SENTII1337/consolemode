@@ -2,12 +2,17 @@ using ConsoleMode.Models;
 
 namespace ConsoleMode.Services;
 
+internal sealed record ConfigRead(AppConfig Settings, string? WarningKey);
+
 public static class ConfigService
 {
     private static readonly Lazy<ConfigStore> Store = new(() => new(AppPaths.ConfigPath, JsonUtil.Options, AppLog.Write));
 
-    public static AppConfig Load() => Store.Value.Load(CurrentVersion);
-    public static AppConfig Load(out string? warningKey) => Store.Value.Load(CurrentVersion, out warningKey);
+    internal static ConfigRead Read()
+    {
+        var config = Store.Value.Load(CurrentVersion, out var warningKey);
+        return new ConfigRead(config, warningKey);
+    }
 
     public const int CurrentVersion = 2;
 

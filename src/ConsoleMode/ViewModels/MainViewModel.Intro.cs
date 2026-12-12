@@ -26,11 +26,10 @@ public partial class MainViewModel
     private int _introRun;
 
     /// <summary>
-    /// Called by App before the window first shows (the config isn't loaded yet, so the opening's settings are read here).
+    /// Called by App before the window first shows with the same settings used to choose the language.
     /// </summary>
-    public void BeginIntro()
+    public void BeginIntro(AppConfig config)
     {
-        var config = ConfigService.Load();
         if (!BootIntro.ShouldShow(config.IntroAnimation, windowShown: true)) return;
         StartIntro(BootIntro.PickForOpening(config.IntroStyle, Random.Shared.NextDouble()), config.IntroSound, BootIntro.LongestShown);
     }

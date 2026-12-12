@@ -79,9 +79,10 @@ public partial class MainViewModel
     private int _logoRequest;
     private int _logoSize = LaunchLogoJobs.PixelSize(1);
 
-    private static string? LogoSource(string mode, IReadOnlyDictionary<string, string> paths) => mode switch
+    private string? LogoSource(string mode, IReadOnlyDictionary<string, string> paths) => mode switch
     {
-        "bigPicture" or "playnite" => mode,
+        "bigPicture" => mode,
+        "playnite" => _playnite.Executable,
         "xboxMode" => LaunchArt.XboxAppId,
         _ when CustomApp.EntryId(mode) is { } id => paths.GetValueOrDefault(id),
         _ => null
@@ -174,7 +175,6 @@ public partial class MainViewModel
         var exe = key switch
         {
             "bigPicture" => SteamSession.FindSteamExe(),
-            "playnite" => Engine.Launch.GetPlaynitePath(),
             _ => key
         };
         return WindowIcons.ForApp(exe, null, LaunchLogoSize);

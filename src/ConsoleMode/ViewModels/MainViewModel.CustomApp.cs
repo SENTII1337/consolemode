@@ -44,10 +44,6 @@ public partial class MainViewModel
         ShowSelectedCustomApp();
     }
 
-    /// <summary>The launcher value a config's mode stands for: a custom app's own value for "customApp".</summary>
-    private string LaunchValueOf(AppConfig config) =>
-        config.FullscreenMode == CustomApp.Mode && _customAppId.Length > 0 ? CustomApp.EntryMode(_customAppId) : config.FullscreenMode;
-
     private void ShowSelectedCustomApp()
     {
         var app = SelectedCustomApp;

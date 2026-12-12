@@ -143,22 +143,19 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <param name="interactive">False for --start: no tour while the window stays hidden.</param>
-    public Task InitializeAsync(bool interactive = true) => _operations.RunAsync(() => InitializeCoreAsync(interactive));
+    internal Task InitializeAsync(ConfigRead initial, bool interactive = true) =>
+        _operations.RunAsync(() => InitializeCoreAsync(initial, interactive));
 
-    private async Task InitializeCoreAsync(bool interactive)
+    private async Task InitializeCoreAsync(ConfigRead initial, bool interactive)
     {
         Engine.UiInvoker = RunOnUi;
-
-        IsPlayniteAvailable = Engine.Launch.IsPlayniteAvailable();
-        IsFpsAvailable = Engine.Rtss.IsReady;
-        BuildLocalizedOptions();
-
+        IsLoading = true;
         var firstRun = !ConfigService.Exists;
         // A session that never got to its restore (the app died, the PC lost power): undo it before anything else.
         var recovered = false;
         try { recovered = await Task.Run(Engine.RecoverInterruptedSession); }
         catch (Exception ex) { AppLog.Write($"Recuperação: {ex.Message}"); }
-        await ReloadAsync();
+        await ReloadAsync(initial);
         if (!ShowRestoreWarning() && recovered) SetStatus(LocalizationService.Get("SessionRecovered"), InfoBarSeverity.Warning);
         // Save the detected defaults so the tray/shortcut work right away.
         if (firstRun && HasMonitors) TrySave(BuildConfig());
@@ -200,12 +197,13 @@ public partial class MainViewModel : ObservableObject
         RefreshConsoleTexts();
     }
 
-    private void BuildLocalizedOptions()
+    private void BuildLocalizedOptions(AppConfig? saved = null)
     {
-        var hideValue = SelectedHideStrategy?.Value ?? "disconnect";
-        var launchValue = SelectedLaunch?.Value ?? "bigPicture";
+        var hideValue = saved?.HideStrategy ?? SelectedHideStrategy?.Value ?? "disconnect";
+        var launchValue = saved is null ? SelectedLaunch?.Value ?? "bigPicture" : CustomApp.LaunchValue(saved, _customApps);
         var fpsValue = SelectedFps?.Value ?? "0";
-        var audioValue = SelectedAudio?.Value ?? "";
+        var audioValue = saved is null ? SelectedAudio?.Value ?? ""
+            : saved.AudioAutoSwitch ? ConsoleEngine.AudioOnConnectId : saved.AudioDeviceId ?? "";
         var wasApplying = _applying;
         _applying = true;
         try
@@ -311,11 +309,12 @@ public partial class MainViewModel : ObservableObject
 
     private sealed record LoadedMonitor(MonitorInfo Info, List<DisplayModeOption> Modes);
 
-    private sealed record LoadResult(AppConfig Config, List<LoadedMonitor> Monitors, List<AudioDevice> Audio, string? Warning);
+    private sealed record LoadResult(AppConfig Config, List<LoadedMonitor> Monitors, List<AudioDevice> Audio,
+        PlayniteLocation Playnite, bool FpsAvailable, string? Warning);
 
-    private static LoadResult LoadData(ConsoleEngine engine)
+    private static LoadResult LoadData(ConsoleEngine engine, ConfigRead? initial)
     {
-        var config = ConfigService.Load(out var warningKey);
+        var (config, warningKey) = initial ?? ConfigService.Read();
         string? error = warningKey is null ? null : LocalizationService.Get(warningKey);
         var monitors = new List<LoadedMonitor>();
         try
@@ -347,15 +346,15 @@ public partial class MainViewModel : ObservableObject
         }
 
         AppLog.Write($"Carregado: {monitors.Count} telas ({string.Join(", ", monitors.Select(m => $"{m.Info.Name}={m.Info.FriendlyName}{(m.Info.IsActive ? "" : " [off]")}"))}), {audio.Count} saídas de áudio");
-        return new LoadResult(config, monitors, audio, error);
+        return new LoadResult(config, monitors, audio, LaunchService.LocatePlaynite(config.PlaynitePath), engine.Rtss.IsReady, error);
     }
 
-    private async Task ReloadAsync()
+    private async Task ReloadAsync(ConfigRead? initial = null)
     {
         IsLoading = true;
         try
         {
-            var data = await Task.Run(() => LoadData(Engine));
+            var data = await Task.Run(() => LoadData(Engine, initial));
             Apply(data);
             _launcherTilesReady = true;
         }
@@ -372,18 +371,18 @@ public partial class MainViewModel : ObservableObject
         {
             var config = data.Config;
             _loadedConfig = config;
+            _playnite = data.Playnite;
+            IsPlayniteAvailable = _playnite.Executable is not null;
+            PlaynitePath = config.PlaynitePath ?? "";
+            OnPropertyChanged(nameof(PlaynitePathText));
+            IsFpsAvailable = data.FpsAvailable;
+            _availableAudioDevices = data.Audio;
+            LoadCustomApps(config);
+            BuildLocalizedOptions(config);
             // No saved choice: show the language the app resolved at startup, not the first option.
             SelectedLanguage = LanguageOptions.FirstOrDefault(x => x.Value == config.AppLanguage)
                                ?? LanguageOptions.FirstOrDefault(x => x.Value == LocalizationService.Language);
             ApplyMonitors(config, data.Monitors);
-            ApplyAudio(config, data.Audio);
-
-            SelectedHideStrategy = HideStrategies.FirstOrDefault(s => s.Value == config.HideStrategy) ?? HideStrategies[0];
-            PlaynitePath = config.PlaynitePath ?? "";
-            LoadCustomApps(config);
-            IsPlayniteAvailable = Engine.Launch.IsPlayniteAvailable();
-            BuildLocalizedOptions();
-            SelectedLaunch = LaunchOptions.FirstOrDefault(o => o.Value == LaunchValueOf(config)) ?? LaunchOptions[0];
             ApplyTv(config.Tv);
             HdrEnable = config.HdrEnable;
             VrrEnable = config.VrrEnable;
@@ -581,18 +580,6 @@ public partial class MainViewModel : ObservableObject
         if (oldValue is not null) oldValue.IsSelected = false;
         if (newValue is not null) newValue.IsSelected = true;
         OnPropertyChanged(nameof(HasSelectedMonitor));
-    }
-
-    private void ApplyAudio(AppConfig config, List<AudioDevice> devices)
-    {
-        _availableAudioDevices = devices;
-
-        if (config.AudioAutoSwitch)
-            BuildAudioOptions(ConsoleEngine.AudioOnConnectId);
-        else if (!string.IsNullOrWhiteSpace(config.AudioDeviceId))
-            BuildAudioOptions(config.AudioDeviceId);
-        else
-            BuildAudioOptions("");
     }
 
     private void OnRoleChanged(MonitorRowViewModel source)

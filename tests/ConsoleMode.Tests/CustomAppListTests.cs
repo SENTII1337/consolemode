@@ -5,6 +5,24 @@ namespace ConsoleMode.Tests;
 
 public class CustomAppListTests
 {
+    [Theory]
+    [InlineData("customApp", "2", "customApp:2")]
+    [InlineData("customApp", "9", "customApp:1")]
+    [InlineData("playnite", "2", "playnite")]
+    public void Reload_uses_the_saved_launcher_even_when_another_tile_was_selected(string mode, string id, string expected)
+    {
+        var config = new AppConfig
+        {
+            FullscreenMode = mode, CustomAppId = id,
+            CustomApps = [new() { Id = "1", Path = "a.exe" }, new() { Id = "2", Path = "b.exe" }]
+        };
+        Assert.Equal(expected, CustomApp.LaunchValue(config, CustomApp.Entries(config)));
+    }
+
+    [Fact]
+    public void Missing_custom_apps_do_not_invent_a_tile() =>
+        Assert.Equal(CustomApp.Mode, CustomApp.LaunchValue(new AppConfig { FullscreenMode = CustomApp.Mode }, []));
+
     [Fact]
     public void Each_custom_app_has_its_own_launcher_value()
     {

@@ -43,6 +43,11 @@ public static class CustomApp
     public static CustomAppEntry? Selected(IReadOnlyList<CustomAppEntry> entries, string? id) =>
         entries.FirstOrDefault(e => e.Id == id) ?? entries.FirstOrDefault();
 
+    /// <summary>Resolve the saved selection before rebuilding the picker can change its current item.</summary>
+    internal static string LaunchValue(AppConfig config, IReadOnlyList<CustomAppEntry> entries) =>
+        config.FullscreenMode == Mode && Selected(entries, config.CustomAppId) is { } app
+            ? EntryMode(app.Id) : config.FullscreenMode;
+
     /// <summary>
     /// A launched exe that is gone after handing off to another program (a launcher stub, a script): the program it
     /// started that is still running, followed from parent to child. Console helpers that come with any program

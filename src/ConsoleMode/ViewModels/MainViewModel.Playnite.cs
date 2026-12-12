@@ -10,6 +10,7 @@ namespace ConsoleMode.ViewModels;
 public partial class MainViewModel
 {
     [ObservableProperty] private string _playnitePath = "";
+    private PlayniteLocation _playnite;
 
     public bool HasPlaynitePath => !string.IsNullOrWhiteSpace(PlaynitePath);
 
@@ -18,10 +19,10 @@ public partial class MainViewModel
         get
         {
             if (HasPlaynitePath)
-                return PlaynitePaths.ResolveCustom(PlaynitePath) is null
+                return !_playnite.IsCustom
                     ? LocalizationService.Get("PlaynitePathInvalid", PlaynitePath)
                     : PlaynitePath;
-            return Engine.Launch.GetPlaynitePath() is { } found
+            return _playnite.Executable is { } found
                 ? LocalizationService.Get("PlaynitePathDetected", found)
                 : LocalizationService.Get("PlaynitePathMissing");
         }
@@ -30,12 +31,12 @@ public partial class MainViewModel
     partial void OnPlaynitePathChanged(string value)
     {
         Engine.Launch.CustomPlaynitePath = value;
+        if (!_applying) _playnite = LaunchService.LocatePlaynite(value);
         OnPropertyChanged(nameof(HasPlaynitePath));
         OnPropertyChanged(nameof(PlaynitePathText));
-        _launchLogos.Remove("playnite");
         if (_applying) return;
         // The launcher list only offers Playnite when it can be found.
-        IsPlayniteAvailable = Engine.Launch.IsPlayniteAvailable();
+        IsPlayniteAvailable = _playnite.Executable is not null;
         BuildLocalizedOptions();
         SaveQuietly();
     }

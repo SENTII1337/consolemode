@@ -70,8 +70,9 @@ public partial class App : Application
         {
             AppPaths.Initialize();
             CursorHider.RecoverAfterCrash();
+            var initial = ConfigService.Read();
             LocalizationService.SetLanguage(LocalizationService.ResolveInitial(
-                ConfigService.Load().AppLanguage, StartupService.ReadInstallerLanguage(), CultureInfo.CurrentUICulture.Name));
+                initial.Settings.AppLanguage, StartupService.ReadInstallerLanguage(), CultureInfo.CurrentUICulture.Name));
             ControllerInput.Warmup();
             ProtocolService.EnsureRegistered();
             // A protocol URI can contain arbitrary query parameters. Log only the resolved action.
@@ -99,12 +100,12 @@ public partial class App : Application
             if (!autoStart && !trayOnly)
             {
                 // The opening covers the loading; it fades out once InitializeAsync is done.
-                ViewModel.BeginIntro();
+                ViewModel.BeginIntro(initial.Settings);
                 _window.Activate();
             }
             try
             {
-                await ViewModel.InitializeAsync(interactive: !autoStart && !trayOnly);
+                await ViewModel.InitializeAsync(initial, interactive: !autoStart && !trayOnly);
             }
             finally
             {

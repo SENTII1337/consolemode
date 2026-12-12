@@ -92,10 +92,12 @@ public sealed class LaunchService
     /// <summary>User-chosen Playnite folder or exe (portable installs); tried before auto-detection.</summary>
     public string CustomPlaynitePath { get; set; } = "";
 
-    public string? GetPlaynitePath()
-    {
-        if (PlaynitePaths.ResolveCustom(CustomPlaynitePath) is { } custom) return custom;
+    public string? GetPlaynitePath() => LocatePlaynite(CustomPlaynitePath).Executable;
 
+    internal static PlayniteLocation LocatePlaynite(string? chosen) => PlaynitePaths.Locate(chosen, DetectPlaynite);
+
+    private static string? DetectPlaynite()
+    {
         var candidates = new List<string>();
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         if (!string.IsNullOrWhiteSpace(local))
