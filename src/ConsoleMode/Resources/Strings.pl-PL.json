@@ -367,6 +367,7 @@
   "UpdateAssetMissing": "To wydanie nie zawiera pliku z możliwością weryfikacji dla tego rodzaju instalacji.",
   "UpdateHashMismatch": "Suma SHA-256 pobranego pliku nie zgadza się z sumą opublikowaną przez GitHub.",
   "RtssRestorePending": "Nie udało się potwierdzić poprzedniego limitu FPS. Sprawdź RTSS i wybierz „Przywróć konfigurację” w zasobniku, aby spróbować ponownie.",
+  "VideoRestorePending": "Nie udało się przywrócić części ustawień obrazu. Aby spróbować ponownie, wybierz „{0}” w zasobniku.",
   "RestoreSuccess": "Przywrócono poprzednią konfigurację ekranów.",
   "SessionRecovered": "Poprzednia sesja nie zakończyła się prawidłowo — aplikacja lub PC zostały wyłączone w jej trakcie. Przywrócono ekrany, dźwięk, ikony i położenie wskaźnika.",
   "SessionJournalFailed": "Nie udało się zapisać dziennika sesji w folderze danych ({0}). Bez niego przywrócenie po awarii byłoby niemożliwe, dlatego niczego nie zmieniono.",

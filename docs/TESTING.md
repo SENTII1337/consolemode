@@ -36,6 +36,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Iniciar e encerrar o Afterburner enquanto o contador está visível. Verificar sobreposição, inclusive em 4K a 120 Hz, e se o OSD do Afterburner volta após a sessão.
 - [ ] Fechar o RTSS durante uma leitura. Conferir que a sessão continua e a restauração não trava. Medir a atividade da thread do OSD com e sem o Afterburner.
 
+## VRR após uma interrupção
+
+- [ ] Registrar o estado inicial da opção VRR e das outras preferências gráficas do Windows. Repetir com VRR ligado, desligado e, se disponível, sem valor definido.
+- [ ] Abrir uma sessão com VRR, alterar outra preferência gráfica pelo Windows, interromper somente o Console Mode e reabrir. Conferir que volta o estado anterior do VRR e que a outra preferência permanece.
+- [ ] Selecionar manualmente VRR desligado durante a sessão. Voltar ao PC e confirmar que o app não substitui essa escolha. Confirmar que `vrr_backup.json` é removido após a restauração.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

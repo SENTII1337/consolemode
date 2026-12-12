@@ -371,6 +371,7 @@ public sealed partial class ConsoleEngine
         Rdr2.RequestRestore();
         if (!State.IsActive)
         {
+            Video.RestoreVrr();
             OnUi(() => FocusMode.Restore());
             OnUi(BlackCurtain.Close);
             Rtss.Restore(State);
@@ -386,7 +387,7 @@ public sealed partial class ConsoleEngine
             ReturnJoyChromiumToWindow();
             OnUi(BlackCurtain.Close);
             Video.RestoreHdr(State);
-            Video.RestoreVrr(State);
+            Video.RestoreVrr();
             Thread.Sleep(800);
             var restore = Monitors.RestoreBackup(State);
             if (!restore.Success)
@@ -578,6 +579,7 @@ public sealed partial class ConsoleEngine
         var journal = SessionJournal.Read(AppPaths.SessionJournalFile);
         if (journal is null)
         {
+            Video.RestoreVrr();
             // RTSS can still need a retry after the display journal was cleared.
             Rtss.Restore(State);
             // A file that can't be read can't be used either: drop it so it doesn't come back every start.
@@ -587,6 +589,7 @@ public sealed partial class ConsoleEngine
 
         if (!SessionJournal.ShouldRecover(journal))
         {
+            Video.RestoreVrr();
             Rtss.Restore(State);
             // A screen that never comes back (a TV unplugged for good) must not restore the desk on every start.
             AppLog.Write($"Recuperação: desistindo depois de {journal.RecoveryAttempts} tentativas; diário apagado");

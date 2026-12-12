@@ -149,6 +149,8 @@ Enable HDR on the focus monitor while console mode is active. It is turned back 
 
 ### VRR
 
+If Console Mode enables Windows VRR, it records the previous state in `vrr_backup.json` before the change. It restores that preference on exit or restart and preserves unrelated DirectX changes. It leaves an already enabled option alone.
+
 Console Mode can toggle the Windows VRR optimize setting. For best results, also enable VRR / G-SYNC / FreeSync in your **GPU control panel** (NVIDIA or AMD).
 
 ### FPS limit (RTSS)

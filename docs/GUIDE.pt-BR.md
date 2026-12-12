@@ -149,6 +149,8 @@ Ativa HDR no monitor de foco enquanto o modo console estiver ligado. Ao sair, o 
 
 ### VRR
 
+Quando o Console Mode ativa o VRR do Windows, registra o estado anterior em `vrr_backup.json` antes da alteração. Ao sair ou reabrir, restaura essa preferência e preserva as demais alterações do DirectX. Se o VRR já estiver ligado, nada muda.
+
 O Console Mode pode alterar a opção de VRR do Windows. Para melhor resultado, ligue também VRR / G-SYNC / FreeSync no **painel do driver da GPU** (NVIDIA ou AMD).
 
 ### Limite de FPS (RTSS)

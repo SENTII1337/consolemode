@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Restaurar a opção de VRR do Windows após uma queda, inclusive quando a opção não existia. Preservar alterações nas outras preferências do DirectX e evitar valores ambíguos. (PR pendente)
+
 - Validar o formato da memória compartilhada do RTSS antes de acessar o contador. Reduzir as consultas quando o Afterburner estiver ausente e eliminar alocações a cada leitura. (PR pendente)
 
 - Guardar o limite de FPS e o estado do limitador do RTSS até confirmar os dois, inclusive após alteração parcial ou reinício. Avisar quando a restauração falhar e permitir nova tentativa pela bandeja. (PR pendente)

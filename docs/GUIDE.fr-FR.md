@@ -141,6 +141,8 @@ Active le HDR sur l'écran de jeu tant que le mode console est actif. Il est dé
 
 ### VRR
 
+Avant d’activer le VRR de Windows, Console Mode enregistre l’état précédent dans `vrr_backup.json`. À la fermeture ou au prochain démarrage, il rétablit ce réglage et préserve les autres modifications de DirectX. Si le VRR était déjà actif, il le laisse tel quel.
+
 Console Mode peut activer ou désactiver le paramètre Windows de fréquence d'actualisation variable (VRR). Pour de meilleurs résultats, activez aussi VRR / G-SYNC / FreeSync dans le **panneau de configuration du GPU** (NVIDIA ou AMD).
 
 ### Limite de FPS (RTSS)

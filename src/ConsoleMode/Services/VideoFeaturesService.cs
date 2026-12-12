@@ -62,13 +62,20 @@ public sealed class VideoFeaturesService
 
     public bool IsHdrOn(string monitorName) => CcdHelper.GetHdrStatus(monitorName) == 2;
 
+    private const string GlobalSettings = "DirectXUserGlobalSettings";
+    private VrrSession? _vrr;
+    private VrrSession Vrr => _vrr ??= new VrrSession(
+        Path.Combine(AppPaths.DataDir, "vrr_backup.json"), ReadVrr, ReplaceVrr);
+
+    public bool VrrRestorePending { get; private set; }
+
     public bool EnableVrr(ConsoleRuntimeState state)
     {
-        if (IsVrrEnabled()) return true;
         try
         {
-            SetVrr(true);
-            state.VrrApplied = true;
+            Vrr.Enable();
+            state.VrrApplied = Vrr.HasBackup;
+            VrrRestorePending = false;
             return true;
         }
         catch (Exception ex)
@@ -78,40 +85,41 @@ public sealed class VideoFeaturesService
         }
     }
 
-    public void RestoreVrr(ConsoleRuntimeState state)
-    {
-        if (!state.VrrApplied) return;
-        try { SetVrr(false); } catch { /* ignore */ }
-        state.VrrApplied = false;
-    }
-
-    private static string GetVrrSetting()
+    public void RestoreVrr()
     {
         try
         {
-            using var key = Registry.CurrentUser.OpenSubKey(VrrKey);
-            return key?.GetValue("DirectXUserGlobalSettings") as string ?? "";
+            Vrr.Restore();
+            VrrRestorePending = false;
         }
-        catch
+        catch (Exception ex)
         {
-            return "";
+            VrrRestorePending = true;
+            AppLog.Write($"VRR: restauração pendente: {ex.Message}");
         }
     }
 
-    private static bool IsVrrEnabled() => GetVrrSetting().Contains("VRROptimizeEnable=1", StringComparison.Ordinal);
+    private static string? ReadVrr()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(VrrKey);
+        return ReadPreferences(key);
+    }
 
-    private static void SetVrr(bool enabled)
+    private static string? ReadPreferences(RegistryKey? key)
+    {
+        if (key?.GetValue(GlobalSettings, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not { } value)
+            return null;
+        if (value is not string text || key.GetValueKind(GlobalSettings) != RegistryValueKind.String)
+            throw new InvalidDataException("Tipo de preferências do DirectX desconhecido.");
+        return text;
+    }
+
+    private static void ReplaceVrr(string? expected, string? next)
     {
         using var key = Registry.CurrentUser.CreateSubKey(VrrKey);
-        var current = GetVrrSetting();
-        var flag = enabled ? "1" : "0";
-        string next;
-        if (current.Contains("VRROptimizeEnable=", StringComparison.Ordinal))
-            next = System.Text.RegularExpressions.Regex.Replace(current, @"VRROptimizeEnable=\d", $"VRROptimizeEnable={flag}");
-        else if (string.IsNullOrWhiteSpace(current))
-            next = $"VRROptimizeEnable={flag};";
-        else
-            next = current.TrimEnd().EndsWith(';') ? $"{current}VRROptimizeEnable={flag};" : $"{current};VRROptimizeEnable={flag};";
-        key.SetValue("DirectXUserGlobalSettings", next);
+        if (ReadPreferences(key) != expected)
+            throw new IOException("As preferências do DirectX mudaram durante a gravação.");
+        if (next is null) key.DeleteValue(GlobalSettings, throwOnMissingValue: false);
+        else key.SetValue(GlobalSettings, next, RegistryValueKind.String);
     }
 }

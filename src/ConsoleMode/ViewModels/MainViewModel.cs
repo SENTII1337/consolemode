@@ -142,6 +142,7 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex) { AppLog.Write($"Recuperação: {ex.Message}"); }
         await ReloadAsync();
         if (recovered) SetStatus(LocalizationService.Get("SessionRecovered"), InfoBarSeverity.Warning);
+        if (Engine.Video.VrrRestorePending) SetStatus(LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup")), InfoBarSeverity.Warning);
         if (Engine.Rtss.RestorePending) SetStatus(LocalizationService.Get("RtssRestorePending"), InfoBarSeverity.Warning);
         if (Engine.FocusMode.LastErrorKey is { } focusRecoveryWarning)
             SetStatus(LocalizationService.Get(focusRecoveryWarning), InfoBarSeverity.Warning);
@@ -863,6 +864,7 @@ public partial class MainViewModel : ObservableObject
         await ReloadAsync();
         if (restored && Engine.Rdr2.IsRestorePending)
             SetStatus(LocalizationService.Get("Rdr2RestorePending"), InfoBarSeverity.Warning);
+        if (Engine.Video.VrrRestorePending) SetStatus(LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup")), InfoBarSeverity.Warning);
         if (Engine.Rtss.RestorePending) SetStatus(LocalizationService.Get("RtssRestorePending"), InfoBarSeverity.Warning);
         if (restored && Engine.FocusMode.LastErrorKey is { } focusWarning)
             SetStatus(LocalizationService.Get(focusWarning), InfoBarSeverity.Warning);

@@ -141,6 +141,8 @@ Aktiviert HDR auf dem Gaming-Bildschirm, solange der Konsolenmodus aktiv ist. Be
 
 ### VRR
 
+Wenn Console Mode Windows-VRR aktiviert, speichert die App den vorherigen Zustand zuerst in `vrr_backup.json`. Beim Beenden oder Neustart stellt sie ihn wieder her und behält andere DirectX-Änderungen bei. Bereits aktives VRR bleibt unverändert.
+
 Console Mode kann die Windows-Einstellung zur VRR-Optimierung umschalten. Für beste Ergebnisse aktivierst du VRR / G-SYNC / FreeSync zusätzlich in der **Systemsteuerung deiner Grafikkarte** (NVIDIA oder AMD).
 
 ### FPS-Begrenzung (RTSS)

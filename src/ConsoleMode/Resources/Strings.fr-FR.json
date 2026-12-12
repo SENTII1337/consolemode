@@ -367,6 +367,7 @@
   "UpdateAssetMissing": "Cette version ne contient pas de fichier vérifiable pour ce type d'installation.",
   "UpdateHashMismatch": "Le SHA-256 du fichier téléchargé ne correspond pas à l'empreinte publiée par GitHub.",
   "RtssRestorePending": "Impossible de confirmer la limite de FPS initiale. Vérifiez RTSS et sélectionnez « Restaurer la configuration » dans la zone de notification pour réessayer.",
+  "VideoRestorePending": "Certains réglages vidéo n’ont pas pu être rétablis. Choisissez « {0} » dans la zone de notification pour réessayer.",
   "RestoreSuccess": "Vos écrans sont revenus à la normale.",
   "SessionRecovered": "La dernière session ne s'est pas terminée correctement (l'application s'est fermée ou le PC s'est éteint en cours de route). Vos écrans, le son, les icônes et le pointeur ont été restaurés.",
   "SessionJournalFailed": "Impossible d'écrire le journal de session dans le dossier de données ({0}). Sans lui, il n'y aurait aucun retour possible après un plantage ; rien n'a donc été modifié.",
