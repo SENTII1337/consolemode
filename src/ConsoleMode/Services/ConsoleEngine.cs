@@ -826,6 +826,7 @@ public sealed partial class ConsoleEngine
     internal void SelectOutput(string friendlyId)
     {
         Audio.SetOutput(friendlyId);
+        if (!State.IsActive) return;
         State.AudioDeviceId = friendlyId;
         _audioWatch = null;
     }

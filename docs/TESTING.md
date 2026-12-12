@@ -225,6 +225,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] No menu fora de uma sessão, mudar a resolução de um monitor secundário. Confirmar que o primário e as posições foram mantidos. Voltar manualmente à resolução inicial.
 - [ ] Durante a sessão, escolher outro modo e encerrar. Conferir que o modo original persiste após novo login e que o monitor secundário não mudou de função.
 
+## Volume do menu e troca de saída
+
+- [ ] Silenciar a saída no Windows, abrir o menu do jogo e verificar a indicação de mudo. Pressionar X/Quadrado na linha de volume uma vez para voltar a ouvir no mesmo nível.
+- [ ] Com volume baixo, ajustar rapidamente pelo direcional e acionar mudo no final. Fechar e reabrir o menu. Verificar no Windows que o nível final e o mudo coincidem com o menu.
+- [ ] Usar duas saídas com nomes iguais ou desconectar o HDMI durante o ajuste. Verificar que o outro dispositivo não herda um volume pendente. Se a leitura falhar, o nível desconhecido não deve virar 5% ao tocar no controle.
+- [ ] Repetir fora da sessão, mudar a saída padrão no Windows e reabrir o menu. Conferir que a nova saída e o mudo reais aparecem.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

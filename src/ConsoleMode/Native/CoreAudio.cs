@@ -94,23 +94,16 @@ internal static class CoreAudio
         finally { Release(policy); }
     }
 
-    /// <summary>Master volume from 0 to 100.</summary>
-    public static int GetVolumePercent(string endpointId) =>
-        WithVolume(endpointId, v => (int)Math.Round(v.GetMasterVolumeLevelScalar() * 100));
+    public static (int Percent, bool Muted) ReadVolume(string endpointId) =>
+        WithVolume(endpointId, v => ((int)Math.Round(v.GetMasterVolumeLevelScalar() * 100), v.GetMute()));
 
-    public static void SetVolumePercent(string endpointId, int percent) =>
-        WithVolume(endpointId, v =>
+    public static void WriteVolume(VolumeChange change) =>
+        WithVolume(change.Endpoint, v =>
         {
             var context = Guid.Empty;
-            v.SetMasterVolumeLevelScalar(Math.Clamp(percent, 0, 100) / 100f, ref context);
-            return 0;
-        });
-
-    public static void SetMute(string endpointId, bool mute) =>
-        WithVolume(endpointId, v =>
-        {
-            var context = Guid.Empty;
-            v.SetMute(mute, ref context);
+            if (change.Percent is { } percent)
+                v.SetMasterVolumeLevelScalar(Math.Clamp(percent, 0, 100) / 100f, ref context);
+            v.SetMute(change.Muted, ref context);
             return 0;
         });
 

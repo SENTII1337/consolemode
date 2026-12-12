@@ -54,20 +54,22 @@ public sealed class AudioService
         finally { ClearCache(); }
     }
 
-    /// <summary>Output volume from 0 to 100, or null when it can't be read.</summary>
-    public int? GetVolumePercent(string friendlyId) => CoreAudio.GetVolumePercent(ResolveEndpoint(friendlyId).Id);
-
-    /// <summary>Sets the volume and unmutes, like turning the knob.</summary>
-    public void SetVolumePercent(string friendlyId, int percent)
+    /// <summary>Read the live Windows default and use its native endpoint for the
+    /// entire adjustment, even if another output has the same friendly name.</summary>
+    internal (string? Name, string? Endpoint, int Percent, bool Muted) ReadMenuVolume()
     {
-        var endpointId = ResolveEndpoint(friendlyId).Id;
-        CoreAudio.SetVolumePercent(endpointId, percent);
-        CoreAudio.SetMute(endpointId, false);
-    }
-
-    public void SetMute(string friendlyId, bool mute)
-    {
-        CoreAudio.SetMute(ResolveEndpoint(friendlyId).Id, mute);
+        var inventory = Snapshot(forceRefresh: true);
+        var name = inventory?.Devices.FirstOrDefault(d => d.IsDefault)?.Name;
+        if (inventory?.Defaults.Console is { Length: > 0 } endpoint)
+        {
+            try
+            {
+                var level = CoreAudio.ReadVolume(endpoint);
+                return (name, endpoint, level.Percent, level.Muted);
+            }
+            catch (Exception ex) { AppLog.Write($"Áudio: leitura do volume indisponível ({ex.GetType().Name})"); }
+        }
+        return (name, null, -1, false);
     }
 
     private (AudioDevice Device, string Id) ResolveEndpoint(string friendlyId)

@@ -44,6 +44,7 @@
     <Compile Include="../../src/ConsoleMode/Services/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../../src/ConsoleMode/Services/LogFile.cs" Link="LogFile.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionMenuMath.cs" Link="SessionMenuMath.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/VolumeUpdates.cs" Link="VolumeUpdates.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionMenuTour.cs" Link="SessionMenuTour.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ConsoleTour.cs" Link="ConsoleTour.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ConsoleNavigation.cs" Link="ConsoleNavigation.cs" />

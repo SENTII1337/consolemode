@@ -17,6 +17,10 @@ namespace ConsoleMode.ViewModels;
 public partial class MainViewModel
 {
     private SessionMenuWindow? _sessionMenu;
+    private readonly VolumeUpdates _volumeWrites = new(CoreAudio.WriteVolume);
+    private string? _volumeEndpoint;
+    private int _volumeRevision;
+    private int _sessionRead;
     private DispatcherQueueTimer? _sessionClockTimer;
     private string _sessionPickerKey = "";
 
@@ -102,7 +106,15 @@ public partial class MainViewModel
             _sessionMenu = null;
             return;
         }
-        _sessionMenu.Closed += (_, _) => { _sessionMenu = null; IsSessionMenuOpen = false; StopSessionClock(); DropSessionTour(); };
+        _sessionMenu.Closed += (_, _) =>
+        {
+            _sessionRead++;
+            _sessionMenu = null;
+            IsSessionMenuOpen = false;
+            StopSessionClock();
+            DropSessionTour();
+        };
+        ResetMenuVolume();
         IsSessionMenuOpen = true;
         IsSessionPickerOpen = false;
         ControlFsInstalled = ControlFsService.FindExe() is not null;
@@ -200,27 +212,41 @@ public partial class MainViewModel
         };
     }
 
-    private string? SessionAudioId => string.IsNullOrWhiteSpace(Engine.State.AudioDeviceId) ? Engine.Audio.GetDefaultId() : Engine.State.AudioDeviceId;
+    private void ResetMenuVolume()
+    {
+        _volumeRevision++;
+        _volumeEndpoint = null;
+        VolumePercent = -1;
+        IsMuted = false;
+        SessionAudioText = "";
+    }
 
     private async Task LoadSessionValuesAsync()
     {
+        if (!IsSessionMenuOpen) return;
+        var read = ++_sessionRead;
+        var revision = _volumeRevision;
         var state = Engine.State;
         var focus = SessionMonitorName;
-        var (mode, hdr, audioName, volume) = await Task.Run(() =>
+        await _volumeWrites.Idle;
+        if (read != _sessionRead) return;
+        var (mode, hdr, audio) = await Task.Run(() =>
         {
             var current = NativeWindows.GetCurrentDisplayMode(focus);
             var modeText = current is null ? "" : $"{current.Width} × {current.Height} @ {current.Frequency} Hz";
             var hdrOn = Engine.Video.IsHdrOn(focus);
-            var id = SessionAudioId;
-            var name = Engine.Audio.GetDevices().FirstOrDefault(d => d.FriendlyId == id)?.Name ?? LocalizationService.Get("AudioNoChange");
-            int? vol = null;
-            try { if (id is not null) vol = Engine.Audio.GetVolumePercent(id); } catch { /* audio optional */ }
-            return (modeText, hdrOn, name, vol);
+            return (modeText, hdrOn, Engine.Audio.ReadMenuVolume());
         });
+        if (read != _sessionRead) return;
         SessionModeText = mode;
         SessionHdrOn = hdr;
-        SessionAudioText = audioName;
-        VolumePercent = volume ?? -1;
+        SessionAudioText = audio.Name ?? LocalizationService.Get("AudioNoChange");
+        if (revision == _volumeRevision || _volumeEndpoint != audio.Endpoint)
+        {
+            _volumeEndpoint = audio.Endpoint;
+            VolumePercent = audio.Percent;
+            IsMuted = audio.Muted;
+        }
         SessionFpsText = state.FpsLimit > 0 ? $"{state.FpsLimit} FPS" : LocalizationService.Get("FpsNoLimit");
         SessionOverlayText = FpsOverlayShortName;
         OnPropertyChanged(nameof(IsFpsMenuAvailable));
@@ -231,28 +257,31 @@ public partial class MainViewModel
     /// <summary>Left/Right on the volume row.</summary>
     public void ChangeVolume(int direction)
     {
-        if (IsSessionMenuBusy || SessionAudioId is not { } id) return;
-        var next = SessionMenuMath.StepVolume(Math.Max(VolumePercent, 0), direction);
+        if (!IsSessionMenuOpen || IsSessionMenuBusy || VolumePercent < 0 || _volumeEndpoint is not { } id) return;
+        var next = SessionMenuMath.StepVolume(VolumePercent, direction);
+        if (next == VolumePercent && !IsMuted) return;
         VolumePercent = next;
         IsMuted = false;
-        _ = Task.Run(() =>
-        {
-            try { Engine.Audio.SetVolumePercent(id, next); }
-            catch (Exception ex) { AppLog.Write($"Volume: {ex.Message}"); }
-        });
+        _ = WriteVolumeAsync(new(id, next, false));
     }
 
     [RelayCommand]
     private void ToggleMute()
     {
-        if (IsSessionMenuBusy || SessionAudioId is not { } id) return;
+        if (!IsSessionMenuOpen || IsSessionMenuBusy || _volumeEndpoint is not { } id) return;
         IsMuted = !IsMuted;
-        var muted = IsMuted;
-        _ = Task.Run(() =>
-        {
-            try { Engine.Audio.SetMute(id, muted); }
-            catch (Exception ex) { AppLog.Write($"Mudo: {ex.Message}"); }
-        });
+        _ = WriteVolumeAsync(new(id, null, IsMuted));
+    }
+
+    private async Task WriteVolumeAsync(VolumeChange change)
+    {
+        var revision = ++_volumeRevision;
+        var error = await _volumeWrites.Schedule(change);
+        if (error is null || revision != _volumeRevision) return;
+        AppLog.Write($"Volume: falha ao ajustar a saída ({error.GetType().Name})");
+        if (!IsSessionMenuOpen) return;
+        ResetMenuVolume();
+        await LoadSessionValuesAsync();
     }
 
     [RelayCommand]
@@ -274,8 +303,7 @@ public partial class MainViewModel
                 break;
             case "audio":
                 title = LocalizationService.Get("AudioOutputCard");
-                var id = SessionAudioId;
-                options = Engine.Audio.GetDevices().Where(d => d.IsActive).Select(d => (d.Name, d.FriendlyId, d.FriendlyId == id));
+                options = Engine.Audio.GetDevices().Where(d => d.IsActive).Select(d => (d.Name, d.FriendlyId, d.IsDefault));
                 break;
             case "overlay":
                 title = LocalizationService.Get("FpsOverlayCard");
@@ -318,6 +346,7 @@ public partial class MainViewModel
         }
         IsSessionPickerOpen = false;
         var key = _sessionPickerKey;
+        if (key == "audio") ResetMenuVolume();
         var displayId = SessionMonitorId;
         var preview = IsSessionMenuPreview;
         await RunSessionActionAsync(() =>
