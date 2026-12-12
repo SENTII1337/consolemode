@@ -6,11 +6,49 @@ namespace ConsoleMode.Tests;
 public sealed class GameDisplayModeTests
 {
     private static SavedDisplayMode UHD(int hz = 120) => new() { Width = 3840, Height = 2160, Frequency = hz };
-    private static MonitorInfo Screen(int hz = 60, string name = "A", string id = "tv", bool active = true) => new()
+    private static MonitorInfo Screen(int hz = 60, string name = "A", string id = "tv", bool active = true, string path = "path") => new()
     {
-        Name = name, MonitorId = id, IsActive = active,
+        Name = name, MonitorId = id, IsActive = active, DevicePath = path,
         ActiveLayout = active ? new LayoutEntry(name, id, "", 32, 3840, 2160, hz, 0, 0) : null
     };
+
+    [Fact]
+    public void Picker_uses_the_latest_mode_on_the_original_device()
+    {
+        var reads = 0;
+        var options = GameDisplayMode.ReadOptions("tv", () => [Screen(++reads == 1 ? 60 : 120)], name =>
+        {
+            Assert.Equal("A", name);
+            return new[] { 60, 120 };
+        }, out var current);
+        Assert.Equal(120, current!.Frequency);
+        Assert.Equal([60, 120], options);
+        Assert.Equal(2, reads);
+    }
+
+    [Fact]
+    public void Inactive_or_cloned_targets_do_not_start_a_mode_scan()
+    {
+        foreach (var layout in new MonitorInfo[][] { [], [Screen(active: false)], [Screen(), Screen(id: "desk")] })
+        {
+            Assert.Empty(GameDisplayMode.ReadOptions<int>("tv", () => layout, _ => throw new Exception(), out var current));
+            Assert.Null(current);
+        }
+    }
+
+    [Fact]
+    public void Results_from_renumbered_removed_or_replaced_screens_are_discarded()
+    {
+        foreach (var after in new MonitorInfo[][] { [], [Screen(name: "B")], [Screen(id: "desk")],
+                     [Screen(path: "other")], [Screen(active: false)], [Screen(), Screen(id: "desk")] })
+        {
+            var reads = 0;
+            Assert.Empty(GameDisplayMode.ReadOptions<int>("tv", () => ++reads == 1 ? [Screen()] : after,
+                _ => [60, 120], out var current));
+            Assert.Null(current);
+            Assert.Equal(2, reads);
+        }
+    }
 
     [Theory]
     [InlineData(0, 0, 0)]

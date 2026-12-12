@@ -6,6 +6,24 @@ namespace ConsoleMode.Services;
 /// The driver may report e.g. 119 Hz after a successful 120 Hz request.</summary>
 internal static class GameDisplayMode
 {
+    /// <summary>A driver can renumber a display during enumeration. Publish only a
+    /// complete list from the same active device, with its latest mode selected.</summary>
+    internal static T[] ReadOptions<T>(string id, Func<IReadOnlyList<MonitorInfo>> read,
+        Func<string, T[]> enumerate, out LayoutEntry? current)
+    {
+        current = null;
+        var target = GameScreenReadiness.Unique(read(), id);
+        if (target is not { IsActive: true, ActiveLayout: not null }) return [];
+        var options = enumerate(target.Name);
+        var after = GameScreenReadiness.Unique(read(), id);
+        if (after is not { IsActive: true, ActiveLayout: not null }
+            || !string.Equals(target.Name, after.Name, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(target.StableId, after.StableId, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(target.DevicePath, after.DevicePath, StringComparison.OrdinalIgnoreCase)) return [];
+        current = after.ActiveLayout;
+        return options;
+    }
+
     internal static bool Valid(SavedDisplayMode mode) =>
         mode.Frequency >= 0 && (mode is { Width: > 0, Height: > 0 }
             || mode is { Width: 0, Height: 0, Frequency: > 0 });

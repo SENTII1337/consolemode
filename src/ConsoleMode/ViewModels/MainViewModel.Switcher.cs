@@ -90,20 +90,26 @@ public partial class MainViewModel
     [RelayCommand]
     private void SwitchToWindow(SwitchWindowItem? item)
     {
-        if (item is null || !IsSessionMenuOpen || !SwitcherWindows.Contains(item)) return;
+        if (item is null || !IsCurrentMenu(_sessionMenu) || IsSessionMenuBusy || !SwitcherWindows.Contains(item)) return;
         var ok = WindowSwitcher.Activate(item.Window);
         AppLog.Write($"Janelas: troca de janela => {(ok ? "ok" : "não conseguiu")}");
         if (ok) CloseSessionMenu();
-        else _ = RefreshSwitcherAsync();
+        else
+        {
+            SessionNotice = LocalizationService.Get("SessionWindowChanged");
+            _ = RefreshSwitcherAsync();
+        }
     }
 
     /// <summary>X on a card: ask the window to close, then drop its card once it is gone.</summary>
     public async Task CloseSwitcherWindowAsync(SwitchWindowItem item)
     {
-        if (!IsSessionMenuOpen || !SwitcherWindows.Contains(item)) return;
+        if (!IsCurrentMenu(_sessionMenu) || IsSessionMenuBusy || !SwitcherWindows.Contains(item)) return;
+        SessionNotice = "";
         if (!WindowSwitcher.RequestClose(item.Window))
         {
             AppLog.Write("Janelas: pedido de fechamento não enviado, atualizando a lista");
+            SessionNotice = LocalizationService.Get("SessionWindowChanged");
             await RefreshSwitcherAsync();
             return;
         }

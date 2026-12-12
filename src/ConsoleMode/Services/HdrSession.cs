@@ -18,13 +18,14 @@ internal sealed class HdrSession(string path, Func<IReadOnlyList<HdrDisplay>> ac
 
     public bool? Original { get { lock (_gate) return _original?.Enabled; } }
 
-    public void Set(string name, bool enabled)
+    public void Set(string name, bool enabled, string? expectedPath = null)
     {
         lock (_gate)
         {
             if (_original is null && File.Exists(path)) RestoreCore();
             var target = Resolve(name, null);
-            if (_original is not null && !Same(_original.DevicePath, target.DevicePath))
+            if (expectedPath is not null && !Same(expectedPath, target.DevicePath)
+                || _original is not null && !Same(_original.DevicePath, target.DevicePath))
                 throw new InvalidOperationException("A tela de jogo mudou durante a sessão.");
 
             var current = Read(target);

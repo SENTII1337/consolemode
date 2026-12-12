@@ -39,6 +39,7 @@ internal sealed class DisplayBackend
             {
                 ActiveLayout = current is null ? null : new LayoutEntry(m.GdiName, monitorId, edid.Serial,
                     current.BitsPerPel, current.Width, current.Height, current.Frequency, m.PositionX, m.PositionY, current.Orientation),
+                DevicePath = m.DevicePath,
                 Name = m.GdiName,
                 Resolution = current is not null ? $"{current.Width} X {current.Height}" : maxText.Length > 0 ? maxText : "N/A",
                 MaximumResolution = maxText,

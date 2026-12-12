@@ -246,6 +246,15 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Abrir e fechar rapidamente o menu com várias janelas de teste enquanto os ícones carregam. Verificar que não aparecem cartões antigos, o foco continua utilizável e as imagens podem ser liberadas após fechar o menu.
 - [ ] Conferir que a troca e o fechamento não gravam o título no log e que o diagnóstico oculta títulos de registros antigos.
 
+## Listas do menu e troca de dispositivos
+
+- [ ] Abra a lista de modos numa TV com muitas resoluções. Pressione B ou Esc ainda durante a leitura. A janela deve fechar sem reabrir o seletor. Abra de novo e confira a opção atual e o foco do controle.
+- [ ] Enquanto o menu estiver ocupado, confirme que A, X, Delete e setas não atuam nas janelas ou no volume por baixo. Com a lista vazia deve aparecer um aviso, sem ficar preso no seletor.
+- [ ] Abra a lista de saídas, retire o fone USB e conecte outro do mesmo modelo. Selecionar a opção antiga deve gerar um aviso sem alterar a saída. Reabra a lista para ver as saídas atuais.
+- [ ] Com o menu fora da sessão, inicie o modo console pela bandeja. O menu antigo deve fechar. Repita restaurando o PC enquanto o menu da sessão estiver aberto.
+- [ ] Mude a numeração das telas entre a abertura do menu e a escolha de HDR ou resolução. Só a tela escolhida pode mudar. Confira o aviso se ela tiver sido desligada. Em modo duplicado, não altere um alvo ambíguo.
+- [ ] Feche uma janela por outro meio antes de ativar o cartão dela. Confira o aviso na lista atualizada. Alterne itens do contador de FPS e confira se o foco continua na mesma linha.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

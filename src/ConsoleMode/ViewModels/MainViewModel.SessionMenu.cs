@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Models;
@@ -23,8 +22,11 @@ public partial class MainViewModel
     private int _sessionRead;
     private DispatcherQueueTimer? _sessionClockTimer;
     private string _sessionPickerKey = "";
+    private string _menuMonitorId = "";
 
-    public ObservableCollection<PickerItem> SessionPickerOptions { get; } = [];
+    [ObservableProperty] private IReadOnlyList<PickerItem> _sessionPickerOptions = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasSessionNotice))] private string _sessionNotice = "";
+    public bool HasSessionNotice => SessionNotice.Length > 0;
 
     /// <summary>Row the picker focuses when it opens or is rebuilt; -1 = the selected option.</summary>
     public int SessionPickerFocusIndex { get; private set; } = -1;
@@ -64,7 +66,9 @@ public partial class MainViewModel
         : (Monitors.FirstOrDefault(m => m.Monitor.IsPrimary && m.Monitor.IsActive) ?? Monitors.FirstOrDefault(m => m.Monitor.IsActive))?.Monitor;
 
     private string SessionMonitorName => (IsConsoleActive ? Engine.State.FocusMonitor : PreviewMonitor?.Name) ?? "";
-    private string SessionMonitorId => (IsConsoleActive ? Engine.State.FocusMonitorId : PreviewMonitor?.StableId) ?? "";
+    private bool IsCurrentMenu(SessionMenuWindow? menu) =>
+        menu is { IsClosing: false } && menu == _sessionMenu && IsSessionMenuOpen
+        && !IsStarting && !IsRestoring && !IsUpdating && IsSessionMenuPreview != Engine.State.IsActive;
 
     partial void OnMenuOutsideSessionChanged(bool value)
     {
@@ -89,9 +93,10 @@ public partial class MainViewModel
     public void ToggleSessionMenu()
     {
         if (IsSessionMenuOpen) { CloseSessionMenu(); return; }
-        if (_operations.Busy || IsUpdating) return;
+        if (_operations.Busy || IsUpdating || IsSessionMenuBusy) return;
 
         IsSessionMenuPreview = !IsConsoleActive;
+        _menuMonitorId = (IsConsoleActive ? Engine.State.FocusMonitorId : PreviewMonitor?.StableId) ?? "";
         var screen = IsConsoleActive
             ? Engine.State.FocusMonitorRect
             : Engine.Monitors.GetMonitorRect(SessionMonitorName, Engine.State);
@@ -111,11 +116,16 @@ public partial class MainViewModel
             _sessionRead++;
             _sessionMenu = null;
             IsSessionMenuOpen = false;
+            IsSessionPickerOpen = false;
+            SessionPickerOptions = [];
             DropSwitcher();
             StopSessionClock();
             DropSessionTour();
         };
         ResetMenuVolume();
+        SessionNotice = "";
+        SessionModeText = "";
+        SessionHdrOn = false;
         IsSessionMenuOpen = true;
         IsSessionPickerOpen = false;
         ControlFsInstalled = ControlFsService.FindExe() is not null;
@@ -140,10 +150,11 @@ public partial class MainViewModel
     /// </summary>
     private async Task ShowSessionHintAsync()
     {
+        var started = Engine.State.SessionStartedAt;
         await Task.Delay(TimeSpan.FromSeconds(5));
         _dispatcher.TryEnqueue(() =>
         {
-            if (!IsConsoleActive || IsSessionMenuOpen || !MenuShortcutSet) return;
+            if (!IsConsoleActive || IsSessionMenuOpen || !MenuShortcutSet || Engine.State.SessionStartedAt != started) return;
             try
             {
                 var combo = MenuShortcutText;
@@ -224,21 +235,32 @@ public partial class MainViewModel
 
     private async Task LoadSessionValuesAsync()
     {
-        if (!IsSessionMenuOpen) return;
+        var menu = _sessionMenu;
+        if (!IsCurrentMenu(menu)) return;
         var read = ++_sessionRead;
+        try { await ReadMenuValuesAsync(read, menu); }
+        catch (Exception ex)
+        {
+            if (read == _sessionRead && IsCurrentMenu(menu)) MenuActionFailed(ex);
+        }
+    }
+
+    private async Task ReadMenuValuesAsync(int read, SessionMenuWindow? menu)
+    {
         var revision = _volumeRevision;
         var state = Engine.State;
-        var focus = SessionMonitorName;
+        var displayId = _menuMonitorId;
         await _volumeWrites.Idle;
-        if (read != _sessionRead) return;
+        if (read != _sessionRead || !IsCurrentMenu(menu)) return;
         var (mode, hdr, audio) = await Task.Run(() =>
         {
-            var current = NativeWindows.GetCurrentDisplayMode(focus);
-            var modeText = current is null ? "" : $"{current.Width} × {current.Height} @ {current.Frequency} Hz";
-            var hdrOn = Engine.Video.IsHdrOn(focus);
+            var screen = GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId);
+            var current = screen?.ActiveLayout;
+            var modeText = current is null ? "—" : $"{current.Width} × {current.Height} @ {current.Frequency} Hz";
+            var hdrOn = screen is { IsActive: true } && Engine.Video.ReadHdrSetting(screen.Name, screen.DevicePath) == true;
             return (modeText, hdrOn, Engine.Audio.ReadMenuVolume());
         });
-        if (read != _sessionRead) return;
+        if (read != _sessionRead || !IsCurrentMenu(menu)) return;
         SessionModeText = mode;
         SessionHdrOn = hdr;
         SessionAudioText = audio.Name ?? LocalizationService.Get("AudioNoChange");
@@ -258,7 +280,7 @@ public partial class MainViewModel
     /// <summary>Left/Right on the volume row.</summary>
     public void ChangeVolume(int direction)
     {
-        if (!IsSessionMenuOpen || IsSessionMenuBusy || VolumePercent < 0 || _volumeEndpoint is not { } id) return;
+        if (!IsCurrentMenu(_sessionMenu) || IsSessionMenuBusy || VolumePercent < 0 || _volumeEndpoint is not { } id) return;
         var next = SessionMenuMath.StepVolume(VolumePercent, direction);
         if (next == VolumePercent && !IsMuted) return;
         VolumePercent = next;
@@ -269,7 +291,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void ToggleMute()
     {
-        if (!IsSessionMenuOpen || IsSessionMenuBusy || _volumeEndpoint is not { } id) return;
+        if (!IsCurrentMenu(_sessionMenu) || IsSessionMenuBusy || _volumeEndpoint is not { } id) return;
         IsMuted = !IsMuted;
         _ = WriteVolumeAsync(new(id, null, IsMuted));
     }
@@ -280,60 +302,100 @@ public partial class MainViewModel
         var error = await _volumeWrites.Schedule(change);
         if (error is null || revision != _volumeRevision) return;
         AppLog.Write($"Volume: falha ao ajustar a saída ({error.GetType().Name})");
-        if (!IsSessionMenuOpen) return;
+        if (!IsCurrentMenu(_sessionMenu)) return;
+        SessionNotice = LocalizationService.Get("SessionActionFailed");
         ResetMenuVolume();
         await LoadSessionValuesAsync();
     }
 
-    [RelayCommand]
-    private void OpenSessionPicker(string key)
+    private static PickerItem[] PickerRows(IEnumerable<(string Text, string Value, bool Selected)> options) =>
+        options.Select(o => new PickerItem(o.Text, o.Value, o.Selected)).ToArray();
+
+    private PickerItem[] ReadModeChoices(string displayId)
     {
-        if (IsSessionMenuBusy) return;
-        var state = Engine.State;
-        var focus = SessionMonitorName;
-        IEnumerable<(string Text, string Value, bool Selected)> options;
+        var modes = GameDisplayMode.ReadOptions(displayId, Engine.Monitors.CurrentLayout,
+            NativeWindows.EnumerateDisplayModes, out var current);
+        return modes.Select(m => new PickerItem($"{m.Width} × {m.Height} @ {m.Frequency} Hz",
+            $"{m.Width}x{m.Height}@{m.Frequency}", current is not null && m.Width == current.Width
+            && m.Height == current.Height && m.Frequency == current.Frequency)).ToArray();
+    }
+
+    private PickerItem[] ReadAudioChoices()
+    {
+        var inventory = Engine.Audio.Snapshot(forceRefresh: true);
+        if (inventory is null) return [];
+        return inventory.Devices.Where(d => d.IsActive)
+            .Select(d => new PickerItem(d.Name, inventory.Find(d.FriendlyId)!.Value.Id, d.IsDefault)).ToArray();
+    }
+
+    // Keep the initiating button focusable. The busy veil absorbs other input,
+    // but closing the menu during device enumeration remains possible.
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task OpenSessionPickerAsync(string key)
+    {
+        var menu = _sessionMenu;
+        if (!IsCurrentMenu(menu) || IsSessionMenuBusy || IsSessionPickerOpen || IsSessionTourOpen) return;
+        SessionNotice = "";
+        var displayId = _menuMonitorId;
+        var fps = Engine.State.FpsLimit;
+        PickerItem[] options;
         string title;
-        switch (key)
+        try
         {
-            case "mode":
-                title = LocalizationService.Get("ResolutionRefreshCard");
-                var current = NativeWindows.GetCurrentDisplayMode(focus);
-                options = NativeWindows.EnumerateDisplayModes(focus)
-                    .Select(m => ($"{m.Width} × {m.Height} @ {m.Frequency} Hz", $"{m.Width}x{m.Height}@{m.Frequency}",
-                        current is not null && m.Width == current.Width && m.Height == current.Height && m.Frequency == current.Frequency));
-                break;
-            case "audio":
-                title = LocalizationService.Get("AudioOutputCard");
-                options = Engine.Audio.GetDevices().Where(d => d.IsActive).Select(d => (d.Name, d.FriendlyId, d.IsDefault));
-                break;
-            case "overlay":
-                title = LocalizationService.Get("FpsOverlayCard");
-                options = OverlayPickerOptions();
-                break;
-            case "fps":
-                title = LocalizationService.Get("FpsCard");
-                options = new[] { (LocalizationService.Get("FpsNoLimit"), "0", state.FpsLimit == 0) }
-                    .Concat(FpsPresets.Select(f => ($"{f} FPS", f.ToString(), state.FpsLimit == f)));
-                break;
-            case "profile" when _sessionGameId > 0:
-                title = LocalizationService.Get("GameProfileRow");
-                options = SessionProfileOptions();
-                break;
-            default:
-                return;
+            switch (key)
+            {
+                case "mode":
+                    IsSessionMenuBusy = true;
+                    title = LocalizationService.Get("ResolutionRefreshCard");
+                    options = await Task.Run(() => ReadModeChoices(displayId));
+                    break;
+                case "audio":
+                    IsSessionMenuBusy = true;
+                    title = LocalizationService.Get("AudioOutputCard");
+                    options = await Task.Run(ReadAudioChoices);
+                    break;
+                case "overlay" when IsFpsOverlayAvailable:
+                    title = LocalizationService.Get("FpsOverlayCard");
+                    options = PickerRows(OverlayPickerOptions());
+                    break;
+                case "fps" when IsFpsMenuAvailable:
+                    title = LocalizationService.Get("FpsCard");
+                    options = [new(LocalizationService.Get("FpsNoLimit"), "0", fps == 0),
+                        .. FpsPresets.Select(f => new PickerItem($"{f} FPS", f.ToString(), fps == f))];
+                    break;
+                case "profile" when _sessionGameId > 0 && !IsSessionMenuPreview:
+                    title = LocalizationService.Get("GameProfileRow");
+                    options = PickerRows(SessionProfileOptions());
+                    break;
+                default:
+                    return;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (IsCurrentMenu(menu)) MenuActionFailed(ex);
+            return;
+        }
+        finally { IsSessionMenuBusy = false; }
+
+        if (!IsCurrentMenu(menu)) return;
+        if (options.Length == 0)
+        {
+            SessionNotice = LocalizationService.Get("SessionOptionsUnavailable");
+            return;
         }
         _sessionPickerKey = key;
         SessionPickerFocusIndex = key == "overlay" ? 0 : -1;
         SessionPickerTitle = title;
-        SessionPickerOptions.Clear();
-        foreach (var (text, value, selected) in options) SessionPickerOptions.Add(new PickerItem(text, value, selected));
+        SessionPickerOptions = options;
         IsSessionPickerOpen = true;
     }
 
     [RelayCommand]
     private async Task PickSessionOptionAsync(PickerItem? item)
     {
-        if (item is null) return;
+        if (item is null || !IsCurrentMenu(_sessionMenu) || !IsSessionPickerOpen || IsSessionMenuBusy
+            || !SessionPickerOptions.Any(row => ReferenceEquals(row, item))) return;
         if (_sessionPickerKey == "overlay")
         {
             ChangeOverlaySetting(item.Value);   // the counter picker stays open
@@ -348,9 +410,9 @@ public partial class MainViewModel
         IsSessionPickerOpen = false;
         var key = _sessionPickerKey;
         if (key == "audio") ResetMenuVolume();
-        var displayId = SessionMonitorId;
+        var displayId = _menuMonitorId;
         var preview = IsSessionMenuPreview;
-        await RunSessionActionAsync(() =>
+        await RunSessionActionAsync(() => Task.Run(() =>
         {
             var state = Engine.State;
             switch (key)
@@ -368,39 +430,56 @@ public partial class MainViewModel
                     }
                     break;
                 case "audio":
-                    Engine.SelectOutput(item.Value);
+                    Engine.SelectMenuOutput(item.Value);
                     break;
                 case "fps":
                     var result = Engine.Rtss.SetLimit(int.Parse(item.Value), state);
                     if (!result.Success) throw new InvalidOperationException(result.Message);
                     break;
             }
-        });
-        await LoadSessionValuesAsync();
+        }));
     }
 
     [RelayCommand]
     private async Task ToggleSessionHdrAsync()
     {
-        var focus = SessionMonitorName;
+        var displayId = _menuMonitorId;
         var target = !SessionHdrOn;
-        await RunSessionActionAsync(() =>
+        await RunSessionActionAsync(() => Task.Run(() =>
         {
-            if (!Engine.Video.SetHdrFromMenu(focus, target, Engine.State))
-                throw new InvalidOperationException($"HDR {focus}");
-        });
-        await LoadSessionValuesAsync();
+            var screen = GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId);
+            if (screen is not { IsActive: true } || !Engine.Video.SetHdr(screen.Name, target, Engine.State, screen.DevicePath))
+                throw new InvalidOperationException("HDR indisponível na tela escolhida.");
+        }));
     }
 
-    /// <summary>Blocking engine call off the UI thread, never overlapping the session Tick.</summary>
-    private Task RunSessionActionAsync(Action action) => _operations.RunAsync(async () =>
+    private void MenuActionFailed(Exception ex)
     {
-        if (IsSessionMenuBusy || IsUpdating) return;
+        AppLog.Write($"Menu da sessão: falha na operação ({ex.GetType().Name})");
+        SessionNotice = LocalizationService.Get("SessionActionFailed");
+    }
+
+    /// <summary>Do not run a queued change from a closed menu after a tick or a restore.</summary>
+    private async Task RunSessionActionAsync(Func<Task> action)
+    {
+        var menu = _sessionMenu;
+        if (!IsCurrentMenu(menu) || IsSessionMenuBusy) return;
+        SessionNotice = "";
         IsSessionMenuBusy = true;
-        try { await Task.Run(action); }
-        catch (Exception ex) { AppLog.Write($"Menu da sessão: {ex.Message}"); }
+        try
+        {
+            await _operations.RunAsync(async () =>
+            {
+                if (IsCurrentMenu(menu)) await action();
+            });
+        }
+        catch (Exception ex)
+        {
+            if (IsCurrentMenu(menu)) MenuActionFailed(ex);
+        }
         finally { IsSessionMenuBusy = false; }
-    });
+        if (IsCurrentMenu(menu)) await LoadSessionValuesAsync();
+    }
 
     /// <summary>Whether ControlFS is installed; decides what the pinned row says. Read each time the menu opens.</summary>
     [ObservableProperty] private bool _controlFsInstalled;

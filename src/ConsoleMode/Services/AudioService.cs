@@ -30,6 +30,18 @@ public sealed class AudioService
     public IReadOnlyList<AudioDevice> GetDevices(bool forceRefresh = false) => Snapshot(forceRefresh)?.Devices ?? [];
     public string? GetDefaultId() => Snapshot()?.DefaultId;
 
+    internal string SetMenuOutput(string endpointId)
+    {
+        var friendlyId = Snapshot(forceRefresh: true)?.ActiveFriendlyId(endpointId)
+            ?? throw new InvalidOperationException("A saída escolhida não está mais disponível.");
+        try
+        {
+            CoreAudio.SetDefaults(AudioDefaults.All(endpointId));
+            return friendlyId;
+        }
+        finally { ClearCache(); }
+    }
+
     public void SetOutput(string friendlyId)
     {
         var (device, endpointId) = ResolveEndpoint(friendlyId);

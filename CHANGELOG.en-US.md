@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The session menu loads display modes and audio outputs in the background. It checks the selected device again before a change, drops stale choices and shows an error when the device or window is no longer available. (PR pending)
+
 - The window switcher rechecks the owner before switching or closing, rejects a changed close prompt and stops loading unused icons when the menu closes. Window titles are omitted from new logs and filtered from older diagnostic entries. (PR pending)
 
 - Game profiles restore their own settings only. Separate Windows audio roles and a pre-existing global RTSS cap can be recovered when a game ends. Unavailable HDR is no longer saved as off. (PR pending)

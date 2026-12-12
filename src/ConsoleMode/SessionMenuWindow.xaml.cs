@@ -36,6 +36,7 @@ public sealed partial class SessionMenuWindow : Window
     private readonly GamepadNavigator _navigator;
     private bool _editingVolume;
     private bool _closing;
+    internal bool IsClosing => _closing;
     private Control? _pickerOpener;
     private Control? _lastSidebarFocus;
     private FocusNavigationDirection _lastDirection;
@@ -86,7 +87,8 @@ public sealed partial class SessionMenuWindow : Window
                 : ViewModel.IsSessionPickerOpen ? PickerCard
                 : _lastDirection is FocusNavigationDirection.Up or FocusNavigationDirection.Down ? RegionOfFocus() : Root,
             // The tour takes every press while it is up: A next, Left/Right between stops, B leaves it.
-            Intercept = OnTourPress,
+            Intercept = action => _closing || (ViewModel.IsSessionMenuBusy
+                ? action != ControllerAction.Back : OnTourPress(action)),
             // Adjust mode on the volume row: Left/Right change it, Up/Down are swallowed.
             BeforeMove = direction =>
             {
@@ -142,6 +144,13 @@ public sealed partial class SessionMenuWindow : Window
         Root.PreviewKeyDown += (_, e) =>
         {
             if (_closing) { e.Handled = true; return; }
+            if (ViewModel.IsSessionMenuBusy)
+            {
+                if (e.Key is Windows.System.VirtualKey.Escape or Windows.System.VirtualKey.Back)
+                    ViewModel.SessionMenuBack();
+                e.Handled = true;
+                return;
+            }
             if (ViewModel.IsSessionTourOpen)
             {
                 e.Handled = OnTourKey(e.Key);
@@ -963,8 +972,8 @@ public sealed partial class SessionMenuWindow : Window
     {
         switch (e.PropertyName)
         {
-            // A session menu goes with its session; the preview (opened outside one) does not.
-            case nameof(MainViewModel.IsConsoleActive) when !ViewModel.IsConsoleActive && !ViewModel.IsSessionMenuPreview:
+            // A desktop menu must not survive the start of a session, or vice versa.
+            case nameof(MainViewModel.IsConsoleActive) when ViewModel.IsConsoleActive == ViewModel.IsSessionMenuPreview:
                 Close();
                 break;
             case nameof(MainViewModel.SessionTourIndex):

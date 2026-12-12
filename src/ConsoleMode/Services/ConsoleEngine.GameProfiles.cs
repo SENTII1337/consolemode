@@ -115,7 +115,7 @@ public sealed partial class ConsoleEngine
             var screen = CurrentGameDisplay();
             if (screen?.ActiveLayout is not { } mode) return;
             before.Mode = new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency };
-            before.Hdr = Video.ReadHdrSetting(screen.Name);
+            before.Hdr = Video.ReadHdrSetting(screen.Name, screen.DevicePath);
         });
         return before;
     }
@@ -137,9 +137,9 @@ public sealed partial class ConsoleEngine
             Try("HDR", () =>
             {
                 var screen = CurrentGameDisplay();
-                if (screen is null || Video.ReadHdrSetting(screen.Name) is not { } current)
+                if (screen is null || Video.ReadHdrSetting(screen.Name, screen.DevicePath) is not { } current)
                     throw new InvalidOperationException("HDR indisponível");
-                if (current != on && !Video.SetHdrFromMenu(screen.Name, on, State))
+                if (current != on && !Video.SetHdr(screen.Name, on, State, screen.DevicePath))
                     throw new InvalidOperationException(screen.Name);
             });
     }

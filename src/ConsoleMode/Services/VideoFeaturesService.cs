@@ -36,15 +36,18 @@ public sealed class VideoFeaturesService
         throw new IOException("Alteração de HDR não confirmada.");
     }
 
-    public bool EnableHdr(string monitorName, ConsoleRuntimeState state) => SetHdrFromMenu(monitorName, true, state);
-
-    public bool SetHdrFromMenu(string monitorName, bool on, ConsoleRuntimeState state)
+    public bool SetHdr(string monitorName, bool on, ConsoleRuntimeState state, string expectedPath)
     {
         try
         {
             // Changes made from the desktop menu are permanent and must not leak into a later session.
-            if (!state.IsActive) return CcdHelper.SetHdrState(monitorName, on) == 0;
-            Hdr.Set(monitorName, on);
+            if (!state.IsActive)
+            {
+                if (string.IsNullOrWhiteSpace(expectedPath)) return false;
+                SetAndVerifyHdr(new HdrDisplay(monitorName, expectedPath), on);
+                return true;
+            }
+            Hdr.Set(monitorName, on, expectedPath);
             state.HdrApplied = Hdr.Original == false;
             state.HdrMonitor = state.HdrApplied ? monitorName : null;
             state.HdrTurnedOffByUser = Hdr.Original == true;
@@ -73,14 +76,12 @@ public sealed class VideoFeaturesService
         }
     }
 
-    public bool? ReadHdrSetting(string monitorName) => CcdHelper.GetHdrStatus(monitorName) switch
+    public bool? ReadHdrSetting(string monitorName, string? expectedPath = null) => CcdHelper.GetHdrStatus(monitorName, expectedPath) switch
     {
         2 => true,
         1 => false,
         _ => null
     };
-
-    public bool IsHdrOn(string monitorName) => ReadHdrSetting(monitorName) == true;
 
     private const string GlobalSettings = "DirectXUserGlobalSettings";
     private VrrSession? _vrr;

@@ -20,6 +20,18 @@ public sealed class HdrSessionTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
+    [Fact]
+    public void First_change_refuses_a_reused_display_number_before_creating_a_journal()
+    {
+        _state = false;
+        var session = NewSession();
+        Assert.Throws<InvalidOperationException>(() => session.Set("DISPLAY3", true, "device-desk"));
+        Assert.Empty(_writes);
+        Assert.False(File.Exists(Journal));
+        session.Set("DISPLAY3", true, "DEVICE-TV");
+        Assert.Single(_writes);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

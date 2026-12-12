@@ -9,6 +9,16 @@ public sealed class AudioInventoryTests
     private static readonly AudioEndpoint Unplugged = Speakers with { Id = "missing", IsActive = false };
     private static readonly AudioDefaults Desk = new("DESK", "Desk", "headset");
 
+    [Fact]
+    public void Menu_selection_requires_the_same_active_endpoint_even_if_the_friendly_name_did_not_change()
+    {
+        var original = new AudioInventory(Desk, [Speakers]);
+        var id = original.Find(original.DefaultId!)!.Value.Id;
+        Assert.Equal(original.DefaultId, original.ActiveFriendlyId(id.ToUpperInvariant()));
+        Assert.Null(new AudioInventory(Desk, [Other]).ActiveFriendlyId(id));
+        Assert.Null(new AudioInventory(Desk, [Speakers with { IsActive = false }]).ActiveFriendlyId(id));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

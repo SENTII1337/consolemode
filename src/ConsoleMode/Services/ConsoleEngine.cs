@@ -219,7 +219,8 @@ public sealed partial class ConsoleEngine
 
         // A disconnected TV may only be available for a pending restore after it wakes.
         if (Video.HdrRestorePending) Video.RestoreHdr(State);
-        if (config.HdrEnable && !Video.HdrRestorePending) Video.EnableHdr(config.FocusMonitor, State);
+        if (config.HdrEnable && !Video.HdrRestorePending)
+            Video.SetHdr(ready.Monitor.Name, true, State, ready.Monitor.DevicePath);
         if (config.VrrEnable) Video.EnableVrr(State);
 
         Monitors.ClearCache();
@@ -823,9 +824,16 @@ public sealed partial class ConsoleEngine
     }
 
     /// <summary>A manual or profile choice supersedes any pending automatic switch.</summary>
-    internal void SelectOutput(string friendlyId)
+    internal void SelectMenuOutput(string endpointId) => OutputSelected(Audio.SetMenuOutput(endpointId));
+
+    private void SelectOutput(string friendlyId)
     {
         Audio.SetOutput(friendlyId);
+        OutputSelected(friendlyId);
+    }
+
+    private void OutputSelected(string friendlyId)
+    {
         if (!State.IsActive) return;
         State.AudioDeviceId = friendlyId;
         _audioWatch = null;

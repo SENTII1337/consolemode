@@ -73,4 +73,14 @@ internal sealed class AudioInventory
 
     public (AudioDevice Device, string Id)? Find(string friendlyId) =>
         _byName.TryGetValue(friendlyId, out var entry) ? entry : null;
+
+    /// <summary>A new device may have taken an unplugged endpoint's friendly name
+    /// since the picker opened. Only the exact active endpoint can accept a choice.</summary>
+    internal string? ActiveFriendlyId(string endpointId)
+    {
+        foreach (var (device, id) in _byName.Values)
+            if (device.IsActive && string.Equals(id, endpointId, StringComparison.OrdinalIgnoreCase))
+                return device.FriendlyId;
+        return null;
+    }
 }

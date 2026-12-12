@@ -122,6 +122,10 @@
 
         <!-- Header: who, how long, which pad; the clock on the right -->
         <Grid x:Name="HeaderPanel">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal" Spacing="16">
                 <Border Width="54" Height="54" CornerRadius="27" Background="{ThemeResource AccentFillColorDefaultBrush}">
                     <FontIcon Glyph="&#xE7FC;" FontSize="26" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
@@ -149,6 +153,9 @@
                 </StackPanel>
             </StackPanel>
             <TextBlock Text="{x:Bind ViewModel.SessionClock, Mode=OneWay}" FontSize="40" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Margin="0,10,0,0" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" Visibility="{x:Bind ViewModel.HasSessionNotice, Mode=OneWay}"
+                       Text="{x:Bind ViewModel.SessionNotice, Mode=OneWay}"/>
         </Grid>
 
         <!-- Body: the options on the left, the open windows in the middle -->
@@ -582,7 +589,7 @@
 
         <!-- Busy veil while a blocking change runs -->
         <Grid Grid.RowSpan="3" Margin="-56,-36,-56,-30" Visibility="{x:Bind ViewModel.IsSessionMenuBusy, Mode=OneWay}" Background="{ThemeResource MenuVeil}">
-            <ProgressRing IsActive="True" Width="56" Height="56"/>
+            <ProgressRing IsActive="{x:Bind ViewModel.IsSessionMenuBusy, Mode=OneWay}" Width="56" Height="56"/>
         </Grid>
     </Grid>
     </Viewbox>

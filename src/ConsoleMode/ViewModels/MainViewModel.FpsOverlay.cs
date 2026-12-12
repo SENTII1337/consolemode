@@ -238,8 +238,7 @@ public partial class MainViewModel
                 break;
         }
         var options = OverlayPickerOptions().ToList();
-        SessionPickerOptions.Clear();
-        foreach (var (text, value, selected) in options) SessionPickerOptions.Add(new PickerItem(text, value, selected));
+        SessionPickerOptions = PickerRows(options);
         SessionPickerFocusIndex = Math.Max(options.FindIndex(o => o.Value == setting), 0);
         SessionPickerRefocus?.Invoke();
     }
