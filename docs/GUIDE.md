@@ -90,6 +90,8 @@ Changing the main display can make Windows reshuffle the desktop icons. **Put de
 
 **Per-game profiles** give each Steam game its own resolution, HDR, FPS limit and audio output. With the game running, open the session menu and pick **Game profile → Save the current settings for…**: whatever the game screen uses at that moment is saved. Next time that game starts during a session, Console Mode applies it, and when the game closes the screen goes back to how it was. The game is detected from Steam, whether it was opened from Big Picture, Playnite or the Xbox app. The saved profiles are listed in System → When entering console mode → **Per-game profiles**, where you can delete them.
 
+For a game outside Steam, add its `.exe` or launcher as a **Custom app**. For example, add Epic Games Launcher and set **Process to watch** to the game's executable name, such as `Game.exe`. Launch that tile, start the game and save its profile from the session menu. The process must be unambiguous and accessible to Windows. The profile follows the executable's full path, so games sharing an executable share a profile and moving a game requires saving it again. A detected Steam game takes precedence. Closing the watched game returns you to the native menu or PC even if the launcher stays open.
+
 A profile only restores settings it covers and for which the original value was available. For example, an FPS-only profile leaves a manual change of audio output in place when you quit the game. If the game was the first to set an RTSS limit in this session, closing it restores the prior global limiter settings.
 
 ## Local control API

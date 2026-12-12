@@ -112,7 +112,7 @@ Configure shortcuts in System → Controller. Task View starts as Select + X (Cr
 - **Session menu** over the game: switch or close the open windows, change volume, resolution, audio, FPS and HDR, hide the mouse pointer or drive it with the controller, and browse your files with [ControlFS](https://github.com/nextestudios/ControlFS) and the web with [JoyChromium](https://github.com/lippdev/joychromium)
 - A console-style interface made for the TV that also works with the mouse and the keyboard (full screen, Xbox and PlayStation pads, LB/RB tabs, its own wallpaper or your Steam covers as the background), with a guided tour the first time you open it
 - **Your own apps** as launchers: any `.exe` (RetroArch, another launcher…) becomes a tile on Home
-- **Per-game profiles** for Steam games (resolution, HDR, FPS limit and audio) and the controller's battery on screen
+- **Per-game profiles** for Steam games and explicitly watched custom apps, including games opened through Epic Games Launcher. Save resolution, HDR, FPS limit and audio in the session menu. Controller battery levels are also shown.
 - Puts the **desktop icons** and the **mouse pointer** back where they were, can let the controller **wake the PC**, and restores the desk on the next start if a session was cut short
 - Automation with `consolemode://start` / `stop` / `menu` links (Stream Deck, scripts) and a [local control API](docs/GUIDE.md#local-control-api)
 - English, Portuguese, Spanish, German, French, Russian and Polish

@@ -261,8 +261,8 @@ public partial class MainViewModel
             "overlaysize" => (LocalizationService.Get("FpsOverlaySize"), FpsOverlaySizeOptions.Select(o => (o.Text, o.Value)), SelectedFpsOverlaySize?.Value),
             "overlayposition" => (LocalizationService.Get("FpsOverlayPosition"), FpsOverlayPositionOptions.Select(o => (o.Text, o.Value)), SelectedFpsOverlayPosition?.Value),
             "overlaycolor" => (LocalizationService.Get("FpsOverlayColor"), FpsOverlayColorOptions.Select(o => (o.Text, o.Value)), SelectedFpsOverlayColor?.Value),
-            "profiles" when _gameProfiles.Count > 0 => (LocalizationService.Get("GameProfilesPickerTitle"),
-                _gameProfiles.Select(p => (LocalizationService.Get("GameProfileRemove", p.Name), p.SteamAppId.ToString())), null),
+            "profiles" when HasGameProfiles => (LocalizationService.Get("GameProfilesPickerTitle"),
+                GameProfileItems.Select(p => (LocalizationService.Get("GameProfileRemove", p.Name), p.Value)), null),
             "mode" when FocusRow is not null => (LocalizationService.Get("ResolutionRefreshCard"), FocusRow.Modes.Select(m => (m.Text, m.Key)), FocusRow.SelectedMode?.Key),
             _ => (null, null, null)
         };
@@ -299,8 +299,7 @@ public partial class MainViewModel
             case "tile": PickTileMenu(item.Value); break;
             case "profiles":
                 IsPickerOpen = false;
-                if (int.TryParse(item.Value, out var appId))
-                    await RemoveGameProfileAsync(GameProfileItems.FirstOrDefault(p => p.AppId == appId));
+                await RemoveGameProfileAsync(GameProfileItems.FirstOrDefault(p => p.Value == item.Value));
                 return;
             case "mode":
                 if (FocusRow?.Modes.FirstOrDefault(m => m.Key == item.Value) is { } mode)

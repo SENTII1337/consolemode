@@ -276,6 +276,15 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Aguarde mais de 90 segundos sem abrir o jogo. Confira o retorno manual e o início tardio de um processo indicado explicitamente. Verifique que não há varredura contínua da árvore de processos.
 - [ ] Volte ao menu nativo, inicie outro programa e encerre a sessão. No Gerenciador de Tarefas, confira se a contagem de identificadores se estabiliza após repetir o ciclo.
 
+## Perfis de aplicativos personalizados e Epic Games Launcher
+
+- [ ] Em um PC de teste, adicione o Epic Games Launcher como aplicativo personalizado. No campo Processo a acompanhar, indique o executável do jogo. Confira que o perfil só aparece quando o jogo está em execução e há um único processo acessível.
+- [ ] Salve o perfil com as opções desejadas e feche o jogo deixando o launcher aberto. Confira a volta ao menu nativo ou ao PC. Repita e confira a aplicação de resolução, HDR, áudio e limite de FPS e o retorno aos valores anteriores.
+- [ ] Teste sem Steam instalada. Depois, use o mesmo fluxo com uma partida identificada pela Steam. O perfil da Steam deve prevalecer sem aplicar dois perfis juntos.
+- [ ] Inicie dois jogos de pastas diferentes com o mesmo nome de executável, um por vez. Salve configurações distintas e exclua só um dos perfis. Confira a identificação por pasta sem gravar caminhos ou argumentos no objeto do perfil.
+- [ ] Retire o nome do processo, deixe a descoberta automática e confira que o perfil do aplicativo personalizado não é aplicado. Confira também o acesso a perfis Steam antigos.
+- [ ] Reinicie o processo dentro dos oito segundos de tolerância. Durante a ausência temporária ele deve manter os ajustes e recusar um novo salvamento. Depois de voltar ao menu nativo, inicie outro aplicativo e confira a restauração do perfil anterior.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

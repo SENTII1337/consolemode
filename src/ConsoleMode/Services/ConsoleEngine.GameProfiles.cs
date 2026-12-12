@@ -2,42 +2,46 @@ using ConsoleMode.Models;
 
 namespace ConsoleMode.Services;
 
-// Per-game profiles (issue #69): while a session runs, Steam's running game is read on every Tick.
+// Per-game profiles (issue #69): Steam or the verified program chosen in a custom tile.
 // When a game with a profile starts, its resolution, HDR, FPS limit and audio output are applied;
 // when it closes (or another game starts), the screen goes back to how it was when it started.
 public sealed partial class ConsoleEngine
 {
     private void ResetGameProfileState()
     {
-        State.RunningGameId = 0;
+        State.RunningGame = GameKey.None;
         State.GameBaseline = null;
         State.GameProfileApplied = false;
     }
 
+    internal GameKey? ReadLiveGame() => GameKey.Resolve(State.RunningGame, SteamSession.RunningAppId(),
+        _customWatch?.Profile(State.FullscreenMode == CustomApp.Mode && !State.CustomAppFollowChildren));
+
     private void TickGameProfile()
     {
         if (string.IsNullOrWhiteSpace(State.FocusMonitor) || State.RestoreInProgress) return;
-        var previous = State.RunningGameId;
-        var current = SteamSession.RunningAppId();
+        var previous = State.RunningGame;
+        var current = ReadLiveGame();
+        if (GameKey.HoldForRestart(previous, current, State.CustomAppGoneSince)) return;
         var change = GameProfiles.Change(previous, current);
         if (change == GameChange.None) return;
 
         if (change is GameChange.Ended or GameChange.Switched) EndGame(previous);
-        State.RunningGameId = current ?? 0;
-        if (change is GameChange.Started or GameChange.Switched) BeginGame(State.RunningGameId);
+        State.RunningGame = current ?? GameKey.None;
+        if (change is GameChange.Started or GameChange.Switched) BeginGame(State.RunningGame);
     }
 
-    private void BeginGame(int appId)
+    private void BeginGame(GameKey game)
     {
         var before = State.GameBaseline = ReadGameBaseline();
         State.GameProfileApplied = false;
-        if (GameProfiles.Find(State.GameProfiles, appId) is not { } profile || GameProfiles.IsEmpty(profile))
+        if (GameProfiles.Find(State.GameProfiles, game) is not { } profile || GameProfiles.IsEmpty(profile))
         {
-            AppLog.Write($"Perfil por jogo: {appId} começou, sem perfil");
+            AppLog.Write("Perfil por jogo: jogo iniciado sem perfil");
             return;
         }
         var fields = GameProfiles.Track(before, profile);
-        AppLog.Write($"Perfil por jogo: aplicando o perfil de {profile.Name} ({appId})");
+        AppLog.Write("Perfil por jogo: aplicando o perfil salvo");
         State.GameProfileApplied = fields != ProfileFields.None;
         ApplyDisplay(fields, profile.Mode, profile.Hdr);
         if (fields.HasFlag(ProfileFields.Fps) && profile.FpsLimit is { } fps && fps != State.FpsLimit)
@@ -51,11 +55,13 @@ public sealed partial class ConsoleEngine
             });
     }
 
-    private void EndGame(int appId)
+    private void EndGame(GameKey game)
     {
         if (State.GameProfileApplied && State.GameBaseline is { } before)
         {
-            AppLog.Write($"Perfil por jogo: {appId} fechou; voltando às configurações anteriores");
+            AppLog.Write(game.IsProgram
+                ? "Perfil por jogo: aplicativo encerrado, voltando às configurações anteriores"
+                : $"Perfil por jogo: jogo {game.SteamAppId} encerrado, voltando às configurações anteriores");
             var fields = before.Overrides;
             ApplyDisplay(fields, before.Mode, before.Hdr);
             if (fields.HasFlag(ProfileFields.Fps))
@@ -80,10 +86,10 @@ public sealed partial class ConsoleEngine
 
     /// <summary>A profile saved mid-game also restores its fields when this game ends.
     /// Editing another game or deleting the profile does not erase the pending undo.</summary>
-    public void OnGameProfileSaved(List<GameProfile> profiles, int savedId = 0)
+    internal void OnGameProfileSaved(List<GameProfile> profiles, GameKey? savedId = null)
     {
         State.GameProfiles = [.. profiles];
-        if (savedId > 0 && savedId == State.RunningGameId && State.GameBaseline is { } before
+        if (savedId is not null && savedId != GameKey.None && savedId == State.RunningGame && State.GameBaseline is { } before
             && GameProfiles.Find(profiles, savedId) is { } profile)
         {
             GameProfiles.Track(before, profile);

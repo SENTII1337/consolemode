@@ -105,7 +105,7 @@ Tylko wybrane opcje wymagają zatwierdzenia uprawnień administratora. Instalato
 
 - Wyłączanie innych ekranów przez odłączenie w Windows, czarne zasłony lub DDC/CI.
 - Rozdzielczość, odświeżanie, HDR, VRR, dźwięk i opcjonalny limit FPS na czas sesji.
-- Profile dla gier Steam oraz nakładka FPS przez RTSS.
+- Profile dla gier Steam i wskazanych procesów oraz nakładka FPS przez RTSS. Dla gier z Epic dodaj Epic Games Launcher jako własną aplikację, a w polu **Obserwowany proces** wpisz nazwę pliku gry, np. `Gra.exe`. Uruchom ten kafelek i grę, a następnie zapisz jej ustawienia w menu sesji.
 - Obsługa myszy padem, przywracanie kursora i układu ikon pulpitu.
 - Własne pliki `.exe` jako kafelki launcherów.
 - Eksplorator plików [ControlFS](https://github.com/nextestudios/ControlFS) i przeglądarka [JoyChromium](https://github.com/lippdev/joychromium) dostępne z menu sesji.

@@ -37,6 +37,11 @@ public sealed partial class ConsoleEngine
         OnUi(NativeWindows.StopBigPictureExitWatch);
         NativeWindows.ConsumeBigPictureExitRequest();
         if (!ConsoleMenuSession.TryReturnToMenu(State)) return;
+        if (State.RunningGame.IsProgram)
+        {
+            EndGame(State.RunningGame);
+            ResetGameProfileState();
+        }
         ReleaseCustomWatch();
         AppLog.Write("Sessão: voltando ao menu do Console Mode sem restaurar a mesa");
     }

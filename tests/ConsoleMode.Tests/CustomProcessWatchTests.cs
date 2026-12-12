@@ -59,6 +59,21 @@ public sealed class CustomProcessWatchTests
     }
 
     [Fact]
+    public void Only_an_explicitly_named_and_verified_live_process_can_provide_a_profile()
+    {
+        var process = new Instance();
+        using var watch = new CustomProcessWatch(100, _ => [42], _ => process, () => []);
+        Assert.Null(watch.Profile(true));
+        Assert.True(watch.Observe("Demo", null));
+        Assert.Null(watch.Profile(false));
+        var key = watch.Profile(true);
+        Assert.Equal(GameKey.Program(process.Image), key);
+        Assert.Same(key, watch.Profile(true));
+        process.IsRunning = false;
+        Assert.Null(watch.Profile(true));
+    }
+
+    [Fact]
     public void Headless_app_checks_for_a_late_window_less_often_until_one_arrives()
     {
         using var watch = new CustomProcessWatch(100, _ => [42], _ => new Instance(), () => []);

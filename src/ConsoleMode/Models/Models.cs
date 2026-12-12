@@ -157,7 +157,7 @@ public sealed class AppConfig
     /// <summary>Turning the TV on / to the PC's input when console mode starts (issue #75).</summary>
     public TvControlConfig Tv { get; set; } = new();
 
-    /// <summary>Settings applied while a given Steam game runs during a session (issue #69).</summary>
+    /// <summary>Settings for a Steam game or explicitly watched executable during a session.</summary>
     public List<GameProfile> GameProfiles { get; set; } = [];
 
     /// <summary>
@@ -230,6 +230,9 @@ public sealed class TvControlConfig
 public sealed class GameProfile
 {
     public int SteamAppId { get; set; }
+    /// <summary>SHA-256 of a watched executable's normalized path. Absent for Steam games.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ExecutableId { get; set; }
     public string Name { get; set; } = "";
     public SavedDisplayMode? Mode { get; set; }
     public bool? Hdr { get; set; }
@@ -496,8 +499,9 @@ public sealed class ConsoleRuntimeState
     public (int X, int Y)? PointerBefore { get; set; }
     /// <summary>Per-game profiles for this session; the session menu updates them as they are saved.</summary>
     public List<GameProfile> GameProfiles { get; set; } = [];
-    /// <summary>The Steam game running now (0 = none), and the screen as it was when it started.</summary>
-    public int RunningGameId { get; set; }
+    /// <summary>The game running now, and the screen as it was when it started.</summary>
+    internal GameKey RunningGame { get; set; } = GameKey.None;
+    public int RunningGameId { get => RunningGame.SteamAppId; set => RunningGame = GameKey.Steam(value); }
     public GameBaseline? GameBaseline { get; set; }
     /// <summary>A profile changed the screen for the running game; it is undone when the game closes.</summary>
     public bool GameProfileApplied { get; set; }

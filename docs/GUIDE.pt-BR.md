@@ -90,6 +90,8 @@ Trocar a tela principal pode fazer o Windows embaralhar os ícones da área de t
 
 **Perfis por jogo** dão a cada jogo da Steam sua própria resolução, HDR, limite de FPS e saída de áudio. Com o jogo rodando, abra o menu da sessão e escolha **Perfil do jogo → Salvar os ajustes atuais para…**: o que a tela de jogo usa naquele momento fica salvo. Da próxima vez que esse jogo abrir durante uma sessão, o Console Mode aplica o perfil e, quando o jogo fecha, a tela volta a ser como era. O jogo é detectado pela Steam, seja ele aberto pelo Big Picture, pelo Playnite ou pelo app Xbox. Os perfis salvos ficam em Sistema → Ao entrar no modo console → **Perfis por jogo**, onde dá para apagá-los.
 
+Para um jogo fora da Steam, adicione o `.exe` ou launcher como **Aplicativo personalizado**. Por exemplo, adicione o Epic Games Launcher e informe em **Processo a acompanhar** o nome do executável do jogo, como `Jogo.exe`. Abra esse bloco, inicie o jogo e salve o perfil pelo menu da sessão. O processo precisa ser identificado sem ambiguidade e estar acessível no Windows. O perfil acompanha o caminho completo do executável. Jogos que usam o mesmo executável compartilham um perfil. Se mudar o jogo de pasta, salve o perfil de novo. Um jogo detectado pela Steam tem prioridade. Fechar o jogo acompanhado volta ao menu nativo ou ao PC mesmo com o launcher aberto.
+
 O perfil só restaura as opções que cobre e cujo valor original estava disponível. Por exemplo, um perfil apenas de FPS preserva a troca manual da saída de áudio ao fechar o jogo. Se o jogo foi o primeiro a definir um limite no RTSS na sessão, ao sair voltam os ajustes globais anteriores do limitador.
 
 ## API de controle local

@@ -19,7 +19,11 @@ internal sealed class CustomProcessWatch(long started, Func<string, int[]> find,
     private int _windowProbes;
     private long _nextWindowProbe;
     private string? _image;
+    private GameKey? _profile;
     internal IWatchedProcess? Current { get; private set; }
+
+    internal GameKey? Profile(bool explicitlyNamed) =>
+        explicitlyNamed && Current is { IsRunning: true } process ? _profile ??= GameKey.Program(process.Image) : null;
 
     internal bool Observe(string name, int? preferred)
     {
@@ -88,6 +92,7 @@ internal sealed class CustomProcessWatch(long started, Func<string, int[]> find,
     {
         Current?.Dispose();
         Current = null;
+        _profile = null;
         WindowFound();
     }
 

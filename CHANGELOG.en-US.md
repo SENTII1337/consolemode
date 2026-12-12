@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Per-game profiles now also work with the explicit Process to watch on a custom app, including a game started through Epic Games Launcher. Steam keeps priority, and games in different folders have separate profiles. (PR pending)
+
 - Custom apps now use one process handle during play, limit searches for launcher hand-offs and verify the owner before moving a window. An ambiguous launch can still be ended from the menu or tray. (PR pending)
 
 - Steam backgrounds stop checking cover files when all 48 positions are filled. Missing or oversized library files no longer prevent fallback to other libraries or locally cached covers. (PR pending)

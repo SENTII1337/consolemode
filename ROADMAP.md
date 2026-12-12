@@ -59,8 +59,11 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
      ekranu lub wyjścia audio i niejednoznacznym odczycie identyfikatora.
    - [x] Odrzucać nieaktualne pozycje menu i kart okien. Ograniczyć ponowne
      odczyty, poprawić obsługę wyciszenia i sprawdzać docelowe urządzenie.
-   - [ ] Ograniczyć odczyty metadanych Steam oraz śledzenie procesów aplikacji
-     własnych. Ocenić integrację z Epic bez stałego skanowania listy procesów.
+   - [x] Ograniczyć odczyty metadanych Steam oraz śledzenie procesów własnych
+     aplikacji. Udostępnić profile wskazanych procesów, w tym gier uruchomionych
+     z Epic Games Launcher, bez osobnej usługi i skanowania biblioteki Epic.
+   - [ ] Sprawdzić na rzeczywistych grach zwrot do menu, priorytet Steam,
+     różne instalacje tego samego pliku i odtwarzanie ustawień po restarcie.
    - [x] Ograniczyć nawigację padem do aktywnego panelu i chronić okna pod nim.
    - [ ] Sprawdzić polskie teksty i skalowanie menu na TV.
 
@@ -103,6 +106,15 @@ dał wynik odstający. Po izolacji pomiarów i rozszerzeniu scenariusza przeszł
 cztery pełne przebiegi Debug oraz jeden Release z 1374 testami każdy.
 Na Windows odczytano bieżącą głośność i wyciszenie. Zmiany głośności, ekranu,
 HDR, kart rzeczywistych okien i profili podczas gry wymagają testów ręcznych.
+
+Szósty etap obejmuje metadane Steam, ograniczenie liczby odczytów procesów
+i profile aplikacji z wpisanym polem **Obserwowany proces**. Przeszły 1423
+testy Release i kompilacja Windows x64 bez ostrzeżeń. Test Windows śledził
+uruchomienie i zakończenie własnego procesu pomocniczego. W symulacji
+10 tys. sprawdzeń działającego procesu wymagało jednego wyszukania po nazwie.
+Do profilu trafia skrót ścieżki pliku gry. Wspólny plik oznacza wspólny profil.
+Automatycznie wykryte procesy potomne i niejednoznaczne instancje nie dostają
+profilu. Nie uruchamiano gier ani zewnętrznych launcherów.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

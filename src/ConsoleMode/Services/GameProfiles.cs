@@ -9,7 +9,7 @@ public enum GameChange { None, Started, Ended, Switched }
 internal enum ProfileFields { None = 0, Mode = 1, Hdr = 2, Fps = 4, Audio = 8 }
 
 /// <summary>
-/// Pure rules for the per-game profiles (issue #69): noticing when a Steam game starts or closes,
+/// Pure rules for per-game profiles (issue #69): noticing when a game starts or closes,
 /// keeping the list, finding a game's name, and the one-line summary the settings show.
 /// </summary>
 public static partial class GameProfiles
@@ -31,34 +31,46 @@ public static partial class GameProfiles
     }
 
     /// <summary>What happened between two reads of Steam's running game. An unknown read (null) changes nothing.</summary>
-    public static GameChange Change(int previous, int? current)
+    public static GameChange Change(int previous, int? current) =>
+        Change(GameKey.Steam(previous), current.HasValue ? GameKey.Steam(current.Value) : null);
+
+    internal static GameChange Change(GameKey previous, GameKey? current)
     {
         if (current is not { } now || now == previous) return GameChange.None;
-        if (previous == 0) return GameChange.Started;
-        return now == 0 ? GameChange.Ended : GameChange.Switched;
+        if (previous == GameKey.None) return GameChange.Started;
+        return now == GameKey.None ? GameChange.Ended : GameChange.Switched;
     }
 
     public static GameProfile? Find(IEnumerable<GameProfile>? profiles, int appId) =>
-        appId <= 0 || profiles is null ? null : profiles.FirstOrDefault(p => p.SteamAppId == appId);
+        Find(profiles, GameKey.Steam(appId));
+
+    internal static GameProfile? Find(IEnumerable<GameProfile>? profiles, GameKey game) =>
+        game == GameKey.None ? null : profiles?.FirstOrDefault(p => GameKey.From(p) == game);
 
     /// <summary>The list with this game's profile added or replaced, sorted by name.</summary>
-    public static List<GameProfile> Upsert(IEnumerable<GameProfile>? profiles, GameProfile profile) =>
-        [.. (profiles ?? []).Where(p => p.SteamAppId != profile.SteamAppId).Append(profile)
-            .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
+    public static List<GameProfile> Upsert(IEnumerable<GameProfile>? profiles, GameProfile profile)
+    {
+        var key = GameKey.From(profile);
+        if (key == GameKey.None) return [.. profiles ?? []];
+        return [.. Remove(profiles, key).Append(profile).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
+    }
 
     public static List<GameProfile> Remove(IEnumerable<GameProfile>? profiles, int appId) =>
-        [.. (profiles ?? []).Where(p => p.SteamAppId != appId)];
+        Remove(profiles, GameKey.Steam(appId));
+
+    internal static List<GameProfile> Remove(IEnumerable<GameProfile>? profiles, GameKey game) =>
+        [.. (profiles ?? []).Where(p => game == GameKey.None || GameKey.From(p) != game)];
 
     /// <summary>The game can exit while the menu is open or during a display query.
-    /// An unknown Steam read is safe to ignore on a tick, but cannot authorize an edit.</summary>
-    internal static bool CanEdit(int selected, int tracked, Func<int?> live) =>
-        selected > 0 && selected == tracked && live() == selected;
+    /// An unknown game is safe to ignore on a tick, but cannot authorize an edit.</summary>
+    internal static bool CanEdit(GameKey selected, GameKey tracked, Func<GameKey?> live) =>
+        selected != GameKey.None && selected == tracked && live() == selected;
 
-    internal static GameProfile? Capture(int selected, int tracked, Func<int?> live, Func<GameProfile> read)
+    internal static GameProfile? Capture(GameKey selected, GameKey tracked, Func<GameKey?> live, Func<GameProfile> read)
     {
         if (!CanEdit(selected, tracked, live)) return null;
         var profile = read();
-        return profile.SteamAppId == selected && live() == selected ? profile : null;
+        return GameKey.From(profile) == selected && live() == selected ? profile : null;
     }
 
     /// <summary>Whether a profile would change anything at all.</summary>

@@ -98,6 +98,7 @@
     <Compile Include="../../src/ConsoleMode/Services/ProcessCatalog.cs" Link="ProcessCatalog.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PackageLogo.cs" Link="PackageLogo.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameProfiles.cs" Link="GameProfiles.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/GameKey.cs" Link="GameKey.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Rdr2VideoSettings.cs" Link="Rdr2VideoSettings.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Rdr2DisplaySync.cs" Link="Rdr2DisplaySync.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameResumeRules.cs" Link="GameResumeRules.cs" />

@@ -33,8 +33,9 @@ public class GameProfilesTests
     [InlineData(570, 570, null)]
     public void A_stale_or_uncertain_selection_cannot_remove_or_capture_a_profile(int selected, int tracked, int? live)
     {
-        Assert.False(GameProfiles.CanEdit(selected, tracked, () => live));
-        Assert.Null(GameProfiles.Capture(selected, tracked, () => live, () => throw new Exception()));
+        GameKey? Read() => live.HasValue ? GameKey.Steam(live.Value) : null;
+        Assert.False(GameProfiles.CanEdit(GameKey.Steam(selected), GameKey.Steam(tracked), Read));
+        Assert.Null(GameProfiles.Capture(GameKey.Steam(selected), GameKey.Steam(tracked), Read, () => throw new Exception()));
     }
 
     [Theory]
@@ -43,8 +44,9 @@ public class GameProfilesTests
     [InlineData(null)]
     public void A_game_change_during_a_device_read_discards_the_capture(int? after)
     {
-        var readings = new Queue<int?>([570, after]);
-        Assert.Null(GameProfiles.Capture(570, 570, readings.Dequeue, () => new GameProfile { SteamAppId = 570 }));
+        var steam = GameKey.Steam(570);
+        var readings = new Queue<GameKey?>([steam, after.HasValue ? GameKey.Steam(after.Value) : null]);
+        Assert.Null(GameProfiles.Capture(steam, steam, readings.Dequeue, () => new GameProfile { SteamAppId = 570 }));
         Assert.Empty(readings);
     }
 
@@ -52,8 +54,10 @@ public class GameProfilesTests
     public void A_capture_must_belong_to_the_game_shown_in_the_picker()
     {
         var profile = new GameProfile { SteamAppId = 570, FpsLimit = 60 };
-        Assert.Null(GameProfiles.Capture(730, 730, () => 730, () => profile));
-        Assert.Same(profile, GameProfiles.Capture(570, 570, () => 570, () => profile));
+        var a = GameKey.Steam(570);
+        var b = GameKey.Steam(730);
+        Assert.Null(GameProfiles.Capture(b, b, () => b, () => profile));
+        Assert.Same(profile, GameProfiles.Capture(a, a, () => a, () => profile));
     }
 
     [Fact]

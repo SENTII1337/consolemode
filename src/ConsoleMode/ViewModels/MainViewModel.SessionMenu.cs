@@ -364,7 +364,7 @@ public partial class MainViewModel
                     options = [new(LocalizationService.Get("FpsNoLimit"), "0", fps == 0),
                         .. FpsPresets.Select(f => new PickerItem($"{f} FPS", f.ToString(), fps == f))];
                     break;
-                case "profile" when _sessionGameId > 0 && !IsSessionMenuPreview:
+                case "profile" when _sessionGameId != GameKey.None && !IsSessionMenuPreview:
                     title = LocalizationService.Get("GameProfileRow");
                     options = PickerRows(SessionProfileOptions());
                     break;

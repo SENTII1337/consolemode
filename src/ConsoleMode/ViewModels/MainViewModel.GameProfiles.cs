@@ -7,9 +7,13 @@ using ConsoleMode.Services;
 namespace ConsoleMode.ViewModels;
 
 /// <summary>A saved per-game profile, as the settings list shows it.</summary>
-public sealed record GameProfileItem(int AppId, string Name, string Summary, string DeleteText);
+public sealed record GameProfileItem(string Name, string Summary, string DeleteText)
+{
+    internal GameKey Key { get; init; } = GameKey.None;
+    internal string Value => Key.PickerValue;
+}
 
-// Per-game profiles (issue #69): saved from the session menu while a Steam game runs (its
+// Per-game profiles (issue #69): saved from the session menu while a game runs (its
 // current resolution, HDR, FPS limit and audio), listed and deleted in the settings.
 public partial class MainViewModel
 {
@@ -23,7 +27,7 @@ public partial class MainViewModel
     /// <summary>The session menu row: the running game and whether it has a profile.</summary>
     [ObservableProperty] private string _sessionProfileText = "";
     [ObservableProperty] private bool _isSessionGameRunning;
-    private int _sessionGameId;
+    private GameKey _sessionGameId = GameKey.None;
     private string _sessionGameName = "";
 
     private void LoadGameProfiles(IEnumerable<GameProfile>? profiles)
@@ -35,11 +39,21 @@ public partial class MainViewModel
     private void RefreshGameProfileTexts()
     {
         GameProfileItems.Clear();
+        var duplicateNames = _gameProfiles.GroupBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Where(group => group.Skip(1).Any()).Select(group => group.Key).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
         foreach (var profile in _gameProfiles)
-            GameProfileItems.Add(new GameProfileItem(profile.SteamAppId, profile.Name, GameProfileSummary(profile), LocalizationService.Get("GameProfileDelete")));
-        HasGameProfiles = _gameProfiles.Count > 0;
+        {
+            var key = GameKey.From(profile);
+            if (key == GameKey.None) continue;
+            var summary = GameProfileSummary(profile);
+            var label = duplicateNames.Contains(profile.Name)
+                ? LocalizationService.Get("GameProfileWithSettings", profile.Name, summary) : profile.Name;
+            GameProfileItems.Add(new GameProfileItem(label, summary,
+                LocalizationService.Get("GameProfileDelete")) { Key = key });
+        }
+        HasGameProfiles = GameProfileItems.Count > 0;
         GameProfilesCountText = HasGameProfiles
-            ? LocalizationService.Get("GameProfilesCount", _gameProfiles.Count)
+            ? LocalizationService.Get("GameProfilesCount", GameProfileItems.Count)
             : LocalizationService.Get("GameProfilesEmpty");
         RefreshSessionProfileText();
     }
@@ -55,7 +69,7 @@ public partial class MainViewModel
             IsSessionPickerOpen = false;
             SessionNotice = LocalizationService.Get("SessionProfileChanged");
         }
-        _sessionGameId = 0;
+        _sessionGameId = GameKey.None;
         _sessionGameName = "";
         RefreshSessionProfileText();
     }
@@ -64,7 +78,7 @@ public partial class MainViewModel
     private void RefreshChangedSession()
     {
         if (!IsCurrentMenu(_sessionMenu) || IsSessionMenuPreview) return;
-        if (_sessionGameId != Engine.State.RunningGameId) ClearSessionGame();
+        if (_sessionGameId != Engine.State.RunningGame) ClearSessionGame();
         ResetMenuVolume();
         _ = LoadSessionValuesAsync();
     }
@@ -73,21 +87,23 @@ public partial class MainViewModel
     /// Steam metadata read may label a different game.</summary>
     private async Task LoadSessionGameAsync(int read)
     {
-        var id = IsSessionMenuPreview ? 0 : Engine.State.RunningGameId;
+        var id = IsSessionMenuPreview ? GameKey.None : Engine.State.RunningGame;
         if (id == _sessionGameId) return;
         ClearSessionGame();
-        if (id <= 0) return;
-        var name = await Task.Run(() => SteamSession.GameName(id));
-        if (_sessionRead != read || !IsCurrentMenu(_sessionMenu) || id != Engine.State.RunningGameId) return;
+        if (id == GameKey.None) return;
+        var name = id.IsProgram
+            ? LocalizationService.Get("ProgramGameId", Engine.State.CustomAppWatchName)
+            : await Task.Run(() => SteamSession.GameName(id.SteamAppId));
+        if (_sessionRead != read || !IsCurrentMenu(_sessionMenu) || id != Engine.State.RunningGame) return;
         _sessionGameId = id;
-        _sessionGameName = name ?? LocalizationService.Get("SteamGameId", id);
+        _sessionGameName = name ?? LocalizationService.Get("SteamGameId", id.SteamAppId);
         RefreshSessionProfileText();
     }
 
     private void RefreshSessionProfileText()
     {
-        IsSessionGameRunning = _sessionGameId > 0;
-        SessionProfileText = _sessionGameId <= 0
+        IsSessionGameRunning = _sessionGameId != GameKey.None;
+        SessionProfileText = !IsSessionGameRunning
             ? LocalizationService.Get("GameProfileNoGame")
             : LocalizationService.Get(GameProfiles.Find(_gameProfiles, _sessionGameId) is null ? "GameProfileNone" : "GameProfileActive", _sessionGameName);
     }
@@ -100,27 +116,28 @@ public partial class MainViewModel
     }
 
     /// <summary>Runs under the session operation lock, including the final disk write.</summary>
-    private async Task PickSessionProfileAsync(string action, int id, string name)
+    private async Task PickSessionProfileAsync(string action, GameKey id, string name)
     {
         var menu = _sessionMenu;
-        if (id <= 0 || action is not ("save" or "remove")) return;
-        var tracked = Engine.State.RunningGameId;
+        if (id == GameKey.None || action is not ("save" or "remove")) return;
+        var tracked = Engine.State.RunningGame;
         if (action == "remove")
         {
-            var valid = await Task.Run(() => GameProfiles.CanEdit(id, tracked, SteamSession.RunningAppId));
+            var valid = await Task.Run(() => GameProfiles.CanEdit(id, tracked, Engine.ReadLiveGame));
             if (!IsCurrentMenu(menu)) return;
             if (!valid) SessionNotice = LocalizationService.Get("SessionProfileChanged");
             else DeleteProfile(id);
             return;
         }
 
-        var profile = await Task.Run(() => GameProfiles.Capture(id, tracked, SteamSession.RunningAppId, () =>
+        var profile = await Task.Run(() => GameProfiles.Capture(id, tracked, Engine.ReadLiveGame, () =>
         {
             var now = Engine.ReadGameBaseline();
             if (now.Mode is null) throw new InvalidOperationException("Tela de jogo indisponível.");
             return new GameProfile
             {
-                SteamAppId = id,
+                SteamAppId = id.SteamAppId,
+                ExecutableId = id.ExecutableId,
                 Name = name,
                 Mode = now.Mode,
                 Hdr = now.Hdr,
@@ -136,10 +153,10 @@ public partial class MainViewModel
             return;
         }
         if (SaveGameProfiles(GameProfiles.Upsert(_gameProfiles, profile), id))
-            AppLog.Write($"Perfil por jogo: perfil de {id} salvo");
+            AppLog.Write("Perfil por jogo: perfil salvo");
     }
 
-    private bool SaveGameProfiles(List<GameProfile> profiles, int savedId = 0)
+    private bool SaveGameProfiles(List<GameProfile> profiles, GameKey? savedId = null)
     {
         if (_applying || IsLoading)
         {
@@ -160,16 +177,16 @@ public partial class MainViewModel
         return true;
     }
 
-    private void DeleteProfile(int id)
+    private void DeleteProfile(GameKey id)
     {
         if (SaveGameProfiles(GameProfiles.Remove(_gameProfiles, id)))
-            AppLog.Write($"Perfil por jogo: perfil de {id} apagado");
+            AppLog.Write("Perfil por jogo: perfil apagado");
     }
 
     [RelayCommand]
     private Task RemoveGameProfileAsync(GameProfileItem? item) => _operations.RunAsync(() =>
     {
-        if (item is not null && GameProfileItems.Any(row => ReferenceEquals(row, item))) DeleteProfile(item.AppId);
+        if (item is not null && GameProfileItems.Any(row => ReferenceEquals(row, item))) DeleteProfile(item.Key);
         return Task.CompletedTask;
     });
 }
