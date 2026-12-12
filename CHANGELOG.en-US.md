@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Automatic starts now open the main window for review when settings are damaged or unreadable. A backup can no longer wake the wrong TV or launch an old application before review. (PR pending)
+
 - Added an optional low resource mode under System → Optional extras. It releases inactive Home images during sessions and checks hardware and batteries less often while keeping FPS and shortcut timing unchanged. (PR pending)
 
 - Steam, Playnite and custom apps use the verified game display immediately. When disconnecting desktop screens, Console Mode waits only while those screens are still active and rechecks the primary display. (PR pending)

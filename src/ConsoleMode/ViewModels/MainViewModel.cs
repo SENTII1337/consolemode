@@ -38,7 +38,8 @@ public partial class MainViewModel : ObservableObject
     private bool _applying;
 
     /// <summary>Last config read from disk; monitor fields survive a failed monitor listing.</summary>
-    private AppConfig _loadedConfig = new();
+    private ConfigRead _currentConfig = new(new AppConfig());
+    private AppConfig _loadedConfig => _currentConfig.Settings;
     internal string SavedFullscreenMode => _loadedConfig.FullscreenMode;
     internal bool RestorePending => !IsConsoleActive && !IsRestoring &&
         (Engine.DesktopRestorePending || Engine.Video.RestorePending || Engine.Rtss.RestorePending
@@ -157,15 +158,15 @@ public partial class MainViewModel : ObservableObject
     {
         Engine.UiInvoker = RunOnUi;
         IsLoading = true;
-        var firstRun = !ConfigService.Exists;
         // A session that never got to its restore (the app died, the PC lost power): undo it before anything else.
         var recovered = false;
         try { recovered = await Task.Run(Engine.RecoverInterruptedSession); }
         catch (Exception ex) { AppLog.Write($"Recuperação: {ex.Message}"); }
         await ReloadAsync(initial);
-        if (!ShowRestoreWarning() && recovered) SetStatus(LocalizationService.Get("SessionRecovered"), InfoBarSeverity.Warning);
+        if (!ShowRestoreWarning() && recovered && !_currentConfig.RequiresReview)
+            SetStatus(LocalizationService.Get("SessionRecovered"), InfoBarSeverity.Warning);
         // Save the detected defaults so the tray/shortcut work right away.
-        if (firstRun && HasMonitors) TrySave(BuildConfig());
+        if (initial.FirstRun && HasMonitors) TrySave(BuildConfig());
         InitializeAppSettings();
         if (Activity.Hints)
         {
@@ -305,6 +306,13 @@ public partial class MainViewModel : ObservableObject
     /// <summary>--start / tray: enter console mode with the saved config.</summary>
     public async Task<bool> TryAutoStartAsync()
     {
+        if (_currentConfig.WarningKey is { } warning)
+        {
+            // A previous backup can point at a different TV, launcher or custom executable.
+            // Leave all of them alone until the user reviews the settings in the main window.
+            SetStatus(LocalizationService.Get(warning), InfoBarSeverity.Warning);
+            return false;
+        }
         if (!HasMonitors || !CanPrepareDisplay)
         {
             SetStatus(LocalizationService.Get(FocusRow?.Monitor.IsSavedOnly == true
@@ -317,18 +325,20 @@ public partial class MainViewModel : ObservableObject
 
     private sealed record LoadedMonitor(MonitorInfo Info, List<DisplayModeOption> Modes);
 
-    private sealed record LoadResult(AppConfig Config, List<LoadedMonitor> Monitors, List<AudioDevice> Audio,
+    private sealed record LoadResult(ConfigRead Read, List<LoadedMonitor> Monitors, List<AudioDevice> Audio,
         PlayniteLocation Playnite, bool FpsAvailable, string? Warning);
 
     private static LoadResult LoadData(ConsoleEngine engine, ConfigRead? initial)
     {
-        var (config, warningKey) = initial ?? ConfigService.Read();
-        string? error = warningKey is null ? null : LocalizationService.Get(warningKey);
+        var read = initial ?? ConfigService.Read();
+        var config = read.Settings;
+        string? error = read.WarningKey is { } warning ? LocalizationService.Get(warning) : null;
         var monitors = new List<LoadedMonitor>();
         try
         {
             var list = engine.Monitors.GetMonitors(true);
-            if (ConfigService.Exists && ConfigService.Migrate(config, list))
+            // Keep legacy monitor IDs usable in memory, but leave a damaged file intact.
+            if (!read.FirstRun && ConfigService.Migrate(config, list) && read.CanSaveMigration)
             {
                 try { ConfigService.Save(config); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -362,7 +372,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         AppLog.Write($"Carregado: {monitors.Count} telas ({string.Join(", ", monitors.Select(m => $"{m.Info.Name}={m.Info.FriendlyName}{(m.Info.IsActive ? "" : " [off]")}"))}), {audio.Count} saídas de áudio");
-        return new LoadResult(config, monitors, audio, LaunchService.LocatePlaynite(config.PlaynitePath), engine.Rtss.IsReady, error);
+        return new LoadResult(read, monitors, audio, LaunchService.LocatePlaynite(config.PlaynitePath), engine.Rtss.IsReady, error);
     }
 
     private async Task ReloadAsync(ConfigRead? initial = null)
@@ -385,8 +395,8 @@ public partial class MainViewModel : ObservableObject
         _applying = true;
         try
         {
-            var config = data.Config;
-            _loadedConfig = config;
+            _currentConfig = data.Read;
+            var config = _loadedConfig;
             if (!string.IsNullOrWhiteSpace(config.AppLanguage)) LocalizationService.SetLanguage(config.AppLanguage);
             _playnite = data.Playnite;
             IsPlayniteAvailable = _playnite.Executable is not null;
@@ -764,6 +774,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             await Task.Run(() => Engine.Start(config, confirm));
+            _currentConfig = _currentConfig with { WarningKey = null };
             Engine.State.SessionStartedAt = DateTime.Now;
             IsConsoleActive = true;
             ActiveDescText = DescribeActive(config);
@@ -960,7 +971,7 @@ public partial class MainViewModel : ObservableObject
         // Screens were renumbered/re-enabled; refresh names and resolutions.
         Engine.Monitors.ClearCache();
         await ReloadAsync();
-        if (restored && !ShowRestoreWarning())
+        if (restored && !ShowRestoreWarning() && !_currentConfig.RequiresReview)
             SetStatus(LocalizationService.Get("RestoreSuccess"), InfoBarSeverity.Success);
     }
 
@@ -1119,7 +1130,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             ConfigService.Save(config);
-            _loadedConfig = config;
+            _currentConfig = _currentConfig.AfterEdit(config);
             return true;
         }
         catch (Exception ex)

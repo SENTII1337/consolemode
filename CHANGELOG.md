@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Se as configurações estiverem danificadas ou ilegíveis, o início automático abre a janela principal para revisão. Isso evita que uma cópia antiga ligue outra TV ou abra um aplicativo antes da conferência. (PR pendente)
+
 - Novo modo de baixo consumo de recursos em Sistema → Extras opcionais. Durante a sessão, libera imagens do Início em segundo plano e reduz as leituras de hardware e bateria, mantendo a frequência do FPS e dos atalhos. (PR pendente)
 
 - O Steam, o Playnite e os aplicativos personalizados usam a tela de jogo assim que ela é confirmada. Ao desconectar as telas da mesa, o Console Mode só aguarda enquanto essas telas estão ativas e verifica novamente a tela principal. (PR pendente)

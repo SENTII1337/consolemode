@@ -14,6 +14,44 @@ public sealed class ConfigStoreTests : IDisposable
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     [Fact]
+    public void Missing_settings_are_initialized_once_and_existing_files_can_migrate()
+    {
+        var store = Open();
+        var initial = store.Read(2);
+        Assert.True(initial.FirstRun);
+        Assert.False(initial.RequiresReview);
+        Assert.False(initial.CanSaveMigration);
+        store.Save(initial.Settings);
+        Assert.False(initial.AfterEdit(initial.Settings).FirstRun);
+        var existing = store.Read(2);
+        Assert.False(existing.FirstRun);
+        Assert.False(existing.RequiresReview);
+        Assert.True(existing.CanSaveMigration);
+    }
+
+    [Fact]
+    public void A_recovered_launcher_cannot_start_unattended_or_replace_a_bad_file_during_migration()
+    {
+        File.WriteAllText(PathName, "{");
+        File.WriteAllText(PathName + ".bak", """
+            {"version":1,"fullscreenMode":"customApp","customAppPath":"old.exe","confirmedSetup":"tv|current"}
+            """);
+        var store = Open();
+        var read = store.Read(2);
+        Assert.False(read.FirstRun);
+        Assert.True(read.RequiresReview);
+        Assert.False(read.CanSaveMigration);
+        Assert.Equal("customApp", read.Settings.FullscreenMode);
+        Assert.Empty(read.Settings.ConfirmedSetup);
+        Assert.Equal("{", File.ReadAllText(PathName));
+        var changed = new AppConfig { AppLanguage = "pl-PL" };
+        store.Save(changed);
+        Assert.True(read.AfterEdit(changed).RequiresReview);
+        Assert.False(store.Read(2).RequiresReview);
+        Assert.Equal("{", File.ReadAllText(Assert.Single(Directory.GetFiles(_dir, "*.invalid-*"))));
+    }
+
+    [Fact]
     public void Low_resource_mode_is_opt_in_for_existing_sessions_and_survives_reload()
     {
         File.WriteAllText(PathName, """{"fpsOverlay":"detailed","consoleBackground":"covers"}""");
@@ -85,9 +123,11 @@ public sealed class ConfigStoreTests : IDisposable
     {
         using (var file = File.Create(PathName)) file.SetLength(ConfigStore.MaxBytes + 1);
         var store = Open();
-        var settings = store.Load(2, out var warning);
-        Assert.Equal("ConfigFileTooLarge", warning);
-        Assert.Throws<ConfigStore.SizeException>(() => store.Save(settings));
+        var read = store.Read(2);
+        Assert.Equal("ConfigFileTooLarge", read.WarningKey);
+        Assert.True(read.RequiresReview);
+        Assert.False(read.FirstRun);
+        Assert.Throws<ConfigStore.SizeException>(() => store.Save(read.Settings));
         Assert.Equal(ConfigStore.MaxBytes + 1, new FileInfo(PathName).Length);
     }
 
@@ -154,8 +194,10 @@ public sealed class ConfigStoreTests : IDisposable
         File.WriteAllText(PathName + ".bak", previous);
         File.WriteAllText(PathName, invalid);
         var store = Open();
-        var config = store.Load(2, out var warning);
-        Assert.Equal("ConfigBackupLoaded", warning);
+        var read = store.Read(2);
+        var config = read.Settings;
+        Assert.Equal("ConfigBackupLoaded", read.WarningKey);
+        Assert.True(read.RequiresReview);
         Assert.Empty(config.ConfirmedSetup);
         Assert.Equal("pl-PL", config.AppLanguage);
         Assert.Equal(invalid, File.ReadAllText(PathName));
@@ -172,8 +214,11 @@ public sealed class ConfigStoreTests : IDisposable
     {
         File.WriteAllText(PathName, "bad");
         File.WriteAllText(PathName + ".bak", "bad too");
-        Assert.Equal(2, Open().Load(2, out var warning).Version);
-        Assert.Equal("ConfigDefaultsLoaded", warning);
+        var read = Open().Read(2);
+        Assert.Equal(2, read.Settings.Version);
+        Assert.Equal("ConfigDefaultsLoaded", read.WarningKey);
+        Assert.True(read.RequiresReview);
+        Assert.False(read.FirstRun);
         Assert.Equal("bad", File.ReadAllText(PathName));
     }
 
@@ -183,7 +228,12 @@ public sealed class ConfigStoreTests : IDisposable
         File.WriteAllText(PathName, """{"version":2,"appLanguage":"pl-PL"}""");
         var store = Open();
         using (File.Open(PathName, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-            Assert.Equal(2, store.Load(2).Version);
+        {
+            var read = store.Read(2);
+            Assert.Equal(2, read.Settings.Version);
+            Assert.True(read.RequiresReview);
+            Assert.False(read.FirstRun);
+        }
         Assert.Throws<IOException>(() => store.Save(new AppConfig()));
         var config = store.Load(2);
         Assert.Equal("pl-PL", config.AppLanguage);

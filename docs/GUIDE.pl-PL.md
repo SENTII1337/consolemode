@@ -107,6 +107,8 @@ Włącz **System → Dodatkowe opcje → Oszczędzanie zasobów**, aby zwolnić 
 
 Gdy `config.json` jest uszkodzony, aplikacja próbuje wczytać `config.json.bak`. Przy kolejnym zapisie zachowuje uszkodzony plik pod nazwą `config.json.invalid-…`. Jeżeli obie kopie są nieczytelne, sprawdź ustawienia domyślne przed zapisaniem zmian. Jeśli inny program blokuje plik, zwolnij blokadę i odśwież ustawienia.
 
+Po odzyskaniu ustawień próba automatycznego rozpoczęcia sesji otworzy okno główne. Sprawdź ekran i program do uruchomienia. Rozpocznij sesję ręcznie lub wczytaj poprawiony plik.
+
 Jeśli inny program zmienił lub usunął `config.json`, Console Mode przerwie kolejny zapis. Poza sesją wybierz **System → Ekran do grania → Odśwież ustawienia i urządzenia**, aby wczytać ustawienia z dysku oraz ponownie wykryć ekrany, wyjścia audio i launchery. Plik ustawień może mieć maksymalnie 8 MiB.
 
 Przed zgłoszeniem problemu przejrzyj skopiowaną diagnostykę. Usuń prywatne nazwy, adresy i ścieżki, których nie chcesz udostępniać. Zachowaj pliki parowania na swoim komputerze.

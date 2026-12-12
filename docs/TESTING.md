@@ -363,6 +363,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Compare as leituras de bateria com um controle sem fio durante o jogo (60 s) e com o menu aberto (30 s). Confira o aviso de bateria fraca, a reconexão, os atalhos e a restauração do desktop.
 - [ ] Repita com a opção desativada e compare CPU, memória, tempos de quadro e retorno ao menu na mesma cena e na mesma tela. Registre a resolução e a escala. Não considere o tempo de carga das capas uma medição de FPS.
 
+## Início automático após falha na leitura das configurações
+
+- [ ] Use uma cópia portátil isolada com o Console Mode fechado. Guarde os arquivos e use uma TV simulada e um aplicativo de teste. Deixe uma cópia anterior de configuração v1 e um `config.json` truncado.
+- [ ] Inicie com `--start`, pelo atalho do controle, pelo menu da bandeja e pela API local. Confira que o aviso aparece na janela principal sem iniciar programa, acionar a TV, aplicar ajustes ou abrir o assistente sobre o aviso. O arquivo danificado deve permanecer intacto.
+- [ ] Confira tela e iniciador, inicie manualmente e confirme o modo de vídeo. Verifique a cópia `config.json.invalid-…`. Depois de encerrar a sessão, teste o início automático normal.
+- [ ] Repita com arquivo bloqueado. Feche o editor e recarregue uma configuração válida em **Sistema → Tela de jogo**. Confirme que o início automático voltou a funcionar. Em uma instalação nova sem arquivo, confira que o assistente continua disponível.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

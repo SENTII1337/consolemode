@@ -4,6 +4,15 @@ using ConsoleMode.Models;
 
 namespace ConsoleMode.Services;
 
+/// <summary>Missing settings on first use and an unreadable file both yield defaults.
+/// Only the former may be initialized or used for an unattended start.</summary>
+internal sealed record ConfigRead(AppConfig Settings, string? WarningKey = null, bool FirstRun = false)
+{
+    public bool RequiresReview => WarningKey is not null;
+    public bool CanSaveMigration => !FirstRun && !RequiresReview;
+    public ConfigRead AfterEdit(AppConfig settings) => new(settings, WarningKey);
+}
+
 /// <summary>One writer for the UI, setup and migration. Never promote corrupt JSON to
 /// the last good copy or silently replace a file we lacked permission to read.</summary>
 internal sealed class ConfigStore(string path, JsonSerializerOptions options, Action<string> log)
@@ -18,13 +27,12 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
     private bool _invalid;
     private Exception? _readFailure;
 
-    public AppConfig Load(int currentVersion) => Load(currentVersion, out _);
+    public AppConfig Load(int currentVersion) => Read(currentVersion).Settings;
 
-    public AppConfig Load(int currentVersion, out string? warningKey)
+    public ConfigRead Read(int currentVersion)
     {
         lock (_gate)
         {
-            warningKey = null;
             _lastJson = null;
             _invalid = false;
             _readFailure = null;
@@ -32,9 +40,9 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
             {
                 using var file = OpenSettings(path);
                 _lastJson = file.ReadToEnd();
-                return Parse(_lastJson);
+                return new ConfigRead(Parse(_lastJson));
             }
-            catch (FileNotFoundException) { return new AppConfig(); }
+            catch (FileNotFoundException) { return new ConfigRead(new AppConfig(), FirstRun: true); }
             catch (JsonException)
             {
                 _invalid = true;
@@ -44,8 +52,7 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
                     using var file = OpenSettings(path + ".bak");
                     var previous = Parse(file.ReadToEnd());
                     previous.ConfirmedSetup = "";
-                    warningKey = "ConfigBackupLoaded";
-                    return previous;
+                    return new ConfigRead(previous, "ConfigBackupLoaded");
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
                 {
@@ -59,8 +66,8 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
             }
 
             // Do not trigger an automatic migration of defaults on a failed read.
-            warningKey = _readFailure is SizeException ? "ConfigFileTooLarge" : "ConfigDefaultsLoaded";
-            return new AppConfig { Version = currentVersion };
+            var warning = _readFailure is SizeException ? "ConfigFileTooLarge" : "ConfigDefaultsLoaded";
+            return new ConfigRead(new AppConfig { Version = currentVersion }, warning);
         }
     }
 

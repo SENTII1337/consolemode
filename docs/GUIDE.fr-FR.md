@@ -180,7 +180,7 @@ Plafonne la fréquence d'images globale pendant le mode console (utile sur une T
 
 ### Impossible de lire les paramètres
 
-Si `config.json` est endommagé, l’application essaie de charger la copie précédente dans `config.json.bak`. Vérifiez et confirmez à nouveau l’écran de jeu. Le prochain enregistrement conserve le fichier endommagé sous le nom `config.json.invalid-…`. Si les deux copies sont inutilisables, vérifiez les réglages par défaut avant d’enregistrer. Si le fichier est verrouillé, fermez l’autre éditeur et rechargez les paramètres.
+Si `config.json` est endommagé, l’application essaie de charger la copie précédente dans `config.json.bak`. Vérifiez et confirmez à nouveau l’écran de jeu. Le prochain enregistrement conserve le fichier endommagé sous le nom `config.json.invalid-…`. Si les deux copies sont inutilisables, vérifiez les réglages par défaut avant d’enregistrer. Si le fichier est verrouillé, fermez l’autre éditeur et rechargez les paramètres. Avec des paramètres récupérés, le démarrage automatique ouvre la fenêtre principale pour vérification. Vérifiez l’écran et le lanceur, puis démarrez manuellement ou rechargez le fichier corrigé.
 
 Si un autre programme modifie ou supprime `config.json`, Console Mode annule la prochaine sauvegarde et préserve les modifications. Hors session, choisissez **Système → Écran de jeu → Actualiser les paramètres et les appareils** pour relire le fichier et détecter les écrans, sorties audio et lanceurs. La taille du fichier est limitée à 8 Mio.
 

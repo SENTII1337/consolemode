@@ -188,7 +188,7 @@ Limita a taxa de quadros global durante o modo console (útil em TV 60 Hz). Exig
 
 ### Não foi possível ler as configurações
 
-Se `config.json` estiver corrompido, o app tenta a cópia anterior em `config.json.bak`. Confira a tela de jogo e confirme de novo antes de jogar. Ao salvar, o app guarda o arquivo danificado como `config.json.invalid-…`. Se as duas cópias falharem, confira os ajustes padrão antes de salvar. Se o arquivo estiver bloqueado, feche o outro editor e recarregue as configurações.
+Se `config.json` estiver corrompido, o app tenta a cópia anterior em `config.json.bak`. Confira a tela de jogo e confirme de novo antes de jogar. Ao salvar, o app guarda o arquivo danificado como `config.json.invalid-…`. Se as duas cópias falharem, confira os ajustes padrão antes de salvar. Se o arquivo estiver bloqueado, feche o outro editor e recarregue as configurações. Se os ajustes vierem de uma recuperação, o início automático abre a janela principal para revisão. Confira a tela e o iniciador, depois inicie manualmente ou recarregue o arquivo corrigido.
 
 Se outro programa editar ou remover o `config.json`, o Console Mode interrompe a próxima gravação e preserva o arquivo. Fora da sessão, escolha **Sistema → Tela de jogo → Atualizar configurações e dispositivos** para ler as configurações do disco e verificar telas, saídas de áudio e aplicativos disponíveis. O limite do arquivo é 8 MiB.
 

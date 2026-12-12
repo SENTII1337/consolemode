@@ -180,7 +180,7 @@ Begrenzt die Bildrate global, solange der Konsolenmodus läuft (praktisch bei ei
 
 ### Einstellungen konnten nicht gelesen werden
 
-Ist `config.json` beschädigt, versucht die App, die vorherige Kopie aus `config.json.bak` zu laden. Prüfe und bestätige den Spielbildschirm erneut. Beim nächsten Speichern bleibt die beschädigte Datei als `config.json.invalid-…` erhalten. Sind beide Kopien unbrauchbar, prüfe die Standardwerte vor dem Speichern. Bei einer Dateisperre schließe den anderen Editor und lade die Einstellungen neu.
+Ist `config.json` beschädigt, versucht die App, die vorherige Kopie aus `config.json.bak` zu laden. Prüfe und bestätige den Spielbildschirm erneut. Beim nächsten Speichern bleibt die beschädigte Datei als `config.json.invalid-…` erhalten. Sind beide Kopien unbrauchbar, prüfe die Standardwerte vor dem Speichern. Bei einer Dateisperre schließe den anderen Editor und lade die Einstellungen neu. Bei wiederhergestellten Einstellungen öffnet der automatische Start das Hauptfenster zur Prüfung. Prüfe Bildschirm und Launcher. Starte dann manuell oder lade die korrigierte Datei erneut.
 
 Wenn ein anderes Programm die Datei `config.json` ändert oder entfernt, bricht Console Mode den nächsten Speichervorgang ab. Wähle außerhalb einer Sitzung **System → Gaming-Bildschirm → Einstellungen und Geräte aktualisieren**, um die Datei neu einzulesen und Bildschirme, Audioausgänge und Launcher zu prüfen. Die Datei darf höchstens 8 MiB groß sein.
 

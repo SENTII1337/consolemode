@@ -24,7 +24,7 @@ public partial class MainViewModel
 
     public async Task OfferSetupAsync()
     {
-        if (IsIntroShowing || IsLoading) return;
+        if (IsIntroShowing || IsLoading || _currentConfig.RequiresReview) return;
         if (SetupWizard.ShouldOffer(_loadedConfig.SetupWizardDone, interactive: true,
                 IsConsoleActive, _operations.Busy || IsLoading || IsSetupWizardOpen))
             await RunSetupAsync();
@@ -61,7 +61,7 @@ public partial class MainViewModel
                 var config = BuildConfig();
                 config.SetupWizardDone = true;
                 ConfigService.Save(config);
-                _loadedConfig = config;
+                _currentConfig = _currentConfig.AfterEdit(config);
             }
         }
         catch (Exception ex)
