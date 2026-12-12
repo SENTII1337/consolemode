@@ -159,6 +159,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] No personalizado, escolher apenas RAM, apenas CPU e apenas temperatura da GPU. Conferir os campos visíveis, inclusive após minimizar e restaurar o jogo.
 - [ ] Comparar uso de CPU e alocações em sessões iguais, incluindo o estilo externo. Verificar que o estilo externo e o de FPS simples não coletam estatísticas de hardware.
 
+## Alteração rápida da sobreposição
+
+- [ ] Com o RTSS fechado, entrar em uma sessão e alternar rapidamente entre estilos pelo controle. Verificar que o último estilo permanece visível sem instâncias duplicadas.
+- [ ] Alterar campos do estilo personalizado e encerrar a sessão imediatamente. Após cinco segundos, confirmar que o contador não reaparece e que o MSI Afterburner pode voltar a exibir os próprios dados.
+- [ ] Iniciar nova sessão com o estilo externo, escolher o detalhado e voltar ao externo. Confirmar que os contadores do Console Mode param de atualizar sem alterar as preferências do RTSS.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

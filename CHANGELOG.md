@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Ao mudar o contador de FPS rapidamente, a última escolha prevalece. Encerrar a sessão cancela as atualizações pendentes e limpa o espaço no RTSS após a última escrita em andamento. (PR pendente)
+
 - A sobreposição de FPS agora consulta apenas as fontes de hardware necessárias para o estilo escolhido. Ela reutiliza os buffers de contadores do Windows e aceita amostras novas e inalteradas. (PR pendente)
 
 - A leitura da GPU agrupa os contadores por identificadores numéricos de adaptador e motor. Contadores inválidos não interrompem mais a atualização da sobreposição. Nas GPUs sem nó 3D, o relógio vem do motor mais ocupado. (PR pendente)

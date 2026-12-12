@@ -255,9 +255,7 @@ public sealed partial class ConsoleEngine
                 AppLog.Write(rtss.Message);
         }
 
-        if (RtssOverlay.HidesOthers(config.FpsOverlay) && Rtss.IsInstalled
-            && !Rtss.ApplyOverlay(config.FpsOverlay, config.FpsOverlayLayout))
-            AppLog.Write("RTSS: o contador de FPS não pôde ser exibido");
+        Rtss.BeginOverlay(config.FpsOverlay, config.FpsOverlayLayout);
 
         RequireGameScreen(saved.FocusMonitor);
         config = FollowFocusRename(saved, config);
@@ -389,6 +387,7 @@ public sealed partial class ConsoleEngine
         AppLog.Write("Stop-ConsoleMode: iniciando restauração");
         try
         {
+            steps.Run("sobreposição", Rtss.StopOverlay);
             steps.Run("RDR2", () => Rdr2.RequestRestore());
             if (!interrupted)
             {
@@ -412,7 +411,6 @@ public sealed partial class ConsoleEngine
                 _ = RestoreDesktopIconsLaterAsync(icons);
             steps.Run("ponteiro", ReturnPointer);
             steps.Run("RTSS", () => Rtss.Restore(State));
-            steps.Run("sobreposição", () => Rtss.SetOverlay("", hideOthers: false));
             Monitors.ClearCache();
             Audio.ClearCache();
             if (State.Tv is { IsEnabled: true, HasRestoreStep: true } tv) steps.RestoreTv(() => Tv.Restore(tv));
@@ -600,7 +598,7 @@ public sealed partial class ConsoleEngine
             if (!automatic)
             {
                 steps.Run("cortinas", () => OnUi(BlackCurtain.Close));
-                steps.Run("sobreposição", () => Rtss.SetOverlay("", hideOthers: false));
+                steps.Run("sobreposição", Rtss.StopOverlay);
             }
             RestoreHadErrors = steps.HadError;
             return false;

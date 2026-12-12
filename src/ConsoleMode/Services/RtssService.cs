@@ -20,15 +20,41 @@ public sealed class RtssService
     public bool IsRunning() => ProcessCatalog.IsRunning("RTSS") ||
         ProcessCatalog.IsRunning("RTSSHooksLoader64") || ProcessCatalog.IsRunning("RTSSHooksLoader");
 
-    public bool EnsureRunning()
+    private readonly object _launch = new();
+    private readonly OverlayUpdates _updates = new();
+
+    public bool EnsureRunning() => EnsureRunning(null);
+
+    private bool EnsureRunning(long? generation)
+    {
+        lock (_launch)
+        {
+            if (generation is { } id && !_updates.Current(id)) return false;
+            return StartIfMissing(generation);
+        }
+    }
+
+    private bool StartIfMissing(long? generation)
     {
         if (IsRunning()) return true;
         var exe = GetInstallPath();
         if (exe is null) return false;
         try
         {
-            Process.Start(new ProcessStartInfo { FileName = exe, WindowStyle = ProcessWindowStyle.Hidden, UseShellExecute = true })?.Dispose();
-            Thread.Sleep(1500);
+            bool Launch()
+            {
+                Process.Start(new ProcessStartInfo { FileName = exe, WindowStyle = ProcessWindowStyle.Hidden, UseShellExecute = true })?.Dispose();
+                return true;
+            }
+            if (generation is { } id)
+            {
+                if (!_updates.Write(id, Launch) || !_updates.Wait(id, 1500)) return false;
+            }
+            else
+            {
+                Launch();
+                Thread.Sleep(1500);
+            }
             return IsRunning();
         }
         catch
@@ -62,56 +88,70 @@ public sealed class RtssService
         catch (Exception ex) { AppLog.Write($"RTSS: restauração pendente: {ex.Message}"); }
     }
 
-    /// <summary>
-    /// Shows our FPS counter (RtssOverlay.Text) in our own OSD slot, or clears that slot when
-    /// the text is empty. With <paramref name="hideOthers"/>, MSI Afterburner's OSD is kept hidden
-    /// meanwhile (see HideAfterburnerLoop): an empty text then means nothing on screen at all.
-    /// </summary>
-    public bool SetOverlay(string text, bool hideOthers)
+    public void BeginOverlay(string? style, FpsOverlayLayout? layout)
     {
-        StopTicker();
-        return ShowOverlay(text, hideOthers);
+        var generation = _updates.Begin();
+        if (RtssOverlay.HidesOthers(style) && IsInstalled) ApplyOverlay(generation, style, layout);
     }
 
-    /// <summary>
-    /// Applies a style from <see cref="RtssOverlay"/>. Styles with CPU/GPU/memory are rewritten every
-    /// second from a <see cref="HardwareMonitor"/> until the next SetOverlay/ApplyOverlay.
-    /// </summary>
-    public bool ApplyOverlay(string? style, FpsOverlayLayout? layout)
+    /// <summary>Reserve on the UI thread, then coalesce rapid navigation before touching RTSS.</summary>
+    public async Task ChangeOverlayAsync(string? style, FpsOverlayLayout? layout)
     {
-        var generation = StopTicker();
-        var text = RtssOverlay.Text(style, layout);
-        if (!ShowOverlay(text, RtssOverlay.HidesOthers(style))) return false;
-        if (text.Length > 0 && RtssOverlay.NeedsHardware(style, layout))
-            new Thread(() => TickOverlay(generation, style, layout)) { IsBackground = true, Name = "RTSS counter" }.Start();
-        return true;
+        if (_updates.Request() is not { } generation) return;
+        await Task.Delay(80).ConfigureAwait(false);
+        ApplyOverlay(generation, style, layout);
     }
 
-    private readonly object _slotLock = new();
-    private int _overlayGeneration;
+    public void StopOverlay() => _updates.Stop(() => WriteOverlaySlot(null));
 
-    /// <summary>Ends the running ticker (its next write sees a newer generation) and returns the new generation.</summary>
-    private int StopTicker()
+    private void ApplyOverlay(long generation, string? style, FpsOverlayLayout? layout)
     {
-        lock (_slotLock) return ++_overlayGeneration;
+        if (!_updates.Current(generation)) return;
+        try
+        {
+            var text = RtssOverlay.Text(style, layout);
+            var hide = RtssOverlay.HidesOthers(style);
+            if (text.Length == 0)
+            {
+                _updates.Write(generation, () => WriteOverlaySlot(null));
+                // Off never starts RTSS solely to hide something that isn't there.
+                if (hide && _updates.Current(generation) && IsRunning()) HideAfterburner(generation);
+                return;
+            }
+
+            if (EnsureRunning(generation))
+            {
+                // Shared memory may take a moment to appear after RTSS starts.
+                for (var attempt = 0; attempt < 10; attempt++)
+                {
+                    if (_updates.Write(generation, () => WriteOverlaySlot(text)))
+                    {
+                        if (hide) HideAfterburner(generation);
+                        if (RtssOverlay.NeedsHardware(style, layout))
+                            new Thread(() => TickOverlay(generation, style, layout)) { IsBackground = true, Name = "RTSS counter" }.Start();
+                        return;
+                    }
+                    if (attempt < 9 && !_updates.Wait(generation, 300)) return;
+                }
+            }
+            if (_updates.Current(generation)) AppLog.Write("RTSS: o contador de FPS não pôde ser exibido");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"RTSS: não foi possível aplicar o contador de FPS: {ex.Message}");
+        }
     }
 
-    private void TickOverlay(int generation, string? style, FpsOverlayLayout? layout)
+    private void TickOverlay(long generation, string? style, FpsOverlayLayout? layout)
     {
         try
         {
+            if (!_updates.Current(generation)) return;
             using var monitor = new HardwareMonitor(style, layout);
-            while (Volatile.Read(ref _overlayGeneration) == generation)
+            while (_updates.Wait(generation, 1000))
             {
-                Thread.Sleep(1000);
-                if (Volatile.Read(ref _overlayGeneration) != generation) return;
                 var text = RtssOverlay.Text(style, layout, monitor.Sample());
-                // Checked under the lock so a session that just ended can't get the counter back.
-                lock (_slotLock)
-                {
-                    if (_overlayGeneration != generation) return;
-                    WriteOverlaySlot(text);
-                }
+                _updates.Write(generation, () => WriteOverlaySlot(text));
             }
         }
         catch (Exception ex)
@@ -120,50 +160,17 @@ public sealed class RtssService
         }
     }
 
-    private bool ShowOverlay(string text, bool hideOthers)
+    /// <summary>Afterburner's own next update brings its slot back. Each worker uses
+    /// its own generation so a quick off/on cannot silently lose the replacement.</summary>
+    private void HideAfterburner(long generation)
     {
-        if (string.IsNullOrEmpty(text))
+        new Thread(() => WithSharedMemory(memory =>
         {
-            WriteOverlaySlot(null);
-            // Off doesn't start RTSS just to hide something that isn't there.
-            if (hideOthers && IsRunning()) HideAfterburner();
-            else _hideAfterburner = false;
+            while (_updates.Current(generation) && RtssSharedMemory.HideAfterburner(memory) is { } delay)
+                if (!_updates.Wait(generation, delay)) break;
             return true;
-        }
-        if (!EnsureRunning()) return false;
-        // Right after RTSS starts its shared memory may not be there yet.
-        for (var attempt = 0; attempt < 10; attempt++)
-        {
-            if (WriteOverlaySlot(text))
-            {
-                if (hideOthers) HideAfterburner();
-                else _hideAfterburner = false;
-                return true;
-            }
-            Thread.Sleep(300);
-        }
-        return false;
+        })) { IsBackground = true, Name = "RTSS Afterburner" }.Start();
     }
-
-    private volatile bool _hideAfterburner;
-    private Thread? _afterburnerHider;
-
-    private void HideAfterburner()
-    {
-        _hideAfterburner = true;
-        if (_afterburnerHider is { IsAlive: true }) return;
-        _afterburnerHider = new Thread(HideAfterburnerLoop) { IsBackground = true, Name = "RTSS Afterburner" };
-        _afterburnerHider.Start();
-    }
-
-    /// <summary>Afterburner rewrites its slot periodically. Once we stop hiding it,
-    /// its own next update brings it back without changing its OSD settings.</summary>
-    private void HideAfterburnerLoop() => WithSharedMemory(memory =>
-    {
-        while (_hideAfterburner && RtssSharedMemory.HideAfterburner(memory) is { } delay)
-            Thread.Sleep(delay);
-        return true;
-    });
 
     private static bool WriteOverlaySlot(string? text) =>
         WithSharedMemory(memory => RtssSharedMemory.Write(memory, text));

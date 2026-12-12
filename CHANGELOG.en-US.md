@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Rapid changes to the FPS counter now respect the last choice. Closing the session cancels pending updates and clears the slot after any previous write finishes. (PR pending)
+
 - The FPS overlay now samples only the hardware sources its layout needs. It reuses Windows counter buffers and accepts both fresh and unchanged samples. (PR pending)
 
 - GPU sampling now groups counters by numeric adapter and engine IDs. Malformed counters no longer stop overlay updates, and GPUs without a 3D node use their busiest engine for the clock. (PR pending)

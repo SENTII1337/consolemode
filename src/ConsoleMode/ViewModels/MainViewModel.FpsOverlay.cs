@@ -164,13 +164,7 @@ public partial class MainViewModel
         if (_applying) return;
         SettingChanged();
         if (!IsConsoleActive || !IsRtssInstalled) return;
-        var style = FpsOverlayStyle;
-        var layout = ReadFpsOverlayLayout();
-        _ = Task.Run(() =>
-        {
-            if (!Engine.Rtss.ApplyOverlay(style, layout))
-                AppLog.Write("RTSS: o contador de FPS não pôde ser exibido");
-        });
+        _ = Engine.Rtss.ChangeOverlayAsync(FpsOverlayStyle, ReadFpsOverlayLayout());
     }
 
     // The session menu edits the counter in its picker: one row per setting, A moves that setting to
