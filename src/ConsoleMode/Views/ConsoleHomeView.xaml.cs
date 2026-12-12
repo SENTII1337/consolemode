@@ -54,7 +54,7 @@ public sealed partial class ConsoleHomeView : UserControl
     }
 
     private GamepadNavigator? _navigator;
-    private bool _windowActive = true;
+    private bool _windowActive;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _clock;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _tourTimer;
     private static Style? _cardStyle;
@@ -82,7 +82,7 @@ public sealed partial class ConsoleHomeView : UserControl
         ExitShortcutPickerHost.Content = new ShortcutPicker(ViewModel, ShortcutSlot.Exit, consoleStyle: true);
         TaskViewShortcutPickerHost.Content = new ShortcutPicker(ViewModel, ShortcutSlot.TaskView, consoleStyle: true);
         Loaded += OnLoaded;
-        Unloaded += (_, _) => { _navigator?.Dispose(); _navigator = null; _clock?.Stop(); };
+        Unloaded += OnUnloaded;
         // Preview (tunnelling): a ScrollViewer would otherwise swallow the arrows to scroll the page.
         Root.PreviewKeyDown += OnKeyDown;
         // The focused card grows a little, like the Xbox home. On the Home row the focus only points at a launcher: A or a click marks it.
@@ -107,9 +107,28 @@ public sealed partial class ConsoleHomeView : UserControl
         LaunchRow.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler((_, _) => _launchPointerDown = false), true);
         LaunchRow.AddHandler(UIElement.PointerCanceledEvent, new PointerEventHandler((_, _) => _launchPointerDown = false), true);
         // The sounds are the pad's (GamepadNavigator, LB / RB): mouse clicks stay silent.
+        AttachViewModel();
+    }
+
+    private void AttachViewModel()
+    {
+        ViewModel.PropertyChanged -= OnViewModelChanged;
         ViewModel.PropertyChanged += OnViewModelChanged;
-        if (ViewModel.IsIntroShowing) ShowIntro();
-        ViewModel.PickBackgroundImageRequested += () => _ = PickBackgroundImageAsync();
+        ViewModel.PickBackgroundImageRequested -= OnPickBackgroundImage;
+        ViewModel.PickBackgroundImageRequested += OnPickBackgroundImage;
+    }
+
+    private void OnPickBackgroundImage() => _ = PickBackgroundImageAsync();
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        ViewModel.PropertyChanged -= OnViewModelChanged;
+        ViewModel.PickBackgroundImageRequested -= OnPickBackgroundImage;
+        _windowActive = false;
+        _navigator?.Dispose();
+        _navigator = null;
+        _clock?.Stop();
+        StopTourCountdown();
     }
 
     /// <summary>"My own image": the system file picker (needs the window handle in WinUI 3).</summary>
@@ -133,6 +152,9 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        if (_navigator is not null) return;
+        AttachViewModel();
+        if (ViewModel.IsIntroShowing && IntroPanel.Visibility != Visibility.Visible) ShowIntro();
         _navigator ??= new GamepadNavigator(DispatcherQueue, this,
             App.MainWindowInstance is { } w ? WinRT.Interop.WindowNative.GetWindowHandle(w) : 0,
             readSonyHid: true);
@@ -173,25 +195,32 @@ public sealed partial class ConsoleHomeView : UserControl
             if (ViewModel.IsConsoleSettingsOpen) ViewModel.CloseConsoleSettingsCommand.Execute(null);
             else ViewModel.OpenFullSettingsCommand.Execute(null);
         };
-        if (App.MainWindowInstance is { } window)
-            window.Activated += (_, args) =>
-            {
-                var wasActive = _windowActive;
-                _windowActive = args.WindowActivationState != WindowActivationState.Deactivated;
-                // Back from another window: the tour's stop gets its full time again, bar and all.
-                if (_windowActive && !wasActive && ViewModel.IsConsoleTourOpen) StartTourCountdown();
-                RefreshNavigator();
-                if (_windowActive && !wasActive) RestoreControllerFocus(resetSelection: false);
-            };
+        RefreshWindowActivity();
+        if (_windowActive) FocusDefault();
+    }
+
+    private void RefreshWindowActivity()
+    {
+        _windowActive = _navigator is not null && ViewModel.IsMainWindowActive;
         RefreshNavigator();
+        if (!_windowActive)
+        {
+            _clock?.Stop();
+            StopTourCountdown();
+            return;
+        }
         StartClock();
-        FocusDefault();
+        if (ViewModel.IsConsoleTourOpen) StartTourCountdown();
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
+            case nameof(MainViewModel.IsMainWindowActive):
+                RefreshWindowActivity();
+                if (_windowActive) RestoreControllerFocus(resetSelection: false);
+                break;
             case nameof(MainViewModel.IsSystemTab) when ViewModel.IsSystemTab:
                 // Entering System: the list's edges land with it, never a hard cut that then fades.
                 _rowsEdges.Snap();
@@ -307,10 +336,9 @@ public sealed partial class ConsoleHomeView : UserControl
     {
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
-            if (App.MainWindowInstance is not { } window) return;
+            if (!IsLoaded || App.MainWindowInstance is not { } window) return;
             var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
-            _windowActive = ConsoleMode.Native.NativeWindows.GetForegroundWindow() == hwnd;
-            ViewModel.IsMainWindowActive = _windowActive;
+            ViewModel.IsMainWindowActive = ConsoleMode.Native.NativeWindows.GetForegroundWindow() == hwnd;
             RefreshNavigator();
             // Never enable background pad navigation or move focus behind a modal wizard.
             if (!_windowActive || ViewModel.IsIntroShowing || ViewModel.IsSetupWizardOpen) return;
@@ -1007,6 +1035,7 @@ public sealed partial class ConsoleHomeView : UserControl
     /// </summary>
     private void StartTourCountdown()
     {
+        if (!_windowActive) return;
         _tourTimer ??= DispatcherQueue.CreateTimer();
         _tourTimer.Stop();
         _tourTimer.IsRepeating = false;
@@ -1039,7 +1068,7 @@ public sealed partial class ConsoleHomeView : UserControl
         sender.Stop();
         if (!ViewModel.IsConsoleTourOpen) return;
         // Nobody is looking at a window in the background: its stop waits for them to come back.
-        if (!_windowActive) { StartTourCountdown(); return; }
+        if (!_windowActive) return;
         ViewModel.ConsoleTourNextCommand.Execute(null);
     }
 
@@ -1094,15 +1123,22 @@ public sealed partial class ConsoleHomeView : UserControl
     private void StartClock()
     {
         _clock ??= DispatcherQueue.CreateTimer();
-        _clock.Interval = TimeSpan.FromSeconds(15);
+        _clock.IsRepeating = false;
         _clock.Tick -= OnClockTick;
         _clock.Tick += OnClockTick;
-        OnClockTick(null!, null!);
-        _clock.Start();
+        RefreshClock();
     }
 
-    private void OnClockTick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args) =>
-        ClockText.Text = DateTime.Now.ToString("HH:mm");
+    private void OnClockTick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args) => RefreshClock();
+
+    private void RefreshClock()
+    {
+        if (!_windowActive || _clock is null) return;
+        var now = DateTime.Now;
+        ClockText.Text = now.ToString("HH:mm");
+        _clock.Interval = SessionMenuMath.NextHeaderDelay(now);
+        _clock.Start();
+    }
 
     /// <summary>A panel over the page (a picker, the tour, the editor...): the tile menu waits for it to close.</summary>
     private bool IsOverlayOpen() =>

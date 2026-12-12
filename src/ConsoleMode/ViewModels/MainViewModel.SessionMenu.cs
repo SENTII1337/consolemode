@@ -111,7 +111,6 @@ public partial class MainViewModel
         RefreshJoyChromiumRow();
         DetectController();
         RefreshSessionController();
-        RefreshSessionHeader();
         StartSessionClock();
         _ = RefreshBatteryAsync();
         _sessionMenu.Activate();
@@ -163,9 +162,10 @@ public partial class MainViewModel
     private void StartSessionClock()
     {
         _sessionClockTimer ??= _dispatcher.CreateTimer();
-        _sessionClockTimer.Interval = TimeSpan.FromSeconds(1);
+        _sessionClockTimer.IsRepeating = false;
+        _sessionClockTimer.Tick -= OnSessionClockTick;
         _sessionClockTimer.Tick += OnSessionClockTick;
-        _sessionClockTimer.Start();
+        RefreshSessionHeader();
     }
 
     private void StopSessionClock()
@@ -179,9 +179,13 @@ public partial class MainViewModel
 
     private void RefreshSessionHeader()
     {
-        SessionClock = DateTime.Now.ToString("HH:mm");
-        var started = Engine.State.SessionStartedAt ?? DateTime.Now;
-        SessionElapsed = IsSessionMenuPreview ? "" : LocalizationService.Get("SessionElapsed", SessionMenuMath.FormatElapsed(DateTime.Now - started));
+        if (!IsSessionMenuOpen || _sessionClockTimer is null) return;
+        var now = DateTime.Now;
+        SessionClock = now.ToString("HH:mm");
+        var started = IsSessionMenuPreview ? null : Engine.State.SessionStartedAt;
+        SessionElapsed = IsSessionMenuPreview ? "" : LocalizationService.Get("SessionElapsed", SessionMenuMath.FormatElapsed(now - (started ?? now)));
+        _sessionClockTimer.Interval = SessionMenuMath.NextHeaderDelay(now, started);
+        _sessionClockTimer.Start();
     }
 
     private void RefreshSessionController()

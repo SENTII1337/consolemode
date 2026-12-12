@@ -8,6 +8,17 @@ public static class SessionMenuMath
     public static int StepVolume(int current, int direction) =>
         Math.Clamp(current + Math.Sign(direction) * VolumeStep, 0, 100);
 
+    /// <summary>The wall clock and elapsed time display minutes. Wake on whichever
+    /// minute changes first. Avoid a tight loop just before a boundary.</summary>
+    public static TimeSpan NextHeaderDelay(DateTime now, DateTime? started = null)
+    {
+        const long minute = TimeSpan.TicksPerMinute;
+        var ticks = minute - now.Ticks % minute;
+        if (started is { } start && start <= now)
+            ticks = Math.Min(ticks, minute - (now - start).Ticks % minute);
+        return TimeSpan.FromTicks(Math.Max(ticks, 50 * TimeSpan.TicksPerMillisecond));
+    }
+
     /// <summary>"12 min" under an hour, "1 h 05 min" after.</summary>
     public static string FormatElapsed(TimeSpan elapsed)
     {

@@ -189,6 +189,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Jogar com a janela escondida e um controle com pouca carga. Conferir o aviso de bateria fraca, inclusive após reconectar um segundo controle.
 - [ ] Abrir o menu da sessão com e sem jogo, trocar de Xbox para DualSense e verificar os símbolos e o nome do controle. Fechar o menu e confirmar que os atalhos globais permanecem ativos.
 
+## Relógios e tour em segundo plano
+
+- [ ] Iniciar o tour, alternar para outra janela por mais de uma etapa e voltar. Conferir a mesma etapa, a barra reiniciada e a navegação pelo controle.
+- [ ] Ocultar a janela na bandeja e reabrir após a virada do minuto. Verificar a hora atual e a seleção anterior. Repetir após suspender o PC.
+- [ ] Iniciar uma sessão no meio do minuto. No menu, verificar a virada do relógio e a do tempo decorrido em instantes distintos. Trocar o idioma e conferir o texto sem reabrir o menu.
+- [ ] Fechar e reabrir o menu várias vezes. Na prévia fora de uma sessão, conferir apenas a hora e verificar no depurador que não há temporizadores duplicados.
+
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
 Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.

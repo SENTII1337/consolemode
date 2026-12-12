@@ -48,11 +48,13 @@ sprawdź też implementację, testy i sekcję Unreleased obu dzienników zmian.
    - [x] Zwalniać obiekty procesów po każdym odczycie. Porównanie sprawdzania
      dwóch nazw przy trafieniu pierwszej zapisano w `docs/PERFORMANCE.md`.
    - [x] Ograniczyć wyliczanie procesów Playnite i urządzeń audio w trakcie sesji.
-   - [ ] Sprawdzić obciążenie ukrytego menu, odpytywanie kontrolerów i nakładkę.
+   - [x] Sprawdzić obciążenie ukrytego menu, odpytywanie kontrolerów i nakładkę.
      Zachować czasy reakcji skrótów i zabezpieczenia obrazu.
 4. **Funkcje i interfejs**
-   - [ ] Zweryfikować ponowne wykrywanie TV, dobór trybów 4K 120 Hz, wykrywanie
-     gier i zmianę profili. Ocenić integrację z Epic bez skanowania wszystkich
+   - [x] Przetestować ponowne wykrywanie TV i potwierdzanie stanu zasilania
+     na symulowanych odpowiedziach urządzeń Samsung.
+   - [ ] Zweryfikować dobór trybów 4K 120 Hz i zachowanie po zmianie numeracji.
+   - [ ] Sprawdzić wykrywanie gier i zmianę profili. Ocenić integrację z Epic bez skanowania wszystkich
      procesów w pętli ani instalowania dodatkowych usług.
    - [ ] Sprawdzić polskie teksty, obsługę fokusu padem i skalowanie menu na TV.
 
@@ -72,6 +74,14 @@ identyfikację okien Steam i Playnite oraz dźwięk. Po tym etapie przeszło
 Core Audio na Windows dało spójną listę sześciu wyjść i ten sam domyślny sprzęt.
 Weryfikacja obejmowała odczyt trzech ról. Przełączanie, odłączenie HDMI,
 wybudzanie TV i odtwarzanie po awarii nadal wymagają prób sprzętowych.
+
+Trzeci etap obejmuje dzienniki i diagnostykę, liczniki nakładki, obsługę
+kontrolerów oraz menu w tle. Przeszło 1317 testów i kompilacja Release x64
+bez ostrzeżeń. Mediana alokacji zarządzanych w pojedynczym odczycie sprzętu
+po rozgrzaniu na tym komputerze spadła z 831 560 do 296 bajtów. W symulacji
+pięciu minut menu potrzebowało 10 odświeżeń czasu zamiast 300. Metodykę
+i ograniczenia opisuje `docs/PERFORMANCE.md`. Pomiary całego procesu, FPS
+w grze, odczytów baterii i reakcji kontrolera pozostają do wykonania.
 
 Uruchom `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj`.
 Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.

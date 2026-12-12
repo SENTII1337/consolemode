@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O relógio da tela inicial e o tour pausam em segundo plano. No menu da sessão, o relógio e o tempo de jogo são atualizados na virada do minuto exibido. (PR pendente)
+
 - A consulta de bateria agora pausa quando o aplicativo está ocioso na bandeja. Os alertas continuam durante a sessão. O teste do controle pausa em segundo plano e o menu da sessão atualiza os ícones dos botões ao trocar de controle. (PR pendente)
 
 - A leitura do botão central agora reutiliza os buffers de entrada e só copia os dados de diagnóstico quando o teste do controle solicita. (PR pendente)

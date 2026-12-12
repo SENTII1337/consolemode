@@ -166,7 +166,11 @@ public partial class MainViewModel : ObservableObject
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
-        if (IsSessionMenuOpen) RefreshSessionController();
+        if (IsSessionMenuOpen)
+        {
+            RefreshSessionController();
+            RefreshSessionHeader();
+        }
         OnPropertyChanged(nameof(StartButtonText));
         OnPropertyChanged(nameof(LaunchDescription));
         OnPropertyChanged(nameof(CustomAppName));
