@@ -30,6 +30,8 @@ Les [releases originales de lippdev](https://github.com/lippdev/consolemode/rele
 
 Windows 10 ou 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) ou l’application Xbox. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) est facultatif, pour la limite de FPS et le compteur de FPS.
 
+Dans **Système → Options supplémentaires**, détectez RTSS ou confirmez son installation avec WinGet.
+
 ## Configuration initiale et polonais
 
 À la première ouverture interactive, un assistant propose trois étapes : TV, écran de jeu et mode vidéo, puis lanceur avec test de la TV. Le bureau Windows ne change qu’au démarrage d’une session. Pour relancer l’assistant : **Système → Application → Configuration initiale**.

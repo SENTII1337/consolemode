@@ -30,6 +30,8 @@ Die [Original-Releases von lippdev](https://github.com/lippdev/consolemode/relea
 
 Windows 10 oder 11, dazu [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) oder die Xbox-App. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) ist optional, für die FPS-Begrenzung und die FPS-Anzeige.
 
+Unter **System → Optionale Extras** kannst du RTSS erkennen lassen oder die Installation über WinGet bestätigen.
+
 ## Ersteinrichtung und Polnisch
 
 Beim ersten interaktiven Öffnen führt ein Assistent durch drei Schritte: Fernseher, Spielbildschirm und Videomodus sowie Launcher mit TV-Test. Der Windows-Desktop wird erst beim Sitzungsstart geändert. Unter **System → App → Ersteinrichtung** kannst du den Assistenten erneut öffnen.

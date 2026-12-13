@@ -1396,3 +1396,12 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Comparar versões com `build/Measure-ConsoleMode.ps1`: três amostras de 10 s em bandeja, menu, jogo em foco e mouse pelo controle; usar o mesmo controle e configuração. Resultado: ______
 - [ ] Medir abertura do menu separadamente (primeira abertura e posteriores); registrar CPU por um núcleo, memória privada, alocações e chamadas nativas com profiler quando disponível. Resultado: ______
 - [ ] Validar instalador e portátil, conferir manifesto WinUI embutido, iniciar ambos e atualizar instalação com sessão inativa sem alterar configuração, UAC ou firewall. Resultado: ______
+
+## Instalação opcional do RTSS
+
+- [ ] Em uma máquina de teste sem RTSS, abra Sistema → Extras opcionais pelo controle. Cancele a confirmação e verifique que o WinGet não foi iniciado.
+- [ ] Confirme a instalação. Verifique a caixa do instalador, o UAC e o bloqueio de cliques repetidos. Ao terminar, confira a versão, o contador e o limite sem reiniciar o Console Mode.
+- [ ] Teste sem WinGet, sem rede e com o instalador cancelado. A página do Guru3D só deve abrir quando solicitada. Instale manualmente e volte à janela ou use Verificar novamente.
+- [ ] Com RTSS fechado, use Iniciar RTSS. Com ele aberto, confira o estado em execução. Teste outro diretório com RTSS.exe assinado, reinicie e restaure a detecção automática. Recuse arquivo inválido sem perder o caminho anterior.
+- [ ] Sem rtss-cli, confira que o contador permanece disponível e o limite fica desabilitado. Com a ferramenta, confirme em jogo a aplicação do limite e sua restauração na saída e após interrupção.
+- [ ] Confira textos e foco com controle em 1080p e 4K. Sem RTSS, confirme que uma sessão comum funciona.

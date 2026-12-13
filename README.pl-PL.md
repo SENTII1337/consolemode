@@ -24,6 +24,8 @@ Oba pakiety zawierają wymagane składniki .NET i Windows App SDK. Aktualizator 
 
 Wymagany jest **Windows 10 lub 11**. Jako launcher możesz wybrać [Steam Big Picture](https://store.steampowered.com/), [Playnite](https://playnite.link/), aplikację Xbox albo własny plik `.exe`. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) jest opcjonalny i służy do ograniczania oraz wyświetlania FPS.
 
+W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu.
+
 ## Pierwsze uruchomienie
 
 1. Uruchom Console Mode. Konfigurator pomoże wybrać telewizor, ekran do grania, rozdzielczość i odświeżanie oraz launcher.

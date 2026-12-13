@@ -30,6 +30,8 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 Windows 10 или 11, а также [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) или приложение Xbox. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) необязателен: он нужен для ограничения FPS и счётчика FPS.
 
+В разделе **Система → Дополнительно** найдите RTSS или подтвердите установку через WinGet.
+
 ## Первая настройка и польский язык
 
 При первом интерактивном открытии мастер предлагает три шага: ТВ, игровой экран с видеорежимом и лаунчер с проверкой ТВ. Рабочий стол Windows изменяется только при запуске сеанса. Повторно открыть мастер можно в **«Система» → «Приложение» → «Первая настройка»**.

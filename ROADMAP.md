@@ -185,3 +185,9 @@ Na Windows zbuduj też aplikację poleceniem z `.github/workflows/ci.yml`.
 Zapisuj tu wyniki i otwarte ograniczenia. Checklistę sprzętową rozszerzaj
 w `docs/TESTING.md`. Wpisy z oznaczeniem „PR pending” wymagają numerów
 dopiero po otwarciu odpowiednich PR. Nie publikuj wydania w ramach tych prac.
+
+## 13.12.2026 — opcjonalna instalacja RTSS
+
+- [x] Gałąź feat/rtss-setup. System → Dodatkowe opcje pokazuje wykrytą wersję i stan RTSS. Obsłużono ścieżkę ręczną, weryfikację podpisu, WinGet i stronę Guru3D.
+- [x] 1560 testów w Release. Próba lokalna wykryła podpisany RTSS 7.3.5.28314 i odrzuciła nieprawidłowy plik. Zbudowano lokalny instalator x64 1.7.2-samsung.10.
+- [ ] Próby na czystym Windows bez RTSS, przejście przez UAC, nawigacja padem i pomiar w grze według docs/TESTING.md.

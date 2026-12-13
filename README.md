@@ -38,6 +38,8 @@ See the [build guide](docs/GUIDE.md#build-from-source-windows) for prerequisites
 
 Windows 10 or 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) or the Xbox app. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) is optional, for the FPS limit and the FPS counter.
 
+Under **System → Optional extras**, detect RTSS or confirm its installation with WinGet.
+
 ## First-run setup and Polish
 
 On the first interactive launch, a three-step wizard helps you choose the TV, game display and display mode, then the launcher and a TV test. Nothing is applied to the Windows display layout until you start a session. You can reopen it from **System → App → First-run setup**.

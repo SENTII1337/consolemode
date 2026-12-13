@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Detect, locate or start RTSS under System → Optional extras and confirm installation via WinGet, with Guru3D as a fallback. (PR pending)
+
 - The session menu checks live displays off the UI thread. If the TV is unavailable during play, the menu can still offer desktop recovery on another screen without changing that screen’s HDR or resolution. (PR pending)
 
 - Steam, Playnite and custom app windows now follow the selected display when Windows renumbers it during launch. If the screen cannot be identified, the app leaves the window and pointer in place. (PR pending)

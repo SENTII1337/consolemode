@@ -38,6 +38,8 @@ Veja o [guia de compilação](docs/GUIDE.pt-BR.md#compilar-no-windows) para os p
 
 Windows 10 ou 11, com [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) ou o app Xbox. O [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) é opcional, para o limite de FPS e o contador de FPS.
 
+Em **Sistema → Extras opcionais**, detecte o RTSS ou confirme a instalação pelo WinGet.
+
 ## Configuração inicial e polonês
 
 Na primeira abertura interativa, um assistente de três etapas ajuda a escolher a TV, a tela de jogo e seu modo de vídeo e, por fim, o iniciador e um teste da TV. O layout das telas do Windows só muda ao iniciar uma sessão. Para reabrir, use **Sistema → App → Configuração inicial**.
