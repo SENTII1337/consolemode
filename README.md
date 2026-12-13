@@ -18,11 +18,11 @@ Home shows your assigned controller shortcuts; select a card to edit it. Check s
 
 ## Get this fork
 
-**Fork release: [1.7.2-samsung.11](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.11).** Download the x64 package you prefer:
+**Fork release: [1.7.2](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2).** Download the x64 package you prefer:
 
-- **[Installer EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Setup-x64.exe)** — installs for the current Windows user; settings stay in `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Portable-x64.exe)** — one EXE; bundled components extract locally on first start, and settings stay in `ConsoleMode_Data` beside the EXE.
-- [SHA-256 checksums](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/SHA256SUMS.txt)
+- **[Installer EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Setup-x64.exe)** — installs for the current Windows user; settings stay in `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Portable-x64.exe)** — one EXE; bundled components extract locally on first start, and settings stay in `ConsoleMode_Data` beside the EXE.
+- [SHA-256 checksums](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/SHA256SUMS.txt)
 
 Both packages include the .NET and Windows App SDK runtime components. The built-in updater checks [this fork's releases](https://github.com/SENTII1337/consolemode/releases). The [source branch](https://github.com/SENTII1337/consolemode/tree/main) is also available.
 
@@ -120,7 +120,7 @@ Configure shortcuts in System → Controller. Task View starts as Select + X (Cr
 - Automation with `consolemode://start` / `stop` / `menu` links (Stream Deck, scripts) and a [local control API](docs/GUIDE.md#local-control-api)
 - English, Portuguese, Spanish, German, French, Russian and Polish
 
-## What's new in 1.7.2-samsung.11
+## What's new in 1.7.2
 
 - **RTSS setup** — Open **System → Optional extras** to detect or start RivaTuner Statistics Server. If it is missing, confirm installation with WinGet or use the Guru3D link when the package is unavailable.
 - **Lower background usage** — Low resource mode releases inactive Home images and polls hardware less often. FPS sampling and controller shortcuts keep their normal timing.

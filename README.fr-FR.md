@@ -20,9 +20,9 @@ L’accueil affiche les raccourcis manette attribués ; sélectionnez une carte 
 
 Téléchargez ce fork avec l’intégration Samsung Tizen :
 
-- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
-- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/SHA256SUMS.txt)
+- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
+- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/SHA256SUMS.txt)
 
 Les deux paquets incluent les runtimes .NET et Windows App SDK. Le programme de mise à jour consulte les [releases de ce fork](https://github.com/SENTII1337/consolemode/releases). Le [code source](https://github.com/SENTII1337/consolemode/tree/main) et le [guide de compilation Windows](docs/GUIDE.md#build-from-source-windows) (en anglais) restent disponibles.
 

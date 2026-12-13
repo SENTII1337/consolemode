@@ -21,7 +21,7 @@ permissions:
 jobs:
   winget:
     # Stable releases only: a pre-release tag has a hyphen.
-    if: ${{ !contains(github.event.release.tag_name || github.event.inputs.tag, '-') && github.event.release.prerelease != true }}
+    if: ${{ github.repository == 'lippdev/consolemode' && !contains(github.event.release.tag_name || github.event.inputs.tag, '-') && github.event.release.prerelease != true }}
     runs-on: ubuntu-latest
     env:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}

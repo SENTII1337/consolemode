@@ -14,9 +14,9 @@ Ten fork projektu [lippdev/consolemode](https://github.com/lippdev/consolemode) 
 
 Wybierz pakiet tego forka z obsługą Samsung Tizen:
 
-- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
-- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
+- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
+- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
 
 Oba pakiety zawierają wymagane składniki .NET i Windows App SDK. Aktualizator sprawdza [wydania tego forka](https://github.com/SENTII1337/consolemode/releases). Dostępny jest też [kod źródłowy](https://github.com/SENTII1337/consolemode/tree/main).
 
@@ -26,7 +26,7 @@ Wymagany jest **Windows 10 lub 11**. Jako launcher możesz wybrać [Steam Big Pi
 
 W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu.
 
-## Co nowego w 1.7.2-samsung.11
+## Co nowego w 1.7.2
 
 - **RTSS** — w sekcji **System → Dodatkowe opcje** sprawdzisz, czy RTSS jest zainstalowany, i uruchomisz go. Jeśli go brakuje, możesz zatwierdzić instalację przez WinGet. Gdy pakiet jest niedostępny, aplikacja zaproponuje stronę Guru3D.
 - **Tryb niskiego zużycia zasobów** zwalnia nieużywane obrazy ekranu głównego i rzadziej odczytuje dane sprzętu. Częstotliwość pomiaru FPS i obsługi skrótów pada pozostaje bez zmian.

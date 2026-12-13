@@ -203,3 +203,10 @@ dopiero po otwarciu odpowiednich PR. Nie publikuj wydania w ramach tych prac.
 - Zaktualizowano odnośniki do pakietów x64 w siedmiu README i opis zmian od .7 w obu dziennikach.
 - 1561 testów zakończonych powodzeniem. Zbudowano instalator i wersję portable z osobnymi manifestami WinUI. Obie paczki zgłaszają wersję 1.7.2-samsung.11.
 - Do sprawdzenia na sprzęcie pozostaje pełna instalacja aktualizacji z .10 i powrót z sesji po odłączeniu TV.
+
+## 13.12.2026 — numeração 1.7.2
+
+- Por solicitação do proprietário, os próximos lançamentos passam a usar somente números. A versão 1.7.2 substitui a designação 1.7.2-samsung.11.
+- A compatibilidade com instalações anteriores permanece no atualizador. O histórico Git e as versões já publicadas são preservados.
+- Os dois workflows de envio ao WinGet passam a executar apenas no repositório original, pois ainda usam o identificador lippdev.ConsoleMode.
+- Verificação local concluída com 1561 testes aprovados. O módulo real de versões reconhece 1.7.2 como superior a 1.7.2-samsung.7, .10 e .11. Os manifests WinUI das duas publicações x64 foram verificados.

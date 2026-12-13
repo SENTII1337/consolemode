@@ -4,6 +4,11 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+## [1.7.2]
+
+- As versões passam a usar apenas números, começando pela 1.7.2. Instalações 1.7.2-samsung podem atualizar para 1.7.2 preservando as configurações.
+- Os workflows do fork SENTII1337 deixam de enviar pacotes ao identificador WinGet do projeto original. Downloads e atualizações continuam em SENTII1337/consolemode.
+
 ## [1.7.2-samsung.11]
 
 - **Configuração do RTSS** — Em **Sistema → Extras opcionais**, detecte ou inicie o RivaTuner Statistics Server. Se ele estiver ausente, confirme a instalação pelo WinGet ou use o link do Guru3D quando o pacote estiver indisponível.

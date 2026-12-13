@@ -4,6 +4,11 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+## [1.7.2]
+
+- Releases now use numeric versions starting with 1.7.2. Existing 1.7.2-samsung builds can update to 1.7.2 with their settings preserved.
+- Exclude the SENTII1337 fork from workflows that submit releases under the original project WinGet identifier. Fork downloads and updates continue to use SENTII1337/consolemode.
+
 ## [1.7.2-samsung.11]
 
 - **RTSS setup** — Open **System → Optional extras** to detect or start RivaTuner Statistics Server. If it is missing, confirm installation with WinGet or use the Guru3D link when the package is unavailable.

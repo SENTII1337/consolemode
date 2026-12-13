@@ -18,11 +18,11 @@ A tela inicial mostra seus atalhos do controle; selecione um cartão para editar
 
 ## Obter este fork
 
-**Release do fork: [1.7.2-samsung.11](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.11).** Escolha o pacote x64:
+**Release do fork: [1.7.2](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2).** Escolha o pacote x64:
 
-- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
-- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/SHA256SUMS.txt)
+- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
+- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/SHA256SUMS.txt)
 
 Os dois pacotes incluem os runtimes do .NET e do Windows App SDK. O atualizador consulta as [releases deste fork](https://github.com/SENTII1337/consolemode/releases). A [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/main) também está disponível.
 
@@ -120,7 +120,7 @@ Configure os atalhos em Sistema → Controle. A Visão de tarefas começa com Se
 - Automação com os links `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) e uma [API de controle local](docs/GUIDE.pt-BR.md#api-de-controle-local)
 - Português, inglês, espanhol, alemão, francês, russo e polonês
 
-## Novidades da 1.7.2-samsung.11
+## Novidades da 1.7.2
 
 - **Configuração do RTSS** — Em **Sistema → Extras opcionais**, detecte ou inicie o RivaTuner Statistics Server. Se ele estiver ausente, confirme a instalação pelo WinGet ou use o link do Guru3D quando o pacote estiver indisponível.
 - **Menor consumo em segundo plano** — O modo de baixo consumo libera imagens inativas da tela inicial e consulta o hardware com menos frequência. A medição de FPS e os atalhos do controle mantêm o ritmo normal.

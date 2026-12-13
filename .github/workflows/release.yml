@@ -379,7 +379,7 @@ jobs:
   winget:
     needs: build
     # "!cancelled()": the build job may have a skipped job (Legacy) before it.
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.publish == 'true' && needs.build.outputs.prerelease == 'false' && needs.build.outputs.draft != 'true' }}
+    if: ${{ github.repository == 'lippdev/consolemode' && !cancelled() && needs.build.result == 'success' && needs.build.outputs.publish == 'true' && needs.build.outputs.prerelease == 'false' && needs.build.outputs.draft != 'true' }}
     runs-on: ubuntu-latest
     env:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}

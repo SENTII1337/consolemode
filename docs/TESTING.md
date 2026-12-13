@@ -1411,3 +1411,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Em uma instalação .10, verificar a oferta da .11 do repositório SENTII1337/consolemode. Conferir o nome do instalador x64 e o SHA-256 antes de atualizar.
 - [ ] Repetir com o portátil em uma pasta de teste. Conferir a preservação de ConsoleMode_Data e a ausência de nova oferta da mesma versão após reiniciar.
 - [ ] Verificar se o caminho do RTSS e os perfis de jogos foram preservados após a atualização.
+
+### Atualização para 1.7.2
+
+- [ ] Atualizar a instalação 1.7.2-samsung.10 ou .11 para 1.7.2. Conferir preservação do caminho RTSS, perfis, pareamento da TV e atalhos.
+- [ ] Repetir com o portátil em uma pasta de teste. Conferir a preservação de ConsoleMode_Data e que a versão atualizada não oferece as versões antigas samsung.
+- [ ] Confirmar que as futuras versões numéricas são oferecidas em SENTII1337/consolemode.
