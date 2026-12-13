@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A consulta de atualizações do Console Mode usa apenas SENTII1337/consolemode e recusa redirecionamentos da lista de versões. (PR pendente)
+
 - Em Sistema → Extras opcionais, detecte, localize ou inicie o RTSS e confirme a instalação via WinGet, com alternativa pelo Guru3D. (PR pendente)
 
 - O menu da sessão verifica as telas ativas fora da interface. Se a TV ficar indisponível durante o jogo, o menu ainda permite restaurar a mesa em outra tela sem alterar o HDR ou a resolução dela. (PR pendente)

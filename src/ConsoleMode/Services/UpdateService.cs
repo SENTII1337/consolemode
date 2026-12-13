@@ -24,15 +24,17 @@ public static partial class UpdateService
         ?? "0.0.0";
 
     private static readonly HttpClient Http = CreateClient();
+    // Reject repository transfers for the app feed. Downloads still need GitHub CDN redirects.
+    private static readonly HttpClient AppFeedHttp = CreateClient(allowRedirects: false);
 
     // Deadlines are per request: a whole-client Timeout also cut off downloads that were
     // still progressing on slow connections.
     private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(15);
 
-    private static HttpClient CreateClient()
+    private static HttpClient CreateClient(bool allowRedirects = true)
     {
         // Metadata requests are buffered. Package downloads use ResponseHeadersRead and a separate size limit.
-        var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 4 * 1024 * 1024 };
+        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = allowRedirects }) { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 4 * 1024 * 1024 };
         // GitHub rejects API calls without a User-Agent.
         client.DefaultRequestHeaders.UserAgent.ParseAdd($"ConsoleMode/{CurrentVersion}");
         return client;
@@ -44,9 +46,9 @@ public static partial class UpdateService
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(CheckTimeout);
         ct = timeout.Token;
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases?per_page=15");
+        using var request = new HttpRequestMessage(HttpMethod.Get, ReleaseAsset.AppFeed);
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
-        using var response = await Http.SendAsync(request, ct);
+        using var response = await AppFeedHttp.SendAsync(request, ct);
         response.EnsureSuccessStatusCode();
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);

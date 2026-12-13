@@ -191,3 +191,9 @@ dopiero po otwarciu odpowiednich PR. Nie publikuj wydania w ramach tych prac.
 - [x] Gałąź feat/rtss-setup. System → Dodatkowe opcje pokazuje wykrytą wersję i stan RTSS. Obsłużono ścieżkę ręczną, weryfikację podpisu, WinGet i stronę Guru3D.
 - [x] 1560 testów w Release. Próba lokalna wykryła podpisany RTSS 7.3.5.28314 i odrzuciła nieprawidłowy plik. Zbudowano lokalny instalator x64 1.7.2-samsung.10.
 - [ ] Próby na czystym Windows bez RTSS, przejście przez UAC, nawigacja padem i pomiar w grze według docs/TESTING.md.
+
+## 13.12.2026 — aktualizacje forka
+
+- Lista wydań, strona wydania i instalatory Console Mode pochodzą z `SENTII1337/consolemode`. Klient listy wydań odrzuca przekierowania. Pobieranie plików nadal obsługuje CDN GitHuba.
+- Testy forka 1561/1561, kompilacja Release win-x64 bez ostrzeżeń. Publiczne API zwróciło HTTP 200 i wydanie `v1.7.2-samsung.7`. Lokalna wersja `1.7.2-samsung.10` jest nowsza.
+- Przy kolejnym wydaniu sprawdzić aktualizację z .10 do nowszej wersji na osobnej instalacji testowej.

@@ -9,6 +9,7 @@ internal sealed record ReleaseAsset(string Name, string Url, string Digest, long
 {
     internal const long MaxBytes = 1024L * 1024 * 1024;
     internal const string AppRepository = "SENTII1337/consolemode";
+    internal const string AppFeed = "https://api.github.com/repos/" + AppRepository + "/releases?per_page=15";
 
     internal static string? AppFile(bool installed, Architecture arch)
     {
