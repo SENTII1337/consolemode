@@ -129,6 +129,14 @@ Configure shortcuts in System → Controller. Task View starts as Select + X (Cr
 
 See the [release notes](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7) and [English changelog](CHANGELOG.en-US.md) for details. TV, controller and Windows-version compatibility still need hardware checks for your setup.
 
+## What's new in 1.7.1
+
+- **Google TV and Android TV control is back:** turn on the TV and switch to the PC input when a session starts, then optionally run a command before standby when you return.
+- **Hide desktop icons during a session:** the app restores their previous visibility when you return to the PC.
+- **Controller improvements:** Windows battery readings for Bluetooth controllers when available, support for HID centre buttons, and more details in **Test controller**.
+- **Session fixes:** launcher selection survives tab changes, controller connect-to-start works again from the tray, and TV modes at 59 and 59.94 Hz are handled correctly.
+- The in-app test channel offers betas only.
+
 ## What's new in 1.7.0
 
 - **One interface, made like a console's:** your launchers in a row with their official logos, the Inter font, the Aurora background, an opening with sound and a guided tour the first time. It works with the controller, the mouse and the keyboard; the Desktop interface lives on in Legacy
@@ -138,7 +146,7 @@ See the [release notes](https://github.com/SENTII1337/consolemode/releases/tag/v
 - **JoyChromium in the session menu:** the TV browser you drive with the controller opens over the game and installs from there if it is missing
 - **The desk comes back whole:** desktop icons and the mouse pointer return to their places, and if the app or the PC goes down mid-session, the next start restores everything
 - **Wake the PC with the controller**, the controller's battery on screen and the same look at any Windows scale, from 1080p to 4K
-- **Console Mode Legacy** in the same release, for those who prefer the old interface (it also keeps TV control, which is out of 1.7)
+- **Console Mode Legacy** debuted with 1.7.0 for those who prefer the old interface
 
 ## What's new in 1.6
 
@@ -150,7 +158,7 @@ See the [release notes](https://github.com/SENTII1337/consolemode/releases/tag/v
 - **All the project's own code:** displays and audio through Windows' APIs, without the NirSoft tools
 - Steam goes to the tray when you go back to the PC, the desk layout comes back exactly as it was (portrait monitors too), and slow Playnite starts no longer end the session
 
-All the details in the [release notes](https://github.com/lippdev/consolemode/releases/tag/v1.7.0) and the [changelog](CHANGELOG.en-US.md) · [notas em português](CHANGELOG.md).
+All the details in the [release notes](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) and the [changelog](CHANGELOG.en-US.md) · [notas em português](CHANGELOG.md).
 
 ## More
 

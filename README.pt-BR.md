@@ -129,6 +129,14 @@ Configure os atalhos em Sistema → Controle. A Visão de tarefas começa com Se
 
 Veja os detalhes nas [notas da release](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7) e no [changelog em português](CHANGELOG.md). A compatibilidade com TVs, controles e versões do Windows ainda exige testes físicos no seu setup.
 
+## Novidades da 1.7.1
+
+- **O controle de Google TV e Android TV voltou:** ligue a TV e troque para a entrada do PC ao iniciar a sessão. Ao voltar, você pode executar um comando antes de colocar a TV em espera.
+- **Oculte os ícones da área de trabalho durante a sessão:** o app restaura a visibilidade anterior ao voltar ao PC.
+- **Melhorias nos controles:** leitura de bateria pelo Windows para controles Bluetooth quando disponível, suporte a botões centrais HID e mais detalhes em **Testar controle**.
+- **Correções na sessão:** a seleção do iniciador é mantida ao trocar de aba, conectar um controle volta a iniciar a sessão com o app na bandeja e os modos de TV a 59 e 59,94 Hz são tratados corretamente.
+- O canal de testes do app oferece apenas betas.
+
 ## Novidades da 1.7.0
 
 - **Uma interface só, com cara de console:** seus iniciadores numa fileira com os logos oficiais, a fonte Inter, o fundo Aurora, uma abertura com som e um tour guiado na primeira vez. Funciona com controle, mouse e teclado; a interface Desktop continua no Legacy
@@ -138,7 +146,7 @@ Veja os detalhes nas [notas da release](https://github.com/SENTII1337/consolemod
 - **JoyChromium no menu da sessão:** o navegador para a TV que se usa com o controle abre por cima do jogo e se instala por ali mesmo se faltar
 - **A mesa volta inteira:** os ícones da área de trabalho e o ponteiro do mouse voltam ao lugar e, se o app ou o PC cair no meio da sessão, a próxima abertura restaura tudo
 - **Acordar o PC pelo controle**, a bateria do controle na tela e a mesma cara em qualquer escala do Windows, de 1080p a 4K
-- **Console Mode Legacy** na mesma release, para quem prefere a interface antiga (ele também mantém o controle da TV, que ficou fora da 1.7)
+- **Console Mode Legacy** estreou na 1.7.0 para quem prefere a interface antiga
 
 ## Novidades da 1.6
 
@@ -150,7 +158,7 @@ Veja os detalhes nas [notas da release](https://github.com/SENTII1337/consolemod
 - **Só código do projeto:** telas e áudio pelas APIs do Windows, sem as ferramentas da NirSoft
 - A Steam vai para a bandeja ao voltar ao PC, o layout da mesa volta idêntico (monitores em retrato também) e o Playnite demorando para abrir não encerra mais a sessão
 
-Todos os detalhes nas [notas da versão](https://github.com/lippdev/consolemode/releases/tag/v1.7.0) e no [changelog](CHANGELOG.md) · [notes in English](CHANGELOG.en-US.md).
+Todos os detalhes nas [notas da versão](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) e no [changelog](CHANGELOG.md) · [notes in English](CHANGELOG.en-US.md).
 
 ## Mais
 
