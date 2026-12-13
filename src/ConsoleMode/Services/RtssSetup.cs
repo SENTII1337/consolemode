@@ -1,0 +1,43 @@
+namespace ConsoleMode.Services;
+
+internal sealed record RtssStatus(string? Path, string? Version, bool Running, bool HasCli)
+{
+    public bool Installed => Path is not null;
+    public bool Ready => Installed && HasCli;
+    public string StatusKey => !Installed ? "RtssAbsent" : Running ? "RtssRunning" : "RtssInstalled";
+    public string HelpKey => !Installed ? "FpsUnavailable" : HasCli ? "FpsAvailable" : "RtssNoCli";
+}
+
+internal static class RtssSetup
+{
+    internal const string Download = "https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/";
+    internal const string Arguments = "install --id Guru3D.RTSS --exact --source winget --interactive --no-upgrade";
+
+    internal static string? Locate(IEnumerable<string?> paths, Func<string, bool> valid)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var raw in paths)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) continue;
+            try
+            {
+                var path = raw.Trim().Trim('"');
+                if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal)
+                    || path.StartsWith("//", StringComparison.Ordinal)) continue;
+                path = Path.GetFullPath(path);
+                if (Path.GetFileName(path).Equals("RTSS.exe", StringComparison.OrdinalIgnoreCase)
+                    && seen.Add(path) && valid(path)) return path;
+            }
+            catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException or NotSupportedException) { }
+        }
+        return null;
+    }
+
+    internal static async Task<bool> InstallAsync(Func<bool> installed, Func<Task<int>> run)
+    {
+        if (installed()) return true;
+        await run().ConfigureAwait(false);
+        // WinGet can report "already installed" or exit without a usable installation.
+        return installed();
+    }
+}

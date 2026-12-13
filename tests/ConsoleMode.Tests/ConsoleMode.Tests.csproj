@@ -56,6 +56,7 @@
     <Compile Include="../../src/ConsoleMode/Services/SetupWizard.cs" Link="SetupWizard.cs" />
     <Compile Include="../../src/ConsoleMode/Services/BootIntro.cs" Link="BootIntro.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMouseMath.cs" Link="ControllerMouseMath.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/RtssSetup.cs" Link="RtssSetup.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssOverlay.cs" Link="RtssOverlay.cs" />
     <Compile Include="../../src/ConsoleMode/Services/OverlayUpdates.cs" Link="OverlayUpdates.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssSharedMemory.cs" Link="RtssSharedMemory.cs" />

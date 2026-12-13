@@ -82,7 +82,7 @@ public partial class MainViewModel : ObservableObject
 
     public bool HasSelectedMonitor => SelectedMonitor is not null;
     public bool HasFocusRow => FocusRow is not null;
-    public bool CanRefresh => !IsLoading && !IsStarting && !IsRestoring && !IsConsoleActive
+    public bool CanRefresh => !_rtssBusy && !IsLoading && !IsStarting && !IsRestoring && !IsConsoleActive
         && !IsUpdating && !IsDiscoveringSamsungTv && !IsTestingTv && !IsSessionMenuOpen;
     public bool IsNativeConsoleMenu => IsConsoleActive && Engine.State.NativeMenuSession;
     public bool ShowActiveSession => IsConsoleActive && !IsNativeConsoleMenu;
@@ -146,6 +146,7 @@ public partial class MainViewModel : ObservableObject
 
     private void NotifyStartState()
     {
+        OnPropertyChanged(nameof(CanManageRtss));
         OnPropertyChanged(nameof(IsNativeConsoleMenu));
         OnPropertyChanged(nameof(ShowActiveSession));
         OnPropertyChanged(nameof(IsIdle));
@@ -166,7 +167,14 @@ public partial class MainViewModel : ObservableObject
         IsLoading = true;
         // A session that never got to its restore (the app died, the PC lost power): undo it before anything else.
         var recovered = false;
-        try { recovered = await Task.Run(Engine.RecoverInterruptedSession); }
+        try
+        {
+            recovered = await Task.Run(() =>
+            {
+                if (File.Exists(AppPaths.BackupRtssFpsFile)) Engine.Rtss.Discover(initial.Settings.RtssPath);
+                return Engine.RecoverInterruptedSession();
+            });
+        }
         catch (Exception ex) { AppLog.Write($"Recuperação: {ex.Message}"); }
         await ReloadAsync(initial);
         if (!ShowRestoreWarning() && recovered && !_currentConfig.RequiresReview)
@@ -249,7 +257,7 @@ public partial class MainViewModel : ObservableObject
             BuildControllerLayoutOptions();
             BuildIntroStyleOptions();
             BuildTvOptions();
-            FpsStatusText = LocalizationService.Get(IsFpsAvailable ? "FpsAvailable" : "FpsUnavailable");
+            NotifyRtss();
         }
         finally
         {
@@ -332,7 +340,7 @@ public partial class MainViewModel : ObservableObject
     private sealed record LoadedMonitor(MonitorInfo Info, List<DisplayModeOption> Modes);
 
     private sealed record LoadResult(ConfigRead Read, List<LoadedMonitor> Monitors, List<AudioDevice> Audio,
-        PlayniteLocation Playnite, bool FpsAvailable, string? Warning);
+        PlayniteLocation Playnite, RtssStatus Rtss, string? Warning);
 
     private static LoadResult LoadData(ConsoleEngine engine, ConfigRead? initial)
     {
@@ -378,7 +386,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         AppLog.Write($"Carregado: {monitors.Count} telas ({string.Join(", ", monitors.Select(m => $"{m.Info.Name}={m.Info.FriendlyName}{(m.Info.IsActive ? "" : " [off]")}"))}), {audio.Count} saídas de áudio");
-        return new LoadResult(read, monitors, audio, LaunchService.LocatePlaynite(config.PlaynitePath), engine.Rtss.IsReady, error);
+        return new LoadResult(read, monitors, audio, LaunchService.LocatePlaynite(config.PlaynitePath), engine.Rtss.Discover(config.RtssPath), error);
     }
 
     private async Task ReloadAsync(ConfigRead? initial = null)
@@ -408,7 +416,8 @@ public partial class MainViewModel : ObservableObject
             IsPlayniteAvailable = _playnite.Executable is not null;
             PlaynitePath = config.PlaynitePath ?? "";
             OnPropertyChanged(nameof(PlaynitePathText));
-            IsFpsAvailable = data.FpsAvailable;
+            _rtssPath = config.RtssPath ?? "";
+            ApplyRtss(data.Rtss);
             _availableAudioDevices = data.Audio;
             LoadCustomApps(config);
             BuildLocalizedOptions(config);
@@ -1069,6 +1078,7 @@ public partial class MainViewModel : ObservableObject
                 : CustomApp.IsEntryMode(SelectedLaunch?.Value) ? CustomApp.Mode : SelectedLaunch?.Value ?? "bigPicture",
             CustomApps = CustomAppsToSave(),
             CustomAppId = _customAppId,
+            RtssPath = _rtssPath,
             PlaynitePath = PlaynitePath,
             CustomAppPath = CustomApp.CleanPath(CustomAppPath),
             CustomAppArguments = CustomAppArguments.Trim(),

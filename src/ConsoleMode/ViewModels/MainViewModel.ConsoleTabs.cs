@@ -42,11 +42,13 @@ public partial class MainViewModel
     partial void OnConsoleTabIndexChanged(int value)
     {
         IsConsoleSettingsOpen = value == SystemTabIndex;
+        if (IsSystemTab && SystemCategory == 4) _ = RefreshRtssAsync();
         if (value == SystemTabIndex && SystemCategory == 2) _ = RefreshControllerWakeAsync();
     }
 
     partial void OnSystemCategoryChanged(int value)
     {
+        if (IsSystemTab && value == 4) _ = RefreshRtssAsync();
         if (IsSystemTab && value == 2) _ = RefreshControllerWakeAsync();
     }
 

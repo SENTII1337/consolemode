@@ -28,6 +28,7 @@ public partial class MainViewModel
         UpdateBatteryPolling();
         UpdateControllerTest();
         if (value) DetectController();
+        if (value && IsSystemTab && SystemCategory == 4) _ = RefreshRtssAsync();
     }
 
     /// <summary>A session started or ended: what the menu turned on for the pointer goes back to off.</summary>

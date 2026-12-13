@@ -6,16 +6,30 @@ namespace ConsoleMode.Services;
 
 public sealed class RtssService
 {
-    private static readonly string[] InstallCandidates =
-    [
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "RivaTuner Statistics Server", "RTSS.exe"),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "RivaTuner Statistics Server", "RTSS.exe")
-    ];
+    private volatile string? _path;
+
+    internal RtssStatus Discover(string? custom)
+    {
+        string? path = null;
+        bool running = false;
+        try
+        {
+            path = RtssDiscovery.Find(custom);
+            running = path != null && IsRunning();
+        }
+        catch (Exception ex) { AppLog.Write($"RTSS: detecção falhou ({ex.GetType().Name})"); }
+        string? version = null;
+        try { if (path != null) version = FileVersionInfo.GetVersionInfo(path).FileVersion; }
+        catch (Exception ex) { AppLog.Write($"RTSS: versão indisponível ({ex.GetType().Name})"); }
+        var state = new RtssStatus(path, version, running, AppPaths.HasRtssCli);
+        _path = path;
+        return state;
+    }
 
     public bool IsInstalled => !string.IsNullOrWhiteSpace(GetInstallPath());
     public bool IsReady => IsInstalled && AppPaths.HasRtssCli;
 
-    public string? GetInstallPath() => InstallCandidates.FirstOrDefault(File.Exists);
+    public string? GetInstallPath() => _path is { } path && File.Exists(path) ? path : null;
 
     public bool IsRunning() => ProcessCatalog.IsRunning("RTSS") ||
         ProcessCatalog.IsRunning("RTSSHooksLoader64") || ProcessCatalog.IsRunning("RTSSHooksLoader");
@@ -38,7 +52,7 @@ public sealed class RtssService
     {
         if (IsRunning()) return true;
         var exe = GetInstallPath();
-        if (exe is null) return false;
+        if (exe is null || !RtssDiscovery.Validate(exe)) return false;
         try
         {
             bool Launch()

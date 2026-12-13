@@ -21,6 +21,7 @@ public sealed class AppConfig
     public string FullscreenMode { get; set; } = "bigPicture";
 
     /// <summary>Playnite folder or exe chosen by the user (portable installs); empty = auto-detect.</summary>
+    public string RtssPath { get; set; } = "";
     public string PlaynitePath { get; set; } = "";
 
     /// <summary>"customApp" mode: the exe to launch, its optional arguments, and an optional process to

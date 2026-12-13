@@ -877,6 +877,23 @@
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.LowResourceMode), Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
+                                        <StackPanel Spacing="6" Margin="14,12">
+                                            <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.RtssTitle, Mode=OneWay}"/>
+                                            <TextBlock Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.RtssStatusText, Mode=OneWay}" AutomationProperties.LiveSetting="Polite"/>
+                                            <TextBlock Text="{x:Bind ViewModel.FpsStatusText, Mode=OneWay}" TextWrapping="Wrap" FontSize="17"/>
+                                        </StackPanel>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.RtssActionCommand}" IsEnabled="{x:Bind ViewModel.CanManageRtss, Mode=OneWay}">
+                                            <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.RtssActionText, Mode=OneWay}"/>
+                                        </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.RefreshRtssCommand}" IsEnabled="{x:Bind ViewModel.CanManageRtss, Mode=OneWay}" Visibility="{x:Bind ViewModel.ShowRtssRefresh, Mode=OneWay}">
+                                            <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.RtssRefresh, Mode=OneWay}"/>
+                                        </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.PickRtssCommand}" IsEnabled="{x:Bind ViewModel.CanManageRtss, Mode=OneWay}">
+                                            <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.RtssPick, Mode=OneWay}"/>
+                                        </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.ClearRtssCommand}" IsEnabled="{x:Bind ViewModel.CanManageRtss, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasRtssOverride, Mode=OneWay}">
+                                            <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.RtssClear, Mode=OneWay}"/>
+                                        </Button>
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="fps" AutomationProperties.HelpText="{x:Bind ViewModel.FpsStatusText, Mode=OneWay}" IsEnabled="{x:Bind ViewModel.IsFpsAvailable, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.FpsCard, Mode=OneWay}"/>
@@ -884,7 +901,7 @@
                                             </Grid>
                                         </Button>
                                         <TextBox Header="{x:Bind ViewModel.Texts.FpsCard, Mode=OneWay}" Width="240" PlaceholderText="{x:Bind ViewModel.Texts.FpsPlaceholder, Mode=OneWay}"
-                                            Text="{x:Bind ViewModel.CustomFpsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind ViewModel.ShowCustomFps, Mode=OneWay}"/>
+                                            IsEnabled="{x:Bind ViewModel.IsFpsAvailable, Mode=OneWay}" Text="{x:Bind ViewModel.CustomFpsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Visibility="{x:Bind ViewModel.ShowCustomFps, Mode=OneWay}"/>
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="overlay" AutomationProperties.HelpText="{x:Bind ViewModel.FpsOverlayStatusText, Mode=OneWay}" IsEnabled="{x:Bind ViewModel.IsRtssInstalled, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.FpsOverlayCard, Mode=OneWay}"/>

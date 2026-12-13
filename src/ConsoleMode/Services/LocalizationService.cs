@@ -161,6 +161,10 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string HdrDescription => LocalizationService.Get(nameof(HdrDescription));
     public string VrrCard => LocalizationService.Get(nameof(VrrCard));
     public string VrrDescription => LocalizationService.Get(nameof(VrrDescription));
+    public string RtssTitle => LocalizationService.Get(nameof(RtssTitle));
+    public string RtssRefresh => LocalizationService.Get(nameof(RtssRefresh));
+    public string RtssPick => LocalizationService.Get(nameof(RtssPick));
+    public string RtssClear => LocalizationService.Get(nameof(RtssClear));
     public string FpsCard => LocalizationService.Get(nameof(FpsCard));
     public string LowResourceLabel => LocalizationService.Get(nameof(LowResourceLabel));
     public string LowResourceDescription => LocalizationService.Get(nameof(LowResourceDescription));
