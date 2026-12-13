@@ -8,7 +8,7 @@ Mach deinen Windows-PC mit einem Klick zur **Spielkonsole**: Der Fernseher wird 
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-1428A0)](docs/GUIDE.de-DE.md#samsung-tizen-netzwerk)
-![License](https://img.shields.io/github/license/lippdev/consolemode)
+![License](https://img.shields.io/github/license/SENTII1337/consolemode)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
@@ -20,11 +20,11 @@ Die Startseite zeigt deine zugewiesenen Controller-Tastenkombinationen; wähle e
 
 Lade diesen Fork mit Samsung-Tizen-Integration herunter:
 
-- **[Installer-EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Setup-x64.exe)** — speichert Einstellungen unter `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Portable-x64.exe)** — entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE.
-- [SHA-256-Prüfsummen](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/SHA256SUMS.txt)
+- **[Installer-EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Setup-x64.exe)** — speichert Einstellungen unter `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Portable-x64.exe)** — entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE.
+- [SHA-256-Prüfsummen](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/SHA256SUMS.txt)
 
-Beide Pakete enthalten die .NET- und Windows-App-SDK-Laufzeit. Der Updater prüft die [Releases dieses Forks](https://github.com/SENTII1337/consolemode/releases). Der [Quellcode](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) und die [Build-Anleitung für Windows](docs/GUIDE.md#build-from-source-windows) (auf Englisch) sind ebenfalls verfügbar.
+Beide Pakete enthalten die .NET- und Windows-App-SDK-Laufzeit. Der Updater prüft die [Releases dieses Forks](https://github.com/SENTII1337/consolemode/releases). Der [Quellcode](https://github.com/SENTII1337/consolemode/tree/main) und die [Build-Anleitung für Windows](docs/GUIDE.md#build-from-source-windows) (auf Englisch) sind ebenfalls verfügbar.
 
 Die [Original-Releases von lippdev](https://github.com/lippdev/consolemode/releases/latest) und `winget install lippdev.ConsoleMode` installieren das Originalprojekt ohne diese Fork-Änderungen.
 

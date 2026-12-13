@@ -1405,3 +1405,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Com RTSS fechado, use Iniciar RTSS. Com ele aberto, confira o estado em execução. Teste outro diretório com RTSS.exe assinado, reinicie e restaure a detecção automática. Recuse arquivo inválido sem perder o caminho anterior.
 - [ ] Sem rtss-cli, confira que o contador permanece disponível e o limite fica desabilitado. Com a ferramenta, confirme em jogo a aplicação do limite e sua restauração na saída e após interrupção.
 - [ ] Confira textos e foco com controle em 1080p e 4K. Sem RTSS, confirme que uma sessão comum funciona.
+
+### Atualização para 1.7.2-samsung.11
+
+- [ ] Em uma instalação .10, verificar a oferta da .11 do repositório SENTII1337/consolemode. Conferir o nome do instalador x64 e o SHA-256 antes de atualizar.
+- [ ] Repetir com o portátil em uma pasta de teste. Conferir a preservação de ConsoleMode_Data e a ausência de nova oferta da mesma versão após reiniciar.
+- [ ] Verificar se o caminho do RTSS e os perfis de jogos foram preservados após a atualização.

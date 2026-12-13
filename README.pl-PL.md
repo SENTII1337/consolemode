@@ -1,4 +1,4 @@
-# Console Mode — fork z obsługą Samsung Tizen
+# Console Mode — Windows 10 i 11 · Samsung Tizen · Android TV · Google TV
 
 Zamień komputer z Windows w **konsolę do grania na telewizorze**. Console Mode przygotowuje ekran do grania, wyłącza pozostałe ekrany, przełącza dźwięk i uruchamia wybrany launcher. Po zakończeniu sesji przywraca konfigurację pulpitu.
 
@@ -8,23 +8,29 @@ Ten fork projektu [lippdev/consolemode](https://github.com/lippdev/consolemode) 
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-1428A0)](#konfiguracja-samsung-tizen)
-![Licencja](https://img.shields.io/github/license/lippdev/consolemode)
+![Licencja](https://img.shields.io/github/license/SENTII1337/consolemode)
 
 ## Pobieranie i instalacja
 
 Wybierz pakiet tego forka z obsługą Samsung Tizen:
 
-- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
-- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
+- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
+- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
 
-Oba pakiety zawierają wymagane składniki .NET i Windows App SDK. Aktualizator sprawdza [wydania tego forka](https://github.com/SENTII1337/consolemode/releases). Dostępny jest też [kod źródłowy](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1).
+Oba pakiety zawierają wymagane składniki .NET i Windows App SDK. Aktualizator sprawdza [wydania tego forka](https://github.com/SENTII1337/consolemode/releases). Dostępny jest też [kod źródłowy](https://github.com/SENTII1337/consolemode/tree/main).
 
 [Wydania oryginalnego projektu](https://github.com/lippdev/consolemode/releases) oraz polecenie `winget install lippdev.ConsoleMode` instalują aplikację oryginalną, bez zmian tego forka.
 
 Wymagany jest **Windows 10 lub 11**. Jako launcher możesz wybrać [Steam Big Picture](https://store.steampowered.com/), [Playnite](https://playnite.link/), aplikację Xbox albo własny plik `.exe`. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) jest opcjonalny i służy do ograniczania oraz wyświetlania FPS.
 
 W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu.
+
+## Co nowego w 1.7.2-samsung.11
+
+- **RTSS** — w sekcji **System → Dodatkowe opcje** sprawdzisz, czy RTSS jest zainstalowany, i uruchomisz go. Jeśli go brakuje, możesz zatwierdzić instalację przez WinGet. Gdy pakiet jest niedostępny, aplikacja zaproponuje stronę Guru3D.
+- **Tryb niskiego zużycia zasobów** zwalnia nieużywane obrazy ekranu głównego i rzadziej odczytuje dane sprzętu. Częstotliwość pomiaru FPS i obsługi skrótów pada pozostaje bez zmian.
+- **Powrót do pulpitu** jest dostępny z menu sesji na pozostałym ekranie po odłączeniu telewizora.
 
 ## Pierwsze uruchomienie
 

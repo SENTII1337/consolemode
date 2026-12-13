@@ -8,7 +8,7 @@
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-1428A0)](docs/GUIDE.ru-RU.md#samsung-tizen-по-сети)
-![License](https://img.shields.io/github/license/lippdev/consolemode)
+![License](https://img.shields.io/github/license/SENTII1337/consolemode)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
@@ -20,11 +20,11 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 Скачайте этот форк с интеграцией Samsung Tizen:
 
-- **[Установщик EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Setup-x64.exe)** — хранит настройки в `%LOCALAPPDATA%\ConsoleMode`.
-- **[Переносимый EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Portable-x64.exe)** — извлекает компоненты локально при первом запуске и хранит настройки в `ConsoleMode_Data` рядом с EXE.
-- [Контрольные суммы SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/SHA256SUMS.txt)
+- **[Установщик EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Setup-x64.exe)** — хранит настройки в `%LOCALAPPDATA%\ConsoleMode`.
+- **[Переносимый EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Portable-x64.exe)** — извлекает компоненты локально при первом запуске и хранит настройки в `ConsoleMode_Data` рядом с EXE.
+- [Контрольные суммы SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/SHA256SUMS.txt)
 
-Оба пакета включают среды .NET и Windows App SDK. Обновление проверяет [релизы этого форка](https://github.com/SENTII1337/consolemode/releases). Также доступны [исходный код](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) и [инструкция по сборке Windows](docs/GUIDE.md#build-from-source-windows) (на английском).
+Оба пакета включают среды .NET и Windows App SDK. Обновление проверяет [релизы этого форка](https://github.com/SENTII1337/consolemode/releases). Также доступны [исходный код](https://github.com/SENTII1337/consolemode/tree/main) и [инструкция по сборке Windows](docs/GUIDE.md#build-from-source-windows) (на английском).
 
 [Релизы исходного проекта lippdev](https://github.com/lippdev/consolemode/releases/latest) и `winget install lippdev.ConsoleMode` устанавливают исходный проект без этих изменений форка.
 

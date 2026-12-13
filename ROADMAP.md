@@ -197,3 +197,9 @@ dopiero po otwarciu odpowiednich PR. Nie publikuj wydania w ramach tych prac.
 - Lista wydań, strona wydania i instalatory Console Mode pochodzą z `SENTII1337/consolemode`. Klient listy wydań odrzuca przekierowania. Pobieranie plików nadal obsługuje CDN GitHuba.
 - Testy forka 1561/1561, kompilacja Release win-x64 bez ostrzeżeń. Publiczne API zwróciło HTTP 200 i wydanie `v1.7.2-samsung.7`. Lokalna wersja `1.7.2-samsung.10` jest nowsza.
 - Przy kolejnym wydaniu sprawdzić aktualizację z .10 do nowszej wersji na osobnej instalacji testowej.
+
+## 13.12.2026 — wydanie 1.7.2-samsung.11
+
+- Zaktualizowano odnośniki do pakietów x64 w siedmiu README i opis zmian od .7 w obu dziennikach.
+- 1561 testów zakończonych powodzeniem. Zbudowano instalator i wersję portable z osobnymi manifestami WinUI. Obie paczki zgłaszają wersję 1.7.2-samsung.11.
+- Do sprawdzenia na sprzęcie pozostaje pełna instalacja aktualizacji z .10 i powrót z sesji po odłączeniu TV.

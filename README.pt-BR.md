@@ -1,4 +1,4 @@
-# Console Mode — fork Samsung Tizen
+# Console Mode — Windows 10 & 11 · Samsung Tizen · Android TV · Google TV
 
 Transforme seu PC Windows em um **console de jogos** com um clique: foque na TV, desligue as outras telas, mude o áudio e abra a interface de jogos. Saiu do jogo, a mesa volta sozinha.
 
@@ -8,7 +8,7 @@ Este fork de [lippdev/consolemode](https://github.com/lippdev/consolemode), base
 
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-blue)](docs/GUIDE.pt-BR.md#controle-da-tv)
-![Licença](https://img.shields.io/github/license/lippdev/consolemode)
+![Licença](https://img.shields.io/github/license/SENTII1337/consolemode)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
@@ -18,13 +18,13 @@ A tela inicial mostra seus atalhos do controle; selecione um cartão para editar
 
 ## Obter este fork
 
-**Release do fork: [1.7.2-samsung.7](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7).** Escolha o pacote x64:
+**Release do fork: [1.7.2-samsung.11](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.11).** Escolha o pacote x64:
 
-- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
-- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.7/SHA256SUMS.txt)
+- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
+- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2-samsung.11/SHA256SUMS.txt)
 
-Os dois pacotes incluem os runtimes do .NET e do Windows App SDK. O atualizador consulta as [releases deste fork](https://github.com/SENTII1337/consolemode/releases). A [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/feat/samsung-tizen-v1.7.1) também está disponível.
+Os dois pacotes incluem os runtimes do .NET e do Windows App SDK. O atualizador consulta as [releases deste fork](https://github.com/SENTII1337/consolemode/releases). A [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/main) também está disponível.
 
 As [releases do projeto original](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) e `winget install lippdev.ConsoleMode` instalam o aplicativo original, sem estas mudanças do fork.
 
@@ -120,14 +120,14 @@ Configure os atalhos em Sistema → Controle. A Visão de tarefas começa com Se
 - Automação com os links `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) e uma [API de controle local](docs/GUIDE.pt-BR.md#api-de-controle-local)
 - Português, inglês, espanhol, alemão, francês, russo e polonês
 
-## Novidades da 1.7.2-samsung.7
+## Novidades da 1.7.2-samsung.11
 
-- **Sessões silenciosas na TV:** o modo silencioso do Windows começa depois de preparar a tela de jogo e restaura o perfil anterior ao voltar ao PC, com recuperação de sessões interrompidas. Alarmes do Windows ainda podem aparecer.
-- **Ajustes opcionais do Windows:** o instalador tem opções separadas e desmarcadas para ocultar perguntas de acesso a redes privadas/públicas e desativar o UAC. Só as escolhas selecionadas pedem permissão de administrador; atualizações silenciosas as ignoram. Mudanças no UAC exigem reinicialização manual, e o instalador nunca reinicia o Windows automaticamente.
-- **Samsung e RDR2:** busca da TV, confirmação ao despertar e seleção HDMI acompanham a sincronização opcional do vídeo do RDR2 e o menu da TV controlado pelo pad. **Voltar ao jogo** acompanha o processo original mesmo quando sua janela é recriada.
-- **Atualizações do fork:** o atualizador aceita os identificadores das versões de teste Samsung. Se uma versão antiga não oferecer esta release, instale manualmente um dos EXEs acima uma vez.
+- **Configuração do RTSS** — Em **Sistema → Extras opcionais**, detecte ou inicie o RivaTuner Statistics Server. Se ele estiver ausente, confirme a instalação pelo WinGet ou use o link do Guru3D quando o pacote estiver indisponível.
+- **Menor consumo em segundo plano** — O modo de baixo consumo libera imagens inativas da tela inicial e consulta o hardware com menos frequência. A medição de FPS e os atalhos do controle mantêm o ritmo normal.
+- **Recuperação de tela** — Os launchers acompanham a tela selecionada quando o Windows altera a numeração. Se a TV desconectar, abra o menu da sessão em outra tela para restaurar a área de trabalho.
+- **Atualizações** — O Console Mode consulta [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases) e recusa redirecionamentos da lista de versões.
 
-Veja os detalhes nas [notas da release](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2-samsung.7) e no [changelog em português](CHANGELOG.md). A compatibilidade com TVs, controles e versões do Windows ainda exige testes físicos no seu setup.
+Veja o [histórico completo](CHANGELOG.md).
 
 ## Novidades da 1.7.1
 
@@ -135,7 +135,6 @@ Veja os detalhes nas [notas da release](https://github.com/SENTII1337/consolemod
 - **Oculte os ícones da área de trabalho durante a sessão:** o app restaura a visibilidade anterior ao voltar ao PC.
 - **Melhorias nos controles:** leitura de bateria pelo Windows para controles Bluetooth quando disponível, suporte a botões centrais HID e mais detalhes em **Testar controle**.
 - **Correções na sessão:** a seleção do iniciador é mantida ao trocar de aba, conectar um controle volta a iniciar a sessão com o app na bandeja e os modos de TV a 59 e 59,94 Hz são tratados corretamente.
-- O canal de testes do app oferece apenas betas.
 
 ## Novidades da 1.7.0
 
@@ -158,7 +157,6 @@ Veja os detalhes nas [notas da release](https://github.com/SENTII1337/consolemod
 - **Só código do projeto:** telas e áudio pelas APIs do Windows, sem as ferramentas da NirSoft
 - A Steam vai para a bandeja ao voltar ao PC, o layout da mesa volta idêntico (monitores em retrato também) e o Playnite demorando para abrir não encerra mais a sessão
 
-Todos os detalhes nas [notas da versão](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) e no [changelog](CHANGELOG.md) · [notes in English](CHANGELOG.en-US.md).
 
 ## Mais
 

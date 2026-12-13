@@ -4,169 +4,82 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
-- A consulta de atualizações do Console Mode usa apenas SENTII1337/consolemode e recusa redirecionamentos da lista de versões. (PR pendente)
-
-- Em Sistema → Extras opcionais, detecte, localize ou inicie o RTSS e confirme a instalação via WinGet, com alternativa pelo Guru3D. (PR pendente)
-
-- O menu da sessão verifica as telas ativas fora da interface. Se a TV ficar indisponível durante o jogo, o menu ainda permite restaurar a mesa em outra tela sem alterar o HDR ou a resolução dela. (PR pendente)
-
-- As janelas da Steam, do Playnite e de aplicativos personalizados agora acompanham a tela escolhida quando o Windows troca a numeração durante a abertura. Se a identificação falhar, a janela e o ponteiro ficam onde estão. (PR pendente)
-
-- A janela principal pausa as edições e a navegação pelo controle enquanto carrega os ajustes ou muda de modo. Ainda é possível pular a abertura e o foco volta ao fim da operação. (PR pendente)
-
-- Se as configurações estiverem danificadas ou ilegíveis, o início automático abre a janela principal para revisão. Isso evita que uma cópia antiga ligue outra TV ou abra um aplicativo antes da conferência. (PR pendente)
-
-- Novo modo de baixo consumo de recursos em Sistema → Extras opcionais. Durante a sessão, libera imagens do Início em segundo plano e reduz as leituras de hardware e bateria, mantendo a frequência do FPS e dos atalhos. (PR pendente)
-
-- O Steam, o Playnite e os aplicativos personalizados usam a tela de jogo assim que ela é confirmada. Ao desconectar as telas da mesa, o Console Mode só aguarda enquanto essas telas estão ativas e verifica novamente a tela principal. (PR pendente)
-
-- A restauração consulta o modo e a posição de imediato e aguarda quando o Windows ainda está aplicando as mudanças. A extensão global é evitada quando poderia ativar uma tela alheia à sessão. (PR pendente)
-
-- As resoluções em cache acompanham a identidade de cada tela quando o Windows muda a numeração. A atualização formata os modos disponíveis uma única vez e dispensa os rótulos ao ligar a TV. (PR pendente)
-
-- A TV em espera e o modo salvo continuam selecionados quando o Windows deixa de listar a tela. A sessão pode ligar a TV salva sem trocá-la por um monitor da mesa. Só telas ativas e identificadas sem ambiguidade são ocultadas. (PR pendente)
-
-- Atualize configurações e dispositivos na seção Tela de jogo fora de uma sessão. O Console Mode verifica edições externas antes de salvar, limita os arquivos de configuração a 8 MiB e mantém a área de trabalho se não conseguir salvar as configurações da sessão. (PR pendente)
-
-- Abra o menu da sessão pela bandeja ou diretamente por `consolemode://menu` após a configuração inicial. Os pedidos recebidos ao iniciar aguardam a recuperação e o carregamento das configurações. Parar tem prioridade sobre iniciar. (PR pendente)
-
-- Novo guia em polonês sobre a primeira sessão na TV, pareamento da Samsung, perfis de jogos, recuperação da área de trabalho e controle local. (PR pendente)
-
-- Os blocos personalizados mostram o nome do arquivo de imediato e leem a descrição junto com o ícone enquanto o Início está ativo. Navegar e mudar configurações deixa de consultar os metadados dos executáveis. Um arquivo ausente ainda impede o início antes de alterar a área de trabalho. (PR pendente)
-
-- A inicialização lê as configurações uma vez para o idioma, a abertura e a lista de aplicativos. A detecção do Playnite e do RTSS ocorre em segundo plano ao carregar. Atualizar mantém o bloco personalizado escolhido e procura os aplicativos disponíveis. (PR pendente)
-
-- As imagens dos iniciadores aguardam a ativação da janela inicial. Blocos repetidos compartilham a imagem, no máximo dois ícones são lidos ao mesmo tempo e o redimensionamento aguarda a janela estabilizar. (PR pendente)
-
-- As abas da tela inicial ficam abaixo da barra de título em escalas altas. As dicas do controle podem ocupar outra linha e um aviso de atualização não encobre mais mensagens de recuperação. Telas descarregadas deixam de observar a escala. (PR pendente)
-
-- Os ícones dos iniciadores na tela inicial reutilizam pequenos buffers ao mudar de tamanho, reduzindo as alocações ao redimensionar a janela ou trocar para a TV. (PR pendente)
-
-- Os perfis por jogo também funcionam com o campo Processo a acompanhar de um aplicativo personalizado, inclusive para jogos abertos pelo Epic Games Launcher. A Steam tem prioridade e jogos em pastas diferentes têm perfis separados. (PR pendente)
-
-- Os aplicativos personalizados agora usam um único identificador de processo durante a partida, limitam as buscas pelo programa aberto pelo launcher e verificam a janela antes de movê-la. Em caso de dúvida, ainda é possível encerrar pelo menu ou pela bandeja. (PR pendente)
-
-- O fundo com capas da Steam para de consultar os arquivos ao preencher as 48 posições. Arquivos de biblioteca ausentes ou grandes demais não impedem a busca em outras bibliotecas ou no cache de capas. (PR pendente)
-
-- A linha de perfil acompanha a troca de jogo com o menu aberto. Salvar ou excluir um perfil confere o jogo atual e só altera a lista depois de gravar o arquivo de configurações. (PR pendente)
-
-- O menu da sessão carrega os modos de vídeo e as saídas de áudio em segundo plano. Ele confere o dispositivo antes de alterar o ajuste, descarta opções antigas e avisa quando o dispositivo ou a janela não está mais disponível. (PR pendente)
-
-- O seletor de janelas confere o processo antes de alternar ou fechar, cancela o fechamento se o título mudar e deixa de carregar ícones pendentes ao sair do menu. Os novos registros omitem títulos de janelas e o diagnóstico filtra os registros antigos. (PR pendente)
-
-- Perfis de jogo restauram apenas os próprios ajustes. As funções de áudio separadas do Windows e o limite global anterior do RTSS podem ser recuperados ao sair do jogo. HDR indisponível deixou de ser salvo como desligado. (PR pendente)
-
-- Ao abrir, o menu do jogo lê o volume e o estado de mudo do Windows. Ajustes rápidos mantêm a ordem e usam a saída original mesmo quando há dispositivos com o mesmo nome. (PR pendente)
-
-- O Windows agora testa o modo da tela de jogo antes da troca. Se a resolução ou a taxa ficar diferente da solicitada após o HDR, o início restaura a mesa sem memorizar um modo não verificado. Mudar a resolução fora de uma sessão preserva a tela principal. (PR pendente)
-
-- Ao iniciar, o aplicativo confere a tela principal de fato e evita a espera fixa de 900 ms. Uma TV que aparece tarde é ativada pela identidade sem reconectar outras saídas inativas. (PR pendente)
-
-- A cópia da área de trabalho agora é feita antes de acordar a TV. Uma falha de conexão com a Samsung desfaz as mudanças de HDMI sem fechar uma janela do Big Picture aberta antes da tentativa. (PR pendente)
-
-- A confirmação, o botão Voltar e o foco do controle acompanham o painel em primeiro plano, inclusive na configuração e na recuperação da área de trabalho. O seletor durante o jogo bloqueia ações de fechar janela e silenciar por trás dele. (PR pendente)
-
-- O relógio da tela inicial e o tour pausam em segundo plano. No menu da sessão, o relógio e o tempo de jogo são atualizados na virada do minuto exibido. (PR pendente)
-
-- A consulta de bateria agora pausa quando o aplicativo está ocioso na bandeja. Os alertas continuam durante a sessão. O teste do controle pausa em segundo plano e o menu da sessão atualiza os ícones dos botões ao trocar de controle. (PR pendente)
-
-- A leitura do botão central agora reutiliza os buffers de entrada e só copia os dados de diagnóstico quando o teste do controle solicita. (PR pendente)
-
-- As leituras de controles Sony, botão central e bateria Bluetooth compartilham a detecção HID. Reconectar um controle atualiza seus dados e a finalização atrasada de uma leitura não remove o estado da nova conexão. (PR pendente)
-
-- Os quatro atalhos do controle compartilham uma leitura de botões a cada 100 ms. O mesmo controle precisa completar o tempo de pressão, mesmo quando outro aperta os mesmos botões. (PR pendente)
-
-- Ao mudar o contador de FPS rapidamente, a última escolha prevalece. Encerrar a sessão cancela as atualizações pendentes e limpa o espaço no RTSS após a última escrita em andamento. (PR pendente)
-
-- A sobreposição de FPS agora consulta apenas as fontes de hardware necessárias para o estilo escolhido. Ela reutiliza os buffers de contadores do Windows e aceita amostras novas e inalteradas. (PR pendente)
-
-- A leitura da GPU agrupa os contadores por identificadores numéricos de adaptador e motor. Contadores inválidos não interrompem mais a atualização da sobreposição. Nas GPUs sem nó 3D, o relógio vem do motor mais ocupado. (PR pendente)
-
-- O log de inicialização omite os argumentos da linha de comando. O diagnóstico copiado também oculta parâmetros antigos, mais campos de pareamento e credenciais entre aspas. (PR pendente)
-
-- Ao reduzir arquivos de log grandes, o aplicativo preserva as últimas linhas completas. A coleta de diagnóstico agora lê apenas o trecho final do arquivo. (PR pendente)
-
-- Uma saída HDMI escolhida continua selecionada mesmo com a TV desligada. A troca automática detecta saídas que aparecem durante o despertar, tenta de novo após falhas temporárias e para de consultar após a troca. (PR pendente)
-
-- A restauração de áudio salva separadamente as saídas de console, multimídia e comunicações antes de acordar a TV. Os dispositivos originais são conferidos mesmo quando há nomes repetidos. (PR pendente)
-
-- O rastreio da Steam confere o processo dono da janela antes de movê-la. A busca por outra janela do Playnite fica menos frequente quando um jogo oculta a janela original. (PR pendente)
-
-- As consultas ao Steam, Playnite, Xbox, RTSS e ControlFS liberam os objetos de processo mesmo com retorno antecipado. Se o cliente Steam já está ativo, não é feita outra consulta de processos só para confirmar a presença do Steam. (PR pendente)
-
-- Ao acordar uma TV Samsung, uma falha temporária de conexão leva a outra leitura do estado de energia dentro do prazo existente. O app envia o comando de ligar no máximo uma vez e espera a confirmação antes de ler o HDMI. (PR pendente)
-
-- A autorização da Samsung é gravada de forma atômica e a migração de autorizações antigas só ocorre após a confirmação da entrada pela TV. Uma recusa não apaga autorizações de endereços IP anteriores. A gravação das chaves ADB também preserva a chave anterior em caso de falha de E/S. (PR pendente)
-
-- Após acordar a TV Samsung, o app tenta o endereço salvo mais uma vez, recusa identificações ambíguas e lê o HDMI de uma única tela Samsung selecionada. A escolha da TV salva o IP, o MAC e o identificador juntos. (PR pendente)
-
-- Cada atualização ou instalador de complemento usa uma pasta própria. Downloads incompletos ou grandes demais são rejeitados antes da instalação, o progresso chega a 100% após a verificação e a atualização portátil passa os caminhos separadamente para lidar com caracteres especiais. (PR pendente)
-
-- A atualização escolhe o instalador ou pacote portátil exato para o processador. Console Mode, ControlFS e JoyChromium exigem repositório, tag, nome de arquivo e dados SHA-256 compatíveis antes de oferecer um executável. (PR pendente)
-
-- A API de controle local limita o tamanho das mensagens, o tempo de leitura e os clientes simultâneos. Os comandos `start` e `stop` aguardam a ação na interface sem reler o arquivo de ajustes. A resposta pode incluir `restorePending` após uma volta incompleta à mesa. (PR pendente)
-
-- Se a restauração da mesa não for confirmada, a TV permanece na entrada atual e o app guarda a sessão para uma nova tentativa pela bandeja. Após trocar o equipamento, é possível arquivar o backup pela janela principal. O reposicionamento atrasado dos ícones para ao começar outra sessão. (PR pendente)
-
-- A restauração agora confere a identidade dos monitores após cada mudança e verifica resolução, taxa de atualização e rotação. Se o backup tem um identificador, o número antigo de uma tela desconectada não seleciona um aparelho diferente. (PR pendente)
-
-- O backup da mesa agora usa uma única leitura atual das telas. A troca é cancelada se faltar o monitor principal ou o modo de uma tela ativa. A espera pela TV dispensa a lista de resoluções e evita reaplicar o modo quando já está correto no principal. (PR pendente)
-
-- Coordenar o início, os ajustes do menu, os perfis por jogo e a restauração. Pedidos repetidos de saída aguardam a mesma restauração, inclusive ao sair pela bandeja. (PR pendente)
-
-- Registrar alterações de HDR antes de aplicá-las na sessão. Ao sair ou reabrir, restaurar o HDR apenas na mesma tela e manter uma cópia pendente se ela estiver desconectada ou for ambígua. (PR pendente)
-
-- Restaurar a opção de VRR do Windows após uma queda, inclusive quando a opção não existia. Preservar alterações nas outras preferências do DirectX e evitar valores ambíguos. (PR pendente)
-
-- Validar o formato da memória compartilhada do RTSS antes de acessar o contador. Reduzir as consultas quando o Afterburner estiver ausente e eliminar alocações a cada leitura. (PR pendente)
-
-- Guardar o limite de FPS e o estado do limitador do RTSS até confirmar os dois, inclusive após alteração parcial ou reinício. Avisar quando a restauração falhar e permitir nova tentativa pela bandeja. (PR pendente)
-
-- Respeitar o tempo limite dos processos auxiliares mesmo durante a leitura da saída, limitar diagnósticos e consultar o despertar pelo controle de forma assíncrona com o PowerShell do sistema. (PR pendente)
-
-- Gravar configurações e cópias da sessão em arquivos temporários antes da troca. Carregar a cópia anterior quando o JSON estiver danificado, avisar antes de jogar e preservar o arquivo original ao salvar. Evitar gravações repetidas. (PR pendente)
-
-- Reverter o novo ajuste das telas se a confirmação não abrir, a tela de jogo desaparecer ou a interface parar de responder. (PR pendente)
-
-- Adicionar README em polonês sobre configuração da Samsung, navegação pelo controle, instalação e compilação, com links nas outras traduções do README. (PR pendente)
-
-- Reutilizar buffers de leitura do controle e do mouse, remover cópias de estados dos atalhos HID, compartilhar a enumeração de modos de tela e agrupar as gravações do cache opcional. Adiar a consulta de despertar pelo controle e o fundo até abrir a interface correspondente, agrupando solicitações simultâneas. (PR pendente)
-
-- Isola os caches de compilação portátil e do instalador e verifica o manifest WinUI embutido, evitando falhas ao abrir o portátil após uma compilação normal. (PR pendente)
-
-- Adiciona Verificar configuração na tela inicial para ler a tela atual, o modo escolhido, o HDMI Samsung detectado e o arquivo de vídeo do RDR2 antes de iniciar uma sessão. (PR pendente)
-
-- Mantém as combinações visíveis nos cartões da tela inicial, expõe nomes acessíveis e devolve o foco ao cartão selecionado após a edição. (PR pendente)
-
-- Mostra os atalhos configurados do controle na tela inicial, com acesso direto à edição e símbolos PlayStation/Xbox atualizados. (PR pendente)
-
-- Aceita configurações do RDR2 sem as dimensões da janela, preenche esses campos para a TV e restaura a seção de vídeo original ao voltar ao PC. (PR pendente)
-
-- Adicionado modo silencioso do Windows após preparar e confirmar a tela de jogo, com restauração do perfil anterior ao voltar ao PC e recuperação após interrupções. A opção vem ligada e preserva um perfil diferente escolhido manualmente durante a sessão. (PR pendente)
-
-- Adicionadas opções independentes e desmarcadas no instalador para ocultar perguntas de acesso à rede e desativar o UAC, com uma única autorização de administrador e resultados verificados. Reinstalações não repetem escolhas antigas, atualizações silenciosas ignoram essas opções e qualquer reinicialização continua manual. (PR pendente)
-
-- Manter Voltar ao jogo funcionando quando o jogo recriar sua janela ao iniciar ou trocar o modo de vídeo, localizando a janela visível do mesmo processo original e recusando processos encerrados ou identidades reutilizadas. (PR pendente)
-
-- Informar seleção HDMI Samsung não confirmada quando um erro temporário de estado da TV atingir o prazo da seleção, preservando o código RPC em vez de tratar o resultado como recusa genérica. (PR pendente)
-
-- Adicionada sincronização opcional do vídeo do RDR2 com a tela ativa antes de abrir o iniciador, restauração dos ajustes do monitor ao voltar ao PC e recuperação das mudanças adiadas após fechar o jogo ou reabrir o app. Adicionados Voltar ao jogo e Voltar na raiz da Home sem encerrar a sessão na TV; PS/Xbox continua abrindo o menu. Disponibilizado script separado em inglês para alternar o UAC manualmente. (PR pendente)
-
-- Corrigida a confirmação da tela de jogo com controles PlayStation e Xbox: a janela aparece em primeiro plano com os botões visíveis; somente A/✕ mantém a configuração e B/○ a desfaz, sem decidir ao usar a navegação. Teclado, mouse e restauração automática continuam disponíveis. (PR pendente)
-
-- Corrigida a navegação por controle após abrir o menu em tela cheia com PS/Xbox: direção e confirmação funcionam sem clicar com o mouse quando o menu está em primeiro plano. O menu continua sendo uma janela normal sob o iniciador escolhido. (PR pendente)
-
-- Aguardar o controle HDMI ficar pronto após acordar a Samsung, repetindo falhas temporárias de conexão e estado da TV por até 15 segundos. A entrada detectada sempre é enviada explicitamente, sem confiar na fonte memorizada; as telas do Windows só mudam após confirmar o HDMI por nova leitura. (PR pendente)
-
-- A ação de menu configurada para PS/Xbox agora abre a Home em tela cheia no PC e na TV, preservando o estado de tela cheia original do PC ao voltar de uma sessão na TV. (PR pendente)
-
-- Adicionada sessão opcional com o menu do Console Mode: PS/Xbox pode abrir primeiro a janela principal; o app move seu próprio menu para a TV preparada e só abre iniciadores externos quando solicitados. Fechar Steam Big Picture, Playnite ou o app acompanhado volta ao menu na TV; Voltar ao PC restaura a mesa e a janela. O início direto anterior continua disponível. (PR pendente)
-
-- Redescobrir a Samsung configurada após mudança de IP pelo DHCP, conferir sua identidade e manter o pareamento criptografado entre endereços. (PR pendente)
-- Adicionar a interface completa em polonês e um assistente inicial para busca da TV, tela/modo de jogo, iniciador e teste de conexão; reabrir em Sistema → App. (PR pendente)
-- Gerar EXEs autossuficientes portátil e instalador, adicionar instalação em polonês e buscar atualizações neste fork. (PR pendente)
-- Adicionado controle Samsung Tizen pela rede, com busca automática da TV, pareamento salvo e criptografado, confirmação de energia e detecção da entrada HDMI pela tela de jogo. O modo somente Wake-on-LAN continua disponível sem IP da TV. (PR pendente)
-- O início da sessão é interrompido se a preparação da Samsung falhar ou a tela de jogo não tiver modo de vídeo ativo, área de trabalho ou estado primário, evitando abrir o launcher em outro monitor. (PR pendente)
+## [1.7.2-samsung.11]
+
+- **Configuração do RTSS** — Em **Sistema → Extras opcionais**, detecte ou inicie o RivaTuner Statistics Server. Se ele estiver ausente, confirme a instalação pelo WinGet ou use o link do Guru3D quando o pacote estiver indisponível.
+- **Menor consumo em segundo plano** — O modo de baixo consumo libera imagens inativas da tela inicial e consulta o hardware com menos frequência. A medição de FPS e os atalhos do controle mantêm o ritmo normal.
+- **Recuperação de tela** — Os launchers acompanham a tela selecionada quando o Windows altera a numeração. Se a TV desconectar, abra o menu da sessão em outra tela para restaurar a área de trabalho.
+- **Atualizações** — O Console Mode consulta [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases) e recusa redirecionamentos da lista de versões.
+
+### Outras mudanças desde a versão .7
+
+- O menu da sessão verifica as telas ativas fora da interface. Se a TV ficar indisponível durante o jogo, o menu ainda permite restaurar a mesa em outra tela sem alterar o HDR ou a resolução dela.
+- As janelas da Steam, do Playnite e de aplicativos personalizados agora acompanham a tela escolhida quando o Windows troca a numeração durante a abertura. Se a identificação falhar, a janela e o ponteiro ficam onde estão.
+- A janela principal pausa as edições e a navegação pelo controle enquanto carrega os ajustes ou muda de modo. Ainda é possível pular a abertura e o foco volta ao fim da operação.
+- Se as configurações estiverem danificadas ou ilegíveis, o início automático abre a janela principal para revisão. Isso evita que uma cópia antiga ligue outra TV ou abra um aplicativo antes da conferência.
+- Novo modo de baixo consumo de recursos em Sistema → Extras opcionais. Durante a sessão, libera imagens do Início em segundo plano e reduz as leituras de hardware e bateria, mantendo a frequência do FPS e dos atalhos.
+- O Steam, o Playnite e os aplicativos personalizados usam a tela de jogo assim que ela é confirmada. Ao desconectar as telas da mesa, o Console Mode só aguarda enquanto essas telas estão ativas e verifica novamente a tela principal.
+- A restauração consulta o modo e a posição de imediato e aguarda quando o Windows ainda está aplicando as mudanças. A extensão global é evitada quando poderia ativar uma tela alheia à sessão.
+- As resoluções em cache acompanham a identidade de cada tela quando o Windows muda a numeração. A atualização formata os modos disponíveis uma única vez e dispensa os rótulos ao ligar a TV.
+- A TV em espera e o modo salvo continuam selecionados quando o Windows deixa de listar a tela. A sessão pode ligar a TV salva sem trocá-la por um monitor da mesa. Só telas ativas e identificadas sem ambiguidade são ocultadas.
+- Atualize configurações e dispositivos na seção Tela de jogo fora de uma sessão. O Console Mode verifica edições externas antes de salvar, limita os arquivos de configuração a 8 MiB e mantém a área de trabalho se não conseguir salvar as configurações da sessão.
+- Abra o menu da sessão pela bandeja ou diretamente por `consolemode://menu` após a configuração inicial. Os pedidos recebidos ao iniciar aguardam a recuperação e o carregamento das configurações. Parar tem prioridade sobre iniciar.
+- Novo guia em polonês sobre a primeira sessão na TV, pareamento da Samsung, perfis de jogos, recuperação da área de trabalho e controle local.
+- Os blocos personalizados mostram o nome do arquivo de imediato e leem a descrição junto com o ícone enquanto o Início está ativo. Navegar e mudar configurações deixa de consultar os metadados dos executáveis. Um arquivo ausente ainda impede o início antes de alterar a área de trabalho.
+- A inicialização lê as configurações uma vez para o idioma, a abertura e a lista de aplicativos. A detecção do Playnite e do RTSS ocorre em segundo plano ao carregar. Atualizar mantém o bloco personalizado escolhido e procura os aplicativos disponíveis.
+- As imagens dos iniciadores aguardam a ativação da janela inicial. Blocos repetidos compartilham a imagem, no máximo dois ícones são lidos ao mesmo tempo e o redimensionamento aguarda a janela estabilizar.
+- As abas da tela inicial ficam abaixo da barra de título em escalas altas. As dicas do controle podem ocupar outra linha e um aviso de atualização não encobre mais mensagens de recuperação. Telas descarregadas deixam de observar a escala.
+- Os ícones dos iniciadores na tela inicial reutilizam pequenos buffers ao mudar de tamanho, reduzindo as alocações ao redimensionar a janela ou trocar para a TV.
+- Os perfis por jogo também funcionam com o campo Processo a acompanhar de um aplicativo personalizado, inclusive para jogos abertos pelo Epic Games Launcher. A Steam tem prioridade e jogos em pastas diferentes têm perfis separados.
+- Os aplicativos personalizados agora usam um único identificador de processo durante a partida, limitam as buscas pelo programa aberto pelo launcher e verificam a janela antes de movê-la. Em caso de dúvida, ainda é possível encerrar pelo menu ou pela bandeja.
+- O fundo com capas da Steam para de consultar os arquivos ao preencher as 48 posições. Arquivos de biblioteca ausentes ou grandes demais não impedem a busca em outras bibliotecas ou no cache de capas.
+- A linha de perfil acompanha a troca de jogo com o menu aberto. Salvar ou excluir um perfil confere o jogo atual e só altera a lista depois de gravar o arquivo de configurações.
+- O menu da sessão carrega os modos de vídeo e as saídas de áudio em segundo plano. Ele confere o dispositivo antes de alterar o ajuste, descarta opções antigas e avisa quando o dispositivo ou a janela não está mais disponível.
+- O seletor de janelas confere o processo antes de alternar ou fechar, cancela o fechamento se o título mudar e deixa de carregar ícones pendentes ao sair do menu. Os novos registros omitem títulos de janelas e o diagnóstico filtra os registros antigos.
+- Perfis de jogo restauram apenas os próprios ajustes. As funções de áudio separadas do Windows e o limite global anterior do RTSS podem ser recuperados ao sair do jogo. HDR indisponível deixou de ser salvo como desligado.
+- Ao abrir, o menu do jogo lê o volume e o estado de mudo do Windows. Ajustes rápidos mantêm a ordem e usam a saída original mesmo quando há dispositivos com o mesmo nome.
+- O Windows agora testa o modo da tela de jogo antes da troca. Se a resolução ou a taxa ficar diferente da solicitada após o HDR, o início restaura a mesa sem memorizar um modo não verificado. Mudar a resolução fora de uma sessão preserva a tela principal.
+- Ao iniciar, o aplicativo confere a tela principal de fato e evita a espera fixa de 900 ms. Uma TV que aparece tarde é ativada pela identidade sem reconectar outras saídas inativas.
+- A cópia da área de trabalho agora é feita antes de acordar a TV. Uma falha de conexão com a Samsung desfaz as mudanças de HDMI sem fechar uma janela do Big Picture aberta antes da tentativa.
+- A confirmação, o botão Voltar e o foco do controle acompanham o painel em primeiro plano, inclusive na configuração e na recuperação da área de trabalho. O seletor durante o jogo bloqueia ações de fechar janela e silenciar por trás dele.
+- O relógio da tela inicial e o tour pausam em segundo plano. No menu da sessão, o relógio e o tempo de jogo são atualizados na virada do minuto exibido.
+- A consulta de bateria agora pausa quando o aplicativo está ocioso na bandeja. Os alertas continuam durante a sessão. O teste do controle pausa em segundo plano e o menu da sessão atualiza os ícones dos botões ao trocar de controle.
+- A leitura do botão central agora reutiliza os buffers de entrada e só copia os dados de diagnóstico quando o teste do controle solicita.
+- As leituras de controles Sony, botão central e bateria Bluetooth compartilham a detecção HID. Reconectar um controle atualiza seus dados e a finalização atrasada de uma leitura não remove o estado da nova conexão.
+- Os quatro atalhos do controle compartilham uma leitura de botões a cada 100 ms. O mesmo controle precisa completar o tempo de pressão, mesmo quando outro aperta os mesmos botões.
+- Ao mudar o contador de FPS rapidamente, a última escolha prevalece. Encerrar a sessão cancela as atualizações pendentes e limpa o espaço no RTSS após a última escrita em andamento.
+- A sobreposição de FPS agora consulta apenas as fontes de hardware necessárias para o estilo escolhido. Ela reutiliza os buffers de contadores do Windows e aceita amostras novas e inalteradas.
+- A leitura da GPU agrupa os contadores por identificadores numéricos de adaptador e motor. Contadores inválidos não interrompem mais a atualização da sobreposição. Nas GPUs sem nó 3D, o relógio vem do motor mais ocupado.
+- O log de inicialização omite os argumentos da linha de comando. O diagnóstico copiado também oculta parâmetros antigos, mais campos de pareamento e credenciais entre aspas.
+- Ao reduzir arquivos de log grandes, o aplicativo preserva as últimas linhas completas. A coleta de diagnóstico agora lê apenas o trecho final do arquivo.
+- Uma saída HDMI escolhida continua selecionada mesmo com a TV desligada. A troca automática detecta saídas que aparecem durante o despertar, tenta de novo após falhas temporárias e para de consultar após a troca.
+- A restauração de áudio salva separadamente as saídas de console, multimídia e comunicações antes de acordar a TV. Os dispositivos originais são conferidos mesmo quando há nomes repetidos.
+- O rastreio da Steam confere o processo dono da janela antes de movê-la. A busca por outra janela do Playnite fica menos frequente quando um jogo oculta a janela original.
+- As consultas ao Steam, Playnite, Xbox, RTSS e ControlFS liberam os objetos de processo mesmo com retorno antecipado. Se o cliente Steam já está ativo, não é feita outra consulta de processos só para confirmar a presença do Steam.
+- Ao acordar uma TV Samsung, uma falha temporária de conexão leva a outra leitura do estado de energia dentro do prazo existente. O app envia o comando de ligar no máximo uma vez e espera a confirmação antes de ler o HDMI.
+- A autorização da Samsung é gravada de forma atômica e a migração de autorizações antigas só ocorre após a confirmação da entrada pela TV. Uma recusa não apaga autorizações de endereços IP anteriores. A gravação das chaves ADB também preserva a chave anterior em caso de falha de E/S.
+- Após acordar a TV Samsung, o app tenta o endereço salvo mais uma vez, recusa identificações ambíguas e lê o HDMI de uma única tela Samsung selecionada. A escolha da TV salva o IP, o MAC e o identificador juntos.
+- Cada atualização ou instalador de complemento usa uma pasta própria. Downloads incompletos ou grandes demais são rejeitados antes da instalação, o progresso chega a 100% após a verificação e a atualização portátil passa os caminhos separadamente para lidar com caracteres especiais.
+- A atualização escolhe o instalador ou pacote portátil exato para o processador. Console Mode, ControlFS e JoyChromium exigem repositório, tag, nome de arquivo e dados SHA-256 compatíveis antes de oferecer um executável.
+- A API de controle local limita o tamanho das mensagens, o tempo de leitura e os clientes simultâneos. Os comandos `start` e `stop` aguardam a ação na interface sem reler o arquivo de ajustes. A resposta pode incluir `restorePending` após uma volta incompleta à mesa.
+- Se a restauração da mesa não for confirmada, a TV permanece na entrada atual e o app guarda a sessão para uma nova tentativa pela bandeja. Após trocar o equipamento, é possível arquivar o backup pela janela principal. O reposicionamento atrasado dos ícones para ao começar outra sessão.
+- A restauração agora confere a identidade dos monitores após cada mudança e verifica resolução, taxa de atualização e rotação. Se o backup tem um identificador, o número antigo de uma tela desconectada não seleciona um aparelho diferente.
+- O backup da mesa agora usa uma única leitura atual das telas. A troca é cancelada se faltar o monitor principal ou o modo de uma tela ativa. A espera pela TV dispensa a lista de resoluções e evita reaplicar o modo quando já está correto no principal.
+- Coordenar o início, os ajustes do menu, os perfis por jogo e a restauração. Pedidos repetidos de saída aguardam a mesma restauração, inclusive ao sair pela bandeja.
+- Registrar alterações de HDR antes de aplicá-las na sessão. Ao sair ou reabrir, restaurar o HDR apenas na mesma tela e manter uma cópia pendente se ela estiver desconectada ou for ambígua.
+- Restaurar a opção de VRR do Windows após uma queda, inclusive quando a opção não existia. Preservar alterações nas outras preferências do DirectX e evitar valores ambíguos.
+- Validar o formato da memória compartilhada do RTSS antes de acessar o contador. Reduzir as consultas quando o Afterburner estiver ausente e eliminar alocações a cada leitura.
+- Guardar o limite de FPS e o estado do limitador do RTSS até confirmar os dois, inclusive após alteração parcial ou reinício. Avisar quando a restauração falhar e permitir nova tentativa pela bandeja.
+- Respeitar o tempo limite dos processos auxiliares mesmo durante a leitura da saída, limitar diagnósticos e consultar o despertar pelo controle de forma assíncrona com o PowerShell do sistema.
+- Gravar configurações e cópias da sessão em arquivos temporários antes da troca. Carregar a cópia anterior quando o JSON estiver danificado, avisar antes de jogar e preservar o arquivo original ao salvar. Evitar gravações repetidas.
+- Reverter o novo ajuste das telas se a confirmação não abrir, a tela de jogo desaparecer ou a interface parar de responder.
+- Adicionar README em polonês sobre configuração da Samsung, navegação pelo controle, instalação e compilação, com links nas outras traduções do README.
+- Reutilizar buffers de leitura do controle e do mouse, remover cópias de estados dos atalhos HID, compartilhar a enumeração de modos de tela e agrupar as gravações do cache opcional. Adiar a consulta de despertar pelo controle e o fundo até abrir a interface correspondente, agrupando solicitações simultâneas.
+- Isola os caches de compilação portátil e do instalador e verifica o manifest WinUI embutido, evitando falhas ao abrir o portátil após uma compilação normal.
+- Adiciona Verificar configuração na tela inicial para ler a tela atual, o modo escolhido, o HDMI Samsung detectado e o arquivo de vídeo do RDR2 antes de iniciar uma sessão.
+- Mantém as combinações visíveis nos cartões da tela inicial, expõe nomes acessíveis e devolve o foco ao cartão selecionado após a edição.
+- Mostra os atalhos configurados do controle na tela inicial, com acesso direto à edição e símbolos PlayStation/Xbox atualizados.
+- Aceita configurações do RDR2 sem as dimensões da janela, preenche esses campos para a TV e restaura a seção de vídeo original ao voltar ao PC.
 
 ## [1.7.2-samsung.7]
 

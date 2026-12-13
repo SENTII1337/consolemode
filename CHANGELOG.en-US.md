@@ -4,169 +4,82 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
-- Console Mode checks only SENTII1337/consolemode for updates and rejects redirects of the release feed. (PR pending)
-
-- Detect, locate or start RTSS under System → Optional extras and confirm installation via WinGet, with Guru3D as a fallback. (PR pending)
-
-- The session menu checks live displays off the UI thread. If the TV is unavailable during play, the menu can still offer desktop recovery on another screen without changing that screen’s HDR or resolution. (PR pending)
-
-- Steam, Playnite and custom app windows now follow the selected display when Windows renumbers it during launch. If the screen cannot be identified, the app leaves the window and pointer in place. (PR pending)
-
-- While loading settings or switching modes, the main window now pauses edits and controller navigation. The opening can still be skipped and focus returns when the operation finishes. (PR pending)
-
-- Automatic starts now open the main window for review when settings are damaged or unreadable. A backup can no longer wake the wrong TV or launch an old application before review. (PR pending)
-
-- Added an optional low resource mode under System → Optional extras. It releases inactive Home images during sessions and checks hardware and batteries less often while keeping FPS and shortcut timing unchanged. (PR pending)
-
-- Steam, Playnite and custom apps use the verified game display immediately. When disconnecting desktop screens, Console Mode waits only while those screens are still active and rechecks the primary display. (PR pending)
-
-- Desktop restore checks the actual mode and position immediately, waits when Windows is still applying them, and avoids the global extend fallback if it could activate an unrelated screen. (PR pending)
-
-- Cached resolutions now follow each physical display when Windows renumbers monitors. Refresh formats the available modes once and skips unused labels during TV wake. (PR pending)
-
-- Keep a sleeping TV and its saved mode selected when Windows temporarily removes the display. A session can wake the saved TV without substituting a desktop monitor. Only active, unambiguous screens are hidden. (PR pending)
-
-- Refresh settings and devices from the gaming display section outside a session. Console Mode checks for outside edits before saving, limits settings files to 8 MiB and keeps the desktop unchanged if the session settings cannot be saved. (PR pending)
-
-- Open the session menu from the tray or directly with `consolemode://menu` after setup. Commands sent during startup now wait for recovery and settings, with stop taking priority over start. (PR pending)
-
-- Added a Polish guide covering the first TV session, Samsung pairing, game profiles, desktop recovery and local control. (PR pending)
-
-- Custom tiles show file names immediately and fetch descriptions with their icons while Home is active. Scrolling and changing settings no longer read executable metadata. A missing file still blocks its launch before the desktop changes. (PR pending)
-
-- Startup reads settings once for the language, opening and launcher list. Playnite and RTSS detection run in the background on load. Refresh keeps the selected custom tile and checks for newly available launchers. (PR pending)
-
-- Launcher artwork waits for the home window to be active. Duplicate tiles share an image, at most two logos load at once, and resizing waits briefly for the window to settle. (PR pending)
-
-- The home tabs stay below the draggable title bar at high DPI. Controller hints can wrap, and an update notice no longer covers recovery messages. Unloaded views release their display-scale subscription. (PR pending)
-
-- Home launcher logos reuse small work buffers when scaled for different display sizes, reducing allocations while resizing the window or switching to the TV. (PR pending)
-
-- Per-game profiles now also work with the explicit Process to watch on a custom app, including a game started through Epic Games Launcher. Steam keeps priority, and games in different folders have separate profiles. (PR pending)
-
-- Custom apps now use one process handle during play, limit searches for launcher hand-offs and verify the owner before moving a window. An ambiguous launch can still be ended from the menu or tray. (PR pending)
-
-- Steam backgrounds stop checking cover files when all 48 positions are filled. Missing or oversized library files no longer prevent fallback to other libraries or locally cached covers. (PR pending)
-
-- The game profile row follows the running game while the menu stays open. Saving or deleting a profile checks the current game and only changes the list after the settings file is saved. (PR pending)
-
-- The session menu loads display modes and audio outputs in the background. It checks the selected device again before a change, drops stale choices and shows an error when the device or window is no longer available. (PR pending)
-
-- The window switcher rechecks the owner before switching or closing, rejects a changed close prompt and stops loading unused icons when the menu closes. Window titles are omitted from new logs and filtered from older diagnostic entries. (PR pending)
-
-- Game profiles restore their own settings only. Separate Windows audio roles and a pre-existing global RTSS cap can be recovered when a game ends. Unavailable HDR is no longer saved as off. (PR pending)
-
-- The game menu reads the current Windows volume and mute state when opened. Rapid changes stay in order and target the original audio output even when devices share a name. (PR pending)
-
-- Windows now tests a requested game display mode before switching. If the resolution or refresh rate is still wrong after HDR, startup restores the desktop instead of remembering an unverified mode. Changing resolution outside a session keeps the existing primary display. (PR pending)
-
-- Session startup checks the actual primary display instead of always waiting 900 ms. A TV that appears late is enabled by identity without reconnecting other inactive outputs. (PR pending)
-
-- The desktop backup now precedes TV wake. A failed Samsung connection rolls back HDMI changes without closing an unrelated Big Picture window. (PR pending)
-
-- Controller confirmation, Back and focus now follow the front panel, including setup and desktop recovery. The in-game picker blocks window close and mute actions behind it. (PR pending)
-
-- The home clock and tour pause in the background. The session menu updates its clock and time played when the displayed minute changes. (PR pending)
-
-- Battery polling now pauses when the app is idle in the tray. Low-battery alerts continue during a session. The live controller test pauses in the background, and the session menu refreshes button hints on device changes. (PR pending)
-
-- Home button readers now reuse their input buffers and copy a diagnostic snapshot only when the controller test requests it. (PR pending)
-
-- Sony, Home button and Bluetooth battery readers share HID discovery. Reconnecting a pad refreshes device information and late reader shutdown no longer removes a new connection's button state. (PR pending)
-
-- Controller shortcuts share one 100 ms button sample across all four actions. The same controller must finish a hold, even if a second pad presses the same buttons. (PR pending)
-
-- Rapid changes to the FPS counter now respect the last choice. Closing the session cancels pending updates and clears the slot after any previous write finishes. (PR pending)
-
-- The FPS overlay now samples only the hardware sources its layout needs. It reuses Windows counter buffers and accepts both fresh and unchanged samples. (PR pending)
-
-- GPU sampling now groups counters by numeric adapter and engine IDs. Malformed counters no longer stop overlay updates, and GPUs without a 3D node use their busiest engine for the clock. (PR pending)
-
-- Startup logs omit command-line arguments. Copied diagnostics also hide older startup parameters, more pairing fields and quoted credentials. (PR pending)
-
-- Large logs retain the most recent complete lines when rotated. Collecting diagnostics now reads only the end of the file. (PR pending)
-
-- A selected HDMI output stays selected while the TV is offline. Automatic switching detects outputs that appear during wake, retries temporary errors and stops polling after a successful choice. (PR pending)
-
-- Audio recovery now remembers separate console, multimedia and communications outputs before waking the TV. It verifies the original devices even when two have the same name. (PR pending)
-
-- Steam window tracking now checks the owner before moving a window. Playnite checks for a replacement less often while its own window is hidden by a game. (PR pending)
-
-- Steam, Playnite, Xbox, RTSS and ControlFS checks release process objects even on an early return. A running Steam client no longer triggers another process lookup just to check that Steam is open. (PR pending)
-
-- While a Samsung TV wakes up, temporary connection failures trigger another power-state read within the existing deadline. The app sends power-on at most once and waits for confirmation before reading HDMI. (PR pending)
-
-- Samsung authorization is saved atomically and old pairings migrate only after the TV confirms the input. A rejection no longer deletes pairings from earlier IP addresses. ADB key writes also preserve an existing key on an I/O failure. (PR pending)
-
-- Samsung recovery retries the saved address briefly after wake, refuses ambiguous matches and reads HDMI from one selected Samsung display. Selecting a TV saves its IP, MAC and device ID together. (PR pending)
-
-- Each update or companion installer downloads into its own folder. Incomplete and oversized downloads are rejected before installation, progress reaches 100% after verification, and the portable updater passes paths separately to handle special characters. (PR pending)
-
-- Updates select the exact installer or portable package for this processor. Console Mode, ControlFS and JoyChromium require matching repository, tag, file name and SHA-256 metadata before offering an executable. (PR pending)
-
-- The local control API limits request size, read time and concurrent clients. `start` and `stop` wait for the UI action without polling the settings file. Responses can report `restorePending` after an incomplete return to the desktop. (PR pending)
-
-- If the desktop cannot be confirmed, the TV stays on its current input and the app keeps the previous session for retry from the tray. After a hardware change, the main window can archive that backup explicitly. Delayed icon placement stops when another session begins. (PR pending)
-
-- Desktop recovery now rechecks monitor identities after each change and verifies resolution, refresh rate and rotation. An unplugged screen's old display number no longer selects a replacement device when a saved ID exists. (PR pending)
-
-- The desktop backup now uses one fresh display inventory. A missing primary or unreadable active mode cancels the switch. Checking TV readiness no longer scans every supported resolution, and an exact match on the primary avoids setting the mode again. (PR pending)
-
-- Serialize startup, menu changes, per-game adjustments and restore. Repeated stop requests now wait for the same restore, including when quitting from the tray. (PR pending)
-
-- Record session HDR changes before applying them. On exit or restart, restore HDR only on the same display and keep a pending copy if it is disconnected or ambiguous. (PR pending)
-
-- Restore the original Windows VRR preference after a crash, including an absent flag. Preserve changes to other DirectX settings and skip ambiguous values. (PR pending)
-
-- Validate the RTSS shared-memory layout before accessing the overlay. Reduce polling when Afterburner is absent and remove per-poll buffer allocations. (PR pending)
-
-- Keep the original RTSS frame limit and limiter state until both are confirmed, including after a partial change or a restart. Report failed restores and allow retry from the tray. (PR pending)
-
-- Enforce helper timeouts while reading output, cap diagnostics and read controller wake information asynchronously with the system PowerShell. (PR pending)
-
-- Write settings and session backups through temporary files. Load the previous settings if JSON is damaged, warn before play and keep the unreadable file on repair. Skip unchanged saves. (PR pending)
-
-- Revert a new display setup if the confirmation window cannot open, the game screen disappears or the interface stops responding. (PR pending)
-
-- Add a Polish README covering Samsung setup, controller navigation, installation and building; link it from the other README translations. (PR pending)
-
-- Reuse controller sampling and mouse buffers, remove HID shortcut snapshots, share display mode enumeration and batch optional cache writes. Defer controller wake checks and artwork until their UI is needed, and coalesce concurrent requests. (PR pending)
-
-- Isolate portable and installer build caches and verify the embedded WinUI manifest, preventing portable startup failures after a regular build. (PR pending)
-
-- Add Check setup on Home to read the current display, selected mode, detected Samsung HDMI input and RDR2 video file before starting a session. (PR pending)
-
-- Keep shortcut combinations visible within Home cards, expose accessible names and return focus to the selected card after editing. (PR pending)
-
-- Show configured controller shortcuts on Home, with direct access to their editors and live updates for PlayStation/Xbox symbols. (PR pending)
-
-- Accept RDR2 settings that omit window dimensions, populate them for the TV and restore the original video section on return to the PC. (PR pending)
-
-- Add Windows quiet mode after preparing and confirming the game display, restoring the previous profile on return to the PC and recovering interrupted sessions. The option is enabled by default and preserves a different profile selected manually during the session. (PR pending)
-
-- Add separate, unchecked installer options to hide network access prompts and disable UAC, with one administrator approval and verified results. Reinstalls do not repeat earlier choices, silent updates skip these options, and any restart remains manual. (PR pending)
-
-- Keep Return to game working when the game recreates its window during startup or a video-mode change, by finding the visible window of the same original process and rejecting terminated or reused process identities. (PR pending)
-
-- Report unconfirmed Samsung HDMI selection when a temporary TV-state error reaches the selection deadline, preserving the RPC error code instead of treating it as a generic rejection. (PR pending)
-
-- Add optional RDR2 video synchronization with the active game screen before launcher startup, restore monitor settings on return to the PC, and recover deferred changes after the game closes or the app restarts. Add Return to game and root Back navigation without ending the TV session; PS/Xbox continues to open the menu. Provide a separate English UAC toggle script for manual use. (PR pending)
-
-- Fix the game-display confirmation prompt for PlayStation and Xbox controllers: bring it to the foreground with visible buttons, accept only A/✕ to keep or B/○ to revert, and leave navigation buttons without a confirmation action. Keyboard, mouse and the automatic rollback remain available. (PR pending)
-
-- Fix controller navigation after opening the full-screen menu with PS/Xbox, so directional input and confirmation work without a mouse click while the menu is in the foreground. The menu remains a normal window beneath the selected launcher. (PR pending)
-
-- Explicitly select the detected HDMI input after waking a Samsung, retrying temporary connection and TV-state errors for up to 15 seconds. A cached input or unavailable initial state no longer skips the command; Windows display changes still require confirmed HDMI readback. (PR pending)
-
-- The configured PS/Xbox menu action now opens Home full screen on the PC as well as on the TV, preserving the original PC full-screen state when returning from a TV session. (PR pending)
-
-- Add an optional Console Mode menu session: PS/Xbox can open the main menu first, the app moves its own menu to the prepared TV, and external launchers open only on request. Closing Steam Big Picture, Playnite or a watched app returns to the TV menu; Back to the PC restores the desktop and window. Existing direct launcher starts remain available. (PR pending)
-
-- Rediscover the configured Samsung after DHCP changes its IP, verify its device identity and keep encrypted pairing across address changes. (PR pending)
-- Add a complete Polish interface and a first-run wizard for TV discovery, game display/mode, launcher and connection testing; reopen it from System → App. (PR pending)
-- Package self-contained portable and installer EXEs, add Polish setup and check this fork for updates. (PR pending)
-- Add Samsung Tizen network control with automatic TV discovery, saved encrypted pairing, confirmed power-on and HDMI input detection from the game display. Wake-on-LAN-only mode remains available without a TV IP address. (PR pending)
-- Stop session startup when Samsung preparation fails or the game display has no active video mode, desktop area or primary status, so the launcher does not open on another monitor. (PR pending)
+## [1.7.2-samsung.11]
+
+- **RTSS setup** — Open **System → Optional extras** to detect or start RivaTuner Statistics Server. If it is missing, confirm installation with WinGet or use the Guru3D link when the package is unavailable.
+- **Lower background usage** — Low resource mode releases inactive Home images and polls hardware less often. FPS sampling and controller shortcuts keep their normal timing.
+- **Display recovery** — Launchers follow the selected display when Windows renumbers it. If the TV disconnects, open the session menu on a remaining display to restore the desktop.
+- **Updates** — Console Mode checks [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases) and rejects redirects of the release feed.
+
+### Changes since .7
+
+- The session menu checks live displays off the UI thread. If the TV is unavailable during play, the menu can still offer desktop recovery on another screen without changing that screen’s HDR or resolution.
+- Steam, Playnite and custom app windows now follow the selected display when Windows renumbers it during launch. If the screen cannot be identified, the app leaves the window and pointer in place.
+- While loading settings or switching modes, the main window now pauses edits and controller navigation. The opening can still be skipped and focus returns when the operation finishes.
+- Automatic starts now open the main window for review when settings are damaged or unreadable. A backup can no longer wake the wrong TV or launch an old application before review.
+- Added an optional low resource mode under System → Optional extras. It releases inactive Home images during sessions and checks hardware and batteries less often while keeping FPS and shortcut timing unchanged.
+- Steam, Playnite and custom apps use the verified game display immediately. When disconnecting desktop screens, Console Mode waits only while those screens are still active and rechecks the primary display.
+- Desktop restore checks the actual mode and position immediately, waits when Windows is still applying them, and avoids the global extend fallback if it could activate an unrelated screen.
+- Cached resolutions now follow each physical display when Windows renumbers monitors. Refresh formats the available modes once and skips unused labels during TV wake.
+- Keep a sleeping TV and its saved mode selected when Windows temporarily removes the display. A session can wake the saved TV without substituting a desktop monitor. Only active, unambiguous screens are hidden.
+- Refresh settings and devices from the gaming display section outside a session. Console Mode checks for outside edits before saving, limits settings files to 8 MiB and keeps the desktop unchanged if the session settings cannot be saved.
+- Open the session menu from the tray or directly with `consolemode://menu` after setup. Commands sent during startup now wait for recovery and settings, with stop taking priority over start.
+- Added a Polish guide covering the first TV session, Samsung pairing, game profiles, desktop recovery and local control.
+- Custom tiles show file names immediately and fetch descriptions with their icons while Home is active. Scrolling and changing settings no longer read executable metadata. A missing file still blocks its launch before the desktop changes.
+- Startup reads settings once for the language, opening and launcher list. Playnite and RTSS detection run in the background on load. Refresh keeps the selected custom tile and checks for newly available launchers.
+- Launcher artwork waits for the home window to be active. Duplicate tiles share an image, at most two logos load at once, and resizing waits briefly for the window to settle.
+- The home tabs stay below the draggable title bar at high DPI. Controller hints can wrap, and an update notice no longer covers recovery messages. Unloaded views release their display-scale subscription.
+- Home launcher logos reuse small work buffers when scaled for different display sizes, reducing allocations while resizing the window or switching to the TV.
+- Per-game profiles now also work with the explicit Process to watch on a custom app, including a game started through Epic Games Launcher. Steam keeps priority, and games in different folders have separate profiles.
+- Custom apps now use one process handle during play, limit searches for launcher hand-offs and verify the owner before moving a window. An ambiguous launch can still be ended from the menu or tray.
+- Steam backgrounds stop checking cover files when all 48 positions are filled. Missing or oversized library files no longer prevent fallback to other libraries or locally cached covers.
+- The game profile row follows the running game while the menu stays open. Saving or deleting a profile checks the current game and only changes the list after the settings file is saved.
+- The session menu loads display modes and audio outputs in the background. It checks the selected device again before a change, drops stale choices and shows an error when the device or window is no longer available.
+- The window switcher rechecks the owner before switching or closing, rejects a changed close prompt and stops loading unused icons when the menu closes. Window titles are omitted from new logs and filtered from older diagnostic entries.
+- Game profiles restore their own settings only. Separate Windows audio roles and a pre-existing global RTSS cap can be recovered when a game ends. Unavailable HDR is no longer saved as off.
+- The game menu reads the current Windows volume and mute state when opened. Rapid changes stay in order and target the original audio output even when devices share a name.
+- Windows now tests a requested game display mode before switching. If the resolution or refresh rate is still wrong after HDR, startup restores the desktop instead of remembering an unverified mode. Changing resolution outside a session keeps the existing primary display.
+- Session startup checks the actual primary display instead of always waiting 900 ms. A TV that appears late is enabled by identity without reconnecting other inactive outputs.
+- The desktop backup now precedes TV wake. A failed Samsung connection rolls back HDMI changes without closing an unrelated Big Picture window.
+- Controller confirmation, Back and focus now follow the front panel, including setup and desktop recovery. The in-game picker blocks window close and mute actions behind it.
+- The home clock and tour pause in the background. The session menu updates its clock and time played when the displayed minute changes.
+- Battery polling now pauses when the app is idle in the tray. Low-battery alerts continue during a session. The live controller test pauses in the background, and the session menu refreshes button hints on device changes.
+- Home button readers now reuse their input buffers and copy a diagnostic snapshot only when the controller test requests it.
+- Sony, Home button and Bluetooth battery readers share HID discovery. Reconnecting a pad refreshes device information and late reader shutdown no longer removes a new connection's button state.
+- Controller shortcuts share one 100 ms button sample across all four actions. The same controller must finish a hold, even if a second pad presses the same buttons.
+- Rapid changes to the FPS counter now respect the last choice. Closing the session cancels pending updates and clears the slot after any previous write finishes.
+- The FPS overlay now samples only the hardware sources its layout needs. It reuses Windows counter buffers and accepts both fresh and unchanged samples.
+- GPU sampling now groups counters by numeric adapter and engine IDs. Malformed counters no longer stop overlay updates, and GPUs without a 3D node use their busiest engine for the clock.
+- Startup logs omit command-line arguments. Copied diagnostics also hide older startup parameters, more pairing fields and quoted credentials.
+- Large logs retain the most recent complete lines when rotated. Collecting diagnostics now reads only the end of the file.
+- A selected HDMI output stays selected while the TV is offline. Automatic switching detects outputs that appear during wake, retries temporary errors and stops polling after a successful choice.
+- Audio recovery now remembers separate console, multimedia and communications outputs before waking the TV. It verifies the original devices even when two have the same name.
+- Steam window tracking now checks the owner before moving a window. Playnite checks for a replacement less often while its own window is hidden by a game.
+- Steam, Playnite, Xbox, RTSS and ControlFS checks release process objects even on an early return. A running Steam client no longer triggers another process lookup just to check that Steam is open.
+- While a Samsung TV wakes up, temporary connection failures trigger another power-state read within the existing deadline. The app sends power-on at most once and waits for confirmation before reading HDMI.
+- Samsung authorization is saved atomically and old pairings migrate only after the TV confirms the input. A rejection no longer deletes pairings from earlier IP addresses. ADB key writes also preserve an existing key on an I/O failure.
+- Samsung recovery retries the saved address briefly after wake, refuses ambiguous matches and reads HDMI from one selected Samsung display. Selecting a TV saves its IP, MAC and device ID together.
+- Each update or companion installer downloads into its own folder. Incomplete and oversized downloads are rejected before installation, progress reaches 100% after verification, and the portable updater passes paths separately to handle special characters.
+- Updates select the exact installer or portable package for this processor. Console Mode, ControlFS and JoyChromium require matching repository, tag, file name and SHA-256 metadata before offering an executable.
+- The local control API limits request size, read time and concurrent clients. `start` and `stop` wait for the UI action without polling the settings file. Responses can report `restorePending` after an incomplete return to the desktop.
+- If the desktop cannot be confirmed, the TV stays on its current input and the app keeps the previous session for retry from the tray. After a hardware change, the main window can archive that backup explicitly. Delayed icon placement stops when another session begins.
+- Desktop recovery now rechecks monitor identities after each change and verifies resolution, refresh rate and rotation. An unplugged screen's old display number no longer selects a replacement device when a saved ID exists.
+- The desktop backup now uses one fresh display inventory. A missing primary or unreadable active mode cancels the switch. Checking TV readiness no longer scans every supported resolution, and an exact match on the primary avoids setting the mode again.
+- Serialize startup, menu changes, per-game adjustments and restore. Repeated stop requests now wait for the same restore, including when quitting from the tray.
+- Record session HDR changes before applying them. On exit or restart, restore HDR only on the same display and keep a pending copy if it is disconnected or ambiguous.
+- Restore the original Windows VRR preference after a crash, including an absent flag. Preserve changes to other DirectX settings and skip ambiguous values.
+- Validate the RTSS shared-memory layout before accessing the overlay. Reduce polling when Afterburner is absent and remove per-poll buffer allocations.
+- Keep the original RTSS frame limit and limiter state until both are confirmed, including after a partial change or a restart. Report failed restores and allow retry from the tray.
+- Enforce helper timeouts while reading output, cap diagnostics and read controller wake information asynchronously with the system PowerShell.
+- Write settings and session backups through temporary files. Load the previous settings if JSON is damaged, warn before play and keep the unreadable file on repair. Skip unchanged saves.
+- Revert a new display setup if the confirmation window cannot open, the game screen disappears or the interface stops responding.
+- Add a Polish README covering Samsung setup, controller navigation, installation and building; link it from the other README translations.
+- Reuse controller sampling and mouse buffers, remove HID shortcut snapshots, share display mode enumeration and batch optional cache writes. Defer controller wake checks and artwork until their UI is needed, and coalesce concurrent requests.
+- Isolate portable and installer build caches and verify the embedded WinUI manifest, preventing portable startup failures after a regular build.
+- Add Check setup on Home to read the current display, selected mode, detected Samsung HDMI input and RDR2 video file before starting a session.
+- Keep shortcut combinations visible within Home cards, expose accessible names and return focus to the selected card after editing.
+- Show configured controller shortcuts on Home, with direct access to their editors and live updates for PlayStation/Xbox symbols.
+- Accept RDR2 settings that omit window dimensions, populate them for the TV and restore the original video section on return to the PC.
 
 ## [1.7.2-samsung.7]
 
