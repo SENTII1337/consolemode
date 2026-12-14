@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Relatórios repetidos do DualSense e do DualShock 4 deixam de atualizar botões e analógicos sem mudanças. A leitura da bateria continua independente. (PR pendente)
+
 - O mouse pelo controle fica em espera enquanto o menu da sessão está aberto. Fechar o menu com o botão pressionado não prolonga um arraste nem um clique anterior no jogo. (PR pendente)
 
 - A versão para Windows de 32 bits agora usa as funções compatíveis do sistema para o menu da sessão, avisos, alternância de janelas e ícones. (PR pendente)

@@ -1491,3 +1491,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Ativar o mouse pelo controle. Arrastar uma janela e abrir o menu sem soltar o botão. Confirmar que o arraste termina e que o cursor fica parado ao navegar no menu.
 - [ ] Fechar o menu mantendo A ou X pressionado. Soltar sem clicar na janela do jogo. Confirmar que um novo toque funciona e que o cursor não salta.
 - [ ] Abrir e fechar o menu rapidamente, depois encerrar uma sessão com o menu aberto. Confirmar que nenhum botão fica pressionado e que o mouse funciona na próxima sessão.
+
+### Relatórios repetidos de controles PlayStation
+
+- [ ] Conectar um DualSense ou DualShock 4 por USB e por Bluetooth. Manter um atalho pressionado com os analógicos parados e conferir que ele é reconhecido uma vez. Soltar e repetir.
+- [ ] Mover um analógico por vez com o mouse pelo controle ativo e testar os botões durante o movimento. Com dois controles, desconectar um e reconectá-lo com um botão pressionado.
+- [ ] Deixar o controle parado e conferir se o estado da bateria ainda muda ao iniciar ou interromper a carga.

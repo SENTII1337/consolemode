@@ -178,3 +178,20 @@ public static class ControllerMapping
     public static (bool Left, bool Right, bool Up, bool Down) StickDirections(double x, double y) =>
         (x < 0.25, x > 0.75, y < 0.25, y > 0.75);
 }
+
+/// <summary>One instance per open HID stream. The first report always publishes buttons,
+/// even if neutral. A report without sticks leaves the last known axes intact.</summary>
+internal struct SonyReportState
+{
+    private ushort? _buttons;
+    private (byte, byte, byte, byte)? _sticks;
+
+    public (bool Buttons, bool Sticks) Update(ushort buttons, (byte, byte, byte, byte)? sticks)
+    {
+        var buttonsChanged = _buttons != buttons;
+        var sticksChanged = sticks.HasValue && _sticks != sticks;
+        if (buttonsChanged) _buttons = buttons;
+        if (sticksChanged) _sticks = sticks;
+        return (buttonsChanged, sticksChanged);
+    }
+}

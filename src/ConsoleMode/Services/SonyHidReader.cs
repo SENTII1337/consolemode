@@ -155,6 +155,7 @@ public static class SonyHidReader
             var buffer = new byte[Math.Max(pad.ReportLength, 64)];
             var loggedFirst = false;
             var loggedUnknown = false;
+            var state = new SonyReportState();
             long nextBattery = 0;
             while (!ct.IsCancellationRequested)
             {
@@ -177,11 +178,13 @@ public static class SonyHidReader
                 var now = Environment.TickCount64;
                 var battery = now >= nextBattery ? ControllerBattery.FromSonyReport(buffer.AsSpan(0, read), pad.DualSense, pad.ReportLength) : null;
                 if (now >= nextBattery) nextBattery = now + 5000;
+                var changed = state.Update(bits, sticks);
+                if (!changed.Buttons && !changed.Sticks && battery is null) continue;
                 lock (Gate)
                 {
                     if (ct.IsCancellationRequested) return;
-                    Buttons[path] = bits;
-                    if (sticks is { } s) Sticks[path] = s;
+                    if (changed.Buttons) Buttons[path] = bits;
+                    if (changed.Sticks && sticks is { } s) Sticks[path] = s;
                     if (battery is { } b)
                         Batteries[path] = new BatteryReading(path, pad.DualSense ? "DualSense" : "DualShock 4", b.Percent, b.Charging, false, ControllerBattery.SourceSony);
                 }

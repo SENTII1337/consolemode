@@ -68,6 +68,64 @@ public class ControllerMappingTests
     public void Sony_neutral_report_gives_nothing(int id, int length, bool dualSense, int start, int stick) =>
         Assert.Equal(0, ControllerMapping.SonyButtons(NeutralReport(id, length, start, stick), dualSense));
 
+    [Theory]
+    [MemberData(nameof(SonyLayouts))]
+    public void Repeated_reports_preserve_button_edges_and_every_axis(int id, int length, bool dualSense, int start, int stick)
+    {
+        var state = new SonyReportState();
+        var report = NeutralReport(id, length, start, stick);
+        (bool Buttons, bool Sticks) Read() => state.Update(
+            ControllerMapping.SonyButtons(report, dualSense, length), ControllerMapping.SonySticks(report, dualSense, length));
+        Assert.Equal((true, true), Read());
+        Assert.Equal((false, false), Read());
+        report[start] |= 0x20;
+        Assert.Equal((true, false), Read());
+        Assert.Equal((false, false), Read());
+        for (var i = 0; i < 4; i++)
+        {
+            report[stick + i]++;
+            Assert.Equal((false, true), Read());
+            Assert.Equal((false, false), Read());
+        }
+        report[start] = 0x08;
+        Assert.Equal((true, false), Read());
+        report[start] |= 0x20;
+        report[stick]--;
+        Assert.Equal((true, true), Read());
+        state = new SonyReportState(); // reconnected while holding Cross
+        Assert.Equal((true, true), Read());
+    }
+
+    [Fact]
+    public void Reports_without_axes_keep_the_last_valid_sticks_per_device()
+    {
+        var first = new SonyReportState();
+        var second = new SonyReportState();
+        Assert.Equal((true, false), first.Update(0, null));
+        Assert.Equal((false, true), first.Update(0, (128, 128, 128, 128)));
+        Assert.Equal((true, true), second.Update(0, (128, 128, 128, 128)));
+        Assert.Equal((true, false), first.Update(1, null));
+        Assert.Equal((false, false), first.Update(1, (128, 128, 128, 128)));
+        Assert.Equal((false, false), second.Update(0, (128, 128, 128, 128)));
+    }
+
+    [Fact]
+    public void Ten_thousand_duplicate_inputs_require_no_publication_or_allocations()
+    {
+        var state = new SonyReportState();
+        state.Update(0, (128, 128, 128, 128));
+        int updates = 0;
+        long start = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 10_000; i++)
+        {
+            var changed = state.Update(0, (128, 128, 128, 128));
+            if (changed.Buttons || changed.Sticks) updates++;
+        }
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+        Assert.Equal(0, updates);
+        Assert.Equal(0, bytes);
+    }
+
     // Select + Y on a Sony pad = Create/Share + Triangle.
     [Theory]
     [MemberData(nameof(SonyLayouts))]
