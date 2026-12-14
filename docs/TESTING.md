@@ -1450,3 +1450,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Em uma cópia portátil de teste com o aplicativo fechado, truncar `ConsoleMode_Data/tools/rtss-cli.exe`. Reabrir e conferir a restauração do SHA-256 indicado em `src/ConsoleMode/Assets/rtss-cli.sha256`. Verificar a cópia anterior com sufixo `.bak-…` e a ausência de regravações em um segundo início.
 - [ ] Testar com o arquivo bloqueado e com uma cópia que tenha o mesmo tamanho e bytes diferentes. O aplicativo deve abrir, sem executar uma cópia inválida. Sem o auxiliar, testar o contador de FPS e a restauração pendente assim que o auxiliar voltar.
 - [ ] Numa pasta de teste, executar `build/Get-RtssCli.ps1 -TargetDir <pasta>` e repetir com `-Offline`. Corromper apenas o arquivo de teste e conferir que ambos os comandos recusam o cache sem substituir seu conteúdo.
+
+### Início assíncrono do contador
+
+- [ ] Com RTSS instalado e fechado, selecionar um contador detalhado e deixar o limite em zero. Abrir o iniciador, verificar se o contador aparece assim que o RTSS estiver pronto e se há apenas uma instância do RTSS.
+- [ ] Trocar de estilo durante a abertura, sair imediatamente e iniciar outra sessão com contador externo. Não deve aparecer um contador da sessão anterior nem persistir a ocultação do Afterburner.
+- [ ] Repetir com limite de FPS configurado e conferir a restauração do valor e do estado do limitador ao sair.

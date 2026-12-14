@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The optional FPS counter starts in the background. Launchers can open while RTSS prepares its overlay. Changing styles or ending the session cancels pending counter retries. (PR pending)
+
 - The FPS limiter verifies the bundled rtss-cli helper before execution. Startup recovers damaged copies of the helper and tray icon, keeping the replaced files as backups. (PR pending)
 
 - Starting in the tray or opening the session menu directly now defers the Home interface and its backdrop until you first show the main window. The opening animation still runs on a regular launch. (PR pending)

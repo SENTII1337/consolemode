@@ -4,6 +4,68 @@ namespace ConsoleMode.Tests;
 
 public sealed class OverlayUpdatesTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Starting_a_counter_does_not_hold_up_the_launcher_and_stale_work_cannot_write(bool stop)
+    {
+        var updates = new OverlayUpdates();
+        var layout = new FpsOverlayLayout { ShowGpu = true, Color = "FFFFFF" };
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var release = new ManualResetEventSlim();
+        var wrote = false;
+        var pending = updates.BeginAsync(true, layout, (generation, snapshot) =>
+        {
+            entered.SetResult();
+            if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
+            Assert.NotSame(layout, snapshot);
+            Assert.True(snapshot!.ShowGpu);
+            Assert.Equal("FFFFFF", snapshot.Color);
+            updates.Write(generation, () => wrote = true);
+            return Task.CompletedTask;
+        });
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.False(pending.IsCompleted);
+            layout.ShowGpu = false;
+            layout.Color = "4CC2FF";
+            if (stop) updates.Stop(() => { });
+            else updates.Request();
+        }
+        finally { release.Set(); }
+        await pending.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(wrote);
+    }
+
+    [Fact]
+    public async Task External_style_skips_initial_work_but_accepts_later_changes()
+    {
+        var updates = new OverlayUpdates();
+        var initial = updates.BeginAsync(false, null, (_, _) => throw new Exception());
+        Assert.True(initial.IsCompletedSuccessfully);
+        var generation = updates.Request()!.Value;
+        Assert.True(await updates.WaitAsync(generation, 1));
+        Assert.True(updates.Write(generation, () => true));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Changing_or_stopping_an_overlay_immediately_releases_pending_retries(bool stop)
+    {
+        var updates = new OverlayUpdates();
+        var id = updates.Begin();
+        var workers = Task.WhenAll(updates.WaitAsync(id, 30000), updates.WaitAsync(id, 30000));
+        Assert.False(workers.IsCompleted);
+        if (stop) updates.Stop(() => { });
+        else updates.Request();
+        Assert.All(await workers.WaitAsync(TimeSpan.FromSeconds(5)), value => Assert.False(value));
+        Assert.False(await updates.WaitAsync(id, 30000));
+        var next = updates.Begin();
+        Assert.True(await updates.WaitAsync(next, 0));
+    }
+
     [Fact]
     public void Changes_outside_a_session_cannot_start_a_worker()
     {

@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O contador de FPS opcional inicia em segundo plano. O iniciador pode abrir enquanto o RTSS prepara a sobreposição. Trocar de estilo ou encerrar a sessão cancela as tentativas pendentes. (PR pendente)
+
 - O limitador de FPS verifica o rtss-cli incluído no pacote antes da execução. Na inicialização, o aplicativo recupera cópias danificadas do auxiliar e do ícone da bandeja e guarda os arquivos substituídos. (PR pendente)
 
 - Ao iniciar na bandeja ou abrir diretamente o menu da sessão, a tela Início e o fundo só são carregados ao mostrar a janela principal pela primeira vez. A abertura continua aparecendo na inicialização normal. (PR pendente)

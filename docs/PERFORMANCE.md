@@ -181,6 +181,13 @@ second lookup. In-game FPS and whole-app memory use require separate measurement
 
 ## RTSS polling check (unreleased)
 
+The optional counter now starts alongside launcher preparation. The previous path could spend
+1.5 seconds waiting for RTSS and another nine 300 ms intervals waiting for shared memory before
+reaching the launcher. These are configured waits, not a measured launch speedup. Applying a
+requested global FPS limit still waits for RTSS and saves the original limiter settings first.
+The first counter uses a snapshot of its layout. Changing styles or restoring the desktop wakes
+pending retries and prevents an old request from writing into the next session.
+
 A Windows x64 Release microbenchmark with .NET SDK 8.0.428 used a synthetic
 RTSS v2.14 buffer with eight 4,608-byte slots. Slot zero belonged to
 `MSIAfterburner` and contained no text. After 10,000 warm-up calls, each of

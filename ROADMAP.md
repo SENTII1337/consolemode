@@ -226,3 +226,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Odroczyć budowanie ekranu głównego i tła WinUI przy starcie w tle. Zachować intro i pierwsze otwarcie z zasobnika oraz z pada. Porównanie pomiarów w `docs/PERFORMANCE.md`.
 
 - [x] Sprawdzać SHA-256 pomocnika RTSS podczas budowania paczek i tuż przed uruchomieniem. Naprawiać uszkodzony plik i ikonę atomowo z zachowaniem kopii zapasowej. Testy obejmują blokadę zapisu, zmianę po wykryciu i przerwany zapis.
+
+- [x] Uruchamiać licznik FPS równolegle ze startem launchera, przerywać oczekiwanie po zmianie stylu lub wyjściu z sesji i zachować kolejność zapisu kopii oraz ustawiania limitu RTSS.

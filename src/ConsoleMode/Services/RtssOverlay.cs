@@ -10,6 +10,9 @@ namespace ConsoleMode.Services;
 /// </summary>
 public sealed class FpsOverlayLayout
 {
+    // All layout fields are value types or immutable strings.
+    internal FpsOverlayLayout Snapshot() => (FpsOverlayLayout)MemberwiseClone();
+
     public bool ShowApi { get; set; } = true;
     public bool ShowFps { get; set; } = true;
     public bool ShowFrameTime { get; set; } = true;

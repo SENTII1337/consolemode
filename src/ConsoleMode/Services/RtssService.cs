@@ -34,21 +34,23 @@ public sealed class RtssService
     public bool IsRunning() => ProcessCatalog.IsRunning("RTSS") ||
         ProcessCatalog.IsRunning("RTSSHooksLoader64") || ProcessCatalog.IsRunning("RTSSHooksLoader");
 
-    private readonly object _launch = new();
+    private readonly SemaphoreSlim _launch = new(1, 1);
     private readonly OverlayUpdates _updates = new();
 
-    public bool EnsureRunning() => EnsureRunning(null);
+    public bool EnsureRunning() => EnsureRunningAsync(null).GetAwaiter().GetResult();
 
-    private bool EnsureRunning(long? generation)
+    private async Task<bool> EnsureRunningAsync(long? generation)
     {
-        lock (_launch)
+        await _launch.WaitAsync().ConfigureAwait(false);
+        try
         {
             if (generation is { } id && !_updates.Current(id)) return false;
-            return StartIfMissing(generation);
+            return await StartIfMissingAsync(generation).ConfigureAwait(false);
         }
+        finally { _launch.Release(); }
     }
 
-    private bool StartIfMissing(long? generation)
+    private async Task<bool> StartIfMissingAsync(long? generation)
     {
         if (IsRunning()) return true;
         var exe = GetInstallPath();
@@ -62,12 +64,12 @@ public sealed class RtssService
             }
             if (generation is { } id)
             {
-                if (!_updates.Write(id, Launch) || !_updates.Wait(id, 1500)) return false;
+                if (!_updates.Write(id, Launch) || !await _updates.WaitAsync(id, 1500).ConfigureAwait(false)) return false;
             }
             else
             {
                 Launch();
-                Thread.Sleep(1500);
+                await Task.Delay(1500).ConfigureAwait(false);
             }
             return IsRunning();
         }
@@ -104,21 +106,22 @@ public sealed class RtssService
 
     public void BeginOverlay(string? style, FpsOverlayLayout? layout, bool lowResourceMode)
     {
-        var generation = _updates.Begin();
-        if (RtssOverlay.HidesOthers(style) && IsInstalled) ApplyOverlay(generation, style, layout, lowResourceMode);
+        _ = _updates.BeginAsync(RtssOverlay.HidesOthers(style) && IsInstalled, layout,
+            (generation, snapshot) => ApplyOverlayAsync(generation, style, snapshot, lowResourceMode));
     }
 
     /// <summary>Reserve on the UI thread, then coalesce rapid navigation before touching RTSS.</summary>
     public async Task ChangeOverlayAsync(string? style, FpsOverlayLayout? layout, bool lowResourceMode)
     {
         if (_updates.Request() is not { } generation) return;
-        await Task.Delay(80).ConfigureAwait(false);
-        ApplyOverlay(generation, style, layout, lowResourceMode);
+        var snapshot = layout?.Snapshot();
+        if (await _updates.WaitAsync(generation, 80).ConfigureAwait(false))
+            await ApplyOverlayAsync(generation, style, snapshot, lowResourceMode).ConfigureAwait(false);
     }
 
     public void StopOverlay() => _updates.Stop(() => WriteOverlaySlot(null));
 
-    private void ApplyOverlay(long generation, string? style, FpsOverlayLayout? layout, bool lowResourceMode)
+    private async Task ApplyOverlayAsync(long generation, string? style, FpsOverlayLayout? layout, bool lowResourceMode)
     {
         if (!_updates.Current(generation)) return;
         try
@@ -133,7 +136,7 @@ public sealed class RtssService
                 return;
             }
 
-            if (EnsureRunning(generation))
+            if (await EnsureRunningAsync(generation).ConfigureAwait(false))
             {
                 // Shared memory may take a moment to appear after RTSS starts.
                 for (var attempt = 0; attempt < 10; attempt++)
@@ -146,7 +149,7 @@ public sealed class RtssService
                                 { IsBackground = true, Name = "RTSS counter" }.Start();
                         return;
                     }
-                    if (attempt < 9 && !_updates.Wait(generation, 300)) return;
+                    if (attempt < 9 && !await _updates.WaitAsync(generation, 300).ConfigureAwait(false)) return;
                 }
             }
             if (_updates.Current(generation)) AppLog.Write("RTSS: o contador de FPS não pôde ser exibido");
