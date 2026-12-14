@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The controller mouse sleeps while the session menu is open. Closing the menu with a button held no longer carries an earlier drag or click into the game. (PR pending)
+
 - The 32-bit Windows build now uses compatible window APIs for the session overlay, hints, window switcher and app icons. (PR pending)
 
 - Fixed black screen creation on Windows. The app checks positions after resolution and HDR changes and cancels delayed setup actions while keeping desktop cleanup queued. (PR pending)

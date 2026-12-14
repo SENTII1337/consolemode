@@ -23,38 +23,48 @@ public sealed class ControllerMouse : IDisposable
     private const int WheelDelta = 120;
     private static readonly TimeSpan SampleInterval = TimeSpan.FromMilliseconds(8);
 
-    private CancellationTokenSource? _cts;
+    private ControllerMouseSampler? _sampler;
     private Thread? _thread;
     private static bool _xinputMissing;
 
-    public bool IsRunning => _cts is not null;
+    public bool IsRunning => _sampler is not null;
 
     /// <summary>The pad stops driving the mouse (an ongoing drag is released) until this is false again.</summary>
     public bool Paused
     {
         get => _paused;
-        set => _paused = value;
+        set
+        {
+            _paused = value;
+            _sampler?.Pause(value);
+        }
     }
 
-    private volatile bool _paused;
+    private bool _paused;
 
     /// <param name="screenHeight">Height of the game screen, so the pointer speed is the same on any resolution.</param>
     public void Start(int screenHeight)
     {
-        if (_cts is not null) return;
+        if (_sampler is not null) return;
+        var sampler = new ControllerMouseSampler(_paused);
+        var thread = new Thread(() => Run(screenHeight, sampler)) { IsBackground = true, Name = "ControllerMouse" };
         SonyHidReader.Acquire();
-        var cts = new CancellationTokenSource();
-        _cts = cts;
-        _thread = new Thread(() => Run(screenHeight, cts.Token)) { IsBackground = true, Name = "ControllerMouse" };
-        _thread.Start();
+        try { thread.Start(); }
+        catch
+        {
+            SonyHidReader.Release();
+            throw;
+        }
+        _sampler = sampler;
+        _thread = thread;
         AppLog.Write("Mouse pelo controle: ligado");
     }
 
     public void Stop()
     {
-        if (_cts is not { } cts) return;
-        _cts = null;
-        cts.Cancel();
+        if (_sampler is not { } sampler) return;
+        _sampler = null;
+        sampler.Stop();
         _thread?.Join(500);
         _thread = null;
         SonyHidReader.Release();
@@ -63,7 +73,7 @@ public sealed class ControllerMouse : IDisposable
 
     public void Dispose() => Stop();
 
-    private void Run(int screenHeight, CancellationToken ct)
+    private void Run(int screenHeight, ControllerMouseSampler sampler)
     {
         var pointer = new PointerMotion();
         var wheelY = new WheelMotion();
@@ -71,39 +81,30 @@ public sealed class ControllerMouse : IDisposable
         var gesture = new ClickGesture();
         var clock = Stopwatch.StartNew();
         var last = clock.Elapsed;
-        var wasPaused = true;
         var leftDown = false;
         try
         {
-            while (!ct.IsCancellationRequested)
+            while (true)
             {
-                Thread.Sleep(SampleInterval);
+                var step = sampler.Next(SampleInterval);
+                if (step == MouseStep.Stop) break;
+                if (step == MouseStep.Reset)
+                {
+                    if (gesture.Reset()) Send(MouseLeftUp);
+                    leftDown = false;
+                    pointer.Reset();
+                    wheelX.Reset();
+                    wheelY.Reset();
+                    last = clock.Elapsed;
+                    continue;
+                }
                 var now = clock.Elapsed;
                 // A stall (sleep, debugger) must not throw the pointer across the screen.
                 var seconds = Math.Min((now - last).TotalSeconds, 0.05);
                 last = now;
 
-                if (_paused)
-                {
-                    if (!wasPaused)
-                    {
-                        if (gesture.Reset()) Send(MouseLeftUp);
-                        leftDown = false;
-                        pointer.Reset();
-                        wheelX.Reset();
-                        wheelY.Reset();
-                    }
-                    wasPaused = true;
-                    continue;
-                }
-                if (wasPaused)
-                {
-                    // Coming back (or starting): the A that closed the menu is probably still down.
-                    gesture.Reset();
-                    wasPaused = false;
-                }
-
                 var pad = Read();
+                if (!sampler.CanApplySample) continue;
                 var (dx, dy) = pointer.Step(pad.LeftX, pad.LeftY, seconds, screenHeight);
                 if (dx != 0 || dy != 0) Send(MouseMove, dx, dy);
                 var notchesY = wheelY.Step(pad.RightY, seconds);

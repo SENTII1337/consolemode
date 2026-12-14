@@ -238,3 +238,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Poprawić bibliotekę funkcji GetModuleHandleW i obsługę błędu tworzenia czarnych okien. Weryfikować granice po zmianie trybu, porzucać opóźnione operacje startowe, zachować sprzątanie. Test rejestracji klasy Win32 najpierw odtworzył brak eksportu, a po poprawce przeszedł bez wyświetlania okien.
 
 - [x] Poprawić style i ikony okien w wydaniu x86. Test Windows na ukrytym oknie odtworzył błąd GetWindowLongPtrW, po poprawce 1619 testów przeszło w procesach x86 oraz x64.
+
+- [x] Wstrzymanie odczytów myszy z pada przy otwartym menu. Wątek czeka bez timera, odrzuca spóźnioną próbkę i zeruje gest po wznowieniu. 1624 testy x64, 5 powtórzeń zestawu 5 testów myszy i WinUI Release x64. Fizyczny pad pozostaje do sprawdzenia.

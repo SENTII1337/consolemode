@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O mouse pelo controle fica em espera enquanto o menu da sessão está aberto. Fechar o menu com o botão pressionado não prolonga um arraste nem um clique anterior no jogo. (PR pendente)
+
 - A versão para Windows de 32 bits agora usa as funções compatíveis do sistema para o menu da sessão, avisos, alternância de janelas e ícones. (PR pendente)
 
 - Corrigida a criação das cortinas pretas no Windows. O aplicativo confere as posições após alterações de resolução e HDR e descarta ações de início atrasadas, mantendo a restauração na fila. (PR pendente)

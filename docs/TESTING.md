@@ -1485,3 +1485,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 - [ ] Executar `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj --arch x86` no Windows com runtime x86, além do conjunto x64. Os testes nativos registram a classe de cortina e removem a borda de uma janela de teste oculta.
 - [ ] Abrir o menu, conferir a dica da sessão, as janelas em Alt+Tab e os ícones de dois programas com tamanhos diferentes em x86 e x64. Repetir em ARM64 nativo quando disponível.
+
+### Pausa do mouse pelo controle
+
+- [ ] Ativar o mouse pelo controle. Arrastar uma janela e abrir o menu sem soltar o botão. Confirmar que o arraste termina e que o cursor fica parado ao navegar no menu.
+- [ ] Fechar o menu mantendo A ou X pressionado. Soltar sem clicar na janela do jogo. Confirmar que um novo toque funciona e que o cursor não salta.
+- [ ] Abrir e fechar o menu rapidamente, depois encerrar uma sessão com o menu aberto. Confirmar que nenhum botão fica pressionado e que o mouse funciona na próxima sessão.
