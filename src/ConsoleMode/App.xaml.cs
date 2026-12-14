@@ -73,7 +73,9 @@ public partial class App : Application
             AppLog.Write($"Início: ação={action}, instalado={AppPaths.IsInstalled}, rtss-cli={AppPaths.HasRtssCli}");
 
             ViewModel = new MainViewModel();
-            _window = new MainWindow(ViewModel);
+            // A stop request with nothing running just opens the window.
+            var interactive = ActivationSignals.ShowOpening(request);
+            _window = new MainWindow(ViewModel, prepareHome: interactive);
             var controllerDiagnosticsQueued = false;
             _window.Activated += (_, activation) =>
             {
@@ -85,13 +87,11 @@ public partial class App : Application
             _tray = new TrayService(_window, ViewModel);
             _window.Closed += (_, _) => DisposeWatchers();
 
-            // A stop request with nothing running just opens the window.
-            var interactive = ActivationSignals.ShowOpening(request);
             if (interactive)
             {
                 // The opening covers the loading; it fades out once InitializeAsync is done.
                 ViewModel.BeginIntro(initial.Settings);
-                _window.Activate();
+                _window.ActivateHome();
             }
             try
             {
@@ -118,7 +118,7 @@ public partial class App : Application
             }
             if (!interactive)
             {
-                _window.Activate();
+                _window.ActivateHome();
                 await Task.Yield();
             }
             await ViewModel.OfferSetupAsync();
@@ -126,7 +126,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             AppLog.Write($"Startup: {ex}");
-            if (_window is not null) _window.Activate();
+            if (_window is not null) _window.ActivateHome();
             else
             {
                 DisposeWatchers();

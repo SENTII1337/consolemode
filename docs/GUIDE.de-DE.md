@@ -216,4 +216,6 @@ Unter Windows erzeugt `build/Publish-ConsoleMode.ps1 -Target All` die Dateien `d
 
 ## Start und Hintergrundaufgaben
 
+Beim Start im Infobereich lädt Console Mode die Startseite erst, wenn du das Hauptfenster zum ersten Mal öffnest. Das Sitzungsmenü lässt sich unabhängig davon nutzen.
+
 Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisierung wird die Modusabfrage gemeinsam genutzt und der optionale Cache nur bei Änderungen geschrieben. Hintergrundbilder werden beim ersten Anzeigen des Hauptfensters geladen; die Aufweckfunktion wird beim Öffnen von System → Controller und nach dem Aktivieren geprüft. Abfrageintervalle und Bildschirmwiederherstellung bleiben erhalten.

@@ -1438,3 +1438,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 - [ ] Em uma pasta portátil de teste, interromper a sessão e mover as cópias avulsas de layout e metadados para uma pasta segura. Reiniciar e verificar a restauração do primário, posições, rotação e modo usando o diário.
 - [ ] Conferir que um diário anterior sem o campo displays ainda utiliza as cópias avulsas. Um diário novo com seção de tela incompleta deve continuar pendente.
+
+### Primeira abertura da tela Início
+
+- [ ] Iniciar com `--tray`. Abrir e fechar a prévia pelo atalho sem exibir a janela principal. Em seguida, abrir pela bandeja e conferir os aplicativos, o idioma configurado e o foco do controle.
+- [ ] Alternar entre janela e tela cheia, ocultar e reabrir três vezes. Verificar barra de título, relógio, ações únicas do controle e alinhamento em 1080p e 4K com escalas diferentes.
+- [ ] Iniciar normalmente com e sem animação. Testar `--start` com o menu nativo na TV e com configuração incompleta, que deve abrir a janela sem iniciar o jogo. Conferir o retorno à área de trabalho.

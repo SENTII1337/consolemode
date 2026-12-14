@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Ao iniciar na bandeja ou abrir diretamente o menu da sessão, a tela Início e o fundo só são carregados ao mostrar a janela principal pela primeira vez. A abertura continua aparecendo na inicialização normal. (PR pendente)
+
 - O diário da sessão agora guarda o layout e a tela principal juntos. A recuperação consegue restaurar a área de trabalho correta mesmo se os arquivos de backup separados sumirem ou forem de outra sessão. (PR pendente)
 
 - A restauração acompanha o caminho do dispositivo quando o Windows renumera uma tela sem identificador de registro. Seções ambíguas ou truncadas impedem a aplicação de um layout parcial. (PR pendente)

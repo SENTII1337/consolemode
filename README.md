@@ -169,4 +169,6 @@ See the [full changelog](CHANGELOG.en-US.md).
 
 ## Startup and background work
 
+When Console Mode starts in the system tray, it loads the Home interface the first time you open the main window. You can use the session menu without loading Home.
+
 Controller input reuses its buffers. Display refreshes enumerate supported modes once per monitor and only save changed lists. Home artwork loads when the window opens. Controller wake support is checked when you open **System → Controller** and after you enable it. [Performance checks](docs/PERFORMANCE.md) cover sampling, allocations and the optional low resource mode.

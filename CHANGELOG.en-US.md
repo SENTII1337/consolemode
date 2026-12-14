@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Starting in the tray or opening the session menu directly now defers the Home interface and its backdrop until you first show the main window. The opening animation still runs on a regular launch. (PR pending)
+
 - The session journal now contains the original display layout and primary monitor together. Recovery can still find the right desktop if separate backup files go missing or belong to an older session. (PR pending)
 
 - Display recovery can now follow the device path when Windows renumbers an output with no monitor registry ID. It rejects ambiguous or truncated layout sections before applying a partial desktop. (PR pending)

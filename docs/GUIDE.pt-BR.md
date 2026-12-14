@@ -241,4 +241,6 @@ A implementação antiga em PowerShell + WPF (1.2 e anteriores) fica na branch [
 
 ## Inicialização e tarefas em segundo plano
 
+Quando o Console Mode inicia na bandeja, a tela Início só é carregada ao abrir a janela principal pela primeira vez. Você pode usar o menu da sessão sem carregar a tela Início.
+
 A leitura do controle reutiliza seus buffers. A atualização das telas compartilha a enumeração de modos e só grava o cache opcional quando há mudanças. O fundo é carregado ao mostrar a janela principal; a capacidade de despertar pelo controle é consultada ao abrir Sistema → Controle e após ativá-la. Os intervalos de leitura e a recuperação das telas são mantidos.

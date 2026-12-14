@@ -259,3 +259,30 @@ Package SHA-256:
 ee304c0eef3ec145d25ec097c42a1ae4e92eebe65fcdb48f07f8d9e4f35a94d2  ConsoleMode-Portable-x64.exe
 136c9c2a19dc73713c5079d760db4a5a3d879cb3bd0f2de00fbd0b7e5fc9f06f  ConsoleMode-Setup-x64.exe
 ```
+
+## Hidden startup and first Home layout, 2026-12-14
+
+Two isolated Windows x64 Release builds compared commit `8d5a225` with deferred Home creation.
+Each had one warm-up, then seven new processes per build, reversing the launch order every round.
+Both used the same portable settings, three detected displays, six audio outputs and four launcher
+tiles. The instrumented entry point ran the real data initialization, controller warm-up, window
+constructor and `InitializeAsync`. It skipped single-instance messaging, protocol and tray registration,
+updates and external control services. No user settings, display modes or running installation changed.
+
+| Median | Eager Home | Deferred Home |
+| --- | ---: | ---: |
+| From entry to window construction completed | 306 ms | 184 ms |
+| From entry to initialization completed | 664 ms | 446 ms |
+| Private memory before opening Home | 121.38 MiB | 96.04 MiB |
+| Working set before opening Home | 180.70 MiB | 143.66 MiB |
+| Managed allocations up to that point | 9.14 MiB | 4.05 MiB |
+| Process handles before opening Home | 1,239 | 1,142 |
+| Additional time to request and lay out Home | 0 ms | 245 ms |
+| Private memory after layout | 121.38 MiB | 121.16 MiB |
+
+Memory was sampled 1.5 seconds after initialization and 600 ms after layout. Both builds loaded
+one Home instance, reused it on a second request and produced a 1358 × 1080 layout in the hidden
+test window. The deferred version shifts work to the first request (231–256 ms in these runs).
+The eager version had already built the view when that measurement started. The window stayed
+hidden throughout. Visible first-frame latency, full process startup and in-game FPS require
+separate measurements.

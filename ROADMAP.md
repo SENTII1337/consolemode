@@ -222,3 +222,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Ścieżka urządzenia zabezpiecza ekrany bez klucza sterownika po zmianie numeru Windows. Odrzucane są niejednoznaczne sekcje kopii i nieprawidłowe pozycje. 1580 testów, WinUI x64 Release bez ostrzeżeń. Trzykrotnie sprawdzono odczyt na Windows z dwoma aktywnymi ekranami i trzecim nieaktywnym. Plan nie wskazał żadnych zmian. Istniejąca kopia trzech ekranów została odczytana. Nie zmieniano obrazu.
 
 - [x] Nowe sesje przechowują układ i kontekst ekranów razem z dziennikiem. Odtwarzanie starszych sesji nadal czyta pierwotne pliki. 1582 testy i kompilacja x64 Release zakończone powodzeniem. Przejście od zasymulowanej awarii do planu odzyskiwania sprawdzono przy zastąpionym pliku układu i zmienionych numerach monitorów.
+
+- [x] Odroczyć budowanie ekranu głównego i tła WinUI przy starcie w tle. Zachować intro i pierwsze otwarcie z zasobnika oraz z pada. Porównanie pomiarów w `docs/PERFORMANCE.md`.

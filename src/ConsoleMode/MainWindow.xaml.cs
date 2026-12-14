@@ -11,6 +11,8 @@ namespace ConsoleMode;
 public sealed partial class MainWindow : Window
 {
     public MainViewModel ViewModel { get; }
+    private Views.ConsoleHomeView? _homeView;
+    private double _layoutScale = 1.0;
     private Windows.Graphics.RectInt32? _desktopBounds;
     private bool _desktopMaximized;
     private bool _desktopFullscreen;
@@ -27,6 +29,7 @@ public sealed partial class MainWindow : Window
     {
         if (screen is not { Width: > 0, Height: > 0 })
             throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
+        EnsureHomeView();
         if (AppWindow.Presenter.Kind != AppWindowPresenterKind.FullScreen
             || AppWindow.Position.X != screen.X || AppWindow.Position.Y != screen.Y)
         {
@@ -53,6 +56,7 @@ public sealed partial class MainWindow : Window
     public void ShowForCurrentSession()
     {
         ViewModel.CaptureResumeGameTarget();
+        EnsureHomeView();
         ViewModel.ConsoleTabIndex = MainViewModel.HomeTabIndex;
         if (ViewModel.IsNativeConsoleMenu)
         {
@@ -73,31 +77,51 @@ public sealed partial class MainWindow : Window
 
     private void ActivateMenuForController()
     {
+        var home = EnsureHomeView();
         Activate();
         var foreground = Native.WindowSwitcher.Activate(WindowNative.GetWindowHandle(this));
         AppLog.Write($"Menu Console Mode: janela em primeiro plano={foreground}");
-        HomeView.RestoreControllerFocus();
+        home.RestoreControllerFocus();
     }
 
-    public MainWindow(MainViewModel viewModel)
+    internal void ActivateHome()
+    {
+        EnsureHomeView();
+        Activate();
+    }
+
+    // Keep the HWND for tray messages and shortcuts, but defer the XAML tree and backdrop
+    // until the first time Home is actually needed. All callers run on the window thread.
+    private Views.ConsoleHomeView EnsureHomeView()
+    {
+        if (_homeView is not null) return _homeView;
+        SystemBackdrop = new MicaBackdrop();
+        var home = new Views.ConsoleHomeView();
+        HomeHost.Children.Add(home);
+        _homeView = home;
+        UpdateTitleBarSpace();
+        return home;
+    }
+
+    private void UpdateTitleBarSpace()
+    {
+        var fullscreen = AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen;
+        AppTitleBar.Visibility = fullscreen ? Visibility.Collapsed : Visibility.Visible;
+        _homeView?.SetTitleBarSpace(UiScale.HomeTopMargin(_layoutScale, fullscreen));
+    }
+
+    public MainWindow(MainViewModel viewModel, bool prepareHome = false)
     {
         ViewModel = viewModel;
         InitializeComponent();
 
-        SystemBackdrop = new MicaBackdrop();
+        if (prepareHome) EnsureHomeView();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         // The Home logos are shrunk to the screen's own pixels, which now also follow the interface's scale.
-        var layoutScale = 1.0;
-        void UpdateTitleBarSpace()
+        Controls.UiScaleHost.Attach(RootGrid, UiScaleBox, HomeHost, view =>
         {
-            var fullscreen = AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen;
-            AppTitleBar.Visibility = fullscreen ? Visibility.Collapsed : Visibility.Visible;
-            HomeView.SetTitleBarSpace(UiScale.HomeTopMargin(layoutScale, fullscreen));
-        }
-        Controls.UiScaleHost.Attach(RootGrid, UiScaleBox, HomeView, view =>
-        {
-            layoutScale = view.Scale;
+            _layoutScale = view.Scale;
             UpdateTitleBarSpace();
             ViewModel.SetLogoScale(view.PixelScale);
         });
@@ -124,8 +148,10 @@ public sealed partial class MainWindow : Window
         // The interface fills the screen, like a console (restoring gives the window its size back). Done the first time
         // the window shows: maximizing a window started hidden (--start, the tray) would show it.
         var maximized = false;
-        Activated += (_, _) =>
+        Activated += (_, e) =>
         {
+            if (e.WindowActivationState == WindowActivationState.Deactivated) return;
+            EnsureHomeView();
             if (maximized) return;
             maximized = true;
             if (appWindow.Presenter is OverlappedPresenter p) p.Maximize();

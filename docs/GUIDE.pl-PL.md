@@ -87,6 +87,8 @@ Po zamknięciu gry aplikacja przywraca ustawienia objęte profilem, których pop
 
 ## Licznik FPS i praca w tle
 
+Po uruchomieniu w zasobniku Console Mode wczytuje ekran główny dopiero przy pierwszym otwarciu okna. Z menu sesji możesz korzystać bez wczytywania ekranu głównego.
+
 W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu. Jeśli instalacja się nie powiedzie, możesz otworzyć Guru3D. Po ręcznej instalacji wybierz **Sprawdź ponownie** lub wskaż podpisany plik `RTSS.exe`. Brak `rtss-cli` wyłącza limit, ale licznik FPS nadal działa.
 
 Limit i licznik wymagają zainstalowanego, uruchomionego RTSS (RivaTuner Statistics Server). Limit jest globalny. Obejmuje również inne gry uruchomione w tym czasie.
