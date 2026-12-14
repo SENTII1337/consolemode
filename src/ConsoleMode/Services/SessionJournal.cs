@@ -11,6 +11,8 @@ public sealed class SessionJournal
 {
     public DateTime StartedAt { get; set; }
     public string FullscreenMode { get; set; } = "";
+    [System.Text.Json.Serialization.JsonInclude]
+    internal SessionDisplays? Displays { get; set; }
     /// <summary>False during setup. Old journals have no marker and retain the original behavior.</summary>
     public bool? BigPictureLaunched { get; set; }
 

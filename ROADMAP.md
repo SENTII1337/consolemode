@@ -220,3 +220,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Ograniczono odczyty pojedynczych plików stanu do 64 KiB, układu monitorów do 1 MiB, dziennika sesji, listy trybów i plików wideo do 8 MiB. Zerwany lub za duży dziennik nadal można przenieść do archiwum. Przeszło 1567 testów i kompilacja WinUI Release x64.
 
 - [x] Ścieżka urządzenia zabezpiecza ekrany bez klucza sterownika po zmianie numeru Windows. Odrzucane są niejednoznaczne sekcje kopii i nieprawidłowe pozycje. 1580 testów, WinUI x64 Release bez ostrzeżeń. Trzykrotnie sprawdzono odczyt na Windows z dwoma aktywnymi ekranami i trzecim nieaktywnym. Plan nie wskazał żadnych zmian. Istniejąca kopia trzech ekranów została odczytana. Nie zmieniano obrazu.
+
+- [x] Nowe sesje przechowują układ i kontekst ekranów razem z dziennikiem. Odtwarzanie starszych sesji nadal czyta pierwotne pliki. 1582 testy i kompilacja x64 Release zakończone powodzeniem. Przejście od zasymulowanej awarii do planu odzyskiwania sprawdzono przy zastąpionym pliku układu i zmienionych numerach monitorów.

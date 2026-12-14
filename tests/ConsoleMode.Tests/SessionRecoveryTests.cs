@@ -65,6 +65,58 @@ public sealed class SessionRecoveryTests : IDisposable
     }
 
     [Fact]
+    public void Restart_uses_the_layout_bound_to_the_session_even_if_separate_files_were_replaced()
+    {
+        var saved = Sample();
+        LayoutEntry[] entries =
+        [
+            new("A", "desk", "", 32, 2560, 1440, 144, 0, 0),
+            new("B", "tv", "", 0, 0, 0, 0, 0, 0)
+        ];
+        saved.Displays = new SessionDisplays(DisplayIdentity.FormatLayout(entries), entries.Length, new()
+        {
+            OriginalPrimary = "A", FocusMonitor = "B", FocusWasInactive = true,
+            HideMonitors = ["A"], HideStrategy = "turnOff"
+        });
+        SessionJournal.Write(Journal, saved);
+        File.WriteAllText(Layout, "unrelated");
+        var recovered = new SessionRecovery(Journal, Layout).Prepare(true)!.Displays!;
+        var plan = DisplayRestorePlan.Create(recovered.ReadLayout(), recovered.Context, [
+            new MonitorInfo { Name = "A", MonitorId = "tv", IsActive = true, IsPrimary = true },
+            new MonitorInfo { Name = "B", MonitorId = "desk" }
+        ]);
+        Assert.Equal("B", plan.Primary);
+        Assert.Equal(["B"], plan.Enable);
+        Assert.Equal(["B"], plan.PowerOn);
+        Assert.False(plan.CanDetach);
+        Assert.Equal("144", plan.Active["B"]["DisplayFrequency"]);
+        Assert.Equal(saved.Displays.Layout, SessionJournal.Read(Journal)!.Displays!.Layout);
+    }
+
+    [Fact]
+    public void Incomplete_embedded_layout_does_not_authorize_a_partial_restore()
+    {
+        const string layout = "[Monitor0]\r\nName=A\r\nWidth=1920\r\nHeight=1080";
+        var complete = new SessionDisplays(layout, 1, new() { OriginalPrimary = "A" });
+        Assert.Single(complete.ReadLayout());
+        Assert.Empty((complete with { Count = 2 }).ReadLayout());
+        Assert.Empty((complete with { Layout = null! }).ReadLayout());
+        Assert.Empty((complete with { Context = null! }).ReadLayout());
+        Assert.Empty((complete with { Context = new() { OriginalPrimary = "B" } }).ReadLayout());
+        Assert.Empty((complete with { Context = new() { OriginalPrimary = "A", HideMonitors = null! } }).ReadLayout());
+        var damaged = Sample();
+        damaged.Displays = complete with { Count = 2 };
+        SessionJournal.Write(Journal, damaged);
+        File.WriteAllText(Layout, layout);
+        var recovery = new SessionRecovery(Journal, Layout);
+        Assert.Null(recovery.Prepare(true));
+        Assert.True(recovery.Pending);
+        Assert.Equal(0, SessionJournal.Read(Journal)!.RecoveryAttempts);
+        SessionJournal.Write(Journal, Sample());
+        Assert.Null(new SessionRecovery(Journal, Layout).Prepare(false)!.Displays);
+    }
+
+    [Fact]
     public void Archiving_copies_before_releasing_originals_and_does_not_inherit_stale_audio()
     {
         SessionJournal.Write(Journal, Sample());

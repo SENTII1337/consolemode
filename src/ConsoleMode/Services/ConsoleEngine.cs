@@ -18,6 +18,7 @@ public sealed partial class ConsoleEngine
     public Rdr2DisplayService Rdr2 { get; } = new();
     public FocusModeService FocusMode { get; } = new();
     private SessionRecovery? _recovery;
+    private SessionDisplays? _sessionDisplays;
     private SessionRecovery Recovery => _recovery ??= new SessionRecovery(AppPaths.SessionJournalFile,
         AppPaths.BackupMonitorConfig, AppPaths.BackupMonitorMeta, AppPaths.BackupAudioFile);
     public bool DesktopRestorePending => Recovery.Pending;
@@ -123,6 +124,9 @@ public sealed partial class ConsoleEngine
         var audioBefore = Audio.Snapshot(includeAllRoles: true);
 
         var meta = desktop.Metadata(config);
+        var displays = new SessionDisplays(desktop.Layout, desktop.Entries.Count, meta);
+        if (displays.ReadLayout().Count == 0)
+            throw new InvalidOperationException(LocalizationService.Get("DesktopSnapshotUnavailable"));
         State.FocusWasInactive = meta.FocusWasInactive;
         State.OriginalPrimary = meta.OriginalPrimary;
         Monitors.SaveBackupMeta(meta);
@@ -133,6 +137,7 @@ public sealed partial class ConsoleEngine
         {
             StartedAt = DateTime.Now,
             FullscreenMode = config.FullscreenMode,
+            Displays = displays,
             BigPictureLaunched = false,
             BackupAudioId = audioBefore?.DefaultId,
             BackupAudioDefaults = audioBefore?.Defaults,
@@ -150,6 +155,7 @@ public sealed partial class ConsoleEngine
 
         State.BackupAudioId = audioBefore?.DefaultId;
         State.BackupAudioDefaults = audioBefore?.Defaults;
+        _sessionDisplays = displays;
         State.Tv = null;
         State.IsActive = true;
 
@@ -405,7 +411,7 @@ public sealed partial class ConsoleEngine
             steps.Run("VRR", Video.RestoreVrr);
             // Steam already waits for its own window. The display backend verifies
             // the actual layout and waits only for outstanding changes.
-            steps.RestoreDisplays(() => Monitors.RestoreBackup(State));
+            steps.RestoreDisplays(() => Monitors.RestoreBackup(State, _sessionDisplays));
             var audioRestored = steps.Run("áudio", () => Audio.Restore(State.BackupAudioId, State.BackupAudioDefaults));
             var iconsRestored = !State.DesktopIconsHidden || steps.Run("ícones", () =>
             {
@@ -444,6 +450,7 @@ public sealed partial class ConsoleEngine
             State.OriginalPrimary = null;
             State.BackupAudioId = null;
             State.BackupAudioDefaults = null;
+            _sessionDisplays = null;
             State.FocusWasInactive = false;
             State.AudioDeviceId = null;
             State.AudioAutoSwitch = false;
@@ -617,13 +624,8 @@ public sealed partial class ConsoleEngine
         }
 
         AppLog.Write($"Recuperação: sessão de {journal.StartedAt:dd/MM HH:mm}, automática={automatic}, tentativas={journal.RecoveryAttempts}");
-        var meta = Monitors.GetRestoreContext(State);
+        _sessionDisplays = journal.Displays;
         State.FullscreenMode = journal.FullscreenMode;
-        State.FocusMonitor = meta.FocusMonitor ?? "";
-        State.HideMonitors = [.. meta.HideMonitors];
-        State.HideStrategy = meta.HideStrategy;
-        State.OriginalPrimary = meta.OriginalPrimary;
-        State.FocusWasInactive = meta.FocusWasInactive;
         // A null output is intentional. backup_audio.txt may belong to a different session.
         State.BackupAudioId = journal.BackupAudioId;
         State.BackupAudioDefaults = journal.BackupAudioDefaults;

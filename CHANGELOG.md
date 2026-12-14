@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O diário da sessão agora guarda o layout e a tela principal juntos. A recuperação consegue restaurar a área de trabalho correta mesmo se os arquivos de backup separados sumirem ou forem de outra sessão. (PR pendente)
+
 - A restauração acompanha o caminho do dispositivo quando o Windows renumera uma tela sem identificador de registro. Seções ambíguas ou truncadas impedem a aplicação de um layout parcial. (PR pendente)
 
 - Arquivos de recuperação grandes ou danificados deixam de forçar uma leitura completa na inicialização. Um diário de sessão acima do limite fica disponível para arquivamento e impede uma nova sessão até a revisão. (PR pendente)

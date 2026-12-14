@@ -1433,3 +1433,8 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 - [ ] Com uma saída sem MonitorID e com caminho de dispositivo, trocar a numeração durante uma sessão. Ao voltar, verificar que a tela original recebe o modo correto e que uma tela nova continua ligada.
 - [ ] Em uma cópia de teste de um backup antigo, duplicar uma seção ou interromper o arquivo após o título da última seção. A restauração deve ficar pendente e não pode desligar a TV.
+
+### Cópia de telas no diário
+
+- [ ] Em uma pasta portátil de teste, interromper a sessão e mover as cópias avulsas de layout e metadados para uma pasta segura. Reiniciar e verificar a restauração do primário, posições, rotação e modo usando o diário.
+- [ ] Conferir que um diário anterior sem o campo displays ainda utiliza as cópias avulsas. Um diário novo com seção de tela incompleta deve continuar pendente.

@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The session journal now contains the original display layout and primary monitor together. Recovery can still find the right desktop if separate backup files go missing or belong to an older session. (PR pending)
+
 - Display recovery can now follow the device path when Windows renumbers an output with no monitor registry ID. It rejects ambiguous or truncated layout sections before applying a partial desktop. (PR pending)
 
 - Large or damaged recovery files can no longer force a full read at startup. An oversized session journal stays available for archiving and blocks a new session until reviewed. (PR pending)

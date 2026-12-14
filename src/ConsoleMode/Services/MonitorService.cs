@@ -67,13 +67,13 @@ public sealed class MonitorService
         {
             if (attempt > 0) Thread.Sleep(250);
             if (DesktopSnapshot.Capture(CurrentLayout()) is not { } desktop) continue;
-            RecoveryFile.WriteText(AppPaths.BackupMonitorConfig, DisplayIdentity.FormatLayout(desktop.Entries), RecoveryFile.LayoutBytes);
+            RecoveryFile.WriteText(AppPaths.BackupMonitorConfig, desktop.Layout, RecoveryFile.LayoutBytes);
             return desktop;
         }
         throw new InvalidOperationException(LocalizationService.Get("DesktopSnapshotUnavailable"));
     }
 
-    public void SaveBackupMeta(MonitorBackupMeta meta)
+    public void SaveBackupMeta(MonitorRestoreContext meta)
     {
         RecoveryFile.WriteText(AppPaths.BackupMonitorMeta, JsonSerializer.Serialize(meta, JsonUtil.Options));
     }
@@ -105,17 +105,17 @@ public sealed class MonitorService
         return ctx;
     }
 
-    public RestoreResult RestoreBackup(ConsoleRuntimeState state)
+    internal RestoreResult RestoreBackup(ConsoleRuntimeState state, SessionDisplays? displays)
     {
         var result = new RestoreResult();
-        if (!File.Exists(AppPaths.BackupMonitorConfig))
+        if (displays is null && !File.Exists(AppPaths.BackupMonitorConfig))
         {
             result.Success = false;
             result.Issues.Add($"Backup de monitores não encontrado: {AppPaths.BackupMonitorConfig}");
             return result;
         }
 
-        var saved = GetBackupMonitorSpecs(AppPaths.BackupMonitorConfig);
+        var saved = displays?.ReadLayout() ?? GetBackupMonitorSpecs(AppPaths.BackupMonitorConfig);
         if (!DesktopSnapshot.CanRestore(saved))
         {
             result.Success = false;
@@ -123,7 +123,7 @@ public sealed class MonitorService
             return result;
         }
 
-        var context = GetRestoreContext(state);
+        var context = displays?.Context ?? GetRestoreContext(state);
         DisplayRestorePlan Read() => DisplayRestorePlan.Create(saved, context, CurrentLayout());
         var plan = Read();
         if (plan.PowerOn.Count > 0)

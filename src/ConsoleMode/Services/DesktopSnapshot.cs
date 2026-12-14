@@ -6,6 +6,8 @@ namespace ConsoleMode.Services;
 /// inventory. Preferred EDID dimensions are never evidence of a current desktop mode.</summary>
 internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, string Primary, List<LayoutEntry> Entries)
 {
+    public string Layout { get; } = DisplayIdentity.FormatLayout(Entries);
+
     public static DesktopSnapshot? Capture(IReadOnlyList<MonitorInfo> screens)
     {
         var primary = screens.FirstOrDefault(m => m.IsActive && m.IsPrimary);
@@ -31,7 +33,7 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
 
     /// <summary>Preserve the pre-wake GDI names used in the backup. If the TV
     /// isn't listed yet, its saved ID will let restore find it after HDMI wakes.</summary>
-    public MonitorBackupMeta Metadata(AppConfig resolved) => new()
+    public MonitorRestoreContext Metadata(AppConfig resolved) => new()
     {
         OriginalPrimary = Primary,
         FocusWasInactive = !Screens.Any(m => m.IsActive && m.Matches(resolved.FocusMonitor)),
@@ -86,5 +88,23 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
             if (width > 0) hasActive = true;
         }
         return hasActive;
+    }
+}
+
+/// <summary>Bind the original screen names, IDs and modes to this session. Old
+/// journals use the separate files. Never mix a new journal with a stale file.</summary>
+internal sealed record SessionDisplays(string Layout, int Count, MonitorRestoreContext Context)
+{
+    public Dictionary<string, Dictionary<string, string>> ReadLayout()
+    {
+        if (string.IsNullOrWhiteSpace(Layout) || Layout.Length > RecoveryFile.LayoutBytes
+            || Count <= 0 || Context is not { OriginalPrimary.Length: > 0, HideMonitors: not null }
+            || Context.HideMonitors.Any(string.IsNullOrWhiteSpace))
+            return [];
+        var saved = DisplayIdentity.ParseLayout(Layout.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
+        if (saved.Count != Count || !saved.TryGetValue(Context.OriginalPrimary, out var primary)
+            || !int.TryParse(primary.GetValueOrDefault("Width"), out var width) || width <= 0
+            || !DesktopSnapshot.CanRestore(saved)) return [];
+        return saved;
     }
 }

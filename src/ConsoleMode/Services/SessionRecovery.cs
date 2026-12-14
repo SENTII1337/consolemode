@@ -32,7 +32,8 @@ internal sealed class SessionRecovery(string journalPath, params string[] snapsh
             journal = SessionJournal.Parse(RecoveryFile.ReadText(file, RecoveryFile.JournalBytes));
         }
         if (journal is null || journal.StartedAt == default || string.IsNullOrWhiteSpace(journal.FullscreenMode)
-            || journal.RecoveryAttempts < 0 || journal.DesktopIcons?.Any(icon => string.IsNullOrEmpty(icon.Name)) == true)
+            || journal.RecoveryAttempts < 0 || journal.DesktopIcons?.Any(icon => string.IsNullOrEmpty(icon.Name)) == true
+            || journal.Displays?.ReadLayout().Count == 0)
             return null;
         if (automatic)
         {
