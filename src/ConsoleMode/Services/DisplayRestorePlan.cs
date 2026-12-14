@@ -31,9 +31,10 @@ internal sealed class DisplayRestorePlan
         foreach (var (name, spec) in saved)
         {
             var id = spec.GetValueOrDefault("MonitorID");
-            // Only old backups with no ID may fall back to the display number.
-            bool Matches(MonitorInfo m) => string.IsNullOrWhiteSpace(id)
-                ? Names.Equals(m.Name, name) : Names.Equals(m.MonitorId, id);
+            var path = spec.GetValueOrDefault("DevicePath");
+            bool Matches(MonitorInfo m) => !string.IsNullOrWhiteSpace(id) ? Names.Equals(m.MonitorId, id)
+                : !string.IsNullOrWhiteSpace(path) ? Names.Equals(m.DevicePath, path)
+                : Names.Equals(m.Name, name);
             var screen = Unique(screens, Matches);
             var active = int.Parse(spec["Width"]) > 0;
             if (screen is null)

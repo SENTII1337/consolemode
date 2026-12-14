@@ -17,14 +17,14 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
         foreach (var screen in screens)
         {
             if (string.IsNullOrWhiteSpace(screen.Name)) return null;
-            if (!screen.IsActive)
-            {
-                entries.Add(new LayoutEntry(screen.Name, screen.MonitorId, screen.SerialNumber, 0, 0, 0, 0, 0, 0));
-                continue;
-            }
-
-            if (screen.ActiveLayout is not { Width: > 0, Height: > 0 } current) return null;
-            entries.Add(current);
+            var entry = screen.IsActive ? screen.ActiveLayout
+                : new LayoutEntry(screen.Name, screen.MonitorId, screen.SerialNumber, 0, 0, 0, 0, 0, 0);
+            if (entry is null || screen.IsActive && (entry.Width <= 0 || entry.Height <= 0)) return null;
+            // Some drivers expose the CCD device path but no registry driver key.
+            // A GDI number is especially likely to be reassigned during HDMI wake.
+            if (string.IsNullOrWhiteSpace(entry.MonitorId) && !string.IsNullOrWhiteSpace(screen.DevicePath))
+                entry = entry with { DevicePath = screen.DevicePath };
+            entries.Add(entry);
         }
         return new DesktopSnapshot(screens, primary.Name, entries);
     }
@@ -77,6 +77,10 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
                 || !int.TryParse(spec.GetValueOrDefault("Width"), out var width)
                 || !int.TryParse(spec.GetValueOrDefault("Height"), out var height)
                 || width < 0 || height < 0 || (width == 0) != (height == 0)
+                || (spec.TryGetValue("DisplayFrequency", out var rate) && (!int.TryParse(rate, out var hz) || hz < 0))
+                || (spec.TryGetValue("BitsPerPixel", out var bits) && (!int.TryParse(bits, out var bpp) || bpp < 0))
+                || spec.ContainsKey("PositionX") != spec.ContainsKey("PositionY")
+                || (spec.TryGetValue("PositionX", out var x) && (!int.TryParse(x, out _) || !int.TryParse(spec["PositionY"], out _)))
                 || (spec.TryGetValue("DisplayOrientation", out var angle)
                     && (!int.TryParse(angle, out var o) || o is < 0 or > 3))) return false;
             if (width > 0) hasActive = true;

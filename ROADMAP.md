@@ -218,3 +218,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Odroczone przywracanie obrazu RDR2 zapisuje żądanie raz. Po zakończeniu gry ponownie sprawdza kopię. Timer nie kumuluje wywołań i rzadziej ponawia próbę po błędzie pliku. Test powtarzanych zapisów nie przeszedł na wcześniejszej wersji. Po zmianie 1563 testy przeszły, kompilacja WinUI x64 Release bez ostrzeżeń. Nie uruchamiano gry.
 
 - [x] Ograniczono odczyty pojedynczych plików stanu do 64 KiB, układu monitorów do 1 MiB, dziennika sesji, listy trybów i plików wideo do 8 MiB. Zerwany lub za duży dziennik nadal można przenieść do archiwum. Przeszło 1567 testów i kompilacja WinUI Release x64.
+
+- [x] Ścieżka urządzenia zabezpiecza ekrany bez klucza sterownika po zmianie numeru Windows. Odrzucane są niejednoznaczne sekcje kopii i nieprawidłowe pozycje. 1580 testów, WinUI x64 Release bez ostrzeżeń. Trzykrotnie sprawdzono odczyt na Windows z dwoma aktywnymi ekranami i trzecim nieaktywnym. Plan nie wskazał żadnych zmian. Istniejąca kopia trzech ekranów została odczytana. Nie zmieniano obrazu.

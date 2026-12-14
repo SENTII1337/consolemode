@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace ConsoleMode.Services;
 
@@ -8,7 +7,10 @@ namespace ConsoleMode.Services;
 /// <c>Orientation</c> is DEVMODE.dmDisplayOrientation: 0 landscape, 1 = 90°, 2 = 180°, 3 = 270°.
 /// </summary>
 public sealed record LayoutEntry(string Name, string MonitorId, string Serial, int BitsPerPixel,
-    int Width, int Height, int Frequency, int PositionX, int PositionY, int Orientation = 0);
+    int Width, int Height, int Frequency, int PositionX, int PositionY, int Orientation = 0)
+{
+    public string? DevicePath { get; init; }
+}
 
 /// <summary>What the monitor's EDID says about itself.</summary>
 public sealed record EdidInfo(string Name, string Serial, int PreferredWidth, int PreferredHeight)
@@ -80,7 +82,7 @@ public static class DisplayIdentity
         var sb = new StringBuilder();
         for (var i = offset + 5; i < offset + 18; i++)
         {
-            if (edid[i] == 0x0A || edid[i] == 0) break;
+            if (edid[i] is 0x0A or 0x0D or 0) break;
             sb.Append((char)edid[i]);
         }
         return sb.ToString().Trim();
@@ -123,6 +125,7 @@ public static class DisplayIdentity
             sb.Append($"[Monitor{i++}]\r\n");
             sb.Append($"Name={e.Name}\r\n");
             sb.Append($"MonitorID={e.MonitorId}\r\n");
+            if (!string.IsNullOrWhiteSpace(e.DevicePath)) sb.Append($"DevicePath={e.DevicePath}\r\n");
             sb.Append($"SerialNumber={e.Serial}\r\n");
             sb.Append($"BitsPerPixel={e.BitsPerPixel}\r\n");
             sb.Append($"Width={e.Width}\r\n");
@@ -136,37 +139,32 @@ public static class DisplayIdentity
         return sb.ToString();
     }
 
-    /// <summary>Monitor sections of a layout file, keyed by <c>Name</c> (last one wins).</summary>
+    /// <summary>Reject the whole layout on an ambiguous or incomplete section.
+    /// Silently dropping a monitor can turn a partial restore into a false success.</summary>
     public static Dictionary<string, Dictionary<string, string>> ParseLayout(IEnumerable<string> lines)
     {
         var specs = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         Dictionary<string, string>? current = null;
-        string? currentName = null;
-        foreach (var line in lines)
+        var sections = new HashSet<int>();
+        bool FinishSection() => current is null || current.TryGetValue("Name", out var name)
+            && !string.IsNullOrWhiteSpace(name) && specs.TryAdd(name, current);
+        foreach (var raw in lines)
         {
-            if (Regex.IsMatch(line, @"^\[Monitor\d+\]"))
+            var line = raw.Trim();
+            if (line.Length == 0 || line[0] is ';' or '#') continue;
+            if (line[0] == '[')
             {
-                if (currentName is not null && current is not null) specs[currentName] = current;
+                if (!line.StartsWith("[Monitor", StringComparison.OrdinalIgnoreCase) || line[^1] != ']'
+                    || !int.TryParse(line.AsSpan(8, line.Length - 9), out var index)
+                    || index < 0 || !sections.Add(index) || !FinishSection()) return [];
                 current = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                currentName = null;
                 continue;
             }
-
-            var m = Regex.Match(line, @"^Name=(.+)$");
-            if (m.Success && current is not null)
-            {
-                currentName = m.Groups[1].Value.Trim();
-                current["Name"] = currentName;
-                continue;
-            }
-
-            var kv = Regex.Match(line, @"^(\w+)=(.+)$");
-            if (kv.Success && current is not null)
-                current[kv.Groups[1].Value] = kv.Groups[2].Value.Trim();
+            var split = line.IndexOf('=');
+            if (current is null || split <= 0 || !current.TryAdd(line[..split].Trim(), line[(split + 1)..].Trim()))
+                return [];
         }
-
-        if (currentName is not null && current is not null) specs[currentName] = current;
-        return specs;
+        return FinishSection() ? specs : [];
     }
 
     /// <summary>

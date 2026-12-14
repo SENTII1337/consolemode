@@ -161,6 +161,62 @@ public sealed class DisplayRestorePlanTests
     }
 
     [Fact]
+    public void Missing_registry_ids_follow_device_paths_across_hdmi_renumbering()
+    {
+        static MonitorInfo NoDriverKey(string name, string path, bool active = true, bool primary = false) => new()
+        {
+            Name = name, DevicePath = path, IsActive = active, IsPrimary = primary,
+            ActiveLayout = active ? Desk with { Name = name, MonitorId = "" } : null
+        };
+        var before = DesktopSnapshot.Capture([
+            NoDriverKey("A", "deskPath", primary: true), NoDriverKey("B", "tvPath", active: false)
+        ])!;
+        var saved = Backup([.. before.Entries]);
+        var context = new MonitorRestoreContext { OriginalPrimary = "A" };
+        var swapped = DisplayRestorePlan.Create(saved, context, [
+            NoDriverKey("A", "tvPath"), NoDriverKey("B", "DESKPATH", primary: true)
+        ]);
+        Assert.Equal("B", swapped.Primary);
+        Assert.Equal(["A"], swapped.Disable);
+        Assert.True(swapped.CanDetach);
+
+        var replacement = DisplayRestorePlan.Create(saved, context, [
+            NoDriverKey("A", "deskPath", primary: true), NoDriverKey("B", "sparePath")
+        ]);
+        Assert.True(replacement.Complete);
+        Assert.Empty(replacement.Disable);
+        var absent = DisplayRestorePlan.Create(saved, context, [
+            NoDriverKey("A", "otherPath", primary: true), NoDriverKey("B", "tvPath")
+        ]);
+        Assert.False(absent.CanDetach);
+        Assert.False(absent.Complete);
+        Assert.Equal(["A"], absent.Missing);
+    }
+
+    [Theory]
+    [InlineData("[Monitor0]|Name=B|Width=0|Height=0")]
+    [InlineData("[Monitor1]|Name=a|Width=0|Height=0")]
+    [InlineData("[Monitor1]|Width=0|Height=0")]
+    [InlineData("[Monitor1]")]
+    [InlineData("[Monitor]")]
+    [InlineData("[Monitor1]garbage")]
+    [InlineData("WIDTH=0|Height=0")]
+    [InlineData("Name=B")]
+    [InlineData("DisplayFrequency=oops")]
+    [InlineData("PositionX=1024")]
+    [InlineData("PositionX=0|PositionY=bad")]
+    [InlineData("BitsPerPixel=-1")]
+    public void Corrupt_or_ambiguous_backup_is_never_used_for_partial_restore(string suffix)
+    {
+        var saved = DisplayIdentity.ParseLayout(("[Monitor0]|Name=A|Width=3840|Height=2160|" + suffix).Split('|'));
+        var plan = DisplayRestorePlan.Create(saved, new(), [Screen("A", "desk", true), Screen("B", "tv")]);
+        Assert.False(plan.Ready);
+        Assert.False(plan.Complete);
+        Assert.Empty(plan.Active);
+        Assert.Empty(plan.Disable);
+    }
+
+    [Fact]
     public void Old_backups_without_rotation_or_identity_still_work_by_name()
     {
         var saved = DisplayIdentity.ParseLayout(["[Monitor0]", "Name=A", "Width=3840", "Height=2160"]);

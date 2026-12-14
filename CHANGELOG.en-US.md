@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Display recovery can now follow the device path when Windows renumbers an output with no monitor registry ID. It rejects ambiguous or truncated layout sections before applying a partial desktop. (PR pending)
+
 - Large or damaged recovery files can no longer force a full read at startup. An oversized session journal stays available for archiving and blocks a new session until reviewed. (PR pending)
 
 - While RDR2 is still running after a session, Console Mode records the pending video restore once and waits for the game to close. Repeated file errors now trigger less frequent retries. (PR pending)

@@ -1428,3 +1428,8 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 - [ ] Em uma cópia portátil de teste, usar um session.json com mais de 8 MiB. Confirmar que o aplicativo abre, mostra o aviso de restauração e exige uma escolha antes de iniciar outra sessão.
 - [ ] Selecionar o uso da área de trabalho atual e verificar que o diário original permanece intacto na pasta recovery. Conferir também o aviso de RTSS com uma cópia de teste acima de 64 KiB.
+
+### Restauração após renumeração de telas
+
+- [ ] Com uma saída sem MonitorID e com caminho de dispositivo, trocar a numeração durante uma sessão. Ao voltar, verificar que a tela original recebe o modo correto e que uma tela nova continua ligada.
+- [ ] Em uma cópia de teste de um backup antigo, duplicar uma seção ou interromper o arquivo após o título da última seção. A restauração deve ficar pendente e não pode desligar a TV.
