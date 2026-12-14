@@ -236,3 +236,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Równolegle wykrywać ekrany oraz urządzenia audio i aplikacje po zakończeniu odzyskiwania. W 15 parach prób mediana inicjalizacji po utworzeniu okna spadła z 274 do 223 ms.
 
 - [x] Poprawić bibliotekę funkcji GetModuleHandleW i obsługę błędu tworzenia czarnych okien. Weryfikować granice po zmianie trybu, porzucać opóźnione operacje startowe, zachować sprzątanie. Test rejestracji klasy Win32 najpierw odtworzył brak eksportu, a po poprawce przeszedł bez wyświetlania okien.
+
+- [x] Poprawić style i ikony okien w wydaniu x86. Test Windows na ukrytym oknie odtworzył błąd GetWindowLongPtrW, po poprawce 1619 testów przeszło w procesach x86 oraz x64.

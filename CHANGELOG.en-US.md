@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The 32-bit Windows build now uses compatible window APIs for the session overlay, hints, window switcher and app icons. (PR pending)
+
 - Fixed black screen creation on Windows. The app checks positions after resolution and HDR changes and cancels delayed setup actions while keeping desktop cleanup queued. (PR pending)
 
 - Startup and refresh discover audio, Playnite and RTSS alongside the display scan, after interrupted-session recovery completes. (PR pending)

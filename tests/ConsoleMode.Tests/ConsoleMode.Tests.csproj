@@ -19,6 +19,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Compile Include="../../src/ConsoleMode/Native/BlackCurtain.cs" Link="BlackCurtain.cs" />
+    <Compile Include="../../src/ConsoleMode/Native/WindowChrome.cs" Link="WindowChrome.cs" />
     <Compile Include="../../src/ConsoleMode/Services/EmbeddedFiles.cs" Link="EmbeddedFiles.cs" />
     <EmbeddedResource Include="../../src/ConsoleMode/Assets/rtss-cli.sha256" LogicalName="ConsoleMode.Tools.rtss-cli.sha256" />
     <EmbeddedResource Include="../../assets/icon.ico" LogicalName="ConsoleMode.Assets.icon.ico" />

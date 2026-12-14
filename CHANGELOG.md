@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A versão para Windows de 32 bits agora usa as funções compatíveis do sistema para o menu da sessão, avisos, alternância de janelas e ícones. (PR pendente)
+
 - Corrigida a criação das cortinas pretas no Windows. O aplicativo confere as posições após alterações de resolução e HDR e descarta ações de início atrasadas, mantendo a restauração na fila. (PR pendente)
 
 - Na inicialização e na atualização, a detecção de áudio, Playnite e RTSS ocorre em paralelo com a leitura das telas, após a recuperação de sessões interrompidas. (PR pendente)

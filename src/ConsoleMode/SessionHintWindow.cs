@@ -116,7 +116,7 @@ public sealed class SessionHintWindow : Window
 
         var hwnd = WindowNative.GetWindowHandle(this);
         // Tool window (no taskbar button) that never activates.
-        SetWindowLongPtr(hwnd, GwlExStyle, GetWindowLongPtr(hwnd, GwlExStyle) | WsExNoActivate | WsExToolWindow);
+        WindowChrome.AddExtendedStyle(hwnd, WsExNoActivate | WsExToolWindow);
         var appWindow = AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(hwnd));
         if (appWindow.Presenter is OverlappedPresenter presenter)
         {
@@ -282,15 +282,8 @@ public sealed class SessionHintWindow : Window
     [DllImport("dwmapi.dll")]
     private static extern int DwmExtendFrameIntoClientArea(nint hwnd, ref Margins margins);
 
-    private const int GwlExStyle = -20;
-    private const nint WsExNoActivate = 0x08000000;
-    private const nint WsExToolWindow = 0x00000080;
-
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-    private static extern nint GetWindowLongPtr(nint hwnd, int index);
-
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-    private static extern nint SetWindowLongPtr(nint hwnd, int index, nint value);
+    private const uint WsExNoActivate = 0x08000000;
+    private const uint WsExToolWindow = 0x00000080;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);

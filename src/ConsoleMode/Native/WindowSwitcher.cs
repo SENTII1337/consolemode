@@ -12,9 +12,8 @@ namespace ConsoleMode.Native;
 /// </summary>
 public static class WindowSwitcher
 {
-    private const int GwlExStyle = -20;
-    private const long WsExToolWindow = 0x00000080;
-    private const long WsExAppWindow = 0x00040000;
+    private const uint WsExToolWindow = 0x00000080;
+    private const uint WsExAppWindow = 0x00040000;
     private const uint GwOwner = 4;
     private const int DwmaCloaked = 14;
     private const int SwRestore = 9;
@@ -45,7 +44,7 @@ public static class WindowSwitcher
             GetWindowText(hwnd, title, title.Capacity);
             var className = new StringBuilder(256);
             GetClassName(hwnd, className, className.Capacity);
-            var style = GetWindowLongPtr(hwnd, GwlExStyle).ToInt64();
+            var style = WindowChrome.ExtendedStyle(hwnd);
             DwmGetWindowAttribute(hwnd, DwmaCloaked, out var cloaked, sizeof(int));
             var facts = new WindowFacts(title.ToString(), className.ToString(), true, cloaked != 0,
                 GetWindow(hwnd, GwOwner) != 0, (style & WsExToolWindow) != 0, (style & WsExAppWindow) != 0, false);
@@ -100,7 +99,6 @@ public static class WindowSwitcher
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint hwnd);
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
     [DllImport("user32.dll")] private static extern nint GetWindow(nint hwnd, uint command);
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern nint GetWindowLongPtr(nint hwnd, int index);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(nint hwnd, StringBuilder text, int max);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint hwnd, StringBuilder text, int max);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint hwnd, out uint processId);

@@ -1480,3 +1480,8 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Executar a sessão com a TV em 4K e monitores à esquerda e acima dela. Selecionar a cortina preta e uma resolução diferente. Confirmar que apenas os monitores escolhidos ficam pretos e que a confirmação continua visível na TV.
 - [ ] Encerrar por Esc, pela bandeja e pelo menu da sessão. Fechar uma cortina com Alt+F4 antes de sair e confirmar que nenhuma janela de outro aplicativo é afetada.
 - [ ] Em ambiente de teste, atrasar a fila da interface durante a criação das cortinas por mais de dez segundos. Ao voltar, não deve surgir uma nova cortina nem iniciar um monitoramento antigo. A limpeza de uma sessão anterior deve continuar na fila.
+
+### Janelas do menu nas versões de 32 e 64 bits
+
+- [ ] Executar `dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj --arch x86` no Windows com runtime x86, além do conjunto x64. Os testes nativos registram a classe de cortina e removem a borda de uma janela de teste oculta.
+- [ ] Abrir o menu, conferir a dica da sessão, as janelas em Alt+Tab e os ícones de dois programas com tamanhos diferentes em x86 e x64. Repetir em ARM64 nativo quando disponível.
