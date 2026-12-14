@@ -244,3 +244,12 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] DualSense i DualShock 4 publikują wyłącznie zmienione stany przycisków i osi. Przy 10 000 jednakowych próbek po pierwszej inicjalizacji nie odnotowano dodatkowych zapisów przycisków ani osi i alokacji w samym porównaniu. 1631 testów x64 i kompilacja WinUI Release x64. Do sprawdzenia na padzie przez USB i Bluetooth.
 
 - [x] Instalacja RTSS przez WinGet oddaje sterowanie ustawieniami po pięciu minutach. Ponowne sprawdzenie czeka na zakończenie pierwotnej próby, także przy spóźnionym błędzie. 1634 testy x64 oraz kompilacja WinUI Release. Symulowano proces instalacji bez uruchamiania WinGet. Weryfikacja ręczna w docs/TESTING.md.
+
+### Weryfikacja lokalnej wersji 1.7.3
+
+- [x] Kompilacja WinUI Release dla x64, x86 i ARM64 bez ostrzeżeń. Wszystkie 1634 testy przeszły w każdym z czterech przebiegów Debug i Release na x64 i x86. Na ARM64 wykonano tylko kompilację.
+- [x] Audyt NuGet aplikacji i testów z zależnościami pośrednimi nie zgłosił znanych podatności. Przeszło też 12 testów instalatora z symulowanymi operacjami systemowymi.
+- [x] Oddzielne kopie testowe WinUI na x86 i x64 wykryły podpisany RTSS 7.3.5.28314 przy starcie i po ponownym sprawdzeniu. Zweryfikowano obsługę przycisków, intro bez dźwięku oraz odroczone tworzenie widoku. Zachowano działającą instalację i jej ustawienia.
+- [x] Porównanie 11 par uruchomień x64 z 1.7.2. Mediana czasu do zakończenia inicjalizacji w tle spadła z 854 do 603 ms, a pamięć prywatna ze 120,52 do 96,05 MiB. Pierwsze otwarcie widoku zajmuje dodatkowo 231 ms. Pełne wyniki i ograniczenia podano w `docs/PERFORMANCE.md`.
+- [ ] Na stanowisku testowym przejść listę `docs/TESTING.md`, w tym fizyczne przełączanie TV, odtwarzanie obrazu i audio, HDR/VRR, pady i rzeczywistą grę. Nie ma jeszcze pomiaru wpływu na FPS.
+- [ ] Przed ewentualną publikacją uzupełnić numer PR i sekcje 1.7.3 w obu dziennikach zmian. Publiczne linki nadal wskazują ostatnie wydanie 1.7.2.

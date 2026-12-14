@@ -330,3 +330,38 @@ alternating order after one warm-up per build, starting from commit `454175c`.
 All runs reported three displays, six audio outputs and four tiles. Measurements cover
 one Windows PC. The two startup experiments had different baselines and their timing
 deltas should not be added together.
+
+## Combined comparison with 1.7.2, 2026-12-14
+
+The same hidden WinUI harness compared the full 1.7.2 source (`7850f7f`) with the local
+1.7.3 candidate. Each x64 Release build used the verified helper, a fresh portable data
+folder, Polish settings, sounds off, setup completed and automatic update checks off.
+The installed app stayed open. After discarding one warm-up per build, the harness ran
+11 pairs of new processes, alternating order. All 11 pairs showed a shorter time to
+initialization and lower private memory before opening Home.
+
+| Median | 1.7.2 | 1.7.3 |
+| --- | ---: | ---: |
+| Process creation to end of hidden initialization | 854 ms | 603 ms |
+| WinUI launch callback to end of initialization | 644 ms | 394 ms |
+| Private memory before opening Home | 120.52 MiB | 96.05 MiB |
+| Working set before opening Home | 180.87 MiB | 144.01 MiB |
+| Managed allocations before opening Home | 9.23 MiB | 4.09 MiB |
+| Process handles before opening Home | 1,229 | 1,126 |
+| First request to obtain Home and complete layout | 0 ms | 231 ms |
+| Private memory after layout | 120.57 MiB | 120.94 MiB |
+| Working set after layout | 180.95 MiB | 182.02 MiB |
+
+Process time starts at the Windows process creation timestamp. The callback interval uses
+a stopwatch. Both end when `InitializeAsync` returns. The test omits the tray icon, protocol
+registration, activation handling and external control services. The first Home request
+in 1.7.2 reused the page created during startup. The 1.7.3 request built it on demand
+in 221–254 ms. After Home opened, memory use was similar. These measurements do not
+predict frame rates, visible startup time, or the costs of unpacking the portable executable.
+
+The two settings files had identical hashes. Both builds reported three display entries,
+four audio outputs, four launcher tiles and the same RTSS version before and after a refresh.
+Separate x86 and x64 checks exercised both eager creation with
+a silent intro and deferred creation. The hidden root was arranged at 1280 × 720, 1920 × 1080,
+2560 × 1440, 3840 × 2160 and back to 1920 × 1080. The page stayed attached and had nonzero
+dimensions. Physical TV readability and DPI changes remain manual checks.

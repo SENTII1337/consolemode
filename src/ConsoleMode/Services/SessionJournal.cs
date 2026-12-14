@@ -5,7 +5,8 @@ namespace ConsoleMode.Services;
 /// <summary>
 /// What a console session changed, written to disk when it starts and deleted once the desk is restored (PRD D-22,
 /// CORE-012). If the app dies in between, the file is still there on the next start, and the session is undone from
-/// it: the screens and RTSS from their own backup files, the audio, the desktop icons and the pointer from here.
+/// it. New sessions include the display layout alongside audio, desktop icons and the pointer.
+/// Older sessions use the separate display backups. RTSS always keeps its own recovery file.
 /// </summary>
 public sealed class SessionJournal
 {
