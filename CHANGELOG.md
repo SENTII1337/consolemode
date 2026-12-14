@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Corrigida a criação das cortinas pretas no Windows. O aplicativo confere as posições após alterações de resolução e HDR e descarta ações de início atrasadas, mantendo a restauração na fila. (PR pendente)
+
 - Na inicialização e na atualização, a detecção de áudio, Playnite e RTSS ocorre em paralelo com a leitura das telas, após a recuperação de sessões interrompidas. (PR pendente)
 
 - A seleção automática de áudio da TV ignora os alto-falantes de controles reconhecidos pelo nome. O menu lê o volume diretamente no dispositivo padrão e a troca usa a saída atual do Windows mesmo com nomes repetidos. (PR pendente)

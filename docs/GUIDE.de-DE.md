@@ -56,6 +56,8 @@ Bei einem dauerhaften Gerätewechsel starte eine Sitzung im Hauptfenster und wä
 
 Du kannst auch jederzeit über den Infobereich wiederherstellen (*Konfiguration wiederherstellen* / *Fenster anzeigen*). Bei schwarzen Bildschirmen blendest du die Abdeckungen mit **ESC** aus.
 
+Bei der schwarzen Abdeckung prüft die App die Bildschirmanordnung nach der Änderung von Auflösung und HDR erneut. Wenn ein schwarzes Fenster den Spielbildschirm verdecken könnte oder Windows es nicht erstellen kann, bricht Console Mode den Start ab und versucht, den Desktop wiederherzustellen.
+
 Das Sitzungsmenü bietet zwei Wege hinaus. **Zurück zum PC** beendet die Sitzung und setzt Bildschirme, Auflösung, HDR, Ton und die FPS-Begrenzung auf den vorherigen Stand zurück; die App bleibt im Infobereich. **Console Mode beenden** macht dasselbe und schließt danach die App, sodass die Controller-Tastenkombinationen nicht mehr reagieren, bis du sie wieder öffnest. Beim ersten Öffnen bietet das Menü eine Führung an, die jede Option erklärt. Um sie später anzusehen, drücke im Menü **Y** (△ bei PlayStation) oder **F1**, oder verwende **System → App → Führung durch das Sitzungsmenü**.
 
 Wenn der Fernseher **während einer Sitzung** getrennt wird, öffne das Menü auf dem verbleibenden Bildschirm und kehre zum PC zurück. Schließe für Auflösung und HDR den Spielbildschirm wieder an und öffne das Menü erneut.

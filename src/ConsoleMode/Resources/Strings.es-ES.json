@@ -432,6 +432,7 @@
   "AlreadyConsoleActive": "El modo consola ya está activo.",
   "GameScreenNotConfirmed": "La pantalla de juego no se confirmó.",
   "RequestedModeUnavailable": "Windows no pudo confirmar el modo de pantalla solicitado ({0}). Elige el modo actual u otra resolución y frecuencia de actualización compatibles.",
+  "CurtainsUnavailable": "No se pudieron cubrir las demás pantallas de forma segura. Comprueba su posición en Windows y vuelve a intentarlo.",
   "GameScreenDidNotTurnOn": "La pantalla de juego no se encendió. Comprueba que la TV está encendida y en la entrada HDMI correcta, y vuelve a intentarlo.",
   "ActivePlaynite": "Cierra Playnite para que tus pantallas vuelvan solas.",
   "ActiveXbox": "En modo Xbox la restauración es manual: usa Restaurar ahora o el menú de la bandeja.",

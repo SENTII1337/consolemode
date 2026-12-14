@@ -56,6 +56,8 @@ Si le changement de matériel est définitif, lancez une session depuis la fenê
 
 Vous pouvez aussi restaurer à tout moment depuis la zone de notification (*Restaurer la configuration* / *Afficher la fenêtre*). Avec les écrans noirs, **Échap** retire les rideaux.
 
+Avec les écrans noirs, l’application vérifie la disposition des écrans après le réglage de la résolution et du HDR. Si une fenêtre noire risque de couvrir l’écran de jeu ou si Windows ne peut pas la créer, Console Mode annule le démarrage et tente de restaurer le bureau.
+
 Le menu de session propose deux sorties. **Retour au PC** termine la session et remet les écrans, la résolution, le HDR, le son et la limite de FPS comme avant ; l'application reste dans la zone de notification. **Quitter Console Mode** fait la même chose puis ferme l'application : les raccourcis manette ne fonctionnent plus jusqu'à ce que vous la rouvriez. À la première ouverture, le menu propose une visite qui explique chaque option ; pour la revoir plus tard, appuyez sur **Y** (△ sur PlayStation) ou **F1** dans le menu, ou utilisez **Système → Application → Visite du menu de session**.
 
 Si le téléviseur se déconnecte **pendant la session**, ouvrez le menu sur l’écran disponible pour revenir au PC. Pour modifier la résolution ou le HDR, rebranchez l’écran de jeu et rouvrez le menu.

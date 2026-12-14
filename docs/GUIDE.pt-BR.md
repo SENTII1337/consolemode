@@ -60,6 +60,8 @@ Se houver vários processos possíveis, digite o nome do executável do jogo em 
 
 Também dá para restaurar a qualquer momento pela bandeja (*Restaurar setup* / *Mostrar janela*). Com cortinas pretas, **ESC** remove o overlay.
 
+Ao usar as cortinas pretas, o aplicativo confere a posição das telas depois de ajustar a resolução e o HDR. Se uma janela preta puder cobrir a tela de jogo ou o Windows não conseguir criá-la, o Console Mode cancela o início e tenta restaurar a área de trabalho.
+
 No menu da sessão há duas saídas. **Voltar ao PC** encerra a sessão e devolve telas, resolução, HDR, áudio e limite de FPS ao que eram; o app continua na bandeja. **Sair do Console Mode** faz o mesmo e depois fecha o app, então os atalhos do controle param até você abri-lo de novo. Na primeira vez que o menu abre, ele oferece um tour que explica cada opção; para vê-lo depois, aperte **Y** (△ no PlayStation) ou **F1** no menu, ou use **Sistema → App → Tour do menu da sessão**.
 
 Se a TV for desconectada **durante a sessão**, abra o menu na tela disponível e escolha **Voltar ao PC**. Para alterar a resolução ou o HDR, reconecte a tela de jogo e reabra o menu.

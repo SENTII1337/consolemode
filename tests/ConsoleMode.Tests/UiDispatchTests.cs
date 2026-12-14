@@ -34,6 +34,25 @@ public class UiDispatchTests
     }
 
     [Fact]
+    public void A_stalled_ui_drops_setup_but_preserves_cleanup_in_queue_order()
+    {
+        var queue = new Queue<Action>();
+        var calls = new List<string>();
+        bool Enqueue(Action action) { queue.Enqueue(action); return true; }
+        bool Dispatch(string name, bool cleanup = false) =>
+            UiDispatch.TryRun(Enqueue, () => calls.Add(name), TimeSpan.Zero, cleanup);
+
+        Assert.False(Dispatch("cover displays"));
+        Assert.False(Dispatch("start watcher"));
+        Assert.False(Dispatch("prepare quiet mode"));
+        Assert.False(Dispatch("close curtains", cleanup: true));
+        Assert.False(Dispatch("restore quiet mode", cleanup: true));
+        Assert.False(Dispatch("stop watcher", cleanup: true));
+        while (queue.TryDequeue(out var callback)) callback();
+        Assert.Equal(["close curtains", "restore quiet mode", "stop watcher"], calls);
+    }
+
+    [Fact]
     public void Dispatch_requires_successful_completion()
     {
         var calls = 0;

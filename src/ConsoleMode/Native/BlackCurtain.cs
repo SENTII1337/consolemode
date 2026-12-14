@@ -27,7 +27,7 @@ public static class BlackCurtain
     [DllImport("user32.dll")]
     private static extern nint DefWindowProcW(nint hWnd, uint msg, nint wParam, nint lParam);
 
-    [DllImport("user32.dll")]
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern nint GetModuleHandleW(string? lpModuleName);
 
     [DllImport("gdi32.dll")]
@@ -68,11 +68,11 @@ public static class BlackCurtain
     private static bool _classRegistered;
     private static Action? _onEscape;
 
-    public static void Show(IEnumerable<ScreenRect> rects, Action onEscape)
+    public static bool Show(IEnumerable<ScreenRect> rects, Action onEscape)
     {
         Close();
+        if (!EnsureClass()) return false;
         _onEscape = onEscape;
-        EnsureClass();
 
         foreach (var rect in rects)
         {
@@ -83,13 +83,16 @@ public static class BlackCurtain
                 WS_POPUP | WS_VISIBLE,
                 rect.X, rect.Y, rect.Width, rect.Height,
                 0, 0, GetModuleHandleW(null), 0);
-            if (hwnd != 0)
+            if (hwnd == 0)
             {
-                ShowWindow(hwnd, SW_SHOW);
-                SetForegroundWindow(hwnd);
-                _windows.Add(hwnd);
+                Close();
+                return false;
             }
+            _windows.Add(hwnd);
+            ShowWindow(hwnd, SW_SHOW);
+            SetForegroundWindow(hwnd);
         }
+        return true;
     }
 
     public static void Close()
@@ -103,21 +106,29 @@ public static class BlackCurtain
         _onEscape = null;
     }
 
-    private static void EnsureClass()
+    private static bool EnsureClass()
     {
-        if (_classRegistered) return;
+        if (_classRegistered) return true;
+        var instance = GetModuleHandleW(null);
+        if (instance == 0) return false;
         _proc = CurtainProc;
         _brush = CreateSolidBrush(0);
+        if (_brush == 0) return false;
         var wc = new WNDCLASS
         {
             style = CS_HREDRAW | CS_VREDRAW,
             lpfnWndProc = _proc,
-            hInstance = GetModuleHandleW(null),
+            hInstance = instance,
             hbrBackground = _brush,
             lpszClassName = "ConsoleModeCurtain"
         };
-        RegisterClassW(ref wc);
-        _classRegistered = true;
+        _classRegistered = RegisterClassW(ref wc) != 0;
+        if (!_classRegistered)
+        {
+            DeleteObject(_brush);
+            _brush = 0;
+        }
+        return _classRegistered;
     }
 
     private static nint CurtainProc(nint hWnd, uint msg, nint wParam, nint lParam)
@@ -131,6 +142,9 @@ public static class BlackCurtain
 
         if (msg == WM_DESTROY)
         {
+            // A window can be closed externally. Never retain a handle that Windows
+            // could reuse for another window before desktop recovery.
+            _windows.Remove(hWnd);
             return 0;
         }
 

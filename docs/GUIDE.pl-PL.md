@@ -40,6 +40,8 @@ Jeśli uśpiony TV znika z listy Windows, jego miejsce zajmuje **Zapisany ekran 
 
 W ustawieniu **Sposób wyłączania pozostałych ekranów** wybierz **Odłącz w Windows**, by zmienić układ ekranów, albo **Zasłoń czarnym ekranem**, by go zachować. **Wyłącz panel (DDC/CI)** wymaga obsługi tej funkcji przez monitor.
 
+Przy zasłanianiu ekranów na czarno aplikacja sprawdza ich położenie po zmianie rozdzielczości i HDR. Jeśli czarne okno mogłoby zasłonić ekran gry albo Windows nie może utworzyć okna, Console Mode przerywa start i próbuje przywrócić pulpit.
+
 | Cel | Co sprawdzić |
 | --- | --- |
 | 4K przy 120 Hz | Wybierz 3840 × 2160 i 120 Hz w **Rozdzielczość i odświeżanie**. Aplikacja akceptuje też odczyt 119 Hz. Jeśli Windows pozostanie przy 60 Hz, sesja zostanie cofnięta. Sprawdź kartę, przewód, wejście TV i dostępne tryby Windows. |

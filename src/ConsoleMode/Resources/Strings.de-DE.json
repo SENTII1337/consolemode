@@ -432,6 +432,7 @@
   "AlreadyConsoleActive": "Der Konsolenmodus ist bereits aktiv.",
   "GameScreenNotConfirmed": "Der Gaming-Bildschirm wurde nicht bestätigt.",
   "RequestedModeUnavailable": "Windows konnte den angeforderten Anzeigemodus ({0}) nicht bestätigen. Wähle den aktuellen Modus oder eine andere unterstützte Auflösung und Bildwiederholrate.",
+  "CurtainsUnavailable": "Die anderen Bildschirme konnten nicht sicher abgedeckt werden. Prüfe ihre Anordnung in Windows und versuche es erneut.",
   "GameScreenDidNotTurnOn": "Der Gaming-Bildschirm wurde nicht eingeschaltet. Prüfe, ob der Fernseher eingeschaltet und der richtige HDMI-Eingang ausgewählt ist, und versuche es erneut.",
   "ActivePlaynite": "Schließe Playnite, um deine Bildschirme automatisch wiederherzustellen.",
   "ActiveXbox": "Im Xbox-Modus erfolgt die Wiederherstellung manuell: Verwende „Jetzt wiederherstellen“ oder das Menü im Infobereich.",

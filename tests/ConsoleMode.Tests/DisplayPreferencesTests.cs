@@ -107,6 +107,64 @@ public class DisplayPreferencesTests
     }
 
     [Fact]
+    public void Curtains_use_the_post_mode_layout_including_negative_coordinates_and_never_the_tv()
+    {
+        var tv = Active(Tv, "TV", 0, 0, true);
+        var left = Active("desk", "D4", -1920, 0);
+        var above = Active("side", "D3", 0, -1080);
+        var config = new AppConfig { HideMonitors = ["desk", "DESK", "off", "side", Tv] };
+        var ready = new ReadyGameScreen([tv, left, above, Screen("off", "D1", false)], tv, Rect());
+        var rects = DisplayPreferences.CurtainBounds(config, ready, name => name switch
+        {
+            "TV" => Rect(),
+            "D4" => Rect(-1920),
+            "D3" => Rect(y: -1080),
+            _ => throw new InvalidOperationException()
+        });
+        Assert.NotNull(rects);
+        Assert.Equal(2, rects.Count);
+        Assert.Contains(rects, r => r.X == -1920 && r.Y == 0);
+        Assert.Contains(rects, r => r.X == 0 && r.Y == -1080);
+    }
+
+    [Theory]
+    [InlineData(-1919, 0)] // even one pixel of overlap would cover the game
+    [InlineData(0, 0)]
+    [InlineData(1919, 1079)]
+    [InlineData(0, -1079)]
+    public void Overlapping_output_rejects_the_whole_curtain_set(int x, int y)
+    {
+        var tv = Active(Tv, "TV", 0, 0, true);
+        var ready = new ReadyGameScreen([tv, Active("desk", "D1", 1920, 0), Active("side", "D2", x, y)], tv, Rect());
+        var config = new AppConfig { HideMonitors = ["desk", "side"] };
+        Assert.Null(DisplayPreferences.CurtainBounds(config, ready, name => name switch
+        {
+            "TV" => Rect(), "D1" => Rect(1920), _ => Rect(x, y)
+        }));
+    }
+
+    [Theory]
+    [InlineData("TV", true)]
+    [InlineData("TV", false)]
+    [InlineData("D1", true)]
+    [InlineData("D1", false)]
+    public void A_screen_moving_or_disappearing_while_queued_cancels_the_curtains(string changed, bool removed)
+    {
+        var tv = Active(Tv, "TV", 0, 0, true);
+        var ready = new ReadyGameScreen([tv, Active("desk", "D1", -1920, 0)], tv, Rect());
+        var config = new AppConfig { HideMonitors = ["desk"] };
+        Assert.Null(DisplayPreferences.CurtainBounds(config, ready, name =>
+            name == changed ? removed ? null : Rect(3840) : name == "TV" ? Rect() : Rect(-1920)));
+    }
+
+    private static ScreenRect Rect(int x = 0, int y = 0) => new() { X = x, Y = y, Width = 1920, Height = 1080 };
+    private static MonitorInfo Active(string id, string name, int x, int y, bool primary = false) => new()
+    {
+        Name = name, MonitorId = id, IsActive = true, IsPrimary = primary,
+        ActiveLayout = new LayoutEntry(name, id, "", 32, 1920, 1080, 60, x, y)
+    };
+
+    [Fact]
     public void Hide_uses_only_active_unambiguous_nonprimary_devices_from_the_post_wake_list()
     {
         var tv = Screen(Tv, "D1", primary: true);

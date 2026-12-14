@@ -56,6 +56,8 @@ Si el cambio de equipo es permanente, inicia una sesión en la ventana principal
 
 También puedes restaurar en cualquier momento desde la bandeja (*Restaurar pantallas* / *Mostrar ventana*). Con las pantallas negras, **ESC** quita las cortinas.
 
+Al usar las pantallas negras, la aplicación comprueba la posición de los monitores tras cambiar la resolución y el HDR. Si una ventana negra pudiera cubrir la pantalla de juego o Windows no pudiera crearla, Console Mode cancela el inicio e intenta restaurar el escritorio.
+
 El menú de la sesión tiene dos salidas. **Volver al PC** termina la sesión y devuelve pantallas, resolución, HDR, audio y límite de FPS a como estaban; la aplicación sigue en la bandeja. **Salir de Console Mode** hace lo mismo y además cierra la aplicación, así que los atajos del mando dejan de funcionar hasta que la vuelvas a abrir. La primera vez que se abre el menú, ofrece un recorrido que explica cada opción; para verlo más tarde, pulsa **Y** (△ en PlayStation) o **F1** en el menú, o usa **Sistema → Aplicación → Recorrido del menú de sesión**.
 
 Si el televisor se desconecta **durante la sesión**, abre el menú en la pantalla disponible y vuelve al PC. Para cambiar la resolución o el HDR, vuelve a conectar la pantalla de juego y abre de nuevo el menú.

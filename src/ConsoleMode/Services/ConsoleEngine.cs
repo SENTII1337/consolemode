@@ -38,12 +38,21 @@ public sealed partial class ConsoleEngine
     /// Runs an action on the UI thread and waits for it. The black curtain windows and the
     /// Big Picture SetWinEventHook both need a thread that pumps messages; Start/Tick don't.
     /// </summary>
-    public Action<Action>? UiInvoker { get; set; }
+    internal Func<Action, bool, bool>? UiInvoker { get; set; }
 
-    private void OnUi(Action action)
+    private bool OnUi(Action action, bool cleanup = false)
     {
-        if (UiInvoker is null) action();
-        else UiInvoker(action);
+        if (UiInvoker is not null) return UiInvoker(action, cleanup);
+        action();
+        return true;
+    }
+
+    // Cleanup can outlive a temporarily blocked UI queue. Report a missed deadline
+    // to the restore steps while keeping the cleanup queued for when the UI resumes.
+    private void CleanupOnUi(Action action)
+    {
+        if (!OnUi(action, cleanup: true))
+            throw new InvalidOperationException("A interface não confirmou a restauração a tempo.");
     }
 
     /// <param name="confirmScreen">
@@ -103,7 +112,7 @@ public sealed partial class ConsoleEngine
         State.RtssLimitApplied = false;
         State.GameProfiles = [.. config.GameProfiles];
         ResetGameProfileState();
-        OnUi(NativeWindows.StopBigPictureExitWatch);
+        OnUi(NativeWindows.StopBigPictureExitWatch, cleanup: true);
 
         // Before any screen changes: Windows may reshuffle the icons once the primary moves.
         lock (_iconGate) _iconGeneration++;
@@ -197,15 +206,12 @@ public sealed partial class ConsoleEngine
         if (State.FocusWasInactive) Monitors.RememberDisplayModes(ready.Monitor);
 
         var hideNow = DisplayPreferences.ActiveToHide(saved, ready);
-        if (hideNow.Count > 0)
+        if (hideNow.Count > 0 && config.HideStrategy != "blackCurtain")
         {
             switch (config.HideStrategy)
             {
                 case "disconnect":
                     Monitors.DisableWindows(hideNow);
-                    break;
-                case "blackCurtain":
-                    ShowCurtains(hideNow);
                     break;
                 case "turnOff":
                     Monitors.DisableDdc(hideNow);
@@ -237,13 +243,17 @@ public sealed partial class ConsoleEngine
             config.AudioDeviceName, ready.Monitor.MonitorName, Environment.TickCount64);
         TickAudio();
 
-        if (confirmScreen is not null)
+        // Build curtains only after mode and HDR changes have settled, using
+        // fresh physical IDs and bounds. Earlier positions may now cover the TV.
+        var curtains = config.HideStrategy == "blackCurtain" && saved.HideMonitors.Count > 0;
+        if (confirmScreen is not null || curtains)
         {
             // HDR and HDMI changes can cause another renumbering.
             ready = RequireGameScreen(saved.FocusMonitor);
             if (mode is not null && !GameDisplayMode.Matches(ready.Monitor, mode))
                 throw MonitorService.ModeUnavailable(mode);
-            if (!confirmScreen(ready.Bounds))
+            if (curtains) ShowCurtains(saved, ready);
+            if (confirmScreen is not null && !confirmScreen(ready.Bounds))
             {
                 AppLog.Write("Start: tela de jogo não confirmada; restaurando");
                 throw new OperationCanceledException(LocalizationService.Get("GameScreenNotConfirmed"));
@@ -406,7 +416,7 @@ public sealed partial class ConsoleEngine
                 if (State.ModeLaunched) steps.Run("Steam", CloseSteamForRestore);
                 steps.Run("JoyChromium", ReturnJoyChromiumToWindow);
             }
-            steps.Run("cortinas", () => OnUi(BlackCurtain.Close));
+            steps.Run("cortinas", () => CleanupOnUi(BlackCurtain.Close));
             steps.Run("HDR", () => Video.RestoreHdr(State));
             steps.Run("VRR", Video.RestoreVrr);
             // Steam already waits for its own window. The display backend verifies
@@ -433,7 +443,7 @@ public sealed partial class ConsoleEngine
         }
         finally
         {
-            steps.Run("notificações", () => OnUi(() => FocusMode.Restore()));
+            steps.Run("notificações", () => CleanupOnUi(() => FocusMode.Restore()));
             State.RestoreInProgress = false;
             State.IsActive = false;
             State.NativeMenuSession = false;
@@ -486,7 +496,7 @@ public sealed partial class ConsoleEngine
             State.PointerBefore = null;
             // The restore above already put the screen, HDR, FPS and audio back as before the session.
             ResetGameProfileState();
-            steps.Run("monitoramento do Steam", () => OnUi(NativeWindows.StopBigPictureExitWatch));
+            steps.Run("monitoramento do Steam", () => CleanupOnUi(NativeWindows.StopBigPictureExitWatch));
             RestoreHadErrors = steps.HadError;
         }
     }
@@ -609,14 +619,14 @@ public sealed partial class ConsoleEngine
         if (journal is null)
         {
             if (DesktopRestorePending) AppLog.Write("Recuperação: diário indisponível, inválido ou com tentativas esgotadas. Cópia preservada.");
-            steps.Run("notificações", () => OnUi(() => FocusMode.Recover()));
+            steps.Run("notificações", () => CleanupOnUi(() => FocusMode.Recover()));
             steps.Run("RDR2", () => Rdr2.RequestRestore());
             steps.Run("HDR", () => Video.RestoreHdr(State));
             steps.Run("VRR", Video.RestoreVrr);
             steps.Run("RTSS", () => Rtss.Restore(State));
             if (!automatic)
             {
-                steps.Run("cortinas", () => OnUi(BlackCurtain.Close));
+                steps.Run("cortinas", () => CleanupOnUi(BlackCurtain.Close));
                 steps.Run("sobreposição", Rtss.StopOverlay);
             }
             RestoreHadErrors = steps.HadError;
@@ -643,19 +653,16 @@ public sealed partial class ConsoleEngine
 
     public void RequestExit() => State.ShouldExit = true;
 
-    private void ShowCurtains(IReadOnlyList<string> names)
+    private void ShowCurtains(AppConfig saved, ReadyGameScreen ready)
     {
-        var rects = new List<ScreenRect>();
-        foreach (var name in names)
+        var covered = false;
+        var completed = OnUi(() =>
         {
-            var bounds = DisplayScreens.GetBounds(name);
-            if (bounds is not null) rects.Add(bounds);
-        }
-        OnUi(() =>
-        {
-            BlackCurtain.Close();
-            if (rects.Count > 0) BlackCurtain.Show(rects, RequestExit);
+            var rects = DisplayPreferences.CurtainBounds(saved, ready, DisplayScreens.GetBounds);
+            covered = rects is not null && (rects.Count == 0 || BlackCurtain.Show(rects, RequestExit));
         });
+        if (!completed || !covered)
+            throw new InvalidOperationException(LocalizationService.Get("CurtainsUnavailable"));
     }
 
     /// <summary>

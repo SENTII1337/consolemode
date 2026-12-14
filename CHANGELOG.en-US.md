@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Fixed black screen creation on Windows. The app checks positions after resolution and HDR changes and cancels delayed setup actions while keeping desktop cleanup queued. (PR pending)
+
 - Startup and refresh discover audio, Playnite and RTSS alongside the display scan, after interrupted-session recovery completes. (PR pending)
 
 - Automatic TV audio selection skips recognizable gamepad speakers. The session menu reads volume directly from the default device, and a pending switch uses the current Windows endpoint even if names are duplicated. (PR pending)

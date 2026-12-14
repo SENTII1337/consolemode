@@ -14,7 +14,7 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuLauncherInvalid"));
         CustomApp.RequireAvailable(config);
 
-        OnUi(NativeWindows.StopBigPictureExitWatch);
+        OnUi(NativeWindows.StopBigPictureExitWatch, cleanup: true);
         if (!ConsoleMenuSession.TryBeginLauncher(State, config.FullscreenMode))
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         try
@@ -33,7 +33,7 @@ public sealed partial class ConsoleEngine
     public void ReturnToConsoleMenu()
     {
         if (!State.IsActive || !State.NativeMenuSession) return;
-        OnUi(NativeWindows.StopBigPictureExitWatch);
+        OnUi(NativeWindows.StopBigPictureExitWatch, cleanup: true);
         NativeWindows.ConsumeBigPictureExitRequest();
         if (!ConsoleMenuSession.TryReturnToMenu(State)) return;
         if (State.RunningGame.IsProgram)

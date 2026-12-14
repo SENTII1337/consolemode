@@ -1474,3 +1474,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 - [ ] Abrir o aplicativo com uma instalação personalizada de Playnite e RTSS. Atualizar as telas e conferir dispositivos de áudio, limite de FPS, seleções de monitor e disponibilidade dos iniciadores.
 - [ ] Reabrir com uma restauração pendente em perfil de teste. Confirmar que os dispositivos correspondem ao estado após a recuperação e que o início automático aguarda a conclusão da leitura.
+
+### Cortinas pretas e fila da interface
+
+- [ ] Executar a sessão com a TV em 4K e monitores à esquerda e acima dela. Selecionar a cortina preta e uma resolução diferente. Confirmar que apenas os monitores escolhidos ficam pretos e que a confirmação continua visível na TV.
+- [ ] Encerrar por Esc, pela bandeja e pelo menu da sessão. Fechar uma cortina com Alt+F4 antes de sair e confirmar que nenhuma janela de outro aplicativo é afetada.
+- [ ] Em ambiente de teste, atrasar a fila da interface durante a criação das cortinas por mais de dez segundos. Ao voltar, não deve surgir uma nova cortina nem iniciar um monitoramento antigo. A limpeza de uma sessão anterior deve continuar na fila.

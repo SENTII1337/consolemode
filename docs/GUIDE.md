@@ -60,6 +60,8 @@ When several processes look like the game, enter its executable name in **Proces
 
 You can also restore anytime from the tray (*Restore setup* / *Show window*). With black overlays, **ESC** dismisses the curtains.
 
+The black screen option checks the monitor layout again after switching resolution and HDR. If a black window could cover the game display or Windows cannot create it, Console Mode cancels the start and attempts to restore the desktop.
+
 The session menu has two ways out. **Back to the PC** ends the session and puts screens, resolution, HDR, audio and the FPS limit back as they were; the app stays in the tray. **Exit Console Mode** does the same and then closes the app, so the controller shortcuts stop until you open it again. The first time the menu opens, it offers a tour that explains each option; to see it later, press **Y** (△ on PlayStation) or **F1** in the menu, or use **System → App → Session menu tour**.
 
 If the TV disconnects **during a session**, open the menu on the remaining display and choose **Back to the PC**. Resolution and HDR stay unavailable until you reconnect the game display and reopen the menu.

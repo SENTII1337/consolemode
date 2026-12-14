@@ -163,7 +163,7 @@ public partial class MainViewModel : ObservableObject
 
     private async Task InitializeCoreAsync(ConfigRead initial, bool interactive)
     {
-        Engine.UiInvoker = RunOnUi;
+        Engine.UiInvoker = TryRunOnUi;
         IsLoading = true;
         // A session that never got to its restore (the app died, the PC lost power): undo it before anything else.
         var recovered = false;
@@ -1052,8 +1052,6 @@ public partial class MainViewModel : ObservableObject
         _loopCts?.Dispose();
         _loopCts = null;
     }
-
-    private void RunOnUi(Action action) => TryRunOnUi(action, keepQueued: true);
 
     private bool TryRunOnUi(Action action, bool keepQueued = false)
     {

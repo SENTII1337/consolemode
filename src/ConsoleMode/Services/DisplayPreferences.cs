@@ -66,7 +66,10 @@ internal static class DisplayPreferences
     }
 
     /// <summary>Never send an absent ID, a recycled number or a clone to a hide operation.</summary>
-    internal static List<string> ActiveToHide(AppConfig pinned, ReadyGameScreen ready)
+    internal static List<string> ActiveToHide(AppConfig pinned, ReadyGameScreen ready) =>
+        [.. HiddenScreens(pinned, ready).Select(screen => screen.Name)];
+
+    private static IEnumerable<MonitorInfo> HiddenScreens(AppConfig pinned, ReadyGameScreen ready)
     {
         var names = new HashSet<string>(Names);
         foreach (var id in pinned.HideMonitors)
@@ -74,8 +77,24 @@ internal static class DisplayPreferences
             var screen = GameScreenReadiness.Unique(ready.Screens, id);
             if (screen is not { IsActive: true } || screen.IsPrimary || Names.Equals(screen.Name, ready.Monitor.Name)
                 || !Names.Equals(screen.StableId, id)) continue;
-            names.Add(screen.Name);
+            if (names.Add(screen.Name)) yield return screen;
         }
-        return [.. names];
+    }
+
+    /// <summary>Validate the whole layout before creating the first topmost window.
+    /// A resolution or HDR change may have moved the TV since the initial enumeration.</summary>
+    internal static List<ScreenRect>? CurtainBounds(AppConfig pinned, ReadyGameScreen ready,
+        Func<string, ScreenRect?> bounds)
+    {
+        if (GameScreenReadiness.VerifiedBounds(ready.Monitor, bounds) is not { } focus) return null;
+        var rects = new List<ScreenRect>();
+        foreach (var screen in HiddenScreens(pinned, ready))
+        {
+            if (GameScreenReadiness.VerifiedBounds(screen, bounds) is not { } rect) return null;
+            if (rect.X < (long)focus.X + focus.Width && focus.X < (long)rect.X + rect.Width
+                && rect.Y < (long)focus.Y + focus.Height && focus.Y < (long)rect.Y + rect.Height) return null;
+            rects.Add(rect);
+        }
+        return rects;
     }
 }
