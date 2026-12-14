@@ -8,20 +8,29 @@ internal sealed class SessionRecovery(string journalPath, params string[] snapsh
 {
     public bool Pending { get; private set; }
 
-    private string? Read()
+    private FileStream? Open()
     {
         Pending = true; // An access error is not proof that the old session is gone.
-        try { return File.ReadAllText(journalPath); }
+        try { return File.OpenRead(journalPath); }
         catch (FileNotFoundException) { Pending = false; return null; }
         catch (DirectoryNotFoundException) { Pending = false; return null; }
     }
 
-    public bool CanStart() => Read() is null;
+    public bool CanStart()
+    {
+        using var file = Open();
+        return file is null;
+    }
     public void BeginRestore() => Pending = true;
 
     public SessionJournal? Prepare(bool automatic)
     {
-        var journal = SessionJournal.Parse(Read());
+        SessionJournal? journal;
+        using (var file = Open())
+        {
+            if (file is null || file.Length > RecoveryFile.JournalBytes) return null;
+            journal = SessionJournal.Parse(RecoveryFile.ReadText(file, RecoveryFile.JournalBytes));
+        }
         if (journal is null || journal.StartedAt == default || string.IsNullOrWhiteSpace(journal.FullscreenMode)
             || journal.RecoveryAttempts < 0 || journal.DesktopIcons?.Any(icon => string.IsNullOrEmpty(icon.Name)) == true)
             return null;
@@ -45,7 +54,7 @@ internal sealed class SessionRecovery(string journalPath, params string[] snapsh
 
     public string? Archive()
     {
-        if (Read() is null) return null;
+        if (CanStart()) return null;
         var folder = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(journalPath))!,
             "recovery-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);

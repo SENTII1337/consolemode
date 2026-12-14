@@ -34,7 +34,7 @@ internal sealed class HdrSession(string path, Func<IReadOnlyList<HdrDisplay>> ac
                 if (_original is null)
                 {
                     var backup = new Backup(Owner, target.DevicePath, current);
-                    AtomicFile.WriteText(path, JsonSerializer.Serialize(backup), overwrite: false);
+                    RecoveryFile.WriteText(path, JsonSerializer.Serialize(backup), overwrite: false);
                     _original = backup;
                 }
                 writeAndVerify(target, enabled);
@@ -53,7 +53,7 @@ internal sealed class HdrSession(string path, Func<IReadOnlyList<HdrDisplay>> ac
     private void RestoreCore()
     {
         if (_original is null && !File.Exists(path)) return;
-        var backup = _original ?? JsonSerializer.Deserialize<Backup>(File.ReadAllText(path));
+        var backup = _original ?? JsonSerializer.Deserialize<Backup>(RecoveryFile.ReadText(path));
         if (backup is null || backup.Owner != Owner || string.IsNullOrWhiteSpace(backup.DevicePath))
             throw new InvalidDataException("Cópia de HDR inválida.");
         var target = Resolve(null, backup.DevicePath);

@@ -95,7 +95,7 @@ public sealed class FocusModeSession(string journalPath, IFocusModeProfile profi
 
     private ProfileBackup ReadBackup()
     {
-        var backup = JsonSerializer.Deserialize<ProfileBackup>(File.ReadAllText(_journalPath), Options);
+        var backup = JsonSerializer.Deserialize<ProfileBackup>(RecoveryFile.ReadText(_journalPath), Options);
         if (backup is null || backup.Version != 1 || backup.Owner != "ConsoleMode.FocusMode"
             || !FocusModeProfiles.IsKnown(backup.OriginalProfile)
             || backup.OriginalProfile == FocusModeProfiles.AlarmsOnly
@@ -105,7 +105,7 @@ public sealed class FocusModeSession(string journalPath, IFocusModeProfile profi
     }
 
     private void WriteBackup(ProfileBackup backup) =>
-        AtomicFile.WriteText(_journalPath, JsonSerializer.Serialize(backup, Options), overwrite: false);
+        RecoveryFile.WriteText(_journalPath, JsonSerializer.Serialize(backup, Options), overwrite: false);
 
     private sealed class ProfileBackup
     {

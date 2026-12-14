@@ -12,7 +12,7 @@ public sealed class MonitorService
     private List<MonitorInfo>? _cache;
     private readonly Dictionary<string, NativeWindows.DisplayModeInfo[]> _rawModes = new(StringComparer.OrdinalIgnoreCase);
     private readonly DisplayModeCacheStore _modeStore = new(AppPaths.MonitorModesCacheFile,
-        path => File.Exists(path) ? File.ReadAllText(path) : null,
+        path => File.Exists(path) ? RecoveryFile.ReadText(path, RecoveryFile.JournalBytes) : null,
         (path, text) => AtomicFile.WriteText(path, text, flushToDisk: false),
         ex => AppLog.Write($"Modos: cache indisponível ({ex.GetType().Name})"));
     private readonly Dictionary<string, List<DisplayModeOption>> _modesCache = new(StringComparer.OrdinalIgnoreCase);
@@ -67,7 +67,7 @@ public sealed class MonitorService
         {
             if (attempt > 0) Thread.Sleep(250);
             if (DesktopSnapshot.Capture(CurrentLayout()) is not { } desktop) continue;
-            AtomicFile.WriteText(AppPaths.BackupMonitorConfig, DisplayIdentity.FormatLayout(desktop.Entries));
+            RecoveryFile.WriteText(AppPaths.BackupMonitorConfig, DisplayIdentity.FormatLayout(desktop.Entries), RecoveryFile.LayoutBytes);
             return desktop;
         }
         throw new InvalidOperationException(LocalizationService.Get("DesktopSnapshotUnavailable"));
@@ -75,7 +75,7 @@ public sealed class MonitorService
 
     public void SaveBackupMeta(MonitorBackupMeta meta)
     {
-        AtomicFile.WriteText(AppPaths.BackupMonitorMeta, JsonSerializer.Serialize(meta, JsonUtil.Options));
+        RecoveryFile.WriteText(AppPaths.BackupMonitorMeta, JsonSerializer.Serialize(meta, JsonUtil.Options));
     }
 
     public MonitorRestoreContext GetRestoreContext(ConsoleRuntimeState state)
@@ -92,7 +92,7 @@ public sealed class MonitorService
         if (!File.Exists(AppPaths.BackupMonitorMeta)) return ctx;
         try
         {
-            var meta = JsonSerializer.Deserialize<MonitorBackupMeta>(File.ReadAllText(AppPaths.BackupMonitorMeta), JsonUtil.Options);
+            var meta = JsonSerializer.Deserialize<MonitorBackupMeta>(RecoveryFile.ReadText(AppPaths.BackupMonitorMeta), JsonUtil.Options);
             if (meta is null) return ctx;
             if (!string.IsNullOrWhiteSpace(meta.OriginalPrimary)) ctx.OriginalPrimary = meta.OriginalPrimary;
             ctx.FocusWasInactive = meta.FocusWasInactive;
@@ -353,7 +353,8 @@ public sealed class MonitorService
 
 
     private static Dictionary<string, Dictionary<string, string>> GetBackupMonitorSpecs(string path) =>
-        DisplayIdentity.ParseLayout(File.ReadAllLines(path));
+        DisplayIdentity.ParseLayout(RecoveryFile.ReadText(path, RecoveryFile.LayoutBytes).Split(
+            ['\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
 
     private static bool IsBackupSpecActive(Dictionary<string, string> spec)
     {

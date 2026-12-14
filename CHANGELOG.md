@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Arquivos de recuperação grandes ou danificados deixam de forçar uma leitura completa na inicialização. Um diário de sessão acima do limite fica disponível para arquivamento e impede uma nova sessão até a revisão. (PR pendente)
+
 - Enquanto o RDR2 permanece aberto após a sessão, o Console Mode registra uma única vez a restauração pendente de vídeo e espera o jogo fechar. Erros repetidos no arquivo espaçam as novas tentativas. (PR pendente)
 
 ## [1.7.2]

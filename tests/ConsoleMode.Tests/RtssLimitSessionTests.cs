@@ -145,6 +145,17 @@ public sealed class RtssLimitSessionTests : IDisposable
     }
 
     [Fact]
+    public void An_oversized_backup_never_starts_rtss_or_changes_the_limit()
+    {
+        using (var stream = File.Create(Backup)) stream.SetLength(RecoveryFile.StateBytes + 1);
+        var session = new RtssLimitSession(Backup, () => throw new Exception("unexpected start"), Cli);
+        Assert.Throws<RecoveryFile.TooLargeException>(() => session.Restore(_state));
+        Assert.True(session.RestorePending);
+        Assert.Equal(0, _writes);
+        Assert.Equal(RecoveryFile.StateBytes + 1, new FileInfo(Backup).Length);
+    }
+
+    [Fact]
     public void An_unavailable_helper_or_unconfirmed_write_can_be_retried()
     {
         var session = NewSession();

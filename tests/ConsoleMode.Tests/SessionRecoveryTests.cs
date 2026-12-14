@@ -95,6 +95,33 @@ public sealed class SessionRecoveryTests : IDisposable
     }
 
     [Fact]
+    public void Oversized_journal_blocks_new_sessions_but_can_be_archived_without_loading_it()
+    {
+        var size = RecoveryFile.JournalBytes + 1;
+        using (var file = File.Create(Journal)) file.SetLength(size);
+        var recovery = new SessionRecovery(Journal, Layout);
+        Assert.False(recovery.CanStart());
+        Assert.Null(recovery.Prepare(true));
+        Assert.Null(recovery.Prepare(false));
+        Assert.True(recovery.Pending);
+        var archive = recovery.Archive()!;
+        Assert.Equal(size, new FileInfo(Path.Combine(archive, "session.json")).Length);
+        Assert.True(recovery.CanStart());
+    }
+
+    [Fact]
+    public void Recovery_limits_are_in_bytes_and_a_failed_replacement_preserves_the_original()
+    {
+        const string text = "Zażółć";
+        var size = System.Text.Encoding.UTF8.GetByteCount(text);
+        RecoveryFile.WriteText(Journal, text, size);
+        Assert.Equal(text, RecoveryFile.ReadText(Journal, size));
+        Assert.Throws<RecoveryFile.TooLargeException>(() => RecoveryFile.ReadText(Journal, size - 1));
+        Assert.Throws<RecoveryFile.TooLargeException>(() => RecoveryFile.WriteText(Journal, text + "!", size));
+        Assert.Equal(text, File.ReadAllText(Journal));
+    }
+
+    [Fact]
     public void An_unreadable_journal_is_not_the_same_as_a_clean_start()
     {
         Directory.CreateDirectory(Journal);

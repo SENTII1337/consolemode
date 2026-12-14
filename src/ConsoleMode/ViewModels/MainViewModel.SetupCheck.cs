@@ -29,7 +29,7 @@ public partial class MainViewModel
                     "Rockstar Games", "Red Dead Redemption 2", "Settings", "system.xml");
                 try
                 {
-                    _ = Rdr2VideoSettings.CaptureVideo(File.ReadAllText(path));
+                    _ = Rdr2VideoSettings.CaptureVideo(Rdr2DisplaySync.ReadVideoFile(path));
                     lines.Add(LocalizationService.Get("SetupCheckRdr2Ready"));
                 }
                 catch (FileNotFoundException) { lines.Add(LocalizationService.Get("Rdr2SettingsMissing")); }

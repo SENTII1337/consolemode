@@ -56,14 +56,16 @@ public sealed class SessionJournal
         catch (JsonException) { return null; }
     }
 
-    public static SessionJournal? Read(string path) => File.Exists(path) ? Parse(File.ReadAllText(path)) : null;
+    public static SessionJournal? Read(string path) => File.Exists(path)
+        ? Parse(RecoveryFile.ReadText(path, RecoveryFile.JournalBytes)) : null;
 
     /// <summary>
     /// Written next to it and flushed to the disk, then renamed over it, so the journal is never truncated in place:
     /// an app crash halfway through leaves the previous journal whole. On a power cut Windows doesn't promise the
     /// rename itself. A broken journal is kept for explicit archiving instead of being applied at startup.
     /// </summary>
-    public static void Write(string path, SessionJournal journal) => AtomicFile.WriteText(path, Serialize(journal));
+    public static void Write(string path, SessionJournal journal) =>
+        RecoveryFile.WriteText(path, Serialize(journal), RecoveryFile.JournalBytes);
 
     public static void Delete(string path)
     {

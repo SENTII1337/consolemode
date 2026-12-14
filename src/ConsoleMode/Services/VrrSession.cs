@@ -28,7 +28,7 @@ internal sealed class VrrSession(string path, Func<string?> read, Action<string?
             var original = current is null ? Original.MissingValue
                 : flag is null ? Original.Unspecified : Original.Disabled;
             var next = flag is { } existing ? SetDigit(current!, existing, '1') : $"{Key}=1;{current}";
-            AtomicFile.WriteText(path, JsonSerializer.Serialize(new Backup(Owner, original)), overwrite: false);
+            RecoveryFile.WriteText(path, JsonSerializer.Serialize(new Backup(Owner, original)), overwrite: false);
             replace(current, next);
             if (FindFlag(read()) is not { Enabled: true }) throw new IOException("VRR não confirmado.");
         }
@@ -42,7 +42,7 @@ internal sealed class VrrSession(string path, Func<string?> read, Action<string?
     private void RestoreCore()
     {
         if (!File.Exists(path)) return;
-        var backup = JsonSerializer.Deserialize<Backup>(File.ReadAllText(path));
+        var backup = JsonSerializer.Deserialize<Backup>(RecoveryFile.ReadText(path));
         if (backup is null || backup.Owner != Owner || !Enum.IsDefined(backup.State))
             throw new InvalidDataException("Cópia de VRR inválida.");
 

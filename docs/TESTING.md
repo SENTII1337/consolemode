@@ -1423,3 +1423,8 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Voltar ao PC com o jogo aberto. Confirmar que o arquivo de recuperação marca a restauração pendente uma vez, sem alterar a data de gravação a cada dois segundos.
 - [ ] Fechar o jogo e confirmar que o vídeo do PC volta, mantendo as outras opções gráficas. Repetir depois de reiniciar o Console Mode enquanto o jogo ainda está aberto.
 - [ ] Com o arquivo da pasta de testes bloqueado, confirmar tentativas espaçadas. Desbloquear e verificar a conclusão automática. Iniciar outra sessão e conferir que uma tentativa antiga não altera a nova sessão.
+
+### Limites dos arquivos de recuperação
+
+- [ ] Em uma cópia portátil de teste, usar um session.json com mais de 8 MiB. Confirmar que o aplicativo abre, mostra o aviso de restauração e exige uma escolha antes de iniciar outra sessão.
+- [ ] Selecionar o uso da área de trabalho atual e verificar que o diário original permanece intacto na pasta recovery. Conferir também o aviso de RTSS com uma cópia de teste acima de 64 KiB.

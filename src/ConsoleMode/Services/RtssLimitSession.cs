@@ -28,7 +28,7 @@ internal sealed class RtssLimitSession(string path, Func<bool> ensureReady, Func
             if (SessionMenuMath.NeedsRtssBackup(state.RtssLimitApplied) && state.RtssBackup is null)
             {
                 var original = ReadCurrent();
-                AtomicFile.WriteText(path, JsonSerializer.Serialize(original, Options), overwrite: false);
+                RecoveryFile.WriteText(path, JsonSerializer.Serialize(original, Options), overwrite: false);
                 state.RtssBackup = original;
             }
 
@@ -52,7 +52,7 @@ internal sealed class RtssLimitSession(string path, Func<bool> ensureReady, Func
                 return;
             }
             RestorePending = true;
-            var original = state.RtssBackup ?? JsonSerializer.Deserialize<RtssBackup>(File.ReadAllText(path), Options);
+            var original = state.RtssBackup ?? JsonSerializer.Deserialize<RtssBackup>(RecoveryFile.ReadText(path), Options);
             if (original is null || original.FramerateLimit < 0)
                 throw new InvalidDataException("Cópia do RTSS inválida.");
             if (!ensureReady()) throw new InvalidOperationException("RTSS indisponível.");

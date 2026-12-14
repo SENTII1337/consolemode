@@ -218,6 +218,25 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
     }
 
     [Fact]
+    public void An_oversized_game_file_blocks_start_and_keeps_a_previous_backup_retryable()
+    {
+        var sync = Create();
+        using (var file = File.Create(Settings)) file.SetLength(RecoveryFile.JournalBytes + 1);
+        Assert.Equal("Rdr2SettingsInvalid", Assert.Throws<Rdr2SettingsException>(sync.ValidateForStart).MessageKey);
+        Assert.False(File.Exists(Journal));
+        File.WriteAllText(Settings, PcSettings);
+        sync.Prepare(3840, 2160, 120);
+        var prepared = File.ReadAllText(Settings);
+        using (var file = File.Create(Settings)) file.SetLength(RecoveryFile.JournalBytes + 1);
+        Assert.Throws<Rdr2SettingsException>(() => sync.RequestRestore());
+        Assert.True(sync.IsRestorePending);
+        Assert.Equal(RecoveryFile.JournalBytes + 1, new FileInfo(Settings).Length);
+        File.WriteAllText(Settings, prepared);
+        Assert.True(sync.TryPendingRestore());
+        Assert.Equal("1920", VideoValue("screenWidth"));
+    }
+
+    [Fact]
     public void Missing_settings_and_corrupt_video_do_not_create_backups()
     {
         File.Delete(Settings);
