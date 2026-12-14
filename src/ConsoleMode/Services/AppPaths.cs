@@ -86,19 +86,7 @@ public static class AppPaths
         DataDir = ResolveDataDir(ExeDir);
         ToolsDir = Path.Combine(DataDir, "tools");
         Directory.CreateDirectory(DataDir);
-        Directory.CreateDirectory(ToolsDir);
-
-        EmbeddedFiles.ExtractTools(ToolsDir);
-        EmbeddedFiles.ExtractIcon(Path.Combine(DataDir, "icon.ico"));
-
-        var rtssBeside = Path.Combine(ExeDir, "rtss-cli.exe");
-        var rtssDest = Path.Combine(ToolsDir, "rtss-cli.exe");
-        if (!File.Exists(rtssDest) && File.Exists(rtssBeside))
-        {
-            try { File.Copy(rtssBeside, rtssDest, true); } catch { /* ignore */ }
-        }
-
-        RtssCliPath = FirstExisting(Path.Combine(ToolsDir, "rtss-cli.exe"), Path.Combine(ExeDir, "rtss-cli.exe"));
+        RtssCliPath = EmbeddedFiles.ResolveRtssCli(ToolsDir, ExeDir);
 
         ConfigPath = Path.Combine(DataDir, "config.json");
         BackupMonitorConfig = Path.Combine(DataDir, "backup_monitores.cfg");
@@ -108,8 +96,7 @@ public static class AppPaths
         BackupRtssFpsFile = Path.Combine(DataDir, "backup_rtss_fps.json");
         MonitorModesCacheFile = Path.Combine(DataDir, "monitor_modes_cache.json");
 
-        IconPath = FirstExisting(
-            Path.Combine(DataDir, "icon.ico"),
+        IconPath = EmbeddedFiles.ExtractIcon(Path.Combine(DataDir, "icon.ico")) ?? FirstExisting(
             Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"),
             Path.Combine(ExeDir, "assets", "icon.ico"),
             Path.Combine(ExeDir, "icon.ico"));
@@ -123,7 +110,7 @@ public static class AppPaths
         }
     }
 
-    public static bool HasRtssCli => File.Exists(RtssCliPath);
+    public static bool HasRtssCli => EmbeddedFiles.IsVerifiedCli(RtssCliPath);
 
     private static string FirstExisting(params string[] paths)
     {

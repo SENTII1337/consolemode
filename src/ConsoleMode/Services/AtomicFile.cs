@@ -7,6 +7,10 @@ namespace ConsoleMode.Services;
 internal static class AtomicFile
 {
     public static void WriteText(string path, string text, bool flushToDisk = true,
+        string? backupPath = null, bool overwrite = true) =>
+        Write(path, stream => stream.Write(Encoding.UTF8.GetBytes(text)), flushToDisk, backupPath, overwrite);
+
+    internal static void Write(string path, Action<Stream> write, bool flushToDisk = true,
         string? backupPath = null, bool overwrite = true)
     {
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -16,7 +20,7 @@ internal static class AtomicFile
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 created = true;
-                stream.Write(Encoding.UTF8.GetBytes(text));
+                write(stream);
                 if (flushToDisk) stream.Flush(flushToDisk: true);
             }
 

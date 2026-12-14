@@ -79,7 +79,7 @@ public sealed class RtssService
 
     private RtssLimitSession? _limits;
     private RtssLimitSession Limits => _limits ??= new RtssLimitSession(AppPaths.BackupRtssFpsFile,
-        () => IsReady && EnsureRunning(), args => ProcessRunner.RunCapture(AppPaths.RtssCliPath, args));
+        () => IsReady && EnsureRunning(), args => EmbeddedFiles.RunCli(AppPaths.RtssCliPath, args));
 
     public bool RestorePending => Limits.RestorePending;
 

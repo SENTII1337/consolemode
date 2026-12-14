@@ -107,9 +107,7 @@ Write-Host "Versao: $Version"
 
 New-Item -ItemType Directory -Path $embedDir, $distDir -Force | Out-Null
 
-if (-not $SkipTools) {
-    & (Join-Path $PSScriptRoot "Get-RtssCli.ps1") -TargetDir $embedDir
-}
+& (Join-Path $PSScriptRoot "Get-RtssCli.ps1") -TargetDir $embedDir -Offline:$SkipTools
 
 function Invoke-Publish([string]$OutDir, [bool]$SingleFile) {
     $OutDir = Assert-PublishOutput $OutDir

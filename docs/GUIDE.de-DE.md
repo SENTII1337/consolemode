@@ -169,6 +169,8 @@ Console Mode kann die Windows-Einstellung zur VRR-Optimierung umschalten. Für b
 
 Unter **System → Optionale Extras** kannst du RTSS erkennen lassen oder die Installation über WinGet bestätigen. Schlägt die Installation fehl, kannst du Guru3D öffnen. Wähle nach der manuellen Installation **Erneut prüfen** oder die signierte `RTSS.exe`. Ohne `rtss-cli` funktioniert der FPS-Zähler, aber das FPS-Limit ist deaktiviert.
 
+Console Mode prüft `rtss-cli` vor der Ausführung. Starte die App neu, damit sie eine beschädigte Kopie aus dem mitgelieferten Paket wiederherstellt. Die vorherige Kopie bleibt mit `.bak-` im Namen im Ordner `tools` erhalten.
+
 Wenn das Limit nicht wiederhergestellt wurde, prüfe RTSS und wähle **Konfiguration wiederherstellen** im Infobereich. Console Mode behält `backup_rtss_fps.json`, bis das Limit und der Ein/Aus-Status bestätigt sind. Beim nächsten Start versucht die App es erneut.
 
 Begrenzt die Bildrate global, solange der Konsolenmodus läuft (praktisch bei einem 60-Hz-Fernseher). Dafür muss RTSS installiert sein und laufen. Beim Beenden wird die vorherige Begrenzung wiederhergestellt.

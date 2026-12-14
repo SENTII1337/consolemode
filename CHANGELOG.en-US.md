@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The FPS limiter verifies the bundled rtss-cli helper before execution. Startup recovers damaged copies of the helper and tray icon, keeping the replaced files as backups. (PR pending)
+
 - Starting in the tray or opening the session menu directly now defers the Home interface and its backdrop until you first show the main window. The opening animation still runs on a regular launch. (PR pending)
 
 - The session journal now contains the original display layout and primary monitor together. Recovery can still find the right desktop if separate backup files go missing or belong to an older session. (PR pending)

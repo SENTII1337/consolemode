@@ -1444,3 +1444,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Iniciar com `--tray`. Abrir e fechar a prévia pelo atalho sem exibir a janela principal. Em seguida, abrir pela bandeja e conferir os aplicativos, o idioma configurado e o foco do controle.
 - [ ] Alternar entre janela e tela cheia, ocultar e reabrir três vezes. Verificar barra de título, relógio, ações únicas do controle e alinhamento em 1080p e 4K com escalas diferentes.
 - [ ] Iniciar normalmente com e sem animação. Testar `--start` com o menu nativo na TV e com configuração incompleta, que deve abrir a janela sem iniciar o jogo. Conferir o retorno à área de trabalho.
+
+### Integridade do auxiliar do RTSS
+
+- [ ] Em uma cópia portátil de teste com o aplicativo fechado, truncar `ConsoleMode_Data/tools/rtss-cli.exe`. Reabrir e conferir a restauração do SHA-256 indicado em `src/ConsoleMode/Assets/rtss-cli.sha256`. Verificar a cópia anterior com sufixo `.bak-…` e a ausência de regravações em um segundo início.
+- [ ] Testar com o arquivo bloqueado e com uma cópia que tenha o mesmo tamanho e bytes diferentes. O aplicativo deve abrir, sem executar uma cópia inválida. Sem o auxiliar, testar o contador de FPS e a restauração pendente assim que o auxiliar voltar.
+- [ ] Numa pasta de teste, executar `build/Get-RtssCli.ps1 -TargetDir <pasta>` e repetir com `-Offline`. Corromper apenas o arquivo de teste e conferir que ambos os comandos recusam o cache sem substituir seu conteúdo.

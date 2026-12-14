@@ -18,6 +18,9 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../../src/ConsoleMode/Services/EmbeddedFiles.cs" Link="EmbeddedFiles.cs" />
+    <EmbeddedResource Include="../../src/ConsoleMode/Assets/rtss-cli.sha256" LogicalName="ConsoleMode.Tools.rtss-cli.sha256" />
+    <EmbeddedResource Include="../../assets/icon.ico" LogicalName="ConsoleMode.Assets.icon.ico" />
     <Compile Include="../../src/ConsoleMode/Services/UpdateIntegrity.cs" Link="UpdateIntegrity.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ReleaseAsset.cs" Link="ReleaseAsset.cs" />
     <Compile Include="../../src/ConsoleMode/Services/StagedDownload.cs" Link="StagedDownload.cs" />
