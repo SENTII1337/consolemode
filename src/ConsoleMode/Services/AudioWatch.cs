@@ -43,7 +43,10 @@ internal sealed class AudioWatch
         if (read() is not { } current) return null;
         var device = _target is null ? PickAutomatic(current, fallback) : current.Find(_target)?.Device;
         if (device is not { IsActive: true }) return null;
-        if (!(_target is null && device.IsDefault) && !switchOutput(device.FriendlyId))
+        // Use the native endpoint from this exact poll. Another thread can refresh the
+        // settings cache while a disconnected output's friendly name is being reused.
+        var endpoint = current.Find(device.FriendlyId)!.Value.Id;
+        if (!(_target is null && device.IsDefault) && !switchOutput(endpoint))
         {
             if (++_failures >= 3) _next = now + 30000;
             return null;
@@ -59,6 +62,9 @@ internal sealed class AudioWatch
         foreach (var device in current.Devices)
         {
             if (!device.IsActive) continue;
+            // Connecting a pad often adds its speaker before HDMI wakes. A fixed
+            // target and the manual picker may still select the controller explicitly.
+            if (IsControllerOutput(device.Name)) continue;
             if (_initial!.Contains(device.FriendlyId))
             {
                 if (fallback && existing is null && AudioNaming.BelongsToScreen(device.Name, _screen))
@@ -72,6 +78,13 @@ internal sealed class AudioWatch
         }
         return best ?? existing;
     }
+
+    private static bool IsControllerOutput(string name) =>
+        name.Contains("DualSense", StringComparison.OrdinalIgnoreCase)
+        || name.Contains("DualShock", StringComparison.OrdinalIgnoreCase)
+        || name.Contains("Wireless Controller", StringComparison.OrdinalIgnoreCase)
+        || name.Contains("Xbox", StringComparison.OrdinalIgnoreCase)
+            && name.Contains("Controller", StringComparison.OrdinalIgnoreCase);
 
     private static int Score(AudioDevice device, string? hint, string? screen)
     {

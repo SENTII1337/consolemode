@@ -230,3 +230,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Uruchamiać licznik FPS równolegle ze startem launchera, przerywać oczekiwanie po zmianie stylu lub wyjściu z sesji i zachować kolejność zapisu kopii oraz ustawiania limitu RTSS.
 
 - [x] Odświeżać pozycję TV przy powrocie z launchera i otwieraniu menu z zasobnika. Przy utracie TV udostępnić powrót do pulpitu na ekranie głównym. Wycofywać spóźnione żądania po zmianie menu i przywracaniu.
+
+- [x] Odfiltrować typowe głośniki padów przy automatycznym wyborze dźwięku TV, używać bieżącego identyfikatora wyjścia i pobierać głośność bez odczytu całej listy. W teście 500 odczytów liczba uchwytów procesu po każdej setce wynosiła 524.

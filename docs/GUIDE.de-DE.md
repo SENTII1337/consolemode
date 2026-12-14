@@ -202,6 +202,8 @@ Prüfe, ob der gewünschte Ausgang in Windows verfügbar ist. Console Mode merkt
 
 Vor dem Aufwecken des Fernsehers speichert Console Mode die Windows-Standardausgänge für Konsole, Multimedia und Anrufe getrennt. Falls ein vorheriges Gerät getrennt wurde, schließe es wieder an und stelle die Konfiguration über das Infobereichssymbol erneut her.
 
+Die automatische Auswahl des TV-Tons überspringt Ausgänge, deren Name auf einen Controller-Lautsprecher hinweist. Um den Ton über einen Controller auszugeben, wähle seinen Audioausgang von Hand aus.
+
 ### Der Controller wird erkannt, tut aber nichts (DualSense / DualShock)
 
 Öffne **System → Tastenkombination, Hilfe und Daten → Controller testen**: Dort siehst du live, was Windows von jedem Controller empfängt. Bleibt die Anzeige leer, während du Tasten drückst, fängt höchstwahrscheinlich Steam den Controller ab (läuft Steam mit PlayStation-Unterstützung in Steam Input, macht es ihn auf dem Desktop zu Tastatur/Maus). Schließe Steam oder schalte die PlayStation-Unterstützung in Steam Input aus und teste erneut. Zeigt die Anzeige immer noch nichts, verwende **Diagnosedaten kopieren** und füge sie in das Feedbackformular ein.

@@ -863,7 +863,7 @@ public sealed partial class ConsoleEngine
     private void TickAudio()
     {
         if (_audioWatch is null) return;
-        var selected = _audioWatch.Poll(Environment.TickCount64, () => Audio.Snapshot(forceRefresh: true), TrySetOutput);
+        var selected = _audioWatch.Poll(Environment.TickCount64, Audio.ActiveSnapshot, TrySetActiveOutput);
         if (selected is null) return;
         State.AudioDeviceId = selected.FriendlyId;
         _audioWatch = null;
@@ -889,16 +889,16 @@ public sealed partial class ConsoleEngine
     /// Switching the output is best effort: a Core Audio error is logged and the session goes on,
     /// instead of rolling back the whole start after the screens were already switched.
     /// </summary>
-    private bool TrySetOutput(string friendlyId)
+    private bool TrySetActiveOutput(string endpointId)
     {
         try
         {
-            Audio.SetOutput(friendlyId);
+            Audio.SetActiveOutput(endpointId);
             return true;
         }
         catch (Exception ex)
         {
-            AppLog.Write($"Áudio: não foi possível trocar para {friendlyId}: {ex.Message}");
+            AppLog.Write($"Áudio: não foi possível trocar a saída ativa ({ex.GetType().Name})");
             return false;
         }
     }

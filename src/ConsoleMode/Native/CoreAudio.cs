@@ -23,8 +23,8 @@ internal static class CoreAudio
     // PKEY_DeviceInterface_FriendlyName: the adapter ("Realtek(R) Audio", "NVIDIA High Definition Audio").
     private static readonly PropertyKey InterfaceFriendlyNameKey = new(new Guid("026e516e-b814-414b-83cd-856d6fef4822"), 2);
 
-    /// <summary>Active, disabled and unplugged outputs.</summary>
-    public static AudioInventory ReadInventory(bool includeAllRoles)
+    /// <summary>Only the settings page and full snapshots need disabled and unplugged outputs.</summary>
+    public static AudioInventory ReadInventory(bool includeAllRoles, bool activeOnly = false)
     {
         var result = new List<AudioEndpoint>();
         var enumerator = CreateEnumerator();
@@ -32,7 +32,8 @@ internal static class CoreAudio
         {
             var defaults = includeAllRoles ? ReadDefaults(enumerator)
                 : new AudioDefaults(TryGetDefaultId(enumerator, EConsole), null, null);
-            var collection = enumerator.EnumAudioEndpoints(ERender, DeviceStateActive | DeviceStateDisabled | DeviceStateUnplugged);
+            var states = activeOnly ? DeviceStateActive : DeviceStateActive | DeviceStateDisabled | DeviceStateUnplugged;
+            var collection = enumerator.EnumAudioEndpoints(ERender, states);
             try
             {
                 var count = collection.GetCount();
@@ -41,18 +42,10 @@ internal static class CoreAudio
                     var device = collection.Item(i);
                     try
                     {
-                        var id = device.GetId();
                         var state = device.GetState();
-                        var store = device.OpenPropertyStore(StgmRead);
-                        try
-                        {
-                            result.Add(new AudioEndpoint(
-                                id,
-                                GetString(store, DeviceDescKey),
-                                GetString(store, InterfaceFriendlyNameKey),
-                                state == DeviceStateActive));
-                        }
-                        finally { Release(store); }
+                        // It may have been unplugged between enumeration and this read.
+                        if (activeOnly && state != DeviceStateActive) continue;
+                        result.Add(ReadEndpoint(device, state == DeviceStateActive));
                     }
                     finally { Release(device); }
                 }
@@ -61,6 +54,17 @@ internal static class CoreAudio
             return new AudioInventory(defaults, result);
         }
         finally { Release(enumerator); }
+    }
+
+    private static AudioEndpoint ReadEndpoint(IMMDevice device, bool active)
+    {
+        var store = device.OpenPropertyStore(StgmRead);
+        try
+        {
+            return new AudioEndpoint(device.GetId(), GetString(store, DeviceDescKey),
+                GetString(store, InterfaceFriendlyNameKey), active);
+        }
+        finally { Release(store); }
     }
 
     private static AudioDefaults ReadDefaults(IMMDeviceEnumerator enumerator) => new(
@@ -94,8 +98,38 @@ internal static class CoreAudio
         finally { Release(policy); }
     }
 
-    public static (int Percent, bool Muted) ReadVolume(string endpointId) =>
-        WithVolume(endpointId, v => ((int)Math.Round(v.GetMasterVolumeLevelScalar() * 100), v.GetMute()));
+    /// <summary>Read the name, ID, volume and mute from the same default endpoint.
+    /// Opening the menu should not enumerate the other outputs or reopen this one by ID.</summary>
+    public static (string? Name, string? Endpoint, int Percent, bool Muted) ReadDefaultVolume()
+    {
+        var enumerator = CreateEnumerator();
+        try
+        {
+            IMMDevice device;
+            try { device = enumerator.GetDefaultAudioEndpoint(ERender, EConsole); }
+            catch (COMException ex) when (ex.HResult == unchecked((int)0x80070490))
+            {
+                return (null, null, -1, false);
+            }
+            try
+            {
+                var endpoint = ReadEndpoint(device, active: true);
+                var name = AudioNaming.DisplayName(endpoint.Name, endpoint.AdapterName);
+                try
+                {
+                    return WithVolume(device, v => (name, endpoint.Id,
+                        (int)Math.Round(v.GetMasterVolumeLevelScalar() * 100), v.GetMute()));
+                }
+                catch (COMException ex)
+                {
+                    AppLog.Write($"Áudio: controle do volume indisponível ({ex.HResult:X})");
+                    return (name, null, -1, false);
+                }
+            }
+            finally { Release(device); }
+        }
+        finally { Release(enumerator); }
+    }
 
     public static void WriteVolume(VolumeChange change) =>
         WithVolume(change.Endpoint, v =>
@@ -113,16 +147,18 @@ internal static class CoreAudio
         try
         {
             var device = enumerator.GetDevice(endpointId);
-            try
-            {
-                var iid = typeof(IAudioEndpointVolume).GUID;
-                var volume = (IAudioEndpointVolume)device.Activate(ref iid, ClsctxAll, IntPtr.Zero);
-                try { return action(volume); }
-                finally { Release(volume); }
-            }
+            try { return WithVolume(device, action); }
             finally { Release(device); }
         }
         finally { Release(enumerator); }
+    }
+
+    private static T WithVolume<T>(IMMDevice device, Func<IAudioEndpointVolume, T> action)
+    {
+        var iid = typeof(IAudioEndpointVolume).GUID;
+        var volume = (IAudioEndpointVolume)device.Activate(ref iid, ClsctxAll, IntPtr.Zero);
+        try { return action(volume); }
+        finally { Release(volume); }
     }
 
     private static string? TryGetDefaultId(IMMDeviceEnumerator enumerator, int role)

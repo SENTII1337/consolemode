@@ -202,6 +202,8 @@ Vérifiez que la sortie souhaitée est disponible dans Windows. Console Mode con
 
 Avant de réveiller le téléviseur, Console Mode enregistre séparément les sorties par défaut de Windows pour la console, le multimédia et les appels. Si un ancien appareil est débranché, reconnectez-le et relancez la restauration depuis la zone de notification.
 
+La sélection automatique de la sortie audio du téléviseur ignore les haut-parleurs de manette identifiés par leur nom. Pour écouter le son via la manette, choisissez sa sortie audio manuellement.
+
 ### La manette est détectée mais ne fait rien (DualSense / DualShock)
 
 Ouvrez **Système → Raccourci, aide et données → Tester la manette** : la lecture en direct montre ce que Windows reçoit de chaque manette. Si elle reste vide quand vous appuyez sur les boutons, c'est très probablement Steam qui capture la manette (Steam lancé avec la prise en charge PlayStation activée dans Steam Input la transforme en clavier/souris sur le bureau). Fermez Steam, ou désactivez la prise en charge PlayStation dans Steam Input, puis testez à nouveau. Si la lecture n'affiche toujours rien, utilisez **Copier le diagnostic** et collez-le dans le formulaire de commentaires.

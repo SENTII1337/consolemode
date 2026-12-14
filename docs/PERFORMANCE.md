@@ -293,3 +293,18 @@ test window. The deferred version shifts work to the first request (231–256 ms
 The eager version had already built the view when that measurement started. The window stayed
 hidden throughout. Visible first-frame latency, full process startup and in-game FPS require
 separate measurements.
+
+## Session audio reads, 2026-12-14
+
+The TV watcher and the session picker ask Core Audio for active outputs. The settings page
+still includes offline devices. In a read-only Windows x64 check, both paths agreed on all
+four active outputs out of six and on the default endpoint. Filtering the list alone made
+little difference to timing on this PC.
+
+The volume row now reads the default endpoint directly, including its name, native ID,
+level and mute state. With two warm-ups and 15 timed calls per implementation in separate
+PowerShell processes, the median fell from 4.306 ms (enumerate active outputs and reopen the
+default by ID) to 2.178 ms (one default endpoint). A separate 500-read run matched the
+default device on every call. Process handle counts after each 100 reads and a collection
+were 524, 524, 524, 524 and 524. This measures the audio read alone. No physical output,
+mute or volume changes were performed.

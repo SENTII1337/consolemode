@@ -210,6 +210,8 @@ Check that the desired output is available in Windows. Console Mode keeps a save
 
 Before waking the TV, Console Mode saves the Windows defaults for console audio, multimedia and calls separately. If a previous device was unplugged, reconnect it and retry **Restore setup** from the tray.
 
+Automatic TV audio selection skips outputs identified by name as controller speakers. To play through a controller, choose its audio output explicitly.
+
 ### The controller shows up but does nothing (DualSense / DualShock)
 
 Open **System → Shortcut, help, and data → Test controller**: it shows live what Windows delivers from each pad. If the reading stays empty while you press buttons, Steam is most likely capturing the pad (Steam running with PlayStation support in Steam Input turns it into keyboard/mouse on the desktop). Close Steam, or turn off PlayStation support in Steam Input, and test again. If the reading still shows nothing, use **Copy diagnostics** and paste it into the feedback form.

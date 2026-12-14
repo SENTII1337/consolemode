@@ -210,6 +210,8 @@ Confira se a saída desejada está disponível no Windows. O Console Mode manté
 
 Antes de acordar a TV, o Console Mode salva separadamente as saídas padrão do Windows para console, multimídia e chamadas. Se um dispositivo anterior foi desconectado, reconecte-o e tente restaurar a configuração pela bandeja.
 
+A seleção automática de áudio da TV ignora saídas identificadas pelo nome como alto-falantes de controles. Para ouvir pelo controle, escolha a saída de áudio dele manualmente.
+
 ### O controle aparece mas não faz nada (DualSense / DualShock)
 
 Abra **Sistema → Atalho, ajuda e dados → Testar controle**: ele mostra ao vivo o que o Windows entrega de cada controle. Se a leitura fica vazia enquanto você aperta botões, quase sempre é o Steam capturando o controle (Steam aberto com suporte a PlayStation no Steam Input vira teclado/mouse no desktop). Feche o Steam, ou desligue o suporte a PlayStation no Steam Input, e teste de novo. Se continuar vazio, use **Copiar diagnóstico** e cole no formulário de feedback.

@@ -13,12 +13,24 @@ public sealed class AudioService
         lock (_gate) _inventory = null;
     }
 
-    internal AudioInventory? Snapshot(bool forceRefresh = false, bool includeAllRoles = false)
+    internal AudioInventory? Snapshot(bool forceRefresh = false, bool includeAllRoles = false) =>
+        ReadInventory(forceRefresh, includeAllRoles, activeOnly: false);
+
+    internal AudioInventory? ActiveSnapshot() =>
+        ReadInventory(forceRefresh: true, includeAllRoles: false, activeOnly: true);
+
+    private AudioInventory? ReadInventory(bool forceRefresh, bool includeAllRoles, bool activeOnly)
     {
         lock (_gate)
         {
             if (!forceRefresh && !includeAllRoles && _inventory is not null) return _inventory;
-            try { return _inventory = CoreAudio.ReadInventory(includeAllRoles); }
+            try
+            {
+                var result = CoreAudio.ReadInventory(includeAllRoles, activeOnly);
+                // A filtered view must never hide the offline devices on the settings page.
+                _inventory = activeOnly ? null : result;
+                return result;
+            }
             catch (Exception ex)
             {
                 AppLog.Write($"Áudio: não foi possível listar as saídas: {ex.Message}");
@@ -32,13 +44,15 @@ public sealed class AudioService
 
     internal string SetMenuOutput(string endpointId)
     {
-        var friendlyId = Snapshot(forceRefresh: true)?.ActiveFriendlyId(endpointId)
+        var friendlyId = ActiveSnapshot()?.ActiveFriendlyId(endpointId)
             ?? throw new InvalidOperationException("A saída escolhida não está mais disponível.");
-        try
-        {
-            CoreAudio.SetDefaults(AudioDefaults.All(endpointId));
-            return friendlyId;
-        }
+        SetActiveOutput(endpointId);
+        return friendlyId;
+    }
+
+    internal void SetActiveOutput(string endpointId)
+    {
+        try { CoreAudio.SetDefaults(AudioDefaults.All(endpointId)); }
         finally { ClearCache(); }
     }
 
@@ -70,18 +84,12 @@ public sealed class AudioService
     /// entire adjustment, even if another output has the same friendly name.</summary>
     internal (string? Name, string? Endpoint, int Percent, bool Muted) ReadMenuVolume()
     {
-        var inventory = Snapshot(forceRefresh: true);
-        var name = inventory?.Devices.FirstOrDefault(d => d.IsDefault)?.Name;
-        if (inventory?.Defaults.Console is { Length: > 0 } endpoint)
+        try { return CoreAudio.ReadDefaultVolume(); }
+        catch (Exception ex)
         {
-            try
-            {
-                var level = CoreAudio.ReadVolume(endpoint);
-                return (name, endpoint, level.Percent, level.Muted);
-            }
-            catch (Exception ex) { AppLog.Write($"Áudio: leitura do volume indisponível ({ex.GetType().Name})"); }
+            AppLog.Write($"Áudio: leitura do volume indisponível ({ex.GetType().Name})");
+            return (null, null, -1, false);
         }
-        return (name, null, -1, false);
     }
 
     private (AudioDevice Device, string Id) ResolveEndpoint(string friendlyId)

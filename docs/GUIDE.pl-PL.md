@@ -49,6 +49,8 @@ W ustawieniu **Sposób wyłączania pozostałych ekranów** wybierz **Odłącz w
 
 Tryb automatyczny najpierw szuka nowego wyjścia audio. Po 10 sekundach może też wybrać już aktywne wyjście o nazwie ekranu do grania. Przed wybudzeniem TV aplikacja zapamiętuje osobno domyślne wyjścia systemu, multimediów i rozmów.
 
+Przy automatycznym wyborze dźwięku TV aplikacja pomija wyjścia rozpoznane po nazwie jako głośniki pada. Jeśli chcesz słuchać przez kontroler, wybierz jego wyjście ręcznie.
+
 Gra może używać innego trybu obrazu niż pulpit. Dla Red Dead Redemption 2 dostępna jest opcja **Dopasuj obraz RDR2 do ekranu do grania**. Jeśli aplikacja czeka z przywróceniem ustawień RDR2, najpierw zamknij grę.
 
 ## Pad i menu sesji

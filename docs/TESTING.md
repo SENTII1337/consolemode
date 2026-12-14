@@ -1462,3 +1462,10 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Iniciar uma sessão pelo menu interno, abrir um iniciador e trocar a posição da TV. Fechar o iniciador e confirmar que o menu usa as coordenadas novas, inclusive com coordenadas negativas.
 - [ ] Deixar um monitor do PC ativo, desconectar a TV e tentar reabrir o menu pelo controle e pela bandeja. Conferir o aviso, a opção de voltar ao PC e a ausência dos controles de HDR e resolução para o monitor substituto.
 - [ ] Pressionar Home duas vezes, alternar para o menu da sessão e solicitar uma restauração durante a consulta das telas. Uma consulta atrasada não deve reabrir a janela após o retorno ao PC.
+
+### Áudio ao conectar o controle e abrir o menu
+
+- [ ] Selecionar áudio automático da TV. Conectar o DualSense ou o controle Xbox antes de o HDMI aparecer. Conferir se o aplicativo aguarda a TV e se a saída do controle continua disponível na seleção manual.
+- [ ] Testar uma TV que já estava ligada, conectar o controle durante a espera e confirmar a escolha da TV após o prazo de dez segundos. Testar também com um receptor conectado depois.
+- [ ] Com duas saídas de nome igual, desconectar e reconectar a escolhida. Verificar seleção, volume, mudo e restauração das três funções de áudio. Sem saída ativa, conferir que o menu continua acessível.
+- [ ] Na tela de configurações, conferir que as saídas desconectadas continuam visíveis depois de usar o menu da sessão.

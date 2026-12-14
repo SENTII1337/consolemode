@@ -24,10 +24,49 @@ public sealed class AudioWatchTests
     public void An_output_arriving_during_wake_is_detected_on_the_first_poll()
     {
         var watch = Auto(Desk, Tv with { IsActive = false });
-        var result = watch.Poll(0, () => Inventory(Desk, Tv), id => id == Id(Tv));
+        var result = watch.Poll(0, () => Inventory(Desk, Tv), id => id == Tv.Id);
         Assert.Equal(Id(Tv), result!.FriendlyId);
         Assert.True(watch.Complete);
         Assert.Null(watch.Poll(99999, () => throw new Exception(), _ => throw new Exception()));
+    }
+
+    [Fact]
+    public void Reconnected_outputs_use_the_current_endpoint_even_when_the_friendly_name_is_unchanged()
+    {
+        var watch = AudioWatch.Create(Inventory(Desk, Tv), false, Id(Tv), null, null, 0)!;
+        var replacement = Tv with { Id = "new-hdmi" };
+        var chosen = watch.Poll(0, () => Inventory(Desk, replacement), endpoint => endpoint == replacement.Id);
+        Assert.Equal(Id(Tv), chosen!.FriendlyId);
+    }
+
+    [Theory]
+    [InlineData("Wireless Controller")]
+    [InlineData("DualSense Wireless Controller")]
+    [InlineData("DUALSHOCK 4")]
+    [InlineData("Xbox Controller")]
+    [InlineData("Xbox Wireless Controller")]
+    [InlineData("Xbox One Controller")]
+    public void A_controller_arriving_before_the_tv_is_skipped_only_in_tv_auto_mode(string adapter)
+    {
+        var controller = new AudioEndpoint("pad", "Speakers", adapter, true);
+        var watch = Auto(Desk);
+        Assert.Null(watch.Poll(0, () => Inventory(Desk, controller), _ => throw new Exception()));
+        Assert.False(watch.Complete);
+        var selected = watch.Poll(3000, () => Inventory(Desk, controller, Tv), id => id == Tv.Id);
+        Assert.Equal(Id(Tv), selected!.FriendlyId);
+
+        var manual = AudioWatch.Create(Inventory(Desk), false, Id(controller), null, null, 0)!;
+        var explicitChoice = manual.Poll(0, () => Inventory(Desk, controller), id => id == controller.Id);
+        Assert.Equal(Id(controller), explicitChoice!.FriendlyId);
+    }
+
+    [Fact]
+    public void A_new_gamepad_does_not_win_over_an_already_connected_tv_at_the_fallback_deadline()
+    {
+        var controller = new AudioEndpoint("pad", "Wireless Controller", "USB Audio", true);
+        var watch = Auto(Desk, Tv);
+        var result = watch.Poll(10000, () => Inventory(Desk, Tv, controller), id => id == Tv.Id);
+        Assert.Equal(Id(Tv), result!.FriendlyId);
     }
 
     [Fact]

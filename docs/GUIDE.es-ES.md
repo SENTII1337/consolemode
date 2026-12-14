@@ -202,6 +202,8 @@ Comprueba que la salida deseada esté disponible en Windows. Console Mode mantie
 
 Antes de activar el televisor, Console Mode guarda por separado las salidas predeterminadas de Windows para consola, multimedia y llamadas. Si desconectaste un dispositivo anterior, vuelve a conectarlo y restaura la configuración desde la bandeja del sistema.
 
+La selección automática del audio del televisor omite las salidas identificadas por su nombre como altavoces del mando. Para escuchar a través del mando, elige su salida de audio manualmente.
+
 ### El mando aparece pero no hace nada (DualSense / DualShock)
 
 Abre **Sistema → Acceso directo, ayuda y datos → Probar mando**: muestra en directo lo que Windows recibe de cada mando. Si la lectura sigue vacía mientras pulsas botones, lo más probable es que Steam esté capturando el mando (Steam abierto con la compatibilidad con PlayStation de Steam Input activada lo convierte en teclado y ratón en el escritorio). Cierra Steam, o desactiva la compatibilidad con PlayStation en Steam Input, y vuelve a probar. Si la lectura sigue sin mostrar nada, usa **Copiar diagnóstico** y pégalo en el formulario de comentarios.

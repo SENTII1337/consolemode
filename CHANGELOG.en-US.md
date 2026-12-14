@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Automatic TV audio selection skips recognizable gamepad speakers. The session menu reads volume directly from the default device, and a pending switch uses the current Windows endpoint even if names are duplicated. (PR pending)
+
 - Returning to the built-in menu rechecks the TV location. If Windows loses the game display, the session menu offers a way back to the desktop without changing another monitor’s resolution or HDR. (PR pending)
 
 - The optional FPS counter starts in the background. Launchers can open while RTSS prepares its overlay. Changing styles or ending the session cancels pending counter retries. (PR pending)
