@@ -106,11 +106,22 @@ public partial class MainViewModel
         if (!CanOpenSessionMenu) return;
         var preview = !IsConsoleActive;
         var id = RequestedMenuDisplayId;
-        var target = await _menuLookup.ToggleAsync(
-            () => Task.Run(() => SessionMenuTarget.Select(Engine.Monitors.CurrentLayout(), id, preview, DisplayScreens.GetBounds)),
-            TimeSpan.FromMilliseconds(750),
-            ex => AppLog.Write($"Menu da sessão: tela indisponível ({ex.GetType().Name})"));
+        var target = await LookupMenuTargetAsync(id, preview, home: false);
         if (target is null || !CanOpenSessionMenu || preview == IsConsoleActive || id != RequestedMenuDisplayId) return;
+        TryShowSessionMenu(target, preview);
+    }
+
+    private Task<SessionMenuTarget?> LookupMenuTargetAsync(string id, bool preview, bool home)
+    {
+        Task<SessionMenuTarget> Read() => Task.Run(() =>
+            SessionMenuTarget.Select(Engine.Monitors.CurrentLayout(), id, preview, DisplayScreens.GetBounds));
+        static void Report(Exception ex) => AppLog.Write($"Menu da sessão: tela indisponível ({ex.GetType().Name})");
+        var timeout = TimeSpan.FromMilliseconds(750);
+        return home ? _menuLookup.ShowHomeAsync(Read, timeout, Report) : _menuLookup.ToggleAsync(Read, timeout, Report);
+    }
+
+    private void TryShowSessionMenu(SessionMenuTarget target, bool preview)
+    {
         try
         {
             ShowSessionMenu(target, preview);

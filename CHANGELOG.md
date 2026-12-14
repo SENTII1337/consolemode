@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Ao voltar ao menu integrado, o aplicativo verifica a posição atual da TV. Se o Windows perder a tela de jogo, o menu da sessão permite voltar ao PC sem alterar a resolução ou o HDR de outro monitor. (PR pendente)
+
 - O contador de FPS opcional inicia em segundo plano. O iniciador pode abrir enquanto o RTSS prepara a sobreposição. Trocar de estilo ou encerrar a sessão cancela as tentativas pendentes. (PR pendente)
 
 - O limitador de FPS verifica o rtss-cli incluído no pacote antes da execução. Na inicialização, o aplicativo recupera cópias danificadas do auxiliar e do ícone da bandeja e guarda os arquivos substituídos. (PR pendente)

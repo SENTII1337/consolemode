@@ -1026,7 +1026,7 @@ public partial class MainViewModel : ObservableObject
                     return;
                 }
                 if (result == "menu")
-                    _dispatcher.TryEnqueue(() => { if (_loopCts == cts) ShowConsoleMenuOnTv(); });
+                    _dispatcher.TryEnqueue(() => { if (_loopCts == cts) _ = ReopenConsoleMenuAsync(); });
                 if (result is "running" or "menu" && (previousGame != Engine.State.RunningGame
                     || previousOutput != Engine.State.AudioDeviceId))
                     _dispatcher.TryEnqueue(() => { if (_loopCts == cts) RefreshChangedSession(); });

@@ -59,6 +59,56 @@ public sealed class SessionMenuTargetTests
     }
 
     [Fact]
+    public async Task Repeated_home_requests_open_once_with_the_latest_display_coordinates()
+    {
+        var lookup = new SessionMenuLookup();
+        var delayed = new TaskCompletionSource<SessionMenuTarget>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var wait = TimeSpan.FromSeconds(10);
+        var original = lookup.ShowHomeAsync(() => delayed.Task, wait, Fail);
+        Assert.Null(await lookup.ShowHomeAsync(() => throw new InvalidOperationException(), wait, Fail));
+        var renamed = Screen("TV", "new");
+        delayed.SetResult(SessionMenuTarget.Select([renamed], "TV", false, Bounds));
+        var target = await original;
+        Assert.Same(renamed, target!.Display);
+        Assert.Equal(-1920, target.Bounds!.X);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Switching_between_home_and_the_overlay_discards_the_earlier_request(bool homeFirst)
+    {
+        var lookup = new SessionMenuLookup();
+        var delayed = new TaskCompletionSource<SessionMenuTarget>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var wait = TimeSpan.FromSeconds(10);
+        Task<SessionMenuTarget?> Open(bool home, Task<SessionMenuTarget> read) => home
+            ? lookup.ShowHomeAsync(() => read, wait, Fail)
+            : lookup.ToggleAsync(() => read, wait, Fail);
+        var old = Open(homeFirst, delayed.Task);
+        var current = SessionMenuTarget.Select([Screen("PC", "desk", true)], "TV", false, Bounds);
+        Assert.Same(current, await Open(!homeFirst, Task.FromResult(current)));
+        Assert.Null(current.Display);
+        Assert.Equal(0, current.Bounds!.X);
+        delayed.SetException(new IOException("old display"));
+        Assert.Null(await old);
+    }
+
+    [Fact]
+    public async Task Restoring_or_timing_out_while_reopening_home_never_shows_a_stale_target()
+    {
+        var lookup = new SessionMenuLookup();
+        var delayed = new TaskCompletionSource<SessionMenuTarget>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var old = lookup.ShowHomeAsync(() => delayed.Task, TimeSpan.FromSeconds(10), Fail);
+        lookup.Cancel();
+        List<Exception> errors = [];
+        var fallback = await lookup.ShowHomeAsync(() => delayed.Task, TimeSpan.Zero, errors.Add);
+        Assert.Same(SessionMenuTarget.Unavailable, fallback);
+        Assert.IsType<TimeoutException>(Assert.Single(errors));
+        delayed.SetResult(SessionMenuTarget.Select([Screen("TV", "new")], "TV", false, Bounds));
+        Assert.Null(await old);
+    }
+
+    [Fact]
     public async Task Toggling_again_cancels_the_first_open_and_late_results_cannot_cancel_a_new_one()
     {
         var request = new SessionMenuLookup();

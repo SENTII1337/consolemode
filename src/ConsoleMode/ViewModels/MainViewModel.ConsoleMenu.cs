@@ -36,12 +36,38 @@ public partial class MainViewModel
         }
     }
 
-    private void ShowConsoleMenuOnTv()
+    // The launcher can outlive a TV connection, display renumbering or mode change.
+    // Never use the session's old coordinates to reopen Home after a game.
+    internal async Task ReopenConsoleMenuAsync()
     {
         if (!IsNativeConsoleMenu) return;
-        ActiveDescText = LocalizationService.Get("ConsoleMenuReady");
         ConsoleTabIndex = HomeTabIndex;
         NotifyStartState();
-        App.MainWindowInstance?.ShowConsoleMenuOnTv(Engine.State.FocusMonitorRect);
+        if (!CanOpenSessionMenu) return;
+        var session = _loopCts;
+        var id = RequestedMenuDisplayId;
+        var target = await LookupMenuTargetAsync(id, preview: false, home: true);
+        if (target is null || !IsNativeConsoleMenu || session != _loopCts || !CanOpenSessionMenu
+            || id != RequestedMenuDisplayId || App.MainWindowInstance is not { } window) return;
+        if (target.Display is not null && target.Bounds is { } bounds)
+        {
+            try
+            {
+                window.ShowConsoleMenuOnTv(bounds);
+                if (Engine.State.FullscreenMode == ConsoleMenuSession.Mode)
+                    ActiveDescText = LocalizationService.Get("ConsoleMenuReady");
+                return;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"Menu Console Mode: falha ao exibir na TV ({ex.GetType().Name})");
+                target = SessionMenuTarget.Unavailable;
+            }
+        }
+
+        // Keep Back to PC reachable on the primary without giving it the TV's
+        // resolution and HDR controls or changing the saved restore target.
+        ActiveDescText = LocalizationService.Get("SessionDisplayUnavailable");
+        TryShowSessionMenu(target, preview: false);
     }
 }

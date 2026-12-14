@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Returning to the built-in menu rechecks the TV location. If Windows loses the game display, the session menu offers a way back to the desktop without changing another monitor’s resolution or HDR. (PR pending)
+
 - The optional FPS counter starts in the background. Launchers can open while RTSS prepares its overlay. Changing styles or ending the session cancels pending counter retries. (PR pending)
 
 - The FPS limiter verifies the bundled rtss-cli helper before execution. Startup recovers damaged copies of the helper and tray icon, keeping the replaced files as backups. (PR pending)

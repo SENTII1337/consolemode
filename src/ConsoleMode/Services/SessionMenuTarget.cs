@@ -29,23 +29,31 @@ internal sealed record SessionMenuTarget(MonitorInfo? Display, ScreenRect? Bound
     }
 }
 
-/// <summary>One pending menu request on the UI thread. A second press cancels it.
-/// If a driver stalls, the user must still be able to leave console mode.</summary>
+/// <summary>One pending menu request on the UI thread. A second overlay press cancels
+/// it, repeated Home requests share the first opening, and changing menus supersedes it.</summary>
 internal sealed class SessionMenuLookup
 {
     private object? _pending;
+    private bool _home;
 
     internal void Cancel() => _pending = null;
 
-    internal async Task<SessionMenuTarget?> ToggleAsync(Func<Task<SessionMenuTarget>> read,
+    internal Task<SessionMenuTarget?> ToggleAsync(Func<Task<SessionMenuTarget>> read,
+        TimeSpan timeout, Action<Exception> report) => ReadAsync(false, read, timeout, report);
+
+    internal Task<SessionMenuTarget?> ShowHomeAsync(Func<Task<SessionMenuTarget>> read,
+        TimeSpan timeout, Action<Exception> report) => ReadAsync(true, read, timeout, report);
+
+    private async Task<SessionMenuTarget?> ReadAsync(bool home, Func<Task<SessionMenuTarget>> read,
         TimeSpan timeout, Action<Exception> report)
     {
-        if (_pending is not null)
+        if (_pending is not null && _home == home)
         {
-            Cancel();
+            if (!home) Cancel();
             return null;
         }
         var request = _pending = new object();
+        _home = home;
         SessionMenuTarget target;
         try { target = await read().WaitAsync(timeout); }
         catch (Exception ex)

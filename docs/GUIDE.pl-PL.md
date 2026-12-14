@@ -125,6 +125,8 @@ Przed zgłoszeniem problemu przejrzyj skopiowaną diagnostykę. Usuń prywatne n
 
 Po pierwszej konfiguracji `consolemode://menu` może otworzyć menu poza sesją także przy zamkniętej aplikacji. Jeśli konfiguracja jest nieukończona lub aplikacja ma ostrzeżenie o odzyskiwaniu, najpierw zobaczysz główne okno. **Menu sesji** jest też dostępne w zasobniku. Gdy w czasie ładowania wpłyną polecenia rozpoczęcia i zakończenia sesji, pierwszeństwo ma zakończenie.
 
+Przy powrocie do wbudowanego menu Console Mode aplikacja sprawdza aktualne położenie ekranu do grania. Jeśli telewizor jest niedostępny, na ekranie głównym Windows otworzy się menu sesji z opcją **Wróć do PC**. Aby zmienić rozdzielczość lub HDR telewizora, podłącz go i otwórz menu ponownie.
+
 Odnośniki `consolemode://start`, `consolemode://stop` i `consolemode://menu` odpowiednio rozpoczynają sesję, kończą ją lub otwierają menu sesji. Nie zwracają wyniku operacji.
 
 Gdy potrzebujesz odpowiedzi, działająca aplikacja udostępnia lokalny potok nazwany `\\.\pipe\ConsoleMode.Control` dla bieżącego użytkownika i LocalSystem. Wyślij jeden wiersz JSON w UTF-8 z polem `cmd`. Poniższe zapytanie odczytuje stan.

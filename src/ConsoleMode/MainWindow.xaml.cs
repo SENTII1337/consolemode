@@ -56,16 +56,15 @@ public sealed partial class MainWindow : Window
     public void ShowForCurrentSession()
     {
         ViewModel.CaptureResumeGameTarget();
-        EnsureHomeView();
-        ViewModel.ConsoleTabIndex = MainViewModel.HomeTabIndex;
         if (ViewModel.IsNativeConsoleMenu)
         {
-            ShowConsoleMenuOnTv(ViewModel.Engine.State.FocusMonitorRect);
+            _ = ViewModel.ReopenConsoleMenuAsync();
             return;
         }
+        EnsureHomeView();
+        ViewModel.ConsoleTabIndex = MainViewModel.HomeTabIndex;
         if (ViewModel.HomeShortcutShowsMenu)
         {
-            ViewModel.ConsoleTabIndex = MainViewModel.HomeTabIndex;
             AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
             ActivateMenuForController();
             return;

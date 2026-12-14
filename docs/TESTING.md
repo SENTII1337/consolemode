@@ -1456,3 +1456,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Com RTSS instalado e fechado, selecionar um contador detalhado e deixar o limite em zero. Abrir o iniciador, verificar se o contador aparece assim que o RTSS estiver pronto e se há apenas uma instância do RTSS.
 - [ ] Trocar de estilo durante a abertura, sair imediatamente e iniciar outra sessão com contador externo. Não deve aparecer um contador da sessão anterior nem persistir a ocultação do Afterburner.
 - [ ] Repetir com limite de FPS configurado e conferir a restauração do valor e do estado do limitador ao sair.
+
+### Volta ao menu nativo com mudança de tela
+
+- [ ] Iniciar uma sessão pelo menu interno, abrir um iniciador e trocar a posição da TV. Fechar o iniciador e confirmar que o menu usa as coordenadas novas, inclusive com coordenadas negativas.
+- [ ] Deixar um monitor do PC ativo, desconectar a TV e tentar reabrir o menu pelo controle e pela bandeja. Conferir o aviso, a opção de voltar ao PC e a ausência dos controles de HDR e resolução para o monitor substituto.
+- [ ] Pressionar Home duas vezes, alternar para o menu da sessão e solicitar uma restauração durante a consulta das telas. Uma consulta atrasada não deve reabrir a janela após o retorno ao PC.
