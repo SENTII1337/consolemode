@@ -210,3 +210,9 @@ dopiero po otwarciu odpowiednich PR. Nie publikuj wydania w ramach tych prac.
 - A compatibilidade com instalações anteriores permanece no atualizador. O histórico Git e as versões já publicadas são preservados.
 - Os dois workflows de envio ao WinGet passam a executar apenas no repositório original, pois ainda usam o identificador lippdev.ConsoleMode.
 - Verificação local concluída com 1561 testes aprovados. O módulo real de versões reconhece 1.7.2 como superior a 1.7.2-samsung.7, .10 e .11. Os manifests WinUI das duas publicações x64 foram verificados.
+
+## 14.12.2026 — stabilność sesji i praca w tle
+
+Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Priorytety na ten etap obejmują zapis i odzyskiwanie danych, zachowanie po utracie ekranu, pracę w zasobniku oraz reakcję na polecenia w trakcie sesji. Na starcie przeszło 1561 testów.
+
+- [x] Odroczone przywracanie obrazu RDR2 zapisuje żądanie raz. Po zakończeniu gry ponownie sprawdza kopię. Timer nie kumuluje wywołań i rzadziej ponawia próbę po błędzie pliku. Test powtarzanych zapisów nie przeszedł na wcześniejszej wersji. Po zmianie 1563 testy przeszły, kompilacja WinUI x64 Release bez ostrzeżeń. Nie uruchamiano gry.

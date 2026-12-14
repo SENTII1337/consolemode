@@ -1417,3 +1417,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Atualizar a instalação 1.7.2-samsung.10 ou .11 para 1.7.2. Conferir preservação do caminho RTSS, perfis, pareamento da TV e atalhos.
 - [ ] Repetir com o portátil em uma pasta de teste. Conferir a preservação de ConsoleMode_Data e que a versão atualizada não oferece as versões antigas samsung.
 - [ ] Confirmar que as futuras versões numéricas são oferecidas em SENTII1337/consolemode.
+
+### Restauração do vídeo do RDR2 após a sessão
+
+- [ ] Voltar ao PC com o jogo aberto. Confirmar que o arquivo de recuperação marca a restauração pendente uma vez, sem alterar a data de gravação a cada dois segundos.
+- [ ] Fechar o jogo e confirmar que o vídeo do PC volta, mantendo as outras opções gráficas. Repetir depois de reiniciar o Console Mode enquanto o jogo ainda está aberto.
+- [ ] Com o arquivo da pasta de testes bloqueado, confirmar tentativas espaçadas. Desbloquear e verificar a conclusão automática. Iniciar outra sessão e conferir que uma tentativa antiga não altera a nova sessão.

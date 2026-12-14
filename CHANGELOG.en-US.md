@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- While RDR2 is still running after a session, Console Mode records the pending video restore once and waits for the game to close. Repeated file errors now trigger less frequent retries. (PR pending)
+
 ## [1.7.2]
 
 - Releases now use numeric versions starting with 1.7.2. Existing 1.7.2-samsung builds can update to 1.7.2 with their settings preserved.

@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Enquanto o RDR2 permanece aberto após a sessão, o Console Mode registra uma única vez a restauração pendente de vídeo e espera o jogo fechar. Erros repetidos no arquivo espaçam as novas tentativas. (PR pendente)
+
 ## [1.7.2]
 
 - As versões passam a usar apenas números, começando pela 1.7.2. Instalações 1.7.2-samsung podem atualizar para 1.7.2 preservando as configurações.

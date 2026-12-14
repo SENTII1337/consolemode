@@ -26,7 +26,7 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
         lock (_gate)
         {
             RequireStopped();
-            if (File.Exists(_journalPath) && !RestoreCore()) throw new Rdr2SettingsException("Rdr2AlreadyRunning");
+            if (File.Exists(_journalPath) && !RestoreCore(ReadBackup())) throw new Rdr2SettingsException("Rdr2AlreadyRunning");
             _ = Rdr2VideoSettings.CaptureVideo(ReadSettings());
         }
     }
@@ -65,9 +65,14 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
         {
             if (!File.Exists(_journalPath)) return true;
             var backup = ReadBackup();
-            backup.RestoreRequested = true;
-            WriteBackup(backup);
-            return RestoreCore();
+            // Write the durable request once. A restart or another retry while the
+            // game is open must not keep replacing and flushing the same file.
+            if (!backup.RestoreRequested)
+            {
+                backup.RestoreRequested = true;
+                WriteBackup(backup);
+            }
+            return RestoreCore(backup);
         }
     }
 
@@ -76,14 +81,14 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
         lock (_gate)
         {
             if (!File.Exists(_journalPath)) return true;
-            return !ReadBackup().RestoreRequested || RestoreCore();
+            var backup = ReadBackup();
+            return !backup.RestoreRequested || RestoreCore(backup);
         }
     }
 
-    private bool RestoreCore()
+    private bool RestoreCore(VideoBackup backup)
     {
         if (isGameRunning()) return false;
-        var backup = ReadBackup();
         var restored = Rdr2VideoSettings.Restore(ReadSettings(), backup.OriginalVideo);
         if (isGameRunning()) return false;
         AtomicFile.WriteText(_settingsPath, restored);

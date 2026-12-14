@@ -120,6 +120,43 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
     }
 
     [Fact]
+    public void Repeated_restore_while_the_game_runs_keeps_the_first_durable_request_unchanged()
+    {
+        var sync = Create();
+        sync.Prepare(3840, 2160, 120);
+        _running = true;
+        Assert.False(sync.RequestRestore());
+        var stamp = new DateTime(2020, 1, 2, 0, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(Journal, stamp);
+        for (var i = 0; i < 30; i++) Assert.False(sync.RequestRestore());
+        Assert.False(Create().RequestRestore()); // app restarted while the game was still open
+        Assert.Equal(stamp, File.GetLastWriteTimeUtc(Journal));
+        Assert.True(sync.IsRestorePending);
+        _running = false;
+        Assert.True(sync.RequestRestore());
+        Assert.Equal("1920", VideoValue("screenWidth"));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void A_pending_restore_rechecks_the_backup_after_the_game_exits()
+    {
+        var sync = Create();
+        sync.Prepare(3840, 2160, 120);
+        _running = true;
+        Assert.False(sync.RequestRestore());
+        var valid = File.ReadAllText(Journal);
+        File.WriteAllText(Journal, "damaged");
+        _running = false;
+        Assert.Throws<Rdr2SettingsException>(() => sync.RequestRestore());
+        Assert.Equal("3840", VideoValue("screenWidth"));
+        Assert.Equal("damaged", File.ReadAllText(Journal));
+        File.WriteAllText(Journal, valid);
+        Assert.True(sync.RequestRestore());
+        Assert.Equal("1920", VideoValue("screenWidth"));
+    }
+
+    [Fact]
     public void A_running_game_defers_restore_and_a_new_app_instance_can_finish_it_after_game_exit()
     {
         var sync = Create();

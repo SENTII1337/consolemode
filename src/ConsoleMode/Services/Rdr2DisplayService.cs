@@ -9,6 +9,9 @@ public sealed class Rdr2DisplayService
     private readonly object _gate = new();
     private Rdr2DisplaySync? _sync;
     private Timer? _restoreTimer;
+    private const int CheckGameMs = 2_000;
+    private int _retryMs = CheckGameMs;
+    private bool _waitingForGame;
     private string? _lastError;
 
     private Rdr2DisplaySync Sync => _sync ??= new Rdr2DisplaySync(
@@ -73,25 +76,51 @@ public sealed class Rdr2DisplayService
                     StopTimer();
                     return;
                 }
+                _waitingForGame = true;
+                _retryMs = CheckGameMs;
                 AppLog.Write("RDR2: restauração de vídeo adiada até o jogo fechar");
             }
             catch (Exception ex) { LogError(ex); }
-            if (Sync.HasBackup) _restoreTimer ??= new Timer(_ => RestoreTick(), null, 2000, 2000);
+            if (!Sync.HasBackup) { StopTimer(); return; }
+            if (_restoreTimer is null)
+            {
+                Timer? timer = null;
+                timer = new Timer(_ => RestoreTick(timer!));
+                _restoreTimer = timer;
+            }
+            _restoreTimer.Change(_retryMs, Timeout.Infinite);
         }
     }
 
-    private void RestoreTick()
+    private void RestoreTick(Timer timer)
     {
         lock (_gate)
         {
-            if (_restoreTimer is null) return;
+            // Dispose cannot retract an already queued callback from an older session.
+            if (timer != _restoreTimer) return;
             try
             {
-                if (!Sync.RequestRestore()) return;
-                AppLog.Write("RDR2: restauração pendente de vídeo concluída");
-                StopTimer();
+                // While the game is writing its XML, avoid opening either file.
+                // On exit revalidate both files and check for a restarted game.
+                if (!_waitingForGame || !IsRunning())
+                {
+                    if (Sync.RequestRestore())
+                    {
+                        AppLog.Write("RDR2: restauração pendente de vídeo concluída");
+                        StopTimer();
+                        return;
+                    }
+                    _waitingForGame = true;
+                }
+                _retryMs = CheckGameMs;
             }
-            catch (Exception ex) { LogError(ex); }
+            catch (Exception ex)
+            {
+                LogError(ex);
+                _retryMs = Math.Min(60_000, _retryMs * 2);
+            }
+            // Slow or unavailable Documents folders must not queue a backlog of retries.
+            timer.Change(_retryMs, Timeout.Infinite);
         }
     }
 
@@ -99,6 +128,8 @@ public sealed class Rdr2DisplayService
     {
         _restoreTimer?.Dispose();
         _restoreTimer = null;
+        _waitingForGame = false;
+        _retryMs = CheckGameMs;
         _lastError = null;
     }
 
