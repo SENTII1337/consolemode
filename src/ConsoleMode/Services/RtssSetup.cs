@@ -8,6 +8,35 @@ internal sealed record RtssStatus(string? Path, string? Version, bool Running, b
     public string HelpKey => !Installed ? "FpsUnavailable" : HasCli ? "FpsAvailable" : "RtssNoCli";
 }
 
+/// <summary>Owned by the settings UI. An interactive installer can wait for user input for
+/// longer than the UI should stay busy. Keep the attempt until the next explicit check.</summary>
+internal sealed class RtssInstallAttempt(Action<Exception> logFailure)
+{
+    private Task? _attempt;
+    internal bool Pending => _attempt is not null;
+
+    internal async Task StartAsync(Func<Task> run, TimeSpan wait)
+    {
+        if (Pending) return;
+        _attempt = RunAsync(run);
+        try { await _attempt.WaitAsync(wait); }
+        catch (TimeoutException) { /* Only stop waiting. Never interrupt an interactive installer. */ }
+    }
+
+    internal bool TryFinish()
+    {
+        if (_attempt is not { IsCompleted: true }) return false;
+        _attempt = null;
+        return true;
+    }
+
+    private async Task RunAsync(Func<Task> run)
+    {
+        try { await run().ConfigureAwait(false); }
+        catch (Exception ex) { logFailure(ex); }
+    }
+}
+
 internal static class RtssSetup
 {
     internal const string Download = "https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/";

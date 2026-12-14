@@ -181,6 +181,8 @@ Console Mode can toggle the Windows VRR optimize setting. For best results, also
 
 Under **System → Optional extras**, detect RTSS or confirm its installation with WinGet. If installation fails, you can open Guru3D. After manual installation, choose **Check again** or locate the signed `RTSS.exe`. Without `rtss-cli`, the FPS counter remains available but the limit is disabled.
 
+If WinGet takes more than five minutes, settings become available again. Finish or cancel the installer, then choose **Check again**. While WinGet is still running, this check cannot start a second installation or offer a second download.
+
 Console Mode checks `rtss-cli` before running it. Restart the app to repair a damaged copy from the bundled file. The previous copy stays in the `tools` folder with a `.bak-` suffix.
 
 If restoring the limit fails, check RTSS and choose **Restore setup** in the tray. Console Mode keeps `backup_rtss_fps.json` until it verifies the limit and the limiter’s on/off state. It also retries when you next open the app.

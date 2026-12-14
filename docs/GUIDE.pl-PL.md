@@ -95,6 +95,8 @@ Po uruchomieniu w zasobniku Console Mode wczytuje ekran główny dopiero przy pi
 
 W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu. Jeśli instalacja się nie powiedzie, możesz otworzyć Guru3D. Po ręcznej instalacji wybierz **Sprawdź ponownie** lub wskaż podpisany plik `RTSS.exe`. Brak `rtss-cli` wyłącza limit, ale licznik FPS nadal działa.
 
+Po pięciu minutach oczekiwania na WinGet ustawienia znów będą dostępne. Zakończ lub anuluj instalację i wybierz **Sprawdź ponownie**. Dopóki WinGet działa, sprawdzenie nie uruchomi drugiej instalacji ani nie zaproponuje kolejnego pobrania.
+
 Console Mode sprawdza `rtss-cli` przed uruchomieniem. Jeśli plik jest uszkodzony, uruchom aplikację ponownie, aby odtworzyła go z paczki. Poprzednia kopia zostaje w folderze `tools` z dopiskiem `.bak-` w nazwie.
 
 Limit i licznik wymagają zainstalowanego, uruchomionego RTSS (RivaTuner Statistics Server). Limit jest globalny. Obejmuje również inne gry uruchomione w tym czasie.

@@ -242,3 +242,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Wstrzymanie odczytów myszy z pada przy otwartym menu. Wątek czeka bez timera, odrzuca spóźnioną próbkę i zeruje gest po wznowieniu. 1624 testy x64, 5 powtórzeń zestawu 5 testów myszy i WinUI Release x64. Fizyczny pad pozostaje do sprawdzenia.
 
 - [x] DualSense i DualShock 4 publikują wyłącznie zmienione stany przycisków i osi. Przy 10 000 jednakowych próbek po pierwszej inicjalizacji nie odnotowano dodatkowych zapisów przycisków ani osi i alokacji w samym porównaniu. 1631 testów x64 i kompilacja WinUI Release x64. Do sprawdzenia na padzie przez USB i Bluetooth.
+
+- [x] Instalacja RTSS przez WinGet oddaje sterowanie ustawieniami po pięciu minutach. Ponowne sprawdzenie czeka na zakończenie pierwotnej próby, także przy spóźnionym błędzie. 1634 testy x64 oraz kompilacja WinUI Release. Symulowano proces instalacji bez uruchamiania WinGet. Weryfikacja ręczna w docs/TESTING.md.

@@ -44,6 +44,67 @@ public class RtssSetupTests
     public async Task ExistingInstallationSkipsWinGet() =>
         Assert.True(await RtssSetup.InstallAsync(() => true, () => throw new InvalidOperationException()));
 
+    [Fact]
+    public async Task Slow_installation_releases_settings_and_never_starts_a_second_installer()
+    {
+        var installer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var failures = new List<Exception>();
+        var attempt = new RtssInstallAttempt(failures.Add);
+        var starts = 0;
+        Task Start() { starts++; return installer.Task; }
+        Assert.False(attempt.Pending);
+        await attempt.StartAsync(Start, TimeSpan.Zero).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(installer.Task.IsCompleted);
+        for (int i = 0; i < 10; i++)
+        {
+            Assert.True(attempt.Pending);
+            Assert.False(attempt.TryFinish());
+            await attempt.StartAsync(Start, TimeSpan.Zero);
+        }
+        Assert.Equal(1, starts);
+        installer.SetResult();
+        await WaitForCompletionAsync(attempt);
+        Assert.False(attempt.Pending);
+        Assert.False(attempt.TryFinish());
+        await attempt.StartAsync(Start, TimeSpan.FromSeconds(1));
+        Assert.True(attempt.TryFinish());
+        Assert.Equal(2, starts);
+        Assert.Empty(failures);
+    }
+
+    [Fact]
+    public async Task Late_failure_is_observed_and_can_trigger_only_one_fallback_check()
+    {
+        var installer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var failures = new List<Exception>();
+        var attempt = new RtssInstallAttempt(failures.Add);
+        await attempt.StartAsync(() => installer.Task, TimeSpan.Zero);
+        Assert.False(attempt.TryFinish());
+        var error = new IOException();
+        installer.SetException(error);
+        await WaitForCompletionAsync(attempt);
+        Assert.Same(error, Assert.Single(failures));
+        Assert.False(attempt.TryFinish());
+    }
+
+    [Fact]
+    public async Task WinGet_start_failure_or_its_own_timeout_allows_an_immediate_check()
+    {
+        var failures = new List<Exception>();
+        var attempt = new RtssInstallAttempt(failures.Add);
+        await attempt.StartAsync(() => throw new InvalidOperationException(), TimeSpan.FromMinutes(5));
+        Assert.True(attempt.TryFinish());
+        await attempt.StartAsync(() => Task.FromException(new TimeoutException()), TimeSpan.FromMinutes(5));
+        Assert.True(attempt.TryFinish());
+        Assert.Collection(failures, e => Assert.IsType<InvalidOperationException>(e), e => Assert.IsType<TimeoutException>(e));
+    }
+
+    private static async Task WaitForCompletionAsync(RtssInstallAttempt attempt)
+    {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (!attempt.TryFinish()) await Task.Delay(1, limit.Token);
+    }
+
     [Theory]
     [InlineData(-1, false)]
     [InlineData(1602, false)]

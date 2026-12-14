@@ -11,13 +11,16 @@ public partial class MainViewModel
     private RtssStatus _rtss = new(null, null, false, false);
     private bool _rtssBusy;
     private bool _installingRtss;
+    private readonly RtssInstallAttempt _rtssInstall = new(ex =>
+        AppLog.Write($"RTSS: falha no WinGet ({ex.GetType().Name})"));
 
     public string RtssStatusText => _installingRtss ? LocalizationService.Get("RtssInstalling")
+        : _rtssInstall.Pending ? LocalizationService.Get("RtssCheckInstaller")
         : LocalizationService.Get(_rtss.StatusKey) + (string.IsNullOrEmpty(_rtss.Version) ? "" : " · " + _rtss.Version);
-    public string RtssActionText => LocalizationService.Get(!_rtss.Installed ? "RtssInstall" :
-        _rtss.Running ? "RtssRefresh" : "RtssStart");
+    public string RtssActionText => LocalizationService.Get(_rtssInstall.Pending || _rtss.Running ? "RtssRefresh" :
+        _rtss.Installed ? "RtssStart" : "RtssInstall");
     public bool CanManageRtss => !_rtssBusy && !IsLoading && !IsStarting && !IsRestoring && !IsConsoleActive;
-    public bool ShowRtssRefresh => !_rtss.Running;
+    public bool ShowRtssRefresh => !_rtssInstall.Pending && !_rtss.Running;
     public bool HasRtssOverride => _rtssPath.Length != 0;
 
     private void ApplyRtss(RtssStatus state)
@@ -42,12 +45,17 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(IsFpsOverlayAvailable));
     }
 
-    private Task<RtssStatus> ProbeRtssAsync() => Task.Run(() => Engine.Rtss.Discover(_rtssPath));
+    private Task<RtssStatus> ProbeRtssAsync()
+    {
+        var path = _rtssPath;
+        return Task.Run(() => Engine.Rtss.Discover(path));
+    }
 
     private async Task ManageRtssAsync(Func<Task> action)
     {
-        if (!CanManageRtss) return;
+        if (!CanManageRtss || SessionInProgress) return;
         _rtssBusy = true;
+        OnPropertyChanged(nameof(CanManageRtss));
         OnPropertyChanged(nameof(CanRefresh));
         try
         {
@@ -67,7 +75,17 @@ public partial class MainViewModel
     }
 
     [RelayCommand]
-    private Task RefreshRtssAsync() => ManageRtssAsync(async () => ApplyRtss(await ProbeRtssAsync()));
+    private Task RefreshRtssAsync() => ManageRtssAsync(CheckRtssAsync);
+
+    private async Task CheckRtssAsync()
+    {
+        if (SessionInProgress) return;
+        var finished = _rtssInstall.TryFinish();
+        ApplyRtss(await ProbeRtssAsync());
+        if (finished && !SessionInProgress && !_rtss.Installed &&
+            await RtssQuestionAsync("RtssFallback", "RtssDownload") && !SessionInProgress)
+            OpenLink(RtssSetup.Download);
+    }
 
     private async Task<bool> RtssQuestionAsync(string body, string action)
     {
@@ -86,6 +104,11 @@ public partial class MainViewModel
     [RelayCommand]
     private Task RtssActionAsync() => ManageRtssAsync(async () =>
     {
+        if (_rtssInstall.Pending)
+        {
+            await CheckRtssAsync();
+            return;
+        }
         var before = _rtss;
         ApplyRtss(await ProbeRtssAsync());
         // A refresh must never turn into an install or a launch when the state changes.
@@ -98,17 +121,14 @@ public partial class MainViewModel
             return;
         }
         if (!await RtssQuestionAsync("RtssConfirm", "RtssInstall") || SessionInProgress) return;
+        var path = _rtssPath;
         _installingRtss = true;
         NotifyRtss();
-        try
-        {
-            await Task.Run(() => RtssSetup.InstallAsync(() => RtssDiscovery.Find(_rtssPath) != null, RtssDiscovery.InstallAsync));
-        }
-        catch (Exception ex) { AppLog.Write($"RTSS: falha no WinGet ({ex.GetType().Name})"); }
+        await _rtssInstall.StartAsync(() => Task.Run(() =>
+            RtssSetup.InstallAsync(() => RtssDiscovery.Find(path) != null, RtssDiscovery.InstallAsync)),
+            TimeSpan.FromMinutes(5));
         _installingRtss = false;
-        ApplyRtss(await ProbeRtssAsync());
-        if (!SessionInProgress && !_rtss.Installed && await RtssQuestionAsync("RtssFallback", "RtssDownload"))
-            OpenLink(RtssSetup.Download);
+        await CheckRtssAsync();
     });
 
     [RelayCommand]
@@ -119,13 +139,14 @@ public partial class MainViewModel
         picker.FileTypeFilter.Add(".exe");
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(window));
         var file = await picker.PickSingleFileAsync();
-        if (file is null) return;
+        if (file is null || SessionInProgress) return;
         var path = file.Path;
         if (await Task.Run(() => RtssSetup.Locate([path], RtssDiscovery.Validate)) is not { } valid)
         {
             SetStatus(LocalizationService.Get("RtssInvalid"), InfoBarSeverity.Warning);
             return;
         }
+        if (SessionInProgress) return;
         SaveRtssPath(valid);
         ApplyRtss(await ProbeRtssAsync());
     });

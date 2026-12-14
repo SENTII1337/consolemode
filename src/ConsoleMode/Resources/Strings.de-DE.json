@@ -348,6 +348,7 @@
   "RtssClear": "Automatische Erkennung wiederherstellen",
   "RtssInstalling": "RTSS wird installiert…",
   "RtssNoCli": "Der FPS-Zähler ist verfügbar. Für das FPS-Limit fehlt rtss-cli.",
+  "RtssCheckInstaller": "Schließe die Installation mit WinGet ab und prüfe erneut.",
   "RtssConfirm": "RTSS über WinGet installieren? Windows kann Administratorrechte anfordern.",
   "RtssFallback": "RTSS wurde nach dem Installationsversuch nicht erkannt. Downloadseite von Guru3D öffnen?",
   "RtssDownload": "Guru3D öffnen",

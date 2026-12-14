@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Settings become available again if WinGet takes longer than five minutes. Checking RTSS while installation continues avoids a duplicate installer or an early Guru3D prompt. (PR pending)
+
 - Repeated DualSense and DualShock 4 reports now skip redundant button and stick updates while keeping battery readings independent. (PR pending)
 
 - The controller mouse sleeps while the session menu is open. Closing the menu with a button held no longer carries an earlier drag or click into the game. (PR pending)

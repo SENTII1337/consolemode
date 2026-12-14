@@ -348,6 +348,7 @@
   "RtssClear": "Восстановить автоопределение",
   "RtssInstalling": "Установка RTSS…",
   "RtssNoCli": "Счётчик FPS доступен. Для ограничения FPS не хватает rtss-cli.",
+  "RtssCheckInstaller": "Завершите установку в WinGet и повторите проверку.",
   "RtssConfirm": "Установить RTSS через WinGet? Windows может запросить права администратора.",
   "RtssFallback": "После попытки установки RTSS не найден. Открыть страницу загрузки Guru3D?",
   "RtssDownload": "Открыть Guru3D",

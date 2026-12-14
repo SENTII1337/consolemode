@@ -1497,3 +1497,10 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Conectar um DualSense ou DualShock 4 por USB e por Bluetooth. Manter um atalho pressionado com os analógicos parados e conferir que ele é reconhecido uma vez. Soltar e repetir.
 - [ ] Mover um analógico por vez com o mouse pelo controle ativo e testar os botões durante o movimento. Com dois controles, desconectar um e reconectá-lo com um botão pressionado.
 - [ ] Deixar o controle parado e conferir se o estado da bateria ainda muda ao iniciar ou interromper a carga.
+
+### Instalação interativa do RTSS
+
+- [ ] Em uma máquina de teste sem RTSS, confirmar a instalação com WinGet. Deixar o assistente aberto por mais de cinco minutos. Conferir se as configurações voltam a responder sem encerrar o instalador.
+- [ ] Usar **Verificar novamente** várias vezes com o assistente aberto. Confirmar que há uma única instalação e que o Guru3D não é oferecido. Concluir o assistente e conferir a versão detectada.
+- [ ] Repetir cancelando a instalação ou sem o pacote disponível. Após a saída do WinGet, conferir que a oferta de abrir o Guru3D exige confirmação e ocorre uma única vez.
+- [ ] Abrir o seletor de RTSS.exe e iniciar uma sessão por atalho. Concluir a seleção e confirmar que o caminho salvo não foi substituído durante a sessão.

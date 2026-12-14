@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- As configurações voltam a ficar disponíveis se o WinGet demorar mais de cinco minutos. Verificar o RTSS durante a instalação evita abrir outro instalador ou oferecer o Guru3D antes da hora. (PR pendente)
+
 - Relatórios repetidos do DualSense e do DualShock 4 deixam de atualizar botões e analógicos sem mudanças. A leitura da bateria continua independente. (PR pendente)
 
 - O mouse pelo controle fica em espera enquanto o menu da sessão está aberto. Fechar o menu com o botão pressionado não prolonga um arraste nem um clique anterior no jogo. (PR pendente)
