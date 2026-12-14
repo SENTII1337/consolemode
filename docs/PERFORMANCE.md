@@ -308,3 +308,23 @@ default by ID) to 2.178 ms (one default endpoint). A separate 500-read run match
 default device on every call. Process handle counts after each 100 reads and a collection
 were 524, 524, 524, 524 and 524. This measures the audio read alone. No physical output,
 mute or volume changes were performed.
+
+## Device discovery, 2026-12-14
+
+After recovery finishes, one additional worker reads audio, Playnite and RTSS while the
+original worker reads displays and migrates monitor references. Both paths finish before
+the view model is applied. The comparison used the hidden startup method above, with the
+verified RTSS helper included in both builds. Fifteen pairs of new processes were run in
+alternating order after one warm-up per build, starting from commit `454175c`.
+
+| Median | Sequential probes | Concurrent probes |
+| --- | ---: | ---: |
+| Initialization after constructing the window | 274 ms | 223 ms |
+| Entry through hidden initialization | 471 ms | 430 ms |
+| First deferred Home request and layout | 262 ms | 273 ms |
+| Private memory before opening Home | 96.79 MiB | 96.51 MiB |
+| Process handles before opening Home | 1,143 | 1,148 |
+
+All runs reported three displays, six audio outputs and four tiles. Measurements cover
+one Windows PC. The two startup experiments had different baselines and their timing
+deltas should not be added together.

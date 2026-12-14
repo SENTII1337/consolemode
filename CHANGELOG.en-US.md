@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Startup and refresh discover audio, Playnite and RTSS alongside the display scan, after interrupted-session recovery completes. (PR pending)
+
 - Automatic TV audio selection skips recognizable gamepad speakers. The session menu reads volume directly from the default device, and a pending switch uses the current Windows endpoint even if names are duplicated. (PR pending)
 
 - Returning to the built-in menu rechecks the TV location. If Windows loses the game display, the session menu offers a way back to the desktop without changing another monitor’s resolution or HDR. (PR pending)

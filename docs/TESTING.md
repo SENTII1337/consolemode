@@ -1469,3 +1469,8 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Testar uma TV que já estava ligada, conectar o controle durante a espera e confirmar a escolha da TV após o prazo de dez segundos. Testar também com um receptor conectado depois.
 - [ ] Com duas saídas de nome igual, desconectar e reconectar a escolhida. Verificar seleção, volume, mudo e restauração das três funções de áudio. Sem saída ativa, conferir que o menu continua acessível.
 - [ ] Na tela de configurações, conferir que as saídas desconectadas continuam visíveis depois de usar o menu da sessão.
+
+### Detecção paralela na inicialização
+
+- [ ] Abrir o aplicativo com uma instalação personalizada de Playnite e RTSS. Atualizar as telas e conferir dispositivos de áudio, limite de FPS, seleções de monitor e disponibilidade dos iniciadores.
+- [ ] Reabrir com uma restauração pendente em perfil de teste. Confirmar que os dispositivos correspondem ao estado após a recuperação e que o início automático aguarda a conclusão da leitura.

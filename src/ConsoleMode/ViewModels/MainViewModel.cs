@@ -342,11 +342,16 @@ public partial class MainViewModel : ObservableObject
     private sealed record LoadResult(ConfigRead Read, List<LoadedMonitor> Monitors, List<AudioDevice> Audio,
         PlayniteLocation Playnite, RtssStatus Rtss, string? Warning);
 
-    private static LoadResult LoadData(ConsoleEngine engine, ConfigRead? initial)
+    private static async Task<LoadResult> LoadDataAsync(ConsoleEngine engine, ConfigRead? initial)
     {
         var read = initial ?? ConfigService.Read();
         var config = read.Settings;
         string? error = read.WarningKey is { } warning ? LocalizationService.Get(warning) : null;
+        // Recovery is complete. These probes are independent of display enumeration.
+        // Pass immutable paths to the worker before monitor migration can update config.
+        var playnitePath = config.PlaynitePath;
+        var rtssPath = config.RtssPath;
+        var devices = Task.Run(() => LoadAudioAndApps(engine, playnitePath, rtssPath));
         var monitors = new List<LoadedMonitor>();
         try
         {
@@ -375,6 +380,14 @@ public partial class MainViewModel : ObservableObject
             error = LocalizationService.Get("ListDisplaysError", ex.Message);
         }
 
+        var (audio, playnite, rtss) = await devices.ConfigureAwait(false);
+        AppLog.Write($"Carregado: {monitors.Count} telas ({string.Join(", ", monitors.Select(m => $"{m.Info.Name}={m.Info.FriendlyName}{(m.Info.IsActive ? "" : " [off]")}"))}), {audio.Count} saídas de áudio");
+        return new LoadResult(read, monitors, audio, playnite, rtss, error);
+    }
+
+    private static (List<AudioDevice> Audio, PlayniteLocation Playnite, RtssStatus Rtss) LoadAudioAndApps(
+        ConsoleEngine engine, string? playnitePath, string? rtssPath)
+    {
         List<AudioDevice> audio = [];
         try
         {
@@ -385,8 +398,7 @@ public partial class MainViewModel : ObservableObject
             AppLog.Write($"Áudio: {ex}");
         }
 
-        AppLog.Write($"Carregado: {monitors.Count} telas ({string.Join(", ", monitors.Select(m => $"{m.Info.Name}={m.Info.FriendlyName}{(m.Info.IsActive ? "" : " [off]")}"))}), {audio.Count} saídas de áudio");
-        return new LoadResult(read, monitors, audio, LaunchService.LocatePlaynite(config.PlaynitePath), engine.Rtss.Discover(config.RtssPath), error);
+        return (audio, LaunchService.LocatePlaynite(playnitePath), engine.Rtss.Discover(rtssPath));
     }
 
     private async Task ReloadAsync(ConfigRead? initial = null)
@@ -394,7 +406,7 @@ public partial class MainViewModel : ObservableObject
         IsLoading = true;
         try
         {
-            var data = await Task.Run(() => LoadData(Engine, initial));
+            var data = await Task.Run(() => LoadDataAsync(Engine, initial));
             Apply(data);
             _launcherTilesReady = true;
         }
