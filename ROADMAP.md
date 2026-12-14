@@ -247,7 +247,8 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 
 ### Weryfikacja lokalnej wersji 1.7.3
 
-- [x] Kompilacja WinUI Release dla x64, x86 i ARM64 bez ostrzeżeń. Wszystkie 1634 testy przeszły w każdym z czterech przebiegów Debug i Release na x64 i x86. Na ARM64 wykonano tylko kompilację.
+- [x] Kompilacja WinUI Release dla x64, x86 i ARM64 bez ostrzeżeń. Wszystkie 1645 testów przeszło w każdym z czterech przebiegów Debug i Release na x64 i x86. Na ARM64 wykonano tylko kompilację.
+- [x] Poprawiono wybór aktualizacji na podstawie oznaczenia na GitHubie i w numerze wersji. Osiem przypadków nie przechodziło na starym algorytmie. Wszystkie 11 testów wyboru aktualizacji przechodzi, w tym przejście starszych instalacji na numerację liczbową i dobór instalatora forka.
 - [x] Audyt NuGet aplikacji i testów z zależnościami pośrednimi nie zgłosił znanych podatności. Przeszło też 12 testów instalatora z symulowanymi operacjami systemowymi.
 - [x] Oddzielne kopie testowe WinUI na x86 i x64 wykryły podpisany RTSS 7.3.5.28314 przy starcie i po ponownym sprawdzeniu. Zweryfikowano obsługę przycisków, intro bez dźwięku oraz odroczone tworzenie widoku. Zachowano działającą instalację i jej ustawienia.
 - [x] Porównanie 11 par uruchomień x64 z 1.7.2. Mediana czasu do zakończenia inicjalizacji w tle spadła z 854 do 603 ms, a pamięć prywatna ze 120,52 do 96,05 MiB. Pierwsze otwarcie widoku zajmuje dodatkowo 231 ms. Pełne wyniki i ograniczenia podano w `docs/PERFORMANCE.md`.

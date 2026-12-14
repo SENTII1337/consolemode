@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Stable builds respect the test-version preference even when a beta or release candidate is incorrectly marked as stable on GitHub. Malformed release entries and oversized version numbers no longer interrupt the whole check. (PR pending)
+
 - Settings become available again if WinGet takes longer than five minutes. Checking RTSS while installation continues avoids a duplicate installer or an early Guru3D prompt. (PR pending)
 
 - Repeated DualSense and DualShock 4 reports now skip redundant button and stick updates while keeping battery readings independent. (PR pending)

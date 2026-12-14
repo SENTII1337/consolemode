@@ -1,0 +1,97 @@
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using ConsoleMode.Services;
+
+namespace ConsoleMode.Tests;
+
+public sealed class UpdateSelectionTests
+{
+    private static object Release(string tag, bool preview = false, string? name = null) =>
+        new { tag_name = tag, prerelease = preview, draft = false, name };
+
+    private static UpdateInfo? Pick(string version, bool optIn, params object?[] items) =>
+        UpdateService.SelectRelease(JsonSerializer.SerializeToElement(items), version, optIn, true, Architecture.X64);
+
+    [Theory]
+    [InlineData("v1.7.4-beta.2", false)]
+    [InlineData("v1.7.4-rc.1", false)]
+    [InlineData("v1.7.4", true)]
+    public void Either_preview_indicator_requires_opt_in_and_marks_the_result(string tag, bool preview)
+    {
+        var candidate = Release(tag, preview);
+        Assert.Null(Pick("1.7.3", false, candidate));
+        Assert.True(Pick("1.7.3", true, candidate)!.IsPrerelease);
+        Assert.Equal("1.7.3", Pick("1.7.2", false, candidate, Release("v1.7.3"))!.Version);
+    }
+
+    [Theory]
+    [InlineData("v999999999999999999.0.0")]
+    [InlineData("v1.999999999999999999.0")]
+    [InlineData("v1.7.999999999999999999")]
+    public void Oversized_components_cannot_interrupt_a_check(string tag)
+    {
+        Assert.Null(UpdateService.SemVer.TryFind(tag));
+        Assert.Null(Pick("1.7.2", false, Release(tag, name: "Console Mode 2.0.0")));
+        Assert.Equal("1.7.3", Pick("1.7.2", false, Release(tag), Release("v1.7.3"))!.Version);
+    }
+
+    [Fact]
+    public void Invalid_entries_and_metadata_do_not_hide_a_valid_update()
+    {
+        var result = Pick("1.7.2", false, null, 3, new { }, new { draft = false, tag_name = "v8.0.0" },
+            new { draft = false, prerelease = "false", tag_name = "v7.0.0" },
+            new { draft = false, prerelease = false, tag_name = 6, name = "6.0.0" },
+            new { draft = true, prerelease = false, tag_name = "v5.0.0" },
+            new { draft = false, prerelease = false, tag_name = "v1.7.3", name = new { }, body = 3 });
+        Assert.Equal("1.7.3", result!.Version);
+        Assert.Equal("v1.7.3", result.Name);
+        Assert.Empty(result.Notes);
+        Assert.Null(result.AssetUrl);
+    }
+
+    [Fact]
+    public void A_bad_response_is_not_reported_as_up_to_date()
+    {
+        Assert.Throws<InvalidDataException>(() => UpdateService.SelectRelease(
+            JsonSerializer.SerializeToElement(new { }), "1.7.2", false, false, Architecture.X64));
+    }
+
+    [Fact]
+    public void Old_fork_builds_can_move_to_stable_but_never_to_an_unrelated_preview()
+    {
+        var update = Pick("1.7.2-samsung.11", false, Release("v2.0.0-alpha.1", true),
+            Release("v1.8.0-beta.3", true), Release("v1.7.2-samsung.12", true), Release("v1.7.2"));
+        Assert.Equal("1.7.2", update!.Version);
+        Assert.False(update.IsPrerelease);
+        Assert.Null(Pick("1.7.3", true, Release("v1.8.0-samsung.1", true)));
+        Assert.Null(Pick("1.7.3", false, Release("v1.7.3"), Release("v1.7.2")));
+    }
+
+    [Fact]
+    public void Legacy_title_fallback_keeps_preview_policy_and_numeric_order()
+    {
+        var legacy = Release("release", name: "Console Mode 1.8.1-beta.10");
+        Assert.Null(Pick("1.7.3", false, legacy));
+        Assert.Equal("1.8.1-beta.10", Pick("1.8.1-beta.9", false, legacy)!.Version);
+        Assert.Equal("1.8.0", Pick("1.7.3", false, Release("app", name: "Console Mode 1.8"))!.Version);
+    }
+
+    [Fact]
+    public void Newest_compatible_release_uses_the_fork_and_matching_digest()
+    {
+        const string file = "ConsoleMode-Setup-x64.exe";
+        const string page = "https://github.com/SENTII1337/consolemode/releases";
+        const string download = page + "/download/v1.7.3/" + file;
+        var digest = "sha256:" + new string('b', 64);
+        var release = new
+        {
+            tag_name = "v1.7.3", draft = false, prerelease = false,
+            assets = new[] { new { name = file, browser_download_url = download, digest, size = 12345 } }
+        };
+        var selected = Pick("1.7.2", false, release, Release("v1.7.2"), Release("v1.8.0-beta.1", true));
+        Assert.Equal(page + "/tag/v1.7.3", selected!.PageUrl);
+        Assert.Equal(download, selected.AssetUrl);
+        Assert.Equal(digest, selected.AssetDigest);
+        Assert.Equal(12345, selected.AssetSize);
+    }
+}

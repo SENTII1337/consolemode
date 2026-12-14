@@ -158,3 +158,5 @@ dotnet build src/ConsoleMode/ConsoleMode.csproj -c Release -r win-x64 --nologo -
 ```
 
 Do przygotowania instalatora potrzebny jest także Inno Setup. [Instrukcja budowania pakietów](GUIDE.md#build-from-source-windows) jest dostępna po angielsku, a [lista testów sprzętowych](TESTING.md) po portugalsku.
+
+Wersja stabilna proponuje aktualizacje beta i RC tylko po włączeniu opcji **Otrzymuj wersje testowe (beta)**. Aktualizator sprawdza oznaczenie na GitHubie i dopisek w numerze wersji. Starsze instalacje z dopiskiem Samsung mogą przejść na nowszą wersję stabilną.

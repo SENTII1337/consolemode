@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Versões estáveis respeitam a preferência por versões de teste mesmo quando um beta ou candidato a lançamento aparece como estável no GitHub. Dados inválidos de uma versão e números grandes demais deixam de interromper a verificação inteira. (PR pendente)
+
 - As configurações voltam a ficar disponíveis se o WinGet demorar mais de cinco minutos. Verificar o RTSS durante a instalação evita abrir outro instalador ou oferecer o Guru3D antes da hora. (PR pendente)
 
 - Relatórios repetidos do DualSense e do DualShock 4 deixam de atualizar botões e analógicos sem mudanças. A leitura da bateria continua independente. (PR pendente)

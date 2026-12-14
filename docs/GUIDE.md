@@ -243,9 +243,11 @@ By default, the script finds `dotnet` and an installed [Inno Setup](https://jrso
   -InnoSetupCompiler 'C:\tools\Inno Setup\ISCC.exe'
 ```
 
-These commands produce local files; they do not publish a GitHub release. The fork currently has no published binary release. Its updater checks [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
+These commands build local files. The updater checks [published releases of this fork](https://github.com/SENTII1337/consolemode/releases).
 
-To release, merge the release PR into `main`, then run Actions → **Release** → Run workflow on `main` with the version (like `1.4.0`, or `1.4.0-beta.2` for a pre-release) and **publish** ticked: the workflow creates the tag and the GitHub release, builds both files and publishes them, and the app picks them up as an update. Without "publish" it only builds and uploads the files as an artifact. Pushing a `v*` tag still works and does the same. With **draft** ticked too, the release is created as a draft: only the repository's maintainers see it, the app offers nothing, nothing goes to winget and the tag isn't created yet, so the files can be tried first; publishing the draft on GitHub makes it a normal release (and sends a stable one to winget). **legacy** takes a branch (`release/1.7-legacy`) to build and attach to the same release as `ConsoleModeLegacy-*.exe`: Console Mode 1.6.2's interfaces, frozen, which the update check never offers.
+Stable builds offer beta and release candidate updates only if you enable test versions. The updater checks both the GitHub prerelease flag and the version label. A newer stable version is available to older builds with the Samsung suffix.
+
+This fork uses numeric release versions. When a release is requested, merge its PR into `main`, then use Actions → **Release** → **Run workflow** on `main`. With **publish** off, the workflow uploads build artifacts only. With **publish** on, it creates the tag and publishes the release. Pushing a `v*` tag also triggers publication. Use **draft** with **publish** to review the files before publication. Drafts stay out of the updater. This fork does not submit releases to the upstream WinGet package. The optional **legacy** branch input builds separate `ConsoleModeLegacy-*.exe` packages that the updater ignores.
 
 The previous PowerShell + WPF implementation (1.2 and earlier) lives on the [`legacy`](https://github.com/lippdev/consolemode/tree/legacy) branch and is not used by the WinUI app.
 

@@ -243,9 +243,11 @@ Por padrão, o script encontra `dotnet` e um compilador [Inno Setup](https://jrs
   -InnoSetupCompiler 'C:\tools\Inno Setup\ISCC.exe'
 ```
 
-Esses comandos geram arquivos locais, sem publicar uma release no GitHub. O fork ainda não tem release binária publicada. Seu atualizador consulta [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
+Esses comandos geram arquivos locais. O atualizador consulta as [versões publicadas neste fork](https://github.com/SENTII1337/consolemode/releases).
 
-Para lançar uma versão, faça o merge do PR de release na `main` e rode Actions → **Release** → Run workflow na `main` com a versão (como `1.4.0`, ou `1.4.0-beta.2` para pré-release) e **publish** marcado: o workflow cria a tag e a release no GitHub, gera os dois arquivos e os publica, e o app oferece a atualização. Sem "publish" ele só gera e guarda os arquivos como artefato. Fazer push de uma tag `v*` continua funcionando e faz o mesmo. Com **draft** marcado também, a release é criada como rascunho: só os mantenedores do repositório a veem, o app não oferece nada, nada vai para o winget e a tag ainda não é criada, para dar tempo de experimentar os arquivos; publicar o rascunho no GitHub faz dela uma release normal (e manda uma estável para o winget). **legacy** recebe uma branch (`release/1.7-legacy`) para gerar e anexar na mesma release como `ConsoleModeLegacy-*.exe`: as interfaces do Console Mode 1.6.2, congeladas, que a verificação de atualizações nunca oferece.
+As versões estáveis só oferecem betas e versões candidatas se você ativar as versões de teste. O atualizador verifica a marcação de pré-lançamento no GitHub e o sufixo da versão. As instalações antigas com o sufixo Samsung podem receber uma versão estável mais recente.
+
+Este fork usa números de versão sem sufixos. Quando houver um pedido de publicação, faça o merge do PR da versão na `main` e use Actions → **Release** → **Run workflow** na `main`. Com **publish** desmarcado, o workflow apenas envia os arquivos como artefatos. Com **publish** marcado, ele cria a tag e publica a versão. O envio de uma tag `v*` também dispara a publicação. Para revisar os arquivos antes da publicação, marque **draft** junto com **publish**. O atualizador ignora rascunhos. Este fork não envia versões para o pacote WinGet do projeto original. A opção **legacy** recebe uma branch e gera os pacotes separados `ConsoleModeLegacy-*.exe`, que o atualizador ignora.
 
 A implementação antiga em PowerShell + WPF (1.2 e anteriores) fica na branch [`legacy`](https://github.com/lippdev/consolemode/tree/legacy) e não é usada pelo app WinUI.
 

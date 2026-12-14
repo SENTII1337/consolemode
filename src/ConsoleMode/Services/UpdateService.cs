@@ -3,12 +3,8 @@ using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace ConsoleMode.Services;
-
-public sealed record UpdateInfo(string Version, string Name, string Notes, string PageUrl, string? AssetUrl, string? AssetName,
-    string? AssetDigest, bool IsPrerelease, long AssetSize = 0);
 
 /// <summary>
 /// Checks GitHub Releases for a newer version and applies it: the installed build runs the
@@ -53,42 +49,8 @@ public static partial class UpdateService
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
 
-        var current = SemVer.Parse(CurrentVersion);
-        // Test builds see test builds; stable builds only get them when the user opted in.
-        var allowPrerelease = UpdateChannel.IncludePrereleases(current.IsPrerelease, optedIntoPrereleases);
-
-        UpdateInfo? best = null;
-        SemVer? bestVersion = null;
-        foreach (var release in doc.RootElement.EnumerateArray())
-        {
-            if (release.GetProperty("draft").GetBoolean()) continue;
-            var prerelease = release.GetProperty("prerelease").GetBoolean();
-            if (prerelease && !allowPrerelease) continue;
-
-            var tag = release.GetProperty("tag_name").GetString() ?? "";
-            var name = release.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
-            // Old releases were tagged "release"/"app"; fall back to the version in the title.
-            var version = SemVer.TryFind(tag) ?? SemVer.TryFind(name);
-            if (version is null || version.CompareTo(current) <= 0) continue;
-            // Samsung installations keep their fork channel; alphas remain closed to every channel.
-            if (!UpdateChannel.IsOfferedLabel(version.PreLabel, current.PreLabel)) continue;
-            if (bestVersion is not null && version.CompareTo(bestVersion) <= 0) continue;
-
-            var asset = ReleaseAsset.PickApp(release, AppPaths.IsInstalled, RuntimeInformation.ProcessArchitecture);
-            best = new UpdateInfo(
-                version.ToString(),
-                string.IsNullOrWhiteSpace(name) ? tag : name,
-                release.TryGetProperty("body", out var body) ? body.GetString() ?? "" : "",
-                ReleaseAsset.AppPage(tag),
-                asset?.Url,
-                asset?.Name,
-                asset?.Digest,
-                prerelease,
-                asset?.Size ?? 0);
-            bestVersion = version;
-        }
-
-        return best;
+        return SelectRelease(doc.RootElement, CurrentVersion, optedIntoPrereleases,
+            AppPaths.IsInstalled, RuntimeInformation.ProcessArchitecture);
     }
 
     /// <summary>
@@ -171,66 +133,4 @@ public static partial class UpdateService
     internal static Task<StagedDownload> DownloadAsync(string repository, ReleaseAsset asset,
         IProgress<double>? progress, CancellationToken ct) =>
         StagedDownload.FetchAsync(Http, repository, asset, progress, ct);
-
-    /// <summary>Minimal semantic version: 1.3.0, 1.3.0-beta.2 (prerelease sorts below release).</summary>
-    public sealed partial class SemVer : IComparable<SemVer>
-    {
-        private readonly int[] _core;
-        private readonly string[] _pre;
-
-        private SemVer(int[] core, string[] pre)
-        {
-            _core = core;
-            _pre = pre;
-        }
-
-        public bool IsPrerelease => _pre.Length > 0;
-
-        /// <summary>The first pre-release identifier ("beta" in 1.7.1-beta.2), empty for a stable version.</summary>
-        public string PreLabel => _pre.Length > 0 ? _pre[0] : "";
-
-        [GeneratedRegex(@"(\d+)\.(\d+)(?:\.(\d+))?(?:-([0-9A-Za-z.\-]+))?")]
-        private static partial Regex Pattern();
-
-        public static SemVer Parse(string text) => TryFind(text) ?? new SemVer([0, 0, 0], []);
-
-        public static SemVer? TryFind(string? text)
-        {
-            if (string.IsNullOrWhiteSpace(text)) return null;
-            var m = Pattern().Match(text);
-            if (!m.Success) return null;
-            var core = new[]
-            {
-                int.Parse(m.Groups[1].Value),
-                int.Parse(m.Groups[2].Value),
-                m.Groups[3].Success ? int.Parse(m.Groups[3].Value) : 0
-            };
-            var pre = m.Groups[4].Success ? m.Groups[4].Value.Split('.') : [];
-            return new SemVer(core, pre);
-        }
-
-        public int CompareTo(SemVer? other)
-        {
-            if (other is null) return 1;
-            for (var i = 0; i < 3; i++)
-            {
-                var c = _core[i].CompareTo(other._core[i]);
-                if (c != 0) return c;
-            }
-            if (_pre.Length == 0 || other._pre.Length == 0) return other._pre.Length.CompareTo(_pre.Length);
-            for (var i = 0; i < Math.Min(_pre.Length, other._pre.Length); i++)
-            {
-                var a = _pre[i];
-                var b = other._pre[i];
-                var c = int.TryParse(a, out var ai) && int.TryParse(b, out var bi)
-                    ? ai.CompareTo(bi)
-                    : string.CompareOrdinal(a, b);
-                if (c != 0) return c;
-            }
-            return _pre.Length.CompareTo(other._pre.Length);
-        }
-
-        public override string ToString() =>
-            $"{_core[0]}.{_core[1]}.{_core[2]}{(_pre.Length > 0 ? "-" + string.Join('.', _pre) : "")}";
-    }
 }

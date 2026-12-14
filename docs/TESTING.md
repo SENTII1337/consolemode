@@ -1504,3 +1504,8 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Usar **Verificar novamente** várias vezes com o assistente aberto. Confirmar que há uma única instalação e que o Guru3D não é oferecido. Concluir o assistente e conferir a versão detectada.
 - [ ] Repetir cancelando a instalação ou sem o pacote disponível. Após a saída do WinGet, conferir que a oferta de abrir o Guru3D exige confirmação e ocorre uma única vez.
 - [ ] Abrir o seletor de RTSS.exe e iniciar uma sessão por atalho. Concluir a seleção e confirmar que o caminho salvo não foi substituído durante a sessão.
+
+### Atualizações do fork
+
+- [ ] Sem publicar versões, executar os testes `UpdateSelectionTests` com exemplos locais do feed. Conferir os cenários de beta sem marcação, versão numérica, rótulo antigo, pacote do fork e entrada inválida antes de uma versão válida.
+- [ ] Conferir em uma versão estável que a opção de versões de teste continua desativada por padrão e que **Verificar atualizações** não inicia a instalação sem confirmação.
