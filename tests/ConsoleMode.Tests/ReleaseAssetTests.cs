@@ -27,13 +27,16 @@ public sealed class ReleaseAssetTests
     {
         var url = Prefix + Tag + "/" + expected;
         var release = Release(expected, url);
-        var selected = ReleaseAsset.PickApp(release, installed, arch)!;
+        var kind = installed ? AppPackage.Installed : AppPackage.Portable;
+        var other = installed ? AppPackage.Portable : AppPackage.Installed;
+        var selected = ReleaseAsset.PickApp(release, kind, arch)!;
         Assert.Equal(expected, selected.Name);
         Assert.Equal(url, selected.Url);
         Assert.Equal(4000, selected.Size);
         Assert.Equal(Digest, selected.Digest);
-        Assert.Null(ReleaseAsset.PickApp(release, !installed, arch));
-        Assert.Null(ReleaseAsset.PickApp(release, installed, Architecture.Arm));
+        Assert.Null(ReleaseAsset.PickApp(release, other, arch));
+        Assert.Null(ReleaseAsset.PickApp(release, AppPackage.PortableFolder, arch));
+        Assert.Null(ReleaseAsset.PickApp(release, kind, Architecture.Arm));
     }
 
     [Theory]
@@ -43,7 +46,7 @@ public sealed class ReleaseAssetTests
     [InlineData("ConsoleMode-Portable-x64.exe ")]
     [InlineData("ConsoleMode-Portable-x64.zip")]
     public void A_prefix_match_is_insufficient(string name) =>
-        Assert.Null(ReleaseAsset.PickApp(Release(name, Prefix + Tag + "/" + name), false, Architecture.X64));
+        Assert.Null(ReleaseAsset.PickApp(Release(name, Prefix + Tag + "/" + name), AppPackage.Portable, Architecture.X64));
 
     [Theory]
     [InlineData(Prefix + "v1/" + Package)]
@@ -55,17 +58,17 @@ public sealed class ReleaseAssetTests
     [InlineData("https://example.org/a.exe")]
     [InlineData("https://github.com/other/consolemode/releases/download/" + Tag + "/" + Package)]
     public void Release_identity_and_exact_download_must_agree(string url) =>
-        Assert.Null(ReleaseAsset.PickApp(Release(url: url), false, Architecture.X64));
+        Assert.Null(ReleaseAsset.PickApp(Release(url: url), AppPackage.Portable, Architecture.X64));
 
     [Fact]
     public void Bad_or_missing_metadata_is_a_manual_update_only()
     {
-        Assert.Null(ReleaseAsset.PickApp(Release(digest: "sha256:abc"), false, Architecture.X64));
-        Assert.Null(ReleaseAsset.PickApp(Release(size: "100"), false, Architecture.X64));
-        Assert.Null(ReleaseAsset.PickApp(Release(size: -1), false, Architecture.X64));
-        Assert.Null(ReleaseAsset.PickApp(Release(size: ReleaseAsset.MaxBytes + 1), false, Architecture.X64));
-        Assert.Null(ReleaseAsset.PickApp(JsonSerializer.SerializeToElement(new { assets = "x" }), false, Architecture.X64));
-        Assert.Null(ReleaseAsset.PickApp(JsonSerializer.SerializeToElement(new { assets = new[] { 1 } }), false, Architecture.X64));
+        Assert.Null(ReleaseAsset.PickApp(Release(digest: "sha256:abc"), AppPackage.Portable, Architecture.X64));
+        Assert.Null(ReleaseAsset.PickApp(Release(size: "100"), AppPackage.Portable, Architecture.X64));
+        Assert.Null(ReleaseAsset.PickApp(Release(size: -1), AppPackage.Portable, Architecture.X64));
+        Assert.Null(ReleaseAsset.PickApp(Release(size: ReleaseAsset.MaxBytes + 1), AppPackage.Portable, Architecture.X64));
+        Assert.Null(ReleaseAsset.PickApp(JsonSerializer.SerializeToElement(new { assets = "x" }), AppPackage.Portable, Architecture.X64));
+        Assert.Null(ReleaseAsset.PickApp(JsonSerializer.SerializeToElement(new { assets = new[] { 1 } }), AppPackage.Portable, Architecture.X64));
     }
 
     [Fact]

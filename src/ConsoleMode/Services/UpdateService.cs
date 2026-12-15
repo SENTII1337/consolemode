@@ -8,7 +8,7 @@ namespace ConsoleMode.Services;
 
 /// <summary>
 /// Checks GitHub Releases for a newer version and applies it: the installed build runs the
-/// new setup silently; the portable build swaps its exe and restarts.
+/// new setup silently, a single-file portable build swaps its exe, and the ZIP opens the release page.
 /// </summary>
 public static partial class UpdateService
 {
@@ -50,7 +50,7 @@ public static partial class UpdateService
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
 
         return SelectRelease(doc.RootElement, CurrentVersion, optedIntoPrereleases,
-            AppPaths.IsInstalled, RuntimeInformation.ProcessArchitecture);
+            AppPaths.Package, RuntimeInformation.ProcessArchitecture);
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public static partial class UpdateService
     public static async Task ApplyAsync(UpdateInfo update, IProgress<double>? progress, CancellationToken ct = default)
     {
         if (update.AssetUrl is null || update.AssetName is null || update.AssetDigest is null
-            || !string.Equals(update.AssetName, ReleaseAsset.AppFile(AppPaths.IsInstalled, RuntimeInformation.ProcessArchitecture),
+            || !string.Equals(update.AssetName, ReleaseAsset.AppFile(AppPaths.Package, RuntimeInformation.ProcessArchitecture),
                 StringComparison.OrdinalIgnoreCase)
             || !ReleaseAsset.IsDownload(update.AssetUrl, Repository, update.AssetName)
             || !UpdateIntegrity.IsValidSha256Digest(update.AssetDigest))

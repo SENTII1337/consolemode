@@ -231,11 +231,13 @@ Confirm that the focus monitor supports the feature and that HDR is enabled in W
 Build on Windows with the **.NET 8 SDK** and an **Inno Setup compiler**. The build restores the Windows App SDK packages; users of the finished EXEs do not need to install .NET or a Windows App SDK runtime separately. [Visual Studio](https://visualstudio.microsoft.com/) is optional for editing and debugging `ConsoleMode.sln`.
 
 ```powershell
-# Downloads rtss-cli and produces the portable EXE and installer
+# Downloads rtss-cli and builds the installer, portable EXE and portable ZIP
 .\build\Publish-ConsoleMode.ps1 -Target All
 ```
 
-Output: **`dist\ConsoleMode-Portable-x64.exe`** and **`dist\ConsoleMode-Setup-x64.exe`**. Both packages include their runtime components. The portable EXE extracts bundled components locally on first start and stores settings in `ConsoleMode_Data` beside the EXE. The installer stores settings in `%LOCALAPPDATA%\ConsoleMode`.
+All three packages in `dist` include their runtime components. The installer `ConsoleMode-Setup-x64.exe` stores settings in `%LOCALAPPDATA%\ConsoleMode`. The portable EXE `ConsoleMode-Portable-x64.exe` extracts bundled components locally on first start. Both portable formats keep settings in `ConsoleMode_Data` beside the executable.
+
+If the single EXE fails to start, try `ConsoleMode-Portable-x64.zip`. Build just the ZIP with `.\build\Publish-ConsoleMode.ps1 -Target PortableZip` without Inno Setup. Extract the entire archive and run `ConsoleMode.exe` from its versioned folder. The updater opens this fork’s release page for manual updates. End the session and exit the app, extract the new package into a new folder and copy `ConsoleMode_Data` there before starting it. Keep the old folder until you have checked your settings.
 
 By default, the script finds `dotnet` and an installed [Inno Setup](https://jrsoftware.org/isinfo.php) compiler (`winget install JRSoftware.InnoSetup`). To use local tools without a global installation, pass **`-DotnetPath`** and **`-InnoSetupCompiler`**:
 

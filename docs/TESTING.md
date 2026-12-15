@@ -1521,3 +1521,10 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Com o RTSS e outro cliente de sobreposição ativos, alternar entre o contador detalhado e a opção de ocultá-lo. Verificar se o contador do Console Mode desaparece quando o RTSS volta a aceitar gravações após um breve bloqueio.
 - [ ] Alternar rapidamente para outro estilo ou iniciar outra sessão logo depois de encerrar a anterior. Após um segundo, confirmar que o contador mais recente continua visível.
 - [ ] Encerrar a sessão com o RTSS fechado. Conferir se ele continua fechado e a área de trabalho volta normalmente.
+
+### Pacote portátil em pasta
+
+- [ ] No Windows com o SDK .NET 8, executar `.\build\Publish-ConsoleMode.ps1 -Target PortableZip` sem o Inno Setup. Conferir se o ZIP inclui uma única pasta com a versão e contém `ConsoleMode.exe`, `ConsoleMode.dll` e as bibliotecas. Confirmar a ausência de `ConsoleMode.installed` e `ConsoleMode_Data`.
+- [ ] Em uma conta de teste, extrair todo o ZIP, abrir o aplicativo e mudar o idioma. Fechar, reabrir e conferir a configuração em `ConsoleMode_Data` junto ao EXE. Verificar se os dados de uma instalação anterior continuam intactos.
+- [ ] Simular uma nova versão com instalador e EXE portátil. A ação de download do ZIP deve abrir a página do fork sem trocar o EXE. Testar também a atualização normal do instalador e do EXE único em ambientes separados.
+- [ ] Se o EXE único falhar antes da abertura do aplicativo, registrar o módulo e o código de erro no Visualizador de Eventos. Comparar a inicialização do ZIP e do instalador mantendo todas as proteções do sistema ativas.

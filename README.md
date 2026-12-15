@@ -34,7 +34,7 @@ To build the packages yourself, use Windows, the .NET 8 SDK and Inno Setup:
 .\build\Publish-ConsoleMode.ps1
 ```
 
-See the [build guide](docs/GUIDE.md#build-from-source-windows) for prerequisites and optional local compiler paths.
+For a portable folder, run `.\build\Publish-ConsoleMode.ps1 -Target PortableZip`. This target only needs the .NET 8 SDK on Windows. Extract the entire ZIP before starting `ConsoleMode.exe`. The [build guide](docs/GUIDE.md#build-from-source-windows) explains how to update the folder and use local compiler paths.
 
 Windows 10 or 11, plus [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) or the Xbox app. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) is optional, for the FPS limit and the FPS counter.
 

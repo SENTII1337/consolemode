@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A compilação para Windows agora inclui um ZIP portátil para sistemas em que o EXE autoextraível não abre. O ZIP salva as configurações em ConsoleMode_Data e abre a página de versões do fork para a atualização manual do conjunto de arquivos. (PR pendente)
+
 - Quando outro cliente bloqueia a sobreposição do RTSS ao sair ou trocar de estilo, o Console Mode tenta limpá-la mais duas vezes, preservando a sessão ou o estilo mais recente. (PR pendente)
 
 - O contador espera menos por um espaço ocupado no RTSS. Após duas falhas de gravação, libera os contadores de CPU e GPU, reduz a frequência das tentativas e retoma com novas amostras. (PR pendente)

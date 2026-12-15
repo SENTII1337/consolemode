@@ -161,4 +161,6 @@ dotnet build src/ConsoleMode/ConsoleMode.csproj -c Release -r win-x64 --nologo -
 
 Do przygotowania instalatora potrzebny jest także Inno Setup. [Instrukcja budowania pakietów](GUIDE.md#build-from-source-windows) jest dostępna po angielsku, a [lista testów sprzętowych](TESTING.md) po portugalsku.
 
+Jeśli pojedynczy EXE się nie uruchamia, skorzystaj z `dist\ConsoleMode-Portable-x64.zip`. Polecenie `.\build\Publish-ConsoleMode.ps1 -Target PortableZip` tworzy sam ZIP bez Inno Setup. Rozpakuj całe archiwum i uruchom `ConsoleMode.exe` z folderu z numerem wersji. Aktualizator otwiera stronę wydań tego forka. Aby zaktualizować aplikację ręcznie, zakończ sesję, zamknij aplikację i rozpakuj nowy pakiet do osobnego folderu. Przed pierwszym uruchomieniem skopiuj tam `ConsoleMode_Data`. Zachowaj poprzedni folder do czasu sprawdzenia ustawień.
+
 Wersja stabilna proponuje aktualizacje beta i RC tylko po włączeniu opcji **Otrzymuj wersje testowe (beta)**. Aktualizator sprawdza oznaczenie na GitHubie i dopisek w numerze wersji. Starsze instalacje z dopiskiem Samsung mogą przejść na nowszą wersję stabilną.

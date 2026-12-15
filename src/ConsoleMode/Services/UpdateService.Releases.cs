@@ -10,7 +10,7 @@ public sealed record UpdateInfo(string Version, string Name, string Notes, strin
 public static partial class UpdateService
 {
     internal static UpdateInfo? SelectRelease(JsonElement releases, string currentVersion,
-        bool optedIntoPrereleases, bool installed, Architecture arch)
+        bool optedIntoPrereleases, AppPackage package, Architecture arch)
     {
         if (releases.ValueKind != JsonValueKind.Array) throw new InvalidDataException();
         var current = SemVer.Parse(currentVersion);
@@ -38,7 +38,7 @@ public static partial class UpdateService
             if (!UpdateChannel.IsOfferedLabel(version.PreLabel, current.PreLabel)) continue;
             if (bestVersion is not null && version.CompareTo(bestVersion) <= 0) continue;
 
-            var asset = ReleaseAsset.PickApp(release, installed, arch);
+            var asset = ReleaseAsset.PickApp(release, package, arch);
             best = new UpdateInfo(
                 version.ToString(),
                 string.IsNullOrWhiteSpace(name) ? tag : name,

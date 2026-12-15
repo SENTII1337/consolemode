@@ -11,7 +11,7 @@ internal sealed record ReleaseAsset(string Name, string Url, string Digest, long
     internal const string AppRepository = "SENTII1337/consolemode";
     internal const string AppFeed = "https://api.github.com/repos/" + AppRepository + "/releases?per_page=15";
 
-    internal static string? AppFile(bool installed, Architecture arch)
+    internal static string? AppFile(AppPackage package, Architecture arch)
     {
         var platform = arch switch
         {
@@ -20,7 +20,14 @@ internal sealed record ReleaseAsset(string Name, string Url, string Digest, long
             Architecture.Arm64 => "arm64",
             _ => null
         };
-        return platform is null ? null : $"ConsoleMode-{(installed ? "Setup" : "Portable")}-{platform}.exe";
+        if (platform is null) return null;
+        return package switch
+        {
+            AppPackage.Installed => $"ConsoleMode-Setup-{platform}.exe",
+            AppPackage.Portable => $"ConsoleMode-Portable-{platform}.exe",
+            // Swapping just the EXE leaves the ZIP's libraries at the old version.
+            _ => null
+        };
     }
 
     private static bool IsSegment(string value) =>
@@ -44,9 +51,9 @@ internal sealed record ReleaseAsset(string Name, string Url, string Digest, long
         ? $"https://github.com/{AppRepository}/releases/tag/{tag}"
         : $"https://github.com/{AppRepository}/releases";
 
-    internal static ReleaseAsset? PickApp(JsonElement release, bool installed, Architecture arch)
+    internal static ReleaseAsset? PickApp(JsonElement release, AppPackage package, Architecture arch)
     {
-        if (AppFile(installed, arch) is not { } expected
+        if (AppFile(package, arch) is not { } expected
             || release.ValueKind != JsonValueKind.Object
             || !release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array)
             return null;

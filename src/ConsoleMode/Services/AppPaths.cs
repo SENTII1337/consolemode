@@ -60,10 +60,11 @@ public static class AppPaths
     public static string IconPath { get; private set; } = "";
 
     /// <summary>Dropped next to the exe by the installer; its absence means the portable build.</summary>
-    public const string InstalledMarker = "ConsoleMode.installed";
+    public const string InstalledMarker = AppPackaging.InstalledMarker;
 
     /// <summary>Installed via setup: data lives in %LOCALAPPDATA%\ConsoleMode instead of next to the exe.</summary>
-    public static bool IsInstalled { get; private set; }
+    public static bool IsInstalled => Package == AppPackage.Installed;
+    internal static AppPackage Package { get; private set; }
 
     public static string ResolveExeDir()
     {
@@ -74,16 +75,18 @@ public static class AppPaths
             : AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
     }
 
-    public static string ResolveDataDir(string exeDir) =>
-        File.Exists(Path.Combine(exeDir, InstalledMarker))
+    public static string ResolveDataDir(string exeDir) => ResolveDataDir(exeDir, AppPackaging.Detect(exeDir));
+
+    private static string ResolveDataDir(string exeDir, AppPackage package) =>
+        package == AppPackage.Installed
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ConsoleMode")
             : Path.Combine(exeDir, "ConsoleMode_Data");
 
     public static void Initialize()
     {
         ExeDir = ResolveExeDir();
-        IsInstalled = File.Exists(Path.Combine(ExeDir, InstalledMarker));
-        DataDir = ResolveDataDir(ExeDir);
+        Package = AppPackaging.Detect(ExeDir);
+        DataDir = ResolveDataDir(ExeDir, Package);
         ToolsDir = Path.Combine(DataDir, "tools");
         Directory.CreateDirectory(DataDir);
         RtssCliPath = EmbeddedFiles.ResolveRtssCli(ToolsDir, ExeDir);

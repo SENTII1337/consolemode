@@ -34,7 +34,7 @@ Para gerar os pacotes, use Windows, SDK .NET 8 e Inno Setup:
 .\build\Publish-ConsoleMode.ps1
 ```
 
-Veja o [guia de compilação](docs/GUIDE.pt-BR.md#compilar-no-windows) para os pré-requisitos e caminhos opcionais dos compiladores locais.
+Para gerar uma pasta portátil, execute `.\build\Publish-ConsoleMode.ps1 -Target PortableZip`. Essa opção precisa apenas do SDK .NET 8 no Windows. Extraia o ZIP inteiro antes de abrir `ConsoleMode.exe`. O [guia de compilação](docs/GUIDE.pt-BR.md#compilar-no-windows) explica como atualizar a pasta e usar caminhos locais dos compiladores.
 
 Windows 10 ou 11, com [Steam](https://store.steampowered.com/) (Big Picture), [Playnite](https://playnite.link/) ou o app Xbox. O [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) é opcional, para o limite de FPS e o contador de FPS.
 

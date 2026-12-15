@@ -10,7 +10,7 @@ public sealed class UpdateSelectionTests
         new { tag_name = tag, prerelease = preview, draft = false, name };
 
     private static UpdateInfo? Pick(string version, bool optIn, params object?[] items) =>
-        UpdateService.SelectRelease(JsonSerializer.SerializeToElement(items), version, optIn, true, Architecture.X64);
+        UpdateService.SelectRelease(JsonSerializer.SerializeToElement(items), version, optIn, AppPackage.Installed, Architecture.X64);
 
     [Theory]
     [InlineData("v1.7.4-beta.2", false)]
@@ -53,7 +53,7 @@ public sealed class UpdateSelectionTests
     public void A_bad_response_is_not_reported_as_up_to_date()
     {
         Assert.Throws<InvalidDataException>(() => UpdateService.SelectRelease(
-            JsonSerializer.SerializeToElement(new { }), "1.7.2", false, false, Architecture.X64));
+            JsonSerializer.SerializeToElement(new { }), "1.7.2", false, AppPackage.Portable, Architecture.X64));
     }
 
     [Fact]
@@ -74,6 +74,33 @@ public sealed class UpdateSelectionTests
         Assert.Null(Pick("1.7.3", false, legacy));
         Assert.Equal("1.8.1-beta.10", Pick("1.8.1-beta.9", false, legacy)!.Version);
         Assert.Equal("1.8.0", Pick("1.7.3", false, Release("app", name: "Console Mode 1.8"))!.Version);
+    }
+
+    [Fact]
+    public void Portable_folder_keeps_the_release_page_without_swapping_just_the_executable()
+    {
+        const string page = "https://github.com/SENTII1337/consolemode/releases";
+        var names = new[] { "ConsoleMode-Portable-x64.exe", "ConsoleMode-Setup-x64.exe", "ConsoleMode-Portable-x64.zip" };
+        var release = new
+        {
+            tag_name = "v1.7.4", draft = false, prerelease = false,
+            assets = names.Select(name => new
+            {
+                name, browser_download_url = page + "/download/v1.7.4/" + name,
+                digest = "sha256:" + new string('b', 64), size = 12345
+            })
+        };
+        UpdateInfo? Select(AppPackage package) => UpdateService.SelectRelease(
+            JsonSerializer.SerializeToElement(new[] { release }), "1.7.3", false, package, Architecture.X64);
+        Assert.Equal(names[0], Select(AppPackage.Portable)!.AssetName);
+        Assert.Equal(names[1], Select(AppPackage.Installed)!.AssetName);
+        var folder = Select(AppPackage.PortableFolder)!;
+        Assert.Equal(page + "/tag/v1.7.4", folder.PageUrl);
+        Assert.Equal("1.7.4", folder.Version);
+        Assert.Null(folder.AssetName);
+        Assert.Null(folder.AssetUrl);
+        Assert.Null(folder.AssetDigest);
+        Assert.Equal(0, folder.AssetSize);
     }
 
     [Fact]

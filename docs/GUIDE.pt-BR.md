@@ -231,11 +231,13 @@ Confirme se o monitor de foco é compatível com o recurso e se o HDR está ativ
 Compile no Windows com o **SDK .NET 8** e um **compilador Inno Setup**. O build restaura os pacotes do Windows App SDK; quem usa os EXEs prontos não precisa instalar separadamente os runtimes do .NET ou Windows App SDK. O [Visual Studio](https://visualstudio.microsoft.com/) é opcional para editar e depurar `ConsoleMode.sln`.
 
 ```powershell
-# Baixa o rtss-cli e gera o EXE portátil e o instalador
+# Baixa o rtss-cli e gera o instalador, o EXE portátil e o ZIP portátil
 .\build\Publish-ConsoleMode.ps1 -Target All
 ```
 
-Saída: **`dist\ConsoleMode-Portable-x64.exe`** e **`dist\ConsoleMode-Setup-x64.exe`**. Os dois pacotes incluem os componentes de execução. O EXE portátil os extrai localmente na primeira execução e salva as configurações em `ConsoleMode_Data` ao lado do EXE. O instalador salva em `%LOCALAPPDATA%\ConsoleMode`.
+Os três pacotes em `dist` incluem os componentes de execução. O instalador `ConsoleMode-Setup-x64.exe` salva as configurações em `%LOCALAPPDATA%\ConsoleMode`. O EXE portátil `ConsoleMode-Portable-x64.exe` extrai os componentes localmente na primeira execução. Os dois formatos portáteis salvam as configurações em `ConsoleMode_Data` ao lado do executável.
+
+Se o EXE único não abrir, experimente `ConsoleMode-Portable-x64.zip`. Para gerar apenas o ZIP sem o Inno Setup, execute `.\build\Publish-ConsoleMode.ps1 -Target PortableZip`. Extraia o arquivo inteiro e abra `ConsoleMode.exe` na pasta da versão. O atualizador abre a página de versões deste fork para a atualização manual. Encerre a sessão e feche o aplicativo, extraia o pacote novo em outra pasta e copie `ConsoleMode_Data` para lá antes de abrir a nova versão. Mantenha a pasta anterior até conferir as configurações.
 
 Por padrão, o script encontra `dotnet` e um compilador [Inno Setup](https://jrsoftware.org/isinfo.php) instalado (`winget install JRSoftware.InnoSetup`). Para usar ferramentas locais sem instalação global, informe **`-DotnetPath`** e **`-InnoSetupCompiler`**:
 

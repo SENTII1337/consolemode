@@ -138,7 +138,9 @@ Aplikację zbudujesz na Windows. Potrzebujesz .NET 8 SDK, składników wskazanyc
 .\build\Publish-ConsoleMode.ps1
 ```
 
-Skrypt przygotowuje instalator i wersję portable. Testy logiki działają również poza Windows:
+Skrypt przygotowuje instalator, przenośny EXE i archiwum ZIP. Polecenie `.\build\Publish-ConsoleMode.ps1 -Target PortableZip` tworzy sam ZIP bez Inno Setup. Rozpakuj całe archiwum przed uruchomieniem `ConsoleMode.exe`. [Instrukcja kompilacji](docs/GUIDE.pl-PL.md#kompilacja-ze-źródeł) opisuje też aktualizację wersji folderowej.
+
+Testy logiki działają również poza Windows.
 
 ```powershell
 dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj

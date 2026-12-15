@@ -1,13 +1,14 @@
 #Requires -Version 5.1
 # Publica o Console Mode (WinUI 3, unpackaged, self-contained):
 #   dist\ConsoleMode-Portable-<arch>.exe  um unico .exe portatil (dados ao lado do exe)
+#   dist\ConsoleMode-Portable-<arch>.zip  pasta portatil com as bibliotecas ao lado do exe
 #   dist\ConsoleMode-Setup-<arch>.exe     instalador por usuario (Inno Setup; dados em %LOCALAPPDATA%)
-# Os nomes seguem o que o UpdateService procura nas releases do GitHub.
+# A atualizacao do ZIP e manual. O atualizador troca apenas os pacotes EXE.
 
 param(
     [ValidateSet("x64", "x86", "ARM64")]
     [string]$Runtime = "x64",
-    [ValidateSet("All", "Portable", "Installer")]
+    [ValidateSet("All", "Portable", "PortableZip", "Installer")]
     [string]$Target = "All",
     # Ex.: 1.3.0 ou 1.3.0-beta.2 (sem o "v"). Vazio = versao do .csproj.
     [string]$Version = "",
@@ -171,9 +172,41 @@ if ($Target -in "All", "Portable") {
     Write-Host "OK: $portable"
 }
 
-if ($Target -in "All", "Installer") {
-    Write-Host "Publicando versao para o instalador (pasta)..."
+if ($Target -in "All", "Installer", "PortableZip") {
+    Write-Host "Publicando versao em pasta..."
     Invoke-Publish $appDir $false
+}
+
+if ($Target -in "All", "PortableZip") {
+    if (-not (Test-Path -LiteralPath "$appDir\ConsoleMode.dll" -PathType Leaf) -or
+        (Test-Path -LiteralPath "$appDir\ConsoleMode.installed") -or
+        (Test-Path -LiteralPath "$appDir\ConsoleMode_Data")) {
+        throw "Pasta inadequada para o ZIP portatil: $appDir"
+    }
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $portableZip = Join-Path $distDir "ConsoleMode-Portable-$arch.zip"
+    $tempZip = Join-Path $distDir ([IO.Path]::GetRandomFileName())
+    try {
+        $zip = [IO.Compression.ZipFile]::Open($tempZip, [IO.Compression.ZipArchiveMode]::Create)
+        try {
+            # Uma pasta por versao evita misturar bibliotecas ao extrair uma atualizacao.
+            foreach ($file in Get-ChildItem -LiteralPath $appDir -Recurse -File -Force) {
+                $relative = $file.FullName.Substring($appDir.Length + 1).Replace('\', '/')
+                $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                    $zip, $file.FullName, "ConsoleMode-$Version/$relative", [IO.Compression.CompressionLevel]::Optimal)
+            }
+        }
+        finally { $zip.Dispose() }
+        Move-Item -LiteralPath $tempZip -Destination $portableZip -Force
+        Write-Host "OK: $portableZip"
+    }
+    finally {
+        if (Test-Path -LiteralPath $tempZip) { Remove-Item -LiteralPath $tempZip -Force }
+    }
+}
+
+if ($Target -in "All", "Installer") {
     & $iscc "/Q" "/DAppVersion=$Version" "/DAppNumericVersion=$numericVersion" "/DSourceDir=$appDir" "/DOutputDir=$distDir" "/DArch=$arch" (Join-Path $PSScriptRoot "ConsoleMode.iss")
     if ($LASTEXITCODE -ne 0) { throw "ISCC falhou" }
     $installer = Join-Path $distDir "ConsoleMode-Setup-$arch.exe"

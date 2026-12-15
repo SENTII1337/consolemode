@@ -224,6 +224,8 @@ Esta sección solo está en inglés: [GUIDE.md#build-from-source-windows](GUIDE.
 
 En Windows, `build/Publish-ConsoleMode.ps1 -Target All` genera `dist/ConsoleMode-Portable-x64.exe` y `dist/ConsoleMode-Setup-x64.exe`, con sus componentes incluidos y sin exigir runtimes .NET o Windows App SDK al usuario. El portable extrae los componentes localmente en el primer inicio y guarda la configuración junto al EXE; el instalador usa `%LOCALAPPDATA%\ConsoleMode`. Para compilar hacen falta el SDK .NET e Inno Setup; los parámetros opcionales `-DotnetPath` e `-InnoSetupCompiler` permiten indicar herramientas locales. Se generan archivos locales, no una release publicada. El actualizador consulta el fork [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode/releases).
 
+La compilación local también genera `dist/ConsoleMode-Portable-x64.zip`. Con `-Target PortableZip` puedes crear solo el ZIP sin Inno Setup. Extrae el archivo completo y abre `ConsoleMode.exe` en la carpeta de la versión. El actualizador abre la página de versiones de este fork. Para actualizar, termina la sesión, cierra la aplicación, extrae la nueva versión en otra carpeta y copia allí `ConsoleMode_Data` antes de abrirla. Conserva la carpeta anterior hasta comprobar la configuración.
+
 Las versiones estables solo ofrecen betas y versiones candidatas si activas las versiones de prueba. El actualizador comprueba la marca de versión preliminar en GitHub y el sufijo de la versión. Las instalaciones anteriores con el sufijo Samsung pueden recibir una versión estable más reciente.
 
 *Esta página es una traducción de la guía en inglés. Si algo no coincide, la versión en inglés es la vigente.*
