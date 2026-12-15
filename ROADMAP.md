@@ -261,3 +261,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Odczytano lokalny plik wideo RDR2. W pamięci zmieniono sekcję wideo na 3840 × 2160 przy 120 Hz i odtworzono ją z kopii. Suma kontrolna pliku na dysku nie zmieniła się. Gry ani trybu obrazu nie uruchamiano.
 
 - [x] Blokada RTSS w symulowanym buforze. Mediana pięciu prób zwykłego zapisu spadła z 393,87 do 16,60 ms. Po dwóch kolejnych błędach zapisu liczniki sprzętowe są zwalniane. Przez symulowaną minutę wykonano dwa odczyty sprzętu i osiem prób odzyskania miejsca, sześć w trybie oszczędnym. WinUI x64 Release i 1653 testy przeszły. Test nie mierzył FPS w grze.
+
+- [x] Przy chwilowej blokadzie RTSS przy wyjściu lub zmianie stylu aplikacja ponawia czyszczenie dwukrotnie. Każda próba dotyczy tylko właściwej sesji i stylu. Wszystkie 1659 testów przeszło osobno w Debug i Release na x86 oraz x64. Kompilacje WinUI Release na x64, x86 i ARM64 zakończyły się bez błędów i ostrzeżeń. ARM64 sprawdzono tylko przez kompilację.

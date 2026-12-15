@@ -30,7 +30,7 @@ public sealed class OverlayUpdatesTests
             Assert.False(pending.IsCompleted);
             layout.ShowGpu = false;
             layout.Color = "4CC2FF";
-            if (stop) updates.Stop(() => { });
+            if (stop) await updates.StopAsync(() => true);
             else updates.Request();
         }
         finally { release.Set(); }
@@ -58,7 +58,7 @@ public sealed class OverlayUpdatesTests
         var id = updates.Begin();
         var workers = Task.WhenAll(updates.WaitAsync(id, 30000), updates.WaitAsync(id, 30000));
         Assert.False(workers.IsCompleted);
-        if (stop) updates.Stop(() => { });
+        if (stop) await updates.StopAsync(() => true);
         else updates.Request();
         Assert.All(await workers.WaitAsync(TimeSpan.FromSeconds(5)), value => Assert.False(value));
         Assert.False(await updates.WaitAsync(id, 30000));
@@ -67,13 +67,13 @@ public sealed class OverlayUpdatesTests
     }
 
     [Fact]
-    public void Changes_outside_a_session_cannot_start_a_worker()
+    public async Task Changes_outside_a_session_cannot_start_a_worker()
     {
         var updates = new OverlayUpdates();
         Assert.Null(updates.Request());
         var first = updates.Begin();
         Assert.True(updates.Current(first));
-        updates.Stop(() => { });
+        await updates.StopAsync(() => true);
         Assert.Null(updates.Request());
         Assert.False(updates.Write(first, () => throw new Exception()));
     }
@@ -95,13 +95,13 @@ public sealed class OverlayUpdatesTests
     }
 
     [Fact]
-    public void An_old_sampler_cannot_write_after_stop_or_into_the_next_session()
+    public async Task An_old_sampler_cannot_write_after_stop_or_into_the_next_session()
     {
         var updates = new OverlayUpdates();
         var old = updates.Begin();
         var slot = "";
         updates.Write(old, () => { slot = "old"; return true; });
-        updates.Stop(() => slot = "");
+        await updates.StopAsync(() => { slot = ""; return true; });
         Assert.Empty(slot);
         var next = updates.Begin();
         Assert.False(updates.Write(old, () => throw new Exception()));
@@ -123,7 +123,7 @@ public sealed class OverlayUpdatesTests
             return updates.Wait(old, 30000);
         });
         await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        if (stop) updates.Stop(() => { });
+        if (stop) await updates.StopAsync(() => true);
         else updates.Request();
         Assert.False(await worker.WaitAsync(TimeSpan.FromSeconds(5)));
     }
@@ -145,7 +145,7 @@ public sealed class OverlayUpdatesTests
         }));
         await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
         var queued = updates.Request()!.Value;
-        var stop = Task.Run(() => updates.Stop(() => slot = ""));
+        var stop = Task.Run(() => updates.StopAsync(() => { slot = ""; return true; }));
         try
         {
             Assert.True(SpinWait.SpinUntil(() => !updates.Current(queued), TimeSpan.FromSeconds(5)));
@@ -159,14 +159,53 @@ public sealed class OverlayUpdatesTests
     }
 
     [Fact]
-    public void Failed_writes_can_retry_only_while_they_are_current()
+    public async Task Failed_writes_can_retry_only_while_they_are_current()
     {
         var updates = new OverlayUpdates();
         var generation = updates.Begin();
         Assert.False(updates.Write(generation, () => false));
         Assert.True(updates.Write(generation, () => true));
-        Assert.Throws<IOException>(() => updates.Stop(() => throw new IOException()));
+        await Assert.ThrowsAsync<IOException>(() => updates.StopAsync(() => throw new IOException()));
         Assert.False(updates.Current(generation));
         Assert.Null(updates.Request());
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 2)]
+    [InlineData(2, 3)]
+    [InlineData(100, 3)]
+    public async Task A_busy_slot_retries_at_most_twice_on_exit(int busyAttempts, int expected)
+    {
+        var updates = new OverlayUpdates();
+        updates.Begin();
+        int calls = 0;
+        var completion = updates.StopAsync(() => ++calls > busyAttempts);
+        Assert.Null(updates.Request());
+        await completion.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(expected, calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_delayed_clear_cannot_erase_a_new_style_or_session(bool stop)
+    {
+        var updates = new OverlayUpdates();
+        var previous = updates.Begin();
+        bool cleared = false;
+        long next = 0;
+        bool Clear()
+        {
+            if (next != 0) return cleared = true;
+            // A new request can arrive even while the old native write is in flight.
+            next = stop ? updates.Begin() : updates.Request()!.Value;
+            return false;
+        }
+        var cleaning = stop ? updates.StopAsync(Clear) : updates.ClearAsync(previous, Clear);
+        Assert.True(updates.Write(next, () => true));
+        await cleaning.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(cleared);
+        Assert.True(updates.Current(next));
     }
 }

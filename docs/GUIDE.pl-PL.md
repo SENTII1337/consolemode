@@ -99,6 +99,8 @@ Po pięciu minutach oczekiwania na WinGet ustawienia znów będą dostępne. Zak
 
 Console Mode sprawdza `rtss-cli` przed uruchomieniem. Jeśli plik jest uszkodzony, uruchom aplikację ponownie, aby odtworzyła go z paczki. Poprzednia kopia zostaje w folderze `tools` z dopiskiem `.bak-` w nazwie.
 
+Gdy dwie kolejne próby zapisu statystyk do nakładki RTSS się nie powiodą, Console Mode wstrzyma odczyty CPU i GPU. Aplikacja sprawdza dostępność miejsca w nakładce w odstępach do dziesięciu sekund. Po udanym zapisie odczyty wznowią się automatycznie.
+
 Limit i licznik wymagają zainstalowanego, uruchomionego RTSS (RivaTuner Statistics Server). Limit jest globalny. Obejmuje również inne gry uruchomione w tym czasie.
 
 - Wybierz **Tylko FPS**, jeśli zależy Ci wyłącznie na liczbie klatek. W tym wariancie Console Mode pomija odczyt parametrów podzespołów.

@@ -77,7 +77,7 @@ internal sealed class OverlayUpdates
         lock (_slot) return Current(generation) && write();
     }
 
-    public void Stop(Action clear)
+    public Task StopAsync(Func<bool> clear)
     {
         long stopped;
         lock (_requests)
@@ -85,12 +85,22 @@ internal sealed class OverlayUpdates
             _active = false;
             stopped = Advance();
         }
-        // Clear after the last in-flight write, even if a reader was blocked in RTSS.
-        lock (_slot)
+        return ClearAsync(stopped, clear);
+    }
+
+    // Both Off and session exit may race another RTSS client. Try synchronously
+    // after the last in-flight write. Only a busy lock warrants a later retry.
+    public async Task ClearAsync(long generation, Func<bool> clear)
+    {
+        for (var attempt = 0; attempt < 3; attempt++)
         {
-            lock (_requests)
-                if (stopped != _generation) return;
-            clear();
+            if (attempt > 0) await Task.Delay(100 * attempt).ConfigureAwait(false);
+            lock (_slot)
+            {
+                lock (_requests)
+                    if (generation != _generation) return;
+                if (clear()) return;
+            }
         }
     }
 }

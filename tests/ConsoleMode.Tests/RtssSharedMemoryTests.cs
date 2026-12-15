@@ -44,7 +44,8 @@ public sealed class RtssSharedMemoryTests
         Set(memory, field, value);
         var before = memory.ToArray();
         Assert.False(RtssSharedMemory.Write(memory, "test"));
-        Assert.False(RtssSharedMemory.Write(memory, null));
+        Assert.False(RtssSharedMemory.Write(memory, null, out var busy));
+        Assert.False(busy);
         Assert.Null(RtssSharedMemory.HideAfterburner(memory));
         Assert.Equal(before, memory);
     }
@@ -90,7 +91,8 @@ public sealed class RtssSharedMemoryTests
         var original = memory.ToArray();
         Assert.False(RtssSharedMemory.Write(memory, "blocked"));
         Assert.Equal(original, memory);
-        Assert.False(RtssSharedMemory.Write(memory, null));
+        Assert.False(RtssSharedMemory.Write(memory, null, out var busy));
+        Assert.True(busy);
         Assert.Equal(original, memory);
         Set(memory, 36, 2);
         Assert.True(RtssSharedMemory.Write(memory, "resumed"));

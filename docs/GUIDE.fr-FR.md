@@ -177,6 +177,8 @@ Si WinGet prend plus de cinq minutes, les paramètres redeviennent disponibles. 
 
 Console Mode vérifie `rtss-cli` avant de l’exécuter. Redémarrez l’application pour réparer une copie endommagée avec le fichier fourni. La copie précédente reste dans le dossier `tools` avec la mention `.bak-` dans son nom.
 
+Après deux échecs consécutifs d’écriture dans la surimpression RTSS, Console Mode suspend les relevés du processeur et de la carte graphique. L’application vérifie si un emplacement est disponible à des intervalles de dix secondes maximum. Les relevés reprennent automatiquement dès que l’écriture réussit.
+
 Si la limite n’est pas rétablie, vérifiez RTSS et choisissez **Restaurer la configuration** dans la zone de notification. Console Mode conserve `backup_rtss_fps.json` jusqu’à confirmation de la limite et de l’état du limiteur. Il réessaie au prochain démarrage.
 
 Plafonne la fréquence d'images globale pendant le mode console (utile sur une TV 60 Hz). Nécessite RTSS installé et lancé. La limite précédente est rétablie à la sortie.

@@ -119,7 +119,7 @@ public sealed class RtssService
             await ApplyOverlayAsync(generation, style, snapshot, lowResourceMode).ConfigureAwait(false);
     }
 
-    public void StopOverlay() => _updates.Stop(() => WriteOverlaySlot(null));
+    public void StopOverlay() => _ = _updates.StopAsync(ClearOverlaySlot);
 
     private async Task ApplyOverlayAsync(long generation, string? style, FpsOverlayLayout? layout, bool lowResourceMode)
     {
@@ -130,7 +130,7 @@ public sealed class RtssService
             var hide = RtssOverlay.HidesOthers(style);
             if (text.Length == 0)
             {
-                _updates.Write(generation, () => WriteOverlaySlot(null));
+                await _updates.ClearAsync(generation, ClearOverlaySlot).ConfigureAwait(false);
                 // Off never starts RTSS solely to hide something that isn't there.
                 if (hide && _updates.Current(generation) && IsRunning()) HideAfterburner(generation);
                 return;
@@ -189,8 +189,16 @@ public sealed class RtssService
         })) { IsBackground = true, Name = "RTSS Afterburner" }.Start();
     }
 
-    private static bool WriteOverlaySlot(string? text) =>
+    private static bool WriteOverlaySlot(string text) =>
         WithSharedMemory(memory => RtssSharedMemory.Write(memory, text));
+
+    private static bool ClearOverlaySlot()
+    {
+        var busy = false;
+        WithSharedMemory(memory => RtssSharedMemory.Write(memory, null, out busy));
+        // No mapping (e.g. RTSS is closed) means there is nothing to retry.
+        return !busy;
+    }
 
     private delegate bool AccessMemory(Span<byte> memory);
 

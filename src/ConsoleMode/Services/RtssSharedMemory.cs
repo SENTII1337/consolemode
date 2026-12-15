@@ -68,10 +68,17 @@ internal static class RtssSharedMemory
     }
 
     /// <summary>Null releases our slots. Slot 0 always belongs to the primary client.</summary>
-    public static bool Write(Span<byte> memory, string? text)
+    public static bool Write(Span<byte> memory, string? text) => Write(memory, text, out _);
+
+    internal static bool Write(Span<byte> memory, string? text, out bool busy)
     {
+        busy = false;
         if (!TryLayout(memory, out var layout)) return false;
-        if (layout.Lockable && !Enter(memory, text is null)) return false;
+        if (layout.Lockable && !Enter(memory, text is null))
+        {
+            busy = true;
+            return false;
+        }
         try
         {
             // RTSS may have reinitialized its slots while another client held the lock.

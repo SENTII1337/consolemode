@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- When another RTSS client holds the overlay lock on exit or a style change, Console Mode retries cleanup twice without clearing a newer session or style. (PR pending)
+
 - The statistics overlay spends less time waiting for a busy RTSS slot. After two failed writes it releases CPU and GPU counters, probes the slot less often and resumes with fresh samples. (PR pending)
 
 - Stable builds respect the test-version preference even when a beta or release candidate is incorrectly marked as stable on GitHub. Malformed release entries and oversized version numbers no longer interrupt the whole check. (PR pending)

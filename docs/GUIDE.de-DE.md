@@ -177,6 +177,8 @@ Nach fünf Minuten Wartezeit auf WinGet sind die Einstellungen wieder verfügbar
 
 Console Mode prüft `rtss-cli` vor der Ausführung. Starte die App neu, damit sie eine beschädigte Kopie aus dem mitgelieferten Paket wiederherstellt. Die vorherige Kopie bleibt mit `.bak-` im Namen im Ordner `tools` erhalten.
 
+Wenn zwei Schreibversuche für die RTSS-Anzeige in Folge fehlschlagen, pausiert Console Mode die CPU- und GPU-Messungen. Die App prüft in Abständen von bis zu zehn Sekunden, ob wieder Platz in der Anzeige ist. Nach einem erfolgreichen Schreibversuch laufen die Messungen automatisch weiter.
+
 Wenn das Limit nicht wiederhergestellt wurde, prüfe RTSS und wähle **Konfiguration wiederherstellen** im Infobereich. Console Mode behält `backup_rtss_fps.json`, bis das Limit und der Ein/Aus-Status bestätigt sind. Beim nächsten Start versucht die App es erneut.
 
 Begrenzt die Bildrate global, solange der Konsolenmodus läuft (praktisch bei einem 60-Hz-Fernseher). Dafür muss RTSS installiert sein und laufen. Beim Beenden wird die vorherige Begrenzung wiederhergestellt.

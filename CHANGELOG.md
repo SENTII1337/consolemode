@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Quando outro cliente bloqueia a sobreposição do RTSS ao sair ou trocar de estilo, o Console Mode tenta limpá-la mais duas vezes, preservando a sessão ou o estilo mais recente. (PR pendente)
+
 - O contador espera menos por um espaço ocupado no RTSS. Após duas falhas de gravação, libera os contadores de CPU e GPU, reduz a frequência das tentativas e retoma com novas amostras. (PR pendente)
 
 - Versões estáveis respeitam a preferência por versões de teste mesmo quando um beta ou candidato a lançamento aparece como estável no GitHub. Dados inválidos de uma versão e números grandes demais deixam de interromper a verificação inteira. (PR pendente)
