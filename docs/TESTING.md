@@ -1509,3 +1509,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 - [ ] Sem publicar versões, executar os testes `UpdateSelectionTests` com exemplos locais do feed. Conferir os cenários de beta sem marcação, versão numérica, rótulo antigo, pacote do fork e entrada inválida antes de uma versão válida.
 - [ ] Conferir em uma versão estável que a opção de versões de teste continua desativada por padrão e que **Verificar atualizações** não inicia a instalação sem confirmação.
+
+### Contador de hardware com RTSS indisponível
+
+- [ ] Ativar a exibição detalhada e confirmar que os números são atualizados com o RTSS aberto. Repetir com a economia de recursos.
+- [ ] Fechar o RTSS durante uma sessão de teste. Aguardar um minuto e abri-lo novamente. Quando a área do contador voltar a aceitar dados, aguardar até dez segundos pela próxima tentativa e mais cerca de um segundo pela primeira amostra.
+- [ ] Ocultar o contador ou encerrar a sessão durante as tentativas. Confirmar que os dados da sessão antiga não reaparecem. Repetir alternando entre os estilos simples e detalhado.

@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -51,20 +52,30 @@ internal static class RtssSharedMemory
     private static void Updated(Span<byte> memory) =>
         Interlocked.Increment(ref MemoryMarshal.AsRef<int>(memory[Frame..]));
 
+    // Sleep(1) may take a full Windows timer tick. Bound elapsed time instead of
+    // counting wakeups. A regular sample can be retried, cleanup gets a longer chance.
+    private static bool Enter(Span<byte> memory, bool cleanup)
+    {
+        if (TryEnter(memory)) return true;
+        var budget = TimeSpan.FromMilliseconds(cleanup ? 200 : 16);
+        var started = Stopwatch.GetTimestamp();
+        do
+        {
+            Thread.Sleep(1);
+            if (TryEnter(memory)) return true;
+        } while (Stopwatch.GetElapsedTime(started) < budget);
+        return false;
+    }
+
     /// <summary>Null releases our slots. Slot 0 always belongs to the primary client.</summary>
     public static bool Write(Span<byte> memory, string? text)
     {
         if (!TryLayout(memory, out var layout)) return false;
-        if (layout.Lockable)
-        {
-            for (var spin = 0; !TryEnter(memory); spin++)
-            {
-                if (spin >= 200) return false;
-                Thread.Sleep(1);
-            }
-        }
+        if (layout.Lockable && !Enter(memory, text is null)) return false;
         try
         {
+            // RTSS may have reinitialized its slots while another client held the lock.
+            if (layout.Lockable && (!TryLayout(memory, out var current) || current != layout)) return false;
             var free = -1;
             for (var i = 1; i < layout.Count; i++)
             {

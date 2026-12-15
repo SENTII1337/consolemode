@@ -82,6 +82,24 @@ public sealed class RtssSharedMemoryTests
     }
 
     [Fact]
+    public void A_busy_writer_never_changes_the_slot_or_releases_another_clients_lock()
+    {
+        var memory = Map();
+        Assert.True(RtssSharedMemory.Write(memory, "running"));
+        Set(memory, 36, 3);
+        var original = memory.ToArray();
+        Assert.False(RtssSharedMemory.Write(memory, "blocked"));
+        Assert.Equal(original, memory);
+        Assert.False(RtssSharedMemory.Write(memory, null));
+        Assert.Equal(original, memory);
+        Set(memory, 36, 2);
+        Assert.True(RtssSharedMemory.Write(memory, "resumed"));
+        Assert.True(RtssSharedMemory.Write(memory, null));
+        Assert.Equal(2, memory[36]);
+        Assert.Equal(3, memory[32]);
+    }
+
+    [Fact]
     public void The_existing_slot_wins_over_a_hole_and_a_full_map_does_not_take_slot_zero()
     {
         var memory = Map();

@@ -259,3 +259,5 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 
 - [x] Na x86 i x64 wykonano po 315 zmian języka, rozmiaru widoku i odświeżeń RTSS. Odnotowano stałą liczbę obiektów GDI. Pomiar alokacji podczas odczytu pada przeniesiono do grupy wyłączającej równoległość po jednym niepowodzeniu w zestawie testów. Nadal wymagane jest dokładnie zero bajtów. Sześć kolejnych prób po 127 testów przeszło.
 - [x] Odczytano lokalny plik wideo RDR2. W pamięci zmieniono sekcję wideo na 3840 × 2160 przy 120 Hz i odtworzono ją z kopii. Suma kontrolna pliku na dysku nie zmieniła się. Gry ani trybu obrazu nie uruchamiano.
+
+- [x] Blokada RTSS w symulowanym buforze. Mediana pięciu prób zwykłego zapisu spadła z 393,87 do 16,60 ms. Po dwóch kolejnych błędach zapisu liczniki sprzętowe są zwalniane. Przez symulowaną minutę wykonano dwa odczyty sprzętu i osiem prób odzyskania miejsca, sześć w trybie oszczędnym. WinUI x64 Release i 1653 testy przeszły. Test nie mierzył FPS w grze.

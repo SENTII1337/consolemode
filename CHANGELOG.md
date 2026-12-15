@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O contador espera menos por um espaço ocupado no RTSS. Após duas falhas de gravação, libera os contadores de CPU e GPU, reduz a frequência das tentativas e retoma com novas amostras. (PR pendente)
+
 - Versões estáveis respeitam a preferência por versões de teste mesmo quando um beta ou candidato a lançamento aparece como estável no GitHub. Dados inválidos de uma versão e números grandes demais deixam de interromper a verificação inteira. (PR pendente)
 
 - As configurações voltam a ficar disponíveis se o WinGet demorar mais de cinco minutos. Verificar o RTSS durante a instalação evita abrir outro instalador ou oferecer o Guru3D antes da hora. (PR pendente)

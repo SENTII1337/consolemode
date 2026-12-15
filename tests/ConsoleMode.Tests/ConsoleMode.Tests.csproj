@@ -67,6 +67,7 @@
     <Compile Include="../../src/ConsoleMode/Services/RtssSetup.cs" Link="RtssSetup.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssOverlay.cs" Link="RtssOverlay.cs" />
     <Compile Include="../../src/ConsoleMode/Services/OverlayUpdates.cs" Link="OverlayUpdates.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/OverlaySampling.cs" Link="OverlaySampling.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssSharedMemory.cs" Link="RtssSharedMemory.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssLimitSession.cs" Link="RtssLimitSession.cs" />
     <Compile Include="../../src/ConsoleMode/Services/VrrSession.cs" Link="VrrSession.cs" />

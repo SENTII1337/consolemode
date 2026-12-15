@@ -145,7 +145,7 @@ public sealed class RtssService
                     {
                         if (hide) HideAfterburner(generation);
                         if (RtssOverlay.NeedsHardware(style, layout))
-                            new Thread(() => TickOverlay(generation, style, layout, new GamingResources(lowResourceMode)))
+                            new Thread(() => TickOverlay(generation, style, layout, text, new GamingResources(lowResourceMode)))
                                 { IsBackground = true, Name = "RTSS counter" }.Start();
                         return;
                     }
@@ -160,19 +160,16 @@ public sealed class RtssService
         }
     }
 
-    private void TickOverlay(long generation, string? style, FpsOverlayLayout? layout, GamingResources resources)
+    private void TickOverlay(long generation, string? style, FpsOverlayLayout? layout, string initialText, GamingResources resources)
     {
         try
         {
             if (!_updates.Current(generation)) return;
-            using var monitor = new HardwareMonitor(style, layout);
-            var delay = GamingResources.FirstSampleMs;
-            while (_updates.Wait(generation, delay))
-            {
-                var text = RtssOverlay.Text(style, layout, monitor.Sample());
-                _updates.Write(generation, () => WriteOverlaySlot(text));
-                delay = resources.HardwareIntervalMs;
-            }
+            bool Publish(string text) => _updates.Write(generation, () => WriteOverlaySlot(text));
+            OverlaySampling.Run(resources, delay => _updates.Wait(generation, delay),
+                () => new HardwareMonitor(style, layout),
+                monitor => Publish(RtssOverlay.Text(style, layout, monitor.Sample())),
+                () => Publish(initialText));
         }
         catch (Exception ex)
         {

@@ -383,3 +383,19 @@ the expected localized status for the installed RTSS. Each round included a mana
 These are observations from two short runs. They do not rule out a leak in a longer session.
 The controller allocation test uses the same nonparallel xUnit collection as the other
 allocation checks and warms the duplicate comparison branch before counting bytes.
+
+## RTSS contention and unavailable slots, 2026-12-15
+
+A Windows x64 probe invoked the Release assembly on a synthetic RTSS 2.14 byte buffer.
+It acquired a slot, held the busy bit for five consecutive writes, verified that each failed
+write left the entire buffer unchanged, then released the bit and verified a successful write.
+With the earlier 200 sleep calls, the median failed write took 393.87 ms. With a 16 ms elapsed
+time budget, the median was 16.60 ms. A scheduler tick can extend the observed wait beyond
+the requested budget. Clearing the slot gets a separate 200 ms budget.
+
+After two consecutive failed statistics writes, Console Mode releases the hardware counters.
+The next probe uses the initial overlay text. It reopens the counters only after a successful
+write. Repeated failures double the wait up to ten seconds. With simulated time and 60 seconds
+of failures, the normal mode performed two hardware samples and eight slot probes. Low resource
+mode performed two samples and six probes. FPS and frame time are rendered by RTSS itself.
+Neither test changed a running RTSS instance or measured game performance.

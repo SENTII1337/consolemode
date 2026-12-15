@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The statistics overlay spends less time waiting for a busy RTSS slot. After two failed writes it releases CPU and GPU counters, probes the slot less often and resumes with fresh samples. (PR pending)
+
 - Stable builds respect the test-version preference even when a beta or release candidate is incorrectly marked as stable on GitHub. Malformed release entries and oversized version numbers no longer interrupt the whole check. (PR pending)
 
 - Settings become available again if WinGet takes longer than five minutes. Checking RTSS while installation continues avoids a duplicate installer or an early Guru3D prompt. (PR pending)
