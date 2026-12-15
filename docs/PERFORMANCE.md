@@ -365,3 +365,21 @@ Separate x86 and x64 checks exercised both eager creation with
 a silent intro and deferred creation. The hidden root was arranged at 1280 × 720, 1920 × 1080,
 2560 × 1440, 3840 × 2160 and back to 1920 × 1080. The page stayed attached and had nonzero
 dimensions. Physical TV readability and DPI changes remain manual checks.
+
+## Repeated settings checks, 2026-12-15
+
+The hidden Windows probe ran 45 rounds per architecture, switching among all seven languages,
+alternating layout requests for 1920 × 1080 and 3840 × 2160 and refreshing RTSS on every switch.
+Each process completed 315 changes with the original Home instance, four launcher tiles and
+the expected localized status for the installed RTSS. Each round included a managed collection.
+
+| Resource | x64 at 7 / 315 changes | x86 at 7 / 315 changes |
+| --- | ---: | ---: |
+| Handles | 1,265 / 1,269 | 1,256 / 1,253 |
+| GDI objects | 73 / 73 | 71 / 71 |
+| USER objects | 42 / 43 | 42 / 42 |
+| Private memory | 132.00 / 130.83 MiB | 85.57 / 88.60 MiB |
+
+These are observations from two short runs. They do not rule out a leak in a longer session.
+The controller allocation test uses the same nonparallel xUnit collection as the other
+allocation checks and warms the duplicate comparison branch before counting bytes.

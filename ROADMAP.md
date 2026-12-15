@@ -254,3 +254,8 @@ Baza `7850f7f` (1.7.2), gałąź `improve/session-reliability-and-idle`. Prioryt
 - [x] Porównanie 11 par uruchomień x64 z 1.7.2. Mediana czasu do zakończenia inicjalizacji w tle spadła z 854 do 603 ms, a pamięć prywatna ze 120,52 do 96,05 MiB. Pierwsze otwarcie widoku zajmuje dodatkowo 231 ms. Pełne wyniki i ograniczenia podano w `docs/PERFORMANCE.md`.
 - [ ] Na stanowisku testowym przejść listę `docs/TESTING.md`, w tym fizyczne przełączanie TV, odtwarzanie obrazu i audio, HDR/VRR, pady i rzeczywistą grę. Nie ma jeszcze pomiaru wpływu na FPS.
 - [ ] Przed ewentualną publikacją uzupełnić numer PR i sekcje 1.7.3 w obu dziennikach zmian. Publiczne linki nadal wskazują ostatnie wydanie 1.7.2.
+
+## 15.12.2026 — testy obciążeniowe i nakładka
+
+- [x] Na x86 i x64 wykonano po 315 zmian języka, rozmiaru widoku i odświeżeń RTSS. Odnotowano stałą liczbę obiektów GDI. Pomiar alokacji podczas odczytu pada przeniesiono do grupy wyłączającej równoległość po jednym niepowodzeniu w zestawie testów. Nadal wymagane jest dokładnie zero bajtów. Sześć kolejnych prób po 127 testów przeszło.
+- [x] Odczytano lokalny plik wideo RDR2. W pamięci zmieniono sekcję wideo na 3840 × 2160 przy 120 Hz i odtworzono ją z kopii. Suma kontrolna pliku na dysku nie zmieniła się. Gry ani trybu obrazu nie uruchamiano.

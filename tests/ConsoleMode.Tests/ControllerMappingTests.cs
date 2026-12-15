@@ -2,6 +2,7 @@ using ConsoleMode.Services;
 
 namespace ConsoleMode.Tests;
 
+[Collection(nameof(AllocationMeasurements))]
 public class ControllerMappingTests
 {
     [Fact]
@@ -113,7 +114,8 @@ public class ControllerMappingTests
     public void Ten_thousand_duplicate_inputs_require_no_publication_or_allocations()
     {
         var state = new SonyReportState();
-        state.Update(0, (128, 128, 128, 128));
+        // Warm both the initial publication and the duplicate comparison branch.
+        for (int i = 0; i < 100; i++) state.Update(0, (128, 128, 128, 128));
         int updates = 0;
         long start = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 10_000; i++)
