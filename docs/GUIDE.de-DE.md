@@ -8,6 +8,8 @@ Details, die nicht ins [README](../README.de-DE.md) passen.
 
 Die Startseite zeigt deine zugewiesenen Controller-Tastenkombinationen; wähle eine Karte zum Bearbeiten. Einrichtung prüfen liest den aktuellen Windows-Bildschirm, den gewählten Sitzungsmodus, den erkannten Samsung-HDMI-Eingang und bei aktivierter Synchronisierung die RDR2-Bilddatei. Prüfe Aufwecken und Eingangswahl mit dem Verbindungstest unter System → TV.
 
+Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode in den Vordergrund oder starte die Sitzung erneut über den Infobereich oder den Controller. Die App prüft die leere Liste erneut und behält die Auswahl des Fernsehers bei. In den Einstellungen kannst du die gesamte Liste aktualisieren.
+
 ## Erst das Menü öffnen, dann auf dem Fernseher spielen
 
 1. Weise unter **System → Controller** die PS- / Xbox-Taste als Tastenkombination zum Öffnen von Console Mode zu. Wähle **Aktion der Home-Taste → Menü von Console Mode öffnen** und aktiviere für einen einfachen Druck **Kurzer Druck auf die PS- / Xbox-Taste**.

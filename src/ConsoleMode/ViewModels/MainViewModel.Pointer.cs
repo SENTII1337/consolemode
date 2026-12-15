@@ -27,7 +27,11 @@ public partial class MainViewModel
         UpdateSessionPointer();
         UpdateBatteryPolling();
         UpdateControllerTest();
-        if (value) DetectController();
+        if (value)
+        {
+            DetectController();
+            _ = RetryMissingDisplaysAsync();
+        }
         if (value && IsSystemTab && SystemCategory == 4) _ = RefreshRtssAsync();
     }
 

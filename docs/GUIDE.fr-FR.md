@@ -8,6 +8,8 @@ Les détails qui ne tiennent pas dans le [README](../README.fr-FR.md).
 
 L’accueil affiche les raccourcis manette attribués ; sélectionnez une carte pour les modifier. Vérifier la configuration lit l’écran Windows actuel, le mode choisi pour la session, l’entrée HDMI Samsung détectée et le fichier vidéo de RDR2 si la synchronisation est activée. Utilisez le test de connexion dans Système → TV pour vérifier le réveil et le choix de l’entrée.
 
+Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez Console Mode au premier plan ou réessayez de lancer la session depuis la zone de notification ou avec la manette. L’application vérifie à nouveau la liste vide et conserve le téléviseur choisi. Vous pouvez aussi actualiser la liste complète dans les paramètres.
+
 ## Ouvrir le menu avant de jouer sur la TV
 
 1. Dans **Système → Manette**, affectez le bouton PS / Xbox au raccourci d’ouverture de Console Mode. Choisissez **Action du bouton Home → Ouvrir le menu Console Mode**, puis activez **Appui court sur le bouton PS / Xbox** pour un simple appui.

@@ -15,6 +15,8 @@
 
 Jeśli za każdym razem korzystasz z tego samego launchera, możesz wybrać jego kafelek od razu na karcie **Start**. Przy takim uruchomieniu zamknięcie Big Picture lub Playnite przywraca pulpit. **Tryb Xbox (eksperymentalny)** wymaga ręcznego zakończenia sesji.
 
+Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Console Mode lub ponów próbę uruchomienia sesji z zasobnika albo padem. Aplikacja sprawdzi pustą listę jeszcze raz i zachowa wybrany telewizor. Pełną listę nadal możesz odświeżyć w ustawieniach.
+
 ## Sterowanie telewizorem
 
 ### Samsung Tizen

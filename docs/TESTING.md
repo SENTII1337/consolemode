@@ -1528,3 +1528,11 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Em uma conta de teste, extrair todo o ZIP, abrir o aplicativo e mudar o idioma. Fechar, reabrir e conferir a configuração em `ConsoleMode_Data` junto ao EXE. Verificar se os dados de uma instalação anterior continuam intactos.
 - [ ] Simular uma nova versão com instalador e EXE portátil. A ação de download do ZIP deve abrir a página do fork sem trocar o EXE. Testar também a atualização normal do instalador e do EXE único em ambientes separados.
 - [ ] Se o EXE único falhar antes da abertura do aplicativo, registrar o módulo e o código de erro no Visualizador de Eventos. Comparar a inicialização do ZIP e do instalador mantendo todas as proteções do sistema ativas.
+
+### Lista de telas vazia com o PC bloqueado
+
+- [ ] Em uma conta de teste, iniciar o Console Mode minimizado quando o Windows ainda não fornecer telas. Confirmar no log a leitura de zero telas. Sem interagir, conferir que a consulta não entra em repetição.
+- [ ] Desbloquear o PC e abrir a janela. A lista deve reaparecer com a TV escolhida, sem aviso de lista vazia e sem alterar os outros ajustes. Alternar entre janelas com a lista já preenchida e conferir que não há novas consultas desnecessárias.
+- [ ] Repetir tentando iniciar pelo controle ou pela bandeja. Abrir a janela ao mesmo tempo e verificar uma única consulta, sem iniciar a sessão duas vezes.
+- [ ] Com a TV salva desligada e sem controle remoto da TV, confirmar que o programa não escolhe o monitor do PC no lugar dela. Repetir com uma configuração recuperada da cópia de segurança e conferir se o aviso de revisão continua impedindo o início automático.
+- [ ] Durante o bloqueio e o desbloqueio do Windows, verificar se uma janela iniciada na bandeja continua oculta até o usuário pedir para abri-la.

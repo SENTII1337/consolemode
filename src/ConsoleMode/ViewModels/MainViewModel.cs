@@ -36,6 +36,8 @@ public partial class MainViewModel : ObservableObject
     private readonly SessionOperations _operations = new();
     public bool SessionInProgress => IsConsoleActive || IsStarting || IsRestoring || _operations.Busy;
     private bool _applying;
+    private bool _settingsLoaded;
+    private bool _emptyDisplayWarning;
 
     /// <summary>Last config read from disk; monitor fields survive a failed monitor listing.</summary>
     private ConfigRead _currentConfig = new(new AppConfig());
@@ -320,6 +322,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>--start / tray: enter console mode with the saved config.</summary>
     public async Task<bool> TryAutoStartAsync()
     {
+        await RetryMissingDisplaysAsync();
         if (_currentConfig.WarningKey is { } warning)
         {
             // A previous backup can point at a different TV, launcher or custom executable.
@@ -329,8 +332,9 @@ public partial class MainViewModel : ObservableObject
         }
         if (!HasMonitors || !CanPrepareDisplay)
         {
-            SetStatus(LocalizationService.Get(FocusRow?.Monitor.IsSavedOnly == true
-                ? "SetupCheckDisplayMissing" : "NoGameDisplayConfigured"), InfoBarSeverity.Warning);
+            var message = !HasMonitors ? "NoDisplayTryRefresh"
+                : FocusRow?.Monitor.IsSavedOnly == true ? "SetupCheckDisplayMissing" : "NoGameDisplayConfigured";
+            SetStatus(LocalizationService.Get(message), InfoBarSeverity.Warning, emptyDisplays: !HasMonitors);
             return false;
         }
         await _operations.RunAsync(() => StartCoreAsync(interactive: false));
@@ -338,6 +342,49 @@ public partial class MainViewModel : ObservableObject
     }
 
     private sealed record LoadedMonitor(MonitorInfo Info, List<DisplayModeOption> Modes);
+
+    private static List<LoadedMonitor> LoadMonitorModes(MonitorService service, IReadOnlyList<MonitorInfo> monitors)
+    {
+        using var batch = service.BeginModeCacheBatch();
+        return monitors.Select(m => new LoadedMonitor(m, service.GetDisplayModes(m))).ToList();
+    }
+
+    // While Windows is locked, CCD can report success with zero paths. Retry
+    // on demand only. Keep the current edits, warning state and other devices.
+    private bool NeedsDisplayRetry => _settingsLoaded && !HasMonitors && CanRefresh
+        && !IsSetupWizardOpen && ActiveDialog is null && !_applying;
+
+    private Task RetryMissingDisplaysAsync() => NeedsDisplayRetry
+        ? _operations.RetryDisplaysAsync(RetryMissingDisplaysCoreAsync)
+        : Task.CompletedTask;
+
+    private async Task RetryMissingDisplaysCoreAsync()
+    {
+        if (!NeedsDisplayRetry) return;
+        try
+        {
+            var service = Engine.Monitors;
+            var loaded = await Task.Run(() => LoadMonitorModes(service, service.GetMonitors(forceRefresh: true)));
+            if (loaded.Count == 0 || !NeedsDisplayRetry) return;
+            _applying = true;
+            try { ApplyMonitors(_loadedConfig, loaded); }
+            finally { _applying = false; }
+            UpdateSummary();
+            if (IsStatusOpen && _emptyDisplayWarning)
+            {
+                IsStatusOpen = false;
+                if (!ShowRestoreWarning())
+                {
+                    if (_currentConfig.WarningKey is { } warning)
+                        SetStatus(LocalizationService.Get(warning), InfoBarSeverity.Warning);
+                    else if (FocusRow?.Monitor.IsSavedOnly == true && !CanPrepareDisplay)
+                        SetStatus(LocalizationService.Get("SetupCheckDisplayMissing"), InfoBarSeverity.Warning);
+                }
+            }
+            AppLog.Write($"Monitores: {loaded.Count} telas encontradas após uma lista vazia");
+        }
+        catch (Exception ex) { AppLog.Write($"Monitores: nova consulta falhou ({ex.Message})"); }
+    }
 
     private sealed record LoadResult(ConfigRead Read, List<LoadedMonitor> Monitors, List<AudioDevice> Audio,
         PlayniteLocation Playnite, RtssStatus Rtss, string? Warning);
@@ -366,9 +413,7 @@ public partial class MainViewModel : ObservableObject
                     error = LocalizationService.Get("ConfigSaveFailure", ex.Message);
                 }
             }
-            using var modeCacheBatch = engine.Monitors.BeginModeCacheBatch();
-            foreach (var monitor in list)
-                monitors.Add(new LoadedMonitor(monitor, engine.Monitors.GetDisplayModes(monitor)));
+            monitors = LoadMonitorModes(engine.Monitors, list);
             if (list.Count == 0)
             {
                 error = LocalizationService.Get("NoDisplayTryRefresh");
@@ -408,7 +453,7 @@ public partial class MainViewModel : ObservableObject
         {
             var data = await Task.Run(() => LoadDataAsync(Engine, initial));
             Apply(data);
-            _launcherTilesReady = true;
+            _settingsLoaded = true;
         }
         finally
         {
@@ -490,7 +535,7 @@ public partial class MainViewModel : ObservableObject
             _applying = false;
         }
 
-        if (data.Warning is not null) SetStatus(data.Warning, InfoBarSeverity.Warning);
+        if (data.Warning is not null) SetStatus(data.Warning, InfoBarSeverity.Warning, emptyDisplays: !HasMonitors);
         else if (FocusRow?.Monitor.IsSavedOnly == true && !CanPrepareDisplay)
             SetStatus(LocalizationService.Get("SetupCheckDisplayMissing"), InfoBarSeverity.Warning);
         UpdateSummary();
@@ -1221,8 +1266,9 @@ public partial class MainViewModel : ObservableObject
         _ => LocalizationService.Get("ActiveSteam")
     };
 
-    private void SetStatus(string text, InfoBarSeverity severity = InfoBarSeverity.Informational)
+    private void SetStatus(string text, InfoBarSeverity severity = InfoBarSeverity.Informational, bool emptyDisplays = false)
     {
+        _emptyDisplayWarning = emptyDisplays;
         StatusText = text;
         StatusSeverity = severity;
         IsStatusOpen = true;

@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- When Windows returned an empty display list, bringing Console Mode to the foreground or starting a session from the tray or a controller now checks again. Concurrent requests share one read and keep your saved TV selection. (PR pending)
+
 - Windows builds now include a portable ZIP for systems where the self-extracting EXE fails to start. The ZIP keeps settings in ConsoleMode_Data and opens the fork’s release page for manual updates so its libraries stay together. (PR pending)
 
 - When another RTSS client holds the overlay lock on exit or a style change, Console Mode retries cleanup twice without clearing a newer session or style. (PR pending)

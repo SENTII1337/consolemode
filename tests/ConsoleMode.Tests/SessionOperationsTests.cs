@@ -8,6 +8,58 @@ public sealed class SessionOperationsTests
     private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     [Fact]
+    public async Task Shortcut_and_home_share_one_display_retry_and_can_start_after_it()
+    {
+        var operations = new SessionOperations();
+        var entered = Signal();
+        var finish = Signal();
+        var events = new List<string>();
+        var home = operations.RetryDisplaysAsync(async () =>
+        {
+            events.Add("read");
+            entered.SetResult();
+            await finish.Task.WaitAsync(Limit);
+            events.Add("screens");
+        });
+        await entered.Task.WaitAsync(Limit);
+        var shortcut = operations.RetryDisplaysAsync(() => throw new InvalidOperationException());
+        Assert.Same(home, shortcut);
+        Assert.True(operations.Busy);
+        Assert.Null(operations.TryTick(() => "should not overlap the display read"));
+        finish.SetResult();
+        await shortcut.WaitAsync(Limit);
+        await operations.RunAsync(() => { events.Add("start"); return Task.CompletedTask; });
+        Assert.Equal(["read", "screens", "start"], events);
+        Assert.False(operations.Busy);
+    }
+
+    [Fact]
+    public async Task A_failed_display_retry_can_be_requested_again_without_background_polling()
+    {
+        var operations = new SessionOperations();
+        var reads = 0;
+        await Assert.ThrowsAsync<IOException>(() => operations.RetryDisplaysAsync(() => { reads++; throw new IOException(); }));
+        Assert.False(operations.Busy);
+        Assert.Equal(1, reads);
+        await operations.RetryDisplaysAsync(() => { reads++; return Task.CompletedTask; }).WaitAsync(Limit);
+        Assert.Equal(2, reads);
+    }
+
+    [Fact]
+    public async Task Display_retries_never_interrupt_an_active_operation_or_a_pending_restore()
+    {
+        var operations = new SessionOperations();
+        var finish = Signal();
+        var running = operations.RunAsync(() => finish.Task.WaitAsync(Limit));
+        await operations.RetryDisplaysAsync(() => throw new InvalidOperationException()).WaitAsync(Limit);
+        var restoring = operations.RestoreAsync(() => Task.CompletedTask);
+        await operations.RetryDisplaysAsync(() => throw new InvalidOperationException()).WaitAsync(Limit);
+        finish.SetResult();
+        await Task.WhenAll(running, restoring).WaitAsync(Limit);
+        Assert.False(operations.Busy);
+    }
+
+    [Fact]
     public async Task Tray_exit_waits_for_the_restore_already_started_by_a_shortcut()
     {
         var operations = new SessionOperations();

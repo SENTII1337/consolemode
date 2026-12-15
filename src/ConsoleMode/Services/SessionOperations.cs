@@ -7,6 +7,7 @@ internal sealed class SessionOperations
     private readonly object _requests = new();
     private readonly SemaphoreSlim _engine = new(1, 1);
     private Task? _restore;
+    private Task? _displayRetry;
     private bool _actionPending;
 
     public bool Busy
@@ -34,6 +35,22 @@ internal sealed class SessionOperations
         {
             lock (_requests) _actionPending = false;
             _engine.Release();
+        }
+    }
+
+    // A controller shortcut arriving while Home rechecks an empty list must
+    // wait for the same result before deciding whether there is a game screen.
+    public Task RetryDisplaysAsync(Func<Task> retry)
+    {
+        lock (_requests)
+        {
+            if (_displayRetry is { IsCompleted: false }) return _displayRetry;
+            return _displayRetry = RunAsync(async () =>
+            {
+                // Publish the shared task before invoking UI or display code.
+                await Task.Yield();
+                await retry();
+            });
         }
     }
 

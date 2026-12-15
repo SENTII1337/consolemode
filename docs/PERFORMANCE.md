@@ -399,3 +399,41 @@ write. Repeated failures double the wait up to ten seconds. With simulated time 
 of failures, the normal mode performed two hardware samples and eight slot probes. Low resource
 mode performed two samples and six probes. FPS and frame time are rendered by RTSS itself.
 Neither test changed a running RTSS instance or measured game performance.
+
+## Empty display list and startup comparison, 2026-12-15
+
+On this PC, Windows returned success with zero paths for both CCD queries while the
+sign-in screen was present. A later read after unlocking returned two active paths.
+Four isolated WinUI launches across x86 and x64 then found three displays in total,
+including the inactive display. RTSS 7.3.5.28314 was visible before and after a refresh.
+
+To test the transition independently of Windows timing, a second harness supplied
+an empty list followed by a desk monitor and a TV. It replaced game launches with a
+counter. On both architectures it checked a shortcut alone, a shortcut during window
+activation, an unrelated warning, a recovered configuration and a missing saved TV.
+Each scenario made one additional display query. Only the first two reached the
+launch request, once each. The settings file stayed unchanged. One separate check
+of hidden window state failed around the unlock. All four repeats after unlocking
+passed. The lock and unlock transition still needs a physical tray test.
+
+The final x64 comparison used the same hidden WinUI procedure as on December 14.
+Each version used its own isolated portable folder. After a warm-up per version,
+11 alternating pairs of processes saw the same three displays, four launcher tiles
+and RTSS. Hidden initialization finished sooner in 1.7.3 in all 11 pairs.
+
+| Median | 1.7.2 | 1.7.3 |
+| --- | ---: | ---: |
+| Process creation to end of hidden initialization | 1,092 ms | 832 ms |
+| WinUI launch callback to end of initialization | 677 ms | 488 ms |
+| Private memory before opening Home | 123.87 MiB | 98.85 MiB |
+| Working set before opening Home | 185.85 MiB | 149.62 MiB |
+| Managed allocations before opening Home | 9.15 MiB | 4.10 MiB |
+| Handles before opening Home | 1,244 | 1,152 |
+| First request to obtain Home and complete layout | 0 ms | 267 ms |
+| Private memory after layout | 123.90 MiB | 123.79 MiB |
+| Working set after layout | 185.93 MiB | 187.92 MiB |
+
+The median hidden startup time fell by about 24%. The first request for Home took
+260–288 ms on 1.7.3. Once the view existed, the memory difference was small. The two
+days had different system loads. Compare versions within each run. These figures
+do not measure physical TV switching, frame time or FPS.

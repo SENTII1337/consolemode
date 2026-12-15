@@ -105,8 +105,7 @@ public partial class MainViewModel
         ScheduleLaunchLogos(resizing: true);
     }
 
-    private bool _launcherTilesReady;
-    private bool CanLoadLogos => _launcherTilesReady && IsMainWindowActive && IsIdle && !IsStarting && !IsLoading;
+    private bool CanLoadLogos => _settingsLoaded && IsMainWindowActive && IsIdle && !IsStarting && !IsLoading;
 
     private void ScheduleLaunchLogos(bool resizing = false)
     {
