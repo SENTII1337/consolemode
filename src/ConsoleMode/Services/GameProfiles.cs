@@ -75,7 +75,8 @@ public static partial class GameProfiles
 
     /// <summary>Whether a profile would change anything at all.</summary>
     public static bool IsEmpty(GameProfile profile) =>
-        profile.Mode is null && profile.Hdr is null && profile.FpsLimit is null && string.IsNullOrWhiteSpace(profile.AudioDeviceId);
+        profile.Mode is null && profile.Hdr is null && profile.FpsLimit is null
+        && string.IsNullOrWhiteSpace(profile.AudioDeviceId) && string.IsNullOrWhiteSpace(profile.LaunchArguments);
 
     [GeneratedRegex("\"name\"\\s+\"(?<v>(?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.IgnoreCase)]
     private static partial Regex NameLine();
@@ -101,14 +102,16 @@ public static partial class GameProfiles
     }
 
     /// <summary>"3840 × 2160 @ 120 Hz · HDR on · 60 FPS · LG TV": only what the profile changes.</summary>
-    public static string Summary(GameProfile profile, string hdrOn, string hdrOff, string noLimit, string nothing)
+    public static string Summary(GameProfile profile, string hdrOn, string hdrOff, string noLimit, string nothing, string? arguments = null)
     {
         var parts = new List<string>();
         if (profile.Mode is { Width: > 0, Height: > 0 } mode)
             parts.Add(mode.Frequency > 0 ? $"{mode.Width} × {mode.Height} @ {mode.Frequency} Hz" : $"{mode.Width} × {mode.Height}");
+        else if (profile.Mode is { Frequency: > 0 } rate) parts.Add($"{rate.Frequency} Hz");
         if (profile.Hdr is { } hdr) parts.Add(hdr ? hdrOn : hdrOff);
         if (profile.FpsLimit is { } fps) parts.Add(fps > 0 ? $"{fps} FPS" : noLimit);
         if (!string.IsNullOrWhiteSpace(profile.AudioDeviceName)) parts.Add(profile.AudioDeviceName!);
+        if (arguments is not null && !string.IsNullOrWhiteSpace(profile.LaunchArguments)) parts.Add(arguments);
         return parts.Count == 0 ? nothing : string.Join("  ·  ", parts);
     }
 

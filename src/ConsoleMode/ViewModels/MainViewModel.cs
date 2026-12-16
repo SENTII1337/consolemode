@@ -815,7 +815,7 @@ public partial class MainViewModel : ObservableObject
     private async Task StartCoreAsync(bool interactive, CancellationToken token, bool forLibrary = false)
     {
         token.ThrowIfCancellationRequested();
-        if (IsUpdating || IsLoading) return;
+        if (IsUpdating || IsLoading || ActiveDialog is not null) return;
         if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(token); return; }
         if (IsConsoleActive || !CanDiscoverSamsungTv || IsSetupWizardOpen) return;
         if (!CanPrepareDisplay)

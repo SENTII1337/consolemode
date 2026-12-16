@@ -12,6 +12,7 @@ public sealed partial class ConsoleEngine
     public AudioService Audio { get; } = new();
     private AudioWatch? _audioWatch;
     private CustomProcessWatch? _customWatch;
+    private bool _libraryProgram;
     public RtssService Rtss { get; } = new();
     public LaunchService Launch { get; } = new();
     public VideoFeaturesService Video { get; } = new();
@@ -955,6 +956,7 @@ public sealed partial class ConsoleEngine
     {
         _customWatch?.Dispose();
         _customWatch = null;
+        _libraryProgram = false;
     }
 
     private void TickAudio()

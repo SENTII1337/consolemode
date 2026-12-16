@@ -22,8 +22,15 @@ internal sealed class CustomProcessWatch(long started, Func<string, int[]> find,
     private GameKey? _profile;
     internal IWatchedProcess? Current { get; private set; }
 
-    internal GameKey? Profile(bool explicitlyNamed) =>
-        explicitlyNamed && Current is { IsRunning: true } process ? _profile ??= GameKey.Program(process.Image) : null;
+    internal GameKey? Profile(bool explicitlyNamed, bool fromLibrary = false)
+    {
+        if (Current is not { IsRunning: true } process) return null;
+        // A direct library launch authorizes its own verified image, never a helper
+        // or a child with the same filename. Explicit watch rules stay unchanged.
+        if (!explicitlyNamed && !(fromLibrary && string.Equals(process.Image, launchImage, StringComparison.OrdinalIgnoreCase)))
+            return null;
+        return _profile ??= GameKey.Program(process.Image);
+    }
 
     internal bool Observe(string name, int? preferred)
     {

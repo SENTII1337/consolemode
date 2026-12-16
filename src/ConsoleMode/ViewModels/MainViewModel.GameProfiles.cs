@@ -2,6 +2,9 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Models;
+using ConsoleMode.Native;
+using ConsoleMode.Views;
+using Microsoft.UI.Xaml.Controls;
 using ConsoleMode.Services;
 
 namespace ConsoleMode.ViewModels;
@@ -60,7 +63,7 @@ public partial class MainViewModel
 
     private static string GameProfileSummary(GameProfile profile) => GameProfiles.Summary(profile,
         LocalizationService.Get("GameProfileHdrOn"), LocalizationService.Get("GameProfileHdrOff"),
-        LocalizationService.Get("FpsNoLimit"), LocalizationService.Get("GameProfileNothing"));
+        LocalizationService.Get("FpsNoLimit"), LocalizationService.Get("GameProfileNothing"), LocalizationService.Get("CustomAppArgumentsCard"));
 
     private void ClearSessionGame()
     {
@@ -108,25 +111,94 @@ public partial class MainViewModel
             : LocalizationService.Get(GameProfiles.Find(_gameProfiles, _sessionGameId) is null ? "GameProfileNone" : "GameProfileActive", _sessionGameName);
     }
 
+    private async Task EditLibraryProfileAsync(LibraryTile tile)
+    {
+        if (!CurrentTile(tile) || !tile.CanEdit || !CanLaunchLibraryGame || ActiveDialog is not null
+            || IsSetupWizardOpen || App.MainWindowInstance?.Content?.XamlRoot is not { } root) return;
+        var game = tile.Game;
+        var id = GameKey.Steam(game.AppId);
+        var directImage = true;
+        if (game.CustomId is { } appId)
+        {
+            var app = _customApps.FirstOrDefault(entry => entry.Id == appId);
+            if (app is null || LibraryGame.Custom(app, game.Name)?.Key != game.Key) return;
+            id = GameKey.Program(CustomApp.CleanPath(app.Path));
+            var watch = CustomApp.NormalizeProcessName(app.WatchProcess);
+            directImage = watch.Length == 0 || watch.Equals(Path.GetFileNameWithoutExtension(app.Path),
+                StringComparison.OrdinalIgnoreCase);
+        }
+        if (id == GameKey.None) return;
+        var displayId = RequestedMenuDisplayId;
+        var oldProfiles = _gameProfiles;
+        try
+        {
+            var (modes, current, hdr, outputs) = await Task.Run(() =>
+            {
+                var options = GameDisplayMode.ReadOptions(displayId, Engine.Monitors.CurrentLayout,
+                    NativeWindows.EnumerateDisplayModes, out var actual);
+                var monitor = actual is not null ? GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId) : null;
+                var available = monitor is { IsActive: true } && Engine.Video.ReadHdrSetting(monitor.Name, monitor.DevicePath).HasValue;
+                return (options.Select(m => new SavedDisplayMode
+                    { Width = m.Width, Height = m.Height, Frequency = m.Frequency }).ToArray(),
+                    actual, available, Engine.Audio.GetDevices(forceRefresh: true));
+            });
+            if (!CurrentTile(tile) || !CanLaunchLibraryGame || displayId != RequestedMenuDisplayId
+                || ActiveDialog is not null || _gameProfiles != oldProfiles) return;
+            var inherited = !IsConsoleActive && FocusRow?.SelectedMode is { Width: > 0, Height: > 0 } selected
+                ? (selected.Width, selected.Height) : (current?.Width ?? 0, current?.Height ?? 0);
+            var editor = new GameProfileDialog(id, game.Name, GameProfiles.Find(oldProfiles, id), modes,
+                inherited, hdr, IsRtssInstalled ? [0, .. FpsPresets] : [], outputs, directImage) { XamlRoot = root };
+            if (await ShowDialogAsync(editor) != ContentDialogResult.Primary) return;
+            var profile = editor.Profile();
+            await _operations.RunAsync(() =>
+            {
+                if (_gameProfiles != oldProfiles || !CanLaunchLibraryGame || displayId != RequestedMenuDisplayId)
+                    SetStatus(LocalizationService.Get("SessionProfileChanged"), InfoBarSeverity.Warning);
+                else if (SaveGameProfiles(profile is null ? GameProfiles.Remove(oldProfiles, id)
+                    : GameProfiles.Upsert(oldProfiles, profile)))
+                    SetStatus(LocalizationService.Get(profile is null ? "ProfileResetDone" : "ProfileSaved", game.Name),
+                        InfoBarSeverity.Success);
+                return Task.CompletedTask;
+            });
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"Perfil por jogo: editor indisponível ({ex.GetType().Name})");
+            SetStatus(LocalizationService.Get("SessionProfileSaveFailed"), InfoBarSeverity.Error);
+        }
+    }
+
     private IEnumerable<(string Text, string Value, bool Selected)> SessionProfileOptions()
     {
         yield return (LocalizationService.Get("GameProfileSave", _sessionGameName), "save", false);
-        if (GameProfiles.Find(_gameProfiles, _sessionGameId) is not null)
-            yield return (LocalizationService.Get("GameProfileRemove", _sessionGameName), "remove", false);
+        if (GameProfiles.Find(_gameProfiles, _sessionGameId) is not { } saved) yield break;
+        string Default(string key) => $"{LocalizationService.Get(key)} · {LocalizationService.Get("ProfileInherit")}";
+        if (saved.Mode is not null) yield return (Default("ResolutionRefreshCard"), "mode", false);
+        if (saved.Hdr.HasValue) yield return (Default("HdrCard"), "hdr", false);
+        if (saved.FpsLimit.HasValue) yield return (Default("FpsCard"), "fps", false);
+        if (saved.AudioDeviceId is not null) yield return (Default("AudioOutputCard"), "audio", false);
+        if (saved.LaunchArguments is not null) yield return (Default("CustomAppArgumentsCard"), "args", false);
+        yield return (LocalizationService.Get("GameProfileRemove", _sessionGameName), "remove", false);
     }
 
     /// <summary>Runs under the session operation lock, including the final disk write.</summary>
     private async Task PickSessionProfileAsync(string action, GameKey id, string name)
     {
         var menu = _sessionMenu;
-        if (id == GameKey.None || action is not ("save" or "remove")) return;
+        if (id == GameKey.None || action is not ("save" or "remove" or "mode" or "hdr" or "audio" or "fps" or "args")) return;
         var tracked = Engine.State.RunningGame;
-        if (action == "remove")
+        if (action != "save")
         {
             var valid = await Task.Run(() => GameProfiles.CanEdit(id, tracked, Engine.ReadLiveGame));
             if (!IsCurrentMenu(menu)) return;
             if (!valid) SessionNotice = LocalizationService.Get("SessionProfileChanged");
-            else DeleteProfile(id);
+            else if (action == "remove") DeleteProfile(id);
+            else if (GameProfiles.Find(_gameProfiles, id) is { } saved)
+            {
+                var changed = GameLaunchOptions.Inherit(saved, action);
+                if (changed is null) DeleteProfile(id);
+                else SaveGameProfiles(GameProfiles.Upsert(_gameProfiles, changed));
+            }
             return;
         }
 
@@ -152,6 +224,7 @@ public partial class MainViewModel
             SessionNotice = LocalizationService.Get("SessionProfileChanged");
             return;
         }
+        profile.LaunchArguments = GameProfiles.Find(_gameProfiles, id)?.LaunchArguments;
         if (SaveGameProfiles(GameProfiles.Upsert(_gameProfiles, profile), id))
             AppLog.Write("Perfil por jogo: perfil salvo");
     }

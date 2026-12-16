@@ -16,6 +16,9 @@ public sealed partial class LibraryTile : ObservableObject
         : Game.PlayniteId is not null ? "LibraryPlaynite" : "LaunchCustomApp");
     public string Star { get; }
     public string FavoriteLabel { get; }
+    public bool CanEdit => Game.PlayniteId is null;
+    public string EditLabel => LocalizationService.Get("ProfileEdit", Name);
+    public IAsyncRelayCommand Edit { get; }
     public string RemoveLabel => LocalizationService.Get("LibraryRemove", Name);
     public bool CanRemove { get; }
     public IAsyncRelayCommand Play { get; }
@@ -24,13 +27,15 @@ public sealed partial class LibraryTile : ObservableObject
     [ObservableProperty] private BitmapImage? _art;
 
     internal LibraryTile(LibraryGame game, bool favorite, bool imported,
-        Func<LibraryTile, Task> play, Action<LibraryTile> toggle, Action<LibraryTile> remove)
+        Func<LibraryTile, Task> play, Action<LibraryTile> toggle, Action<LibraryTile> remove,
+        Func<LibraryTile, Task> edit)
     {
         Game = game;
         Star = favorite ? "\uE735" : "\uE734";
         FavoriteLabel = LocalizationService.Get(favorite ? "LibraryUnfavorite" : "LibraryFavorite", Name);
         CanRemove = imported;
         Play = new AsyncRelayCommand(() => play(this));
+        Edit = new AsyncRelayCommand(() => edit(this));
         Favorite = new RelayCommand(() => toggle(this));
         Remove = new RelayCommand(() => remove(this));
     }
@@ -141,7 +146,7 @@ public partial class MainViewModel
         var imported = prefs.Shortcuts.Select(GameLibrary.Shortcut).OfType<LibraryGame>().Select(g => g.Key).ToHashSet();
         LibraryTiles = _visibleGames.Skip(_libraryPage * LibraryPageSize).Take(LibraryPageSize)
             .Select(g => new LibraryTile(g, prefs.Favorites.Contains(g.Key), imported.Contains(g.Key),
-                PlayLibraryGameAsync, ToggleFavorite, RemoveShortcut)).ToArray();
+                PlayLibraryGameAsync, ToggleFavorite, RemoveShortcut, EditLibraryProfileAsync)).ToArray();
         if (LibraryTiles.Length > 0 && IsMainWindowActive) _ = LoadCoversAsync(LibraryTiles);
     }
 
@@ -326,7 +331,7 @@ public partial class MainViewModel
         catch (Exception ex)
         {
             AppLog.Write($"Biblioteca: falha ao iniciar ({ex.GetType().Name})");
-            SetStatus(LocalizationService.Get("StartFailure", ex.Message), InfoBarSeverity.Error);
+            SetStatus(LocalizationService.Get("LibraryLaunchFailed", game.Name), InfoBarSeverity.Error);
         }
         finally
         {

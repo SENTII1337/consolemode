@@ -254,6 +254,9 @@ public sealed class GameProfile
     /// <summary>SHA-256 of a watched executable's normalized path. Absent for Steam games.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ExecutableId { get; set; }
+    /// <summary>Local library launches only. Null keeps the launcher's existing defaults.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LaunchArguments { get; set; }
     public string Name { get; set; } = "";
     public SavedDisplayMode? Mode { get; set; }
     public bool? Hdr { get; set; }

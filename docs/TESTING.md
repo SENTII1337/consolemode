@@ -53,6 +53,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Teste outro HDMI selecionado no controle remoto, token recusado, certificado diferente, outro aparelho no IP antigo, TV não identificada, restauração parcial e PC sem outra tela ativa. A TV deve permanecer ligada em todos esses casos.
 - [ ] Interrompa a preparação antes da confirmação de vídeo e reinicie o aplicativo com o diário pendente. Nenhum desses caminhos deve emitir uma ordem de repouso. Verifique que a opção do Android continua independente.
 
+## Perfis pela biblioteca
+
+- [ ] Abra um perfil antigo sem argumentos. Troque só a frequência, salve, reinicie e confirme que os demais campos e o programa de abertura padrão foram preservados.
+- [ ] Compare herdar, HDR desligado e FPS sem limite. Com o dispositivo de áudio salvo desconectado, edite outra opção e confirme que a saída continua salva. Teste Redefinir seguido de Cancelar e depois de Salvar.
+- [ ] Verifique um argumento inofensivo reconhecido pelo jogo Steam e por um executável local. Confira os argumentos originais fora da biblioteca, o atalho Playnite inalterado e a ausência dos argumentos nos registros e no relatório.
+- [ ] Abra um programa de mesmo nome em outra pasta. Nem ele nem um processo auxiliar devem receber o perfil da imagem original. Use também um iniciador com processo observado explícito e configure o jogo pelo menu da sessão.
+- [ ] Com o jogo aberto, salve os valores atuais pelo menu e remova apenas uma substituição. Confira os argumentos preservados, o retorno à configuração anterior ao sair do jogo e a sincronização e restauração do RDR2.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

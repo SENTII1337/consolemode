@@ -59,6 +59,18 @@ public sealed class CustomProcessWatchTests
     }
 
     [Fact]
+    public void Direct_library_launch_can_track_only_the_exact_launch_image()
+    {
+        using var same = new CustomProcessWatch(100, _ => [42], _ => new Instance(), () => [], @"c:\GAMES\demo.EXE");
+        using var other = new CustomProcessWatch(100, _ => [42], _ => new Instance(), () => [], @"D:\Demo.exe");
+        Assert.True(same.Observe("Demo", null));
+        Assert.True(other.Observe("Demo", null));
+        Assert.NotNull(same.Profile(false, fromLibrary: true));
+        Assert.Null(same.Profile(false));
+        Assert.Null(other.Profile(false, fromLibrary: true));
+    }
+
+    [Fact]
     public void Only_an_explicitly_named_and_verified_live_process_can_provide_a_profile()
     {
         var process = new Instance();

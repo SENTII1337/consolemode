@@ -19,14 +19,17 @@ public sealed partial class ConsoleEngine
                 throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
             config.FullscreenMode = CustomApp.Mode;
             config.CustomAppPath = app.Path;
-            config.CustomAppArguments = app.Arguments;
+            var profile = GameProfiles.Find(config.GameProfiles, GameKey.Program(CustomApp.CleanPath(app.Path)));
+            config.CustomAppArguments = GameLaunchOptions.Arguments(profile?.LaunchArguments) ?? app.Arguments;
             config.CustomAppWatchProcess = app.WatchProcess;
             LaunchFromConsoleMenu(config, token);
+            _libraryProgram = true;
             return;
         }
 
         RequireGameScreen(State.FocusMonitorId ?? State.FocusMonitor ?? config.FocusMonitor, token: token);
-        if (!SteamLibrary.Installed(game) || game.LaunchUri is not { } target)
+        if (!SteamLibrary.Installed(game) || GameLaunchOptions.Target(game,
+                GameProfiles.Find(config.GameProfiles, game.AppId)) is not { } target)
             throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
         token.ThrowIfCancellationRequested();
         ProcessRunner.StartDetached(target);

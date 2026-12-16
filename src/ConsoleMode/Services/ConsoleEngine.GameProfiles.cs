@@ -15,7 +15,7 @@ public sealed partial class ConsoleEngine
     }
 
     internal GameKey? ReadLiveGame() => GameKey.Resolve(State.RunningGame, SteamSession.RunningAppId(),
-        _customWatch?.Profile(State.FullscreenMode == CustomApp.Mode && !State.CustomAppFollowChildren));
+        _customWatch?.Profile(State.FullscreenMode == CustomApp.Mode && !State.CustomAppFollowChildren, _libraryProgram));
 
     private GameKey? TickGameProfile()
     {
