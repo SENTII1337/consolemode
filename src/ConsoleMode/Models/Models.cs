@@ -276,6 +276,10 @@ public sealed class GameBaseline
     public string? AudioDeviceId { get; set; }
     public AudioDefaults? AudioDefaults { get; set; }
     internal ProfileFields Overrides { get; set; }
+    internal SavedDisplayMode? AppliedMode { get; set; }
+    internal bool? AppliedHdr { get; set; }
+    internal int? AppliedLimit { get; set; }
+    internal string? AppliedOutput { get; set; }
 }
 
 public sealed class SavedDisplayMode

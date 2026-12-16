@@ -1,4 +1,5 @@
 {
+  "DisplayReverted": "Display change canceled. The previous settings were restored.",
   "ProfileEdit": "Game profile · {0}",
   "ProfileSave": "Save",
   "ProfileReset": "Reset",

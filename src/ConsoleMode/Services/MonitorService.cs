@@ -305,6 +305,21 @@ public sealed class MonitorService
         return result;
     }
 
+    // A standalone menu applies a temporary mode first. Persist only the
+    // confirmed device and mode, even if Windows changed the GDI number.
+    internal void PersistVerifiedMode(string id, string path, SavedDisplayMode mode)
+    {
+        foreach (var test in new[] { true, false })
+        {
+            var target = GameScreenReadiness.Unique(CurrentLayout(), id);
+            if (target is null || !target.StableId.Equals(id, StringComparison.OrdinalIgnoreCase)
+                || !target.DevicePath.Equals(path, StringComparison.OrdinalIgnoreCase)
+                || !GameDisplayMode.Matches(target, mode)
+                || _backend.ChangeGameMode(target.Name, mode, test, persist: true) != 0)
+                throw ModeUnavailable(mode);
+        }
+    }
+
     internal static InvalidOperationException ModeUnavailable(SavedDisplayMode mode) =>
         new(LocalizationService.Get("RequestedModeUnavailable", mode.Key));
 

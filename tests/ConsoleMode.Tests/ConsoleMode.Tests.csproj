@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../../src/ConsoleMode/Services/DisplayTrial.cs" Link="DisplayTrial.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameLaunchOptions.cs" Link="GameLaunchOptions.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungWakeProof.cs" Link="Tv/SamsungWakeProof.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungPreferences.cs" Link="Tv/SamsungPreferences.cs" />

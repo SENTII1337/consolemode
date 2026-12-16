@@ -26,7 +26,21 @@ public static partial class GameProfiles
         if (!string.IsNullOrWhiteSpace(profile.AudioDeviceId) && before.AudioDefaults is
             { Console.Length: > 0, Multimedia.Length: > 0, Communications.Length: > 0 })
             fields |= ProfileFields.Audio;
+        if (fields.HasFlag(ProfileFields.Mode)) before.AppliedMode = profile.Mode;
+        if (fields.HasFlag(ProfileFields.Hdr)) before.AppliedHdr = profile.Hdr;
+        if (fields.HasFlag(ProfileFields.Fps)) before.AppliedLimit = profile.FpsLimit;
+        if (fields.HasFlag(ProfileFields.Audio)) before.AppliedOutput = profile.AudioDeviceId;
         before.Overrides |= fields;
+        return fields;
+    }
+
+    internal static ProfileFields StillOwned(GameBaseline before, DisplayReading? current, int limit, string? output)
+    {
+        var fields = before.Overrides;
+        if (current is null || current.Mode.Key != before.AppliedMode?.Key) fields &= ~ProfileFields.Mode;
+        if (current is null || current.Hdr != before.AppliedHdr) fields &= ~ProfileFields.Hdr;
+        if (limit != before.AppliedLimit) fields &= ~ProfileFields.Fps;
+        if (output != before.AppliedOutput) fields &= ~ProfileFields.Audio;
         return fields;
     }
 

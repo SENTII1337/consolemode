@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Confirm display changes from profiles and the session menu within 15 seconds. The desktop menu saves a temporary recovery file before a change. Profile cleanup respects later display, audio and cap changes. (PR pending)
+
 - Edit display, refresh rate, HDR, audio, FPS and local launch arguments from a library tile. Clear individual overrides in the session menu or reset the draft before saving. Directly launched programs must match the verified executable. (PR pending)
 
 - Samsung standby is experimental and off by default. It requires a verified power transition, matching TV, certificate and HDMI, and a restored desktop on another screen. The TV test cannot put a TV in standby. (PR pending)

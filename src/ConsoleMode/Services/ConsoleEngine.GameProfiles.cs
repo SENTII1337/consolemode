@@ -17,7 +17,7 @@ public sealed partial class ConsoleEngine
     internal GameKey? ReadLiveGame() => GameKey.Resolve(State.RunningGame, SteamSession.RunningAppId(),
         _customWatch?.Profile(State.FullscreenMode == CustomApp.Mode && !State.CustomAppFollowChildren, _libraryProgram));
 
-    private GameKey? TickGameProfile()
+    private GameKey? TickGameProfile(CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(State.FocusMonitor) || State.RestoreInProgress) return null;
         var previous = State.RunningGame;
@@ -28,11 +28,11 @@ public sealed partial class ConsoleEngine
 
         if (change is GameChange.Ended or GameChange.Switched) EndGame(previous);
         State.RunningGame = current ?? GameKey.None;
-        if (change is GameChange.Started or GameChange.Switched) BeginGame(State.RunningGame);
+        if (change is GameChange.Started or GameChange.Switched) BeginGame(State.RunningGame, token);
         return current;
     }
 
-    private void BeginGame(GameKey game)
+    private void BeginGame(GameKey game, CancellationToken token)
     {
         var before = State.GameBaseline = ReadGameBaseline();
         State.GameProfileApplied = false;
@@ -44,7 +44,20 @@ public sealed partial class ConsoleEngine
         var fields = GameProfiles.Track(before, profile);
         AppLog.Write("Perfil por jogo: aplicando o perfil salvo");
         State.GameProfileApplied = fields != ProfileFields.None;
-        ApplyDisplay(fields, profile.Mode, profile.Hdr);
+        var video = fields & (ProfileFields.Mode | ProfileFields.Hdr);
+        if (video != ProfileFields.None)
+        {
+            var decision = DisplayDecision.Failed;
+            Try("confirmação de imagem", () => decision = PreviewDisplay(State.FocusMonitorId ?? State.FocusMonitor ?? "",
+                fields.HasFlag(ProfileFields.Mode) ? profile.Mode : null,
+                fields.HasFlag(ProfileFields.Hdr) ? profile.Hdr : null, token));
+            if (decision != DisplayDecision.Accepted) before.Overrides &= ~video;
+            else if (video.HasFlag(ProfileFields.Mode))
+                Try("modo aplicado", () => before.AppliedMode = ReadDisplay(State.FocusMonitorId ?? "")?.Mode);
+            if (decision is DisplayDecision.Reverted or DisplayDecision.Failed or DisplayDecision.Pending)
+                DisplayResult?.Invoke(decision);
+            if (token.IsCancellationRequested || State.ShouldExit) return;
+        }
         if (fields.HasFlag(ProfileFields.Fps) && profile.FpsLimit is { } fps && fps != State.FpsLimit)
             ApplyFps(fps);
         if (fields.HasFlag(ProfileFields.Audio) && profile.AudioDeviceId is { } audio && audio != before.AudioDeviceId)
@@ -63,7 +76,10 @@ public sealed partial class ConsoleEngine
             AppLog.Write(game.IsProgram
                 ? "Perfil por jogo: aplicativo encerrado, voltando às configurações anteriores"
                 : $"Perfil por jogo: jogo {game.SteamAppId} encerrado, voltando às configurações anteriores");
-            var fields = before.Overrides;
+            DisplayReading? current = null;
+            if ((before.Overrides & (ProfileFields.Mode | ProfileFields.Hdr)) != 0)
+                Try("tela atual", () => current = ReadDisplay(State.FocusMonitorId ?? State.FocusMonitor ?? ""));
+            var fields = GameProfiles.StillOwned(before, current, State.FpsLimit, State.AudioDeviceId);
             ApplyDisplay(fields, before.Mode, before.Hdr);
             if (fields.HasFlag(ProfileFields.Fps))
             {
@@ -141,7 +157,7 @@ public sealed partial class ConsoleEngine
             {
                 var screen = CurrentGameDisplay();
                 if (screen is null) throw new InvalidOperationException("tela de jogo indisponível");
-                if (!GameDisplayMode.Matches(screen, mode))
+                if (!DesktopSnapshot.AlreadyApplied(screen, mode, requirePrimary: false))
                     screen = Monitors.ApplyFocusMode(screen.StableId, mode);
                 State.FocusMonitor = screen.Name;
                 MonitorService.UpdateFocusRect(screen.Name, State);

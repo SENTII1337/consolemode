@@ -81,6 +81,8 @@ public sealed partial class ConsoleEngine
     private void Prepare(AppConfig config, Func<ScreenRect?, bool>? confirmScreen, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (DisplayTrialPending)
+            throw new InvalidOperationException(LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup")));
         if (!Recovery.CanStart())
             throw new InvalidOperationException(LocalizationService.Get("DesktopRestorePending", LocalizationService.Get("RestoreSetup")));
         // Before anything changes on screen: a custom app that can't be launched blocks the start.
@@ -326,7 +328,7 @@ public sealed partial class ConsoleEngine
         if (!token.IsCancellationRequested) State.Tv?.SamsungWake?.Arm(ready.Monitor);
     }
 
-    public string Tick()
+    public string Tick(CancellationToken token = default)
     {
         if (!State.IsActive) return "inactive";
         if (State.ShouldExit) return "exit";
@@ -336,7 +338,7 @@ public sealed partial class ConsoleEngine
         if (mode == ConsoleMenuSession.Mode)
         {
             TickAudio();
-            var current = TickGameProfile();
+            var current = TickGameProfile(token);
             if (LibraryBusy && Playback is { } launch)
             {
                 var previous = launch.Phase;
@@ -352,7 +354,7 @@ public sealed partial class ConsoleEngine
         if (mode == "xboxMode")
         {
             TickAudio();
-            TickGameProfile();
+            TickGameProfile(token);
             TickPointer();
             return "running";
         }
@@ -361,7 +363,7 @@ public sealed partial class ConsoleEngine
         {
             if (IsCustomAppExit()) return LauncherExitResult();
             TickAudio();
-            TickGameProfile();
+            TickGameProfile(token);
             TickPointer();
             return "running";
         }
@@ -425,7 +427,7 @@ public sealed partial class ConsoleEngine
         }
 
         TickAudio();
-        TickGameProfile();
+        TickGameProfile(token);
         TickPointer();
         return "running";
     }
@@ -707,6 +709,9 @@ public sealed partial class ConsoleEngine
         steps.Run("diário", () => journal = Recovery.Prepare(automatic));
         if (journal is null)
         {
+            var recoveredTrial = false;
+            if (DisplayTrialPending && !DesktopRestorePending)
+                steps.Run("teste de vídeo", () => recoveredTrial = RecoverDisplayTrial());
             if (DesktopRestorePending) AppLog.Write("Recuperação: diário indisponível, inválido ou com tentativas esgotadas. Cópia preservada.");
             steps.Run("notificações", () => CleanupOnUi(() => FocusMode.Recover()));
             steps.Run("RDR2", () => Rdr2.RequestRestore());
@@ -718,8 +723,8 @@ public sealed partial class ConsoleEngine
                 steps.Run("cortinas", () => CleanupOnUi(BlackCurtain.Close));
                 steps.Run("sobreposição", Rtss.StopOverlay);
             }
-            RestoreHadErrors = steps.HadError;
-            return false;
+            RestoreHadErrors = steps.HadError || DisplayTrialPending;
+            return recoveredTrial;
         }
 
         AppLog.Write($"Recuperação: sessão de {journal.StartedAt:dd/MM HH:mm}, automática={automatic}, tentativas={journal.RecoveryAttempts}");

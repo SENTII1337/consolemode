@@ -61,6 +61,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Abra um programa de mesmo nome em outra pasta. Nem ele nem um processo auxiliar devem receber o perfil da imagem original. Use também um iniciador com processo observado explícito e configure o jogo pelo menu da sessão.
 - [ ] Com o jogo aberto, salve os valores atuais pelo menu e remova apenas uma substituição. Confira os argumentos preservados, o retorno à configuração anterior ao sair do jogo e a sincronização e restauração do RDR2.
 
+## Confirmação de vídeo no menu e nos perfis
+
+- [ ] Mude resolução, frequência e HDR pelo menu, dentro e fora da sessão. Teste A, B, Esc, 15 segundos sem resposta e o atalho de emergência. O menu deve pausar a navegação e reaparecer na área correta. Segurar A durante a troca não deve aceitar a confirmação.
+- [ ] Feche o aplicativo de teste durante a confirmação fora da sessão. Reinicie com a mesma tela e confira a restauração. Com outra tela no mesmo número do Windows, a cópia deve permanecer pendente. Reconecte a original e tente novamente.
+- [ ] Inicie um jogo com perfil de imagem, aceite ou recuse a troca e feche o jogo. Confira a frequência e o HDR originais. Troque manualmente resolução, limite e saída de áudio após aplicar o perfil. Esses valores devem permanecer ao sair do jogo.
+- [ ] Desconecte o cabo durante a confirmação ou deixe o driver recusar a mudança. Confira a volta automática, o aviso de pendência se necessário e a recuperação do desktop em outra tela. Verifique a restauração de HDR e a cópia de RDR2 ao encerrar.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

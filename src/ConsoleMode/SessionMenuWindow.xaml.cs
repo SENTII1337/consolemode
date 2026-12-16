@@ -981,6 +981,26 @@ public sealed partial class SessionMenuWindow : Window
         FirstRow.Focus(FocusState.Keyboard);
     }
 
+    internal void PauseForDisplayPrompt()
+    {
+        _navigator.Stop();
+        AppWindow.Hide();
+    }
+
+    internal void ResumeAfterDisplayPrompt()
+    {
+        if (_closing) return;
+        Activate();
+        BringToFront();
+    }
+
+    internal void UpdateBounds(ScreenRect bounds)
+    {
+        if (!_closing && (AppWindow.Position.X != bounds.X || AppWindow.Position.Y != bounds.Y
+            || AppWindow.Size.Width != bounds.Width || AppWindow.Size.Height != bounds.Height))
+            WindowPlacement.FillScreen(AppWindow, bounds);
+    }
+
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)

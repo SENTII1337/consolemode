@@ -44,7 +44,7 @@ public partial class MainViewModel : ObservableObject
     private AppConfig _loadedConfig => _currentConfig.Settings;
     internal string SavedFullscreenMode => _loadedConfig.FullscreenMode;
     internal bool RestorePending => !IsConsoleActive && !IsRestoring &&
-        (Engine.DesktopRestorePending || Engine.Video.RestorePending || Engine.Rtss.RestorePending
+        (Engine.DesktopRestorePending || Engine.DisplayTrialPending || Engine.Video.RestorePending || Engine.Rtss.RestorePending
             || Engine.RestoreHadErrors || Engine.FocusMode.LastErrorKey == "FocusModeRestoreFailed");
     public bool CanEmergencyRestore => !IsRestoring && (IsStarting || IsConsoleActive || RestorePending);
     public bool ShowRecoveryAction => CanEmergencyRestore && !IsConsoleActive;
@@ -174,6 +174,8 @@ public partial class MainViewModel : ObservableObject
     private async Task InitializeCoreAsync(ConfigRead initial, bool interactive)
     {
         Engine.UiInvoker = TryRunOnUi;
+        Engine.ConfirmDisplay = ConfirmOnGameScreen;
+        Engine.DisplayResult = decision => _dispatcher.TryEnqueue(() => ShowDisplayDecision(decision));
         IsLoading = true;
         // A session that never got to its restore (the app died, the PC lost power): undo it before anything else.
         var recovered = false;
@@ -922,15 +924,30 @@ public partial class MainViewModel : ObservableObject
 
     private const int ConfirmSeconds = 15;
 
-    /// <summary>Runs on the Start worker thread; shows the prompt on the UI thread and waits.</summary>
+    private bool _confirmingDisplay;
+
+    /// <summary>Runs on a session worker. Give the prompt exclusive access to the controller.</summary>
     private bool ConfirmOnGameScreen(ScreenRect? gameScreen, CancellationToken token = default)
     {
         ConfirmWindow? window = null;
         var shown = TryRunOnUi(() =>
         {
             if (token.IsCancellationRequested) return;
+            var menu = _sessionMenu;
             window = new ConfirmWindow(gameScreen, ConfirmSeconds);
-            window.ShowPrompt();
+            _confirmingDisplay = true;
+            window.Closed += (_, _) =>
+            {
+                _confirmingDisplay = false;
+                if (!token.IsCancellationRequested && menu is not null && IsCurrentMenu(menu))
+                    menu.ResumeAfterDisplayPrompt();
+            };
+            try
+            {
+                menu?.PauseForDisplayPrompt();
+                window.ShowPrompt();
+            }
+            catch { window.Close(); throw; }
         });
         var answer = window?.Result;
         var answered = false;
@@ -1030,7 +1047,7 @@ public partial class MainViewModel : ObservableObject
     {
         var message = Engine.DesktopRestorePending
             ? LocalizationService.Get("DesktopRestorePending", LocalizationService.Get("RestoreSetup"))
-            : Engine.Video.RestorePending ? LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup"))
+            : Engine.DisplayTrialPending || Engine.Video.RestorePending ? LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup"))
             : Engine.Rtss.RestorePending ? LocalizationService.Get("RtssRestorePending")
             : Engine.FocusMode.LastErrorKey is { } key ? LocalizationService.Get(key)
             : Engine.RestoreHadErrors ? LocalizationService.Get("PartialRestore")
@@ -1042,7 +1059,14 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public Task RestoreNowAsync() => _operations.RestoreAsync(RestoreCoreAsync);
+    public Task RestoreNowAsync()
+    {
+        // A profile may be waiting for confirmation inside the currently locked tick.
+        // Interrupt that wait before queueing the restore behind it.
+        if (_loopCts is { } loop) _ = loop.CancelAsync();
+        if (_menuChange is { } change) _ = change.CancelAsync();
+        return _operations.RestoreAsync(RestoreCoreAsync);
+    }
 
     private async Task RestoreCoreAsync()
     {
@@ -1097,7 +1121,7 @@ public partial class MainViewModel : ObservableObject
                 var previousGame = Engine.State.RunningGame;
                 var previousOutput = Engine.State.AudioDeviceId;
                 var appeared = Engine.State.HasAppeared;
-                try { result = _operations.TryTick(() => token.IsCancellationRequested ? "inactive" : Engine.Tick()); }
+                try { result = _operations.TryTick(() => token.IsCancellationRequested ? "inactive" : Engine.Tick(token)); }
                 catch (Exception ex)
                 {
                     AppLog.Write($"Loop: {ex.Message}");

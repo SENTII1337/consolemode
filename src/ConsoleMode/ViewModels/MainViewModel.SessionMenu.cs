@@ -16,6 +16,7 @@ namespace ConsoleMode.ViewModels;
 public partial class MainViewModel
 {
     private SessionMenuWindow? _sessionMenu;
+    private CancellationTokenSource? _menuChange;
     private readonly VolumeUpdates _volumeWrites = new(CoreAudio.WriteVolume);
     private string? _volumeEndpoint;
     private int _volumeRevision;
@@ -72,7 +73,7 @@ public partial class MainViewModel
     private string RequestedMenuDisplayId => (IsConsoleActive ? Engine.State.FocusMonitorId : FocusRow?.Monitor.StableId) ?? "";
     private ScreenRect? SessionBounds => IsSessionMenuOpen ? _menuBounds : IsConsoleActive
         ? Engine.State.FocusMonitorRect : PreviewMonitor is { } preview ? DisplayScreens.GetBounds(preview.Name) : null;
-    private bool CanOpenSessionMenu => !_operations.Busy && !IsUpdating && !IsLoading && !IsStarting && !IsRestoring
+    private bool CanOpenSessionMenu => !_confirmingDisplay && !_operations.Busy && !IsUpdating && !IsLoading && !IsStarting && !IsRestoring
         && !IsSetupWizardOpen && ActiveDialog is null && !IsSessionMenuBusy && !IsSessionMenuOpen;
     private bool IsCurrentMenu(SessionMenuWindow? menu) =>
         menu is { IsClosing: false } && menu == _sessionMenu && IsSessionMenuOpen
@@ -102,6 +103,7 @@ public partial class MainViewModel
 
     internal async Task ToggleSessionMenuAsync()
     {
+        if (_confirmingDisplay) return;
         if (IsSessionMenuOpen) { CloseSessionMenu(); return; }
         if (!CanOpenSessionMenu) return;
         var preview = !IsConsoleActive;
@@ -139,6 +141,7 @@ public partial class MainViewModel
 
     private void ResetSessionMenu()
     {
+        _menuChange?.Cancel();
         _sessionRead++;
         _sessionMenu = null;
         _menuBounds = null;
@@ -217,6 +220,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void CloseSessionMenu()
     {
+        _menuChange?.Cancel();
         IsSessionPickerOpen = false;
         _sessionMenu?.CloseAnimated();
     }
@@ -309,7 +313,11 @@ public partial class MainViewModel
             return (modeText, hdrOn, Engine.Audio.ReadMenuVolume(), rect);
         });
         if (read != _sessionRead || !IsCurrentMenu(menu)) return;
-        if (displayId.Length > 0) _menuBounds = bounds;
+        if (displayId.Length > 0)
+        {
+            _menuBounds = bounds;
+            if (bounds is not null && initial is null) menu?.UpdateBounds(bounds);
+        }
         SessionModeText = mode;
         _menuHasHdr = hdr.HasValue;
         SessionHdrOn = hdr == true;
@@ -464,25 +472,20 @@ public partial class MainViewModel
         IsSessionPickerOpen = false;
         var key = _sessionPickerKey;
         if (key == "audio") ResetMenuVolume();
-        var displayId = _menuMonitorId;
-        var preview = IsSessionMenuPreview;
+        if (key == "mode")
+        {
+            var parts = item.Value.Split('x', '@');
+            await ChangeSessionDisplayAsync(new SavedDisplayMode
+            {
+                Width = int.Parse(parts[0]), Height = int.Parse(parts[1]), Frequency = int.Parse(parts[2])
+            }, null);
+            return;
+        }
         await RunSessionActionAsync(() => Task.Run(() =>
         {
             var state = Engine.State;
             switch (key)
             {
-                case "mode":
-                    var parts = item.Value.Split('x', '@');
-                    var screen = Engine.Monitors.ApplyFocusMode(displayId, new SavedDisplayMode
-                    {
-                        Width = int.Parse(parts[0]), Height = int.Parse(parts[1]), Frequency = int.Parse(parts[2])
-                    }, persist: preview);
-                    if (!preview)
-                    {
-                        state.FocusMonitor = screen.Name;
-                        MonitorService.UpdateFocusRect(screen.Name, state);
-                    }
-                    break;
                 case "audio":
                     Engine.SelectMenuOutput(item.Value);
                     break;
@@ -495,17 +498,39 @@ public partial class MainViewModel
     }
 
     [RelayCommand]
-    private async Task ToggleSessionHdrAsync()
+    private Task ToggleSessionHdrAsync() => ChangeSessionDisplayAsync(null, !SessionHdrOn);
+
+    private async Task ChangeSessionDisplayAsync(SavedDisplayMode? mode, bool? hdr)
     {
-        if (!CanEditMenuDisplay) return;
-        var displayId = _menuMonitorId;
-        var target = !SessionHdrOn;
-        await RunSessionActionAsync(() => Task.Run(() =>
+        if (!CanEditMenuDisplay || _menuChange is not null || !IsCurrentMenu(_sessionMenu)) return;
+        using var change = _menuChange = new CancellationTokenSource();
+        var id = _menuMonitorId;
+        try
         {
-            var screen = GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId);
-            if (screen is not { IsActive: true } || !Engine.Video.SetHdr(screen.Name, target, Engine.State, screen.DevicePath))
-                throw new InvalidOperationException("HDR indisponível na tela escolhida.");
-        }));
+            await RunSessionActionAsync(async () =>
+            {
+                var decision = await Task.Run(() => Engine.PreviewDisplay(id, mode, hdr, change.Token));
+                if (!change.IsCancellationRequested) ShowDisplayDecision(decision);
+            });
+        }
+        finally
+        {
+            _menuChange = null;
+            NotifyStartState();
+        }
+    }
+
+    private void ShowDisplayDecision(DisplayDecision decision)
+    {
+        if (decision is DisplayDecision.Unchanged or DisplayDecision.Accepted) return;
+        var text = decision switch
+        {
+            DisplayDecision.Reverted => LocalizationService.Get("DisplayReverted"),
+            DisplayDecision.Pending => LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup")),
+            _ => LocalizationService.Get("SessionActionFailed")
+        };
+        if (IsCurrentMenu(_sessionMenu)) SessionNotice = text;
+        else if (!IsRestoring) SetStatus(text, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
     }
 
     private void MenuActionFailed(Exception ex)

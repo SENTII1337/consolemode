@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Confirme em 15 segundos as mudanças de vídeo dos perfis e do menu da sessão. Fora da sessão, o menu guarda uma cópia temporária antes da mudança. Ao fechar o jogo, ajustes posteriores de vídeo, áudio e FPS são preservados. (PR pendente)
+
 - Edite resolução, frequência, HDR, áudio, FPS e argumentos de abertura pelo cartão da biblioteca. Remova ajustes individuais no menu da sessão ou redefina o rascunho antes de salvar. A abertura direta de programas exige a correspondência do executável verificado. (PR pendente)
 
 - O repouso da Samsung é experimental e vem desativado. Exige ativação confirmada, mesma TV, certificado e HDMI e área de trabalho restaurada em outra tela. O teste não coloca a TV em repouso. (PR pendente)
