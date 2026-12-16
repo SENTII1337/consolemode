@@ -23,7 +23,6 @@ public sealed partial class ConfirmWindow : Window
     private int _secondsLeft;
 
     public Task<bool> Result => _result.Task;
-    public LocalizedStrings Texts => LocalizationService.Texts;
 
     /// <summary>How the prompt was answered, for the log and the test result.</summary>
     public string AnsweredBy { get; private set; } = "tempo esgotado";
@@ -33,7 +32,7 @@ public sealed partial class ConfirmWindow : Window
         InitializeComponent();
         _secondsLeft = seconds;
         CountdownBar.Maximum = seconds;
-        UpdateCountdown();
+        UpdateTexts();
 
         var hwnd = WindowNative.GetWindowHandle(this);
         var appWindow = AppWindow.GetFromWindowId(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd));
@@ -43,7 +42,9 @@ public sealed partial class ConfirmWindow : Window
             presenter.IsResizable = false;
             presenter.IsMaximizable = false;
             presenter.IsMinimizable = false;
-            presenter.SetBorderAndTitleBar(true, false);
+            // The border-only presenter retained dozens of native handles per
+            // prompt on Windows 11. Use the same presenter style as the menu.
+            presenter.SetBorderAndTitleBar(false, false);
         }
         WindowPlacement.CenterOn(appWindow, target, WidthDip, HeightDip);
 
@@ -53,47 +54,66 @@ public sealed partial class ConfirmWindow : Window
             ReadSonyHid = true,
             IsActive = () => NativeWindows.GetForegroundWindow() == hwnd
         };
-        _controller.Pressed += action =>
-        {
-            // Directions and unrelated buttons must never reject a visible game screen.
-            if (action == ControllerAction.Confirm) Finish(true, "controle");
-            else if (action == ControllerAction.Back) Finish(false, "controle");
-        };
-        Root.KeyDown += (_, e) =>
-        {
-            if (e.Key != Windows.System.VirtualKey.Escape) return;
-            e.Handled = true;
-            Finish(false, "teclado");
-        };
-
+        _controller.Pressed += OnController;
+        Root.KeyDown += OnKeyDown;
         _timer = DispatcherQueue.CreateTimer();
         _timer.Interval = TimeSpan.FromSeconds(1);
-        _timer.Tick += (_, _) =>
-        {
-            _secondsLeft--;
-            UpdateCountdown();
-            if (_secondsLeft <= 0) Finish(false, "tempo esgotado");
-        };
-        Root.Loaded += (_, _) =>
-        {
-            if (_result.Task.IsCompleted) return;
-            FocusConfirmation();
-            _controller.Start();
-            _timer.Start();
-        };
-        Activated += (_, e) =>
-        {
-            if (e.WindowActivationState != WindowActivationState.Deactivated)
-                FocusConfirmation();
-        };
-        Closed += (_, _) =>
-        {
-            LocalizationService.LanguageChanged -= OnLanguageChanged;
-            _timer.Stop();
-            _controller.Dispose();
-            _result.TrySetResult(false);
-        };
+        _timer.Tick += OnTick;
+        Root.Loaded += OnLoaded;
+        Activated += OnActivated;
+        Closed += OnClosed;
         LocalizationService.LanguageChanged += OnLanguageChanged;
+    }
+
+    private void OnController(ControllerAction action)
+    {
+        // Directions and unrelated buttons must never reject a visible game screen.
+        if (action == ControllerAction.Confirm) Finish(true, "controle");
+        else if (action == ControllerAction.Back) Finish(false, "controle");
+    }
+
+    private void OnKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (e.Key != Windows.System.VirtualKey.Escape) return;
+        e.Handled = true;
+        Finish(false, "teclado");
+    }
+
+    private void OnTick(DispatcherQueueTimer timer, object args)
+    {
+        _secondsLeft--;
+        UpdateCountdown();
+        if (_secondsLeft <= 0) Finish(false, "tempo esgotado");
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        if (_result.Task.IsCompleted) return;
+        FocusConfirmation();
+        _controller.Start();
+        _timer.Start();
+    }
+
+    private void OnActivated(object sender, WindowActivatedEventArgs args)
+    {
+        if (args.WindowActivationState != WindowActivationState.Deactivated)
+            FocusConfirmation();
+    }
+
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        _result.TrySetResult(false);
+        LocalizationService.LanguageChanged -= OnLanguageChanged;
+        Activated -= OnActivated;
+        Closed -= OnClosed;
+        Root.KeyDown -= OnKeyDown;
+        Root.Loaded -= OnLoaded;
+        RevertButton.Click -= OnRevert;
+        KeepButton.Click -= OnKeep;
+        _timer.Stop();
+        _timer.Tick -= OnTick;
+        _controller.Pressed -= OnController;
+        _controller.Dispose();
     }
 
     /// <summary>Show the prompt above the menu and give its default button keyboard focus.</summary>
@@ -140,6 +160,18 @@ public sealed partial class ConfirmWindow : Window
         CountdownText.Text = LocalizationService.Get("Countdown", _secondsLeft);
     }
 
+    // Window-level x:Bind adds an Activated handler that outlives a closed prompt.
+    private void UpdateTexts()
+    {
+        if (_result.Task.IsCompleted) return;
+        var texts = LocalizationService.Texts;
+        ConfirmTitle.Text = texts.ConfirmTitle;
+        ConfirmDescription.Text = texts.ConfirmDescription;
+        RevertLabel.Text = texts.Revert;
+        KeepLabel.Text = texts.Continue;
+        UpdateCountdown();
+    }
+
     private void OnLanguageChanged(object? sender, EventArgs e) =>
-        DispatcherQueue.TryEnqueue(UpdateCountdown);
+        DispatcherQueue.TryEnqueue(UpdateTexts);
 }

@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O menu da sessão reaproveita a janela e libera os controles, as associações de dados e a leitura do controle anterior ao fechar. A confirmação de imagem e os avisos também liberam os eventos ao fechar. (PR pendente)
+
 - Ao mudar o limite de FPS, o aplicativo verifica os dois ajustes do RTSS. A volta ao perfil da sessão ou à mesa preserva alterações posteriores feitas no próprio RTSS, mesmo após reiniciar. (PR pendente)
 
 - Escolha um plano de energia do Windows para a sessão em Sistema → Extras opcionais (experimental, desativado por padrão). A restauração respeita mudanças manuais posteriores. (PR pendente)

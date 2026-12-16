@@ -143,6 +143,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Após um ajuste manual no RTSS, escolher outro limite no menu do Console Mode. Encerrar o processo de teste e reabrir a mesma cópia. Conferir a recuperação da escolha manual mais recente.
 - [ ] Com o auxiliar indisponível, verificar que a restauração fica pendente e que o aplicativo preserva a cópia original para nova tentativa.
 
+## Abrir e fechar o menu várias vezes
+
+- [ ] Com o Gerenciador de Tarefas aberto, adicione as colunas de memória privada e identificadores. Abra e feche o menu 40 vezes com a animação ligada. Registre os números a cada 10 ciclos e repita com a animação desligada. Verifique se o uso se estabiliza.
+- [ ] Alterne entre o menu completo, o rápido, a lista de áudio, o passo a passo e a confirmação de fechar uma janela. Feche com B, Esc e Alt+F4 em rodadas separadas. A cada nova abertura verifique o foco na primeira opção, a rolagem, os atalhos e se cada toque executa a ação uma única vez.
+- [ ] Mude a tela de jogo e a escala do Windows entre duas aberturas. Confira o tamanho do painel, o fundo, a primeira animação e se os cartões de janelas e as opções apontam para os itens atuais.
+- [ ] No teste de confirmação de imagem, confira texto, contagem, moldura, botões e foco. Aceite uma vez, cancele outra e aguarde o tempo acabar. Volte ao menu e confirme que ele recebe o controle novamente. Repita com uma tela de confirmação fechada por Alt+F4.
+- [ ] Confira que o aviso de atalho ou bateria desaparece sozinho sem roubar o foco e que o menu fechado não aparece em Alt+Tab. Saia pelo ícone da bandeja depois de abrir e fechar o menu. O processo deve terminar sem janela oculta pendente.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Trocar o monitor durante a validação de uma frequência inteira, inclusive com o mesmo número do Windows. O substituto não deve receber o modo da tela anterior.

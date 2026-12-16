@@ -15,7 +15,8 @@ namespace ConsoleMode.ViewModels;
 // limit and counter) is offered there.
 public partial class MainViewModel
 {
-    private SessionMenuWindow? _sessionMenu;
+    private SessionMenuWindow? _sessionHost;
+    private SessionMenuView? _sessionMenu;
     private CancellationTokenSource? _menuChange;
     private readonly VolumeUpdates _volumeWrites = new(CoreAudio.WriteVolume);
     private string? _volumeEndpoint;
@@ -75,7 +76,7 @@ public partial class MainViewModel
         ? Engine.State.FocusMonitorRect : PreviewMonitor is { } preview ? DisplayScreens.GetBounds(preview.Name) : null;
     private bool CanOpenSessionMenu => !_confirmingDisplay && !_operations.Busy && !IsUpdating && !IsLoading && !IsStarting && !IsRestoring
         && !IsSetupWizardOpen && ActiveDialog is null && !IsSessionMenuBusy && !IsSessionMenuOpen;
-    private bool IsCurrentMenu(SessionMenuWindow? menu) =>
+    private bool IsCurrentMenu(SessionMenuView? menu) =>
         menu is { IsClosing: false } && menu == _sessionMenu && IsSessionMenuOpen
         && !IsStarting && !IsRestoring && !IsUpdating && IsSessionMenuPreview != Engine.State.IsActive;
 
@@ -156,16 +157,28 @@ public partial class MainViewModel
         DropSessionTour();
     }
 
+    internal SessionMenuView CreateSessionMenu(ScreenRect? bounds)
+    {
+        if (_sessionHost is null or { IsClosed: true }) _sessionHost = new SessionMenuWindow();
+        return _sessionHost.Open(this, bounds);
+    }
+
+    internal void ReleaseSessionHost()
+    {
+        if (_sessionHost is { IsClosed: false }) _sessionHost.Close();
+        _sessionHost = null;
+    }
+
     private void ShowSessionMenu(SessionMenuTarget target, bool preview)
     {
         if (!preview) CaptureResumeGameTarget();
         IsSessionMenuPreview = preview;
         _menuMonitorId = target.Display?.StableId ?? "";
         _menuBounds = target.Bounds;
-        var menu = _sessionMenu = new SessionMenuWindow(this, target.Bounds);
-        menu.Closed += (_, _) =>
+        var menu = _sessionMenu = CreateSessionMenu(target.Bounds);
+        menu.Dismissed += dismissed =>
         {
-            if (ReferenceEquals(menu, _sessionMenu)) ResetSessionMenu();
+            if (ReferenceEquals(dismissed, _sessionMenu)) ResetSessionMenu();
         };
         ResetMenuVolume();
         ClearSessionGame();
@@ -294,7 +307,7 @@ public partial class MainViewModel
         }
     }
 
-    private async Task ReadMenuValuesAsync(int read, SessionMenuWindow? menu, SessionMenuTarget? initial)
+    private async Task ReadMenuValuesAsync(int read, SessionMenuView? menu, SessionMenuTarget? initial)
     {
         var revision = _volumeRevision;
         var state = Engine.State;

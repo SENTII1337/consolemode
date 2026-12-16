@@ -951,12 +951,14 @@ public partial class MainViewModel : ObservableObject
             var menu = _sessionMenu;
             window = new ConfirmWindow(gameScreen, ConfirmSeconds);
             _confirmingDisplay = true;
-            window.Closed += (_, _) =>
+            void OnPromptClosed(object sender, Microsoft.UI.Xaml.WindowEventArgs args)
             {
+                ((ConfirmWindow)sender).Closed -= OnPromptClosed;
                 _confirmingDisplay = false;
                 if (!token.IsCancellationRequested && menu is not null && IsCurrentMenu(menu))
                     menu.ResumeAfterDisplayPrompt();
-            };
+            }
+            window.Closed += OnPromptClosed;
             try
             {
                 menu?.PauseForDisplayPrompt();

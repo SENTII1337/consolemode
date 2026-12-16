@@ -82,7 +82,7 @@ public sealed class ControllerInput : IDisposable
     {
         _timer = dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(30);
-        _timer.Tick += (_, _) => Poll();
+        _timer.Tick += Poll;
     }
 
     /// <summary>
@@ -155,9 +155,13 @@ public sealed class ControllerInput : IDisposable
         if (ReadSonyHid) SonyHidReader.Release();
     }
 
-    public void Dispose() => Stop();
+    public void Dispose()
+    {
+        Stop();
+        _timer.Tick -= Poll;
+    }
 
-    private void Poll()
+    private void Poll(DispatcherQueueTimer timer, object args)
     {
         if (IsActive is not null && !IsActive())
         {

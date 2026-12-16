@@ -26,8 +26,68 @@ namespace ConsoleMode;
 /// rows follow one after another; closing fades it out. Exclusive-fullscreen games can't be
 /// covered; Big Picture and borderless games can.
 /// </summary>
-public sealed partial class SessionMenuWindow : Window
+internal sealed class SessionMenuWindow : Window
 {
+    private SessionMenuView? _current;
+    internal bool IsClosed { get; private set; }
+
+    internal SessionMenuWindow()
+    {
+        Title = "Console Mode";
+        Closed += OnClosed;
+    }
+
+    // A native WinUI window carries a cost even after Close. Reuse just the host
+    // and give every opening its own controls, input subscriptions and identity.
+    internal SessionMenuView Open(MainViewModel viewModel, ScreenRect? target)
+    {
+        if (IsClosed || _current is not null) throw new InvalidOperationException();
+        var view = new SessionMenuView(this, viewModel, target);
+        try
+        {
+            _current = view;
+            Content = view;
+            return view;
+        }
+        catch
+        {
+            _current = null;
+            view.Detach();
+            throw;
+        }
+    }
+
+    internal void Dismiss(SessionMenuView view)
+    {
+        if (IsClosed || !ReferenceEquals(_current, view)) return;
+        try
+        {
+            AppWindow.Hide();
+            Content = null;
+            SystemBackdrop = null;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"Menu da sessão: não foi possível ocultar a janela ({ex.GetType().Name})");
+            Close();
+        }
+        finally { _current = null; view.Detach(); }
+    }
+
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        Closed -= OnClosed;
+        IsClosed = true;
+        _current?.Detach();
+        _current = null;
+    }
+}
+
+// A Window with x:Bind subscribes to Activated for its lifetime. Put those
+// bindings on the visual tree so its listeners leave with the content.
+public sealed partial class SessionMenuView : UserControl
+{
+    private readonly SessionMenuWindow _window;
     private static readonly UISettings Ui = new();
 
     private readonly nint _hwnd;
@@ -36,6 +96,11 @@ public sealed partial class SessionMenuWindow : Window
     private readonly GamepadNavigator _navigator;
     private bool _editingVolume;
     private bool _closing;
+    private bool _detached;
+    private readonly bool _animateEntrance = Animate;
+    private bool _showRequested;
+    private bool _entered;
+    internal event Action<SessionMenuView>? Dismissed;
     internal bool IsClosing => _closing;
     private Control? _pickerOpener;
     private Control? _lastSidebarFocus;
@@ -46,14 +111,15 @@ public sealed partial class SessionMenuWindow : Window
 
     public MainViewModel ViewModel { get; }
 
-    public SessionMenuWindow(MainViewModel viewModel, ScreenRect? target)
+    internal SessionMenuView(SessionMenuWindow window, MainViewModel viewModel, ScreenRect? target)
     {
+        _window = window;
         ViewModel = viewModel;
         InitializeComponent();
         Controls.UiScaleHost.Attach(ScaleArea, UiScaleBox, Root);
         _rowsEdges = new Controls.ScrollEdges(RowsScroller, RowsFadeTop, RowsFadeBottom, RowsScrollTrack, RowsScrollThumb);
 
-        _hwnd = WindowNative.GetWindowHandle(this);
+        _hwnd = WindowNative.GetWindowHandle(window);
         var appWindow = AppWindow.GetFromWindowId(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_hwnd));
         if (appWindow.Presenter is OverlappedPresenter presenter)
         {
@@ -70,7 +136,7 @@ public sealed partial class SessionMenuWindow : Window
         ApplyMaterial();
 
         // Hidden until its entrance animation runs, or the rows would flash in place first.
-        if (Animate) HideForEntrance();
+        if (_animateEntrance) HideForEntrance();
 
         // No foreground gate and HID for PlayStation pads: the game often keeps the focus even
         // with the menu on top, and then the menu never heard the controller.
@@ -243,40 +309,73 @@ public sealed partial class SessionMenuWindow : Window
         ViewModel.SessionPickerRefocus += FocusPickerSelection;
         Ui.ColorValuesChanged += OnColorValuesChanged;
         VolumeRow.LostFocus += (_, _) => SetEditingVolume(false);
-        // BringToFront runs before the tree exists; the real first focus happens here.
-        Root.Loaded += (_, _) =>
-        {
-            if (_closing || !ViewModel.IsSessionMenuOpen) return;
-            FirstRow.Focus(FocusState.Keyboard);
-            if (Animate) PlayEntrance();
-            // The tour (offered, or asked for from Settings) waits for the rows to finish coming in.
-            AfterDelay(Animate ? EntranceDuration : TimeSpan.Zero, () => { if (!_closing) ViewModel.OnSessionMenuShown(); });
-        };
+        Root.Loaded += (_, _) => EnterWhenReady();
         TourOverlay.SizeChanged += (_, _) => LayoutTour();
         TourBubble.SizeChanged += (_, _) => LayoutTour();
         RowsScroller.ViewChanged += (_, _) => LayoutTour();
         RowsPanel.SizeChanged += (_, _) => LayoutTour();
-        Activated += (_, args) =>
+        _window.Activated += OnActivated;
+    }
+
+    private void OnActivated(object sender, WindowActivatedEventArgs args)
+    {
+        // XamlRoot is null on the very first activation; GetFocusedElement(null) throws.
+        if (!_closing && args.WindowActivationState != WindowActivationState.Deactivated && Root.XamlRoot is not null
+            && _navigator.Focused() is null)
         {
-            // XamlRoot is null on the very first activation; GetFocusedElement(null) throws.
-            if (!_closing && args.WindowActivationState != WindowActivationState.Deactivated && Root.XamlRoot is not null
-                && _navigator.Focused() is null)
-            {
-                if (CloseConfirmOverlay.Visibility == Visibility.Visible) CancelCloseButton.Focus(FocusState.Keyboard);
-                else if (ViewModel.IsSessionPickerOpen) FocusPickerSelection();
-                else if (!ViewModel.IsSessionTourOpen) FirstRow.Focus(FocusState.Keyboard);
-            }
-        };
-        Closed += (_, _) =>
+            if (CloseConfirmOverlay.Visibility == Visibility.Visible) CancelCloseButton.Focus(FocusState.Keyboard);
+            else if (ViewModel.IsSessionPickerOpen) FocusPickerSelection();
+            else if (!ViewModel.IsSessionTourOpen) FirstRow.Focus(FocusState.Keyboard);
+        }
+    }
+
+    // On a reused host Loaded can precede Activate. Run the entrance and initial
+    // focus once, after both the visual tree and the new menu state are ready.
+    private void EnterWhenReady()
+    {
+        if (!_showRequested || _entered || _closing || !Root.IsLoaded || !ViewModel.IsSessionMenuOpen) return;
+        _entered = true;
+        FirstRow.Focus(FocusState.Keyboard);
+        if (_animateEntrance) PlayEntrance();
+        AfterDelay(_animateEntrance ? EntranceDuration : TimeSpan.Zero, ViewModel.OnSessionMenuShown);
+    }
+
+    internal void Activate()
+    {
+        if (_closing) return;
+        _showRequested = true;
+        _window.Activate();
+        if (!_closing && !_window.AppWindow.IsVisible) _window.AppWindow.Show();
+        EnterWhenReady();
+    }
+
+    internal void Close() => _window.Dismiss(this);
+
+    private void OnCloseTick(Microsoft.UI.Dispatching.DispatcherQueueTimer timer, object args) => Close();
+
+    internal void Detach()
+    {
+        if (_detached) return;
+        _detached = _closing = true;
+        _window.Activated -= OnActivated;
+        if (_closeTimer is not null)
         {
-            _closing = true;
-            _closeTimer?.Stop();
-            ViewModel.PropertyChanged -= OnViewModelChanged;
-            ViewModel.SessionPickerRefocus -= FocusPickerSelection;
-            Ui.ColorValuesChanged -= OnColorValuesChanged;
-            _tourTimer?.Stop();
-            _navigator.Dispose();
-        };
+            _closeTimer.Stop();
+            _closeTimer.Tick -= OnCloseTick;
+        }
+        ViewModel.PropertyChanged -= OnViewModelChanged;
+        ViewModel.SessionPickerRefocus -= FocusPickerSelection;
+        Ui.ColorValuesChanged -= OnColorValuesChanged;
+        if (_tourTimer is not null)
+        {
+            _tourTimer.Stop();
+            _tourTimer.Tick -= OnTourTick;
+        }
+        _tourAction = null;
+        _navigator.Dispose();
+        Bindings.StopTracking();
+        Dismissed?.Invoke(this);
+        Dismissed = null;
     }
 
     private static bool Animate => Ui.AnimationsEnabled;
@@ -290,10 +389,11 @@ public sealed partial class SessionMenuWindow : Window
     /// </summary>
     private void ApplyMaterial()
     {
+        if (_closing) return;
         var glass = Ui.AdvancedEffectsEnabled;
         try
         {
-            SystemBackdrop = glass ? new DesktopAcrylicBackdrop() : null;
+            _window.SystemBackdrop = glass ? new DesktopAcrylicBackdrop() : null;
         }
         catch (Exception ex)
         {
@@ -407,7 +507,7 @@ public sealed partial class SessionMenuWindow : Window
     }
 
     /// <summary>Fades the menu out and sinks it a little, then closes the window.</summary>
-    public void CloseAnimated()
+    internal void CloseAnimated()
     {
         if (_closing) return;
         _closing = true;
@@ -444,7 +544,7 @@ public sealed partial class SessionMenuWindow : Window
         _closeTimer = DispatcherQueue.CreateTimer();
         _closeTimer.Interval = TimeSpan.FromMilliseconds(190);
         _closeTimer.IsRepeating = false;
-        _closeTimer.Tick += (_, _) => Close();
+        _closeTimer.Tick += OnCloseTick;
         _closeTimer.Start();
     }
 
@@ -503,6 +603,7 @@ public sealed partial class SessionMenuWindow : Window
     /// <summary>How long Y waits to tell a press of its own from Select + Y, the suggested shortcut that closes this menu.</summary>
     private static readonly TimeSpan TourChordWait = TimeSpan.FromMilliseconds(150);
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _tourTimer;
+    private Action? _tourAction;
     private Control? _tourOpener;
 
     /// <summary>When the entrance is over: the last row starts 120 + 40 ms per row in and takes 260 (PlayEntrance).</summary>
@@ -525,16 +626,24 @@ public sealed partial class SessionMenuWindow : Window
     /// <summary>Runs <paramref name="action"/> on the UI thread after <paramref name="delay"/>; a newer call replaces a pending one.</summary>
     private void AfterDelay(TimeSpan delay, Action action)
     {
-        _tourTimer?.Stop();
-        _tourTimer = DispatcherQueue.CreateTimer();
-        _tourTimer.Interval = delay > TimeSpan.Zero ? delay : TimeSpan.FromMilliseconds(1);
-        _tourTimer.IsRepeating = false;
-        _tourTimer.Tick += (timer, _) =>
+        if (_closing) return;
+        if (_tourTimer is null)
         {
-            timer.Stop();
-            action();
-        };
+            _tourTimer = DispatcherQueue.CreateTimer();
+            _tourTimer.IsRepeating = false;
+            _tourTimer.Tick += OnTourTick;
+        }
+        _tourTimer.Stop();
+        _tourAction = action;
+        _tourTimer.Interval = delay > TimeSpan.Zero ? delay : TimeSpan.FromMilliseconds(1);
         _tourTimer.Start();
+    }
+
+    private void OnTourTick(Microsoft.UI.Dispatching.DispatcherQueueTimer timer, object args)
+    {
+        var action = _tourAction;
+        _tourAction = null;
+        if (!_closing) action?.Invoke();
     }
 
     /// <summary>Y: the tour, a moment later and only if Y was not part of a shortcut being held.</summary>
@@ -688,7 +797,7 @@ public sealed partial class SessionMenuWindow : Window
                 if (target.Visibility != Visibility.Visible || target.ActualWidth <= 0 || target.ActualHeight <= 0) continue;
                 var bounds = BoundsInTour(target);
                 // A row half scrolled out of the panel: only the part in sight.
-                if (IsInside(RowsPanel, target)) bounds = Clip(bounds, scroller);
+                if (IsInside(RowsPanel, target)) bounds = ClipToBounds(bounds, scroller);
                 if (bounds.Height < 8) continue;
                 var hole = new Windows.Foundation.Rect(bounds.X - TourHolePadding, bounds.Y - TourHolePadding,
                     bounds.Width + 2 * TourHolePadding, bounds.Height + 2 * TourHolePadding);
@@ -758,7 +867,7 @@ public sealed partial class SessionMenuWindow : Window
     private Windows.Foundation.Rect BoundsInTour(FrameworkElement element) =>
         element.TransformToVisual(TourOverlay).TransformBounds(new Windows.Foundation.Rect(0, 0, element.ActualWidth, element.ActualHeight));
 
-    private static Windows.Foundation.Rect Clip(Windows.Foundation.Rect rect, Windows.Foundation.Rect to)
+    private static Windows.Foundation.Rect ClipToBounds(Windows.Foundation.Rect rect, Windows.Foundation.Rect to)
     {
         var left = Math.Max(rect.X, to.X);
         var top = Math.Max(rect.Y, to.Y);
@@ -974,8 +1083,9 @@ public sealed partial class SessionMenuWindow : Window
     }
 
     /// <summary>Windows won't hand a background process the foreground; this forces it (PlayStation pads need it).</summary>
-    public void BringToFront()
+    internal void BringToFront()
     {
+        if (_closing) return;
         _navigator.Start();
         if (!NativeWindows.ForceForeground(_hwnd)) AppLog.Write("Menu da sessão: não conseguiu vir para frente");
         FirstRow.Focus(FocusState.Keyboard);
@@ -984,7 +1094,7 @@ public sealed partial class SessionMenuWindow : Window
     internal void PauseForDisplayPrompt()
     {
         _navigator.Stop();
-        AppWindow.Hide();
+        _window.AppWindow.Hide();
     }
 
     internal void ResumeAfterDisplayPrompt()
@@ -996,9 +1106,11 @@ public sealed partial class SessionMenuWindow : Window
 
     internal void UpdateBounds(ScreenRect bounds)
     {
-        if (!_closing && (AppWindow.Position.X != bounds.X || AppWindow.Position.Y != bounds.Y
-            || AppWindow.Size.Width != bounds.Width || AppWindow.Size.Height != bounds.Height))
-            WindowPlacement.FillScreen(AppWindow, bounds);
+        if (_closing) return;
+        var appWindow = _window.AppWindow;
+        if (appWindow.Position.X != bounds.X || appWindow.Position.Y != bounds.Y
+            || appWindow.Size.Width != bounds.Width || appWindow.Size.Height != bounds.Height)
+            WindowPlacement.FillScreen(appWindow, bounds);
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)

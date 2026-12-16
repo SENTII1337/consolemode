@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Repeatedly opening the session menu reuses its window and releases the previous controls, bindings and controller listeners. Picture confirmations and notifications also release their handlers on close. (PR pending)
+
 - FPS changes now verify both RTSS settings. Profile and desktop recovery keep a later adjustment made directly in RTSS, including after a restart. (PR pending)
 
 - Pick an existing Windows power plan for a session in System → Optional extras (experimental, off by default). Recovery preserves later manual selections. (PR pending)

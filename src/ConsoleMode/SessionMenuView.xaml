@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Window
-    x:Class="ConsoleMode.SessionMenuWindow"
+<UserControl
+    x:Class="ConsoleMode.SessionMenuView"
     x:Name="Page"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:ConsoleMode.ViewModels"
-    xmlns:controls="using:ConsoleMode.Controls"
-    Title="Console Mode">
+    xmlns:controls="using:ConsoleMode.Controls">
 
     <!-- Like Steam's Shift + Tab: the whole screen, the game dimmed behind, a side panel with the
          options and the open windows in the middle. Controller-first. -->
@@ -619,4 +618,4 @@
     </Grid>
     </Viewbox>
     </Grid>
-</Window>
+</UserControl>

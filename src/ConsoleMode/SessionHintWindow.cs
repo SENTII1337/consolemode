@@ -130,25 +130,40 @@ public sealed class SessionHintWindow : Window
         SquareAndBorderless(hwnd);
         if (_slides) SeeThrough(hwnd);
         Place(appWindow, target);
-        appWindow.Show(activateWindow: false);
-
-        Live.Add(this);
-        Closed += (_, _) =>
-        {
-            _timer?.Stop();
-            Live.Remove(this);
-        };
-
         _timer = DispatcherQueue.CreateTimer();
         _timer.Interval = EnterTime + duration;
         _timer.IsRepeating = false;
-        _timer.Tick += (_, _) =>
+        _timer.Tick += OnTick;
+        _card.Loaded += OnLoaded;
+        Closed += OnClosed;
+        try
         {
-            _timer.Stop();
-            Leave();
-        };
-        _card.Loaded += (_, _) => Enter();
-        _timer.Start();
+            appWindow.Show(activateWindow: false);
+            Live.Add(this);
+            _timer.Start();
+        }
+        catch
+        {
+            CloseQuietly();
+            throw;
+        }
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs args) => Enter();
+
+    private void OnTick(Microsoft.UI.Dispatching.DispatcherQueueTimer timer, object args)
+    {
+        if (_leaving) CloseQuietly();
+        else Leave();
+    }
+
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        Live.Remove(this);
+        Closed -= OnClosed;
+        _timer.Stop();
+        _timer.Tick -= OnTick;
+        _card.Loaded -= OnLoaded;
     }
 
     /// <summary>
@@ -198,7 +213,7 @@ public sealed class SessionHintWindow : Window
         bar.StartAnimation("Scale.X", runOut);
     }
 
-    /// <summary>Back out to the right, the way it came, easing in; closes once it is gone.</summary>
+    /// <summary>Slide back out to the right and close after the fade.</summary>
     private void Leave()
     {
         if (_leaving) return;
@@ -208,7 +223,6 @@ public sealed class SessionHintWindow : Window
             var visual = ElementCompositionPreview.GetElementVisual(_card);
             var compositor = visual.Compositor;
             var easeIn = compositor.CreateCubicBezierEasingFunction(new Vector2(0.7f, 0f), new Vector2(0.84f, 0f));
-            var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
 
             var slide = compositor.CreateScalarKeyFrameAnimation();
             slide.InsertKeyFrame(0, 0);
@@ -224,8 +238,10 @@ public sealed class SessionHintWindow : Window
             fade.Duration = LeaveTime;
             visual.StartAnimation("Opacity", fade);
 
-            batch.End();
-            batch.Completed += (_, _) => CloseQuietly();
+            // Use the same one-shot timer even if a hidden display never presents
+            // the last animation frame or sends a composition callback.
+            _timer.Interval = LeaveTime + TimeSpan.FromMilliseconds(30);
+            _timer.Start();
         }
         catch (Exception ex)
         {

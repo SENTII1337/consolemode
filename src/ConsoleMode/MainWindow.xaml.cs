@@ -255,6 +255,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             ViewModel.PropertyChanged -= Changed;
+            ViewModel.ReleaseSessionHost();
             _cancelInput?.Dispose();
             _sessionSignals?.Dispose();
         };
