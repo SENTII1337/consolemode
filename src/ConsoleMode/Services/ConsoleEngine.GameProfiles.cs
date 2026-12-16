@@ -14,8 +14,13 @@ public sealed partial class ConsoleEngine
         State.GameProfileApplied = false;
     }
 
-    internal GameKey? ReadLiveGame() => GameKey.Resolve(State.RunningGame, SteamSession.RunningAppId(),
-        _customWatch?.Profile(State.FullscreenMode == CustomApp.Mode && !State.CustomAppFollowChildren, _libraryProgram));
+    internal GameKey? ReadLiveGame()
+    {
+        var id = SteamSession.RunningAppId();
+        if (Playback is { } launch) id = launch.CheckedId(id, Environment.TickCount64);
+        return GameKey.Resolve(State.RunningGame, id,
+            _customWatch?.Profile(State.FullscreenMode == CustomApp.Mode && !State.CustomAppFollowChildren, _libraryProgram));
+    }
 
     private GameKey? TickGameProfile(CancellationToken token)
     {

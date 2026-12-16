@@ -434,7 +434,7 @@ public partial class MainViewModel
                 _ => "LibraryUnconfirmed"
             }, playback.Game.Name);
             NotifyStartState();
-            if (playback.Phase == GamePhase.Stopped) _ = ReopenConsoleMenuAsync();
+            if (playback.Phase == GamePhase.Stopped) _ = ReopenConsoleMenuAsync(playback);
         }
         else if (_libraryCustomName is { } name && Engine.State.HasAppeared)
             LibraryLaunchText = LocalizationService.Get("LibraryRunning", name);

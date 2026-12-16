@@ -90,7 +90,7 @@
   "LibraryRunning": "En jeu · {0}",
   "LibraryStopped": "{0} est fermé.",
   "LibrarySent": "{0} transmis à Playnite. État du jeu inconnu.",
-  "LibraryUnconfirmed": "Impossible de confirmer le démarrage de {0}.",
+  "LibraryUnconfirmed": "Steam n’a pas pu confirmer si {0} est en cours d’exécution.",
   "SaveDiagnostics": "Enregistrer le diagnostic au format texte",
   "DiagnosticsSaved": "Diagnostic enregistré.",
   "DiagnosticsSaveFailed": "Impossible d’enregistrer le diagnostic.",

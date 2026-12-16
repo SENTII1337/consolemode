@@ -90,7 +90,7 @@
   "LibraryRunning": "Jogando {0}",
   "LibraryStopped": "{0} foi fechado.",
   "LibrarySent": "{0} enviado ao Playnite. Estado do jogo desconhecido.",
-  "LibraryUnconfirmed": "Não foi possível confirmar a abertura de {0}.",
+  "LibraryUnconfirmed": "O Steam não confirmou se {0} está em execução.",
   "SaveDiagnostics": "Salvar diagnóstico em arquivo de texto",
   "DiagnosticsSaved": "Diagnóstico salvo.",
   "DiagnosticsSaveFailed": "Não foi possível salvar o diagnóstico.",

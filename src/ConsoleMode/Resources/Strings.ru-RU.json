@@ -90,7 +90,7 @@
   "LibraryRunning": "В игре · {0}",
   "LibraryStopped": "Игра {0} закрыта.",
   "LibrarySent": "Запрос на запуск {0} отправлен в Playnite. Состояние неизвестно.",
-  "LibraryUnconfirmed": "Не удалось подтвердить запуск игры {0}.",
+  "LibraryUnconfirmed": "Steam не подтвердил, запущена ли игра {0}.",
   "SaveDiagnostics": "Сохранить диагностику в текстовый файл",
   "DiagnosticsSaved": "Диагностика сохранена.",
   "DiagnosticsSaveFailed": "Не удалось сохранить диагностику.",

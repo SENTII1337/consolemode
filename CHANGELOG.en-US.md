@@ -32,7 +32,7 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 - Switch between the full session menu and Quick settings with LB/RB, L1/R1 or F2. Use the filtered window list to return to a running game. Window identity and focus are checked again before the menu closes. (PR pending)
 
-- Open Library between Home and Session to search installed Steam titles, sort by recent play or favorites, add an EXE or import a Steam or Playnite .url shortcut. Console Mode keeps your default launcher and loads local covers as you browse. It reuses up to 12 images until you refresh or leave the library. (PR pending)
+- Open Library between Home and Session to search installed Steam titles, sort by recent play or favorites, add an EXE or import a Steam or Playnite .url shortcut. Console Mode keeps your default launcher and loads local covers as you browse. It reuses up to 12 images until you refresh or leave the library. Lost Steam status no longer blocks new requests indefinitely. The library rechecks for a new game before returning to the foreground. (PR pending)
 
 - The session tracks each Windows audio role, even if a switch is interrupted. Manual changes are preserved when both outputs are still connected, including devices with identical names. New log entries redact user names, credentials and personal files before writing to disk. Reports also hide custom app paths in older logs. Save a fresh diagnostic report as a text file from System. (PR pending)
 

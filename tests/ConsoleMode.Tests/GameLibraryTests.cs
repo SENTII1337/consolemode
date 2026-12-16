@@ -118,4 +118,55 @@ public sealed class GameLibraryTests
         Assert.Equal(GamePhase.Unconfirmed, launch.Observe(0, 91000));
         Assert.Equal(GamePhase.Unconfirmed, launch.Observe(42, 92000));
     }
+
+    [Fact]
+    public void Losing_Steam_reads_is_neither_a_permanent_launch_lock_nor_a_return_to_Home()
+    {
+        var playback = new LibraryPlayback(new("steam:42", "Game", 42), 0);
+        Assert.Equal(GamePhase.Running, playback.Observe(42, 1000));
+        Assert.Equal(GamePhase.Running, playback.Observe(null, 89_000));
+        Assert.Equal(GamePhase.Running, playback.Observe(42, 90_000));
+        Assert.Equal(GamePhase.Running, playback.Observe(null, 120_000));
+        Assert.Equal(GamePhase.Unconfirmed, playback.Observe(null, 180_000));
+        Assert.False(playback.MayReopen(() => throw new Exception()));
+    }
+
+    [Fact]
+    public void A_different_game_or_a_restart_during_display_lookup_never_takes_focus()
+    {
+        var first = new LibraryPlayback(new("steam:42", "Game", 42), 0);
+        first.Observe(42, 1000);
+        Assert.Equal(GamePhase.Running, first.Observe(0, 4000));
+        Assert.Equal(GamePhase.Running, first.Observe(1001, 9000));
+        Assert.Equal(GamePhase.Unconfirmed, first.Observe(1001, 14_000));
+        Assert.False(first.MayReopen(() => 0));
+        var second = new LibraryPlayback(first.Game, 0);
+        second.Observe(42, 1000);
+        second.Observe(0, 9000);
+        Assert.Equal(GamePhase.Stopped, second.Observe(0, 14_000));
+        Assert.False(second.MayReopen(() => null));
+        Assert.False(second.MayReopen(() => 42));
+        Assert.False(second.MayReopen(() => 1001));
+        Assert.True(second.MayReopen(() => 0));
+    }
+
+    [Fact]
+    public void A_stale_registry_value_after_a_client_crash_cannot_keep_a_launch_busy()
+    {
+        var checks = 0;
+        var client = false;
+        var playback = new LibraryPlayback(new("steam:42", "Game", 42), 0,
+            () => { checks++; return client; });
+        Assert.Equal(GamePhase.Launching, playback.Observe(42, 1000));
+        Assert.Equal(GamePhase.Launching, playback.Observe(42, 2500));
+        Assert.Equal(1, checks);
+        client = true;
+        Assert.Equal(GamePhase.Running, playback.Observe(42, 6100));
+        for (var now = 7000; now < 36000; now += 1000) playback.Observe(42, now);
+        Assert.Equal(2, checks);
+        client = false;
+        Assert.Equal(GamePhase.Running, playback.Observe(42, 40_000));
+        Assert.Equal(GamePhase.Unconfirmed, playback.Observe(42, 130_000));
+        Assert.False(playback.MayReopen(() => 0));
+    }
 }

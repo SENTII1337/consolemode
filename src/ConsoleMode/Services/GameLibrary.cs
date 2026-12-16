@@ -22,25 +22,55 @@ internal enum GamePhase { Launching, Running, Stopped, Unconfirmed }
 
 /// <summary>Steam launch requests are asynchronous. A missing registry read
 /// cannot prove either launch or exit. Updates can restart the game briefly.</summary>
-internal sealed class LibraryPlayback(LibraryGame game, long requestedAt)
+internal sealed class LibraryPlayback(LibraryGame game, long requestedAt, Func<bool>? clientRunning = null)
 {
-    private int _absences;
+    private const int TimeoutMs = 90_000;
+    private int _idle, _other;
+    private long _lastMatch = requestedAt, _nextCheck;
+    private bool _client;
     internal LibraryGame Game { get; } = game;
     internal GamePhase Phase { get; private set; } = GamePhase.Launching;
+
+    // Display lookup is asynchronous. A new game can start while it runs.
+    internal bool MayReopen(Func<int?> read) => Phase == GamePhase.Stopped && read() == 0;
+
+    internal int? CheckedId(int? runningId, long now)
+    {
+        // A crashed client can leave RunningAppID populated. Recheck only
+        // during a matching library launch, on the existing session tick.
+        if (runningId == Game.AppId && clientRunning is not null)
+        {
+            if (now >= _nextCheck)
+            {
+                try { _client = clientRunning(); }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+                {
+                    _client = false;
+                }
+                _nextCheck = now + (_client ? 30_000 : 5_000);
+            }
+            if (!_client) runningId = null;
+        }
+        return runningId;
+    }
 
     internal GamePhase Observe(int? runningId, long now)
     {
         if (Phase is GamePhase.Stopped or GamePhase.Unconfirmed) return Phase;
+        runningId = CheckedId(runningId, now);
         if (runningId == Game.AppId && Game.AppId > 0)
         {
-            _absences = 0;
+            _idle = _other = 0;
+            _lastMatch = now;
             Phase = GamePhase.Running;
         }
-        else if (Phase == GamePhase.Launching && now - requestedAt >= 90_000) Phase = GamePhase.Unconfirmed;
+        else if (Phase == GamePhase.Launching && now - _lastMatch >= TimeoutMs) Phase = GamePhase.Unconfirmed;
         else if (Phase == GamePhase.Running)
         {
-            if (runningId is null) _absences = 0;
-            else if (++_absences >= 2) Phase = GamePhase.Stopped;
+            _idle = runningId == 0 ? _idle + 1 : 0;
+            _other = runningId is > 0 ? _other + 1 : 0;
+            if (_idle >= 2) Phase = GamePhase.Stopped;
+            else if (_other >= 2 || now - _lastMatch >= TimeoutMs) Phase = GamePhase.Unconfirmed;
         }
         return Phase;
     }

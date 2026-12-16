@@ -34,7 +34,7 @@ public sealed partial class ConsoleEngine
         token.ThrowIfCancellationRequested();
         ProcessRunner.StartDetached(target);
         // A Playnite protocol hand-off alone cannot identify the game's process.
-        Playback = game.AppId > 0 ? new LibraryPlayback(game, Environment.TickCount64) : null;
+        Playback = game.AppId > 0 ? new LibraryPlayback(game, Environment.TickCount64, () => ProcessCatalog.IsRunning("steam")) : null;
         AppLog.Write($"evento=biblioteca acao=enviar destino={(game.AppId > 0 ? "steam" : "playnite")}");
     }
 

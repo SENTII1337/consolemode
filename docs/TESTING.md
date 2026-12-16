@@ -32,6 +32,7 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Adicionar um EXE e importar atalhos .url criados por Steam e Playnite. Conferir rejeição de endereços externos e argumentos. Remover o atalho importado sem alterar o arquivo original. Verificar que o envio ao Playnite não é contado como jogo em execução.
 - [ ] Abrir uma partida na Biblioteca com um iniciador padrão diferente. Verificar confirmação de imagem, jogo em execução, retorno ao menu da TV ao sair do Steam e restauração manual. Após reiniciar o app o iniciador padrão, atalhos e perfis devem continuar iguais.
 - [ ] Repetir com jogo já aberto, falha na abertura e com aplicativo personalizado que troca de processo. O foco não deve saltar para um jogo diferente nem disparar duas vezes ao segurar A.
+- [ ] Após confirmar o jogo, simular 90 s sem dados do Steam. Conferir o estado não confirmado e a possibilidade de usar a biblioteca. Iniciar outro título durante a volta ao menu. O novo jogo deve manter o foco.
 
 ## Ajustes rápidos e janelas de jogos
 
