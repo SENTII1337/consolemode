@@ -14,6 +14,8 @@ If Windows reported no displays while the PC was locked, bring Console Mode to t
 
 These controls are in the development build. Under **System → App → Opening page**, choose **Home**, **Library** or **Only favorites**. Setup and recovery take priority. Your direct launcher, tray startup and controller shortcuts keep their existing actions.
 
+To browse from the tray, set **Home button action** to **Open Console Mode menu** and use your Home shortcut. The separate **Session menu** shortcut opens the overlay. There, the shoulder buttons switch between quick and full settings.
+
 1. Open **Library** with a shoulder button. The app reads local Steam manifests and displays six games at a time. It keeps up to 12 decoded covers in memory. Refresh after moving or removing a game. Missing artwork doesn't prevent launch.
 2. Use **Add game (.exe, .url)** for a trusted executable or a Steam or [Playnite shortcut](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). The importer reads the game ID from the shortcut. It ignores icons and rejects custom commands. Playnite handles the request and its game status remains unknown.
 3. Press **X / □** or **Ctrl+F** to search with the on-screen keyboard. In **System**, choosing a search result moves focus to the setting. Use the star or **☰ / Options** on a game to mark a favorite. Sort by name, recent activity or favorites.

@@ -21,6 +21,8 @@ Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Cons
 
 Te funkcje są dostępne w wersji rozwojowej. W **System → Aplikacja → Strona startowa** wybierz **Start**, **Biblioteka** lub **Tylko ulubione**. Konfiguracja i odzyskiwanie mają pierwszeństwo. Domyślny launcher, start do zasobnika i skróty pada działają jak wcześniej.
 
+Aby przejść do gier z zasobnika, w ustawieniu **Działanie przycisku Home** wybierz **Otwórz menu Console Mode** i użyj skrótu Home. Osobny skrót **Menu sesji** otwiera nakładkę. W niej przyciski naramienne przełączają ustawienia szybkie i pełne.
+
 1. Otwórz kartę **Biblioteka** przyciskiem naramiennym. Aplikacja czyta lokalne manifesty Steam, wyświetla sześć gier na stronie i przechowuje w pamięci do 12 okładek. Po przeniesieniu lub usunięciu gry odśwież listę. Brak okładki nie blokuje uruchomienia.
 2. Wybierz **Dodaj grę (.exe, .url)**, aby dodać zaufany program lub skrót Steam albo [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). Import odczytuje identyfikator gry, pomija ikonę i odrzuca dodatkowe polecenia. Po przekazaniu żądania do Playnite stan gry pozostaje nieznany.
 3. Naciśnij **X / □** lub **Ctrl+F**, aby wyszukać grę klawiaturą ekranową. Na karcie **System** wybór wyniku przeniesie fokus do ustawienia. Gwiazdka i **☰ / Options** zmieniają oznaczenie ulubionej gry. Możesz sortować według nazwy, ostatniej aktywności lub ulubionych.

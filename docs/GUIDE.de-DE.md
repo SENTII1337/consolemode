@@ -14,6 +14,8 @@ Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode
 
 In dieser Entwicklungsversion wählst du unter **System → App → Startseite** zwischen **Startseite**, **Bibliothek** und **Nur Favoriten**. Einrichtung und Wiederherstellung haben Vorrang. Direktstart, Start im Infobereich und Tastenkombinationen funktionieren wie bisher.
 
+Um deine Spiele aus dem Infobereich aufzurufen, wähle unter **Aktion der Home-Taste** den Eintrag **Menü von Console Mode öffnen** und nutze die Home-Tastenkombination. Die Tastenkombination für das **Sitzungsmenü** öffnet die Einblendung. Dort wechselst du mit den Schultertasten zwischen Schnelleinstellungen und vollständigem Menü.
+
 1. Öffne die **Bibliothek** mit einer Schultertaste. Die App liest die lokalen Steam-Manifeste, zeigt sechs Spiele pro Seite und hält bis zu 12 Cover im Speicher. Aktualisiere die Liste nach einem Umzug oder einer Deinstallation. Spiele lassen sich auch ohne Cover starten.
 2. Mit **Spiel hinzufügen (.exe, .url)** fügst du eine vertrauenswürdige EXE oder eine Verknüpfung von Steam oder [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html) hinzu. Der Import liest die Spiel-ID, ignoriert das Symbol und verwirft zusätzliche Befehle. Nach der Übergabe an Playnite bleibt der Spielstatus unbekannt.
 3. **X / □** oder **Strg+F** öffnet die Suche mit Bildschirmtastatur. Unter **System** springt der Fokus zum gewählten Treffer. Markiere Favoriten mit dem Stern oder **☰ / Options** und sortiere nach Name, letzter Aktivität oder Favoriten.

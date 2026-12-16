@@ -14,6 +14,8 @@ Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ve
 
 En esta versión en desarrollo, elige **Inicio**, **Biblioteca** o **Solo favoritos** en **Sistema → Aplicación → Página de inicio**. La configuración inicial y la recuperación tienen prioridad. El inicio directo, la bandeja y los atajos conservan su función.
 
+Para acceder a los juegos desde la bandeja, elige **Abrir menú de Console Mode** en **Acción del botón Home** y usa el atajo Home. El atajo **Menú de la sesión** abre la superposición. Allí los botones superiores alternan entre los ajustes rápidos y el menú completo.
+
 1. Abre **Biblioteca** con un botón superior del mando. Se leen los manifiestos locales de Steam y se muestran seis juegos por página. Se conservan hasta 12 carátulas en memoria. Actualiza la lista si mueves o desinstalas juegos. Puedes jugar sin carátula.
 2. Usa **Añadir juego (.exe, .url)** para añadir un programa de confianza o un acceso directo de Steam o [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). Se extrae el identificador, se ignora el icono y se rechazan comandos adicionales. Tras enviar la solicitud a Playnite, el estado del juego se desconoce.
 3. Pulsa **X / □** o **Ctrl+F** para buscar con el teclado en pantalla. En **Sistema** el resultado lleva al ajuste. Usa la estrella o **☰ / Options** para marcar favoritos. Ordena por nombre, actividad reciente o favoritos.

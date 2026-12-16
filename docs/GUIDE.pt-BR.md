@@ -14,6 +14,8 @@ Se o Windows não detectou telas enquanto o PC estava bloqueado, traga o Console
 
 Estes recursos estão na versão em desenvolvimento. Em **Sistema → App → Página inicial**, escolha **Início**, **Biblioteca** ou **Só favoritos**. A configuração inicial e a recuperação têm prioridade. A abertura direta do iniciador, o início na bandeja e os atalhos continuam funcionando como antes.
 
+Para acessar os jogos a partir da bandeja, defina **Ação do botão Home** como **Abrir menu do Console Mode** e use o atalho Home. O atalho **Menu da sessão** abre a sobreposição. Nela, os botões de ombro alternam entre os ajustes rápidos e o menu completo.
+
 1. Abra **Biblioteca** com um botão de ombro. O app lê os manifestos locais do Steam, mostra seis jogos por página e mantém até 12 capas na memória. Atualize a lista depois de mover ou remover um jogo. Mesmo sem capa, você pode jogar.
 2. Use **Adicionar jogo (.exe, .url)** para incluir um programa confiável ou um atalho do Steam ou [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). O app lê o identificador do jogo, ignora o ícone e recusa comandos extras. Após enviar o pedido ao Playnite, o estado do jogo fica desconhecido.
 3. Use **X / □** ou **Ctrl+F** para pesquisar com o teclado na tela. Em **Sistema**, escolher um resultado leva o foco ao ajuste. Marque favoritos com a estrela ou **☰ / Options**. Ordene por nome, atividade recente ou favoritos.

@@ -14,6 +14,8 @@ Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez C
 
 Dans cette version en développement, choisissez **Accueil**, **Bibliothèque** ou **Favoris uniquement** dans **Système → Application → Page d’accueil**. La configuration initiale et la récupération ont priorité. Le lancement direct, le démarrage dans la zone de notification et les raccourcis conservent leur fonction.
 
+Pour accéder aux jeux depuis la zone de notification, choisissez **Ouvrir le menu Console Mode** dans **Action du bouton Home**, puis utilisez le raccourci Home. Le raccourci **Menu de session** ouvre la superposition. Les boutons d’épaule y permettent de passer des réglages rapides au menu complet.
+
 1. Ouvrez **Bibliothèque** avec une gâchette supérieure. L’application lit les manifestes Steam locaux, présente six jeux par page et conserve jusqu’à 12 jaquettes en mémoire. Actualisez la liste après un déplacement ou une désinstallation. Un jeu peut démarrer sans jaquette.
 2. Utilisez **Ajouter un jeu (.exe, .url)** pour ajouter un programme de confiance ou un raccourci Steam ou [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). L’import lit l’identifiant du jeu, ignore l’icône et refuse les commandes supplémentaires. Une fois la demande transmise à Playnite, l’état du jeu reste inconnu.
 3. Appuyez sur **X / □** ou **Ctrl+F** pour chercher avec le clavier à l’écran. Dans **Système**, le résultat sélectionné mène au réglage. Marquez les favoris avec l’étoile ou **☰ / Options**. Triez par nom, activité récente ou favoris.
