@@ -16,8 +16,23 @@ public sealed class DiagnosticsPrivacyTests
     [InlineData("other=unchanged", "other=unchanged")]
     [InlineData("DPAPI:YWJjZA==", "dpapi:[redacted]")]
     [InlineData("password=one;token=two", "password=[redacted];token=[redacted]")]
+    [InlineData("PASswD=private", "PASswD=[redacted]")]
+    [InlineData("AUTH_key=private", "AUTH_key=[redacted]")]
+    [InlineData("Session-token=private", "Session-token=[redacted]")]
+    [InlineData("idToken=private", "idToken=[redacted]")]
+    [InlineData("api\u212Aey=private", "api\u212Aey=[redacted]")]
+    [InlineData(@"c:\DOCUMENTS AND SETTINGS\example\app\config", @"c:\DOCUMENTS AND SETTINGS\…\app\config")]
+    [InlineData("token=opaque\n-----begin private key-----\nopaque\n-----end private key-----\nAUTHORIZATION: Basic other",
+        "token=[redacted]\n[redacted key]\nAUTHORIZATION: [redacted]")]
     public void Protects_TV_and_authorization_values_without_losing_adjacent_fields(string input, string expected) =>
         Assert.Equal(expected, DiagnosticsReport.Redact(input));
+
+    [Fact]
+    public void Normal_startup_events_pass_through_without_rebuilding_the_line()
+    {
+        const string input = "2026-12-16 12:20:56.123  Início: ação=bandeja, instalado=False, rtss-cli=True";
+        Assert.Same(input, DiagnosticsReport.Redact(input));
+    }
 
     [Fact]
     public void Old_startup_arguments_do_not_reappear_in_copied_diagnostics()

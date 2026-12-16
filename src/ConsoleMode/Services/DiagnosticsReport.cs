@@ -113,16 +113,20 @@ public static class DiagnosticsReport
     // Values come from log files and external programs. Keep the expressions linear even
     // for malformed inputs, and treat field names the same under every Windows locale.
     private const RegexOptions MatchOptions = RegexOptions.NonBacktracking | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase;
-    private static readonly Regex UserPath = new(@"\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n""']+", MatchOptions);
-    private static readonly Regex Pem = new(@"-----BEGIN [A-Z0-9 -]+-----.*?(-----END [A-Z0-9 -]+-----|\z)", MatchOptions | RegexOptions.Singleline);
-    private static readonly Regex PemEnd = new(@"-----END [A-Z0-9 -]+-----", MatchOptions);
-    private static readonly Regex Dpapi = new(SecretPrefix + @"[A-Za-z0-9+/=]+", MatchOptions);
-    private static readonly Regex LegacyArguments = new(@"(Startup: exe=[^\r\n]*?, args=)[^\r\n]*", MatchOptions);
-    private static readonly Regex LegacyWindowTitle = new(@"(Janelas: (?:trocar para|fechar) )""[^\r\n]*", MatchOptions);
-    private static readonly Regex Authorization = new(@"(\bauthorization[ \t]*:[ \t]*)[^\r\n]+", MatchOptions);
-    private static readonly Regex NamedSecret = new(
+    // The first log write happens during startup, including in the tray.
+    // Build a matching automaton only when its required literal occurs.
+    private static Lazy<Regex> Pattern(string text, RegexOptions extra = RegexOptions.None) =>
+        new(() => new Regex(text, MatchOptions | extra));
+    private static readonly Lazy<Regex> UserPath = Pattern(@"\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n""']+");
+    private static readonly Lazy<Regex> Pem = Pattern(@"-----BEGIN [A-Z0-9 -]+-----.*?(-----END [A-Z0-9 -]+-----|\z)", RegexOptions.Singleline);
+    private static readonly Lazy<Regex> PemEnd = Pattern(@"-----END [A-Z0-9 -]+-----");
+    private static readonly Lazy<Regex> Dpapi = Pattern(SecretPrefix + @"[A-Za-z0-9+/=]+");
+    private static readonly Lazy<Regex> LegacyArguments = Pattern(@"(Startup: exe=[^\r\n]*?, args=)[^\r\n]*");
+    private static readonly Lazy<Regex> LegacyWindowTitle = Pattern(@"(Janelas: (?:trocar para|fechar) )""[^\r\n]*");
+    private static readonly Lazy<Regex> Authorization = Pattern(@"(\bauthorization[ \t]*:[ \t]*)[^\r\n]+");
+    private static readonly Lazy<Regex> NamedSecret = Pattern(
         """(\b(?:(?:(?:access|refresh|auth|pairing|samsung|session|id)[_-]?)?token|password|passwd|(?:client[_-]?)?secret|(?:api|private|pairing|auth|client)[_-]?key|authorization)["']?[ \t]*[:=][ \t]*)(?:"(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?|(?:(?:bearer|basic)[ \t]+)?[^\s"',;&]+)""",
-        MatchOptions);
+        RegexOptions.None);
 
     // SecretProtector.Prefix, repeated so this file stays free of DPAPI (and testable anywhere).
     private const string SecretPrefix = "dpapi:";
@@ -130,20 +134,26 @@ public static class DiagnosticsReport
     /// <summary>Hides the Windows user name in profile paths and known key and token formats.</summary>
     public static string Redact(string text)
     {
-        text = LegacyArguments.Replace(text, "$1[redacted]");
-        text = LegacyWindowTitle.Replace(text, "$1[redacted]");
-        text = Pem.Replace(text, "[redacted key]");
+        bool Has(string marker) => text.Contains(marker, StringComparison.OrdinalIgnoreCase);
+        if (Has("Startup: exe=")) text = LegacyArguments.Value.Replace(text, "$1[redacted]");
+        if (Has("Janelas: ")) text = LegacyWindowTitle.Value.Replace(text, "$1[redacted]");
+        if (Has("-----BEGIN ")) text = Pem.Value.Replace(text, "[redacted key]");
         // A log tail may start partway through a key, without its BEGIN marker.
-        if (PemEnd.Match(text) is { Success: true } end)
+        if (Has("-----END ") && PemEnd.Value.Match(text) is { Success: true } end)
             text = "[redacted key]" + text[(end.Index + end.Length)..];
-        text = Dpapi.Replace(text, SecretPrefix + "[redacted]");
-        text = Authorization.Replace(text, "$1[redacted]");
-        text = NamedSecret.Replace(text, match =>
+        if (Has(SecretPrefix)) text = Dpapi.Value.Replace(text, SecretPrefix + "[redacted]");
+        var auth = Has("authorization");
+        if (auth) text = Authorization.Value.Replace(text, "$1[redacted]");
+        // Invariant regex case folding also accepts the Kelvin sign for K.
+        if (auth || Has("token") || Has("passw") || Has("secret") || Has("key") || text.Contains('\u212A'))
+            text = NamedSecret.Value.Replace(text, RedactValue);
+        return Has("users") || Has("documents and settings") ? UserPath.Value.Replace(text, "$1…") : text;
+
+        static string RedactValue(Match match)
         {
             var prefix = match.Groups[1].Value;
             var first = match.ValueSpan[prefix.Length];
             return first is '"' or '\'' ? $"{prefix}{first}[redacted]{first}" : prefix + "[redacted]";
-        });
-        return UserPath.Replace(text, "$1…");
+        }
     }
 }
