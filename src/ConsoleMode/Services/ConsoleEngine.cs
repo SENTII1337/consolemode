@@ -14,6 +14,8 @@ public sealed partial class ConsoleEngine
     private CustomProcessWatch? _customWatch;
     private bool _libraryProgram;
     public RtssService Rtss { get; } = new();
+    internal PlayHistory History { get; } = new(Path.Combine(AppPaths.DataDir, "library-history.json"),
+        ex => AppLog.Write($"evento=historico falha={ex.GetType().Name}"));
     public LaunchService Launch { get; } = new();
     public VideoFeaturesService Video { get; } = new();
     public TvControlService Tv { get; } = new();
@@ -69,6 +71,7 @@ public sealed partial class ConsoleEngine
         try
         {
             Prepare(config, confirmScreen, token);
+            History.Configure(config.Library.HistoryEnabled);
             _session.MoveTo(SessionPhase.Active);
         }
         catch
@@ -479,6 +482,7 @@ public sealed partial class ConsoleEngine
         try
         {
             steps.Run("sobreposição", Rtss.StopOverlay);
+            History.Stop();
             steps.Run("RDR2", () => Rdr2.RequestRestore());
             if (!interrupted)
             {

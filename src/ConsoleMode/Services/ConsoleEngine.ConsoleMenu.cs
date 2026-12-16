@@ -72,6 +72,7 @@ public sealed partial class ConsoleEngine
         if (!ConsoleMenuSession.TryReturnToMenu(State)) return;
         if (State.RunningGame.IsProgram)
         {
+            if (History.Enabled) ObserveHistory(GameKey.None);
             EndGame(State.RunningGame);
             ResetGameProfileState();
         }

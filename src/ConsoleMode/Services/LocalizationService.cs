@@ -119,6 +119,7 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string TvSamsungOverride => LocalizationService.Get(nameof(TvSamsungOverride));
     public string TvSamsungStandby => LocalizationService.Get(nameof(TvSamsungStandby));
     public string TvSamsungStandbyHelp => LocalizationService.Get(nameof(TvSamsungStandbyHelp));
+    public string PlayHistoryTitle => LocalizationService.Get(nameof(PlayHistoryTitle));
     public string SetupCheckTitle => LocalizationService.Get(nameof(SetupCheckTitle));
     public string RestoreSetup => LocalizationService.Get(nameof(RestoreSetup));
     public string SettingsLoading => LocalizationService.Get(nameof(SettingsLoading));

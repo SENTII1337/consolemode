@@ -43,6 +43,24 @@ public static class SteamSession
         return string.IsNullOrWhiteSpace(steam) ? null : SteamMetadata.FindName(steam, appId);
     }
 
+    // History requires more than a cached RunningAppID. Some client versions
+    // don't publish all these values. In that case leave the interval out.
+    internal static bool ConfirmsGame(int appId)
+    {
+        if (appId <= 0) return false;
+        try
+        {
+            using var app = Registry.CurrentUser.OpenSubKey($@"{SteamKey}\Apps\{appId}");
+            if (app?.GetValue("Running") is not 1) return false;
+            using var active = Registry.CurrentUser.OpenSubKey($@"{SteamKey}\ActiveProcess");
+            if (active?.GetValue("pid") is not int pid) return false;
+            using var client = ProcessLifetime.Open(pid);
+            return client is { IsRunning: true }
+                && Path.GetFileName(client.Image).Equals("steam.exe", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception) { return false; }
+    }
+
     public static string? FindSteamExe()
     {
         try

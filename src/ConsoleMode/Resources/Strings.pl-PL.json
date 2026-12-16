@@ -1,4 +1,13 @@
 {
+  "PlayHistoryTitle": "Historia gry",
+  "PlayHistoryEnable": "Zapisuj historię gry na tym komputerze",
+  "PlayHistoryDescription": "Zachowuje ostatnie {0} ukończonych sesji. Liczy tylko potwierdzony czas gry. Średnie obciążenie komputera pojawi się, gdy zmierzy je nakładka RTSS. Wyłączenie zapisu zachowa wcześniejsze wpisy.",
+  "PlayHistoryEmpty": "Nie ma jeszcze ukończonych sesji.",
+  "PlayHistoryAverage": "Średnio na PC · {0}",
+  "PlayHistoryFailure": "Nie udało się odczytać lub zapisać lokalnej historii gry.",
+  "PlayHistoryClear": "Wyczyść wszystko",
+  "PlayHistoryConfirm": "Usunąć wszystkie lokalne sesje wraz z czasem naliczonym w bieżącej grze? Tej operacji nie można cofnąć. Historia Steam pozostanie bez zmian.",
+  "PlayHistoryDelete": "Usunąć sesję {0} z {1}?",
   "DisplayReverted": "Anulowano zmianę obrazu. Przywrócono poprzednie ustawienia.",
   "ProfileEdit": "Profil gry · {0}",
   "ProfileSave": "Zapisz",

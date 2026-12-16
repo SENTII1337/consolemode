@@ -115,6 +115,8 @@
         </StackPanel>
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="18">
             <Button Style="{StaticResource ConsoleSmallButton}" Height="54" Padding="22,0"
+                    Content="{x:Bind ViewModel.Texts.PlayHistoryTitle, Mode=OneWay}" Command="{x:Bind ViewModel.OpenHistoryCommand}"/>
+            <Button Style="{StaticResource ConsoleSmallButton}" Height="54" Padding="22,0"
                     IsEnabled="{x:Bind ViewModel.CanRefresh, Mode=OneWay}"
                     Content="{x:Bind ViewModel.Texts.LibraryAdd, Mode=OneWay}" Command="{x:Bind ViewModel.AddLibraryGameCommand}"/>
             <Button Style="{StaticResource ConsoleSmallButton}" Height="54" Padding="22,0"

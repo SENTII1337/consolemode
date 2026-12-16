@@ -9,6 +9,8 @@ internal sealed record LibraryGame(string Key, string Name, int AppId = 0, strin
     internal string? LaunchUri => AppId > 0 ? $"steam://run/{AppId}"
         : PlayniteId is { } id && id != Guid.Empty ? $"playnite://playnite/start/{id:D}" : null;
 
+    internal string HistoryKey => CustomId is null ? Key : "exe:" + Key[(Key.LastIndexOf(':') + 1)..];
+
     internal static LibraryGame? Custom(CustomAppEntry app, string name)
     {
         var key = GameKey.Program(CustomApp.CleanPath(app.Path));
@@ -108,7 +110,7 @@ internal static class GameLibrary
             .Where(game => string.IsNullOrEmpty(search) || game.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase));
         long Rank(LibraryGame game) => preferences.Sort switch
         {
-            "recent" => Math.Max(game.LastPlayed, played?.GetValueOrDefault(game.Key) ?? 0),
+            "recent" => Math.Max(game.LastPlayed, played?.GetValueOrDefault(game.HistoryKey) ?? 0),
             "favorites" => favorites.Contains(game.Key) ? 1 : 0,
             _ => 0
         };

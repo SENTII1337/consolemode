@@ -1,4 +1,13 @@
 {
+  "PlayHistoryTitle": "Play history",
+  "PlayHistoryEnable": "Save play history on this PC",
+  "PlayHistoryDescription": "Keeps the last {0} completed sessions. Only confirmed playtime counts. PC averages appear when the RTSS overlay collects them. Turning this off keeps past entries.",
+  "PlayHistoryEmpty": "No completed sessions yet.",
+  "PlayHistoryAverage": "PC average · {0}",
+  "PlayHistoryFailure": "Could not read or update local play history.",
+  "PlayHistoryClear": "Clear all",
+  "PlayHistoryConfirm": "Delete all local sessions, including time counted so far in the current game? This cannot be undone. Steam history is separate.",
+  "PlayHistoryDelete": "Delete {0} from {1}?",
   "DisplayReverted": "Display change canceled. The previous settings were restored.",
   "ProfileEdit": "Game profile · {0}",
   "ProfileSave": "Save",

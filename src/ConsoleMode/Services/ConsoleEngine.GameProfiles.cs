@@ -22,7 +22,9 @@ public sealed partial class ConsoleEngine
         if (string.IsNullOrWhiteSpace(State.FocusMonitor) || State.RestoreInProgress) return null;
         var previous = State.RunningGame;
         var current = ReadLiveGame();
-        if (GameKey.HoldForRestart(previous, current, State.CustomAppGoneSince)) return null;
+        var waiting = GameKey.HoldForRestart(previous, current, State.CustomAppGoneSince);
+        if (History.Enabled) ObserveHistory(waiting ? null : current);
+        if (waiting) return null;
         var change = GameProfiles.Change(previous, current);
         if (change == GameChange.None) return current;
 
@@ -30,6 +32,18 @@ public sealed partial class ConsoleEngine
         State.RunningGame = current ?? GameKey.None;
         if (change is GameChange.Started or GameChange.Switched) BeginGame(State.RunningGame, token);
         return current;
+    }
+
+    private void ObserveHistory(GameKey? game)
+    {
+        string? Name(GameKey id) => id.IsProgram ? Path.GetFileName(State.CustomAppWatchName)
+            : Playback?.Game.AppId == id.SteamAppId ? Playback.Game.Name : SteamSession.GameName(id.SteamAppId);
+        if (game is { SteamAppId: > 0 } && !SteamSession.ConfirmsGame(game.SteamAppId)) game = null;
+        try
+        {
+            History.Observe(game, Environment.TickCount64, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Name, Rtss.TakeSample());
+        }
+        catch (Exception ex) { AppLog.Write($"evento=historico leitura={ex.GetType().Name}"); }
     }
 
     private void BeginGame(GameKey game, CancellationToken token)

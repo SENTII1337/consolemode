@@ -1,4 +1,13 @@
 {
+  "PlayHistoryTitle": "Histórico de partidas",
+  "PlayHistoryEnable": "Salvar histórico de partidas neste PC",
+  "PlayHistoryDescription": "Guarda as últimas {0} sessões concluídas. Só conta o tempo de jogo confirmado. As médias do PC aparecem quando o contador do RTSS coleta os dados. Desativar mantém as partidas anteriores.",
+  "PlayHistoryEmpty": "Nenhuma sessão concluída ainda.",
+  "PlayHistoryAverage": "Média do PC · {0}",
+  "PlayHistoryFailure": "Não foi possível ler ou atualizar o histórico local.",
+  "PlayHistoryClear": "Limpar tudo",
+  "PlayHistoryConfirm": "Excluir todas as sessões locais, incluindo o tempo já contado na partida atual? Não é possível desfazer. O histórico do Steam será mantido.",
+  "PlayHistoryDelete": "Excluir a partida de {0} de {1}?",
   "DisplayReverted": "Alteração de vídeo cancelada. Os ajustes anteriores foram restaurados.",
   "ProfileEdit": "Perfil do jogo · {0}",
   "ProfileSave": "Salvar",

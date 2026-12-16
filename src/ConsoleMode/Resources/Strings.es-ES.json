@@ -1,4 +1,13 @@
 {
+  "PlayHistoryTitle": "Historial de juego",
+  "PlayHistoryEnable": "Guardar el historial en este PC",
+  "PlayHistoryDescription": "Guarda las últimas {0} sesiones terminadas. Solo cuenta el tiempo de juego confirmado. Los promedios del PC aparecen cuando RTSS los mide. Al desactivarlo se conservan las entradas anteriores.",
+  "PlayHistoryEmpty": "Todavía no hay sesiones finalizadas.",
+  "PlayHistoryAverage": "Media del PC · {0}",
+  "PlayHistoryFailure": "No se pudo leer o actualizar el historial local.",
+  "PlayHistoryClear": "Borrar todo",
+  "PlayHistoryConfirm": "¿Eliminar todas las sesiones locales, incluido el tiempo contado en el juego actual? Esta acción es irreversible. El historial de Steam se conservará.",
+  "PlayHistoryDelete": "¿Eliminar la sesión de {0} del {1}?",
   "DisplayReverted": "Cambio de pantalla cancelado. Se restauraron los ajustes anteriores.",
   "ProfileEdit": "Perfil de juego · {0}",
   "ProfileSave": "Guardar",

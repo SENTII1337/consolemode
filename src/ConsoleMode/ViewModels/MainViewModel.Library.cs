@@ -46,6 +46,7 @@ public partial class MainViewModel
     private const int LibraryPageSize = 6;
     private List<LibraryGame> _installedGames = [];
     private LibraryGame[] _visibleGames = [];
+    private IReadOnlyDictionary<string, long>? _recentGames;
     private int _libraryPage;
     private string? _steamRoot;
     private string? _libraryCustomName;
@@ -77,13 +78,21 @@ public partial class MainViewModel
         LibraryLoading = true;
         try
         {
+            var history = _loadedConfig.Library.HistoryEnabled;
             var result = await Task.Run(() =>
             {
                 var root = Path.GetDirectoryName(SteamSession.FindSteamExe());
-                return (root, games: SteamLibrary.Read(root, scan.Token));
+                Dictionary<string, long>? recent = null;
+                if (history)
+                {
+                    try { recent = PlayRecord.Recent(Engine.History.Read()); }
+                    catch (Exception ex) { AppLog.Write($"evento=historico leitura={ex.GetType().Name}"); }
+                }
+                return (root, recent, games: SteamLibrary.Read(root, scan.Token));
             }, scan.Token);
             if (scan.IsCancellationRequested || !IsLibraryTab) return;
             _steamRoot = result.root;
+            _recentGames = result.recent;
             _installedGames = result.games;
             FilterLibrary(reset: false);
         }
@@ -114,6 +123,7 @@ public partial class MainViewModel
         _artwork?.Cancel();
         _installedGames = [];
         _visibleGames = [];
+        _recentGames = null;
         LibraryTiles = [];
     }
 
@@ -127,7 +137,7 @@ public partial class MainViewModel
         var custom = _customApps.Select(app => LibraryGame.Custom(app, DetailsFor(app.Path).Name));
         var shortcuts = preferences.Shortcuts.Select(GameLibrary.Shortcut);
         _visibleGames = GameLibrary.View(_installedGames.Concat(shortcuts.OfType<LibraryGame>())
-            .Concat(custom.OfType<LibraryGame>()), preferences, LibraryQuery, _onlyFavorites);
+            .Concat(custom.OfType<LibraryGame>()), preferences, LibraryQuery, _onlyFavorites, _recentGames);
         OnPropertyChanged(nameof(LibrarySort));
         OnPropertyChanged(nameof(LibraryFilter));
         ShowLibraryPage();

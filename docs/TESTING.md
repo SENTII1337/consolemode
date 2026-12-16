@@ -77,6 +77,15 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Remover o suporte ao modo durante a sessão. Conferir que o programa preserva a cópia e relata a recuperação incompleta, sem criar um modo personalizado.
 - [ ] Conferir a recuperação de uma cópia anterior sem numerador e denominador.
 
+## Histórico local de partidas
+
+- [ ] Abrir uma configuração antiga sem histórico e jogar uma partida. Confirmar que não foi criado `library-history.json`.
+- [ ] Na Biblioteca, abrir Histórico de partidas, marcar a opção e salvar. Alternar entre um jogo Steam e um programa monitorado pelo executável correto. Encerrar a sessão. Conferir ordem, data, duração e ordenação por recentes.
+- [ ] Suspender o PC, perder a leitura do Steam ou iniciar por um atalho Playnite sem identificar o processo. Não contabilizar o intervalo sem confirmação.
+- [ ] Com o contador do RTSS em modo detalhado, verificar as médias de CPU/GPU do PC somente se houver amostras. Repetir com o contador desligado. O histórico não deve iniciar o RTSS nem criar outro monitor de hardware.
+- [ ] Excluir um registro e depois todos, testando cancelar em cada confirmação. Apagar durante uma partida e conferir que o trecho anterior não reaparece. Desativar a coleta e verificar que o histórico existente é mantido.
+- [ ] Repetir em modo portátil e instalado. Verificar que o relatório de diagnóstico não inclui a lista de partidas.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

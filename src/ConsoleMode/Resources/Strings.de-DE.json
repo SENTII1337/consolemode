@@ -1,4 +1,13 @@
 {
+  "PlayHistoryTitle": "Spielverlauf",
+  "PlayHistoryEnable": "Spielverlauf auf diesem PC speichern",
+  "PlayHistoryDescription": "Speichert die letzten {0} abgeschlossenen Sitzungen. Nur bestätigte Spielzeit zählt. PC-Mittelwerte erscheinen, wenn das RTSS-Overlay Messwerte liefert. Beim Ausschalten bleiben bisherige Einträge erhalten.",
+  "PlayHistoryEmpty": "Noch keine abgeschlossenen Sitzungen.",
+  "PlayHistoryAverage": "PC-Mittelwert · {0}",
+  "PlayHistoryFailure": "Der lokale Spielverlauf konnte nicht geladen oder aktualisiert werden.",
+  "PlayHistoryClear": "Alle löschen",
+  "PlayHistoryConfirm": "Alle lokalen Sitzungen einschließlich der bisher gezählten Zeit im laufenden Spiel löschen? Das lässt sich nicht rückgängig machen. Der Steam-Verlauf bleibt erhalten.",
+  "PlayHistoryDelete": "Sitzung von {0} vom {1} löschen?",
   "DisplayReverted": "Bildänderung abgebrochen. Die vorherigen Einstellungen wurden wiederhergestellt.",
   "ProfileEdit": "Spielprofil · {0}",
   "ProfileSave": "Speichern",

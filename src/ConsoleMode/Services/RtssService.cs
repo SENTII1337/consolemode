@@ -119,7 +119,14 @@ public sealed class RtssService
             await ApplyOverlayAsync(generation, style, snapshot, lowResourceMode).ConfigureAwait(false);
     }
 
-    public void StopOverlay() => _ = _updates.StopAsync(ClearOverlaySlot);
+    private HardwareSample? _lastSample;
+    internal HardwareSample? TakeSample() => Interlocked.Exchange(ref _lastSample, null);
+
+    public void StopOverlay()
+    {
+        _ = _updates.StopAsync(ClearOverlaySlot);
+        TakeSample();
+    }
 
     private async Task ApplyOverlayAsync(long generation, string? style, FpsOverlayLayout? layout, bool lowResourceMode)
     {
@@ -168,7 +175,13 @@ public sealed class RtssService
             bool Publish(string text) => _updates.Write(generation, () => WriteOverlaySlot(text));
             OverlaySampling.Run(resources, delay => _updates.Wait(generation, delay),
                 () => new HardwareMonitor(style, layout),
-                monitor => Publish(RtssOverlay.Text(style, layout, monitor.Sample())),
+                monitor =>
+                {
+                    var sample = monitor.Sample();
+                    if (!Publish(RtssOverlay.Text(style, layout, sample))) return false;
+                    Interlocked.Exchange(ref _lastSample, sample);
+                    return true;
+                },
                 () => Publish(initialText));
         }
         catch (Exception ex)

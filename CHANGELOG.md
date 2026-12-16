@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O histórico local opcional guarda até 100 sessões concluídas. Consulte o tempo confirmado e as médias de CPU e GPU do PC quando houver medições do contador RTSS. Exclua uma partida ou todo o histórico na Biblioteca. (PR pendente)
+
 - Os seletores de tela e de perfil distinguem 59,94 de 60 Hz nas telas ativas. O driver valida as frequências exatas, que também ficam na cópia de recuperação. As preferências inteiras existentes continuam válidas. (PR pendente)
 
 - Confirme em 15 segundos as mudanças de vídeo dos perfis e do menu da sessão. Fora da sessão, o menu guarda uma cópia temporária antes da mudança. Ao fechar o jogo, ajustes posteriores de vídeo, áudio e FPS são preservados. (PR pendente)
