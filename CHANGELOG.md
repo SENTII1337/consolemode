@@ -10,7 +10,7 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 - Escolha um plano de energia do Windows para a sessão em Sistema → Extras opcionais (experimental, desativado por padrão). A restauração respeita mudanças manuais posteriores. (PR pendente)
 
-- A tela de preparação aceita Voltar no controle e Esc. A dica de recuperação indica se o Windows registrou Ctrl+Alt+Shift+R. A primeira sessão após mudar HDR ou VRR também pede confirmação da imagem. (PR pendente)
+- A tela de preparação aceita Voltar no controle e Esc. A dica de recuperação indica se o Windows registrou Ctrl+Alt+Shift+R. A alternativa da bandeja ocupa mais de uma linha quando necessário para mostrar o comando inteiro. A primeira sessão após mudar HDR ou VRR também pede confirmação da imagem. (PR pendente)
 
 - Abra a pesquisa com X ou Quadrado, ou Ctrl+F, em Sistema ou Biblioteca. O teclado na tela traz os alfabetos latino e cirílico. Ao selecionar um ajuste, o foco vai até ele. (PR pendente)
 
