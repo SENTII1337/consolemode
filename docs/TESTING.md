@@ -21,6 +21,15 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Desconectar o HDMI durante a sessão. A troca automática do Windows não deve ser interpretada como escolha manual. Verificar os padrões originais e a cópia pendente se faltar uma saída.
 - [ ] Em Sistema, copiar e salvar dois relatórios após eventos diferentes. Cancelar o seletor e conferir o log e o TXT com dados de teste. Verificar a ausência de tokens e do nome de usuário em caminhos do perfil.
 
+## Biblioteca de jogos
+
+- [ ] Com o app na bandeja e o atalho configurado, abrir o menu pelo controle. Navegar com LB/RB para Biblioteca, pesquisar pelo título, limpar com B/Esc, usar favoritos, mudar a ordem e avançar e voltar páginas. Verificar controle Xbox e DualSense. O botão de opções sobre um jogo alterna o favorito.
+- [ ] Abrir em 1080p e 4K e escalas de 100%, 150% e 200%. Conferir os sete idiomas, títulos extensos e foco após atualizar ou remover um atalho. Repetir sem Steam, sem capas e com imagem ilegível.
+- [ ] Mover e desinstalar um jogo do Steam, atualizar a lista e iniciar durante uma atualização do cliente. Conferir se um mesmo ID não se repete. Tentar abrir um bloco antigo após desinstalar o jogo.
+- [ ] Adicionar um EXE e importar atalhos .url criados por Steam e Playnite. Conferir rejeição de endereços externos e argumentos. Remover o atalho importado sem alterar o arquivo original. Verificar que o envio ao Playnite não é contado como jogo em execução.
+- [ ] Abrir uma partida na Biblioteca com um iniciador padrão diferente. Verificar confirmação de imagem, jogo em execução, retorno ao menu da TV ao sair do Steam e restauração manual. Após reiniciar o app o iniciador padrão, atalhos e perfis devem continuar iguais.
+- [ ] Repetir com jogo já aberto, falha na abertura e com aplicativo personalizado que troca de processo. O foco não deve saltar para um jogo diferente nem disparar duas vezes ao segurar A.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

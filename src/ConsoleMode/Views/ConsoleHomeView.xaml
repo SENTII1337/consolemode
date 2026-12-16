@@ -178,6 +178,11 @@
                         <Grid><TextBlock Text="{x:Bind ViewModel.Texts.TabHome, Mode=OneWay}"/>
                             <Border Style="{StaticResource TabUnderline}" Visibility="{x:Bind ViewModel.IsHomeTab, Mode=OneWay}"/></Grid>
                     </Button>
+                    <Button Style="{StaticResource ConsoleTab}" Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="3"
+                            Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.ConsoleTabIndex, 3), Mode=OneWay}">
+                        <Grid><TextBlock Text="{x:Bind ViewModel.Texts.LibraryTab, Mode=OneWay}"/>
+                            <Border Style="{StaticResource TabUnderline}" Visibility="{x:Bind ViewModel.IsLibraryTab, Mode=OneWay}"/></Grid>
+                    </Button>
                     <Button Style="{StaticResource ConsoleTab}" Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="1"
                             Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.ConsoleTabIndex, 1), Mode=OneWay}">
                         <Grid><TextBlock Text="{x:Bind ViewModel.Texts.TabSession, Mode=OneWay}"/>
@@ -255,6 +260,7 @@
 
             <!-- Pages: one per tab -->
             <Grid Grid.Row="2">
+                <Grid x:Name="LibraryPanel" Visibility="{x:Bind ViewModel.IsLibraryTab, Mode=OneWay}"/>
                 <!-- Home: the launchers in a row over the game art, then what will open and one button to play it -->
                 <Grid x:Name="HomePanel" Visibility="{x:Bind ViewModel.IsHomeTab, Mode=OneWay}" RowSpacing="0">
                     <Grid.RowDefinitions>

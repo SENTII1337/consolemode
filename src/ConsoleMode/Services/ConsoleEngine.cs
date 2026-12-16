@@ -334,7 +334,17 @@ public sealed partial class ConsoleEngine
         if (mode == ConsoleMenuSession.Mode)
         {
             TickAudio();
-            TickGameProfile();
+            var current = TickGameProfile();
+            if (LibraryBusy && Playback is { } launch)
+            {
+                var previous = launch.Phase;
+                var now = launch.Observe(current?.SteamAppId, Environment.TickCount64);
+                if (previous != now)
+                {
+                    AppLog.Write($"evento=biblioteca fase={now}");
+                    return "library";
+                }
+            }
             return "running";
         }
         if (mode == "xboxMode")
@@ -422,6 +432,7 @@ public sealed partial class ConsoleEngine
 
     public int PollDelayMs()
     {
+        if (Playback?.Phase == GamePhase.Launching) return 1500;
         if (State.FullscreenMode is ConsoleMenuSession.Mode or "xboxMode") return 5000;
         if (State.FullscreenMode == CustomApp.Mode && State.CustomAppTimeoutLogged && !State.HasAppeared) return 5000;
         if (!State.HasAppeared) return 1500;
@@ -512,6 +523,7 @@ public sealed partial class ConsoleEngine
             State.RestoreInProgress = false;
             State.IsActive = false;
             State.NativeMenuSession = false;
+            Playback = null;
             State.ShouldExit = false;
             State.Tv = null;
             State.SteamMoved = false;

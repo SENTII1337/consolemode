@@ -5,11 +5,41 @@ namespace ConsoleMode.Services;
 
 public sealed partial class ConsoleEngine
 {
+    internal LibraryPlayback? Playback { get; private set; }
+    internal bool LibraryBusy => Playback?.Phase is GamePhase.Launching or GamePhase.Running;
+
+    internal void LaunchLibraryGame(LibraryGame game, AppConfig config, CancellationToken token)
+    {
+        if (!ConsoleMenuSession.CanLaunch(State) || LibraryBusy)
+            throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
+        if (game.CustomId is { } id)
+        {
+            var app = config.CustomApps.FirstOrDefault(entry => entry.Id == id);
+            if (app is null || LibraryGame.Custom(app, game.Name)?.Key != game.Key)
+                throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
+            config.FullscreenMode = CustomApp.Mode;
+            config.CustomAppPath = app.Path;
+            config.CustomAppArguments = app.Arguments;
+            config.CustomAppWatchProcess = app.WatchProcess;
+            LaunchFromConsoleMenu(config, token);
+            return;
+        }
+
+        RequireGameScreen(State.FocusMonitorId ?? State.FocusMonitor ?? config.FocusMonitor, token: token);
+        if (!SteamLibrary.Installed(game) || game.LaunchUri is not { } target)
+            throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
+        token.ThrowIfCancellationRequested();
+        ProcessRunner.StartDetached(target);
+        // A Playnite protocol hand-off alone cannot identify the game's process.
+        Playback = game.AppId > 0 ? new LibraryPlayback(game, Environment.TickCount64) : null;
+        AppLog.Write($"evento=biblioteca acao=enviar destino={(game.AppId > 0 ? "steam" : "playnite")}");
+    }
+
     /// <summary>Starts a launcher within the existing TV session without taking another desktop backup.</summary>
     public void LaunchFromConsoleMenu(AppConfig config, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
-        if (!ConsoleMenuSession.CanLaunch(State))
+        if (!ConsoleMenuSession.CanLaunch(State) || LibraryBusy)
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         if (!ConsoleMenuSession.IsExternalLauncher(config.FullscreenMode))
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuLauncherInvalid"));

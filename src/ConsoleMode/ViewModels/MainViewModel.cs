@@ -94,7 +94,7 @@ public partial class MainViewModel : ObservableObject
     private bool CanPrepareDisplay => DisplayPreferences.CanPrepare(FocusRow?.Monitor, IsTvEnabled);
     public bool CanStart => HasMonitors && CanPrepareDisplay && !IsLoading && !IsStarting && !IsRestoring
         && (!IsConsoleActive || IsNativeConsoleMenu && Engine.State.FullscreenMode == ConsoleMenuSession.Mode
-            && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
+            && !Engine.LibraryBusy && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
     public bool ShowTiles => HasMonitors && IsIdle;
     public bool ShowEmpty => !HasMonitors && !IsLoading && !IsConsoleActive;
     public string StartButtonText => LocalizationService.Get(IsStarting ? "StartEntering" : IsNativeConsoleMenu ? "ConsoleMenuLaunch" : "StartNow");
@@ -161,6 +161,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowTiles));
         OnPropertyChanged(nameof(ShowEmpty));
         OnPropertyChanged(nameof(StartButtonText));
+        OnPropertyChanged(nameof(CanLaunchLibraryGame));
     }
 
     /// <param name="interactive">False for --start: no tour while the window stays hidden.</param>
@@ -222,6 +223,7 @@ public partial class MainViewModel : ObservableObject
         RefreshUpdateStrings();
         RefreshControllerWakeText();
         RefreshGameProfileTexts();
+        if (IsLibraryTab) FilterLibrary(reset: false);
         RefreshConsoleTexts();
     }
 
@@ -462,6 +464,7 @@ public partial class MainViewModel : ObservableObject
         finally
         {
             IsLoading = false;
+            if (IsLibraryTab && IsMainWindowActive) _ = RefreshLibraryAsync();
         }
     }
 
@@ -805,7 +808,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public Task StartAsync() => _operations.StartAsync(token => StartCoreAsync(interactive: true, token));
 
-    private async Task StartCoreAsync(bool interactive, CancellationToken token)
+    private async Task StartCoreAsync(bool interactive, CancellationToken token, bool forLibrary = false)
     {
         token.ThrowIfCancellationRequested();
         if (IsUpdating || IsLoading) return;
@@ -840,8 +843,9 @@ public partial class MainViewModel : ObservableObject
             return;
         }
         if (!TrySave(config)) return;
+        var sessionConfig = forLibrary ? config.ForLauncher(ConsoleMenuSession.Mode) : config;
         var previousTvConnection = SamsungConnection();
-        if (config.FullscreenMode == ConsoleMenuSession.Mode) App.MainWindowInstance?.CaptureDesktopPlacement();
+        if (sessionConfig.FullscreenMode == ConsoleMenuSession.Mode) App.MainWindowInstance?.CaptureDesktopPlacement();
         IsStarting = true;
         IsStatusOpen = false;
 
@@ -852,15 +856,15 @@ public partial class MainViewModel : ObservableObject
         var rolledBack = false;
         try
         {
-            await Task.Run(() => Engine.Start(config, confirm, token), token);
+            await Task.Run(() => Engine.Start(sessionConfig, confirm, token), token);
             token.ThrowIfCancellationRequested();
             _currentConfig = _currentConfig with { WarningKey = null };
             Engine.State.SessionStartedAt = DateTime.Now;
             IsConsoleActive = true;
-            ActiveDescText = DescribeActive(config);
+            ActiveDescText = DescribeActive(sessionConfig);
             if (IsNativeConsoleMenu)
             {
-                ConsoleTabIndex = HomeTabIndex;
+                ConsoleTabIndex = forLibrary ? LibraryTabIndex : HomeTabIndex;
                 App.MainWindowInstance?.ShowConsoleMenuOnTv(Engine.State.FocusMonitorRect);
             }
             StartLoop();
@@ -1040,6 +1044,8 @@ public partial class MainViewModel : ObservableObject
     {
         var restored = false;
         StopLoop();
+        LibraryLaunchText = "";
+        _libraryCustomName = null;
         IsRestoring = true;
         if (IsSessionMenuOpen) CloseSessionMenu();
         try
@@ -1086,6 +1092,7 @@ public partial class MainViewModel : ObservableObject
                 string? result;
                 var previousGame = Engine.State.RunningGame;
                 var previousOutput = Engine.State.AudioDeviceId;
+                var appeared = Engine.State.HasAppeared;
                 try { result = _operations.TryTick(() => token.IsCancellationRequested ? "inactive" : Engine.Tick()); }
                 catch (Exception ex)
                 {
@@ -1113,9 +1120,9 @@ public partial class MainViewModel : ObservableObject
                     });
                     return;
                 }
-                if (result == "menu")
-                    _dispatcher.TryEnqueue(() => { if (_loopCts == cts) _ = ReopenConsoleMenuAsync(); });
-                if (result is "running" or "menu" && (previousGame != Engine.State.RunningGame
+                if (result is "library" or "menu" || !appeared && Engine.State.HasAppeared && _libraryCustomName is not null)
+                    _dispatcher.TryEnqueue(() => { if (_loopCts == cts) UpdateLibraryPlayback(result); });
+                if (result is "running" or "menu" or "library" && (previousGame != Engine.State.RunningGame
                     || previousOutput != Engine.State.AudioDeviceId))
                     _dispatcher.TryEnqueue(() => { if (_loopCts == cts) RefreshChangedSession(); });
             }
@@ -1186,7 +1193,7 @@ public partial class MainViewModel : ObservableObject
             MonitorModes = new Dictionary<string, SavedDisplayMode>(_loadedConfig.MonitorModes, StringComparer.OrdinalIgnoreCase),
             HideStrategy = SelectedHideStrategy?.Value ?? "disconnect",
             // The engine knows one "customApp" mode: the selected app's values go in the CustomApp* fields.
-            FullscreenMode = IsNativeConsoleMenu ? ConsoleMenuSession.Mode
+            FullscreenMode = IsNativeConsoleMenu ? _loadedConfig.FullscreenMode
                 : CustomApp.IsEntryMode(SelectedLaunch?.Value) ? CustomApp.Mode : SelectedLaunch?.Value ?? "bigPicture",
             CustomApps = CustomAppsToSave(),
             Library = _loadedConfig.Library,

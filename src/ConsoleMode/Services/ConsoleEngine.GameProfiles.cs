@@ -17,18 +17,19 @@ public sealed partial class ConsoleEngine
     internal GameKey? ReadLiveGame() => GameKey.Resolve(State.RunningGame, SteamSession.RunningAppId(),
         _customWatch?.Profile(State.FullscreenMode == CustomApp.Mode && !State.CustomAppFollowChildren));
 
-    private void TickGameProfile()
+    private GameKey? TickGameProfile()
     {
-        if (string.IsNullOrWhiteSpace(State.FocusMonitor) || State.RestoreInProgress) return;
+        if (string.IsNullOrWhiteSpace(State.FocusMonitor) || State.RestoreInProgress) return null;
         var previous = State.RunningGame;
         var current = ReadLiveGame();
-        if (GameKey.HoldForRestart(previous, current, State.CustomAppGoneSince)) return;
+        if (GameKey.HoldForRestart(previous, current, State.CustomAppGoneSince)) return null;
         var change = GameProfiles.Change(previous, current);
-        if (change == GameChange.None) return;
+        if (change == GameChange.None) return current;
 
         if (change is GameChange.Ended or GameChange.Switched) EndGame(previous);
         State.RunningGame = current ?? GameKey.None;
         if (change is GameChange.Started or GameChange.Switched) BeginGame(State.RunningGame);
+        return current;
     }
 
     private void BeginGame(GameKey game)

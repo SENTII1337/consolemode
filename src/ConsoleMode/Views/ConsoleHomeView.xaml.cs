@@ -41,6 +41,7 @@ public sealed partial class ConsoleHomeView : UserControl
         ConsoleLayer.Picker => PickerPanel,
         ConsoleLayer.Role => RolePanel,
         ConsoleLayer.Settings => SettingsPanel,
+        ConsoleLayer.Page when ViewModel.IsLibraryTab && !ViewModel.IsUpdateOpen => LibraryPanel,
         _ => Root
     };
 
@@ -203,6 +204,11 @@ public sealed partial class ConsoleHomeView : UserControl
         _navigator.TabRequested += StepTab;
         _navigator.MenuRequested += () =>
         {
+            if (ViewModel.IsLibraryTab && Navigation.CanUseMenuShortcut)
+            {
+                if (_navigator.Focused()?.DataContext is LibraryTile game) game.Favorite.Execute(null);
+                return;
+            }
             // Like a console's game row: ☰ on one of your apps opens its menu (Remove from Home). Anywhere else, it plays.
             if (!IsOverlayOpen() && ViewModel.OpenTileMenu(FocusedLaunchTile())) { UiSounds.Play(UiSound.Confirm); return; }
             if (ViewModel.CanStart && Navigation.CanUseMenuShortcut)
@@ -321,6 +327,8 @@ public sealed partial class ConsoleHomeView : UserControl
                 RefreshNavigator();
                 break;
             case nameof(MainViewModel.ConsoleTabIndex):
+                if (ViewModel.IsLibraryTab && LibraryPanel.Children.Count == 0)
+                    LibraryPanel.Children.Add(new GameLibraryView(ViewModel));
                 DispatcherQueue.TryEnqueue(() =>
                 {
                     // The new page was just made visible: lay it out first, or nothing in it can take the focus yet
@@ -405,6 +413,11 @@ public sealed partial class ConsoleHomeView : UserControl
             case ConsoleLayer.Settings: FocusSystemCategory(); return;
         }
         if (ViewModel.IsUpdateOpen) { UpdateNowButton.Focus(FocusState.Keyboard); return; }
+        if (ViewModel.IsLibraryTab)
+        {
+            if (LibraryPanel.Children.FirstOrDefault() is GameLibraryView library) library.FocusGame();
+            return;
+        }
         if (ViewModel.IsSessionTab) { (FocusManager.FindFirstFocusableElement(ScreenCards) as Control)?.Focus(FocusState.Keyboard); return; }
         if (ViewModel.CanResumeGame) { HomeResumeButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsNativeConsoleMenu) { (FocusManager.FindFirstFocusableElement(LaunchRow) as Control)?.Focus(FocusState.Keyboard); return; }
@@ -448,6 +461,7 @@ public sealed partial class ConsoleHomeView : UserControl
     private FrameworkElement TabPanel(int tab) => tab switch
     {
         MainViewModel.HomeTabIndex => HomePanel,
+        MainViewModel.LibraryTabIndex => LibraryPanel,
         MainViewModel.SessionTabIndex => SessionPanel,
         _ => SettingsPanel
     };
@@ -468,7 +482,7 @@ public sealed partial class ConsoleHomeView : UserControl
             var easing = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1f));
 
             var slide = compositor.CreateScalarKeyFrameAnimation();
-            slide.InsertKeyFrame(0f, to > from ? 56f : -56f);
+            slide.InsertKeyFrame(0f, MainViewModel.TabPosition(to) > MainViewModel.TabPosition(from) ? 56f : -56f);
             slide.InsertKeyFrame(1f, 0f, easing);
             slide.Duration = TimeSpan.FromMilliseconds(260);
             visual.StartAnimation("Translation.X", slide);
@@ -511,7 +525,8 @@ public sealed partial class ConsoleHomeView : UserControl
             case ConsoleLayer.Picker: ViewModel.ClosePickerCommand.Execute(null); return;
             case ConsoleLayer.Role: ViewModel.CloseRolePanelCommand.Execute(null); return;
         }
-        if (ViewModel.IsSystemTab && IsFocusInside(SettingsRows)) FocusSystemCategory();
+        if (ViewModel.IsLibraryTab && ViewModel.LibraryQuery.Length > 0) ViewModel.LibraryQuery = "";
+        else if (ViewModel.IsSystemTab && IsFocusInside(SettingsRows)) FocusSystemCategory();
         else if (!ViewModel.IsHomeTab) ViewModel.SelectConsoleTabCommand.Execute("0");
         else if (ViewModel.IsUpdateOpen && !ViewModel.IsUpdating) ViewModel.DismissUpdateCommand.Execute(null);
         else if (ViewModel.CanResumeGame) ViewModel.ResumeGameCommand.Execute(null);

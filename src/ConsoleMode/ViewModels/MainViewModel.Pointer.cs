@@ -23,6 +23,11 @@ public partial class MainViewModel
 
     partial void OnIsMainWindowActiveChanged(bool value)
     {
+        if (IsLibraryTab)
+        {
+            if (value && !IsStarting) _ = RefreshLibraryAsync();
+            if (!value) ReleaseLibrary();
+        }
         UpdateHomeArt();
         UpdateSessionPointer();
         UpdateBatteryPolling();

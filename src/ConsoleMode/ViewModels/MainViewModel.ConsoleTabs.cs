@@ -3,19 +3,22 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ConsoleMode.ViewModels;
 
-// The console interface is three tabs, switched with LB / RB (L1 / R1): Home (the launchers and the
-// play button), Session (screens and quick settings) and System (every setting, by category).
+// Preserve the existing tab IDs used by the tour, shortcuts and settings.
 public partial class MainViewModel
 {
     public const int HomeTabIndex = 0;
     public const int SessionTabIndex = 1;
     public const int SystemTabIndex = 2;
+    public const int LibraryTabIndex = 3;
+    private static readonly int[] TabOrder = [HomeTabIndex, LibraryTabIndex, SessionTabIndex, SystemTabIndex];
+    internal static int TabPosition(int tab) => Array.IndexOf(TabOrder, tab);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsHomeTab), nameof(IsSessionTab), nameof(IsSystemTab))]
+    [NotifyPropertyChangedFor(nameof(IsHomeTab), nameof(IsLibraryTab), nameof(IsSessionTab), nameof(IsSystemTab))]
     private int _consoleTabIndex;
 
     public bool IsHomeTab => ConsoleTabIndex == HomeTabIndex;
+    public bool IsLibraryTab => ConsoleTabIndex == LibraryTabIndex;
     public bool IsSessionTab => ConsoleTabIndex == SessionTabIndex;
     public bool IsSystemTab => ConsoleTabIndex == SystemTabIndex;
 
@@ -42,6 +45,8 @@ public partial class MainViewModel
     partial void OnConsoleTabIndexChanged(int value)
     {
         IsConsoleSettingsOpen = value == SystemTabIndex;
+        if (IsLibraryTab) _ = RefreshLibraryAsync();
+        else ReleaseLibrary();
         if (IsSystemTab && SystemCategory == 4) _ = RefreshRtssAsync();
         if (value == SystemTabIndex && SystemCategory == 2) _ = RefreshControllerWakeAsync();
     }
@@ -55,13 +60,13 @@ public partial class MainViewModel
     [RelayCommand]
     private void SelectConsoleTab(string index)
     {
-        if (int.TryParse(index, out var value)) ConsoleTabIndex = Math.Clamp(value, HomeTabIndex, SystemTabIndex);
+        if (int.TryParse(index, out var value) && TabPosition(value) >= 0) ConsoleTabIndex = value;
     }
 
     /// <summary>LB (-1) / RB (+1). The tabs don't wrap, like the Xbox ones. Returns whether it moved.</summary>
     public bool StepConsoleTab(int step)
     {
-        var next = Math.Clamp(ConsoleTabIndex + step, HomeTabIndex, SystemTabIndex);
+        var next = TabOrder[Math.Clamp(TabPosition(ConsoleTabIndex) + step, 0, TabOrder.Length - 1)];
         if (next == ConsoleTabIndex) return false;
         ConsoleTabIndex = next;
         return true;
