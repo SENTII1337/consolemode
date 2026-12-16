@@ -26,7 +26,7 @@ public partial class MainViewModel
 
     /// <summary>The session menu row: the running game and whether it has a profile.</summary>
     [ObservableProperty] private string _sessionProfileText = "";
-    [ObservableProperty] private bool _isSessionGameRunning;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowMenuProfile))] private bool _isSessionGameRunning;
     private GameKey _sessionGameId = GameKey.None;
     private string _sessionGameName = "";
 

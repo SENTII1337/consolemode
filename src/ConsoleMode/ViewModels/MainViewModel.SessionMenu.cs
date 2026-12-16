@@ -48,7 +48,7 @@ public partial class MainViewModel
     [ObservableProperty] private string _sessionClock = "";
     [ObservableProperty] private string _sessionElapsed = "";
     [ObservableProperty] private string _sessionControllerText = "";
-    [ObservableProperty] private int _volumePercent = -1;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowMenuVolume))] private int _volumePercent = -1;
     [ObservableProperty] private bool _isMuted;
     [ObservableProperty] private bool _sessionHdrOn;
     [ObservableProperty] private string _sessionModeText = "";
@@ -58,7 +58,7 @@ public partial class MainViewModel
 
     public bool IsFpsMenuAvailable => Engine.Rtss.IsReady && !IsSessionMenuPreview;
     /// <summary>The FPS counter only needs RTSS itself (no rtss-cli); like the limit, it is a session thing.</summary>
-    public bool IsFpsOverlayAvailable => Engine.Rtss.IsInstalled && !IsSessionMenuPreview;
+    public bool IsFpsOverlayAvailable => IsFullMenu && Engine.Rtss.IsInstalled && !IsSessionMenuPreview;
     public bool IsSessionMenuLive => !IsSessionMenuPreview;
 
     /// <summary>"Back to the PC" in a session; "Close menu" in the preview, where there is no desk to restore.</summary>
@@ -144,6 +144,8 @@ public partial class MainViewModel
         _menuBounds = null;
         _menuMonitorId = "";
         IsSessionMenuOpen = false;
+        IsQuickMenu = false;
+        _menuHasHdr = false;
         IsSessionPickerOpen = false;
         SessionPickerOptions = [];
         DropSwitcher();
@@ -153,6 +155,7 @@ public partial class MainViewModel
 
     private void ShowSessionMenu(SessionMenuTarget target, bool preview)
     {
+        if (!preview) CaptureResumeGameTarget();
         IsSessionMenuPreview = preview;
         _menuMonitorId = target.Display?.StableId ?? "";
         _menuBounds = target.Bounds;
@@ -222,6 +225,7 @@ public partial class MainViewModel
     public void SessionMenuBack()
     {
         if (IsSessionPickerOpen) IsSessionPickerOpen = false;
+        else if (IsQuickMenu && !IsSessionMenuBusy) IsQuickMenu = false;
         else CloseSessionMenu();
     }
 
@@ -299,7 +303,7 @@ public partial class MainViewModel
                 ? GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId) : null;
             var current = screen?.ActiveLayout;
             var modeText = current is null ? "—" : $"{current.Width} × {current.Height} @ {current.Frequency} Hz";
-            var hdrOn = screen is { IsActive: true } && Engine.Video.ReadHdrSetting(screen.Name, screen.DevicePath) == true;
+            var hdrOn = screen is { IsActive: true } ? Engine.Video.ReadHdrSetting(screen.Name, screen.DevicePath) : null;
             var rect = initial is not null ? initial.Bounds
                 : screen is null ? null : GameScreenReadiness.VerifiedBounds(screen, DisplayScreens.GetBounds);
             return (modeText, hdrOn, Engine.Audio.ReadMenuVolume(), rect);
@@ -307,7 +311,9 @@ public partial class MainViewModel
         if (read != _sessionRead || !IsCurrentMenu(menu)) return;
         if (displayId.Length > 0) _menuBounds = bounds;
         SessionModeText = mode;
-        SessionHdrOn = hdr;
+        _menuHasHdr = hdr.HasValue;
+        SessionHdrOn = hdr == true;
+        OnPropertyChanged(nameof(ShowMenuHdr));
         SessionAudioText = audio.Name ?? LocalizationService.Get("AudioNoChange");
         if (revision == _volumeRevision || _volumeEndpoint != audio.Endpoint)
         {
@@ -532,6 +538,7 @@ public partial class MainViewModel
         }
         finally { IsSessionMenuBusy = false; }
         if (IsCurrentMenu(menu)) await LoadSessionValuesAsync();
+        if (IsQuickMenu && IsCurrentMenu(menu)) await ReadQuickOptionsAsync();
     }
 
     /// <summary>Whether ControlFS is installed; decides what the pinned row says. Read each time the menu opens.</summary>

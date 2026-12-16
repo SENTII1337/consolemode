@@ -70,7 +70,8 @@ internal static class SteamLibrary
             || folder is "." or ".." || folder.IndexOfAny(['/', '\\', ':']) >= 0
             || !Directory.Exists(Path.Combine(Path.GetDirectoryName(file)!, "common", folder))) return null;
         long.TryParse(fields.GetValueOrDefault("LastPlayed"), NumberStyles.None, CultureInfo.InvariantCulture, out var played);
-        return new($"steam:{id}", name, id, file, LastPlayed: played <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() ? played : 0);
+        return new($"steam:{id}", name, id, file, LastPlayed: played <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() ? played : 0,
+            InstallFolder: Path.Combine(Path.GetDirectoryName(file)!, "common", folder));
     }
 
     // Only top-level AppState scalar fields count. VDF sub-objects may also

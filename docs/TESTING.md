@@ -30,6 +30,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Abrir uma partida na Biblioteca com um iniciador padrão diferente. Verificar confirmação de imagem, jogo em execução, retorno ao menu da TV ao sair do Steam e restauração manual. Após reiniciar o app o iniciador padrão, atalhos e perfis devem continuar iguais.
 - [ ] Repetir com jogo já aberto, falha na abertura e com aplicativo personalizado que troca de processo. O foco não deve saltar para um jogo diferente nem disparar duas vezes ao segurar A.
 
+## Ajustes rápidos e janelas de jogos
+
+- [ ] Em uma sessão real, abra o menu com o atalho configurado. Alterne com LB/RB no Xbox, L1/R1 no DualSense, F2 e o botão do painel. Confira foco, locução, rolagem, bateria e retorno ao menu completo por B ou Esc. O tour sempre deve usar o menu completo.
+- [ ] Teste sem RTSS, sem dispositivo de áudio, em tela SDR e com a TV desconectada. Os ajustes rápidos devem ocultar os controles indisponíveis e manter a volta ao PC. Teste volume zero, mudo e troca de saída com dois dispositivos de nomes iguais.
+- [ ] Deixe dois jogos e um editor abertos. O modo rápido deve mostrar as janelas reconhecidas dos jogos Steam e dos executáveis adicionados. X e Delete não devem fechar jogos nesse modo. Confira todas as janelas no menu completo.
+- [ ] Troque de jogo com A, reabra o menu e volte à janela anterior. Teste RDR2 com o launcher em primeiro plano. Feche um jogo depois de listar as janelas e confira o aviso, sem ativar outro processo ou alterar a configuração da sessão.
+- [ ] Desconecte o controle durante um ajuste. Reconecte segurando A, solte e navegue novamente. Verifique que não há ativação inesperada e que o teclado continua funcional.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

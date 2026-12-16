@@ -137,7 +137,11 @@ public sealed partial class SessionMenuWindow : Window
         };
         // Y / Triangle: the tour, on demand.
         _navigator.AltRequested += RequestTourFromPad;
-        _navigator.Start();
+        _navigator.TabRequested += _ =>
+        {
+            if (!_editingVolume && CloseConfirmOverlay.Visibility != Visibility.Visible)
+                ViewModel.ToggleQuickMenuCommand.Execute(null);
+        };
 
         // PreviewKeyDown (tunneling): the ScrollViewer would otherwise handle the arrows as scrolling
         // before they ever bubble up to Root.
@@ -195,6 +199,12 @@ public sealed partial class SessionMenuWindow : Window
                 else if (e.Key == Windows.System.VirtualKey.Delete) e.Handled = true;
                 return;
             }
+            if (e.Key == Windows.System.VirtualKey.F2 && !_editingVolume && !e.KeyStatus.WasKeyDown)
+            {
+                e.Handled = true;
+                ViewModel.ToggleQuickMenuCommand.Execute(null);
+                return;
+            }
             // Arrows go through the same navigator as the D-pad (aligned, then the nearest).
             var direction = e.Key switch
             {
@@ -236,6 +246,7 @@ public sealed partial class SessionMenuWindow : Window
         // BringToFront runs before the tree exists; the real first focus happens here.
         Root.Loaded += (_, _) =>
         {
+            if (_closing || !ViewModel.IsSessionMenuOpen) return;
             FirstRow.Focus(FocusState.Keyboard);
             if (Animate) PlayEntrance();
             // The tour (offered, or asked for from Settings) waits for the rows to finish coming in.
@@ -884,6 +895,7 @@ public sealed partial class SessionMenuWindow : Window
     /// <summary>X / Delete on a window card: ask that window to close. False when the focus is not on a window card.</summary>
     private bool CloseFocusedWindow()
     {
+        if (ViewModel.IsQuickMenu) return false;
         if (Root.XamlRoot is not { } root) return false;
         if (FocusManager.GetFocusedElement(root) is not FrameworkElement { DataContext: SwitchWindowItem item }) return false;
         var index = ViewModel.SwitcherWindows.IndexOf(item);
@@ -964,6 +976,7 @@ public sealed partial class SessionMenuWindow : Window
     /// <summary>Windows won't hand a background process the foreground; this forces it (PlayStation pads need it).</summary>
     public void BringToFront()
     {
+        _navigator.Start();
         if (!NativeWindows.ForceForeground(_hwnd)) AppLog.Write("Menu da sessão: não conseguiu vir para frente");
         FirstRow.Focus(FocusState.Keyboard);
     }
@@ -975,6 +988,16 @@ public sealed partial class SessionMenuWindow : Window
             // A desktop menu must not survive the start of a session, or vice versa.
             case nameof(MainViewModel.IsConsoleActive) when ViewModel.IsConsoleActive == ViewModel.IsSessionMenuPreview:
                 Close();
+                break;
+            case nameof(MainViewModel.IsQuickMenu):
+                _lastSidebarFocus = null;
+                SetEditingVolume(false);
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (_closing || !ViewModel.IsSessionMenuOpen || ViewModel.IsSessionTourOpen || ViewModel.IsSessionPickerOpen) return;
+                    RowsScroller.ChangeView(null, 0, null, true);
+                    FirstRow.Focus(FocusState.Keyboard);
+                });
                 break;
             case nameof(MainViewModel.SessionTourIndex):
                 ShowTourStop();

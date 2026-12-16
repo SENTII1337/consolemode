@@ -53,11 +53,20 @@ public partial class MainViewModel
         using var load = _switcherLoad = new CancellationTokenSource();
         try
         {
-            var windows = await Task.Run(WindowSwitcher.List);
+            var quick = IsQuickMenu;
+            var custom = quick ? _customApps.Select(app => CustomApp.CleanPath(app.Path)).ToArray() : [];
+            var current = Engine.State.RunningGame;
+            var windows = await Task.Run(() =>
+            {
+                var open = WindowSwitcher.List();
+                if (!quick || open.Count == 0) return open;
+                var installed = SteamLibrary.Read(Path.GetDirectoryName(SteamSession.FindSteamExe()), load.Token);
+                return GameWindowRules.Select(open, installed, custom, current);
+            }, load.Token);
             if (load.IsCancellationRequested) return;
             SwitcherWindows.Clear();
             foreach (var window in windows) SwitcherWindows.Add(new SwitchWindowItem(window));
-            SessionWindowsText = LocalizationService.Get("SessionWindowsCount", windows.Count);
+            SessionWindowsText = LocalizationService.Get(quick ? "MenuGameCount" : "SessionWindowsCount", windows.Count);
             OnPropertyChanged(nameof(SwitcherIsEmpty));
 
             // Only the UI continuations advance the cursor and create WinUI objects.
@@ -104,7 +113,7 @@ public partial class MainViewModel
     /// <summary>X on a card: ask the window to close, then drop its card once it is gone.</summary>
     public async Task CloseSwitcherWindowAsync(SwitchWindowItem item)
     {
-        if (!IsCurrentMenu(_sessionMenu) || IsSessionMenuBusy || !SwitcherWindows.Contains(item)) return;
+        if (IsQuickMenu || !IsCurrentMenu(_sessionMenu) || IsSessionMenuBusy || !SwitcherWindows.Contains(item)) return;
         SessionNotice = "";
         if (!WindowSwitcher.RequestClose(item.Window))
         {

@@ -1,4 +1,9 @@
 {
+  "MenuQuickSettings": "Quick settings",
+  "MenuAllSettings": "Full menu",
+  "MenuGames": "Running games",
+  "MenuNoGames": "No game windows recognized. The full menu lists all windows.",
+  "MenuGameCount": "Game windows · {0}",
   "LibraryTab": "Library",
   "LibrarySearch": "Search games",
   "LibraryRefresh": "Rescan installed games",

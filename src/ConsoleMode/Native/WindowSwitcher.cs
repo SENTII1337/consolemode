@@ -61,7 +61,8 @@ public static class WindowSwitcher
         }
     }
 
-    public static bool Activate(SwitchWindow saved) => saved.Matches(Read(saved.Handle)) && Activate(saved.Handle);
+    public static bool Activate(SwitchWindow saved) => saved.Matches(Read(saved.Handle)) && Activate(saved.Handle)
+        && GetForegroundWindow() == saved.Handle && saved.Matches(Read(saved.Handle));
 
     /// <summary>Brings a window to the front (restoring it if minimized), without leaving it topmost.</summary>
     public static bool Activate(nint hwnd)

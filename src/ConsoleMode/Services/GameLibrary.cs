@@ -4,7 +4,7 @@ using ConsoleMode.Models;
 namespace ConsoleMode.Services;
 
 internal sealed record LibraryGame(string Key, string Name, int AppId = 0, string? Manifest = null,
-    long LastPlayed = 0, Guid? PlayniteId = null, string? CustomId = null)
+    long LastPlayed = 0, Guid? PlayniteId = null, string? CustomId = null, string? InstallFolder = null)
 {
     internal string? LaunchUri => AppId > 0 ? $"steam://run/{AppId}"
         : PlayniteId is { } id && id != Guid.Empty ? $"playnite://playnite/start/{id:D}" : null;

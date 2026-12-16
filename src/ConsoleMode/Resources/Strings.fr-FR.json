@@ -1,4 +1,9 @@
 {
+  "MenuQuickSettings": "Réglages rapides",
+  "MenuAllSettings": "Menu complet",
+  "MenuGames": "Jeux en cours",
+  "MenuNoGames": "Aucune fenêtre de jeu reconnue. Le menu complet affiche toutes les fenêtres.",
+  "MenuGameCount": "Fenêtres de jeu · {0}",
   "LibraryTab": "Bibliothèque",
   "LibrarySearch": "Rechercher un jeu",
   "LibraryRefresh": "Rechercher les jeux installés",

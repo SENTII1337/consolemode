@@ -1,4 +1,9 @@
 {
+  "MenuQuickSettings": "Schnelleinstellungen",
+  "MenuAllSettings": "Vollständiges Menü",
+  "MenuGames": "Laufende Spiele",
+  "MenuNoGames": "Keine Spielfenster erkannt. Im vollständigen Menü findest du alle Fenster.",
+  "MenuGameCount": "Spielfenster · {0}",
   "LibraryTab": "Bibliothek",
   "LibrarySearch": "Spiele suchen",
   "LibraryRefresh": "Installierte Spiele erneut suchen",

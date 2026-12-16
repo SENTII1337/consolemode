@@ -1,4 +1,9 @@
 {
+  "MenuQuickSettings": "Szybkie ustawienia",
+  "MenuAllSettings": "Pełne menu",
+  "MenuGames": "Uruchomione gry",
+  "MenuNoGames": "Nie rozpoznano okien gier. Wszystkie okna znajdziesz w pełnym menu.",
+  "MenuGameCount": "Okna gier · {0}",
   "LibraryTab": "Biblioteka",
   "LibrarySearch": "Szukaj gier",
   "LibraryRefresh": "Wyszukaj ponownie zainstalowane gry",

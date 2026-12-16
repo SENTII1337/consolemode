@@ -1,4 +1,9 @@
 {
+  "MenuQuickSettings": "Быстрые настройки",
+  "MenuAllSettings": "Полное меню",
+  "MenuGames": "Запущенные игры",
+  "MenuNoGames": "Окна игр не распознаны. Все окна доступны в полном меню.",
+  "MenuGameCount": "Окна игр · {0}",
   "LibraryTab": "Библиотека",
   "LibrarySearch": "Поиск игр",
   "LibraryRefresh": "Обновить список установленных игр",
