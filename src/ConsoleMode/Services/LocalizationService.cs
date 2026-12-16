@@ -123,6 +123,8 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string StartPageTitle => LocalizationService.Get(nameof(StartPageTitle));
     public string StartPageHelp => LocalizationService.Get(nameof(StartPageHelp));
     public string FindSetting => LocalizationService.Get(nameof(FindSetting));
+    public string PowerPlanTitle => LocalizationService.Get(nameof(PowerPlanTitle));
+    public string PowerPlanHelp => LocalizationService.Get(nameof(PowerPlanHelp));
     public string SetupCheckTitle => LocalizationService.Get(nameof(SetupCheckTitle));
     public string RestoreSetup => LocalizationService.Get(nameof(RestoreSetup));
     public string SettingsLoading => LocalizationService.Get(nameof(SettingsLoading));

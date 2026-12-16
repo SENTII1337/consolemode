@@ -1,4 +1,8 @@
 {
+  "PowerPlanTitle": "Session power plan",
+  "PowerPlanHelp": "Experimental. Choose an existing Windows plan for this session. A later manual choice takes priority.",
+  "PowerPlanSkipped": "Windows could not confirm the requested power plan. The session can continue.",
+  "PowerPlanPending": "Check the active power plan in Windows, then use “{0}” to retry.",
   "EmergencyKey": "Restore desktop · {0}",
   "EmergencyKeyUnavailable": "Hotkey unavailable. Use “{0}” in the tray.",
   "FindSetting": "Search settings",

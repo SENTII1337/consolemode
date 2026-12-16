@@ -1,4 +1,8 @@
 {
+  "PowerPlanTitle": "Mode d’alimentation de la session",
+  "PowerPlanHelp": "Expérimental. Choisissez un mode Windows existant pour cette session. Un changement manuel ultérieur sera conservé.",
+  "PowerPlanSkipped": "Windows n’a pas pu confirmer le mode d’alimentation choisi. La session peut continuer.",
+  "PowerPlanPending": "Vérifiez le mode d’alimentation actif dans Windows, puis sélectionnez « {0} » pour réessayer.",
   "EmergencyKey": "Rétablir le bureau · {0}",
   "EmergencyKeyUnavailable": "Raccourci indisponible. Choisissez « {0} » dans la zone de notification.",
   "FindSetting": "Rechercher un réglage",

@@ -122,6 +122,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Alterar HDR ou VRR depois de confirmar a mesma tela e frequência. A primeira sessão com a nova escolha solicita confirmação. Expirar o prazo e conferir o retorno.
 - [ ] Iniciar pelo atalho com a janela oculta. Confirmar que o botão Cancelar não exibe nem ativa a janela principal.
 
+## Plano de energia da sessão (experimental, opcional)
+
+- [ ] Anotar o plano ativo com `powercfg /getactivescheme`. Atualizar com uma configuração antiga e abrir Sistema → Desempenho. Confirmar que o padrão não altera o plano ao iniciar e ao voltar.
+- [ ] Em um PC de teste com dois ou mais planos existentes, escolher um plano diferente. Conferir a troca após confirmar a imagem e a volta ao plano anotado ao encerrar pelo menu e pelo atalho de emergência.
+- [ ] Durante a sessão, mudar manualmente para um terceiro plano no Windows. Voltar à mesa e conferir que o Console Mode não desfez a escolha.
+- [ ] Encerrar o processo de teste com o plano temporário em uso. Reabrir a mesma cópia e conferir a restauração. Quando o plano original estiver inacessível, conferir o aviso e a nova tentativa, sem bloquear a recuperação das telas.
+- [ ] Em uma máquina com um só plano ou onde a política não permite trocá-lo, confirmar que a sessão continua. Escolher “Não alterar” para limpar uma seleção antiga indisponível. Nenhum plano deve ser criado, editado ou apagado.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

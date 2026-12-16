@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Pick an existing Windows power plan for a session in System → Performance (experimental, off by default). Recovery preserves later manual selections. (PR pending)
+
 - The preparation screen accepts Back on the controller and Escape. The emergency restore hint reflects whether Windows registered Ctrl+Alt+Shift+R. The first session after a change to HDR or VRR also asks for picture confirmation. (PR pending)
 
 - Open search with X or Square, or Ctrl+F, in System or Library. The on-screen keyboard supports Latin and Cyrillic. Choosing a settings result moves focus to the control. (PR pending)

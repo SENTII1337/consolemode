@@ -1,4 +1,8 @@
 {
+  "PowerPlanTitle": "Plano de energia da sessão",
+  "PowerPlanHelp": "Experimental. Escolha um plano do Windows para a sessão. Se você mudar o plano depois, sua escolha será mantida.",
+  "PowerPlanSkipped": "O Windows não confirmou o plano de energia escolhido. A sessão pode continuar.",
+  "PowerPlanPending": "Confira o plano de energia ativo no Windows e use “{0}” para tentar de novo.",
   "EmergencyKey": "Restaurar a mesa · {0}",
   "EmergencyKeyUnavailable": "Atalho indisponível. Use “{0}” na bandeja.",
   "FindSetting": "Buscar nos ajustes",

@@ -37,7 +37,7 @@ public partial class MainViewModel
             DetectController();
             _ = RetryMissingDisplaysAsync();
         }
-        if (value && IsSystemTab && SystemCategory == 4) _ = RefreshRtssAsync();
+        if (value && IsSystemTab && SystemCategory == 4) RefreshPerformanceSettings();
     }
 
     /// <summary>A session started or ended: what the menu turned on for the pointer goes back to off.</summary>

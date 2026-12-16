@@ -21,6 +21,8 @@ public sealed partial class ConsoleEngine
     public TvControlService Tv { get; } = new();
     public Rdr2DisplayService Rdr2 { get; } = new();
     public FocusModeService FocusMode { get; } = new();
+    internal PowerPlanSession PowerPlan { get; } = new(Path.Combine(AppPaths.DataDir, "power-plan.json"),
+        PowerSchemes.Read, PowerSchemes.SwitchIfCurrent, ex => AppLog.Write($"evento=energia falha={ex.GetType().Name}"));
     private SessionRecovery? _recovery;
     private SessionJournal? _journal;
     private SessionRecovery Recovery => _recovery ??= new SessionRecovery(AppPaths.SessionJournalFile,
@@ -304,6 +306,9 @@ public sealed partial class ConsoleEngine
         }
 
         token.ThrowIfCancellationRequested();
+        PowerPlan.Begin(config.SessionPowerPlan);
+        if (PowerPlan.Skipped) AppLog.Write("evento=energia acao=alteracao_nao_confirmada");
+        token.ThrowIfCancellationRequested();
         Rtss.BeginOverlay(config.FpsOverlay, config.FpsOverlayLayout, config.LowResourceMode);
 
         if (config.FocusModeEnabled) OnUi(() => FocusMode.Prepare());
@@ -517,6 +522,7 @@ public sealed partial class ConsoleEngine
                 _ = RestoreDesktopIconsLaterAsync(icons);
             steps.Run("ponteiro", ReturnPointer);
             steps.Run("RTSS", () => Rtss.Restore(State));
+            steps.Run("plano de energia", PowerPlan.Restore);
             Monitors.ClearCache();
             Audio.ClearCache();
             if (State.Tv is { IsEnabled: true, HasRestoreStep: true } tv)
@@ -722,6 +728,7 @@ public sealed partial class ConsoleEngine
             steps.Run("HDR", () => Video.RestoreHdr(State));
             steps.Run("VRR", Video.RestoreVrr);
             steps.Run("RTSS", () => Rtss.Restore(State));
+            steps.Run("plano de energia", PowerPlan.Restore);
             if (!automatic)
             {
                 steps.Run("cortinas", () => CleanupOnUi(BlackCurtain.Close));

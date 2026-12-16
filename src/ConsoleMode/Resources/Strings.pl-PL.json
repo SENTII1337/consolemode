@@ -1,4 +1,8 @@
 {
+  "PowerPlanTitle": "Plan zasilania sesji",
+  "PowerPlanHelp": "Eksperymentalne. Wybierz dostępny plan Windows na czas sesji. Późniejszy ręczny wybór będzie miał pierwszeństwo.",
+  "PowerPlanSkipped": "Windows nie potwierdził wybranego planu zasilania. Możesz kontynuować sesję.",
+  "PowerPlanPending": "Sprawdź aktywny plan zasilania w systemie Windows i wybierz „{0}”, aby spróbować ponownie.",
   "EmergencyKey": "Przywróć pulpit · {0}",
   "EmergencyKeyUnavailable": "Skrót niedostępny. W zasobniku wybierz „{0}”.",
   "FindSetting": "Szukaj w ustawieniach",

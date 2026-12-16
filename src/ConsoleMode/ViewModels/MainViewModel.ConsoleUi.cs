@@ -267,6 +267,9 @@ public partial class MainViewModel
         }
         var (title, options, selected) = key switch
         {
+            "powerplan" when CanChoosePowerPlan => (LocalizationService.Get("PowerPlanTitle"),
+                _powerPlans.Select(plan => (plan.Name, plan.Id.ToString("D"))).Prepend((LocalizationService.Get("DisplayNoChange"), "")),
+                _loadedConfig.SessionPowerPlan ?? ""),
             "startpage" => (LocalizationService.Get("StartPageTitle"),
                 new[] { "home", "library", "favorites" }.Select(page => (PageTitle(page), page)), _loadedConfig.Library.StartPage),
             "launch" => (LocalizationService.Get("LaunchCard"), LaunchOptions.Select(o => (o.Text, o.Value)), SelectedLaunch?.Value),
@@ -310,6 +313,7 @@ public partial class MainViewModel
         if (item is null || !IsPickerOpen || !PickerOptions.Any(row => ReferenceEquals(row, item))) return;
         switch (_pickerKey)
         {
+            case "powerplan": SavePowerPlan(item.Value); break;
             case "startpage": SaveStartPage(item.Value); break;
             case "launch": SelectedLaunch = LaunchOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedLaunch; break;
             case "audio": SelectedAudio = AudioOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedAudio; break;

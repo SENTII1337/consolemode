@@ -44,7 +44,7 @@ public partial class MainViewModel : ObservableObject
     private AppConfig _loadedConfig => _currentConfig.Settings;
     internal string SavedFullscreenMode => _loadedConfig.FullscreenMode;
     internal bool RestorePending => !IsConsoleActive && !IsRestoring &&
-        (Engine.DesktopRestorePending || Engine.DisplayTrialPending || Engine.Video.RestorePending || Engine.Rtss.RestorePending
+        (Engine.DesktopRestorePending || Engine.DisplayTrialPending || Engine.Video.RestorePending || Engine.Rtss.RestorePending || Engine.PowerPlan.Pending
             || Engine.RestoreHadErrors || Engine.FocusMode.LastErrorKey == "FocusModeRestoreFailed");
     public bool CanEmergencyRestore => !IsRestoring && (IsStarting || IsConsoleActive || RestorePending);
     public bool ShowRecoveryAction => CanEmergencyRestore && !IsConsoleActive;
@@ -237,6 +237,7 @@ public partial class MainViewModel : ObservableObject
         RefreshControllerWakeText();
         RefreshGameProfileTexts();
         OnPropertyChanged(nameof(StartPageText));
+        NotifyPowerPlan();
         OnPropertyChanged(nameof(EmergencyHint));
         if (IsLibraryTab) FilterLibrary(reset: false);
         RefreshConsoleTexts();
@@ -490,6 +491,7 @@ public partial class MainViewModel : ObservableObject
         {
             _currentConfig = data.Read;
             OnPropertyChanged(nameof(StartPageText));
+            NotifyPowerPlan();
             var config = _loadedConfig;
             if (!string.IsNullOrWhiteSpace(config.AppLanguage)) LocalizationService.SetLanguage(config.AppLanguage);
             _playnite = data.Playnite;
@@ -892,6 +894,8 @@ public partial class MainViewModel : ObservableObject
             }
             if (Engine.FocusMode.LastErrorKey is { } focusWarning)
                 SetStatus(LocalizationService.Get(focusWarning), InfoBarSeverity.Warning);
+            else if (Engine.PowerPlan.Skipped)
+                SetStatus(LocalizationService.Get("PowerPlanSkipped"), InfoBarSeverity.Warning);
         }
         catch (Exception) when (token.IsCancellationRequested)
         {
@@ -1059,6 +1063,7 @@ public partial class MainViewModel : ObservableObject
         var message = Engine.DesktopRestorePending
             ? LocalizationService.Get("DesktopRestorePending", LocalizationService.Get("RestoreSetup"))
             : Engine.DisplayTrialPending || Engine.Video.RestorePending ? LocalizationService.Get("VideoRestorePending", LocalizationService.Get("RestoreSetup"))
+            : Engine.PowerPlan.Pending ? LocalizationService.Get("PowerPlanPending", LocalizationService.Get("RestoreSetup"))
             : Engine.Rtss.RestorePending ? LocalizationService.Get("RtssRestorePending")
             : Engine.FocusMode.LastErrorKey is { } key ? LocalizationService.Get(key)
             : Engine.RestoreHadErrors ? LocalizationService.Get("PartialRestore")
@@ -1251,6 +1256,7 @@ public partial class MainViewModel : ObservableObject
             HdrEnable = HdrEnable,
             VrrEnable = VrrEnable,
             LowResourceMode = LowResourceMode,
+            SessionPowerPlan = _loadedConfig.SessionPowerPlan,
             FocusModeEnabled = FocusModeEnabled,
             Rdr2DisplaySyncEnabled = Rdr2DisplaySyncEnabled,
             ConsoleTourDone = _loadedConfig.ConsoleTourDone,

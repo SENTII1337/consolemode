@@ -1,4 +1,8 @@
 {
+  "PowerPlanTitle": "Energiesparplan für die Sitzung",
+  "PowerPlanHelp": "Experimentell. Wähle für diese Sitzung einen vorhandenen Windows-Energiesparplan. Eine spätere manuelle Auswahl hat Vorrang.",
+  "PowerPlanSkipped": "Windows konnte den gewählten Energiesparplan nicht bestätigen. Die Sitzung kann fortgesetzt werden.",
+  "PowerPlanPending": "Prüfe den aktiven Energiesparplan in Windows und versuche es mit „{0}“ erneut.",
   "EmergencyKey": "Desktop wiederherstellen · {0}",
   "EmergencyKeyUnavailable": "Tastenkürzel nicht verfügbar. Im Infobereich „{0}“ wählen.",
   "FindSetting": "Einstellungen suchen",

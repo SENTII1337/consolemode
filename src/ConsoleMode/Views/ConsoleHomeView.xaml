@@ -938,6 +938,14 @@
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.LowResourceMode), Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="powerplan"
+                                                IsEnabled="{x:Bind ViewModel.CanChoosePowerPlan, Mode=OneWay}"
+                                                AutomationProperties.HelpText="{x:Bind ViewModel.Texts.PowerPlanHelp, Mode=OneWay}">
+                                            <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.PowerPlanTitle, Mode=OneWay}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.PowerPlanText, Mode=OneWay}"/>
+                                            </Grid>
+                                        </Button>
                                         <StackPanel Spacing="6" Margin="14,12">
                                             <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.RtssTitle, Mode=OneWay}"/>
                                             <TextBlock Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.RtssStatusText, Mode=OneWay}" AutomationProperties.LiveSetting="Polite"/>
