@@ -17,6 +17,28 @@ Jeśli za każdym razem korzystasz z tego samego launchera, możesz wybrać jego
 
 Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Console Mode lub ponów próbę uruchomienia sesji z zasobnika albo padem. Aplikacja sprawdzi pustą listę jeszcze raz i zachowa wybrany telewizor. Pełną listę nadal możesz odświeżyć w ustawieniach.
 
+## Od biblioteki do uruchomionej gry
+
+Te funkcje są dostępne w wersji rozwojowej. W **System → Aplikacja → Strona startowa** wybierz **Start**, **Biblioteka** lub **Tylko ulubione**. Konfiguracja i odzyskiwanie mają pierwszeństwo. Domyślny launcher, start do zasobnika i skróty pada działają jak wcześniej.
+
+1. Otwórz kartę **Biblioteka** przyciskiem naramiennym. Aplikacja czyta lokalne manifesty Steam, wyświetla sześć gier na stronie i przechowuje w pamięci do 12 okładek. Po przeniesieniu lub usunięciu gry odśwież listę. Brak okładki nie blokuje uruchomienia.
+2. Wybierz **Dodaj grę (.exe, .url)**, aby dodać zaufany program lub skrót Steam albo [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). Import odczytuje identyfikator gry, pomija ikonę i odrzuca dodatkowe polecenia. Po przekazaniu żądania do Playnite stan gry pozostaje nieznany.
+3. Naciśnij **X / □** lub **Ctrl+F**, aby wyszukać grę klawiaturą ekranową. Na karcie **System** wybór wyniku przeniesie fokus do ustawienia. Gwiazdka i **☰ / Options** zmieniają oznaczenie ulubionej gry. Możesz sortować według nazwy, ostatniej aktywności lub ulubionych.
+4. Wybierz grę przyciskiem **A / ✕**. Przy pierwszym uruchomieniu może pojawić się prośba o potwierdzenie obrazu. W przypadku Steam zaczekaj na informację o działaniu gry. Brak potwierdzenia może oznaczać, że gra wciąż się uruchamia. Gdy launcher przestanie odpowiadać, skorzystaj z menu sesji lub zasobnika.
+
+### Ustawienia gry i historia lokalna
+
+Wybierz koło zębate na kafelku gry Steam lub programu. Opcja **Dziedzicz z sesji** pozostawia wybrane pole pod kontrolą ustawień sesji. **Resetuj** czyści formularz. Zapisz zmiany, aby zastosować je przy kolejnych uruchomieniach. Zależnie od sprzętu i gry ustawisz rozdzielczość, odświeżanie, HDR, wyjście dźwięku i limit RTSS. Gdy launcher uruchamia inny proces, mogą być dostępne tylko argumenty. Obowiązują przy uruchamianiu z biblioteki i zastępują standardowe argumenty programu. Są zapisywane jawnym tekstem, więc pomiń hasła i tokeny. [Gra Steam musi obsługiwać argumenty](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+
+W **Biblioteka → Historia gry** włącz zapis i zatwierdź. Domyślnie jest wyłączony. Na komputerze zostaje do 100 zakończonych sesji. Czas obejmuje tylko okresy potwierdzonego działania gry. Średnie obciążenie CPU i GPU całego komputera pojawia się, gdy nakładka RTSS dostarczy pomiary. Wyłączenie zapisu zachowuje wcześniejsze wpisy. Możesz usunąć jeden wpis lub wyczyścić całość. Historia Steam pozostanie bez zmian.
+
+### Szybkie ustawienia i odzyskiwanie
+
+- W otwartym menu sesji naciśnij **LB / RB**, **L1 / R1** lub **F2**, aby wyświetlić **Szybkie ustawienia**. Dostępne opcje zależą od sprzętu i obejmują wyjście audio, głośność, HDR, rozdzielczość, odświeżanie, limit FPS i stan baterii pada. Wybór rozpoznanej gry przenosi do jej okna. Pełne menu pokazuje także inne okna. **B / ○** lub **Esc** cofa o jeden poziom. Powrót do gry wymaga działającego procesu.
+- W teście pada naciśnij przycisk, aby rozpoznać aktywne urządzenie. Sprawdź konflikty skrótów. Niektóre pady nie zgłaszają baterii ani rodzaju połączenia. Po ponownym podłączeniu puść przyciski przed użyciem skrótu.
+- W **System → Dodatkowe opcje** znajdziesz **Plan zasilania sesji**. Ta eksperymentalna opcja jest domyślnie wyłączona i pozwala tymczasowo wybrać istniejący plan Windows. Późniejszy ręczny wybór planu lub limitu w RTSS ma pierwszeństwo przy przywracaniu.
+- Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Awaryjny powrót uruchamia **Ctrl+Alt+Shift+R**. Jeśli skrót jest zajęty, wybierz **Przywróć konfigurację** w zasobniku. Podłącz brakujące ekrany i w razie potrzeby ponów próbę. W **System → Skrót, pomoc i dane** wybierz **Zapisz diagnostykę w pliku tekstowym**. Raport zawiera do 50 ostatnich wierszy dziennika. Aplikacja maskuje rozpoznane sekrety i nazwy profili Windows w ścieżkach. Raport pozostaje na komputerze. Przejrzyj go przed udostępnieniem.
+
 ## Sterowanie telewizorem
 
 ### Samsung Tizen
@@ -30,7 +52,11 @@ Podłącz komputer bezpośrednio do wejścia HDMI telewizora. Przez HDMI płyną
 
 Przy starcie sesji aplikacja wysyła Wake-on-LAN, prosi telewizor o włączenie i czeka na potwierdzenie. Dopiero wtedy wybiera wykryty port i sprawdza odpowiedź TV. Jeśli po zmianie adresu IP kilka urządzeń pasuje do zapisu, ponownie wybierz telewizor w ustawieniach.
 
-**Tylko wybudzanie** przydaje się, gdy TV nie obsługuje wyboru HDMI przez sieć. Zostaw MAC i wyczyść adres IP. W tym trybie udany test potwierdza wysłanie pakietu. Wybierz wejście pilotem. Po powrocie na PC Samsung pozostaje włączony.
+**Tylko wybudzanie** przydaje się, gdy TV nie obsługuje wyboru HDMI przez sieć. Zostaw MAC i wyczyść adres IP. W tym trybie udany test potwierdza wysłanie pakietu. Wybierz wejście pilotem. Przy samym wybudzaniu Samsung po powrocie na PC pozostaje włączony.
+
+Dla rozpoznanego telewizora ustaw **Liczba prób wybudzenia** w zakresie 1–5 wysyłek Wake-on-LAN. **Czas na potwierdzenie każdego etapu** może być automatyczny lub wynosić 5–60 sekund osobno dla stanu zasilania i wejścia. Gdy brakuje danych EDID, opcja **Wejście komputera w tym TV** pozwala wybrać HDMI 1–4. Uruchom test TV i odczytaj ostatni zgłoszony etap. Samo wysłanie pakietu nie potwierdza obrazu.
+
+**Czuwanie po potwierdzonym wybudzeniu** jest eksperymentalne i domyślnie wyłączone. Telewizor musi zgłosić stan wyłączenia, potwierdzić polecenie włączenia z tej sesji, a następnie zgłosić stan włączenia i potwierdzić HDMI. Po przywróceniu pulpitu na innym ekranie aplikacja ponownie sprawdza tożsamość TV, certyfikat i wejście. Test, samo Wake-on-LAN, wcześniej włączony TV, zmiana źródła lub odzyskiwanie po przerwaniu sesji pozostawią TV włączony. Sprawdź obsługę na swojej wersji oprogramowania Q77D.
 
 ### Google TV i Android TV
 
@@ -46,7 +72,7 @@ Przy zasłanianiu ekranów na czarno aplikacja sprawdza ich położenie po zmian
 
 | Cel | Co sprawdzić |
 | --- | --- |
-| 4K przy 120 Hz | Wybierz 3840 × 2160 i 120 Hz w **Rozdzielczość i odświeżanie**. Aplikacja akceptuje też odczyt 119 Hz. Jeśli Windows pozostanie przy 60 Hz, sesja zostanie cofnięta. Sprawdź kartę, przewód, wejście TV i dostępne tryby Windows. |
+| 4K przy 120 Hz | Wybierz 3840 × 2160 i 120 Hz tylko wtedy, gdy Windows i TV obsługują ten tryb. Przy dokładnych danych sterownika 59,94 i 60 Hz to osobne opcje. Starsze ustawienie 120 Hz z liczbą całkowitą może zaakceptować odczyt 119 Hz. Pozostanie przy 60 Hz oznacza nieudaną próbę. Potwierdź zmianę obrazu w ciągu 15 sekund. Po tym czasie aplikacja spróbuje ją cofnąć. Jeśli odzyskiwanie pozostaje w toku, podłącz pierwotny ekran. |
 | HDR | Włącz **HDR na ekranie do grania**. Sprawdź, czy Windows udostępnia HDR dla tego konkretnego ekranu. Po sesji aplikacja próbuje przywrócić poprzedni stan. |
 | VRR | Opcja **Zmienna częstotliwość odświeżania (VRR)** dotyczy ustawienia Windows. Sprawdź też możliwości TV i ustawienia sterownika karty, np. G-SYNC lub FreeSync. |
 | Dźwięk na TV | W **Wyjście dźwięku** wybierz urządzenie HDMI lub **Wyjście pojawiające się po podłączeniu (TV)**. Wybrane ręcznie wyjście pozostaje na liście także po odłączeniu. |

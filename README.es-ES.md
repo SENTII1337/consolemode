@@ -38,6 +38,14 @@ La primera apertura interactiva muestra un asistente de tres pasos: TV, pantalla
 
 La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamente con Windows en polaco o al elegirlo en el instalador, y también desde **Sistema → Aplicación → Idioma**. Ahora hay siete idiomas disponibles.
 
+## Jugar con mando en esta versión en desarrollo
+
+- Abre **Biblioteca** entre **Inicio** y **Sesión**. Explora los juegos instalados de Steam, añade un EXE local o importa un acceso directo `.url` de Steam o Playnite. Pulsa **X / □** o **Ctrl+F** para buscar juegos y ajustes. Marca favoritos con **☰ / Options**.
+- En el menú de sesión, pulsa **LB / RB**, **L1 / R1** o **F2** para abrir **Ajustes rápidos**. Elige un juego en ejecución para volver a su ventana. Edita el perfil desde el engranaje de la ficha del juego.
+- Cancela la preparación con **B / ○** o **Esc**. Para recuperar el escritorio, pulsa **Ctrl+Alt+Mayús+R** si está disponible o elige **Restaurar pantallas** en la bandeja.
+
+La [guía de uso y recuperación](docs/GUIDE.es-ES.md) explica el historial local, el cambio de plan de energía y el reposo experimental de Samsung. Las tres opciones están desactivadas de forma predeterminada.
+
 ## Samsung Tizen
 
 1. Para la primera configuración, enciende la TV y conecta el PC y la TV a la misma red local. En la TV activa **Encender con dispositivo móvil (Power On with Mobile)** e **IP Remote**, en Ajustes → Todos los ajustes → Conexión → Red → Configuración para expertos (los nombres pueden variar).
@@ -47,7 +55,7 @@ La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamen
 
 Al iniciar otra sesión, la aplicación envía Wake-on-LAN, solicita el encendido por IP Remote, espera su confirmación y selecciona el HDMI detectado. **La imagen y el audio van por el cable HDMI; la red local solo controla la TV.** El puerto se obtiene de los datos EDID en conexiones directas a HDMI 1–4; receptores, adaptadores o datos ausentes pueden impedir la detección.
 
-La compatibilidad depende de las funciones locales que ofrezcan el modelo y su firmware. El protocolo se ha comprobado con una **Samsung Q77D**; no se garantiza que todos los modelos Tizen permitan buscar, encender y seleccionar HDMI. Si falla la preparación, se conservan los monitores del escritorio o se restauran si ya se habían cambiado. **Este fork no apaga la Samsung al volver al PC.** [Configuración y límites](docs/GUIDE.es-ES.md#control-de-la-tv).
+La compatibilidad depende de las funciones locales que ofrezcan el modelo y su firmware. El protocolo se ha comprobado con una **Samsung Q77D**; no se garantiza que todos los modelos Tizen permitan buscar, encender y seleccionar HDMI. Si falla la preparación, se conservan los monitores del escritorio o se restauran si ya se habían cambiado. En **Sistema → TV** puedes ajustar los intentos, el tiempo de confirmación y la entrada HDMI de cada TV. El reposo experimental exige que esta sesión haya encendido esa TV, confirmado la entrada y restaurado el escritorio en otra pantalla. [Configuración y límites](docs/GUIDE.es-ES.md#control-de-la-tv).
 
 ## Cómo funciona
 

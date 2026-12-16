@@ -10,6 +10,28 @@ Home shows your assigned controller shortcuts; select a card to edit it. Check s
 
 If Windows reported no displays while the PC was locked, bring Console Mode to the foreground or try starting a session again from the tray or a controller. The app rechecks an empty list on demand and keeps your saved TV selection. You can still refresh the full list in settings.
 
+## From the library to a running game
+
+These controls are in the development build. Under **System → App → Opening page**, choose **Home**, **Library** or **Only favorites**. Setup and recovery take priority. Your direct launcher, tray startup and controller shortcuts keep their existing actions.
+
+1. Open **Library** with a shoulder button. The app reads local Steam manifests and displays six games at a time. It keeps up to 12 decoded covers in memory. Refresh after moving or removing a game. Missing artwork doesn't prevent launch.
+2. Use **Add game (.exe, .url)** for a trusted executable or a Steam or [Playnite shortcut](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). The importer reads the game ID from the shortcut. It ignores icons and rejects custom commands. Playnite handles the request and its game status remains unknown.
+3. Press **X / □** or **Ctrl+F** to search with the on-screen keyboard. In **System**, choosing a search result moves focus to the setting. Use the star or **☰ / Options** on a game to mark a favorite. Sort by name, recent activity or favorites.
+4. Choose a tile with **A / ✕**. The first launch can ask you to confirm the picture. For Steam, wait for the running state. An unconfirmed launch may still be starting. Use the tray or session menu to return if the launcher stops responding.
+
+### Game settings and local history
+
+Use the gear on a Steam game or local program. Choose **Use session default** for each field you want to leave to the session. **Reset** clears the draft. Save to apply it to future launches. Depending on the target, you can select resolution, refresh rate, HDR, an audio output and an RTSS limit. A launcher that starts a different executable may offer only arguments. Launch arguments apply when starting that title from the library. They replace the program's usual arguments and are stored as plain text. Keep passwords and tokens out of them. [Steam games must support launch arguments](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+
+Under **Library → Play history**, enable recording and save. Recording starts off. It keeps up to 100 finished sessions on this PC and counts only confirmed intervals. System CPU and GPU averages appear when available from the RTSS overlay. Disabling recording keeps earlier entries. Delete one entry or clear all to remove them. Steam's own history is separate.
+
+### Quick settings and recovery
+
+- With the session menu open, use **LB / RB**, **L1 / R1** or **F2** for **Quick settings**. Available controls include output, volume, HDR, resolution, refresh rate, FPS cap and controller battery. Pick a recognized running game to focus its window. The full view also lists other windows. **B / ○** or **Esc** goes back one level. Returning to a game requires its process to still be running.
+- In the controller test, press a button to identify the active device and review shortcut conflicts. Some devices report neither battery nor connection type. After reconnecting, release the buttons before using a shortcut.
+- Under **System → Optional extras**, **Session power plan** temporarily selects an existing Windows plan. This experimental option is off by default. A later manual choice of plan or RTSS limit takes priority during recovery.
+- Cancel preparation with **B / ○** or **Esc**. For an emergency return use **Ctrl+Alt+Shift+R**. If Windows has reserved the shortcut, choose **Restore setup** from the tray. Reconnect missing displays and retry there. Under **System → Shortcut, help, and data** choose **Save diagnostics as a text file** to save a report with up to 50 log lines. Known credentials and Windows profile names in paths are masked. Review the report before sharing. It stays local.
+
 ## Open the menu first, then play on the TV
 
 1. Under **System → Controller**, assign the PS / Xbox button as the shortcut to open Console Mode. Set **Home button action → Open Console Mode menu** and enable **Short press of the PS / Xbox button** if you want a single press instead of holding.
@@ -123,7 +145,7 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 
 ## TV control
 
-System → **TV** can wake a supported TV and select the PC's HDMI input. **Don't control it** sends nothing. Before a session wakes the TV, Console Mode saves the desktop layout and audio defaults so it can undo changes Windows makes when HDMI connects. A Samsung setup failure cancels the start and triggers recovery. Samsung stays on. Android TV control is optional and a failure does not block the start. Android TV can also run a command and optionally enter standby once the desktop is restored.
+System → **TV** can wake a supported TV and select the PC's HDMI input. **Don't control it** sends nothing. Before a session wakes the TV, Console Mode saves the desktop layout and audio defaults so it can undo changes Windows makes when HDMI connects. A Samsung setup failure cancels the start and triggers recovery. By default, Samsung stays on. Android TV control is optional and a failure does not block the start. Android TV can also run a command and optionally enter standby once the desktop is restored.
 
 Most PC graphics cards cannot send HDMI-CEC, so these integrations use the local network. The image and audio still travel through the PC's HDMI cable.
 
@@ -140,11 +162,15 @@ On later starts, the app sends Wake-on-LAN, uses the saved pairing to request **
 
 If a sleeping TV disappears from Windows, its saved display and requested mode stay selected. With TV control enabled the app waits for that device to return when it wakes. Otherwise reconnect it and refresh settings and devices, or choose another display. A mode marked as saved still has to pass the Windows check.
 
-With an explicit session resolution and refresh rate, Windows must also report the requested mode before confirmation and launch. For 4K at 120 Hz, the app accepts 3840 × 2160 at 119 or 120 Hz. If Windows stays at 60 Hz, the session rolls back. Choose the current mode to keep the existing refresh rate or select a supported mode and try again.
+Choose 3840 × 2160 at 120 Hz only when Windows and the TV offer it. With precise driver data, 59.94 and 60 Hz are distinct. Older whole-number settings may accept a 119 Hz reading for 120 Hz. Staying at 60 Hz fails the 120 Hz check. Confirm a changed picture within 15 seconds or the app attempts to undo the change. Reconnect the original display if recovery is pending.
 
 For **wake only**, leave the Samsung TV address empty and keep its MAC filled in: only Wake-on-LAN is sent, and the test confirms sending rather than the TV's response. This does not select HDMI or put the TV in standby. The TV must remain connected to power. Models without the required IP Remote commands can use this mode if they support Wake-on-LAN.
 
 If DHCP changes the TV address, the app can search again and recover the same TV by its saved device identity or active MAC. It keeps the pairing across IP changes and does not silently substitute another TV. This recovery still needs checking on each network and TV model. Enter the TV’s private IPv4 address in dotted decimal form. If more than one device matches, select your TV again in settings before retrying.
+
+For each identified TV, **Wake-on-LAN attempts** sets 1–5 Wake-on-LAN rounds. **Power and HDMI timeout per step** offers automatic timing or 5–60 seconds for each power and input check. **PC input on this TV** lets you select HDMI 1–4 if EDID is missing. Test the TV and read the last reported step. Sending a packet alone cannot confirm the picture.
+
+**Standby after a verified wake** is experimental and off by default. It requires the TV to report off, acknowledge this session's power-on command, then report on and confirm HDMI. On return, the app checks the same identity, certificate and input after the desktop is restored on another screen. A test, a wake packet alone, a TV already on, a changed source or a recovery after interruption leaves it on. Check support on your Q77D and firmware before relying on this option.
 
 ### Google TV / Android TV
 

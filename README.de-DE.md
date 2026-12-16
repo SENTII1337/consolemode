@@ -38,6 +38,14 @@ Beim ersten interaktiven Öffnen führt ein Assistent durch drei Schritte: Ferns
 
 App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl im Installer wählt es automatisch aus; manuell geht es unter **System → App → Sprache**. Insgesamt stehen sieben Sprachen bereit.
 
+## Mit dem Controller spielen in dieser Entwicklungsversion
+
+- Öffne die **Bibliothek** zwischen **Startseite** und **Sitzung**. Dort findest du installierte Steam-Spiele und kannst lokale EXE-Dateien oder `.url`-Verknüpfungen von Steam und Playnite hinzufügen. Mit **X / □** oder **Strg+F** suchst du Spiele und Einstellungen. Mit **☰ / Options** markierst du Favoriten.
+- Drücke im Sitzungsmenü **LB / RB**, **L1 / R1** oder **F2** für die **Schnelleinstellungen**. Wähle ein laufendes Spiel, um zu seinem Fenster zurückzukehren. Über das Zahnrad auf der Spielkachel bearbeitest du das Profil.
+- Brich die Vorbereitung mit **B / ○** oder **Esc** ab. Mit **Strg+Alt+Umschalt+R** (falls verfügbar) oder **Konfiguration wiederherstellen** im Infobereich stellst du den Desktop wieder her.
+
+Die [Anleitung zur Bedienung und Wiederherstellung](docs/GUIDE.de-DE.md) erklärt den lokalen Spielverlauf, den Wechsel des Energiesparplans und den experimentellen Samsung-Standby. Alle drei Optionen sind standardmäßig aus.
+
 ## Samsung Tizen
 
 1. Schalte den Fernseher für die erste Einrichtung ein und verbinde PC und Fernseher mit demselben lokalen Netzwerk. Aktiviere am Fernseher **Mit Mobilgerät einschalten (Power On with Mobile)** und **IP Remote** unter Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen (Bezeichnungen können abweichen).
@@ -47,7 +55,7 @@ App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl
 
 Bei der nächsten Sitzung sendet die App Wake-on-LAN, fordert das Einschalten über IP Remote an, wartet auf die Bestätigung und wählt den erkannten HDMI-Eingang. **Bild und Ton laufen über das HDMI-Kabel; das lokale Netzwerk steuert nur den Fernseher.** Der Anschluss wird bei direkter Verbindung mit HDMI 1–4 aus den EDID-Anzeigedaten gelesen; Receiver, Adapter oder fehlende Daten können die Erkennung verhindern.
 
-Die Unterstützung hängt von den lokalen Funktionen des Modells und seiner Firmware ab. Das Protokoll wurde an einem **Samsung Q77D** geprüft; Suche, Einschalten und HDMI-Wahl sind nicht für jedes Tizen-Modell garantiert. Bei einem Fehler bleiben die Desktop-Bildschirme verfügbar oder werden nach bereits begonnenen Änderungen wiederhergestellt. **Dieser Fork schaltet den Samsung beim Zurückkehren zum PC nicht aus.** [Einrichtung und Grenzen](docs/GUIDE.de-DE.md#fernsehersteuerung).
+Die Unterstützung hängt von den lokalen Funktionen des Modells und seiner Firmware ab. Das Protokoll wurde an einem **Samsung Q77D** geprüft; Suche, Einschalten und HDMI-Wahl sind nicht für jedes Tizen-Modell garantiert. Bei einem Fehler bleiben die Desktop-Bildschirme verfügbar oder werden nach bereits begonnenen Änderungen wiederhergestellt. Unter **System → Fernseher** legst du Weckversuche, Wartezeit und HDMI-Eingang pro Gerät fest. Der experimentelle Standby setzt voraus, dass die Sitzung genau diesen Fernseher geweckt, den Eingang bestätigt und den Desktop auf einem anderen Bildschirm wiederhergestellt hat. [Einrichtung und Grenzen](docs/GUIDE.de-DE.md#fernsehersteuerung).
 
 ## So funktioniert es
 

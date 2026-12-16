@@ -10,6 +10,28 @@ Die Startseite zeigt deine zugewiesenen Controller-Tastenkombinationen; wähle e
 
 Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode in den Vordergrund oder starte die Sitzung erneut über den Infobereich oder den Controller. Die App prüft die leere Liste erneut und behält die Auswahl des Fernsehers bei. In den Einstellungen kannst du die gesamte Liste aktualisieren.
 
+## Von der Bibliothek ins Spiel
+
+In dieser Entwicklungsversion wählst du unter **System → App → Startseite** zwischen **Startseite**, **Bibliothek** und **Nur Favoriten**. Einrichtung und Wiederherstellung haben Vorrang. Direktstart, Start im Infobereich und Tastenkombinationen funktionieren wie bisher.
+
+1. Öffne die **Bibliothek** mit einer Schultertaste. Die App liest die lokalen Steam-Manifeste, zeigt sechs Spiele pro Seite und hält bis zu 12 Cover im Speicher. Aktualisiere die Liste nach einem Umzug oder einer Deinstallation. Spiele lassen sich auch ohne Cover starten.
+2. Mit **Spiel hinzufügen (.exe, .url)** fügst du eine vertrauenswürdige EXE oder eine Verknüpfung von Steam oder [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html) hinzu. Der Import liest die Spiel-ID, ignoriert das Symbol und verwirft zusätzliche Befehle. Nach der Übergabe an Playnite bleibt der Spielstatus unbekannt.
+3. **X / □** oder **Strg+F** öffnet die Suche mit Bildschirmtastatur. Unter **System** springt der Fokus zum gewählten Treffer. Markiere Favoriten mit dem Stern oder **☰ / Options** und sortiere nach Name, letzter Aktivität oder Favoriten.
+4. Wähle ein Spiel mit **A / ✕** und bestätige bei Bedarf das Bild. Steam braucht manchmal Zeit, um den Start zu bestätigen. Reagiert der Launcher nicht mehr, kehre über das Sitzungsmenü oder den Infobereich zurück.
+
+### Profile und lokaler Spielverlauf
+
+Über das Zahnrad eines Steam-Spiels oder lokalen Programms stellst du je nach Verfügbarkeit Auflösung, Bildwiederholrate, HDR, Audioausgang und RTSS-Limit ein. **Sitzungswert übernehmen** übernimmt den Sitzungswert für dieses Feld. **Zurücksetzen** leert den Entwurf. Speichere ihn für künftige Starts. Öffnet der Launcher einen anderen Prozess, sind eventuell nur Argumente verfügbar. Diese ersetzen beim Start über die Bibliothek die üblichen Programmargumente. Sie stehen im Klartext in den Einstellungen. Gib dort keine Kennwörter oder Schlüssel ein. [Das Steam-Spiel muss die Argumente unterstützen](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+
+Die Aufzeichnung ist zunächst aus. Aktiviere sie unter **Bibliothek → Spielverlauf** und speichere die Auswahl. Bis zu 100 abgeschlossene Sitzungen bleiben lokal gespeichert. Die App zählt nur bestätigte Spielzeit und zeigt die mittlere CPU- und GPU-Auslastung des Systems, wenn das RTSS-Overlay Messwerte liefert. Beim Abschalten bleiben vorhandene Daten erhalten. Du kannst einzelne oder alle Einträge löschen. Der Steam-Verlauf bleibt erhalten.
+
+### Schnelleinstellungen und Wiederherstellung
+
+- Im Sitzungsmenü öffnest du die **Schnelleinstellungen** mit **LB / RB**, **L1 / R1** oder **F2**. Je nach Gerät erscheinen Audioausgang, Lautstärke, HDR, Auflösung, Bildwiederholrate, FPS-Limit und Akkustand. Wähle ein erkanntes laufendes Spiel, um zu seinem Fenster zu wechseln. Die vollständige Ansicht zeigt weitere Fenster. **B / ○** oder **Esc** führt eine Ebene zurück. Der Spielprozess muss noch laufen.
+- Drücke im Controllertest eine Taste, um das aktive Gerät zu erkennen. Prüfe Konflikte der Tastenkombinationen. Akkustand und Verbindungsart sind teils unbekannt. Lass nach dem erneuten Verbinden die Tasten los, bevor du eine Kombination verwendest.
+- Unter **System → Optionale Extras** wählst du mit **Energiesparplan für die Sitzung** vorübergehend einen vorhandenen Windows-Plan. Diese experimentelle Funktion ist standardmäßig aus. Spätere manuelle Änderungen am Plan oder am RTSS-Limit bleiben erhalten.
+- **B / ○** oder **Esc** bricht die Vorbereitung ab. Nutze im Notfall **Strg+Alt+Umschalt+R**. Ist die Kombination belegt, wähle **Konfiguration wiederherstellen** im Infobereich. Verbinde fehlende Bildschirme wieder und versuche es erneut. Wähle unter **System → Tastenkombination, Hilfe und Daten** den Eintrag **Diagnose als Textdatei speichern**. Der lokale Bericht enthält bis zu 50 Protokollzeilen. Erkannte Zugangsdaten und Windows-Profilnamen in Pfaden werden ausgeblendet. Prüfe ihn vor der Weitergabe.
+
 ## Erst das Menü öffnen, dann auf dem Fernseher spielen
 
 1. Weise unter **System → Controller** die PS- / Xbox-Taste als Tastenkombination zum Öffnen von Console Mode zu. Wähle **Aktion der Home-Taste → Menü von Console Mode öffnen** und aktiviere für einen einfachen Druck **Kurzer Druck auf die PS- / Xbox-Taste**.
@@ -115,7 +137,7 @@ App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl
 
 ## Fernsehersteuerung
 
-Unter System → **Fernseher** kann die App einen unterstützten Fernseher aufwecken und den HDMI-Eingang des PCs wählen. **Nicht steuern** sendet nichts. Vor dem Aufwecken zu Sitzungsbeginn speichert Console Mode die Bildschirmanordnung und die Standard-Audioausgänge, um Änderungen von Windows beim HDMI-Anschluss rückgängig machen zu können. Schlägt die Vorbereitung eines Samsung-Fernsehers fehl, bricht der Start ab und die Wiederherstellung beginnt. Der Samsung-Fernseher bleibt eingeschaltet. Fehler bei der Android-TV-Steuerung blockieren den Start nicht. Android TV kann nach der Wiederherstellung des Desktops auch einen Befehl ausführen und in den Standby wechseln.
+Unter System → **Fernseher** kann die App einen unterstützten Fernseher aufwecken und den HDMI-Eingang des PCs wählen. **Nicht steuern** sendet nichts. Vor dem Aufwecken zu Sitzungsbeginn speichert Console Mode die Bildschirmanordnung und die Standard-Audioausgänge, um Änderungen von Windows beim HDMI-Anschluss rückgängig machen zu können. Schlägt die Vorbereitung eines Samsung-Fernsehers fehl, bricht der Start ab und die Wiederherstellung beginnt. Standardmäßig bleibt der Samsung-Fernseher eingeschaltet. Fehler bei der Android-TV-Steuerung blockieren den Start nicht. Android TV kann nach der Wiederherstellung des Desktops auch einen Befehl ausführen und in den Standby wechseln.
 
 Die meisten PC-Grafikkarten senden kein HDMI-CEC, deshalb verwenden diese Integrationen das lokale Netzwerk. Bild und Ton werden weiterhin über das HDMI-Kabel des PCs übertragen.
 
@@ -132,11 +154,15 @@ Beim nächsten Start sendet die App Wake-on-LAN, fordert über die gespeicherte 
 
 Verschwindet der Fernseher im Standby aus Windows, bleiben der gespeicherte Bildschirm und der gewählte Modus ausgewählt. Bei aktiver Fernsehersteuerung wartet die App beim Einschalten auf dasselbe Gerät. Andernfalls schließe es wieder an und aktualisiere Einstellungen und Geräte oder wähle einen anderen Bildschirm. Windows muss auch einen gespeicherten Modus bestätigen.
 
-Wenn du für die Sitzung eine Auflösung und Bildwiederholrate auswählst, muss Windows diesen Modus vor der Bestätigung und dem Start des Launchers melden. Bei 4K mit 120 Hz akzeptiert die App 3840 × 2160 mit 119 oder 120 Hz. Bleibt Windows bei 60 Hz, wird der vorherige Zustand wiederhergestellt. Wähle den aktuellen Modus, um die Bildwiederholrate beizubehalten, oder versuche es mit einem unterstützten Modus.
+Wähle 3840 × 2160 bei 120 Hz nur, wenn Windows und der Fernseher den Modus unterstützen. Mit genauen Treiberdaten sind 59,94 und 60 Hz getrennte Optionen. Bei älteren ganzzahligen Einstellungen für 120 Hz kann ein Messwert von 119 Hz ausreichen. Bleibt die Anzeige bei 60 Hz, scheitert der Test. Bestätige das Bild innerhalb von 15 Sekunden. Sonst versucht die App, die Änderung rückgängig zu machen. Schließe bei ausstehender Wiederherstellung den ursprünglichen Bildschirm wieder an.
 
 Für **nur Aufwecken** lässt du die Samsung-Adresse leer und behältst die MAC-Adresse: Es wird nur Wake-on-LAN gesendet; der Test bestätigt das Senden, nicht die Antwort des Fernsehers. Dieser Modus wählt kein HDMI und schaltet den Fernseher nicht in den Standby. Der Fernseher muss am Strom bleiben. Modelle ohne die nötigen IP-Remote-Befehle können diesen Modus verwenden, wenn sie Wake-on-LAN unterstützen.
 
 Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Fernseher anhand seiner gespeicherten Gerätekennung oder aktiven MAC-Adresse finden. Die Kopplung bleibt bei IP-Änderungen erhalten; ein anderer Fernseher wird nicht stillschweigend gewählt. Diese Wiederherstellung muss je Netzwerk und TV-Modell geprüft werden. Gib die private IPv4-Adresse des Fernsehers mit vier durch Punkte getrennten Zahlen ein. Bei mehreren Treffern wähle den Fernseher vor dem nächsten Versuch erneut in den Einstellungen aus.
+
+Wähle für jeden erkannten Fernseher unter **Aufweckversuche per Netzwerk** eine bis fünf Wake-on-LAN-Runden. Unter **Zeitlimit je Schritt für TV und HDMI** wählst du die automatische Wartezeit oder 5–60 Sekunden je Prüfung von Betriebszustand und Eingang. Fehlen EDID-Daten, wähle unter **PC-Eingang an diesem Fernseher** HDMI 1–4. Teste den Fernseher und prüfe den letzten gemeldeten Schritt. Ein gesendetes Paket allein bestätigt kein Bild.
+
+**Standby nach bestätigtem Aufwecken** ist experimentell und standardmäßig aus. Der Fernseher muss den ausgeschalteten Zustand melden, den Einschaltbefehl dieser Sitzung bestätigen, den eingeschalteten Zustand melden und HDMI bestätigen. Nach der Wiederherstellung des Desktops auf einem anderen Bildschirm prüft die App erneut Identität, Zertifikat und Eingang. Bei einem Test, reinem Wake-on-LAN, einem bereits eingeschalteten Gerät, einer anderen Quelle oder der Wiederherstellung nach einer Unterbrechung bleibt der Fernseher an. Prüfe die Unterstützung mit der Firmware deines Q77D.
 
 ### Google TV / Android TV
 

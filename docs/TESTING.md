@@ -128,7 +128,7 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 ## Plano de energia da sessão (experimental, opcional)
 
-- [ ] Anotar o plano ativo com `powercfg /getactivescheme`. Atualizar com uma configuração antiga e abrir Sistema → Desempenho. Confirmar que o padrão não altera o plano ao iniciar e ao voltar.
+- [ ] Anotar o plano ativo com `powercfg /getactivescheme`. Atualizar com uma configuração antiga e abrir Sistema → Extras opcionais. Confirmar que o padrão não altera o plano ao iniciar e ao voltar.
 - [ ] Em um PC de teste com dois ou mais planos existentes, escolher um plano diferente. Conferir a troca após confirmar a imagem e a volta ao plano anotado ao encerrar pelo menu e pelo atalho de emergência.
 - [ ] Durante a sessão, mudar manualmente para um terceiro plano no Windows. Voltar à mesa e conferir que o Console Mode não desfez a escolha.
 - [ ] Encerrar o processo de teste com o plano temporário em uso. Reabrir a mesma cópia e conferir a restauração. Quando o plano original estiver inacessível, conferir o aviso e a nova tentativa, sem bloquear a recuperação das telas.

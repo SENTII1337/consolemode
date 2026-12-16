@@ -41,6 +41,14 @@ W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez
 
 Konfigurator otworzysz ponownie w **System → Aplikacja → Pierwsza konfiguracja**. Język zmienisz w **System → Aplikacja → Język**. Aplikacja i instalator obsługują język polski; polski Windows lub wybór polskiego w instalatorze ustawia go automatycznie.
 
+## Granie padem w wersji rozwojowej
+
+- Otwórz **Biblioteka** między kartami **Start** i **Sesja**. Znajdziesz tam zainstalowane gry Steam. Możesz też dodać lokalny plik EXE lub skrót `.url` ze Steam albo Playnite. **X / □** lub **Ctrl+F** otwiera wyszukiwanie gier i ustawień. **☰ / Options** zmienia status ulubionej gry.
+- W menu sesji naciśnij **LB / RB**, **L1 / R1** lub **F2**, aby otworzyć **Szybkie ustawienia**. Wybierz uruchomioną grę, aby wrócić do jej okna. Profil gry zmienisz pod ikoną koła zębatego na kafelku w bibliotece.
+- Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Pulpit przywrócisz skrótem **Ctrl+Alt+Shift+R**, jeśli jest dostępny, albo opcją **Przywróć konfigurację** w zasobniku.
+
+[Poradnik obsługi i odzyskiwania](docs/GUIDE.pl-PL.md) opisuje również lokalną historię gry, zmianę planu zasilania oraz eksperymentalne czuwanie Samsunga. Wszystkie trzy funkcje są domyślnie wyłączone.
+
 ## Konfiguracja Samsung Tizen
 
 1. Na czas pierwszej konfiguracji **włącz telewizor pilotem**. Połącz komputer z TV przewodem **HDMI**, a oba urządzenia podłącz do tej samej sieci lokalnej.
@@ -55,7 +63,7 @@ Przy rozpoczynaniu sesji aplikacja wysyła Wake-on-LAN, żąda włączenia TV, c
 
 Jeśli router zmieni adres IP, aplikacja może ponownie odnaleźć zapisany telewizor na podstawie jego tożsamości lub MAC aktywnego połączenia i zachować parowanie. Nie zastępuje go automatycznie innym znalezionym TV.
 
-Do **samego wybudzania** możesz pozostawić MAC i usunąć IP telewizora. Wtedy aplikacja wysyła pakiet Wake-on-LAN, ale nie potwierdza włączenia ani nie wybiera HDMI. Automatyczne wyłączanie Samsunga po powrocie na PC nie jest zaimplementowane.
+Do **samego wybudzania** możesz pozostawić MAC i usunąć IP telewizora. Wtedy aplikacja wysyła pakiet Wake-on-LAN, ale nie potwierdza włączenia ani nie wybiera HDMI. W sekcji **System → Telewizor** ustawisz dla danego TV liczbę prób, czas oczekiwania na potwierdzenie i port HDMI. Eksperymentalne czuwanie wymaga potwierdzenia, że aplikacja w tej sesji wybudziła ten sam telewizor, wybrała jego wejście i przywróciła pulpit na innym ekranie.
 
 Obsługa zależy od funkcji sieciowych danego modelu i jego oprogramowania. Protokół sprawdzano z Samsungiem Q77D; nie oznacza to zgodności z każdym telewizorem Tizen. Nieudane przygotowanie TV lub niedostępny ekran do grania zatrzymują rozpoczęcie sesji i powodują przywrócenie wykonanych zmian. Więcej opisuje [poradnik sterowania telewizorem](docs/GUIDE.pl-PL.md#sterowanie-telewizorem).
 

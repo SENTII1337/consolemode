@@ -46,6 +46,14 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 
 **Polski** is available throughout the app and installer. Polish Windows or a Polish installer choice selects it automatically; you can also choose it under **System → App → Language**. The language picker includes all seven supported languages.
 
+## Playing with a controller in this development build
+
+- Open **Library** between **Home** and **Session**. Browse installed Steam games, add a local EXE or import a Steam or Playnite `.url`. Use **X / □** or **Ctrl+F** to search games and settings. Mark favorites with **☰ / Options**.
+- Open the session menu and press **LB / RB**, **L1 / R1** or **F2** for **Quick settings**. Pick a running game to return to its window. Use the gear on a library tile to edit the game's profile.
+- Cancel preparation with **B / ○** or **Esc**. To restore the desktop, press **Ctrl+Alt+Shift+R** if available or choose **Restore setup** in the tray.
+
+[Controller guide and recovery](docs/GUIDE.md) covers optional local play history, power plans and experimental Samsung standby. All three are off by default.
+
 ## Samsung Tizen setup
 
 1. Turn the TV on, connect the PC by **HDMI**, and put both devices on the same local network. On the TV, enable **Power On with Mobile** and **IP Remote** in **Settings → All Settings → Connection → Network → Expert Settings** (names may vary).
@@ -56,7 +64,7 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 
 The local network carries TV control commands; **picture and audio travel over HDMI**. Automatic input detection uses EDID for a direct connection to **HDMI 1–4**. Receivers, adapters or missing display data can prevent detection. Q77D protocol checks confirmed power-on and HDMI selection; compatibility with every Tizen model or firmware is not guaranteed. Failed TV preparation or an unavailable game display stops startup and restores any display changes.
 
-For **wake only**, keep the MAC and leave the Samsung TV address blank. This mode sends a wake signal without confirming the TV's response or selecting HDMI. Samsung power-off on return is not implemented. See the [complete TV guide](docs/GUIDE.md#tv-control).
+For **wake only**, keep the MAC and leave the Samsung TV address blank. This mode sends a wake signal without confirming the TV's response or selecting HDMI. Under **System → TV**, set wake attempts, confirmation time and an HDMI override per TV. Experimental standby requires proof that this session woke the same TV, selected its input and restored the desktop on another screen. See the [complete TV guide](docs/GUIDE.md#tv-control).
 
 If DHCP changes the TV address, the app can search again and recover the same TV by its saved device identity or active MAC. It keeps the pairing across IP changes and does not silently substitute another TV. This recovery still needs checking on each network and TV model.
 

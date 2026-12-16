@@ -46,6 +46,14 @@ Na primeira abertura interativa, um assistente de três etapas ajuda a escolher 
 
 **Polski** está disponível em todo o app e no instalador. O Windows em polonês ou a escolha desse idioma no instalador o seleciona automaticamente; também é possível escolher em **Sistema → App → Idioma**. O seletor oferece os sete idiomas compatíveis.
 
+## Jogar com o controle nesta versão em desenvolvimento
+
+- Abra **Biblioteca** entre **Início** e **Sessão**. Veja os jogos instalados pelo Steam, adicione um EXE local ou importe um atalho `.url` do Steam ou Playnite. Use **X / □** ou **Ctrl+F** para buscar jogos e ajustes. Marque favoritos com **☰ / Options**.
+- No menu da sessão, pressione **LB / RB**, **L1 / R1** ou **F2** para abrir **Ajustes rápidos**. Escolha um jogo em execução para voltar à janela dele. Edite o perfil na engrenagem do cartão do jogo na biblioteca.
+- Para cancelar a preparação, use **B / ○** ou **Esc**. Para recuperar a mesa, use **Ctrl+Alt+Shift+R** quando disponível ou escolha **Restaurar setup** na bandeja.
+
+O [guia de uso e recuperação](docs/GUIDE.pt-BR.md) explica o histórico local de partidas, a troca do plano de energia e o repouso experimental da Samsung. Os três vêm desativados.
+
 ## Configurar uma Samsung Tizen
 
 1. Ligue a TV, conecte o PC por **HDMI** e mantenha os dois na mesma rede local. Na TV, ative **Ligar com dispositivo móvel** e **IP Remote** em **Configurações → Todas as configurações → Conexão → Rede → Configurações avançadas** (os nomes podem variar).
@@ -56,7 +64,7 @@ Na primeira abertura interativa, um assistente de três etapas ajuda a escolher 
 
 A rede local leva os comandos de controle da TV; **imagem e áudio passam pelo HDMI**. A detecção de entrada usa o EDID numa conexão direta às portas **HDMI 1–4**. Receivers, adaptadores ou dados ausentes podem impedir a detecção. Testes do protocolo na Q77D confirmaram energia e seleção HDMI; não há garantia para todo modelo ou firmware Tizen. Falha na preparação da TV ou tela de jogo indisponível interrompe o início e restaura alterações nas telas.
 
-Para **somente ligar**, mantenha o MAC e deixe o endereço Samsung vazio. Esse modo envia o sinal sem confirmar a resposta da TV nem selecionar HDMI. Desligar a Samsung na volta não está implementado. Veja o [guia completo da TV](docs/GUIDE.pt-BR.md#controle-da-tv).
+Para **somente ligar**, mantenha o MAC e deixe o endereço Samsung vazio. Esse modo envia o sinal sem confirmar a resposta da TV nem selecionar HDMI. Em **Sistema → TV**, escolha por TV as tentativas, o tempo de confirmação e a entrada HDMI. O repouso experimental exige que a sessão tenha acordado a mesma TV, confirmado a entrada e restaurado a mesa em outra tela. Veja o [guia completo da TV](docs/GUIDE.pt-BR.md#controle-da-tv).
 
 Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a mesma TV pela identidade salva ou pelo MAC ativo. O pareamento continua válido após a mudança de IP, sem substituir silenciosamente por outra TV. Essa recuperação ainda precisa ser conferida em cada rede e modelo.
 

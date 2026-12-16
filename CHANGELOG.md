@@ -6,7 +6,7 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 - Ao mudar o limite de FPS, o aplicativo verifica os dois ajustes do RTSS. A volta ao perfil da sessão ou à mesa preserva alterações posteriores feitas no próprio RTSS, mesmo após reiniciar. (PR pendente)
 
-- Escolha um plano de energia do Windows para a sessão em Sistema → Desempenho (experimental, desativado por padrão). A restauração respeita mudanças manuais posteriores. (PR pendente)
+- Escolha um plano de energia do Windows para a sessão em Sistema → Extras opcionais (experimental, desativado por padrão). A restauração respeita mudanças manuais posteriores. (PR pendente)
 
 - A tela de preparação aceita Voltar no controle e Esc. A dica de recuperação indica se o Windows registrou Ctrl+Alt+Shift+R. A primeira sessão após mudar HDR ou VRR também pede confirmação da imagem. (PR pendente)
 

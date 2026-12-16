@@ -10,6 +10,28 @@ L’accueil affiche les raccourcis manette attribués ; sélectionnez une carte 
 
 Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez Console Mode au premier plan ou réessayez de lancer la session depuis la zone de notification ou avec la manette. L’application vérifie à nouveau la liste vide et conserve le téléviseur choisi. Vous pouvez aussi actualiser la liste complète dans les paramètres.
 
+## De la bibliothèque au jeu
+
+Dans cette version en développement, choisissez **Accueil**, **Bibliothèque** ou **Favoris uniquement** dans **Système → Application → Page d’accueil**. La configuration initiale et la récupération ont priorité. Le lancement direct, le démarrage dans la zone de notification et les raccourcis conservent leur fonction.
+
+1. Ouvrez **Bibliothèque** avec une gâchette supérieure. L’application lit les manifestes Steam locaux, présente six jeux par page et conserve jusqu’à 12 jaquettes en mémoire. Actualisez la liste après un déplacement ou une désinstallation. Un jeu peut démarrer sans jaquette.
+2. Utilisez **Ajouter un jeu (.exe, .url)** pour ajouter un programme de confiance ou un raccourci Steam ou [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). L’import lit l’identifiant du jeu, ignore l’icône et refuse les commandes supplémentaires. Une fois la demande transmise à Playnite, l’état du jeu reste inconnu.
+3. Appuyez sur **X / □** ou **Ctrl+F** pour chercher avec le clavier à l’écran. Dans **Système**, le résultat sélectionné mène au réglage. Marquez les favoris avec l’étoile ou **☰ / Options**. Triez par nom, activité récente ou favoris.
+4. Choisissez le jeu avec **A / ✕** et confirmez l’image si nécessaire. Steam peut mettre du temps à confirmer le lancement. Si le lanceur ne répond plus, revenez par le menu de session ou la zone de notification.
+
+### Profils et historique local
+
+La roue dentée de la vignette d’un jeu Steam ou d’un programme local permet de régler la résolution, la fréquence, le HDR, la sortie audio et la limite RTSS selon les possibilités. **Valeur de la session** reprend le réglage de la session pour ce champ. **Réinitialiser** efface le brouillon. Enregistrez pour les prochains lancements. Si le lanceur ouvre un autre processus, seuls les arguments peuvent être disponibles. Lors d’un lancement depuis la bibliothèque, ils remplacent les arguments habituels du programme. Ils sont enregistrés en clair. Évitez les mots de passe et les jetons. [Le jeu Steam doit accepter ces arguments](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+
+L’enregistrement est désactivé par défaut. Activez-le dans **Bibliothèque → Historique de jeu** et enregistrez. Le PC conserve jusqu’à 100 sessions terminées. Seuls les intervalles confirmés sont comptés. Si la surcouche RTSS fournit des mesures, les moyennes d’utilisation du processeur et du GPU du système apparaissent. La désactivation conserve les entrées précédentes. Supprimez une entrée ou toutes sans toucher à l’historique Steam.
+
+### Réglages rapides et récupération
+
+- Dans le menu de session, **LB / RB**, **L1 / R1** ou **F2** ouvre les **Réglages rapides**. Selon le matériel, vous trouverez la sortie audio, le volume, le HDR, la résolution, la fréquence, la limite d’IPS et la batterie. Sélectionnez un jeu reconnu en cours pour revenir à sa fenêtre. La vue complète inclut les autres fenêtres. **B / ○** ou **Échap** remonte d’un niveau. Le jeu doit toujours être en cours d’exécution.
+- Dans le test de la manette, appuyez sur un bouton pour identifier la manette active. Vérifiez les conflits de raccourcis. Le niveau de la batterie et le type de connexion peuvent être inconnus. Après une reconnexion, relâchez les boutons avant d’utiliser un raccourci.
+- Dans **Système → Options supplémentaires**, **Mode d’alimentation de la session** sélectionne temporairement un mode Windows existant. Cette option expérimentale est désactivée par défaut. Les changements manuels ultérieurs du mode ou de la limite RTSS sont conservés.
+- Annulez la préparation avec **B / ○** ou **Échap**. En cas d’urgence, utilisez **Ctrl+Alt+Maj+R**. Si le raccourci est pris, choisissez **Restaurer la configuration** dans la zone de notification. Rebranchez les écrans absents et réessayez. Dans **Système → Raccourci, aide et données**, choisissez **Enregistrer le diagnostic au format texte**. Le rapport local contient jusqu’à 50 lignes du journal et masque les identifiants reconnus et les noms de profils Windows dans les chemins. Relisez-le avant de le partager.
+
 ## Ouvrir le menu avant de jouer sur la TV
 
 1. Dans **Système → Manette**, affectez le bouton PS / Xbox au raccourci d’ouverture de Console Mode. Choisissez **Action du bouton Home → Ouvrir le menu Console Mode**, puis activez **Appui court sur le bouton PS / Xbox** pour un simple appui.
@@ -115,7 +137,7 @@ L’application et l’installateur proposent **Polski**. Un Windows polonais ou
 
 ## Contrôle de la TV
 
-Système → **TV** peut réveiller une TV compatible et choisir l’entrée HDMI du PC. **Ne pas la contrôler** n’envoie rien. Avant de réveiller la TV au début de la session, Console Mode enregistre la disposition des écrans et les sorties audio par défaut pour pouvoir annuler les modifications effectuées par Windows à la connexion HDMI. Si la préparation de la TV Samsung échoue, le démarrage est annulé et la restauration commence. La TV Samsung reste allumée. Les erreurs de commande d’Android TV ne bloquent pas le démarrage. Android TV peut aussi exécuter une commande et se mettre en veille une fois le bureau restauré.
+Système → **TV** peut réveiller une TV compatible et choisir l’entrée HDMI du PC. **Ne pas la contrôler** n’envoie rien. Avant de réveiller la TV au début de la session, Console Mode enregistre la disposition des écrans et les sorties audio par défaut pour pouvoir annuler les modifications effectuées par Windows à la connexion HDMI. Si la préparation de la TV Samsung échoue, le démarrage est annulé et la restauration commence. Par défaut, la TV Samsung reste allumée. Les erreurs de commande d’Android TV ne bloquent pas le démarrage. Android TV peut aussi exécuter une commande et se mettre en veille une fois le bureau restauré.
 
 La plupart des cartes graphiques de PC ne transmettent pas de HDMI-CEC ; ces intégrations utilisent donc le réseau local. L’image et le son passent toujours par le câble HDMI du PC.
 
@@ -132,11 +154,15 @@ Au démarrage suivant, l’application envoie Wake-on-LAN, utilise l’appairage
 
 Si le téléviseur en veille disparaît de Windows, l’écran et le mode enregistrés restent sélectionnés. Quand le contrôle du téléviseur est activé, l’application attend le retour du même écran au réveil. Sinon, rebranchez-le et actualisez les paramètres et les appareils ou choisissez un autre écran. Windows doit aussi valider les modes marqués comme enregistrés.
 
-Si vous choisissez une résolution et une fréquence pour la session, Windows doit indiquer ce mode avant la confirmation et le démarrage du lanceur. Pour la 4K à 120 Hz, l’application accepte 3840 × 2160 à 119 ou 120 Hz. Si Windows reste à 60 Hz, le bureau est restauré. Choisissez le mode actuel pour conserver la fréquence ou sélectionnez un mode compatible et réessayez.
+Choisissez 3840 × 2160 à 120 Hz uniquement si Windows et la TV proposent ce mode. Avec les données précises du pilote, 59,94 et 60 Hz sont distincts. Un ancien réglage de 120 Hz en nombre entier peut accepter une lecture à 119 Hz. Si la fréquence reste à 60 Hz, le test échoue. Confirmez l’image sous 15 secondes ou l’application tentera d’annuler la modification. Rebranchez l’écran d’origine si la récupération est en attente.
 
 Pour **réveiller uniquement**, laissez l’adresse Samsung vide et conservez le MAC : seul Wake-on-LAN est envoyé ; le test confirme l’envoi, pas la réponse de la TV. Ce mode ne choisit pas HDMI et ne met pas la TV en veille. La TV doit rester alimentée. Les modèles sans les commandes IP Remote requises peuvent utiliser ce mode s’ils prennent en charge Wake-on-LAN.
 
 Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouver la même TV grâce à son identité enregistrée ou son MAC actif. L’appairage est conservé après un changement d’IP ; aucune autre TV n’est choisie silencieusement. Cette récupération doit encore être vérifiée pour chaque réseau et modèle. Saisissez l’adresse IPv4 privée du téléviseur avec quatre nombres séparés par des points. Si plusieurs appareils correspondent, sélectionnez à nouveau le téléviseur dans les réglages avant de réessayer.
+
+Pour chaque TV reconnue, choisissez de 1 à 5 envois Wake-on-LAN dans **Tentatives de réveil réseau**. **Délai par étape pour la TV et le HDMI** propose un délai automatique ou de 5 à 60 secondes pour chaque vérification de l’alimentation et de l’entrée. Si les données EDID manquent, sélectionnez HDMI 1–4 dans **Entrée du PC sur ce téléviseur**. Testez la TV et consultez la dernière étape signalée. L’envoi du paquet seul ne confirme pas l’image.
+
+**Veille après réveil confirmé** est une option expérimentale désactivée par défaut. La TV doit se déclarer éteinte, accepter la commande d’allumage de cette session, se déclarer allumée et confirmer l’entrée HDMI. Après le retour du bureau sur un autre écran, l’application vérifie à nouveau l’identité, le certificat et l’entrée. Un test, un simple envoi Wake-on-LAN, une TV déjà allumée, une autre source ou une récupération après interruption laissent la TV allumée. Vérifiez la compatibilité avec le micrologiciel de votre Q77D.
 
 ### Google TV / Android TV
 

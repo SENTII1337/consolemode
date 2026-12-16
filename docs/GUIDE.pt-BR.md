@@ -10,6 +10,28 @@ A tela inicial mostra seus atalhos do controle; selecione um cartão para editar
 
 Se o Windows não detectou telas enquanto o PC estava bloqueado, traga o Console Mode para a frente ou tente iniciar a sessão de novo pela bandeja ou pelo controle. O aplicativo consulta a lista vazia novamente e mantém a TV escolhida. Você ainda pode atualizar a lista completa nas configurações.
 
+## Da biblioteca ao jogo em execução
+
+Estes recursos estão na versão em desenvolvimento. Em **Sistema → App → Página inicial**, escolha **Início**, **Biblioteca** ou **Só favoritos**. A configuração inicial e a recuperação têm prioridade. A abertura direta do iniciador, o início na bandeja e os atalhos continuam funcionando como antes.
+
+1. Abra **Biblioteca** com um botão de ombro. O app lê os manifestos locais do Steam, mostra seis jogos por página e mantém até 12 capas na memória. Atualize a lista depois de mover ou remover um jogo. Mesmo sem capa, você pode jogar.
+2. Use **Adicionar jogo (.exe, .url)** para incluir um programa confiável ou um atalho do Steam ou [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). O app lê o identificador do jogo, ignora o ícone e recusa comandos extras. Após enviar o pedido ao Playnite, o estado do jogo fica desconhecido.
+3. Use **X / □** ou **Ctrl+F** para pesquisar com o teclado na tela. Em **Sistema**, escolher um resultado leva o foco ao ajuste. Marque favoritos com a estrela ou **☰ / Options**. Ordene por nome, atividade recente ou favoritos.
+4. Escolha um jogo com **A / ✕**. Na primeira vez pode ser preciso confirmar a imagem. No Steam, aguarde a confirmação de que o jogo está em execução. Se ela não chegar, o jogo ainda pode estar abrindo. Se o iniciador travar, volte pelo menu da sessão ou pela bandeja.
+
+### Perfil e histórico local
+
+Na engrenagem de um jogo do Steam ou programa local, escolha **Usar o padrão da sessão** para cada campo que deve seguir a sessão. **Redefinir** limpa o formulário. Salve para valer nos próximos inícios. Conforme o jogo e o equipamento, ajuste resolução, frequência, HDR, saída de áudio e limite do RTSS. Se o iniciador abrir outro processo, talvez só os argumentos estejam disponíveis. Os argumentos só valem ao abrir pela biblioteca e substituem os habituais do programa. Ficam em texto simples, portanto evite senhas e códigos de acesso. [O jogo do Steam precisa aceitar argumentos](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+
+Em **Biblioteca → Histórico de partidas**, ative a gravação e salve. Ela vem desligada. O app guarda até 100 sessões concluídas neste PC, conta apenas intervalos confirmados e mostra médias de CPU e GPU do sistema quando a sobreposição do RTSS fornece amostras. Desligar a gravação mantém as entradas antigas. Apague uma ou todas sem afetar o histórico do Steam.
+
+### Ajustes rápidos e recuperação
+
+- No menu da sessão, use **LB / RB**, **L1 / R1** ou **F2** para abrir **Ajustes rápidos**. Conforme o suporte, aparecem saída, volume, HDR, resolução, frequência, limite de FPS e bateria. Escolha um jogo reconhecido em execução para voltar à janela dele. A visão completa inclui outras janelas. **B / ○** ou **Esc** volta um nível. O processo do jogo precisa continuar aberto.
+- No teste do controle, aperte um botão para identificar o controle ativo e confira conflitos de atalhos. Nem todo controle informa a bateria ou o tipo de conexão. Depois de reconectar, solte os botões antes de usar um atalho.
+- Em **Sistema → Extras opcionais**, **Plano de energia da sessão** seleciona temporariamente um plano existente do Windows. É experimental e vem desligado. A restauração respeita ajustes manuais posteriores do plano e do limite do RTSS.
+- Cancele a preparação com **B / ○** ou **Esc**. Para voltar em uma emergência, use **Ctrl+Alt+Shift+R**. Se o atalho estiver ocupado, escolha **Restaurar setup** na bandeja. Reconecte telas ausentes e tente de novo. Em **Sistema → Atalho, ajuda e dados**, escolha **Salvar diagnóstico em arquivo de texto**. O relatório local inclui até 50 linhas do registro e oculta credenciais conhecidas e nomes de perfis do Windows nos caminhos. Revise antes de compartilhar.
+
 ## Abrir o menu primeiro e depois jogar na TV
 
 1. Em **Sistema → Controle**, defina o botão PS / Xbox como atalho para abrir o Console Mode. Escolha **Ação do botão Home → Abrir menu do Console Mode** e ative **Toque curto no botão PS / Xbox** para usar um toque em vez de segurar.
@@ -123,7 +145,7 @@ Na primeira abertura interativa, um assistente de três etapas ajuda a escolher 
 
 ## Controle da TV
 
-Sistema → **TV** pode acordar uma TV compatível e selecionar a entrada HDMI do PC. **Não controlar** não envia nada. Antes de acordar a TV no início da sessão, o Console Mode salva a disposição das telas e as saídas de áudio padrão para poder desfazer as mudanças feitas pelo Windows ao conectar o HDMI. Uma falha na preparação da Samsung cancela o início e aciona a restauração. A Samsung continua ligada. Falhas no controle da Android TV não bloqueiam o início. A Android TV também pode executar um comando e entrar em espera após a restauração da mesa.
+Sistema → **TV** pode acordar uma TV compatível e selecionar a entrada HDMI do PC. **Não controlar** não envia nada. Antes de acordar a TV no início da sessão, o Console Mode salva a disposição das telas e as saídas de áudio padrão para poder desfazer as mudanças feitas pelo Windows ao conectar o HDMI. Uma falha na preparação da Samsung cancela o início e aciona a restauração. Por padrão, a Samsung continua ligada. Falhas no controle da Android TV não bloqueiam o início. A Android TV também pode executar um comando e entrar em espera após a restauração da mesa.
 
 A maioria das placas de vídeo de PC não envia HDMI-CEC, então essas integrações usam a rede local. A imagem e o áudio continuam passando pelo cabo HDMI do PC.
 
@@ -140,11 +162,15 @@ Nos próximos inícios, o app envia Wake-on-LAN, usa o pareamento salvo para ped
 
 Se a TV em espera sumir do Windows, a tela salva e o modo escolhido continuam selecionados. Com o controle da TV ativado, o app aguarda a volta dessa tela ao ligar a TV. Caso contrário, reconecte-a e atualize as configurações e os dispositivos ou escolha outra tela. O Windows ainda precisa confirmar um modo marcado como salvo.
 
-Quando você escolhe uma resolução e uma taxa para a sessão, o Windows precisa informar esse modo antes da confirmação e da abertura do launcher. Para 4K a 120 Hz, o app aceita 3840 × 2160 a 119 ou 120 Hz. Se o Windows ficar em 60 Hz, a sessão é desfeita. Escolha o modo atual para manter a taxa em uso ou selecione um modo compatível e tente de novo.
+Escolha 3840 × 2160 a 120 Hz somente se o Windows e a TV oferecerem esse modo. Com dados precisos do driver, 59,94 e 60 Hz são opções distintas. Ajustes antigos com taxa inteira de 120 Hz podem aceitar uma leitura de 119 Hz. Ficar em 60 Hz reprova o teste. Confirme a mudança de imagem em 15 segundos ou o app tentará desfazê-la. Reconecte a tela original se houver restauração pendente.
 
 Para **somente ligar**, deixe o endereço da Samsung vazio e mantenha o MAC preenchido: apenas Wake-on-LAN é enviado, e o teste confirma o envio, não a resposta da TV. Esse modo não seleciona HDMI nem coloca a TV em espera. A TV precisa continuar ligada à energia. Modelos sem os comandos IP Remote necessários podem usar esse modo se tiverem Wake-on-LAN.
 
 Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a mesma TV pela identidade salva ou pelo MAC ativo. O pareamento continua válido após a mudança de IP, sem substituir silenciosamente por outra TV. Essa recuperação ainda precisa ser conferida em cada rede e modelo. Informe o IPv4 privado da TV com os quatro números separados por pontos. Se mais de um aparelho corresponder, selecione a TV novamente nos ajustes antes de tentar de novo.
+
+Para cada TV identificada, ajuste **Tentativas de despertar pela rede** de 1 a 5 envios de Wake-on-LAN. Em **Tempo por etapa de energia e HDMI**, use o tempo automático ou 5 a 60 segundos para cada verificação de energia e entrada. Se faltar o EDID, selecione HDMI 1–4 em **Entrada do PC nesta TV**. Teste a TV e confira a última etapa informada. O envio do pacote por si só não confirma a imagem.
+
+**Repouso após ativação confirmada** é experimental e vem desligado. A TV precisa informar que está desligada, aceitar o comando de ligar desta sessão, informar que ligou e confirmar o HDMI. Depois de restaurar a mesa em outra tela, o app verifica novamente a identidade, o certificado e a entrada. O teste, o envio isolado de Wake-on-LAN, uma TV já ligada, a mudança de fonte ou a recuperação de uma sessão interrompida deixam a TV ligada. Confira o suporte no firmware da sua Q77D.
 
 ### Google TV / Android TV
 

@@ -10,6 +10,28 @@ Inicio muestra los atajos asignados del mando; selecciona una tarjeta para edita
 
 Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ventana de Console Mode o intenta iniciar la sesión otra vez desde la bandeja o con el mando. La aplicación vuelve a consultar la lista vacía y conserva el televisor elegido. También puedes actualizar la lista completa en los ajustes.
 
+## De la biblioteca a la partida
+
+En esta versión en desarrollo, elige **Inicio**, **Biblioteca** o **Solo favoritos** en **Sistema → Aplicación → Página de inicio**. La configuración inicial y la recuperación tienen prioridad. El inicio directo, la bandeja y los atajos conservan su función.
+
+1. Abre **Biblioteca** con un botón superior del mando. Se leen los manifiestos locales de Steam y se muestran seis juegos por página. Se conservan hasta 12 carátulas en memoria. Actualiza la lista si mueves o desinstalas juegos. Puedes jugar sin carátula.
+2. Usa **Añadir juego (.exe, .url)** para añadir un programa de confianza o un acceso directo de Steam o [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). Se extrae el identificador, se ignora el icono y se rechazan comandos adicionales. Tras enviar la solicitud a Playnite, el estado del juego se desconoce.
+3. Pulsa **X / □** o **Ctrl+F** para buscar con el teclado en pantalla. En **Sistema** el resultado lleva al ajuste. Usa la estrella o **☰ / Options** para marcar favoritos. Ordena por nombre, actividad reciente o favoritos.
+4. Elige un juego con **A / ✕** y confirma la imagen si se solicita. Steam puede tardar en confirmar el inicio. Si el lanzador deja de responder, vuelve desde el menú de sesión o la bandeja.
+
+### Perfiles e historial local
+
+En el engranaje de una ficha de Steam o de un programa local, configura resolución, frecuencia, HDR, salida de audio y límite de RTSS según estén disponibles. **Usar el valor de la sesión** conserva el valor de la sesión para ese campo. **Restablecer** borra el borrador. Guarda para aplicar los cambios en futuros inicios. Si el lanzador abre otro proceso, puede que solo admita argumentos. Los argumentos sustituyen a los habituales al iniciar desde la biblioteca. Se guardan en texto sin cifrar, así que evita contraseñas y claves. [El juego de Steam debe admitirlos](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+
+El registro está desactivado por defecto. Actívalo y guarda en **Biblioteca → Historial de juego**. El PC guarda hasta 100 sesiones terminadas. Solo se cuentan intervalos confirmados. Las medias de CPU y GPU del sistema aparecen cuando la superposición de RTSS aporta muestras. Al desactivarlo se conservan los datos. Borra una entrada o todas sin afectar al historial de Steam.
+
+### Ajustes rápidos y recuperación
+
+- En el menú de sesión, pulsa **LB / RB**, **L1 / R1** o **F2** para abrir **Ajustes rápidos**. Según el equipo aparecen salida, volumen, HDR, resolución, frecuencia, límite de FPS y batería. Selecciona un juego reconocido en ejecución para enfocar su ventana. La vista completa incluye otras ventanas. **B / ○** o **Esc** retrocede un nivel. El proceso debe seguir abierto.
+- En la prueba del mando, pulsa un botón para identificar el dispositivo activo y comprueba los conflictos entre atajos. La batería y la conexión pueden ser desconocidas. Tras reconectar, suelta los botones antes de usar un atajo.
+- En **Sistema → Extras opcionales**, **Plan de energía de la sesión** usa temporalmente un plan existente. Esta función experimental está desactivada por defecto. La restauración respeta cambios manuales posteriores del plan o del límite en RTSS.
+- Cancela la preparación con **B / ○** o **Esc**. Usa **Ctrl+Alt+Mayús+R** en caso de emergencia. Si el atajo está ocupado, elige **Restaurar pantallas** en la bandeja. Reconecta las pantallas y vuelve a intentarlo. En **Sistema → Acceso directo, ayuda y datos**, selecciona **Guardar diagnóstico en un archivo de texto**. El informe local incluye hasta 50 líneas de registro y oculta credenciales reconocidas y nombres de perfil en las rutas. Revísalo antes de compartirlo.
+
 ## Abrir primero el menú y después jugar en la TV
 
 1. En **Sistema → Mando**, asigna el botón PS / Xbox al atajo para abrir Console Mode. Elige **Acción del botón Home → Abrir menú de Console Mode** y activa **Pulsación corta del botón PS / Xbox** para pulsarlo una vez en lugar de mantenerlo.
@@ -115,7 +137,7 @@ La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamen
 
 ## Control de la TV
 
-Sistema → **TV** puede activar una TV compatible y seleccionar el HDMI del PC. **No controlarla** no envía nada. Antes de encender la TV al iniciar la sesión, Console Mode guarda la disposición de las pantallas y las salidas de audio predeterminadas para poder deshacer los cambios que hace Windows al conectar el HDMI. Un fallo al preparar Samsung cancela el inicio y activa la restauración. Samsung sigue encendida. Los fallos del control de Android TV no bloquean el inicio. Android TV también puede ejecutar un comando y entrar en reposo tras restaurar el escritorio.
+Sistema → **TV** puede activar una TV compatible y seleccionar el HDMI del PC. **No controlarla** no envía nada. Antes de encender la TV al iniciar la sesión, Console Mode guarda la disposición de las pantallas y las salidas de audio predeterminadas para poder deshacer los cambios que hace Windows al conectar el HDMI. Un fallo al preparar Samsung cancela el inicio y activa la restauración. De forma predeterminada, la TV Samsung sigue encendida. Los fallos del control de Android TV no bloquean el inicio. Android TV también puede ejecutar un comando y entrar en reposo tras restaurar el escritorio.
 
 La mayoría de las tarjetas gráficas de PC no envían HDMI-CEC, por lo que estas integraciones usan la red local. La imagen y el audio siguen pasando por el cable HDMI del PC.
 
@@ -132,11 +154,15 @@ En los siguientes inicios, la aplicación envía Wake-on-LAN, usa la vinculació
 
 Si la TV en espera desaparece de Windows, se mantienen la pantalla y el modo guardados. Con el control de la TV activado, la aplicación espera a que vuelva ese dispositivo al encenderlo. En caso contrario, vuelve a conectarlo y actualiza los ajustes y dispositivos o elige otra pantalla. Windows aún debe confirmar los modos marcados como guardados.
 
-Si eliges una resolución y una frecuencia para la sesión, Windows debe indicar ese modo antes de la confirmación y del inicio del lanzador. Para 4K a 120 Hz, la aplicación acepta 3840 × 2160 a 119 o 120 Hz. Si Windows sigue a 60 Hz, se restaura el escritorio. Elige el modo actual para mantener la frecuencia o selecciona uno compatible e inténtalo de nuevo.
+Elige 3840 × 2160 a 120 Hz solo si Windows y la TV ofrecen ese modo. Con datos precisos del controlador, 59,94 y 60 Hz se distinguen. Un ajuste antiguo de 120 Hz enteros puede aceptar una lectura de 119 Hz. Si se mantienen 60 Hz, la prueba falla. Confirma la imagen en 15 segundos o la aplicación intentará deshacer el cambio. Vuelve a conectar la pantalla original si queda pendiente la recuperación.
 
 Para **solo encender**, deja vacía la dirección de la Samsung y conserva el MAC: solo se envía Wake-on-LAN y la prueba confirma el envío, no la respuesta de la TV. Este modo no selecciona HDMI ni pone la TV en reposo. La TV debe seguir conectada a la corriente. Los modelos sin los comandos IP Remote necesarios pueden usar este modo si admiten Wake-on-LAN.
 
 Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar la misma TV por su identidad guardada o MAC activo. Conserva la vinculación al cambiar el IP y no sustituye silenciosamente la TV por otra. Hay que comprobar esta recuperación en cada red y modelo. Introduce la dirección IPv4 privada del televisor con cuatro números separados por puntos. Si hay varias coincidencias, vuelve a seleccionar el televisor en los ajustes antes de reintentarlo.
+
+Para cada TV identificada, ajusta **Intentos de activación por red** de 1 a 5 envíos Wake-on-LAN. **Espera por etapa de encendido y HDMI** permite usar el tiempo automático o entre 5 y 60 segundos por comprobación de encendido y entrada. Si falta EDID, elige HDMI 1–4 en **Entrada del PC en este televisor**. Prueba la TV y consulta la última etapa indicada. El envío del paquete por sí solo no confirma la imagen.
+
+**Reposo tras encendido confirmado** es experimental y está desactivado por defecto. La TV debe indicar que está apagada, aceptar la orden de encendido de la sesión, indicar que está encendida y confirmar HDMI. Tras restaurar el escritorio en otra pantalla, se verifican de nuevo identidad, certificado y entrada. Una prueba, un simple envío Wake-on-LAN, una TV ya encendida, un cambio de fuente o una recuperación tras una interrupción dejan la TV encendida. Comprueba la compatibilidad con el firmware de tu Q77D.
 
 ### Google TV / Android TV
 

@@ -38,6 +38,14 @@ Dans **Système → Options supplémentaires**, détectez RTSS ou confirmez son 
 
 L’application et l’installateur proposent **Polski**. Un Windows polonais ou ce choix dans l’installateur le sélectionne automatiquement ; vous pouvez aussi le choisir dans **Système → Application → Langue**. Sept langues sont disponibles.
 
+## Jouer à la manette dans cette version en développement
+
+- Ouvrez **Bibliothèque** entre **Accueil** et **Session**. Parcourez les jeux Steam installés, ajoutez un EXE local ou importez un raccourci `.url` Steam ou Playnite. Utilisez **X / □** ou **Ctrl+F** pour chercher un jeu ou un réglage. Marquez les favoris avec **☰ / Options**.
+- Dans le menu de session, appuyez sur **LB / RB**, **L1 / R1** ou **F2** pour accéder aux **Réglages rapides**. Sélectionnez un jeu en cours pour revenir à sa fenêtre. La roue dentée sur la vignette du jeu permet de modifier son profil.
+- Annulez la préparation avec **B / ○** ou **Échap**. Pour restaurer le bureau, utilisez **Ctrl+Alt+Maj+R** si disponible ou choisissez **Restaurer la configuration** dans la zone de notification.
+
+Le [guide d’utilisation et de récupération](docs/GUIDE.fr-FR.md) décrit l’historique local, le changement de mode d’alimentation et la veille expérimentale Samsung. Ces trois options sont désactivées par défaut.
+
 ## Samsung Tizen
 
 1. Pour la première configuration, allumez la TV et connectez le PC et la TV au même réseau local. Activez **Allumer avec un appareil mobile (Power On with Mobile)** et **IP Remote** dans Paramètres → Tous les paramètres → Connexion → Réseau → Paramètres experts (les noms peuvent varier).
@@ -47,7 +55,7 @@ L’application et l’installateur proposent **Polski**. Un Windows polonais ou
 
 À la session suivante, l’application envoie Wake-on-LAN, demande l’allumage via IP Remote, attend sa confirmation et sélectionne l’entrée HDMI détectée. **L’image et le son passent par le câble HDMI ; le réseau local sert uniquement à contrôler la TV.** Le port est lu dans les données EDID pour les connexions directes à HDMI 1–4 ; récepteurs, adaptateurs ou données manquantes peuvent empêcher la détection.
 
-La compatibilité dépend des fonctions locales proposées par le modèle et son micrologiciel. Le protocole a été vérifié avec une **Samsung Q77D** ; la recherche, l’allumage et le choix HDMI ne sont pas garantis pour tous les modèles Tizen. En cas d’échec, les écrans du bureau restent disponibles ou sont restaurés si des changements ont déjà commencé. **Ce fork n’éteint pas la Samsung au retour sur le PC.** [Configuration et limites](docs/GUIDE.fr-FR.md#contrôle-de-la-tv).
+La compatibilité dépend des fonctions locales proposées par le modèle et son micrologiciel. Le protocole a été vérifié avec une **Samsung Q77D** ; la recherche, l’allumage et le choix HDMI ne sont pas garantis pour tous les modèles Tizen. En cas d’échec, les écrans du bureau restent disponibles ou sont restaurés si des changements ont déjà commencé. Dans **Système → TV**, réglez les tentatives de réveil, le délai de confirmation et l’entrée HDMI pour chaque TV. La veille expérimentale exige que la session ait réveillé cette TV, confirmé son entrée et restauré le bureau sur un autre écran. [Configuration et limites](docs/GUIDE.fr-FR.md#contrôle-de-la-tv).
 
 ## Comment ça marche
 
