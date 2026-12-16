@@ -1,4 +1,7 @@
 {
+  "StartPageTitle": "Startseite",
+  "StartPageHelp": "Wähle die erste Seite beim Öffnen von Console Mode oder des TV-Menüs. Der gewählte Launcher bleibt gleich.",
+  "LibraryNoFavorites": "Noch keine Favoriten. Zeige alle Spiele an und wähle den Stern auf einer Kachel.",
   "ControllerWireless": "Drahtlos",
   "ControllerWired": "Kabelgebunden",
   "ControllerLinkUnknown": "Verbindung unbekannt",

@@ -40,7 +40,7 @@
                        TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
         </Grid>
         <Grid Grid.Row="2">
-            <TextBlock Text="{x:Bind ViewModel.Texts.LibraryEmptyText, Mode=OneWay}" MaxWidth="740" FontSize="23"
+            <TextBlock Text="{x:Bind ViewModel.LibraryEmptyMessage, Mode=OneWay}" MaxWidth="740" FontSize="23"
                        Visibility="{x:Bind ViewModel.LibraryEmpty, Mode=OneWay}" TextAlignment="Center"
                        VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             <!-- Keep one page alive, including on 4K. A partial page keeps the same scale. -->

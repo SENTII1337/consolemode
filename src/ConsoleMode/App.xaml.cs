@@ -121,6 +121,7 @@ public partial class App : Application
                 _window.ActivateHome();
                 await Task.Yield();
             }
+            if (request == ActivationAction.Show) ViewModel.SelectStartPage();
             await ViewModel.OfferSetupAsync();
         }
         catch (Exception ex)

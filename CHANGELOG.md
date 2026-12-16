@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Escolha Início, Biblioteca ou favoritos como página inicial em Sistema → Aplicativo. O iniciador e os atalhos de inicialização mantêm suas ações. (PR pendente)
+
 - Testar controle identifica as fontes de entrada ativas, mostra conexão e bateria quando conhecidas e explica conflitos entre atalhos. Baterias sem identificação correspondente aparecem separadas. (PR pendente)
 
 - Depois da reconexão do controle, é preciso soltar os botões já pressionados para disparar um atalho. Os atalhos globais ficam suspensos durante o teste de controle em primeiro plano. (PR pendente)

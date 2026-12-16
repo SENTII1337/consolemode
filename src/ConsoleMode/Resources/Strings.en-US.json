@@ -1,4 +1,7 @@
 {
+  "StartPageTitle": "Opening page",
+  "StartPageHelp": "Choose the first page when you open Console Mode or enter its TV menu. Your selected launcher stays the same.",
+  "LibraryNoFavorites": "No favorites here yet. Show all games and select the star on a tile.",
   "ControllerWireless": "Wireless",
   "ControllerWired": "Wired",
   "ControllerLinkUnknown": "Connection unknown",

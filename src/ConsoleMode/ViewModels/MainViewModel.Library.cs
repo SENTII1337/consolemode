@@ -61,6 +61,33 @@ public partial class MainViewModel
     [ObservableProperty] private bool _libraryHasPrevious;
     [ObservableProperty] private bool _libraryHasNext;
     private bool _onlyFavorites;
+    public string LibraryEmptyMessage => LocalizationService.Get(_onlyFavorites && string.IsNullOrWhiteSpace(LibraryQuery)
+        ? "LibraryNoFavorites" : "LibraryEmptyText");
+    public string StartPageText => PageTitle(_loadedConfig.Library.StartPage);
+    private static string PageTitle(string page) => LocalizationService.Get(page switch
+    {
+        "library" => "LibraryTab", "favorites" => "LibraryOnlyFavorites", _ => "TabHome"
+    });
+
+    internal void SelectStartPage(bool nativeSession = false)
+    {
+        var attention = !nativeSession && (IsConsoleActive || IsStarting || IsRestoring || IsLoading
+            || RestorePending || IsStatusOpen || _currentConfig.RequiresReview || !_loadedConfig.SetupWizardDone);
+        var page = GameLibrary.StartPage(_loadedConfig.Library.StartPage, attention);
+        if (page == "home") { ConsoleTabIndex = HomeTabIndex; return; }
+        _onlyFavorites = page == "favorites";
+        _libraryPage = 0;
+        LibraryQuery = "";
+        if (IsLibraryTab) FilterLibrary();
+        else ConsoleTabIndex = LibraryTabIndex;
+    }
+
+    private void SaveStartPage(string page)
+    {
+        var prefs = GameLibrary.Normalize(_loadedConfig.Library);
+        prefs.StartPage = GameLibrary.StartPage(page);
+        if (SaveLibrary(prefs)) OnPropertyChanged(nameof(StartPageText));
+    }
     public string LibraryFilter => LocalizationService.Get(_onlyFavorites ? "LibraryShowAll" : "LibraryOnlyFavorites");
     public string LibrarySort => LocalizationService.Get(_loadedConfig.Library.Sort switch
     {
@@ -140,6 +167,7 @@ public partial class MainViewModel
             .Concat(custom.OfType<LibraryGame>()), preferences, LibraryQuery, _onlyFavorites, _recentGames);
         OnPropertyChanged(nameof(LibrarySort));
         OnPropertyChanged(nameof(LibraryFilter));
+        OnPropertyChanged(nameof(LibraryEmptyMessage));
         ShowLibraryPage();
     }
 

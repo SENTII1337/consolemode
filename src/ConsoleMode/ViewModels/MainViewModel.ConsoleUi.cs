@@ -267,6 +267,8 @@ public partial class MainViewModel
         }
         var (title, options, selected) = key switch
         {
+            "startpage" => (LocalizationService.Get("StartPageTitle"),
+                new[] { "home", "library", "favorites" }.Select(page => (PageTitle(page), page)), _loadedConfig.Library.StartPage),
             "launch" => (LocalizationService.Get("LaunchCard"), LaunchOptions.Select(o => (o.Text, o.Value)), SelectedLaunch?.Value),
             "audio" => (LocalizationService.Get("AudioOutputCard"), AudioOptions.Select(o => (o.Text, o.Value)), SelectedAudio?.Value),
             "fps" => (LocalizationService.Get("FpsCard"), FpsOptions.Select(o => (o.Text, o.Value)), SelectedFps?.Value),
@@ -308,6 +310,7 @@ public partial class MainViewModel
         if (item is null || !IsPickerOpen || !PickerOptions.Any(row => ReferenceEquals(row, item))) return;
         switch (_pickerKey)
         {
+            case "startpage": SaveStartPage(item.Value); break;
             case "launch": SelectedLaunch = LaunchOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedLaunch; break;
             case "audio": SelectedAudio = AudioOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedAudio; break;
             case "fps": SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedFps; break;

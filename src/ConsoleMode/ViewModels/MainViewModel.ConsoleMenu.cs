@@ -42,7 +42,7 @@ public partial class MainViewModel
     internal async Task ReopenConsoleMenuAsync()
     {
         if (!IsNativeConsoleMenu) return;
-        ConsoleTabIndex = HomeTabIndex;
+        if (!IsLibraryTab) SelectStartPage(nativeSession: true);
         NotifyStartState();
         if (!CanOpenSessionMenu) return;
         var session = _loopCts;

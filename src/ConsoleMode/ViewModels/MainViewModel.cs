@@ -229,6 +229,7 @@ public partial class MainViewModel : ObservableObject
         RefreshUpdateStrings();
         RefreshControllerWakeText();
         RefreshGameProfileTexts();
+        OnPropertyChanged(nameof(StartPageText));
         if (IsLibraryTab) FilterLibrary(reset: false);
         RefreshConsoleTexts();
     }
@@ -480,6 +481,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             _currentConfig = data.Read;
+            OnPropertyChanged(nameof(StartPageText));
             var config = _loadedConfig;
             if (!string.IsNullOrWhiteSpace(config.AppLanguage)) LocalizationService.SetLanguage(config.AppLanguage);
             _playnite = data.Playnite;
@@ -870,7 +872,8 @@ public partial class MainViewModel : ObservableObject
             ActiveDescText = DescribeActive(sessionConfig);
             if (IsNativeConsoleMenu)
             {
-                ConsoleTabIndex = forLibrary ? LibraryTabIndex : HomeTabIndex;
+                if (forLibrary) ConsoleTabIndex = LibraryTabIndex;
+                else SelectStartPage(nativeSession: true);
                 App.MainWindowInstance?.ShowConsoleMenuOnTv(Engine.State.FocusMonitorRect);
             }
             StartLoop();

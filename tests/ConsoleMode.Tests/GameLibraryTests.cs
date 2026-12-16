@@ -5,6 +5,19 @@ namespace ConsoleMode.Tests;
 
 public sealed class GameLibraryTests
 {
+    [Theory]
+    [InlineData("library", "library")]
+    [InlineData("favorites", "favorites")]
+    [InlineData("home", "home")]
+    [InlineData("steam://run/82", "home")]
+    [InlineData(null, "home")]
+    public void Start_pages_never_replace_recovery_or_start_a_game(string? input, string page)
+    {
+        Assert.Equal(page, GameLibrary.StartPage(input));
+        Assert.Equal("home", GameLibrary.StartPage(input, needsAttention: true));
+        Assert.Equal("home", GameLibrary.Normalize(null).StartPage);
+    }
+
     [Fact]
     public void Library_launch_never_replaces_the_default_launcher_or_resets_confirmation()
     {
@@ -67,7 +80,8 @@ public sealed class GameLibraryTests
             Assert.Empty(config.Library.Favorites);
             config.Library = new()
             {
-                Sort = "unknown", Shortcuts = [new("Bad", "file:///test"), null!, new("Play", "steam://run/5")],
+                Sort = "unknown", StartPage = "favorites", HistoryEnabled = true,
+                Shortcuts = [new("Bad", "file:///test"), null!, new("Play", "steam://run/5")],
                 Favorites = [null!, "steam:5", "steam:5"]
             };
             store.Save(config);
@@ -75,6 +89,8 @@ public sealed class GameLibraryTests
             Assert.Equal(32, loaded.HomeShortcut);
             Assert.Equal(90, Assert.Single(loaded.GameProfiles).FpsLimit);
             Assert.Equal("name", loaded.Library.Sort);
+            Assert.Equal("favorites", loaded.Library.StartPage);
+            Assert.True(loaded.Library.HistoryEnabled);
             Assert.Single(loaded.Library.Shortcuts);
             Assert.Equal(["steam:5"], loaded.Library.Favorites);
         }

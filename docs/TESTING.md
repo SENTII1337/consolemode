@@ -100,6 +100,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Abrir uma cópia da configuração com atalhos repetidos, um acorde que inclui outro e um botão simples inválido. Conferir qual atalho ficou ativo e o motivo de cada descarte. Editar e repetir o teste.
 - [ ] Copiar o diagnóstico em cada idioma e conferir que nenhum caminho pessoal ou identificador interno de dispositivo foi incluído.
 
+## Página inicial e biblioteca
+
+- [ ] Em uma cópia com a configuração anterior, verificar que o padrão continua sendo Início. Escolher Biblioteca e depois favoritos. Reiniciar e abrir também pelo ícone da bandeja.
+- [ ] Abrir o menu do Console Mode na TV com Biblioteca como página inicial e voltar de uma partida. Conferir a página e o filtro. Em favoritos sem jogos, usar Mostrar todos.
+- [ ] Confirmar que os atalhos para iniciar e restaurar ainda agem diretamente. A bandeja continua sem carregar a biblioteca até o menu abrir.
+- [ ] Simular recuperação pendente e configuração corrompida em uma cópia separada. A advertência deve continuar visível na página inicial.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

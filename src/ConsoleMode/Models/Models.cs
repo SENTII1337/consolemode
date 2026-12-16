@@ -586,6 +586,7 @@ public sealed class LibraryPreferences
     public List<string> Favorites { get; set; } = [];
     public List<GameShortcut> Shortcuts { get; set; } = [];
     public string Sort { get; set; } = "name";
+    public string StartPage { get; set; } = "home";
     public bool HistoryEnabled { get; set; }
 }
 

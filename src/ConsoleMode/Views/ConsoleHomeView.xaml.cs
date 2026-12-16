@@ -101,6 +101,7 @@ public sealed partial class ConsoleHomeView : UserControl
         ViewModel = App.ViewModel!;
         InitializeComponent();
         HomeShortcutPickerHost.Content = new ShortcutPicker(ViewModel, ShortcutSlot.Home, consoleStyle: true);
+        if (ViewModel.IsLibraryTab) LibraryPanel.Children.Add(new GameLibraryView(ViewModel));
         MenuShortcutPickerHost.Content = new ShortcutPicker(ViewModel, ShortcutSlot.Menu, consoleStyle: true);
         ExitShortcutPickerHost.Content = new ShortcutPicker(ViewModel, ShortcutSlot.Exit, consoleStyle: true);
         TaskViewShortcutPickerHost.Content = new ShortcutPicker(ViewModel, ShortcutSlot.TaskView, consoleStyle: true);

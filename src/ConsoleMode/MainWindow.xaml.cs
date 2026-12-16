@@ -63,7 +63,7 @@ public sealed partial class MainWindow : Window
             return;
         }
         EnsureHomeView();
-        ViewModel.ConsoleTabIndex = MainViewModel.HomeTabIndex;
+        ViewModel.SelectStartPage();
         if (ViewModel.HomeShortcutShowsMenu)
         {
             AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);

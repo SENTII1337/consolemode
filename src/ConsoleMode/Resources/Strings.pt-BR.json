@@ -1,4 +1,7 @@
 {
+  "StartPageTitle": "Página inicial",
+  "StartPageHelp": "Escolha a primeira página ao abrir o Console Mode ou o menu dele na TV. O iniciador escolhido continua o mesmo.",
+  "LibraryNoFavorites": "Ainda não há favoritos. Mostre todos os jogos e escolha a estrela em um cartão.",
   "ControllerWireless": "Sem fio",
   "ControllerWired": "Com fio",
   "ControllerLinkUnknown": "Conexão desconhecida",

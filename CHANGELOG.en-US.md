@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Pick Home, Library or favorites as your opening page in System → App. The existing launcher and startup shortcuts keep their actions. (PR pending)
+
 - Test controller identifies active input sources, reports the connection and battery when known, and explains skipped shortcut conflicts. Unmatched battery sources are shown separately. (PR pending)
 
 - A controller reconnecting with a button held must release it before it can activate a shortcut. Global shortcuts pause while Test controller is in the foreground. (PR pending)

@@ -97,8 +97,12 @@ internal static class GameLibrary
             .DistinctBy(game => game.Key).Take(MaxShortcuts)
             .Select(game => new GameShortcut(game.Name, game.LaunchUri!)).ToList(),
         Sort = settings?.Sort is "recent" or "favorites" ? settings.Sort : "name",
+        StartPage = StartPage(settings?.StartPage),
         HistoryEnabled = settings?.HistoryEnabled == true
     };
+
+    internal static string StartPage(string? page, bool needsAttention = false) =>
+        !needsAttention && page is "library" or "favorites" ? page : "home";
 
     internal static LibraryGame[] View(IEnumerable<LibraryGame> games, LibraryPreferences preferences,
         string? query, bool onlyFavorites, IReadOnlyDictionary<string, long>? played = null)
