@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace ConsoleMode.Services;
@@ -10,12 +11,24 @@ internal static class SteamMetadata
     internal const int MaxManifestBytes = 256 * 1024;
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
-    internal static string? ReadLibraryIndex(string root) =>
-        ReadFile(Path.Combine(root, "steamapps", "libraryfolders.vdf"), MaxIndexBytes);
+    // A cached Steam location may now point at an offline share or mapped drive.
+    // Reject UNC (including mixed separators) before calling any filesystem API.
+    internal static bool Local([NotNullWhen(true)] string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || path.Any(char.IsControl) || !Path.IsPathFullyQualified(path)
+            || path.Length >= 2 && path[0] is '\\' or '/' && path[1] is '\\' or '/') return false;
+        if (!OperatingSystem.IsWindows()) return true;
+        if (!char.IsAsciiLetter(path[0]) || path[1] != ':') return false;
+        try { return new DriveInfo(Path.GetPathRoot(path)!).DriveType is DriveType.Fixed or DriveType.Removable; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+    }
+
+    internal static string? ReadLibraryIndex(string root) => Local(root)
+        ? ReadFile(Path.Combine(root, "steamapps", "libraryfolders.vdf"), MaxIndexBytes) : null;
 
     internal static string? FindName(string root, int appId)
     {
-        if (appId <= 0) return null;
+        if (appId <= 0 || !Local(root)) return null;
         var file = $"appmanifest_{appId}.acf";
         string? ReadName(string library) =>
             DisplayName(GameProfiles.ParseManifestName(ReadFile(Path.Combine(library, "steamapps", file), MaxManifestBytes)));
@@ -23,7 +36,7 @@ internal static class SteamMetadata
         if (ReadName(root) is { } primary) return primary;
         foreach (var library in GameProfiles.ParseLibraryPaths(ReadLibraryIndex(root)).Take(64))
         {
-            if (!Path.IsPathFullyQualified(library) || library.Equals(root, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!Local(library) || library.Equals(root, StringComparison.OrdinalIgnoreCase)) continue;
             if (ReadName(library) is { } name) return name;
         }
         return null;

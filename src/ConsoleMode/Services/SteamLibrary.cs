@@ -14,15 +14,16 @@ internal static class SteamLibrary
     internal static List<LibraryGame> Read(string? root, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (!Local(root)) return [];
-        var index = SteamMetadata.ReadLibraryIndex(root!);
-        var libraries = GameProfiles.ParseLibraryPaths(index).Prepend(root!).Where(Local)
+        if (!SteamMetadata.Local(root)) return [];
+        var index = SteamMetadata.ReadLibraryIndex(root);
+        var libraries = GameProfiles.ParseLibraryPaths(index).Prepend(root)
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxLibraries);
         var games = new Dictionary<int, LibraryGame>();
         var inspected = 0;
         foreach (var library in libraries)
         {
             token.ThrowIfCancellationRequested();
+            if (!SteamMetadata.Local(library)) continue;
             try
             {
                 var apps = Path.Combine(library, "steamapps");
@@ -44,18 +45,8 @@ internal static class SteamLibrary
         return [.. games.Values];
     }
 
-    private static bool Local(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path)
-            || path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal)
-            || path.Any(char.IsControl)) return false;
-        if (!OperatingSystem.IsWindows()) return true;
-        try { return new DriveInfo(Path.GetPathRoot(path)!).DriveType is DriveType.Fixed or DriveType.Removable; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
-    }
-
     internal static bool Installed(LibraryGame game) => game.Manifest is null ||
-        ReadGame(game.Manifest, game.AppId) is not null;
+        SteamMetadata.Local(game.Manifest) && ReadGame(game.Manifest, game.AppId) is not null;
 
     private static LibraryGame? ReadGame(string file, int id)
     {
@@ -66,8 +57,9 @@ internal static class SteamLibrary
                 CultureInfo.InvariantCulture, out var state)
             || (state & 4) == 0 || (state & (1 | 2048)) != 0
             || SteamMetadata.DisplayName(fields.GetValueOrDefault("name")) is not { } name
-            || SteamMetadata.DisplayName(fields.GetValueOrDefault("installdir")) is not { } folder
-            || folder is "." or ".." || folder.IndexOfAny(['/', '\\', ':']) >= 0
+            || fields.GetValueOrDefault("installdir") is not { } folder
+            || SteamMetadata.DisplayName(folder) != folder || folder.EndsWith('.')
+            || folder.IndexOfAny(['/', '\\', ':']) >= 0
             || !Directory.Exists(Path.Combine(Path.GetDirectoryName(file)!, "common", folder))) return null;
         long.TryParse(fields.GetValueOrDefault("LastPlayed"), NumberStyles.None, CultureInfo.InvariantCulture, out var played);
         return new($"steam:{id}", name, id, file, LastPlayed: played <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() ? played : 0,
@@ -136,7 +128,7 @@ internal static class SteamLibrary
     // visible covers, including Steam's older flat cache layout.
     internal static string? Cover(string? root, int id)
     {
-        if (string.IsNullOrWhiteSpace(root) || id <= 0) return null;
+        if (id <= 0 || !SteamMetadata.Local(root)) return null;
         try
         {
             var preferred = SteamArt.CoverPath(root, id);

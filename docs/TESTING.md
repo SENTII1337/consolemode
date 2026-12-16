@@ -24,6 +24,8 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 ## Biblioteca de jogos
 
+- [ ] Use uma biblioteca local e uma unidade removível com jogos. Remova a unidade e atualize. Nomes e capas dos jogos locais devem continuar disponíveis. Confira que entradas de rede ou caminhos relativos no índice de teste não acionam buscas automáticas.
+
 - [ ] Alternar duas páginas 24 vezes e depois avançar depressa enquanto as capas carregam. Conferir memória e IDs corretos. Trocar uma imagem local em uma biblioteca de teste e atualizar a lista. Sair da aba ou minimizar deve liberar o cache de até 12 capas.
 
 - [ ] Com o app na bandeja e o atalho configurado, abrir o menu pelo controle. Navegar com LB/RB para Biblioteca, pesquisar pelo título, limpar com B/Esc, usar favoritos, mudar a ordem e avançar e voltar páginas. Verificar controle Xbox e DualSense. O botão de opções sobre um jogo alterna o favorito.

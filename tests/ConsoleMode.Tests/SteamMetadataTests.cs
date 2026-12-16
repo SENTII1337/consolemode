@@ -61,6 +61,20 @@ public sealed class SteamMetadataTests : IDisposable
     }
 
     [Fact]
+    public void Metadata_paths_must_be_absolute_and_local_before_access()
+    {
+        Assert.True(SteamMetadata.Local(_root));
+        Assert.False(SteamMetadata.Local(null));
+        Assert.False(SteamMetadata.Local(".."));
+        Assert.False(SteamMetadata.Local(_root + "\0"));
+        foreach (var prefix in new[] { @"\\", "//", @"\/", @"/\" })
+        {
+            Assert.False(SteamMetadata.Local(prefix + @"server\share\games"));
+            Assert.False(SteamMetadata.Local(prefix + @"?\UNC\server\share"));
+        }
+    }
+
+    [Fact]
     public void Only_short_single_line_names_reach_the_ui()
     {
         Assert.Null(SteamMetadata.DisplayName(new string('x', 513)));

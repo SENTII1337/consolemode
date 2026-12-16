@@ -60,7 +60,7 @@ public partial class MainViewModel
             {
                 var open = WindowSwitcher.List();
                 if (!quick || open.Count == 0) return open;
-                var installed = SteamLibrary.Read(Path.GetDirectoryName(SteamSession.FindSteamExe()), load.Token);
+                var installed = SteamLibrary.Read(Path.GetDirectoryName(SteamSession.FindSteamExe(localOnly: true)), load.Token);
                 return GameWindowRules.Select(open, installed, custom, current);
             }, load.Token);
             if (load.IsCancellationRequested) return;

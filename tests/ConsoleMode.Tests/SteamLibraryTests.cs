@@ -100,6 +100,35 @@ public sealed class SteamLibraryTests : IDisposable
     }
 
     [Fact]
+    public void Metadata_and_cover_lookups_never_fall_back_to_the_working_directory()
+    {
+        var relative = "cm-library-" + Guid.NewGuid().ToString("N");
+        Directory.CreateDirectory(relative);
+        try
+        {
+            var file = Install(relative, 42, "Wrong copy");
+            var cache = Directory.CreateDirectory(Path.Combine(relative, "appcache", "librarycache"));
+            File.WriteAllText(Path.Combine(cache.FullName, "42_" + SteamArt.CoverFile), "cover");
+            File.WriteAllText(Path.Combine(relative, "steamapps", "libraryfolders.vdf"), "index");
+            Assert.Null(SteamMetadata.FindName(relative, 42));
+            Assert.Null(SteamMetadata.ReadLibraryIndex(relative));
+            Assert.Null(SteamLibrary.Cover(relative, 42));
+            Assert.False(SteamLibrary.Installed(new("steam:42", "Wrong copy", 42, file)));
+        }
+        finally { Directory.Delete(relative, recursive: true); }
+    }
+
+    [Fact]
+    public void A_damaged_folder_or_timestamp_never_implies_a_different_game_or_negative_play_time()
+    {
+        File.WriteAllText(Install(_root, 4, "Misleading"), Manifest(4, "Misleading").Replace("game4", "game4 "));
+        File.WriteAllText(Install(_root, 5, "Other"), Manifest(5, "Other").Replace("1725032222", "-1"));
+        var item = Assert.Single(SteamLibrary.Read(_root, default));
+        Assert.Equal(5, item.AppId);
+        Assert.Equal(0, item.LastPlayed);
+    }
+
+    [Fact]
     public void Cancellation_is_observed_before_scanning()
     {
         Install(_root, 4, "Game");

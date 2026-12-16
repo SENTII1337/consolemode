@@ -23,7 +23,7 @@ public static class ConsoleBackgroundService
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
             var path = key?.GetValue("SteamPath") as string;
-            return !string.IsNullOrWhiteSpace(path) && Directory.Exists(path) ? Path.GetFullPath(path) : null;
+            return SteamMetadata.Local(path) && Directory.Exists(path) ? Path.GetFullPath(path) : null;
         }
         catch (Exception ex)
         {

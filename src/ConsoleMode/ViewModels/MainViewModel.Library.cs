@@ -121,7 +121,7 @@ public partial class MainViewModel
             var history = _loadedConfig.Library.HistoryEnabled;
             var result = await Task.Run(() =>
             {
-                var root = Path.GetDirectoryName(SteamSession.FindSteamExe());
+                var root = Path.GetDirectoryName(SteamSession.FindSteamExe(localOnly: true));
                 Dictionary<string, long>? recent = null;
                 if (history)
                 {

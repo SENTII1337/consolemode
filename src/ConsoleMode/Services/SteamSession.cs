@@ -39,7 +39,7 @@ public static class SteamSession
         }
         catch (Exception ex) { AppLog.Write($"Steam: nome no registro indisponível ({ex.GetType().Name})"); }
 
-        var steam = Path.GetDirectoryName(FindSteamExe());
+        var steam = Path.GetDirectoryName(FindSteamExe(localOnly: true));
         return string.IsNullOrWhiteSpace(steam) ? null : SteamMetadata.FindName(steam, appId);
     }
 
@@ -61,15 +61,18 @@ public static class SteamSession
         catch (Exception) { return false; }
     }
 
-    public static string? FindSteamExe()
+    public static string? FindSteamExe() => FindSteamExe(localOnly: false);
+
+    internal static string? FindSteamExe(bool localOnly)
     {
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(SteamKey);
             var exe = key?.GetValue("SteamExe") as string;
-            if (!string.IsNullOrWhiteSpace(exe) && File.Exists(exe)) return Path.GetFullPath(exe);
+            if (!string.IsNullOrWhiteSpace(exe) && (!localOnly || SteamMetadata.Local(exe)) && File.Exists(exe))
+                return Path.GetFullPath(exe);
             var folder = key?.GetValue("SteamPath") as string;
-            if (!string.IsNullOrWhiteSpace(folder))
+            if (!string.IsNullOrWhiteSpace(folder) && (!localOnly || SteamMetadata.Local(folder)))
             {
                 var candidate = Path.Combine(folder, "steam.exe");
                 if (File.Exists(candidate)) return Path.GetFullPath(candidate);
