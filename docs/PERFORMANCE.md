@@ -437,3 +437,291 @@ The median hidden startup time fell by about 24%. The first request for Home too
 260–288 ms on 1.7.3. Once the view existed, the memory difference was small. The two
 days had different system loads. Compare versions within each run. These figures
 do not measure physical TV switching, frame time or FPS.
+
+## Controller library and session menu, 2026-12-16
+
+The comparisons below are local Windows measurements. Builds used SDK 8.0.428,
+Release x64 and self-contained WinUI 3. Windows 11 Pro build 26300 ran on an
+i9-11900K with 16 logical processors, RTX 3060 and UHD 750. The initial layout
+had two active 1080p displays and a saved offline Samsung. Each startup saw
+four launcher tiles. The measurements exclude installer overhead and extraction
+of the single EXE.
+
+### Method
+
+- Build each revision in a separate portable directory. In the **test copies only**,
+  replace the launch callback with the same measurement code and expose the existing
+  method that obtains Home. Start each process with its window hidden. Use the same
+  prewritten, version 2 Polish settings with setup and tours complete, default launcher,
+  updates, sound and intro disabled. Keep installation data, single-instance
+  signals, protocol registration, actual tray icon, control pipe and focus out of
+  the test. Retain the real WinUI window, engine, startup recovery check, display
+  and audio reads.
+- Discard one warm-up per revision and alternate pair order. Each cold application
+  start uses a fresh process. Windows file caches remain warm. Measure from process
+  creation to completion of `InitializeAsync`. Take process samples 1.5 s later.
+  Request a 1920 × 1080 layout, then wait 400 ms and sample again. In the hidden
+  default window, Home's scaling host reported 1358 × 1080 design units in both builds.
+- Resolve a preview target from the active primary, construct and lay out a new
+  session menu and read its HDR and default volume. The combined interval starts
+  before target lookup. Initialize XAML bindings explicitly on both sides of each
+  comparison. The timing excludes activation, animation, rendering
+  and controller focus. Use separate builds to exercise library pages and dialogs.
+  Including these checks inside just one launch callback measurably changed JIT and
+  memory costs even on runs that skipped the UI checks. Those preliminary pairs
+  are excluded.
+- Use real Windows input backends. Sample the dispatcher without an action handler,
+  a key log or simulated input. Record the intervals between callbacks without
+  changing the controller timer. The longer runs also time the work within each
+  callback. The navigation section below gives both sampling durations.
+- CPU is process time divided by wall time as a percentage of one logical CPU.
+  Private bytes and working set are distinct Windows counters. Cumulative managed
+  allocation includes temporary objects. It does not show how much memory survived
+  a collection. Tables give the median and the observed minimum–maximum. Serial
+  windows in the same process are correlated.
+
+### Fresh process and hidden menu, 12 pairs
+
+| Measurement | Before (`84a2f3f`) | Final application code (`1cc7f37`) |
+| --- | ---: | ---: |
+| Process to ready, ms | 528.4 (520.5–1219.2) | 538.9 (533.5–860.7) |
+| Launch callback to ready, ms | 333 (327–1028) | 343 (340–576) |
+| Private memory before Home, MiB | 96.50 (94.91–97.34) | 94.95 (93.96–96.88) |
+| Working set before Home, MiB | 145.36 (144.81–149.07) | 145.11 (144.43–146.50) |
+| Managed allocation before Home, MiB | 4.05 (4.01–4.08) | 3.29 (3.26–3.34) |
+| First Home layout, ms | 199.0 (196.0–220.0) | 207.0 (204.0–217.0) |
+| Private memory after Home, MiB | 120.60 (119.55–121.91) | 119.66 (118.45–121.70) |
+| Working set after Home, MiB | 182.81 (182.45–184.79) | 183.29 (182.59–184.55) |
+| Session menu construction, binding and layout, ms | 71.0 (70.0–75.0) | 74.0 (73.0–79.0) |
+| Target, bound menu and HDR/volume reads combined, ms | 111.5 (109.0–116.0) | 102.0 (100.0–445.0) |
+
+The final code was slower to reach ready in nine of twelve pairs. Its median
+was 10.5 ms higher. The median of the paired differences was +12.7 ms. The two
+means were 606 and 566 ms. Slow starts in both builds, including one at 1,219 ms
+in the baseline, affected the means. Managed allocation before Home declined by
+0.76 MiB. The first Home layout and the first bound menu cost 8 and 3 ms more
+at the median. Menu layout was slower in eleven pairs and tied in one.
+
+The combined menu interval was shorter in ten pairs with a median of 102 ms.
+One target lookup took 338 ms instead of the usual 2 ms. That run brings the
+maximum combined interval to 445 ms and the mean to 133 ms compared with 112 ms
+before. All measurements are included. These hidden-window timings cannot
+establish a change in time to the first visible frame.
+
+The number of audio outputs changed from six to four near the end. In pair 11
+the new build started first, listed six outputs and took 338 ms to find the
+target. The baseline then listed four. Both saw four in pair 12. This timing
+does not identify the cause. Restricting the comparison to pairs 1–10 with
+six outputs on both sides gives medians of 526.5 and 538.9 ms to ready, 71 and
+74 ms for menu layout and 111 and 102 ms for the combined interval.
+
+For comparison, another 12 pairs at `a357e20` with the same warm-up and a
+smaller launch callback measured 587 and 613 ms to ready. The median difference
+was +26.6 ms and the mean difference was +8.8 ms. Menu construction, binding
+and layout alone took 81 and 91 ms. Including target lookup and HDR and volume
+reads gave 128 and 121 ms. Later changes allowed the restore hint to
+wrap to a second line and counted gamepads during enumeration. Neither changes the
+background shortcut timer. The comparisons below identify the revision used
+in each test. Device reads depend on scheduling and caching.
+
+### Navigation and background work
+
+The short comparison (`84a2f3f` and `4bcdb96`) used two processes per version
+and condition. After five seconds to settle, each collected five ten-second
+samples. With four default hold shortcuts, CPU medians were 0.39% and 0.55%
+and means were 0.50% and 0.52%. With no shortcuts, medians were 0.08% and
+0.16%. Ten seconds often produced just zero, one or two steps of 15.625 ms
+of CPU time. That motivated a longer comparison at `a357e20`.
+
+For each background condition, run two independent processes per build in
+opposite orders (AB then BA). Allow 15 seconds to settle, including the 1.5 s startup
+sample delay. Then sample four times per process for 30 seconds each. The four
+default hold shortcuts are configured without action handlers. Report raw
+[process cycle counts](https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryprocesscycletime)
+per second as a separate measure. Processor frequency can vary. Do not convert
+cycles to seconds or draw FPS conclusions from these figures.
+
+During part of the first background run of the baseline without shortcuts,
+other processes checked packages and launched secondary instances. The counts
+refer to the measured process. Other system load was uncontrolled throughout.
+
+#### Hidden process with no shortcuts
+
+| Measurement | Before (`84a2f3f`) | After (`a357e20`) |
+| --- | ---: | ---: |
+| CPU, % | 0.286 (0.052–0.417) | 0.208 (0.052–0.417) |
+| Million process cycles/s | 6.17 (5.99–6.27) | 6.36 (5.93–6.52) |
+| Private memory, MiB | 95.47 (94.89–95.58) | 95.20 (93.33–96.15) |
+| Working set, MiB | 142.97 (142.79–143.74) | 143.07 (142.59–143.45) |
+| Handles | 1161.5 (1155.0–1164.0) | 1155.5 (1149.0–1162.0) |
+
+#### Four shortcut holds
+
+| Measurement | Before (`84a2f3f`) | After (`a357e20`) |
+| --- | ---: | ---: |
+| CPU, % | 0.391 (0.208–1.042) | 0.417 (0.313–0.521) |
+| Million process cycles/s | 15.81 (14.10–16.74) | 16.16 (14.61–17.50) |
+| Private memory, MiB | 95.65 (94.83–95.95) | 93.79 (93.38–94.56) |
+| Working set, MiB | 144.68 (144.08–144.96) | 145.05 (144.34–145.33) |
+| Handles | 1154.0 (1135.0–1161.0) | 1149.5 (1136.0–1155.0) |
+
+Without shortcuts the mean CPU values were 0.273% and 0.228%. With four
+holds the median increased by 0.026 percentage points, while the mean fell
+from 0.501% to 0.404%. That baseline included a 1.042% interval. Cycle-count
+medians increased by 0.19 and 0.35 million per second, respectively. Their
+ranges overlap in both conditions. Median private memory fell by 0.27 MiB
+and 1.86 MiB. The working set was 0.10 and 0.37 MiB higher. The limited number
+of independent processes and CPU time granularity preclude a claim of a
+consistent change in idle CPU cost.
+
+#### Controller navigation, short check
+
+| Measurement | Before (`84a2f3f`) | After (`a357e20`) |
+| --- | ---: | ---: |
+| Reads per 20 s | 656 (655–656) | 655 (655–655) |
+| Median navigation interval, ms | 30.44 (30.43–30.56) | 30.50 (30.47–30.54) |
+| 95th percentile per run, ms | 31.07 (31.05–31.09) | 31.10 (31.10–31.14) |
+| Input CPU, % | 0.78 (0.70–0.94) | 1.25 (0.86–1.33) |
+| UI-thread allocation, bytes | 572,328 (571,456–572,328) | 571,456 (571,456–571,456) |
+
+In the short run allow 1.5 s for the controller to settle, then collect for
+20 s in each of three independent processes per build. The active CPU median
+rose from 0.78% to 1.25%, while an earlier three-pair test at `4bcdb96` went
+from 1.09% to 0.78%. Both allocated about 872 bytes per observed read on the UI
+thread, including the sampling code. These short runs disagree on the direction of
+the CPU change.
+
+#### Longer navigation check on the final application code
+
+The controller now gets the pad count from the same enumeration used for the
+read. This removes two calls to the WinRT collection's Count property per WGI
+gamepad poll. The nominal 30 ms period and reconnect logic are unchanged.
+
+Use four alternating pairs of fresh processes. Let the input sampler run
+for five seconds, then collect for 60 s. In both copies, preallocate storage
+for 2,600 timestamps and durations. Measure each successful poll with the
+same two Stopwatch reads from just after the active check to completion of
+state and repeat processing. No key or button data is recorded. CPU and cycles cover
+the whole process. Durations within the callback are wall times, including
+any scheduling delays. The values in each column are medians and ranges
+across the four processes.
+
+The first attempt at a longer comparison failed after sampling, when the
+test harness required a verified primary for an unrelated menu preview. It
+had no complete pair. Both fresh copies now write the navigation result and
+exit before constructing Home or looking for a display. No screen was selected
+as a substitute. The regular launch test still requires a verified target.
+
+| Measurement | Before (`84a2f3f`) | Final application code (`1cc7f37`) |
+| --- | ---: | ---: |
+| Reads per 60 s | 1969.5 (1967.0–1970.0) | 1970.0 (1969.0–1971.0) |
+| Interval within each run, ms | 30.39 (30.36–30.54) | 30.39 (30.36–30.41) |
+| 95th percentile of intervals, ms | 31.02 (31.02–31.05) | 31.03 (31.03–31.04) |
+| Longest interval per run, ms | 31.46 (31.41–33.56) | 31.36 (31.25–31.73) |
+| Poll duration, μs | 131.15 (115.70–133.70) | 131.35 (130.50–132.40) |
+| 95th percentile of poll duration, μs | 165.50 (160.60–182.60) | 165.75 (160.80–170.00) |
+| Mean poll duration per run, μs | 138.65 (119.48–143.17) | 138.80 (137.07–139.96) |
+| CPU, % | 0.872 (0.781–1.016) | 0.990 (0.807–1.068) |
+| Million process cycles/s | 30.38 (25.72–31.15) | 30.47 (29.87–30.68) |
+| Private memory, MiB | 85.10 (84.50–86.09) | 82.72 (82.53–83.36) |
+| UI-thread allocation, bytes | 1,719,252 (1,717,072–1,719,688) | 1,719,688 (1,718,816–1,720,560) |
+
+Both versions reported zero available displays during all eight navigation
+runs. This differs from the earlier background and launch conditions. Compare
+within a table. The navigation interval medians were 30.386 and 30.389 ms.
+The median of the four 95th percentiles differed by about 0.01 ms. Median
+time spent in a poll went from 131.15 to 131.35 μs. Process CPU was higher
+on the final build in three of the four pairs. Its median rose by 0.117
+percentage points and its mean by 0.078. The ranges of CPU and process
+cycles overlap. These samples show similar polling intervals with a small
+observed increase in process CPU. They do not prove equal CPU cost or measure
+button-to-frame latency.
+
+### Repeated opens and closes
+
+Another pair of isolated builds used `84a2f3f` and `eec84ed`. For each row open a
+hidden preview once, close it, then create, bind and lay out 40 instances at
+1920 × 1080. Wait for Loaded, dismiss and allow 130 ms between cycles. Every ten
+cycles run two collections on a worker with 150 ms for UI cleanup after each.
+Only this test forces collection. Count live weak references to the dismissed
+objects after cycle 40. Compare private memory and process handles after cycles
+10 and 40. Each row is one run per revision. The empty window is a control.
+For the prompt, skip focus and controller activation. For the hint, skip showing
+its window. The animated row calls the normal fade-out method and awaits dismissal.
+
+| Case | Still live before → after | Private memory change, MiB | Handle change |
+| --- | ---: | ---: | ---: |
+| Empty window with Grid | 0 → 0 | −1.66 → −2.51 | +59 → +64 |
+| Session menu | 40 → 0 | +77.05 → +1.16 | +188 → +4 |
+| Menu with animated close | 40 → 0 | +80.91 → −2.27 | +254 → +5 |
+| Display confirmation | 40 → 0 | +24.88 → −1.79 | +1,190 → +32 |
+| Session hint | 40 → 0 | +0.62 → −1.61 | +124 → +66 |
+
+The original menus all raised Closed. Their objects still survived collection.
+The new code keeps one empty native window between uses and releases the view,
+bindings and input subscriptions on dismissal. The table counts those per-opening
+objects. The host is closed with the main window. The change follows the pattern
+described in the [WinUI discussion of Window event handlers and x:Bind](https://github.com/microsoft/microsoft-ui-xaml/issues/9960).
+In a second check every fourth dismissal closed the native host. All 40 new views
+were released and the quick/full command bindings worked after reopening.
+
+For the confirmation, removing the border-only presenter reduced the extra handles
+even after the managed objects had been released. Some handle growth remains
+with freshly created windows, including the empty control. This check covers a
+short workload and cannot rule out all long-session leaks. Ten hidden one-second
+confirmations timed out with a negative answer. Ten short hints closed on their
+own. The hardware checklist still covers focus, animations, the prompt border,
+the controller and an actual desktop restore.
+
+### Local artwork, six pairs of fresh processes
+
+The original baseline had no Library tab. Compare the first complete version
+with profiles (`ea73750`) to the final code (`a357e20`), which uses a 12-entry
+cache and six reusable slots. Use the same timing code in both copies. Alternate
+which version goes first. Wait for the first page to load. Turn to the second
+page and back 12 times. For each of the 24 turns, wait until the artwork finishes
+loading, then allow an additional 55 ms for layout. Measure the 23 warm turns
+without that delay. Compute the memory and allocation change from turns 1 to 24.
+Check the page identity and the number of covers outside the timed interval.
+
+| Measurement | Before cache and slot reuse | After |
+| --- | ---: | ---: |
+| Initial scan, ms | 37.0 (35.0–43.0) | 47.0 (46.0–51.0) |
+| Initial scan with covers, ms | 112.0 (102.0–125.0) | 107.5 (100.0–113.0) |
+| Warm turn, ms, 138 total per build | 33 (28–56) | 2 (1–5) |
+| Additional private memory, MiB | 58.21 (57.05–60.14) | 7.98 (6.61–9.84) |
+| Additional managed allocation, bytes | 10,019,904 (9,998,352–10,054,552) | 836,332 (815,896–855,504) |
+
+Both versions saw 15 installed Steam titles, six covers on page one and five on
+page two. The scan was 10 ms slower at the median. Initial display data including
+covers was available 4.5 ms sooner. Revisiting a page fell from 33 to 2 ms and
+the median private memory increase across turns fell from 58.21 to 7.98 MiB.
+Missing covers count against the same 12-entry limit. Leaving the library
+cleared the slots and cache. No new artwork files were downloaded.
+
+An earlier four-process comparison with `a005127` used an extra visual-tree check
+on one side. It found a similar drop in time from 30 to 2 ms. The table above
+uses the matched workload. A separate burst of 80 page changes checked for stale
+content outside the timed section.
+
+### Coverage limits
+
+In separate hidden layout checks, seven languages ran at eight combinations
+of logical size and simulated scale, including 1080p and 4K. The checks compared
+commands, artwork and accessible names to each current game. They also covered
+search, favorites, game profiles, history, menu rows and preparation.
+
+For each of the 56 layouts, query the first and last focusable elements of
+the library and the menu rows. Check all six visible play buttons, the menu
+toggle, search and sorting. Check the tray fallback and the available
+emergency key separately. At `a357e20` WinUI reported a truncated tray hint
+in German, French and Russian in all eight layouts. Allowing the button to
+grow and the text to wrap at `0eb73bc` reduced those 24 cases to zero. The
+longest labels needed two lines and a 72-unit button. All 336 play-button
+checks passed. This exercises the focus tree without activating a window.
+
+The actual displays reported 239.964 and 74.973 Hz. Windows accepted validation
+of the current rate, 59.94 Hz and 60 Hz for each at 1920 × 1080. The probe made
+no mode, HDR, audio, TV or power-plan changes. Physical 4K/120 Hz, actual DPI
+transitions, controller latency and focus over a game still need the hardware
+checks in [TESTING.md](TESTING.md). No FPS or frame-time change was measured.

@@ -31,6 +31,37 @@ kompilację Windows i przegląd zmian.
 | P2. Sterowanie, historia i pomiary | ControllerInput, MainViewModel, docs/PERFORMANCE.md | Wiarygodność odczytów, usuwalna historia lokalna za zgodą. Pomiar powtarzalnego obciążenia i kosztów biblioteki bez skanowania w zasobniku. |
 | Weryfikacja | Resources, README, docs/GUIDE, docs/TESTING.md, oba changelogi, build/Publish-ConsoleMode.ps1 | Siedem zgodnych katalogów i poradników, komplet testów i lokalne paczki. Osobna lista prób sprzętowych 1080p/240 Hz ↔ Q77D 4K/120 Hz, HDR, audio, wznowienie i pady. Bez publikowania i zmiany wersji. |
 
+### Wynik wdrożenia i prób lokalnych
+
+Wykonałem etapy P0–P2 na tej gałęzi. Kod aplikacji i paczek x64 pochodzi
+z `1cc7f37`. Po nim zmieniła się dokumentacja. Wersja pozostała 1.7.3.
+Nowe funkcje korzystają z obecnej konfiguracji, silnika i menu. Użytkownik
+osobno włącza historię, plan zasilania oraz eksperymentalne czuwanie Samsunga.
+Playnite obsługuje uruchamianie gry z identyfikatora w skrócie `.url`.
+Potwierdzony czas gry wymaga wiarygodnego stanu Steam lub obserwowanego
+procesu. W razie braku odczytu aplikacja zgłasza nieznany stan.
+
+- Windows x64, SDK 8.0.428. Każdy z trzech przebiegów testów, x64 Debug,
+  x64 Release i x86 Release, zakończył się wynikiem 1865/1865. Kompilacje
+  WinUI Release x64, x86 i ARM64 mają po 0 ostrzeżeń i błędów. ARM64
+  sprawdzono wyłącznie przez kompilację. Wszystkie 12 testów obsługi
+  opcjonalnych ustawień instalatora użyło symulowanych zapisów.
+- Porównałem pliki ZIP i wyodrębnione pliki Inno Setup z opublikowanym lokalnie
+  katalogiem aplikacji. Sprawdziłem zawartość pojedynczego EXE, zasoby siedmiu
+  języków i sumę narzędzia RTSS. Start każdej z trzech odmian w trybie drugiej
+  instancji `--tray` zwrócił 0. Nie instalowałem kompilacji ani nie zamykałem
+  pracującej aplikacji. Nie utworzyłem wydania.
+- W ukrytych kopiach sprawdziłem układ dla 7 języków i 8 kombinacji wymiarów
+  oraz skali. Na dwóch monitorach 1080p wykonałem wyłącznie walidację trybów.
+  Dla obu Windows zaakceptował aktualne odświeżanie oraz osobno 59,94 i 60 Hz.
+  [Pomiary i ich ograniczenia](docs/PERFORMANCE.md) obejmują uruchamianie,
+  zasoby w tle, odczyt pada, ponowne otwieranie okien oraz okładki.
+- [Lista prób ręcznych](docs/TESTING.md) pozostaje otwarta. Najważniejsze
+  scenariusze to Q77D z obsługiwanym trybem 4K/120 Hz, HDR, audio HDMI,
+  odłączenie i wznowienie, pełna obsługa padem, powrót do gry, uprawnienia
+  i aktualizacja istniejącej instalacji. [Polski poradnik](docs/GUIDE.pl-PL.md)
+  opisuje obsługę i odzyskiwanie pulpitu.
+
 ## Poprzednie etapy
 
 Stan na 12.12.2026. Punktem wyjścia jest lokalny commit `635d0a1` z gałęzi
