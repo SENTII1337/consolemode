@@ -9,6 +9,17 @@ public sealed class LogFileTests : IDisposable
     private string PathName => Path.Combine(_folder, "sample.log");
 
     [Fact]
+    public void Log_is_private_on_disk_before_any_report_is_generated()
+    {
+        LogFile.Append(PathName, @"C:\Users\PrivateUser\Desktop\app.exe token=not-for-disk" +
+            "\r\nAuthorization: Bearer confidential\r\n-----BEGIN PRIVATE KEY-----\nsecret-body\n-----END PRIVATE KEY-----");
+        var stored = File.ReadAllText(PathName);
+        foreach (var secret in new[] { "PrivateUser", "not-for-disk", "confidential", "secret-body" })
+            Assert.DoesNotContain(secret, stored);
+        Assert.Contains("redacted", stored);
+    }
+
+    [Fact]
     public void Normal_appends_preserve_order_and_unicode()
     {
         Assert.Empty(LogFile.RecentLines(PathName, 50));

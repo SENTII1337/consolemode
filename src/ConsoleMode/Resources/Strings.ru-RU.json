@@ -1,4 +1,7 @@
 {
+  "SaveDiagnostics": "Сохранить диагностику в текстовый файл",
+  "DiagnosticsSaved": "Диагностика сохранена.",
+  "DiagnosticsSaveFailed": "Не удалось сохранить диагностику.",
   "StartCancelKey": "Отмена (Esc)",
   "LauncherLost": "Лаунчер закрылся до появления окна.",
   "SettingsLoading": "Загрузка настроек и устройств…",

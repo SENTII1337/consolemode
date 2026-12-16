@@ -32,6 +32,7 @@ internal sealed class AudioWatch
     }
 
     public bool Complete { get; private set; }
+    internal string? SelectedEndpoint { get; private set; }
 
     /// <summary>Probe immediately, then every 3 s while HDMI initializes and at most
     /// every 8 s afterwards. Back off further on repeated switch failures.</summary>
@@ -51,6 +52,7 @@ internal sealed class AudioWatch
             if (++_failures >= 3) _next = now + 30000;
             return null;
         }
+        SelectedEndpoint = endpoint;
         Complete = true;
         return device;
     }

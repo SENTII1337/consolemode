@@ -105,6 +105,7 @@ public static class LocalizationService
 public sealed class LocalizedStrings : INotifyPropertyChanged
 {
     public string StartCancelKey => LocalizationService.Get(nameof(StartCancelKey));
+    public string SaveDiagnostics => LocalizationService.Get(nameof(SaveDiagnostics));
     public string SetupCheckTitle => LocalizationService.Get(nameof(SetupCheckTitle));
     public string RestoreSetup => LocalizationService.Get(nameof(RestoreSetup));
     public string SettingsLoading => LocalizationService.Get(nameof(SettingsLoading));

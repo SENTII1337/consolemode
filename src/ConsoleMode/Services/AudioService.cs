@@ -42,6 +42,17 @@ public sealed class AudioService
     public IReadOnlyList<AudioDevice> GetDevices(bool forceRefresh = false) => Snapshot(forceRefresh)?.Devices ?? [];
     public string? GetDefaultId() => Snapshot()?.DefaultId;
 
+    // Recording ownership only needs three IDs, not every endpoint's property store.
+    internal static AudioDefaults? ReadRoles()
+    {
+        try { return CoreAudio.ReadDefaults(); }
+        catch (Exception ex)
+        {
+            AppLog.Write($"Áudio: saídas padrão desconhecidas ({ex.GetType().Name})");
+            return null;
+        }
+    }
+
     internal string SetMenuOutput(string endpointId)
     {
         var friendlyId = ActiveSnapshot()?.ActiveFriendlyId(endpointId)
@@ -56,7 +67,7 @@ public sealed class AudioService
         finally { ClearCache(); }
     }
 
-    public void SetOutput(string friendlyId)
+    public string SetOutput(string friendlyId)
     {
         var (device, endpointId) = ResolveEndpoint(friendlyId);
         try
@@ -64,6 +75,7 @@ public sealed class AudioService
             if (!device.IsActive) CoreAudio.Enable(endpointId);
             CoreAudio.SetDefaults(AudioDefaults.All(endpointId));
             AppLog.Write($"Áudio: saída padrão = {friendlyId}");
+            return endpointId;
         }
         finally { ClearCache(); } // A failed switch can still have changed one role.
     }

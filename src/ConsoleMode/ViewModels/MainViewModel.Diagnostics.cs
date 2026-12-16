@@ -52,7 +52,8 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task CopyDiagnosticsReportAsync()
     {
-        if (DiagnosticsText.Length == 0) await RefreshDiagnosticsAsync();
+        if (IsLoadingDiagnostics) return;
+        await RefreshDiagnosticsAsync();
         try
         {
             var package = new DataPackage();
@@ -63,6 +64,32 @@ public partial class MainViewModel
         catch (Exception ex)
         {
             AppLog.Write($"Diagnóstico: copiar: {ex.Message}");
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveDiagnosticsReportAsync()
+    {
+        if (IsLoadingDiagnostics || App.MainWindowInstance is not { } window) return;
+        try
+        {
+            await RefreshDiagnosticsAsync();
+            if (DiagnosticsText == DiagnosticsReport.Unavailable) throw new InvalidOperationException();
+            var report = DiagnosticsText;
+            var picker = new Windows.Storage.Pickers.FileSavePicker
+            {
+                SuggestedFileName = $"ConsoleMode-{DateTime.Now:yyyyMMdd-HHmmss}"
+            };
+            picker.FileTypeChoices.Add(Texts.DiagnosticsCard, new[] { ".txt" });
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(window));
+            if (await picker.PickSaveFileAsync() is not { } file) return;
+            await Windows.Storage.FileIO.WriteTextAsync(file, report);
+            SetStatus(LocalizationService.Get("DiagnosticsSaved"), InfoBarSeverity.Success);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"Diagnóstico: falha ao exportar ({ex.GetType().Name})");
+            SetStatus(LocalizationService.Get("DiagnosticsSaveFailed"), InfoBarSeverity.Error);
         }
     }
 

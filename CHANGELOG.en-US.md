@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The session tracks each Windows audio role and keeps outside changes when both outputs are still present. New log entries redact user names and credentials before writing to disk. Save a fresh diagnostic report as a text file from System. (PR pending)
+
 - Cancel preparation from the window, tray or configured controller shortcut. Ctrl+Alt+Shift+R requests recovery while a session or a backup is pending. After resume or a display change, the menu can offer recovery on a remaining screen. Steam and Playnite exits before the first window now have a grace period. (PR pending)
 
 - When Windows returned an empty display list, bringing Console Mode to the foreground or starting a session from the tray or a controller now checks again. Concurrent requests share one read and keep your saved TV selection. (PR pending)

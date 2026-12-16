@@ -1,4 +1,7 @@
 {
+  "SaveDiagnostics": "Zapisz diagnostykę w pliku tekstowym",
+  "DiagnosticsSaved": "Zapisano diagnostykę.",
+  "DiagnosticsSaveFailed": "Nie udało się zapisać diagnostyki.",
   "StartCancelKey": "Anuluj (Esc)",
   "LauncherLost": "Program uruchamiający zamknął się przed wyświetleniem okna.",
   "SettingsLoading": "Wczytywanie ustawień i urządzeń…",

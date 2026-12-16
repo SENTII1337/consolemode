@@ -15,6 +15,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Encerrar o launcher de teste antes da primeira janela. Após 90 s e duas ausências, verificar a volta ao menu nativo ou ao PC. Repetir durante uma atualização demorada com o processo ainda presente.
 - [ ] Interromper a cópia de teste do Console Mode após salvar o diário. No próximo início conferir recuperação e, simulando falha persistente, botão de restauração na tela inicial após duas tentativas automáticas.
 
+## Áudio e diagnóstico local
+
+- [ ] Definir alto-falantes e um fone de comunicação no PC. Entrar na TV com áudio HDMI. Alterar só a saída de comunicação no Windows, sem desconectar o HDMI. Sair da sessão e verificar cada função. Repetir com perfil e após recuperação.
+- [ ] Desconectar o HDMI durante a sessão. A troca automática do Windows não deve ser interpretada como escolha manual. Verificar os padrões originais e a cópia pendente se faltar uma saída.
+- [ ] Em Sistema, copiar e salvar dois relatórios após eventos diferentes. Cancelar o seletor e conferir o log e o TXT com dados de teste. Verificar a ausência de tokens e do nome de usuário em caminhos do perfil.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

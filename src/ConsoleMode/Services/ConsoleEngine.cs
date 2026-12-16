@@ -19,7 +19,7 @@ public sealed partial class ConsoleEngine
     public Rdr2DisplayService Rdr2 { get; } = new();
     public FocusModeService FocusMode { get; } = new();
     private SessionRecovery? _recovery;
-    private SessionDisplays? _sessionDisplays;
+    private SessionJournal? _journal;
     private SessionRecovery Recovery => _recovery ??= new SessionRecovery(AppPaths.SessionJournalFile,
         AppPaths.BackupMonitorConfig, AppPaths.BackupMonitorMeta, AppPaths.BackupAudioFile);
     public bool DesktopRestorePending => Recovery.Pending;
@@ -182,7 +182,7 @@ public sealed partial class ConsoleEngine
 
         State.BackupAudioId = audioBefore?.DefaultId;
         State.BackupAudioDefaults = audioBefore?.Defaults;
-        _sessionDisplays = displays;
+        _journal = journal;
         State.Tv = null;
         State.IsActive = true;
 
@@ -265,6 +265,10 @@ public sealed partial class ConsoleEngine
         _audioWatch = AudioWatch.Create(audioBefore, State.AudioAutoSwitch, config.AudioDeviceId,
             config.AudioDeviceName, ready.Monitor.MonitorName, Environment.TickCount64);
         TickAudio();
+        // Windows itself may have switched roles during wake or HDMI negotiation.
+        // Record its settled choice when no explicit output was set.
+        if (journal.SessionAudio is null && journal.BackupAudioDefaults is not null)
+            RememberSessionAudio(AudioService.ReadRoles());
 
         // Build curtains only after mode and HDR changes have settled, using
         // fresh physical IDs and bounds. Earlier positions may now cover the TV.
@@ -471,8 +475,19 @@ public sealed partial class ConsoleEngine
             steps.Run("VRR", Video.RestoreVrr);
             // Steam already waits for its own window. The display backend verifies
             // the actual layout and waits only for outstanding changes.
-            steps.RestoreDisplays(() => Monitors.RestoreBackup(State, _sessionDisplays));
-            var audioRestored = steps.Run("áudio", () => Audio.Restore(State.BackupAudioId, State.BackupAudioDefaults));
+            var targets = _journal?.AudioRestoreTargets ?? State.BackupAudioDefaults;
+            if (_journal is { SessionAudio: not null } journal && targets is not null)
+            {
+                var filtered = targets.RestoreTargets(journal.SessionAudio, Audio.Snapshot(includeAllRoles: true));
+                if (filtered != targets)
+                {
+                    targets = journal.AudioRestoreTargets = filtered;
+                    steps.Run("diário de áudio", () => SessionJournal.Write(AppPaths.SessionJournalFile, journal));
+                    AppLog.Write("evento=audio acao=preservar_escolha_externa");
+                }
+            }
+            steps.RestoreDisplays(() => Monitors.RestoreBackup(State, _journal?.Displays));
+            var audioRestored = steps.Run("áudio", () => Audio.Restore(State.BackupAudioId, targets));
             var iconsRestored = !State.DesktopIconsHidden || steps.Run("ícones", () =>
             {
                 if (DesktopIcons.SetHidden(false) is null)
@@ -510,7 +525,7 @@ public sealed partial class ConsoleEngine
             State.OriginalPrimary = null;
             State.BackupAudioId = null;
             State.BackupAudioDefaults = null;
-            _sessionDisplays = null;
+            _journal = null;
             State.FocusWasInactive = false;
             State.AudioDeviceId = null;
             State.AudioAutoSwitch = false;
@@ -684,7 +699,7 @@ public sealed partial class ConsoleEngine
         }
 
         AppLog.Write($"Recuperação: sessão de {journal.StartedAt:dd/MM HH:mm}, automática={automatic}, tentativas={journal.RecoveryAttempts}");
-        _sessionDisplays = journal.Displays;
+        _journal = journal;
         State.FullscreenMode = journal.FullscreenMode;
         // A null output is intentional. backup_audio.txt may belong to a different session.
         State.BackupAudioId = journal.BackupAudioId;
@@ -924,17 +939,32 @@ public sealed partial class ConsoleEngine
         if (_audioWatch is null) return;
         var selected = _audioWatch.Poll(Environment.TickCount64, Audio.ActiveSnapshot, TrySetActiveOutput);
         if (selected is null) return;
+        if (_audioWatch.SelectedEndpoint is { } endpoint)
+            RememberSessionAudio(AudioService.ReadRoles() ?? AudioDefaults.All(endpoint));
         State.AudioDeviceId = selected.FriendlyId;
         _audioWatch = null;
     }
 
     /// <summary>A manual or profile choice supersedes any pending automatic switch.</summary>
-    internal void SelectMenuOutput(string endpointId) => OutputSelected(Audio.SetMenuOutput(endpointId));
+    internal void SelectMenuOutput(string endpointId)
+    {
+        OutputSelected(Audio.SetMenuOutput(endpointId));
+        RememberSessionAudio(AudioDefaults.All(endpointId));
+    }
 
     private void SelectOutput(string friendlyId)
     {
-        Audio.SetOutput(friendlyId);
+        var endpoint = Audio.SetOutput(friendlyId);
         OutputSelected(friendlyId);
+        RememberSessionAudio(AudioDefaults.All(endpoint));
+    }
+
+    private void RememberSessionAudio(AudioDefaults? expected)
+    {
+        if (_journal is not { } journal || expected is null || journal.SessionAudio == expected) return;
+        journal.SessionAudio = expected;
+        try { SessionJournal.Write(AppPaths.SessionJournalFile, journal); }
+        catch (Exception ex) { AppLog.Write($"Diário de áudio: falha ao registrar a saída ({ex.GetType().Name})"); }
     }
 
     private void OutputSelected(string friendlyId)

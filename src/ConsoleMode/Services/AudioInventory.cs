@@ -7,6 +7,22 @@ public sealed record AudioDefaults(string? Console, string? Multimedia, string? 
 {
     internal static AudioDefaults All(string id) => new(id, id, id);
 
+    /// <summary>A different default is evidence of an outside choice only while
+    /// both endpoints are still available. HDMI loss causes automatic fallback.
+    /// A null role is never written, including on a later recovery attempt.</summary>
+    internal AudioDefaults RestoreTargets(AudioDefaults? session, AudioInventory? current)
+    {
+        if (session is null || current is null) return this;
+        string? Target(string? original, string? expected, string? actual) =>
+            original is not null && expected is not null && actual is not null
+            && !Matches(expected, actual) && !Matches(original, actual)
+            && current.ActiveFriendlyId(expected) is not null && current.ActiveFriendlyId(actual) is not null
+                ? null : original;
+        return new(Target(Console, session.Console, current.Defaults.Console),
+            Target(Multimedia, session.Multimedia, current.Defaults.Multimedia),
+            Target(Communications, session.Communications, current.Defaults.Communications));
+    }
+
     /// <summary>Change only the roles we captured. Try independent roles even if one
     /// endpoint is missing, then verify the result before the journal can be cleared.</summary>
     internal void Apply(Func<AudioDefaults> read, Action<int, string> set)

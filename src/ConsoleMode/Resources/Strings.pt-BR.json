@@ -1,4 +1,7 @@
 {
+  "SaveDiagnostics": "Salvar diagnóstico em arquivo de texto",
+  "DiagnosticsSaved": "Diagnóstico salvo.",
+  "DiagnosticsSaveFailed": "Não foi possível salvar o diagnóstico.",
   "StartCancelKey": "Cancelar (Esc)",
   "LauncherLost": "O iniciador fechou antes de exibir a janela.",
   "SettingsLoading": "Carregando configurações e dispositivos…",

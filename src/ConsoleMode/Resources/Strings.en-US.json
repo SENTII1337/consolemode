@@ -1,4 +1,7 @@
 {
+  "SaveDiagnostics": "Save diagnostics as a text file",
+  "DiagnosticsSaved": "Diagnostics saved.",
+  "DiagnosticsSaveFailed": "Could not save diagnostics.",
   "StartCancelKey": "Cancel (Esc)",
   "LauncherLost": "The launcher closed before its window appeared.",
   "SettingsLoading": "Loading settings and devices…",

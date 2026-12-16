@@ -71,6 +71,13 @@ internal static class CoreAudio
         TryGetDefaultId(enumerator, EConsole), TryGetDefaultId(enumerator, EMultimedia),
         TryGetDefaultId(enumerator, ECommunications));
 
+    public static AudioDefaults ReadDefaults()
+    {
+        var enumerator = CreateEnumerator();
+        try { return ReadDefaults(enumerator); }
+        finally { Release(enumerator); }
+    }
+
     public static void SetDefaults(AudioDefaults targets)
     {
         var enumerator = CreateEnumerator();

@@ -1,4 +1,7 @@
 {
+  "SaveDiagnostics": "Enregistrer le diagnostic au format texte",
+  "DiagnosticsSaved": "Diagnostic enregistré.",
+  "DiagnosticsSaveFailed": "Impossible d’enregistrer le diagnostic.",
   "StartCancelKey": "Annuler (Échap)",
   "LauncherLost": "Le lanceur s’est fermé avant d’afficher sa fenêtre.",
   "SettingsLoading": "Chargement des paramètres et des appareils…",

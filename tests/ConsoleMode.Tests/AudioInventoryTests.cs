@@ -4,6 +4,42 @@ namespace ConsoleMode.Tests;
 
 public sealed class AudioInventoryTests
 {
+    [Fact]
+    public void A_manual_change_while_both_devices_are_present_is_preserved_per_role()
+    {
+        var original = new AudioDefaults("speakers", "speakers", "headset");
+        var current = new AudioInventory(new("TV", "usb", "tv"), [
+            new("tv", "HDMI", "Samsung", true), new("usb", "Headphones", "USB", true)]);
+        var expected = AudioDefaults.All("tv");
+        Assert.Equal(new("speakers", null, "headset"), original.RestoreTargets(expected, current));
+        Assert.Equal(original, original.RestoreTargets(null, current)); // old journal
+        Assert.Equal(original, original.RestoreTargets(expected, null));
+    }
+
+    [Fact]
+    public void Loss_of_HDMI_or_an_inconclusive_read_is_not_a_manual_override()
+    {
+        var original = new AudioDefaults("speakers", null, "headset");
+        var current = new AudioInventory(new("usb", "tv", null), [
+            new("tv", "HDMI", "Samsung", false), new("usb", "Headphones", "USB", true)]);
+        Assert.Equal(original, original.RestoreTargets(AudioDefaults.All("tv"), current));
+    }
+
+    [Fact]
+    public void Recovery_knows_the_last_owned_outputs_and_mask_even_after_a_second_crash()
+    {
+        var journal = new SessionJournal
+        {
+            BackupAudioDefaults = AudioDefaults.All("pc"),
+            SessionAudio = AudioDefaults.All("tv"),
+            AudioRestoreTargets = new("pc", null, "pc")
+        };
+        var read = SessionJournal.Parse(SessionJournal.Serialize(journal))!;
+        Assert.Equal(journal.SessionAudio, read.SessionAudio);
+        Assert.Equal(journal.AudioRestoreTargets, read.AudioRestoreTargets);
+        Assert.Equal("pc", read.BackupAudioDefaults!.Multimedia);
+    }
+
     private static readonly AudioEndpoint Speakers = new("desk", "Speakers", "USB", true);
     private static readonly AudioEndpoint Other = Speakers with { Id = "other" };
     private static readonly AudioEndpoint Unplugged = Speakers with { Id = "missing", IsActive = false };

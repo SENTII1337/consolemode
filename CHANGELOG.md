@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A sessão acompanha cada função de áudio do Windows e preserva mudanças externas quando as duas saídas continuam disponíveis. O log oculta nomes de usuário e credenciais antes de gravar. Salve um relatório atualizado em arquivo de texto na aba Sistema. (PR pendente)
+
 - Cancele a preparação pela janela, bandeja ou atalho do controle. Ctrl+Alt+Shift+R pede a restauração durante a sessão ou com uma cópia pendente. Após retomar o PC ou mudar de tela, o menu pode oferecer a restauração na tela disponível. O fechamento do Steam ou Playnite antes da primeira janela tem um período de tolerância. (PR pendente)
 
 - Se o Windows não encontrou telas, o Console Mode consulta a lista novamente ao voltar para o primeiro plano ou tentar iniciar uma sessão pela bandeja ou pelo controle. Pedidos simultâneos usam a mesma consulta e preservam a TV escolhida. (PR pendente)

@@ -1,4 +1,7 @@
 {
+  "SaveDiagnostics": "Diagnose als Textdatei speichern",
+  "DiagnosticsSaved": "Diagnose gespeichert.",
+  "DiagnosticsSaveFailed": "Die Diagnose konnte nicht gespeichert werden.",
   "StartCancelKey": "Abbrechen (Esc)",
   "LauncherLost": "Der Launcher wurde geschlossen, bevor sein Fenster erschien.",
   "SettingsLoading": "Einstellungen und Geräte werden geladen…",

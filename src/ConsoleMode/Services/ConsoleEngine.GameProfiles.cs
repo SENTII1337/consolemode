@@ -76,8 +76,15 @@ public sealed partial class ConsoleEngine
             if (fields.HasFlag(ProfileFields.Audio))
                 Try("áudio", () =>
                 {
-                    Audio.Restore(before.AudioDeviceId, before.AudioDefaults);
-                    State.AudioDeviceId = before.AudioDeviceId;
+                    var targets = before.AudioDefaults?.RestoreTargets(_journal?.SessionAudio,
+                        Audio.Snapshot(includeAllRoles: true));
+                    Audio.Restore(before.AudioDeviceId, targets);
+                    State.AudioDeviceId = targets == before.AudioDefaults ? before.AudioDeviceId : Audio.GetDefaultId();
+                    // Nulls are roles changed externally. Keep the previous owner
+                    // there so the desktop restore will also leave them alone.
+                    if (targets is not null && _journal?.SessionAudio is { } prior)
+                        RememberSessionAudio(new(targets.Console ?? prior.Console, targets.Multimedia ?? prior.Multimedia,
+                            targets.Communications ?? prior.Communications));
                 });
         }
         State.GameBaseline = null;

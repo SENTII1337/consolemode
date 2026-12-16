@@ -12,6 +12,9 @@ internal static class LogFile
 
     public static void Append(string path, string line)
     {
+        // Sanitize before truncation, so a cut through a quoted token or key
+        // cannot turn the rest of the value into ordinary diagnostic text.
+        line = DiagnosticsReport.Redact(line);
         if (line.Length > MaxLineLength)
         {
             var end = MaxLineLength - 1;
