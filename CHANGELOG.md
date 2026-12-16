@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A tela de preparação aceita Voltar no controle e Esc. A dica de recuperação indica se o Windows registrou Ctrl+Alt+Shift+R. A primeira sessão após mudar HDR ou VRR também pede confirmação da imagem. (PR pendente)
+
 - Abra a pesquisa com X ou Quadrado, ou Ctrl+F, em Sistema ou Biblioteca. O teclado na tela traz os alfabetos latino e cirílico. Ao selecionar um ajuste, o foco vai até ele. (PR pendente)
 
 - Escolha Início, Biblioteca ou favoritos como página inicial em Sistema → Aplicativo. O iniciador e os atalhos de inicialização mantêm suas ações. (PR pendente)

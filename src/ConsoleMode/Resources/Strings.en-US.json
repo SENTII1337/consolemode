@@ -1,4 +1,6 @@
 {
+  "EmergencyKey": "Restore desktop · {0}",
+  "EmergencyKeyUnavailable": "Hotkey unavailable. Use “{0}” in the tray.",
   "FindSetting": "Search settings",
   "SearchApply": "Search",
   "SearchSpace": "Space",

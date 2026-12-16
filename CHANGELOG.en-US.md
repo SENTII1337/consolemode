@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The preparation screen accepts Back on the controller and Escape. The emergency restore hint reflects whether Windows registered Ctrl+Alt+Shift+R. The first session after a change to HDR or VRR also asks for picture confirmation. (PR pending)
+
 - Open search with X or Square, or Ctrl+F, in System or Library. The on-screen keyboard supports Latin and Cyrillic. Choosing a settings result moves focus to the control. (PR pending)
 
 - Pick Home, Library or favorites as your opening page in System → App. The existing launcher and startup shortcuts keep their actions. (PR pending)

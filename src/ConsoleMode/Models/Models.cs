@@ -178,7 +178,8 @@ public sealed class AppConfig
 
     [JsonIgnore]
     public string SetupKey =>
-        $"{FocusMonitor}|{(MonitorModes.TryGetValue(FocusMonitor, out var mode) ? mode.Key : "current")}";
+        $"{FocusMonitor}|{(MonitorModes.TryGetValue(FocusMonitor, out var mode) ? mode.Key : "current")}"
+        + (HdrEnable ? "|hdr" : "") + (VrrEnable ? "|vrr" : "");
 
     internal AppConfig ForLauncher(string mode)
     {

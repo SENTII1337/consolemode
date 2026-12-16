@@ -6,6 +6,26 @@ namespace ConsoleMode.Tests;
 
 public class AppConfigTests
 {
+    [Fact]
+    public void Display_confirmation_is_specific_to_hdr_vrr_and_the_requested_timing()
+    {
+        var config = new AppConfig { FocusMonitor = "tv", HdrEnable = false, VrrEnable = false };
+        Assert.Equal("tv|current", config.SetupKey);
+        config.MonitorModes["tv"] = new() { Width = 1920, Height = 1080, Frequency = 60 };
+        Assert.Equal("tv|1920x1080@60", config.SetupKey);
+        var keys = new HashSet<string> { config.SetupKey };
+        config.HdrEnable = true;
+        Assert.True(keys.Add(config.SetupKey));
+        config.VrrEnable = true;
+        Assert.True(keys.Add(config.SetupKey));
+        config.HdrEnable = false;
+        Assert.True(keys.Add(config.SetupKey));
+        config.MonitorModes["tv"].ExactRate = new(60000, 1001);
+        Assert.True(keys.Add(config.SetupKey));
+        config.MonitorModes["tv"].ExactRate = new(60, 1);
+        Assert.True(keys.Add(config.SetupKey));
+    }
+
     // The Legacy build (1.6.2's interfaces) shares config.json and has settings this version dropped.
     [Fact]
     public void Settings_of_another_build_survive_a_save()

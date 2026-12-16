@@ -1,4 +1,6 @@
 {
+  "EmergencyKey": "Restaurar a mesa · {0}",
+  "EmergencyKeyUnavailable": "Atalho indisponível. Use “{0}” na bandeja.",
   "FindSetting": "Buscar nos ajustes",
   "SearchApply": "Buscar",
   "SearchSpace": "Espaço",

@@ -115,6 +115,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Cancelar uma pesquisa de jogos, mantendo o texto anterior. Confirmar outra e voltar à primeira página filtrada. Testar com um nome comprido e quando não houver resultados.
 - [ ] Checar que o atalho não age atrás de uma confirmação, tutorial ou captura de atalho.
 
+## Interrupção na preparação
+
+- [ ] Iniciar com a janela visível e cancelar com Esc ou B/Círculo antes do fim da preparação. Conferir um único retorno. Durante a confirmação, usar apenas o comando da janela de confirmação.
+- [ ] Verificar que Ctrl+Alt+Shift+R aparece na sessão quando disponível. Em uma máquina de teste onde outro programa já o utiliza, conferir a dica da bandeja e a preservação do atalho existente.
+- [ ] Alterar HDR ou VRR depois de confirmar a mesma tela e frequência. A primeira sessão com a nova escolha solicita confirmação. Expirar o prazo e conferir o retorno.
+- [ ] Iniciar pelo atalho com a janela oculta. Confirmar que o botão Cancelar não exibe nem ativa a janela principal.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

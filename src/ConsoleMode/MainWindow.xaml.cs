@@ -17,6 +17,7 @@ public sealed partial class MainWindow : Window
     private bool _desktopMaximized;
     private bool _desktopFullscreen;
     private Native.SessionSignals? _sessionSignals;
+    private ControllerInput? _cancelInput;
 
     public void CaptureDesktopPlacement()
     {
@@ -180,6 +181,32 @@ public sealed partial class MainWindow : Window
 
     private void WatchSessionEvents(nint hwnd)
     {
+        void UpdateCancellation()
+        {
+            if (!ViewModel.IsStarting || !ViewModel.IsMainWindowActive)
+            {
+                _cancelInput?.Stop();
+                return;
+            }
+            if (_cancelInput is null)
+            {
+                _cancelInput = new ControllerInput(DispatcherQueue) { IsActive = () => ViewModel.AcceptStartCancellation, ReadSonyHid = true };
+                _cancelInput.Pressed += action =>
+                {
+                    if (action == ControllerAction.Back && ViewModel.AcceptStartCancellation)
+                        _ = ViewModel.RestoreNowAsync();
+                };
+            }
+            _cancelInput.Start();
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                // Home is disabled during preparation. Give Esc a focus target
+                // without ever activating the hidden tray window or stealing a prompt.
+                if (ViewModel.AcceptStartCancellation && AppWindow.IsVisible)
+                    CancelStart.Focus(FocusState.Programmatic);
+            });
+        }
+
         void Refresh()
         {
             if (ViewModel.CanEmergencyRestore)
@@ -193,23 +220,26 @@ public sealed partial class MainWindow : Window
                 _sessionSignals?.Dispose();
                 _sessionSignals = null;
             }
+            ViewModel.EmergencyKeyRegistered = _sessionSignals?.ShortcutRegistered == true;
         }
 
         void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(ViewModel.CanEmergencyRestore)) Refresh();
+            if (e.PropertyName is nameof(ViewModel.IsStarting) or nameof(ViewModel.IsMainWindowActive)) UpdateCancellation();
         }
         ViewModel.PropertyChanged += Changed;
         Refresh();
         RootGrid.PreviewKeyDown += (_, e) =>
         {
-            if (!ViewModel.IsStarting || e.Key != Windows.System.VirtualKey.Escape || ViewModel.ActiveDialog is not null) return;
+            if (!ViewModel.AcceptStartCancellation || e.Key != Windows.System.VirtualKey.Escape) return;
             e.Handled = true;
             _ = ViewModel.RestoreNowAsync();
         };
         Closed += (_, _) =>
         {
             ViewModel.PropertyChanged -= Changed;
+            _cancelInput?.Dispose();
             _sessionSignals?.Dispose();
         };
     }

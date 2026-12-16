@@ -1,4 +1,6 @@
 {
+  "EmergencyKey": "Desktop wiederherstellen · {0}",
+  "EmergencyKeyUnavailable": "Tastenkürzel nicht verfügbar. Im Infobereich „{0}“ wählen.",
   "FindSetting": "Einstellungen suchen",
   "SearchApply": "Suchen",
   "SearchSpace": "Leertaste",

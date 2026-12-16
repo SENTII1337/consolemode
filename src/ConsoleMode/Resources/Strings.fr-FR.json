@@ -1,4 +1,6 @@
 {
+  "EmergencyKey": "Rétablir le bureau · {0}",
+  "EmergencyKeyUnavailable": "Raccourci indisponible. Choisissez « {0} » dans la zone de notification.",
   "FindSetting": "Rechercher un réglage",
   "SearchApply": "Rechercher",
   "SearchSpace": "Espace",

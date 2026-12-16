@@ -1,4 +1,6 @@
 {
+  "EmergencyKey": "Restaurar escritorio · {0}",
+  "EmergencyKeyUnavailable": "Atajo no disponible. Usa «{0}» en la bandeja.",
   "FindSetting": "Buscar en ajustes",
   "SearchApply": "Buscar",
   "SearchSpace": "Espacio",

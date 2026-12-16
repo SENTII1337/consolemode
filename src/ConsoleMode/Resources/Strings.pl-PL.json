@@ -1,4 +1,6 @@
 {
+  "EmergencyKey": "Przywróć pulpit · {0}",
+  "EmergencyKeyUnavailable": "Skrót niedostępny. W zasobniku wybierz „{0}”.",
   "FindSetting": "Szukaj w ustawieniach",
   "SearchApply": "Szukaj",
   "SearchSpace": "Spacja",

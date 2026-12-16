@@ -391,9 +391,13 @@
                         <Button x:Name="BackToPcRow" Tag="row" Style="{StaticResource SideRow}" Height="64" Command="{x:Bind ViewModel.RestoreFromMenuCommand}"
                                 Background="{ThemeResource AccentFillColorDefaultBrush}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                 FocusVisualPrimaryBrush="White">
-                            <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
-                                <FontIcon Glyph="&#xE7A7;" FontSize="20" VerticalAlignment="Center"/>
-                                <TextBlock Text="{x:Bind ViewModel.BackToPcText, Mode=OneWay}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <StackPanel HorizontalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE7A7;" FontSize="20" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{x:Bind ViewModel.BackToPcText, Mode=OneWay}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.EmergencyHint, Mode=OneWay}" FontSize="13" TextAlignment="Center"
+                                           Visibility="{x:Bind ViewModel.IsSessionMenuLive, Mode=OneWay}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="ExitRow" Tag="row" Visibility="{x:Bind ViewModel.IsFullMenu, Mode=OneWay}" Style="{StaticResource SideRow}" Height="64" Command="{x:Bind ViewModel.ExitFromMenuCommand}">

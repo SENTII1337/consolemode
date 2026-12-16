@@ -1,4 +1,6 @@
 {
+  "EmergencyKey": "Восстановить рабочий стол · {0}",
+  "EmergencyKeyUnavailable": "Сочетание недоступно. В трее выберите «{0}».",
   "FindSetting": "Поиск настроек",
   "SearchApply": "Найти",
   "SearchSpace": "Пробел",

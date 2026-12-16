@@ -1510,6 +1510,7 @@
             <ProgressBar IsIndeterminate="True" Width="220" Visibility="{x:Bind ViewModel.IsRestoring, Mode=OneWay}"/>
             <TextBlock Text="{x:Bind ViewModel.ConsoleActiveHintText, Mode=OneWay}" FontSize="17" TextAlignment="Center"
                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+            <TextBlock Text="{x:Bind ViewModel.EmergencyHint, Mode=OneWay}" FontSize="17" TextAlignment="Center" TextWrapping="Wrap"/>
             <InfoBar IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=TwoWay}" IsClosable="True" MaxWidth="800"
                      Message="{x:Bind ViewModel.StatusText, Mode=OneWay}" Severity="{x:Bind ViewModel.StatusSeverity, Mode=OneWay}"/>
         </StackPanel>

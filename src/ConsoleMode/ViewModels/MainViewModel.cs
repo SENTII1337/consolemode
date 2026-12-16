@@ -48,6 +48,13 @@ public partial class MainViewModel : ObservableObject
             || Engine.RestoreHadErrors || Engine.FocusMode.LastErrorKey == "FocusModeRestoreFailed");
     public bool CanEmergencyRestore => !IsRestoring && (IsStarting || IsConsoleActive || RestorePending);
     public bool ShowRecoveryAction => CanEmergencyRestore && !IsConsoleActive;
+    internal bool AcceptStartCancellation => IsStarting && IsMainWindowActive && ActiveDialog is null && !_confirmingDisplay;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EmergencyHint))]
+    private bool _emergencyKeyRegistered;
+    public string EmergencyHint => EmergencyKeyRegistered
+        ? LocalizationService.Get("EmergencyKey", "Ctrl + Alt + Shift + R")
+        : LocalizationService.Get("EmergencyKeyUnavailable", LocalizationService.Get("RestoreSetup"));
     private List<AudioDevice> _availableAudioDevices = [];
 
     public MainViewModel() => LocalizationService.LanguageChanged += OnLanguageChanged;
@@ -230,6 +237,7 @@ public partial class MainViewModel : ObservableObject
         RefreshControllerWakeText();
         RefreshGameProfileTexts();
         OnPropertyChanged(nameof(StartPageText));
+        OnPropertyChanged(nameof(EmergencyHint));
         if (IsLibraryTab) FilterLibrary(reset: false);
         RefreshConsoleTexts();
     }
