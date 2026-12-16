@@ -49,6 +49,31 @@ internal static class DisplayModeOptions
         return modes;
     }
 
+    internal static IReadOnlyList<DisplayModeOption> Live(IReadOnlyList<DisplayModeOption> previous,
+        DisplayModeOption selected, IReadOnlyList<SavedDisplayMode> available)
+    {
+        if (available.Count == 0) return previous;
+        var choices = previous.Where(m => m.UseCurrent).ToList();
+        foreach (var mode in available)
+        {
+            var option = mode.Key == selected.Key ? selected : new DisplayModeOption
+            {
+                Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency,
+                Key = mode.Key, ExactRate = mode.ExactRate
+            };
+            option.TextKey = null;
+            choices.Add(option.RefreshText());
+        }
+        // A saved integer represents a legacy request. Opening the picker
+        // alone must never silently convert it into an exact timing.
+        if (!choices.Contains(selected))
+        {
+            selected.TextKey = "SavedModeSuffix";
+            choices.Add(selected.RefreshText());
+        }
+        return choices;
+    }
+
     private static DisplayModeOption Format(CachedDisplayMode mode, string? suffix = null) =>
         new DisplayModeOption
         {

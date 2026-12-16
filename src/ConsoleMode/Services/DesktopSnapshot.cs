@@ -67,7 +67,7 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
         && (!requirePrimary || screen.IsPrimary)
         && (requested.Width == 0 || mode.Width == requested.Width)
         && (requested.Height == 0 || mode.Height == requested.Height)
-        && (requested.Frequency <= 0 || mode.Frequency == requested.Frequency);
+        && DisplayRate.Matches(requested, mode.Frequency, mode.ExactRate, accepted: false);
 
     /// <summary>A missing or incomplete size is not a request to detach a monitor.</summary>
     public static bool CanRestore(IReadOnlyDictionary<string, Dictionary<string, string>> specs)
@@ -80,6 +80,7 @@ internal sealed record DesktopSnapshot(IReadOnlyList<MonitorInfo> Screens, strin
                 || !int.TryParse(spec.GetValueOrDefault("Height"), out var height)
                 || width < 0 || height < 0 || (width == 0) != (height == 0)
                 || (spec.TryGetValue("DisplayFrequency", out var rate) && (!int.TryParse(rate, out var hz) || hz < 0))
+                || !DisplayRate.ReadBackup(spec, out var precise) || (precise.HasValue && width == 0)
                 || (spec.TryGetValue("BitsPerPixel", out var bits) && (!int.TryParse(bits, out var bpp) || bpp < 0))
                 || spec.ContainsKey("PositionX") != spec.ContainsKey("PositionY")
                 || (spec.TryGetValue("PositionX", out var x) && (!int.TryParse(x, out _) || !int.TryParse(spec["PositionY"], out _)))

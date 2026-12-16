@@ -97,15 +97,16 @@ internal sealed class GameProfileDialog : ContentDialog
         _rate.Clear();
         var (width, height) = _resolution.Value == default ? _inherited : _resolution.Value;
         foreach (var mode in _modes.Where(m => m.Width == width && m.Height == height && m.Frequency > 0))
-            _rate.Add(mode, $"{mode.Frequency} Hz", mode.Frequency == saved?.Frequency);
+            _rate.Add(mode, $"{mode.RateText} Hz", saved is not null && (saved.ExactRate is { } exact
+                ? exact.Equivalent(mode.ExactRate) : mode.ExactRate is null && mode.Frequency == saved.Frequency));
         if (saved is { Frequency: > 0 } && _rate.Value is null)
-            _rate.Add(saved, $"{saved.Frequency} Hz" + LocalizationService.Get("SavedModeSuffix"), true);
+            _rate.Add(saved, $"{saved.RateText} Hz" + LocalizationService.Get("SavedModeSuffix"), true);
     }
 
     internal GameProfile? Profile()
     {
         var (width, height) = _resolution.Value;
-        var mode = new SavedDisplayMode { Width = width, Height = height, Frequency = _rate.Value?.Frequency ?? 0 };
+        var mode = new SavedDisplayMode { Width = width, Height = height, Frequency = _rate.Value?.Frequency ?? 0, ExactRate = _rate.Value?.ExactRate };
         return GameLaunchOptions.Create(_id, _name, mode, _hdr.Value, _fps.Value,
             _audio.Value?.FriendlyId, _audio.Value?.Name, _arguments.Text);
     }

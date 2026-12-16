@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The display and profile pickers can distinguish 59.94 from 60 Hz on active screens. Exact rates are verified with the driver and included in desktop recovery. Existing integer preferences remain valid. (PR pending)
+
 - Confirm display changes from profiles and the session menu within 15 seconds. The desktop menu saves a temporary recovery file before a change. Profile cleanup respects later display, audio and cap changes. (PR pending)
 
 - Edit display, refresh rate, HDR, audio, FPS and local launch arguments from a library tile. Clear individual overrides in the session menu or reset the draft before saving. Directly launched programs must match the verified executable. (PR pending)

@@ -10,6 +10,7 @@ public sealed record LayoutEntry(string Name, string MonitorId, string Serial, i
     int Width, int Height, int Frequency, int PositionX, int PositionY, int Orientation = 0)
 {
     public string? DevicePath { get; init; }
+    public DisplayRate? ExactRate { get; init; }
 }
 
 /// <summary>What the monitor's EDID says about itself.</summary>
@@ -132,6 +133,11 @@ public static class DisplayIdentity
             sb.Append($"Height={e.Height}\r\n");
             sb.Append("DisplayFlags=0\r\n");
             sb.Append($"DisplayFrequency={e.Frequency}\r\n");
+            if (e.ExactRate is { Valid: true } rate)
+            {
+                sb.Append($"RateNumerator={rate.Numerator}\r\n");
+                sb.Append($"RateDenominator={rate.Denominator}\r\n");
+            }
             sb.Append($"DisplayOrientation={e.Orientation}\r\n");
             sb.Append($"PositionX={e.PositionX}\r\n");
             sb.Append($"PositionY={e.PositionY}\r\n");

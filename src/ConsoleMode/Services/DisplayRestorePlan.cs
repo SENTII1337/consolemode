@@ -14,13 +14,15 @@ internal sealed class DisplayRestorePlan
     public List<string> PowerOn { get; } = [];
     public List<string> Disable { get; } = [];
     public List<string> WrongModes { get; } = [];
+    internal Dictionary<string, SavedDisplayMode> WrongRates { get; } = new(Names);
     public List<string> Misplaced { get; } = [];
     public string? Primary { get; private set; }
     public bool PrimaryRestored { get; private set; } = true;
     public bool Ready => Active.Count > 0 && Missing.Count == 0 && Enable.Count == 0;
     public bool CanDetach => Ready && PrimaryRestored && Disable.Count > 0;
     public bool CanExtendAll { get; private set; }
-    public bool Complete => Ready && PrimaryRestored && Disable.Count == 0 && WrongModes.Count == 0 && Misplaced.Count == 0;
+    public bool Complete => Ready && PrimaryRestored && Disable.Count == 0 && WrongModes.Count == 0
+        && WrongRates.Count == 0 && Misplaced.Count == 0;
 
     public static DisplayRestorePlan Create(Dictionary<string, Dictionary<string, string>> saved,
         MonitorRestoreContext context, IReadOnlyList<MonitorInfo> screens)
@@ -67,10 +69,16 @@ internal sealed class DisplayRestorePlan
                 continue;
             }
             int.TryParse(spec.GetValueOrDefault("DisplayFrequency"), out var hz);
-            if (!DisplayModeMatch.IsSame(int.Parse(spec["Width"]), int.Parse(spec["Height"]), hz,
+            DisplayRate.ReadBackup(spec, out var rate);
+            if (!DisplayModeMatch.IsSame(int.Parse(spec["Width"]), int.Parse(spec["Height"]), rate.HasValue ? 0 : hz,
                     current.Width, current.Height, current.Frequency)
                 || (int.TryParse(spec.GetValueOrDefault("DisplayOrientation"), out var rotation) && current.Orientation != rotation))
                 plan.WrongModes.Add(screen.Name);
+            else if (rate is { } exact && !exact.Equivalent(current.ExactRate))
+                plan.WrongRates[screen.StableId] = new SavedDisplayMode
+                {
+                    Width = current.Width, Height = current.Height, Frequency = hz, ExactRate = exact
+                };
             if (int.TryParse(spec.GetValueOrDefault("PositionX"), out var x)
                 && int.TryParse(spec.GetValueOrDefault("PositionY"), out var y)
                 && (current.PositionX != x || current.PositionY != y))

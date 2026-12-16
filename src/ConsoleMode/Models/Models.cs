@@ -288,8 +288,16 @@ public sealed class SavedDisplayMode
     public int Height { get; set; }
     public int Frequency { get; set; }
 
-    [JsonIgnore]
-    public string Key => $"{Width}x{Height}@{Frequency}";
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DisplayRate? ExactRate { get; set; }
+    [JsonIgnore] public string RateText => DisplayRate.Label(Frequency, ExactRate);
+    [JsonIgnore] public string Key => $"{Width}x{Height}@{DisplayRate.Key(Frequency, ExactRate)}";
+    [JsonIgnore] public string Label => Width > 0 ? $"{Width} × {Height} @ {RateText} Hz" : $"{RateText} Hz";
+
+    internal static SavedDisplayMode From(LayoutEntry mode) => new()
+    {
+        Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency, ExactRate = mode.ExactRate
+    };
 }
 
 public sealed class MonitorInfo
@@ -351,7 +359,7 @@ public sealed class MonitorInfo
             var w = Width > 0 ? Width : MaxWidth;
             var h = Height > 0 ? Height : MaxHeight;
             if (w <= 0 || h <= 0) return "";
-            var hz = int.TryParse(Frequency, out var f) && f > 0 ? $" @ {f} Hz" : "";
+            var hz = int.TryParse(Frequency, out var f) && f > 0 ? $" @ {DisplayRate.Label(f, ActiveLayout?.ExactRate)} Hz" : "";
             return $"{w} × {h}{hz}";
         }
     }
@@ -391,6 +399,7 @@ public sealed class DisplayModeOption : System.ComponentModel.INotifyPropertyCha
     public int Height { get; set; }
     public int Frequency { get; set; }
     public int BitsPerPel { get; set; }
+    public DisplayRate? ExactRate { get; set; }
     public string Key { get; set; } = "";
     public bool UseCurrent { get; set; }
 
@@ -421,10 +430,11 @@ public sealed class DisplayModeOption : System.ComponentModel.INotifyPropertyCha
             if (TextKey is not null) Text = LocalizationService.Get(TextKey);
             return this;
         }
-        var freq = Frequency > 0 ? $" @ {Frequency} Hz" : "";
+        var text = DisplayRate.Label(Frequency, ExactRate);
+        var freq = Frequency > 0 ? $" @ {text} Hz" : "";
         var suffix = TextKey is null ? "" : LocalizationService.Get(TextKey);
         Text = Width == 0 && Height == 0 && Frequency > 0
-            ? $"{Frequency} Hz{suffix}" : $"{Width} x {Height}{freq}{suffix}";
+            ? $"{text} Hz{suffix}" : $"{Width} x {Height}{freq}{suffix}";
         return this;
     }
 

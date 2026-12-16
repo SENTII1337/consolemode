@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Os seletores de tela e de perfil distinguem 59,94 de 60 Hz nas telas ativas. O driver valida as frequências exatas, que também ficam na cópia de recuperação. As preferências inteiras existentes continuam válidas. (PR pendente)
+
 - Confirme em 15 segundos as mudanças de vídeo dos perfis e do menu da sessão. Fora da sessão, o menu guarda uma cópia temporária antes da mudança. Ao fechar o jogo, ajustes posteriores de vídeo, áudio e FPS são preservados. (PR pendente)
 
 - Edite resolução, frequência, HDR, áudio, FPS e argumentos de abertura pelo cartão da biblioteca. Remova ajustes individuais no menu da sessão ou redefina o rascunho antes de salvar. A abertura direta de programas exige a correspondência do executável verificado. (PR pendente)

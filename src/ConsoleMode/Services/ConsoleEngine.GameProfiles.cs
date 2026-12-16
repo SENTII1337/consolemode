@@ -144,7 +144,7 @@ public sealed partial class ConsoleEngine
         {
             var screen = CurrentGameDisplay();
             if (screen?.ActiveLayout is not { } mode) return;
-            before.Mode = new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency };
+            before.Mode = SavedDisplayMode.From(mode);
             before.Hdr = Video.ReadHdrSetting(screen.Name, screen.DevicePath);
         });
         return before;

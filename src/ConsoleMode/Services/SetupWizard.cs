@@ -15,7 +15,7 @@ public static class SetupWizard
         config.FocusMonitor = monitorId;
         config.HideMonitors = hideOthers ? monitorIds.Where(id => id != monitorId).ToList() : [];
         if (mode.UseCurrent) config.MonitorModes.Remove(monitorId);
-        else config.MonitorModes[monitorId] = new() { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency };
+        else config.MonitorModes[monitorId] = new() { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency, ExactRate = mode.ExactRate };
         config.FullscreenMode = CustomApp.IsEntryMode(launcher) ? CustomApp.Mode : launcher;
         if (CustomApp.EntryId(launcher) is { } appId)
         {

@@ -37,7 +37,7 @@ internal static class DisplayPreferences
         var choice = new DisplayModeOption
         {
             Width = saved.Width, Height = saved.Height, Frequency = saved.Frequency,
-            Key = saved.Key, TextKey = "SavedModeSuffix"
+            Key = saved.Key, TextKey = "SavedModeSuffix", ExactRate = saved.ExactRate
         }.RefreshText();
         options.Add(choice);
         return choice;
@@ -59,7 +59,7 @@ internal static class DisplayPreferences
             if (hide && !focus) hidden.Add(id);
             else hidden.Remove(id);
             if (mode.UseCurrent) modes.Remove(id);
-            else modes[id] = new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency };
+            else modes[id] = new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency, ExactRate = mode.ExactRate };
         }
         hidden.Remove(config.FocusMonitor);
         config.HideMonitors = [.. hidden];

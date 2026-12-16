@@ -25,8 +25,7 @@ internal sealed record DisplayTrial(string Id, string Path, SavedDisplayMode? Be
 
     private static bool Fits(SavedDisplayMode now, SavedDisplayMode wanted, bool accepted) =>
         (wanted.Width == 0 || wanted.Width == now.Width) && (wanted.Height == 0 || wanted.Height == now.Height)
-        && (wanted.Frequency == 0 || wanted.Frequency == now.Frequency
-            || accepted && wanted.Frequency - 1 == now.Frequency);
+        && DisplayRate.Matches(wanted, now.Frequency, now.ExactRate, accepted);
 
     internal bool SameDisplay(DisplayReading? now) => now is not null
         && Id.Equals(now.Id, StringComparison.OrdinalIgnoreCase) && Path.Equals(now.Path, StringComparison.OrdinalIgnoreCase);

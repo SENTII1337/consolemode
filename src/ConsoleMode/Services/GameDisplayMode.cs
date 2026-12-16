@@ -25,12 +25,15 @@ internal static class GameDisplayMode
     }
 
     internal static bool Valid(SavedDisplayMode mode) =>
-        mode.Frequency >= 0 && (mode is { Width: > 0, Height: > 0 }
+        (mode.ExactRate is null || mode.ExactRate is { Valid: true } rate
+            && mode.Frequency > 0 && Math.Abs(mode.Frequency - rate.Hertz) < 1)
+        && mode.Frequency >= 0 && (mode is { Width: > 0, Height: > 0 }
             || mode is { Width: 0, Height: 0, Frequency: > 0 });
 
     internal static bool Matches(MonitorInfo? screen, SavedDisplayMode mode) =>
         Valid(mode) && screen is { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } current }
-        && DisplayModeMatch.IsSame(mode.Width, mode.Height, mode.Frequency, current.Width, current.Height, current.Frequency);
+        && (mode.Width == 0 || current.Width == mode.Width) && (mode.Height == 0 || current.Height == mode.Height)
+        && DisplayRate.Matches(mode, current.Frequency, current.ExactRate, accepted: true);
 
     internal static MonitorInfo? Apply(string id, SavedDisplayMode mode, Func<IReadOnlyList<MonitorInfo>> read,
         Func<string, bool, int> change, Action<int> sleep)

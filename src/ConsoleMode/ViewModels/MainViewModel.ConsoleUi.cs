@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Models;
+using ConsoleMode.Native;
 using ConsoleMode.Services;
 
 namespace ConsoleMode.ViewModels;
@@ -244,9 +245,26 @@ public partial class MainViewModel
 
     /// <summary>"launch", "audio", "mode", "fps", "hide", "language", "overlay"…: the row's key.</summary>
     [RelayCommand]
-    private void OpenPicker(string key)
+    private async Task OpenPickerAsync(string key)
     {
         if (IsConsoleActive) return;
+        if (key == "mode" && FocusRow is { Monitor.IsActive: true } row)
+        {
+            var tab = ConsoleTabIndex;
+            try
+            {
+                var timings = await Task.Run(() => GameDisplayMode.ReadOptions(row.Monitor.StableId,
+                    Engine.Monitors.CurrentLayout, DxgiDisplayModes.Supported, out _));
+                if (!ReferenceEquals(row, FocusRow) || ConsoleTabIndex != tab || SessionInProgress
+                    || IsPickerOpen || IsRolePanelOpen || IsSetupWizardOpen) return;
+                row.UpdateTimings(timings);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"Telas: falha ao consultar as frequências ({ex.GetType().Name})");
+                return;
+            }
+        }
         var (title, options, selected) = key switch
         {
             "launch" => (LocalizationService.Get("LaunchCard"), LaunchOptions.Select(o => (o.Text, o.Value)), SelectedLaunch?.Value),
@@ -344,4 +362,7 @@ public partial class MainViewModel
 }
 
 /// <summary>One row of the console option picker.</summary>
-public sealed record PickerItem(string Text, string Value, bool IsSelected);
+public sealed record PickerItem(string Text, string Value, bool IsSelected)
+{
+    internal ConsoleMode.Models.SavedDisplayMode? Mode { get; init; }
+}

@@ -177,6 +177,16 @@ public sealed class MonitorService
             plan = DisplayRestorePlan.AfterChange(Read, Thread.Sleep, positionsOnly: true);
         }
         plan = RestorePrimary(Read, plan);
+        // GDI restores the whole layout together but rounds the refresh rate.
+        // Correct only the remaining differences, after re-reading each device.
+        foreach (var id in plan.WrongRates.Keys.ToArray())
+        {
+            plan = Read();
+            if (!plan.Ready || !plan.WrongRates.TryGetValue(id, out var timing)) continue;
+            try { ApplyFocusMode(id, timing, persist: true); }
+            catch (InvalidOperationException) { AppLog.Write($"Restore: frequência não confirmada em {timing.Key}"); }
+            plan = Read();
+        }
         if (!plan.Ready)
             result.Issues.Add($"Nem todos os monitores voltaram. Mantendo a tela de jogo ligada. Pendentes: {string.Join(", ", plan.Missing.Concat(plan.Enable))}");
         else
@@ -185,6 +195,7 @@ public sealed class MonitorService
             if (plan.Disable.Count > 0) result.Issues.Add($"Não foi possível desconectar {string.Join(", ", plan.Disable)}");
             if (plan.Misplaced.Count > 0) result.Issues.Add($"Posição diferente do backup: {string.Join(", ", plan.Misplaced)}");
             if (plan.WrongModes.Count > 0) result.Issues.Add($"Modo ou rotação diferente do backup: {string.Join(", ", plan.WrongModes)}");
+            if (plan.WrongRates.Count > 0) result.Issues.Add($"Frequência diferente do backup em {plan.WrongRates.Count} tela(s).");
         }
         ClearCache();
         result.Success = plan.Complete;
@@ -290,11 +301,12 @@ public sealed class MonitorService
     public MonitorInfo ApplyFocusMode(string id, SavedDisplayMode mode, bool persist = false, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
+        var expectedPath = mode.ExactRate.HasValue ? GameScreenReadiness.Unique(CurrentLayout(), id)?.DevicePath : null;
         var result = GameDisplayMode.Apply(id, mode, CurrentLayout,
             (name, test) =>
             {
                 token.ThrowIfCancellationRequested();
-                return _backend.ChangeGameMode(name, mode, test, persist);
+                return _backend.ChangeGameMode(name, mode, test, persist, expectedPath);
             }, ms => WaitForDisplay(ms, token));
         if (result?.ActiveLayout is not { } current)
         {
@@ -303,6 +315,14 @@ public sealed class MonitorService
         }
         AppLog.Write($"Telas: {result.Name} em {current.Width}x{current.Height}@{current.Frequency} (pedido {mode.Key})");
         return result;
+    }
+
+    internal bool CanRestoreMode(string id, string path, SavedDisplayMode mode)
+    {
+        var target = GameScreenReadiness.Unique(CurrentLayout(), id);
+        return target is { IsActive: true } && target.DevicePath.Equals(path, StringComparison.OrdinalIgnoreCase)
+            && GameDisplayMode.Matches(target, mode)
+            && _backend.ChangeGameMode(target.Name, mode, testOnly: true, persist: false, path) == 0;
     }
 
     // A standalone menu applies a temporary mode first. Persist only the
@@ -315,13 +335,13 @@ public sealed class MonitorService
             if (target is null || !target.StableId.Equals(id, StringComparison.OrdinalIgnoreCase)
                 || !target.DevicePath.Equals(path, StringComparison.OrdinalIgnoreCase)
                 || !GameDisplayMode.Matches(target, mode)
-                || _backend.ChangeGameMode(target.Name, mode, test, persist: true) != 0)
+                || _backend.ChangeGameMode(target.Name, mode, test, persist: true, path) != 0)
                 throw ModeUnavailable(mode);
         }
     }
 
     internal static InvalidOperationException ModeUnavailable(SavedDisplayMode mode) =>
-        new(LocalizationService.Get("RequestedModeUnavailable", mode.Key));
+        new(LocalizationService.Get("RequestedModeUnavailable", mode.Label));
 
     public List<DisplayModeOption> GetDisplayModes(MonitorInfo monitor)
     {

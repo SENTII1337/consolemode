@@ -306,7 +306,7 @@ public partial class MainViewModel
             var screen = initial is not null ? initial.Display : displayId.Length > 0
                 ? GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId) : null;
             var current = screen?.ActiveLayout;
-            var modeText = current is null ? "—" : $"{current.Width} × {current.Height} @ {current.Frequency} Hz";
+            var modeText = current is null ? "—" : SavedDisplayMode.From(current).Label;
             var hdrOn = screen is { IsActive: true } ? Engine.Video.ReadHdrSetting(screen.Name, screen.DevicePath) : null;
             var rect = initial is not null ? initial.Bounds
                 : screen is null ? null : GameScreenReadiness.VerifiedBounds(screen, DisplayScreens.GetBounds);
@@ -373,10 +373,10 @@ public partial class MainViewModel
     private PickerItem[] ReadModeChoices(string displayId)
     {
         var modes = GameDisplayMode.ReadOptions(displayId, Engine.Monitors.CurrentLayout,
-            NativeWindows.EnumerateDisplayModes, out var current);
-        return modes.Select(m => new PickerItem($"{m.Width} × {m.Height} @ {m.Frequency} Hz",
-            $"{m.Width}x{m.Height}@{m.Frequency}", current is not null && m.Width == current.Width
-            && m.Height == current.Height && m.Frequency == current.Frequency)).ToArray();
+            DxgiDisplayModes.Supported, out var current);
+        return modes.Select(m => new PickerItem(m.Label, m.Key, current is not null && m.Width == current.Width
+            && m.Height == current.Height && DisplayRate.Matches(m, current.Frequency, current.ExactRate, false))
+            { Mode = m }).ToArray();
     }
 
     private PickerItem[] ReadAudioChoices()
@@ -474,11 +474,7 @@ public partial class MainViewModel
         if (key == "audio") ResetMenuVolume();
         if (key == "mode")
         {
-            var parts = item.Value.Split('x', '@');
-            await ChangeSessionDisplayAsync(new SavedDisplayMode
-            {
-                Width = int.Parse(parts[0]), Height = int.Parse(parts[1]), Frequency = int.Parse(parts[2])
-            }, null);
+            if (item.Mode is { } mode) await ChangeSessionDisplayAsync(mode, null);
             return;
         }
         await RunSessionActionAsync(() => Task.Run(() =>

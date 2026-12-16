@@ -44,7 +44,13 @@ public partial class MonitorRowViewModel : ObservableObject
             ? LocalizationService.Get("DisplayOffNow")
             : $"{Monitor.ResolutionText} · {LocalizationService.Get("DisplayOffNow")}";
 
-    public IReadOnlyList<DisplayModeOption> Modes { get; }
+    public IReadOnlyList<DisplayModeOption> Modes { get; private set; }
+
+    internal void UpdateTimings(SavedDisplayMode[] available)
+    {
+        Modes = DisplayModeOptions.Live(Modes, SelectedMode, available);
+        OnPropertyChanged(nameof(Modes));
+    }
 
     // The settings ComboBoxes are rebound when another screen is selected and briefly push
     // -1 / null back; ignoring those keeps each screen's role and mode intact.

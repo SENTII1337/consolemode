@@ -16,6 +16,8 @@ public sealed partial class ConsoleEngine
         var before = ReadDisplay(id);
         if (before is null || ConfirmDisplay is not { } confirm) return DisplayDecision.Failed;
         var trial = DisplayTrial.Plan(before, mode, hdr);
+        if (trial.BeforeMode is { } original && !Monitors.CanRestoreMode(trial.Id, trial.Path, original))
+            return DisplayDecision.Failed;
         var decision = trial.Run(() => ReadDisplay(trial.Id),
             (timing, color, persist) => ApplyTrial(trial, timing, color, persist),
             bounds => confirm(bounds, token),
@@ -31,7 +33,7 @@ public sealed partial class ConsoleEngine
         var monitor = GameScreenReadiness.Unique(Monitors.CurrentLayout(), id);
         if (monitor is not { IsActive: true, ActiveLayout: { } mode }) return null;
         return new(monitor.StableId, monitor.DevicePath,
-            new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency },
+            SavedDisplayMode.From(mode),
             Video.ReadHdrSetting(monitor.Name, monitor.DevicePath),
             GameScreenReadiness.VerifiedBounds(monitor, DisplayScreens.GetBounds));
     }

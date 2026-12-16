@@ -135,12 +135,10 @@ public partial class MainViewModel
             var (modes, current, hdr, outputs) = await Task.Run(() =>
             {
                 var options = GameDisplayMode.ReadOptions(displayId, Engine.Monitors.CurrentLayout,
-                    NativeWindows.EnumerateDisplayModes, out var actual);
+                    DxgiDisplayModes.Supported, out var actual);
                 var monitor = actual is not null ? GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId) : null;
                 var available = monitor is { IsActive: true } && Engine.Video.ReadHdrSetting(monitor.Name, monitor.DevicePath).HasValue;
-                return (options.Select(m => new SavedDisplayMode
-                    { Width = m.Width, Height = m.Height, Frequency = m.Frequency }).ToArray(),
-                    actual, available, Engine.Audio.GetDevices(forceRefresh: true));
+                return (options, actual, available, Engine.Audio.GetDevices(forceRefresh: true));
             });
             if (!CurrentTile(tile) || !CanLaunchLibraryGame || displayId != RequestedMenuDisplayId
                 || ActiveDialog is not null || _gameProfiles != oldProfiles) return;

@@ -120,8 +120,8 @@ public static partial class GameProfiles
     {
         var parts = new List<string>();
         if (profile.Mode is { Width: > 0, Height: > 0 } mode)
-            parts.Add(mode.Frequency > 0 ? $"{mode.Width} × {mode.Height} @ {mode.Frequency} Hz" : $"{mode.Width} × {mode.Height}");
-        else if (profile.Mode is { Frequency: > 0 } rate) parts.Add($"{rate.Frequency} Hz");
+            parts.Add(mode.Frequency > 0 ? mode.Label : $"{mode.Width} × {mode.Height}");
+        else if (profile.Mode is { Frequency: > 0 } rate) parts.Add(rate.Label);
         if (profile.Hdr is { } hdr) parts.Add(hdr ? hdrOn : hdrOff);
         if (profile.FpsLimit is { } fps) parts.Add(fps > 0 ? $"{fps} FPS" : noLimit);
         if (!string.IsNullOrWhiteSpace(profile.AudioDeviceName)) parts.Add(profile.AudioDeviceName!);

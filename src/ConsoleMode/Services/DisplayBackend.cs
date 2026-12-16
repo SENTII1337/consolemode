@@ -38,7 +38,8 @@ internal sealed class DisplayBackend
             result.Add(new MonitorInfo
             {
                 ActiveLayout = current is null ? null : new LayoutEntry(m.GdiName, monitorId, edid.Serial,
-                    current.BitsPerPel, current.Width, current.Height, current.Frequency, m.PositionX, m.PositionY, current.Orientation),
+                    current.BitsPerPel, current.Width, current.Height, current.Frequency, m.PositionX, m.PositionY, current.Orientation)
+                    { ExactRate = m.Rate is { } rate && Math.Abs(rate.Hertz - current.Frequency) < 1 ? rate : null },
                 DevicePath = m.DevicePath,
                 Name = m.GdiName,
                 Resolution = current is not null ? $"{current.Width} X {current.Height}" : maxText.Length > 0 ? maxText : "N/A",
@@ -109,9 +110,9 @@ internal sealed class DisplayBackend
     public void PowerOn(string name) => NativeDisplays.SetPower(name, on: true);
     public void PowerOff(string name) => NativeDisplays.SetPower(name, on: false);
 
-    public int ChangeGameMode(string name, SavedDisplayMode mode, bool testOnly, bool persist)
+    public int ChangeGameMode(string name, SavedDisplayMode mode, bool testOnly, bool persist, string? devicePath)
     {
-        var code = NativeDisplays.ChangeGameMode(name, mode.Width, mode.Height, mode.Frequency, testOnly, persist);
+        var code = NativeDisplays.ChangeGameMode(name, mode, testOnly, persist, devicePath);
         if (code != 0) AppLog.Write($"Telas: modo {mode.Key} em {name}, teste={testOnly}, código {code}");
         return code;
     }

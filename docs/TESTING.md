@@ -68,6 +68,15 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Inicie um jogo com perfil de imagem, aceite ou recuse a troca e feche o jogo. Confira a frequência e o HDR originais. Troque manualmente resolução, limite e saída de áudio após aplicar o perfil. Esses valores devem permanecer ao sair do jogo.
 - [ ] Desconecte o cabo durante a confirmação ou deixe o driver recusar a mudança. Confira a volta automática, o aviso de pendência se necessário e a recuperação do desktop em outra tela. Verifique a restauração de HDR e a cópia de RDR2 ao encerrar.
 
+## Frequências do driver e retorno ao desktop
+
+- [ ] Em uma tela ativa com 59,94 e 60 Hz, conferir as duas opções em Sessão, no menu e no perfil. Mudar o idioma sem mudar a escolha.
+- [ ] Conferir que abrir e fechar o seletor preserva a preferência antiga de 60 Hz. Desligar a TV, reabrir a lista e verificar os sufixos de cache e estimativa.
+- [ ] Testar cada frequência em uma tela de teste e confirmar a leitura em Tela avançada do Windows. Recusar uma troca, deixar outra expirar e conferir a volta exata.
+- [ ] Sair da mesa 1080p a 240 Hz para a Samsung Q77D em 4K a 120 Hz, se o driver oferecer o modo. Conferir HDR e som por HDMI. Voltar e conferir a frequência original de cada tela, inclusive com renumeração.
+- [ ] Remover o suporte ao modo durante a sessão. Conferir que o programa preserva a cópia e relata a recuperação incompleta, sem criar um modo personalizado.
+- [ ] Conferir a recuperação de uma cópia anterior sem numerador e denominador.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

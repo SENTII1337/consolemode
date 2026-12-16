@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using ConsoleMode.Services;
+using ConsoleMode.Models;
 using static ConsoleMode.Native.CcdHelper;
 
 namespace ConsoleMode.Native;
@@ -12,7 +13,7 @@ internal static class NativeDisplays
 {
     /// <summary>A connected monitor and the video source it uses (or would use when enabled).</summary>
     public sealed record Monitor(string GdiName, LUID AdapterId, uint SourceId, uint TargetId, bool IsActive,
-        int PositionX, int PositionY, string FriendlyName, string DevicePath);
+        int PositionX, int PositionY, string FriendlyName, string DevicePath, DisplayRate? Rate);
 
     private const uint QdcAllPaths = 0x1;
     private const uint QdcOnlyActivePaths = 0x2;
@@ -84,7 +85,20 @@ internal static class NativeDisplays
                 }
             }
             var (friendly, devicePath) = GetTargetName(t.AdapterId, t.Target);
-            result.Add(new Monitor(gdi, t.AdapterId, sourceId, t.Target, isActive, x, y, friendly, devicePath));
+            DisplayRate? rate = null;
+            if (isActive)
+            {
+                var target = paths[pathIndex].targetInfo;
+                var timing = target.refreshRate;
+                if (target.modeInfoIdx < modes.Length && modes[target.modeInfoIdx].infoType == 2)
+                {
+                    var signal = modes[target.modeInfoIdx].mode.targetMode.targetVideoSignalInfo.vSyncFreq;
+                    if (signal.Numerator > 0 && signal.Denominator > 0) timing = signal;
+                }
+                var measured = new DisplayRate(timing.Numerator, timing.Denominator);
+                if (measured.Valid) rate = measured;
+            }
+            result.Add(new Monitor(gdi, t.AdapterId, sourceId, t.Target, isActive, x, y, friendly, devicePath, rate));
         }
         return result;
     }
@@ -155,13 +169,59 @@ internal static class NativeDisplays
 
     /// <summary>Change one game display directly without flushing unrelated queued
     /// changes. Only the outside-session menu persists its choice to the user profile.</summary>
-    public static int ChangeGameMode(string gdiName, int width, int height, int frequency, bool testOnly, bool persist)
+    public static int ChangeGameMode(string gdiName, SavedDisplayMode requested, bool testOnly, bool persist, string? path)
     {
+        if (requested.ExactRate.HasValue)
+            return ChangeExactMode(gdiName, path, requested, testOnly, persist);
+        var (width, height, frequency) = (requested.Width, requested.Height, requested.Frequency);
         var dm = new NativeWindows.DEVMODE { dmSize = (short)Marshal.SizeOf<NativeWindows.DEVMODE>() };
         if (!NativeWindows.EnumDisplaySettings(gdiName, NativeWindows.ENUM_CURRENT_SETTINGS, ref dm)) return -1;
+        // Estimates, cached choices and profile values are never proof of support.
+        if (testOnly && !NativeWindows.EnumerateDisplayModes(gdiName).Any(m =>
+                m.Width == (width > 0 ? width : dm.dmPelsWidth) && m.Height == (height > 0 ? height : dm.dmPelsHeight)
+                && (frequency == 0 || m.Frequency == frequency))) return -1;
         SetResolution(ref dm, width, height, frequency);
         if (dm.dmFields == 0) return -1;
         return ChangeDisplaySettingsEx(gdiName, ref dm, 0, testOnly ? CdsTest : persist ? CdsUpdateRegistry : 0, 0);
+    }
+
+    // An integer DEVMODE cannot ask for 60000/1001 vs 60/1. Supply only a
+    // freshly enumerated rate to CCD and let the driver provide the timing.
+    // Keep every other path intact. No SDC_ALLOW_CHANGES or custom timings.
+    private static int ChangeExactMode(string gdiName, string? devicePath, SavedDisplayMode requested,
+        bool testOnly, bool persist)
+    {
+        if (string.IsNullOrWhiteSpace(devicePath)) return -1;
+        var available = DxgiDisplayModes.Supported(gdiName);
+        if (!Query(QdcOnlyActivePaths, out var paths, out var modes)) return -1;
+        var index = -1;
+        for (var i = 0; i < paths.Length; i++)
+        {
+            var source = paths[i].sourceInfo;
+            if (!gdiName.Equals(GetSourceGdiName(source.adapterId, source.id), StringComparison.OrdinalIgnoreCase)) continue;
+            if (index >= 0) return -1; // cloned desktop
+            index = i;
+        }
+        if (index < 0) return -1;
+        ref var selected = ref paths[index];
+        ref var target = ref selected.targetInfo;
+        var sourceIndex = selected.sourceInfo.modeInfoIdx;
+        if (!target.targetAvailable || sourceIndex >= modes.Length || modes[sourceIndex].infoType != ModeInfoTypeSource
+            || !devicePath.Equals(GetTargetName(target.adapterId, target.id).DevicePath, StringComparison.OrdinalIgnoreCase)) return -1;
+        ref var mapping = ref modes[sourceIndex].mode.sourceMode;
+        var offered = DisplayTimings.Offered(available, requested, (int)mapping.width, (int)mapping.height);
+        if (offered?.ExactRate is not { Valid: true } rate) return -1;
+        mapping.width = (uint)offered.Width;
+        mapping.height = (uint)offered.Height;
+        target.modeInfoIdx = ModeIdxInvalid;
+        target.refreshRate = new RATIONAL { Numerator = rate.Numerator, Denominator = rate.Denominator };
+        target.scanLineOrdering = 1; // DISPLAYCONFIG_SCANLINE_ORDERING_PROGRESSIVE
+        const uint validate = 0x40;
+        var result = SetDisplayConfig((uint)paths.Length, paths, (uint)modes.Length, modes,
+            SdcUseSuppliedDisplayConfig | validate);
+        if (testOnly || result != 0) return result;
+        return SetDisplayConfig((uint)paths.Length, paths, (uint)modes.Length, modes,
+            SdcUseSuppliedDisplayConfig | SdcApply | (persist ? SdcSaveToDatabase : 0));
     }
 
     private static void SetResolution(ref NativeWindows.DEVMODE dm, int width, int height, int frequency)
