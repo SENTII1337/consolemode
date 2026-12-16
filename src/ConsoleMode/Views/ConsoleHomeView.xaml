@@ -650,6 +650,15 @@
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
                             </Button>
+                            <Button x:Name="FindSettingButton" Style="{StaticResource ConsoleCategory}" Click="OnFindSetting"
+                                    AutomationProperties.Name="{x:Bind ViewModel.Texts.FindSetting, Mode=OneWay}">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE721;" FontSize="20"/>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Texts.FindSetting, Mode=OneWay}" FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.HintOption, Mode=OneWay}" FontSize="20" VerticalAlignment="Center" Opacity="0.8"/>
+                                </Grid>
+                            </Button>
                         </StackPanel>
                         <!-- Vertical only: the rows are measured at the column's width (long labels wrap instead of
                              widening the list past the screen edge). -->

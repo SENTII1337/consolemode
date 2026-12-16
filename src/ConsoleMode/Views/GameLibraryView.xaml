@@ -20,10 +20,21 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBox x:Name="Search" FontSize="20" CornerRadius="14" Padding="18,12" MaxLength="120"
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="Search" FontSize="20" CornerRadius="14" Padding="18,12" MaxLength="120"
                      Text="{x:Bind ViewModel.LibraryQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      PlaceholderText="{x:Bind ViewModel.Texts.LibrarySearch, Mode=OneWay}"
                      AutomationProperties.Name="{x:Bind ViewModel.Texts.LibrarySearch, Mode=OneWay}"/>
+                <Button Grid.Column="1" Style="{StaticResource ConsoleSmallButton}" Padding="12,0" Height="56" Click="OnSearch"
+                        AutomationProperties.Name="{x:Bind ViewModel.Texts.LibrarySearch, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.Texts.LibrarySearch, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE765;" FontSize="22"/>
+                        <TextBlock Text="{x:Bind ViewModel.HintOption, Mode=OneWay}" FontSize="20"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
             <Button x:Name="Sort" Grid.Column="1" Style="{StaticResource ConsoleSmallButton}" Padding="18,0" Height="56"
                     Content="{x:Bind ViewModel.LibrarySort, Mode=OneWay}" Command="{x:Bind ViewModel.CycleLibrarySortCommand}"/>
             <Button Grid.Column="2" Style="{StaticResource ConsoleSmallButton}" Padding="18,0" Height="56"

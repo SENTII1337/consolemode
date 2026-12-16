@@ -108,10 +108,10 @@ internal static class GameLibrary
         string? query, bool onlyFavorites, IReadOnlyDictionary<string, long>? played = null)
     {
         var favorites = preferences.Favorites.ToHashSet(StringComparer.Ordinal);
-        var search = query?.Trim();
+        var search = new ConsoleSearch(query);
         var visible = games.DistinctBy(game => game.Key)
             .Where(game => !onlyFavorites || favorites.Contains(game.Key))
-            .Where(game => string.IsNullOrEmpty(search) || game.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase));
+            .Where(game => search.Matches(game.Name));
         long Rank(LibraryGame game) => preferences.Sort switch
         {
             "recent" => Math.Max(game.LastPlayed, played?.GetValueOrDefault(game.HistoryKey) ?? 0),

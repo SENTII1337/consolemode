@@ -107,6 +107,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Confirmar que os atalhos para iniciar e restaurar ainda agem diretamente. A bandeja continua sem carregar a biblioteca até o menu abrir.
 - [ ] Simular recuperação pendente e configuração corrompida em uma cópia separada. A advertência deve continuar visível na página inicial.
 
+## Busca sem teclado físico
+
+- [ ] Em Sistema e Biblioteca, abrir a pesquisa com X ou Quadrado, pelo botão e com Ctrl+F. Usar setas, A, B, Esc, teclado físico e o teclado na tela.
+- [ ] Procurar “resolucao”, “dzwiek” em polonês e uma opção em russo. Conferir alternância de alfabetos, espaço, apagar e paginação. Repetir em todos os idiomas com 1080p e 4K.
+- [ ] Selecionar um resultado de Sistema fora da categoria atual. Verificar rolagem até o controle e conferir que nenhuma ação ocorre até o próximo toque.
+- [ ] Cancelar uma pesquisa de jogos, mantendo o texto anterior. Confirmar outra e voltar à primeira página filtrada. Testar com um nome comprido e quando não houver resultados.
+- [ ] Checar que o atalho não age atrás de uma confirmação, tutorial ou captura de atalho.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

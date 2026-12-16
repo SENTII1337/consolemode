@@ -1,4 +1,11 @@
 {
+  "FindSetting": "Search settings",
+  "SearchApply": "Search",
+  "SearchSpace": "Space",
+  "SearchErase": "Delete last character",
+  "SearchAlphabet": "Switch alphabet",
+  "SearchNoMatch": "No results",
+  "SearchCount": "{0} results · Page {1} of {2}",
   "StartPageTitle": "Opening page",
   "StartPageHelp": "Choose the first page when you open Console Mode or enter its TV menu. Your selected launcher stays the same.",
   "LibraryNoFavorites": "No favorites here yet. Show all games and select the star on a tile.",

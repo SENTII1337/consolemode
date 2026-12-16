@@ -109,6 +109,7 @@ public sealed partial class ConsoleHomeView : UserControl
         Unloaded += OnUnloaded;
         // Preview (tunnelling): a ScrollViewer would otherwise swallow the arrows to scroll the page.
         Root.PreviewKeyDown += OnKeyDown;
+        AddSearchShortcut();
         // The focused card grows a little, like the Xbox home. On the Home row the focus only points at a launcher: A or a click marks it.
         Root.GotFocus += (_, e) => ScaleTile(e.OriginalSource, 1.07f);
         Root.LostFocus += (_, e) => ScaleTile(e.OriginalSource, 1f);
@@ -193,16 +194,24 @@ public sealed partial class ConsoleHomeView : UserControl
         _navigator.Intercept = action =>
         {
             if (!IsEnabled) return true;
+            if (ViewModel.ActiveDialog is ConsoleSearchDialog search && search.Intercept(action)) return true;
             if (ViewModel.ActiveDialog is not null)
                 return action is ControllerAction.Menu or ControllerAction.Alt or ControllerAction.Option
                     or ControllerAction.PreviousTab or ControllerAction.NextTab;
             if (ViewModel.IsSetupWizardOpen) return true;
             // Any press on the opening skips it, and does nothing else.
             if (ViewModel.IsIntroShowing) { ViewModel.SkipIntro(); return true; }
+            if (action == ControllerAction.Confirm && CanSearch && ViewModel.IsLibraryTab
+                && LibraryPanel.Children.FirstOrDefault() is GameLibraryView { SearchFocused: true })
+            {
+                SearchPage();
+                return true;
+            }
             if (!ViewModel.IsCapturingShortcut) return false;
             return true;
         };
         _navigator.TabRequested += StepTab;
+        _navigator.OptionRequested += SearchPage;
         _navigator.MenuRequested += () =>
         {
             if (ViewModel.IsLibraryTab && Navigation.CanUseMenuShortcut)

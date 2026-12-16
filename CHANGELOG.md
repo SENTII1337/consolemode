@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Abra a pesquisa com X ou Quadrado, ou Ctrl+F, em Sistema ou Biblioteca. O teclado na tela traz os alfabetos latino e cirílico. Ao selecionar um ajuste, o foco vai até ele. (PR pendente)
+
 - Escolha Início, Biblioteca ou favoritos como página inicial em Sistema → Aplicativo. O iniciador e os atalhos de inicialização mantêm suas ações. (PR pendente)
 
 - Testar controle identifica as fontes de entrada ativas, mostra conexão e bateria quando conhecidas e explica conflitos entre atalhos. Baterias sem identificação correspondente aparecem separadas. (PR pendente)

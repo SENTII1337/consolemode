@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Open search with X or Square, or Ctrl+F, in System or Library. The on-screen keyboard supports Latin and Cyrillic. Choosing a settings result moves focus to the control. (PR pending)
+
 - Pick Home, Library or favorites as your opening page in System → App. The existing launcher and startup shortcuts keep their actions. (PR pending)
 
 - Test controller identifies active input sources, reports the connection and battery when known, and explains skipped shortcut conflicts. Unmatched battery sources are shown separately. (PR pending)

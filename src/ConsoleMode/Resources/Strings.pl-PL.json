@@ -1,4 +1,11 @@
 {
+  "FindSetting": "Szukaj w ustawieniach",
+  "SearchApply": "Szukaj",
+  "SearchSpace": "Spacja",
+  "SearchErase": "Usuń ostatni znak",
+  "SearchAlphabet": "Zmień alfabet",
+  "SearchNoMatch": "Brak wyników",
+  "SearchCount": "Wyniki {0} · Strona {1} z {2}",
   "StartPageTitle": "Strona startowa",
   "StartPageHelp": "Wybierz stronę widoczną po otwarciu Console Mode lub jego menu na telewizorze. Wybrany launcher pozostanie bez zmian.",
   "LibraryNoFavorites": "Brak ulubionych gier. Pokaż wszystkie gry i wybierz gwiazdkę na kafelku.",

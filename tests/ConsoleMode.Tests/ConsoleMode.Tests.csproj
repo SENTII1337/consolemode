@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../../src/ConsoleMode/Services/ConsoleSearch.cs" Link="ConsoleSearch.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PlayHistory.cs" Link="PlayHistory.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DisplayRate.cs" Link="DisplayRate.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DisplayTrial.cs" Link="DisplayTrial.cs" />

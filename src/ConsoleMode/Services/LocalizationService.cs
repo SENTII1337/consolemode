@@ -122,6 +122,7 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string PlayHistoryTitle => LocalizationService.Get(nameof(PlayHistoryTitle));
     public string StartPageTitle => LocalizationService.Get(nameof(StartPageTitle));
     public string StartPageHelp => LocalizationService.Get(nameof(StartPageHelp));
+    public string FindSetting => LocalizationService.Get(nameof(FindSetting));
     public string SetupCheckTitle => LocalizationService.Get(nameof(SetupCheckTitle));
     public string RestoreSetup => LocalizationService.Get(nameof(RestoreSetup));
     public string SettingsLoading => LocalizationService.Get(nameof(SettingsLoading));

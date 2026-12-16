@@ -29,6 +29,25 @@ public sealed partial class GameLibraryView : UserControl
         });
     }
 
+    internal bool SearchFocused => Search.FocusState != FocusState.Unfocused;
+
+    private async void OnSearch(object sender, RoutedEventArgs e) => await SearchAsync();
+
+    internal async Task SearchAsync()
+    {
+        if (ViewModel.ActiveDialog is not null || !ViewModel.IsLibraryTab || XamlRoot is null) return;
+        try
+        {
+            var dialog = new ConsoleSearchDialog(ViewModel.LibraryQuery) { XamlRoot = XamlRoot };
+            var result = await ViewModel.ShowDialogAsync(dialog);
+            if (!ViewModel.IsLibraryTab || !ViewModel.IsMainWindowActive
+                || (result != ContentDialogResult.Primary && !dialog.Submitted)) return;
+            ViewModel.LibraryQuery = dialog.Query;
+            FocusGame();
+        }
+        catch (Exception ex) { Services.AppLog.Write($"Pesquisa de jogos: {ex.GetType().Name}"); }
+    }
+
     internal void FocusGame()
     {
         Games.UpdateLayout();

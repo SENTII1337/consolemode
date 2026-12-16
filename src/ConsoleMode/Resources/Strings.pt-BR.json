@@ -1,4 +1,11 @@
 {
+  "FindSetting": "Buscar nos ajustes",
+  "SearchApply": "Buscar",
+  "SearchSpace": "Espaço",
+  "SearchErase": "Apagar último caractere",
+  "SearchAlphabet": "Trocar alfabeto",
+  "SearchNoMatch": "Nenhum resultado",
+  "SearchCount": "Resultados {0} · Página {1} de {2}",
   "StartPageTitle": "Página inicial",
   "StartPageHelp": "Escolha a primeira página ao abrir o Console Mode ou o menu dele na TV. O iniciador escolhido continua o mesmo.",
   "LibraryNoFavorites": "Ainda não há favoritos. Mostre todos os jogos e escolha a estrela em um cartão.",
