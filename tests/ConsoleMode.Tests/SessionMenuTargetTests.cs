@@ -5,6 +5,32 @@ namespace ConsoleMode.Tests;
 
 public sealed class SessionMenuTargetTests
 {
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    public async Task Disconnect_requires_two_live_fallbacks_and_ignores_resume_noise(bool locked, bool back, bool offer)
+    {
+        var fallback = SessionMenuTarget.Select([Screen("PC", "desk", true)], "TV", false, Bounds);
+        var tv = SessionMenuTarget.Select([Screen("TV", "new", true)], "TV", false, Bounds);
+        var calls = 0;
+        var result = await SessionMenuTarget.CheckDisconnectAsync(
+            () => Task.FromResult(++calls == 1 && locked ? SessionMenuTarget.Unavailable : calls == 2 && back ? tv : fallback),
+            (_, _) => Task.CompletedTask, CancellationToken.None);
+        Assert.Equal(offer, result is not null);
+        Assert.Equal(locked ? 1 : 2, calls);
+    }
+
+    [Fact]
+    public async Task Stop_or_later_display_event_cancels_the_old_probe()
+    {
+        using var cts = new CancellationTokenSource();
+        var fallback = SessionMenuTarget.Select([Screen("PC", "desk", true)], "TV", false, Bounds);
+        var result = SessionMenuTarget.CheckDisconnectAsync(
+            () => { cts.Cancel(); return Task.FromResult(fallback); }, (_, token) => Task.Delay(0, token), cts.Token);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => result);
+    }
+
     private static MonitorInfo Screen(string id, string name, bool primary = false, bool active = true) => new()
     {
         Name = name, MonitorId = id, IsPrimary = primary, IsActive = active,

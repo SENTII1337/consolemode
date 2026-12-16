@@ -1,4 +1,6 @@
 {
+  "StartCancelKey": "Annuler (Échap)",
+  "LauncherLost": "Le lanceur s’est fermé avant d’afficher sa fenêtre.",
   "SettingsLoading": "Chargement des paramètres et des appareils…",
   "RefreshSettingsCard": "Actualiser les paramètres et les appareils",
   "SettingsRefreshed": "Les paramètres et les appareils ont été actualisés.",

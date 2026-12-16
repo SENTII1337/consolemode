@@ -256,17 +256,24 @@ public sealed class MonitorService
 
 
 
-    public bool EnsureActive(string id) =>
+    internal static void WaitForDisplay(int milliseconds, CancellationToken token)
+    {
+        if (!token.CanBeCanceled) Thread.Sleep(milliseconds);
+        else if (token.WaitHandle.WaitOne(milliseconds)) token.ThrowIfCancellationRequested();
+    }
+
+    public bool EnsureActive(string id, CancellationToken token = default) =>
         GameScreenReadiness.EnsureActive(id, CurrentLayout, name => _backend.Enable([name]), () =>
         {
             AppLog.Write($"Ativar {id}: a ativação direta não confirmou; usando ExtendAll");
             CcdHelper.ExtendAll();
-        }, Thread.Sleep);
+        }, ms => WaitForDisplay(ms, token));
 
     /// <summary>Requires a real desktop surface, never EDID dimensions or a cached active flag.</summary>
-    internal ReadyGameScreen? WaitForGameScreen(string stableId, bool makePrimary, IReadOnlyList<string>? disconnecting) =>
+    internal ReadyGameScreen? WaitForGameScreen(string stableId, bool makePrimary, IReadOnlyList<string>? disconnecting,
+        CancellationToken token = default) =>
         GameScreenReadiness.Wait(stableId, CurrentLayout, DisplayScreens.GetBounds,
-            makePrimary ? _backend.SetPrimary : null, Thread.Sleep, disconnecting);
+            makePrimary ? _backend.SetPrimary : null, ms => WaitForDisplay(ms, token), disconnecting);
 
     public void DisableWindows(IReadOnlyList<string> names)
     {
@@ -280,10 +287,15 @@ public sealed class MonitorService
             _backend.PowerOff(name);
     }
 
-    public MonitorInfo ApplyFocusMode(string id, SavedDisplayMode mode, bool persist = false)
+    public MonitorInfo ApplyFocusMode(string id, SavedDisplayMode mode, bool persist = false, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         var result = GameDisplayMode.Apply(id, mode, CurrentLayout,
-            (name, test) => _backend.ChangeGameMode(name, mode, test, persist), Thread.Sleep);
+            (name, test) =>
+            {
+                token.ThrowIfCancellationRequested();
+                return _backend.ChangeGameMode(name, mode, test, persist);
+            }, ms => WaitForDisplay(ms, token));
         if (result?.ActiveLayout is not { } current)
         {
             AppLog.Write($"Telas: o Windows não confirmou o modo {mode.Key} em {id}");

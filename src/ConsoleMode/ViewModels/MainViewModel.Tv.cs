@@ -93,7 +93,7 @@ public partial class MainViewModel
     }
 
     [RelayCommand]
-    private async Task DiscoverSamsungTvAsync()
+    private async Task DiscoverSamsungTvAsync(CancellationToken token = default)
     {
         if (!IsTvSamsung || !CanDiscoverSamsungTv) return;
         var provider = SelectedTvProvider;
@@ -105,7 +105,8 @@ public partial class MainViewModel
         SamsungDiscoveryStatus = LocalizationService.Get("TvSamsungDiscoverySearching");
         try
         {
-            var found = await Task.Run(() => SamsungDiscovery.FindAsync(ConsoleMode.Native.NetworkNeighbor.ReadMac, CancellationToken.None));
+            var found = await Task.Run(() => SamsungDiscovery.FindAsync(ConsoleMode.Native.NetworkNeighbor.ReadMac, token), token);
+            token.ThrowIfCancellationRequested();
             // Never replace edits or a provider changed while the network search was running.
             if (SelectedTvProvider != provider || TvSamsungHost != previousHost || TvMacAddress != previousMac)
             {
@@ -115,6 +116,10 @@ public partial class MainViewModel
             foreach (var tv in found) DiscoveredSamsungTvs.Add(tv);
             SamsungDiscoveryStatus = LocalizationService.Get(found.Count == 0 ? "TvSamsungDiscoveryNotFound" : "TvSamsungDiscoveryChoose");
             SelectedDiscoveredSamsungTv = SamsungDiscovery.ChooseAutomatic(found, previousHost, previousMac, _tvSamsungDeviceId);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            SamsungDiscoveryStatus = "";
         }
         catch (Exception ex)
         {

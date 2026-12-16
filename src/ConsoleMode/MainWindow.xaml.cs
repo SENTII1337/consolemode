@@ -16,6 +16,7 @@ public sealed partial class MainWindow : Window
     private Windows.Graphics.RectInt32? _desktopBounds;
     private bool _desktopMaximized;
     private bool _desktopFullscreen;
+    private Native.SessionSignals? _sessionSignals;
 
     public void CaptureDesktopPlacement()
     {
@@ -126,6 +127,7 @@ public sealed partial class MainWindow : Window
         });
 
         var hwnd = WindowNative.GetWindowHandle(this);
+        WatchSessionEvents(hwnd);
         var appWindow = AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(hwnd));
         var scale = Win32Dpi.GetScale(hwnd);
         appWindow.Resize(new Windows.Graphics.SizeInt32((int)(960 * scale), (int)(760 * scale)));
@@ -173,6 +175,42 @@ public sealed partial class MainWindow : Window
             UpdateTitleBarSpace();
             if (!ViewModel.MinimizeToTray) return;
             if (appWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }) appWindow.Hide();
+        };
+    }
+
+    private void WatchSessionEvents(nint hwnd)
+    {
+        void Refresh()
+        {
+            if (ViewModel.CanEmergencyRestore)
+                _sessionSignals ??= new Native.SessionSignals(hwnd,
+                    () => DispatcherQueue.TryEnqueue(() =>
+                    {
+                        if (ViewModel.CanEmergencyRestore) _ = ViewModel.RestoreNowAsync();
+                    }), () => DispatcherQueue.TryEnqueue(ViewModel.OnDisplayChanged));
+            else
+            {
+                _sessionSignals?.Dispose();
+                _sessionSignals = null;
+            }
+        }
+
+        void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ViewModel.CanEmergencyRestore)) Refresh();
+        }
+        ViewModel.PropertyChanged += Changed;
+        Refresh();
+        RootGrid.PreviewKeyDown += (_, e) =>
+        {
+            if (!ViewModel.IsStarting || e.Key != Windows.System.VirtualKey.Escape || ViewModel.ActiveDialog is not null) return;
+            e.Handled = true;
+            _ = ViewModel.RestoreNowAsync();
+        };
+        Closed += (_, _) =>
+        {
+            ViewModel.PropertyChanged -= Changed;
+            _sessionSignals?.Dispose();
         };
     }
 

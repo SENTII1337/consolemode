@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Cancele a preparação pela janela, bandeja ou atalho do controle. Ctrl+Alt+Shift+R pede a restauração durante a sessão ou com uma cópia pendente. Após retomar o PC ou mudar de tela, o menu pode oferecer a restauração na tela disponível. O fechamento do Steam ou Playnite antes da primeira janela tem um período de tolerância. (PR pendente)
+
 - Se o Windows não encontrou telas, o Console Mode consulta a lista novamente ao voltar para o primeiro plano ou tentar iniciar uma sessão pela bandeja ou pelo controle. Pedidos simultâneos usam a mesma consulta e preservam a TV escolhida. (PR pendente)
 
 - A compilação para Windows agora inclui um ZIP portátil para sistemas em que o EXE autoextraível não abre. O ZIP salva as configurações em ConsoleMode_Data e abre a página de versões do fork para a atualização manual do conjunto de arquivos. (PR pendente)

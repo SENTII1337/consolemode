@@ -6,7 +6,7 @@ namespace ConsoleMode.ViewModels;
 
 public partial class MainViewModel
 {
-    private async Task OpenLauncherFromMenuAsync()
+    private async Task OpenLauncherFromMenuAsync(CancellationToken token)
     {
         if (!CanStart || IsSetupWizardOpen) return;
         var config = BuildConfig();
@@ -16,9 +16,10 @@ public partial class MainViewModel
         StopLoop();
         try
         {
-            await Task.Run(() => Engine.LaunchFromConsoleMenu(config));
+            await Task.Run(() => Engine.LaunchFromConsoleMenu(config, token), token);
             ActiveDescText = DescribeActive(config);
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (CustomApp.UnavailableException ex)
         {
             ShowUnavailableApp(config, ex);
@@ -32,7 +33,7 @@ public partial class MainViewModel
         {
             IsStarting = false;
             NotifyStartState();
-            if (Engine.State.IsActive) StartLoop();
+            if (Engine.State.IsActive && !token.IsCancellationRequested) StartLoop();
         }
     }
 

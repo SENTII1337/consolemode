@@ -6,8 +6,9 @@ namespace ConsoleMode.Services;
 public sealed partial class ConsoleEngine
 {
     /// <summary>Starts a launcher within the existing TV session without taking another desktop backup.</summary>
-    public void LaunchFromConsoleMenu(AppConfig config)
+    public void LaunchFromConsoleMenu(AppConfig config, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         if (!ConsoleMenuSession.CanLaunch(State))
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         if (!ConsoleMenuSession.IsExternalLauncher(config.FullscreenMode))
@@ -19,7 +20,7 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         try
         {
-            RequireGameScreen(State.FocusMonitorId ?? State.FocusMonitor ?? config.FocusMonitor);
+            RequireGameScreen(State.FocusMonitorId ?? State.FocusMonitor ?? config.FocusMonitor, token: token);
             StartLauncher(config);
         }
         catch

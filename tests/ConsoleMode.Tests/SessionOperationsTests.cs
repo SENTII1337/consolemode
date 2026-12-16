@@ -8,6 +8,55 @@ public sealed class SessionOperationsTests
     private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     [Fact]
+    public async Task Stop_cancels_the_wake_before_launch_and_waits_for_cleanup_once()
+    {
+        var operations = new SessionOperations();
+        var inWake = Signal();
+        var cleanup = Signal();
+        var release = Signal();
+        var events = new List<string>();
+        var start = operations.StartAsync(async token =>
+        {
+            inWake.SetResult();
+            try
+            {
+                await Task.Delay(Timeout.Infinite, token);
+                events.Add("launched");
+            }
+            finally
+            {
+                cleanup.SetResult();
+                await release.Task.WaitAsync(Limit);
+                events.Add("cleanup");
+            }
+        });
+        await inWake.Task.WaitAsync(Limit);
+        var stop = operations.RestoreAsync(() => { events.Add("restore"); return Task.CompletedTask; });
+        await cleanup.Task.WaitAsync(Limit);
+        Assert.Same(stop, operations.RestoreAsync(() => throw new InvalidOperationException()));
+        Assert.False(stop.IsCompleted);
+        await operations.StartAsync(_ => throw new InvalidOperationException());
+        release.SetResult();
+        await Task.WhenAll(start, stop).WaitAsync(Limit);
+        await operations.StartAsync(token =>
+        {
+            Assert.False(token.IsCancellationRequested);
+            events.Add("next");
+            return Task.CompletedTask;
+        });
+        Assert.Equal(["cleanup", "restore", "next"], events);
+    }
+
+    [Fact]
+    public async Task Independent_cancellation_is_not_confused_with_a_restore_request()
+    {
+        var operations = new SessionOperations();
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            operations.StartAsync(_ => throw new OperationCanceledException()));
+        Assert.False(operations.Busy);
+    }
+
+    [Fact]
     public async Task Shortcut_and_home_share_one_display_retry_and_can_start_after_it()
     {
         var operations = new SessionOperations();

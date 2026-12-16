@@ -7,6 +7,17 @@ public static class ConsoleMenuSession
 {
     public const string Mode = "consoleMenu";
 
+    // A launcher that died before creating a window has no window-exit hook.
+    // Allow slow updates and hand-offs, then require two absent process samples.
+    internal static bool LostBeforeWindow(ConsoleRuntimeState state, DateTime now, Func<bool> launcherRunning)
+    {
+        if (state.HasAppeared || state.FullscreenMode is not ("bigPicture" or "playnite")
+            || state.LaunchTime is not { } started || now - started < TimeSpan.FromSeconds(90)) return false;
+        if (launcherRunning()) state.AbsenceCount = 0;
+        else state.AbsenceCount++;
+        return state.AbsenceCount >= 2;
+    }
+
     public static bool CanLaunch(ConsoleRuntimeState state) =>
         state.IsActive && state.NativeMenuSession && !state.RestoreInProgress && state.FullscreenMode == Mode;
 

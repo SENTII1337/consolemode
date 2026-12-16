@@ -1,4 +1,6 @@
 {
+  "StartCancelKey": "Cancel (Esc)",
+  "LauncherLost": "The launcher closed before its window appeared.",
   "SettingsLoading": "Loading settings and devices…",
   "RefreshSettingsCard": "Refresh settings and devices",
   "SettingsRefreshed": "Settings and devices refreshed.",

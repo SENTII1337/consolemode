@@ -1,4 +1,6 @@
 {
+  "StartCancelKey": "Cancelar (Esc)",
+  "LauncherLost": "El lanzador se cerró antes de mostrar la ventana.",
   "SettingsLoading": "Cargando ajustes y dispositivos…",
   "RefreshSettingsCard": "Actualizar ajustes y dispositivos",
   "SettingsRefreshed": "Se han actualizado los ajustes y dispositivos.",

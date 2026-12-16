@@ -8,6 +8,17 @@ internal sealed record SessionMenuTarget(MonitorInfo? Display, ScreenRect? Bound
 {
     internal static readonly SessionMenuTarget Unavailable = new(null, null);
 
+    internal static async Task<SessionMenuTarget?> CheckDisconnectAsync(Func<Task<SessionMenuTarget>> read,
+        Func<int, CancellationToken, Task> delay, CancellationToken token)
+    {
+        await delay(5000, token);
+        if (await read() is not { Display: null, Bounds: not null }) return null;
+        await delay(3000, token);
+        var target = await read();
+        token.ThrowIfCancellationRequested();
+        return target is { Display: null, Bounds: not null } ? target : null;
+    }
+
     internal static SessionMenuTarget Select(IReadOnlyList<MonitorInfo> screens, string id, bool preview,
         Func<string, ScreenRect?> bounds)
     {

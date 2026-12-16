@@ -9,18 +9,31 @@ internal sealed class SessionOperations
     private Task? _restore;
     private Task? _displayRetry;
     private bool _actionPending;
+    private CancellationTokenSource? _start;
 
     public bool Busy
     {
         get { lock (_requests) return _actionPending || _restore is { IsCompleted: false }; }
     }
 
-    public async Task RunAsync(Func<Task> action)
+    public Task RunAsync(Func<Task> action) => RunCoreAsync(action, null);
+
+    // Only the forward part of a start can be interrupted. Never cancel a
+    // restore or a write already in progress, even on a second stop request.
+    public async Task StartAsync(Func<CancellationToken, Task> action)
+    {
+        using var start = new CancellationTokenSource();
+        try { await RunCoreAsync(() => action(start.Token), start); }
+        catch (OperationCanceledException) when (start.IsCancellationRequested) { }
+    }
+
+    private async Task RunCoreAsync(Func<Task> action, CancellationTokenSource? start)
     {
         lock (_requests)
         {
             if (_actionPending || _restore is { IsCompleted: false }) return;
             _actionPending = true;
+            _start = start;
         }
 
         await _engine.WaitAsync();
@@ -33,7 +46,11 @@ internal sealed class SessionOperations
         }
         finally
         {
-            lock (_requests) _actionPending = false;
+            lock (_requests)
+            {
+                _actionPending = false;
+                _start = null;
+            }
             _engine.Release();
         }
     }
@@ -59,7 +76,10 @@ internal sealed class SessionOperations
         lock (_requests)
         {
             if (_restore is { IsCompleted: false }) return _restore;
-            return _restore = RestoreCoreAsync(restore);
+            _restore = RestoreCoreAsync(restore);
+            // Mark the token immediately without invoking callbacks inside the lock.
+            if (_start is { } start) _ = start.CancelAsync();
+            return _restore;
         }
     }
 

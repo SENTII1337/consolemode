@@ -6,6 +6,15 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 > **Desde a 1.7.0 o app só tem a interface Console.** Itens antigos deste roteiro que falam da interface Desktop, de "Ajustes" ou do "modo PC" valem para a aba **Sistema** (ou não se aplicam mais, como o botão "Modo desktop" e a opção Interface). O roteiro da interface única e do tour está em "Interface única e tour guiado", no fim.
 
+## Interrupção do início e perda de sinal
+
+- [ ] Iniciar com a TV em espera. Durante a descoberta, autorização, ativação do HDMI e confirmação, testar separadamente Esc na janela, Cancelar, a bandeja, o atalho de retorno do controle e Ctrl+Alt+Shift+R. Repetir o pedido. Conferir um único retorno, sem abrir o jogo depois do cancelamento.
+- [ ] Com o atalho de emergência já ocupado em outro aplicativo, verificar a alternativa da bandeja. Confirmar que a combinação fica livre no desktop após restaurar.
+- [ ] Suspender e retomar com HDMI ligado. Bloquear e desbloquear o Windows. Aguardar uma troca de modo temporária. Nenhum desses eventos deve oferecer o menu de recuperação quando a TV voltar a tempo.
+- [ ] Desligar o HDMI com um monitor do PC disponível. Após duas leituras estáveis, conferir o menu de retorno no monitor, sem oferecer ajustes de imagem do TV ali. Reconectar e abrir de novo. Repetir com a bandeja e sem a tela principal original.
+- [ ] Encerrar o launcher de teste antes da primeira janela. Após 90 s e duas ausências, verificar a volta ao menu nativo ou ao PC. Repetir durante uma atualização demorada com o processo ainda presente.
+- [ ] Interromper a cópia de teste do Console Mode após salvar o diário. No próximo início conferir recuperação e, simulando falha persistente, botão de restauração na tela inicial após duas tentativas automáticas.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

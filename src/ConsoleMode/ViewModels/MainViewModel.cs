@@ -46,6 +46,8 @@ public partial class MainViewModel : ObservableObject
     internal bool RestorePending => !IsConsoleActive && !IsRestoring &&
         (Engine.DesktopRestorePending || Engine.Video.RestorePending || Engine.Rtss.RestorePending
             || Engine.RestoreHadErrors || Engine.FocusMode.LastErrorKey == "FocusModeRestoreFailed");
+    public bool CanEmergencyRestore => !IsRestoring && (IsStarting || IsConsoleActive || RestorePending);
+    public bool ShowRecoveryAction => CanEmergencyRestore && !IsConsoleActive;
     private List<AudioDevice> _availableAudioDevices = [];
 
     public MainViewModel() => LocalizationService.LanguageChanged += OnLanguageChanged;
@@ -148,6 +150,8 @@ public partial class MainViewModel : ObservableObject
 
     private void NotifyStartState()
     {
+        OnPropertyChanged(nameof(CanEmergencyRestore));
+        OnPropertyChanged(nameof(ShowRecoveryAction));
         OnPropertyChanged(nameof(CanManageRtss));
         OnPropertyChanged(nameof(IsNativeConsoleMenu));
         OnPropertyChanged(nameof(ShowActiveSession));
@@ -337,7 +341,7 @@ public partial class MainViewModel : ObservableObject
             SetStatus(LocalizationService.Get(message), InfoBarSeverity.Warning, emptyDisplays: !HasMonitors);
             return false;
         }
-        await _operations.RunAsync(() => StartCoreAsync(interactive: false));
+        await _operations.StartAsync(token => StartCoreAsync(interactive: false, token));
         return IsConsoleActive;
     }
 
@@ -799,12 +803,13 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public Task StartAsync() => _operations.RunAsync(() => StartCoreAsync(interactive: true));
+    public Task StartAsync() => _operations.StartAsync(token => StartCoreAsync(interactive: true, token));
 
-    private async Task StartCoreAsync(bool interactive)
+    private async Task StartCoreAsync(bool interactive, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         if (IsUpdating || IsLoading) return;
-        if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(); return; }
+        if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(token); return; }
         if (IsConsoleActive || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
         if (!CanPrepareDisplay)
         {
@@ -814,11 +819,13 @@ public partial class MainViewModel : ObservableObject
         }
         var replacingDesktop = Engine.DesktopRestorePending;
         if (replacingDesktop && !await ResolvePreviousSessionAsync(interactive)) return;
+        token.ThrowIfCancellationRequested();
         if (IsTvSamsung && string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
         {
             IsStarting = true;
-            try { await DiscoverSamsungTvAsync(); }
+            try { await DiscoverSamsungTvAsync(token); }
             finally { IsStarting = false; }
+            token.ThrowIfCancellationRequested();
             if (!IsTvSamsung || string.IsNullOrEmpty(ConsoleMode.Services.Tv.SamsungDiscovery.NormalizeMac(TvMacAddress)))
             {
                 SetStatus(SamsungDiscoveryStatus, InfoBarSeverity.Warning);
@@ -841,11 +848,12 @@ public partial class MainViewModel : ObservableObject
         // Safety net: a game screen/mode never seen working must be confirmed on the TV,
         // otherwise the desk screens come back by themselves.
         var setup = config.SetupKey;
-        Func<ScreenRect?, bool>? confirm = config.ConfirmedSetup == setup ? null : ConfirmOnGameScreen;
+        Func<ScreenRect?, bool>? confirm = config.ConfirmedSetup == setup ? null : screen => ConfirmOnGameScreen(screen, token);
         var rolledBack = false;
         try
         {
-            await Task.Run(() => Engine.Start(config, confirm));
+            await Task.Run(() => Engine.Start(config, confirm, token), token);
+            token.ThrowIfCancellationRequested();
             _currentConfig = _currentConfig with { WarningKey = null };
             Engine.State.SessionStartedAt = DateTime.Now;
             IsConsoleActive = true;
@@ -864,7 +872,12 @@ public partial class MainViewModel : ObservableObject
             if (Engine.FocusMode.LastErrorKey is { } focusWarning)
                 SetStatus(LocalizationService.Get(focusWarning), InfoBarSeverity.Warning);
         }
-        catch (CustomApp.UnavailableException ex)
+        catch (Exception) when (token.IsCancellationRequested)
+        {
+            // The shared restore owns rollback, including a half-applied layout.
+            AppLog.Write("Sessão: preparação cancelada pelo pedido de restauração");
+        }
+        catch (CustomApp.UnavailableException ex) when (!Engine.State.IsActive)
         {
             ShowUnavailableApp(config, ex);
         }
@@ -887,7 +900,7 @@ public partial class MainViewModel : ObservableObject
         finally
         {
             SaveRecoveredSamsung(config.Tv, previousTvConnection);
-            if (!IsConsoleActive) App.MainWindowInstance?.RestoreDesktopPlacement();
+            if (!IsConsoleActive && !Engine.State.IsActive) App.MainWindowInstance?.RestoreDesktopPlacement();
             IsStarting = false;
         }
 
@@ -902,22 +915,27 @@ public partial class MainViewModel : ObservableObject
     private const int ConfirmSeconds = 15;
 
     /// <summary>Runs on the Start worker thread; shows the prompt on the UI thread and waits.</summary>
-    private bool ConfirmOnGameScreen(ScreenRect? gameScreen)
+    private bool ConfirmOnGameScreen(ScreenRect? gameScreen, CancellationToken token = default)
     {
         ConfirmWindow? window = null;
         var shown = TryRunOnUi(() =>
         {
+            if (token.IsCancellationRequested) return;
             window = new ConfirmWindow(gameScreen, ConfirmSeconds);
             window.ShowPrompt();
         });
         var answer = window?.Result;
-        if (!shown || window is null || answer is null || !answer.Wait(TimeSpan.FromSeconds(ConfirmSeconds + 10)))
+        var answered = false;
+        try { answered = shown && answer?.Wait(TimeSpan.FromSeconds(ConfirmSeconds + 10), token) == true; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        if (!answered || window is null || answer is null)
         {
             // The UI can resume midway through ShowPrompt after the worker has given up.
             _dispatcher.TryEnqueue(() =>
             {
                 if (window is { Result.IsCompleted: false }) window.Close();
             });
+            token.ThrowIfCancellationRequested();
             AppLog.Write("Confirmação na tela de jogo: janela indisponível ou sem resposta; restaurando");
             return false;
         }
@@ -1023,6 +1041,7 @@ public partial class MainViewModel : ObservableObject
         var restored = false;
         StopLoop();
         IsRestoring = true;
+        if (IsSessionMenuOpen) CloseSessionMenu();
         try
         {
             await Task.Run(() => Engine.Stop());
@@ -1074,6 +1093,18 @@ public partial class MainViewModel : ObservableObject
                     continue;
                 }
 
+                if (result is "launcherLost" or "menuLost")
+                {
+                    _dispatcher.TryEnqueue(async () =>
+                    {
+                        if (_loopCts != cts) return;
+                        if (result == "menuLost") await ReopenConsoleMenuAsync();
+                        else await RestoreNowAsync();
+                        if (!RestorePending && !_currentConfig.RequiresReview)
+                            SetStatus(LocalizationService.Get("LauncherLost"), InfoBarSeverity.Warning);
+                    });
+                    if (result == "launcherLost") return;
+                }
                 if (result == "exit")
                 {
                     _dispatcher.TryEnqueue(() =>
@@ -1093,9 +1124,35 @@ public partial class MainViewModel : ObservableObject
 
     private void StopLoop()
     {
+        _displayCheck?.Cancel();
         _loopCts?.Cancel();
         _loopCts?.Dispose();
         _loopCts = null;
+    }
+
+    private CancellationTokenSource? _displayCheck;
+
+    // Let HDMI settle after resume. Never treat a locked desktop, an empty
+    // inventory or a single transient mode change as a disconnect.
+    internal async void OnDisplayChanged()
+    {
+        if (!IsConsoleActive || IsRestoring || IsStarting || _loopCts is null) return;
+        _displayCheck?.Cancel();
+        using var check = _displayCheck = new CancellationTokenSource();
+        var id = RequestedMenuDisplayId;
+        try
+        {
+            var target = await SessionMenuTarget.CheckDisconnectAsync(
+                () => Task.Run(() => SessionMenuTarget.Select(Engine.Monitors.CurrentLayout(), id, false,
+                    Native.DisplayScreens.GetBounds), check.Token), Task.Delay, check.Token);
+            if (target is null || check.IsCancellationRequested || !IsConsoleActive || id != RequestedMenuDisplayId) return;
+            AppLog.Write("evento=tela estado=indisponivel acao=oferecer_restauracao");
+            if (IsSessionMenuOpen) _sessionMenu?.Close();
+            if (CanOpenSessionMenu) TryShowSessionMenu(target, preview: false);
+        }
+        catch (OperationCanceledException) when (check.IsCancellationRequested) { }
+        catch (Exception ex) { AppLog.Write($"Telas: falha ao rever a conexão ({ex.GetType().Name})"); }
+        finally { if (_displayCheck == check) _displayCheck = null; }
     }
 
     private bool TryRunOnUi(Action action, bool keepQueued = false)

@@ -51,6 +51,7 @@
     <Compile Include="../../src/ConsoleMode/Services/SessionJournal.cs" Link="SessionJournal.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionRecovery.cs" Link="SessionRecovery.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionOperations.cs" Link="SessionOperations.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/SessionLifecycle.cs" Link="SessionLifecycle.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ConfigStore.cs" Link="ConfigStore.cs" />
     <Compile Include="../../src/ConsoleMode/Services/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RecoveryFile.cs" Link="RecoveryFile.cs" />

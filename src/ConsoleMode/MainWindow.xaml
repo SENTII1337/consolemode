@@ -21,5 +21,16 @@
 
         <!-- Title bar, drawn over the page: only a drag region, the interface has its own brand mark in its top bar. -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent"/>
+
+        <!-- Home is disabled while preparing. Keep cancellation outside it. -->
+        <Button Grid.Row="1" x:Name="CancelStart" Visibility="{x:Bind ViewModel.IsStarting, Mode=OneWay}"
+                Background="#FF202A41" Foreground="White" FontSize="18" CornerRadius="12"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24" Padding="24,14"
+                Command="{x:Bind ViewModel.RestoreNowCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="{x:Bind ViewModel.StartButtonText, Mode=OneWay}"/>
+                <TextBlock Text="{x:Bind ViewModel.Texts.StartCancelKey, Mode=OneWay}" FontWeight="SemiBold"/>
+            </StackPanel>
+        </Button>
     </Grid>
 </Window>

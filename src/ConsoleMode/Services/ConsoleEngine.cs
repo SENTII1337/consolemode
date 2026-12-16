@@ -7,6 +7,7 @@ namespace ConsoleMode.Services;
 public sealed partial class ConsoleEngine
 {
     public ConsoleRuntimeState State { get; } = new();
+    private readonly SessionLifecycle _session = new(AppLog.Write);
     public MonitorService Monitors { get; } = new();
     public AudioService Audio { get; } = new();
     private AudioWatch? _audioWatch;
@@ -60,9 +61,25 @@ public sealed partial class ConsoleEngine
     /// Receives the game screen bounds and returns false when nobody confirmed they can see it;
     /// Start then throws <see cref="OperationCanceledException"/> so the caller restores the setup.
     /// </param>
-    public void Start(AppConfig config, Func<ScreenRect?, bool>? confirmScreen = null)
+    public void Start(AppConfig config, Func<ScreenRect?, bool>? confirmScreen = null, CancellationToken token = default)
     {
         if (State.IsActive) throw new InvalidOperationException(LocalizationService.Get("AlreadyConsoleActive"));
+        _session.MoveTo(SessionPhase.Preparing);
+        try
+        {
+            Prepare(config, confirmScreen, token);
+            _session.MoveTo(SessionPhase.Active);
+        }
+        catch
+        {
+            _session.MoveTo(SessionPhase.Failed);
+            throw;
+        }
+    }
+
+    private void Prepare(AppConfig config, Func<ScreenRect?, bool>? confirmScreen, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
         if (!Recovery.CanStart())
             throw new InvalidOperationException(LocalizationService.Get("DesktopRestorePending", LocalizationService.Get("RestoreSetup")));
         // Before anything changes on screen: a custom app that can't be launched blocks the start.
@@ -155,6 +172,7 @@ public sealed partial class ConsoleEngine
             PointerX = State.PointerBefore?.X,
             PointerY = State.PointerBefore?.Y
         };
+        token.ThrowIfCancellationRequested();
         try { SessionJournal.Write(AppPaths.SessionJournalFile, journal); }
         catch (Exception ex)
         {
@@ -168,17 +186,19 @@ public sealed partial class ConsoleEngine
         State.Tv = null;
         State.IsActive = true;
 
+        token.ThrowIfCancellationRequested();
         // From here a failed wake or pairing rolls the desktop back too. Never
         // send a standby command to a device that failed preparation.
         var screens = desktop.Screens;
         if (config.Tv is { IsEnabled: true } tv)
         {
             tv.SamsungMonitorId = saved.FocusMonitor;
-            Tv.TurnOn(tv);
+            Tv.TurnOn(tv, token);
             State.Tv = tv;
             screens = Monitors.CurrentLayout();
             config = FollowFocusRename(saved, config, screens);
         }
+        token.ThrowIfCancellationRequested();
         var focusInfo = GameScreenReadiness.Unique(screens, saved.FocusMonitor);
 
         if (State.DesktopIconsHidden)
@@ -192,20 +212,21 @@ public sealed partial class ConsoleEngine
         if (focusInfo is not { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } })
         {
             // Never hide the other screens while the game screen is still dark.
-            if (!Monitors.EnsureActive(saved.FocusMonitor))
+            if (!Monitors.EnsureActive(saved.FocusMonitor, token))
             {
                 AppLog.Write($"Start: {config.FocusMonitor} não ativou; restaurando");
                 throw new InvalidOperationException(LocalizationService.Get("GameScreenDidNotTurnOn"));
             }
         }
 
-        var ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true);
+        var ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true, token: token);
         config = FollowFocusRename(saved, config, ready.Screens);
         // Keep the offline picker populated for a newly attached TV. Don't
         // enumerate every resolution of every other desktop screen at launch.
         if (State.FocusWasInactive) Monitors.RememberDisplayModes(ready.Monitor);
 
         var hideNow = DisplayPreferences.ActiveToHide(saved, ready);
+        token.ThrowIfCancellationRequested();
         if (hideNow.Count > 0 && config.HideStrategy != "blackCurtain")
         {
             switch (config.HideStrategy)
@@ -215,21 +236,22 @@ public sealed partial class ConsoleEngine
                     break;
                 case "turnOff":
                     Monitors.DisableDdc(hideNow);
-                    Thread.Sleep(400);
+                    MonitorService.WaitForDisplay(400, token);
                     break;
             }
             ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true,
-                disconnecting: config.HideStrategy == "disconnect" ? saved.HideMonitors : null);
+                disconnecting: config.HideStrategy == "disconnect" ? saved.HideMonitors : null, token: token);
             config = FollowFocusRename(saved, config, ready.Screens);
         }
 
         if (config.MonitorModes.TryGetValue(config.FocusMonitor, out var mode))
         {
-            Monitors.ApplyFocusMode(saved.FocusMonitor, mode);
-            ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true);
+            Monitors.ApplyFocusMode(saved.FocusMonitor, mode, token: token);
+            ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true, token: token);
             config = FollowFocusRename(saved, config, ready.Screens);
         }
 
+        token.ThrowIfCancellationRequested();
         // A disconnected TV may only be available for a pending restore after it wakes.
         if (Video.HdrRestorePending) Video.RestoreHdr(State);
         if (config.HdrEnable && !Video.HdrRestorePending)
@@ -239,6 +261,7 @@ public sealed partial class ConsoleEngine
         Monitors.ClearCache();
         Audio.ClearCache();
 
+        token.ThrowIfCancellationRequested();
         _audioWatch = AudioWatch.Create(audioBefore, State.AudioAutoSwitch, config.AudioDeviceId,
             config.AudioDeviceName, ready.Monitor.MonitorName, Environment.TickCount64);
         TickAudio();
@@ -249,10 +272,12 @@ public sealed partial class ConsoleEngine
         if (confirmScreen is not null || curtains)
         {
             // HDR and HDMI changes can cause another renumbering.
-            ready = RequireGameScreen(saved.FocusMonitor);
+            ready = RequireGameScreen(saved.FocusMonitor, token: token);
             if (mode is not null && !GameDisplayMode.Matches(ready.Monitor, mode))
                 throw MonitorService.ModeUnavailable(mode);
             if (curtains) ShowCurtains(saved, ready);
+            token.ThrowIfCancellationRequested();
+            if (confirmScreen is not null) _session.MoveTo(SessionPhase.Confirming);
             if (confirmScreen is not null && !confirmScreen(ready.Bounds))
             {
                 AppLog.Write("Start: tela de jogo não confirmada; restaurando");
@@ -260,6 +285,7 @@ public sealed partial class ConsoleEngine
             }
         }
 
+        token.ThrowIfCancellationRequested();
         if (config.FpsLimit > 0 && Rtss.IsReady)
         {
             var rtss = Rtss.SetLimit(config.FpsLimit, State);
@@ -267,16 +293,18 @@ public sealed partial class ConsoleEngine
                 AppLog.Write(rtss.Message);
         }
 
+        token.ThrowIfCancellationRequested();
         Rtss.BeginOverlay(config.FpsOverlay, config.FpsOverlayLayout, config.LowResourceMode);
 
         if (config.FocusModeEnabled) OnUi(() => FocusMode.Prepare());
-        ready = RequireGameScreen(saved.FocusMonitor);
+        ready = RequireGameScreen(saved.FocusMonitor, token: token);
         config = FollowFocusRename(saved, config, ready.Screens);
         if (mode is not null && !GameDisplayMode.Matches(ready.Monitor, mode))
             throw MonitorService.ModeUnavailable(mode);
         if (config.Rdr2DisplaySyncEnabled)
             Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
 
+        token.ThrowIfCancellationRequested();
         if (State.NativeMenuSession)
             AppLog.Write("Start: menu do Console Mode na tela de jogo; aguardando escolha do launcher");
         else
@@ -322,6 +350,12 @@ public sealed partial class ConsoleEngine
             return "running";
         }
 
+        if (ConsoleMenuSession.LostBeforeWindow(State, DateTime.Now,
+            mode == "playnite" ? PlayniteRunning : SteamSession.IsRunning))
+        {
+            AppLog.Write($"evento=launcher modo={mode} estado=encerrado_antes_da_janela");
+            return LauncherExitResult() == "menu" ? "menuLost" : "launcherLost";
+        }
         if (IsExitSignaled())
         {
             AppLog.Write("Loop: saída do modo tela cheia detectada");
@@ -380,6 +414,8 @@ public sealed partial class ConsoleEngine
         return "running";
     }
 
+    private static bool PlayniteRunning() => ProcessCatalog.IsRunning("Playnite.FullscreenApp");
+
     public int PollDelayMs()
     {
         if (State.FullscreenMode is ConsoleMenuSession.Mode or "xboxMode") return 5000;
@@ -392,12 +428,26 @@ public sealed partial class ConsoleEngine
     public void Stop()
     {
         if (State.RestoreInProgress) return;
-        if (!State.IsActive)
+        Restore(automatic: false);
+    }
+
+    private bool Restore(bool automatic)
+    {
+        _session.MoveTo(SessionPhase.Restoring);
+        var finished = false;
+        try
         {
-            RecoverInterruptedSession(automatic: false);
-            return;
+            bool restored;
+            if (State.IsActive)
+            {
+                RestoreActiveSession(interrupted: false);
+                restored = !DesktopRestorePending && !RestoreHadErrors;
+            }
+            else restored = RecoverInterruptedSession(automatic);
+            finished = !DesktopRestorePending && !RestoreHadErrors;
+            return restored;
         }
-        RestoreActiveSession(interrupted: false);
+        finally { _session.MoveTo(finished ? SessionPhase.Desktop : SessionPhase.Failed); }
     }
 
     private void RestoreActiveSession(bool interrupted)
@@ -608,7 +658,7 @@ public sealed partial class ConsoleEngine
     /// Automatic retries are limited. The tray can retry after the user reconnects a monitor.
     /// The other backups are independent and may outlive the display journal.
     /// </summary>
-    public bool RecoverInterruptedSession() => RecoverInterruptedSession(automatic: true);
+    public bool RecoverInterruptedSession() => !State.IsActive && !State.RestoreInProgress && Restore(automatic: true);
 
     private bool RecoverInterruptedSession(bool automatic)
     {
@@ -683,10 +733,12 @@ public sealed partial class ConsoleEngine
     }
 
     private ReadyGameScreen RequireGameScreen(string stableId, bool makePrimary = false,
-        IReadOnlyList<string>? disconnecting = null)
+        IReadOnlyList<string>? disconnecting = null, CancellationToken token = default)
     {
-        if (Monitors.WaitForGameScreen(stableId, makePrimary, disconnecting) is { } ready)
+        token.ThrowIfCancellationRequested();
+        if (Monitors.WaitForGameScreen(stableId, makePrimary, disconnecting, token) is { } ready)
         {
+            token.ThrowIfCancellationRequested();
             State.FocusMonitorId = ready.Monitor.StableId;
             State.FocusMonitor = ready.Monitor.Name;
             State.FocusMonitorRect = ready.Bounds;

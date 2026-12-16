@@ -1,4 +1,6 @@
 {
+  "StartCancelKey": "Anuluj (Esc)",
+  "LauncherLost": "Program uruchamiający zamknął się przed wyświetleniem okna.",
   "SettingsLoading": "Wczytywanie ustawień i urządzeń…",
   "RefreshSettingsCard": "Odśwież ustawienia i urządzenia",
   "SettingsRefreshed": "Odświeżono ustawienia i urządzenia.",

@@ -146,7 +146,7 @@ public partial class App : Application
             case ActivationAction.Start:
                 _ = HandleStartRequestAsync();
                 break;
-            case ActivationAction.Stop when ViewModel.SessionInProgress:
+            case ActivationAction.Stop when ViewModel.SessionInProgress || ViewModel.RestorePending:
                 _ = ViewModel.RestoreNowAsync();
                 break;
             case ActivationAction.Stop:
@@ -185,7 +185,7 @@ public partial class App : Application
                     if (ViewModel.HomeShortcutShowsMenu) _tray?.ShowWindow();
                     else _ = HandleStartRequestAsync();
                     break;
-                case ShortcutSlot.Exit when ViewModel.IsConsoleActive:
+                case ShortcutSlot.Exit when ViewModel.CanEmergencyRestore:
                     AppLog.Write("Controle: atalho Voltar ao PC");
                     _ = ViewModel.RestoreNowAsync();
                     break;
@@ -231,7 +231,8 @@ public partial class App : Application
     private void OnViewModelChangedForGuide(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is MainViewModel.ShortcutsProperty or nameof(MainViewModel.HomeButtonShortPress)
-            or nameof(MainViewModel.IsConsoleActive) or nameof(MainViewModel.MenuOutsideSession))
+            or nameof(MainViewModel.IsConsoleActive) or nameof(MainViewModel.MenuOutsideSession)
+            or nameof(MainViewModel.CanEmergencyRestore))
             RefreshGuideWatch();
         if (e.PropertyName == nameof(MainViewModel.IsConsoleActive) && ViewModel?.IsConsoleActive == false)
             _connect?.QuietFor(ControllerConnectPolicy.RestoreGrace);
@@ -251,7 +252,7 @@ public partial class App : Application
             ViewModel.HomeButtonShortPress ? TimeSpan.Zero : ControllerHoldWatcher.LongHold);
         _shortcuts.Configure(ShortcutSlot.Menu, idle && (active || ViewModel.MenuOutsideSession)
             ? ViewModel.GetShortcut(ShortcutSlot.Menu) : (ushort)0, TimeSpan.FromMilliseconds(250));
-        _shortcuts.Configure(ShortcutSlot.Exit, idle && active
+        _shortcuts.Configure(ShortcutSlot.Exit, idle && ViewModel.CanEmergencyRestore
             ? ViewModel.GetShortcut(ShortcutSlot.Exit) : (ushort)0, ControllerHoldWatcher.LongHold);
         _shortcuts.Configure(ShortcutSlot.TaskView, idle ? task : (ushort)0,
             TimeSpan.FromMilliseconds(task == ControllerShortcuts.Guide ? 600 : 250));

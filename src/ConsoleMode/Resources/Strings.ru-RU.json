@@ -1,4 +1,6 @@
 {
+  "StartCancelKey": "Отмена (Esc)",
+  "LauncherLost": "Лаунчер закрылся до появления окна.",
   "SettingsLoading": "Загрузка настроек и устройств…",
   "RefreshSettingsCard": "Обновить настройки и устройства",
   "SettingsRefreshed": "Настройки и устройства обновлены.",

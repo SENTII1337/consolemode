@@ -42,14 +42,15 @@ public sealed class TvControlService
     }
 
     /// <summary>Samsung errors abort before displays change; an explicit session start may pair once.</summary>
-    public void TurnOn(TvControlConfig config)
+    public void TurnOn(TvControlConfig config, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         if (config.Provider == TvControlConfig.Samsung)
         {
-            Task.Run(() => TestAsync(config, CancellationToken.None)).GetAwaiter().GetResult();
+            Task.Run(() => TestAsync(config, token), token).GetAwaiter().GetResult();
             return;
         }
-        Run(config, "ligar", StartTimeout, (c, tv, ct) => c.TurnOnAsync(tv, TimeSpan.FromSeconds(10), ct));
+        Run(config, "ligar", StartTimeout, (c, tv, ct) => c.TurnOnAsync(tv, TimeSpan.FromSeconds(10), ct), token);
     }
 
     /// <summary>Called by the engine after the restore (the user's command, then standby if on); never throws.</summary>
@@ -57,19 +58,21 @@ public sealed class TvControlService
         Run(config, "voltar ao PC", StopTimeout, (c, tv, ct) => c.RestoreAsync(tv, ct));
 
     private static void Run(TvControlConfig config, string action, TimeSpan timeout,
-        Func<ITvController, TvControlConfig, CancellationToken, Task> work)
+        Func<ITvController, TvControlConfig, CancellationToken, Task> work, CancellationToken token = default)
     {
         var controller = Create(config.Provider);
         if (controller is null) return;
         var started = DateTime.UtcNow;
         try
         {
-            using var cts = new CancellationTokenSource(timeout);
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
+            cts.CancelAfter(timeout);
             Task.Run(() => work(controller, config, cts.Token), cts.Token).GetAwaiter().GetResult();
             AppLog.Write($"TV: {action} ({config.Provider}) ok em {(DateTime.UtcNow - started).TotalSeconds:0.0}s");
         }
         catch (OperationCanceledException)
         {
+            token.ThrowIfCancellationRequested();
             AppLog.Write($"TV: {action} ({config.Provider}) sem resposta em {timeout.TotalSeconds:0}s");
         }
         catch (Exception ex)
