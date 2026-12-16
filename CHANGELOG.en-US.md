@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- A controller reconnecting with a button held must release it before it can activate a shortcut. Global shortcuts pause while Test controller is in the foreground. (PR pending)
+
 - Optional local play history keeps up to 100 finished sessions. Review confirmed time, see system CPU and GPU averages when RTSS supplied measurements, or delete one or all records in Library. (PR pending)
 
 - The display and profile pickers can distinguish 59.94 from 60 Hz on active screens. Exact rates are verified with the driver and included in desktop recovery. Existing integer preferences remain valid. (PR pending)

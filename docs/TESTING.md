@@ -86,6 +86,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Excluir um registro e depois todos, testando cancelar em cada confirmação. Apagar durante uma partida e conferir que o trecho anterior não reaparece. Desativar a coleta e verificar que o histórico existente é mantido.
 - [ ] Repetir em modo portátil e instalado. Verificar que o relatório de diagnóstico não inclui a lista de partidas.
 
+## Reconexão e atalhos durante o teste
+
+- [ ] Desligar o controle e reconectá-lo segurando A, PS ou Xbox. Conferir que uma confirmação ou o atalho curto só responde a um novo toque. Repetir com o acorde de saída.
+- [ ] Manter um atalho no segundo controle e reconectar o primeiro. A duração deve pertencer ao mesmo dispositivo.
+- [ ] Abrir Testar controle e usar os atalhos de Menu, Início e Visão de tarefas. Nenhum deve disparar. Fechar, soltar e pressionar novamente para conferir a retomada.
+- [ ] Minimizar o teste, reativar a janela e sair com B. Repetir com Xbox e DualSense por cabo e sem fio.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

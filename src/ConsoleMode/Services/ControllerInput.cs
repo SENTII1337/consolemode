@@ -67,6 +67,7 @@ public sealed class ControllerInput : IDisposable
     private readonly SampleWorkspace _workspace = new();
     private readonly bool[] _held = new bool[AllActions.Length];
     private bool _primed;
+    private int _sonyConnection;
     private bool _loggedError;
 
     public event Action<ControllerAction>? Pressed;
@@ -169,7 +170,14 @@ public sealed class ControllerInput : IDisposable
         try
         {
             ReadAll(held, null, _workspace);
-            if (ReadSonyHid) ReadSony(held, SonyHidReader.Held);
+            if (_workspace.NewDevice) _primed = false;
+            if (ReadSonyHid)
+            {
+                var (buttons, connection) = SonyHidReader.Navigation;
+                if (connection != _sonyConnection) _primed = false;
+                _sonyConnection = connection;
+                ReadSony(held, buttons);
+            }
         }
         catch (Exception ex)
         {
@@ -211,9 +219,11 @@ public sealed class ControllerInput : IDisposable
     /// <summary>One sample from every source. <paramref name="diag"/> collects what the test screen shows.</summary>
     private static void ReadAll(bool[] held, StringBuilder? diag, SampleWorkspace workspace)
     {
-        var xinputPads = ReadXInput(held, diag);
+        workspace.NewDevice = false;
+        var xinputPads = ReadXInput(held, diag, workspace);
         var invalidGamepads = ReadRaw(held, xinputPads, diag, workspace);
-        if (ControllerMapping.ShouldReadGamepads(xinputPads)) ReadGamepads(held, diag, invalidGamepads);
+        if (ControllerMapping.ShouldReadGamepads(xinputPads)) ReadGamepads(held, diag, invalidGamepads, workspace);
+        else workspace.Gamepads = 0;
     }
 
     /// <summary>SonyHidReader bits use the XInput layout, so they map like an Xbox pad.</summary>
@@ -232,13 +242,15 @@ public sealed class ControllerInput : IDisposable
         held[(int)ControllerAction.Right] |= (b & XInputDpadRight) != 0;
     }
 
-    private static int ReadXInput(bool[] held, StringBuilder? diag)
+    private static int ReadXInput(bool[] held, StringBuilder? diag, SampleWorkspace workspace)
     {
         var count = 0;
+        var connected = 0;
         for (uint i = 0; i < 4; i++)
         {
             if (!TryGetXInput(i, out var state)) continue;
             count++;
+            connected |= 1 << (int)i;
             var b = state.Gamepad.wButtons;
             held[(int)ControllerAction.Confirm] |= (b & XInputA) != 0;
             held[(int)ControllerAction.Back] |= (b & XInputB) != 0;
@@ -259,12 +271,17 @@ public sealed class ControllerInput : IDisposable
                 diag.AppendLine($"XInput #{i}: buttons=0x{withGuide:X4}{guide} LX={state.Gamepad.sThumbLX} LY={state.Gamepad.sThumbLY}");
             }
         }
+        workspace.NewDevice |= (connected & ~workspace.XInput) != 0;
+        workspace.XInput = connected;
         return count;
     }
 
-    private static void ReadGamepads(bool[] held, StringBuilder? diag, HashSet<Gamepad> invalidGamepads)
+    private static void ReadGamepads(bool[] held, StringBuilder? diag, HashSet<Gamepad> invalidGamepads, SampleWorkspace workspace)
     {
-        foreach (var pad in Gamepad.Gamepads)
+        var pads = Gamepad.Gamepads;
+        workspace.NewDevice |= pads.Count > workspace.Gamepads;
+        workspace.Gamepads = pads.Count;
+        foreach (var pad in pads)
         {
             if (invalidGamepads.Contains(pad))
             {
@@ -303,6 +320,8 @@ public sealed class ControllerInput : IDisposable
 
     private sealed class SampleWorkspace
     {
+        public int XInput, Gamepads;
+        public bool NewDevice;
         public HashSet<Gamepad> InvalidGamepads { get; } = [];
         public HashSet<string> Present { get; } = [];
         public HashSet<RawGameController> Seen { get; } = [];
@@ -342,7 +361,10 @@ public sealed class ControllerInput : IDisposable
             {
                 if (!workspace.Raw.TryGetValue(raw, out var buffers)
                     || buffers.Buttons.Length != raw.ButtonCount || buffers.Switches.Length != raw.SwitchCount || buffers.Axes.Length != raw.AxisCount)
+                {
                     workspace.Raw[raw] = buffers = new RawBuffers(raw);
+                    workspace.NewDevice = true;
+                }
                 name = buffers.Name;
                 var device = buffers.Device;
                 present.Add(device);

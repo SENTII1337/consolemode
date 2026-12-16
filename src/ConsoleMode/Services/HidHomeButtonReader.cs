@@ -239,7 +239,8 @@ public static class HidHomeButtonReader
                 lock (Gate)
                 {
                     if (ct.IsCancellationRequested) return;
-                    if (!collection.Pressed.Update(usages, count)) continue;
+                    if (!collection.Pressed.Update(usages, count)
+                        && (collection.HomeUsage is null || Held.ContainsKey(path))) continue;
                     if (collection.HomeUsage is not null)
                         Held[path] = collection.Pressed.Home ? ControllerShortcuts.Guide : (ushort)0;
                 }

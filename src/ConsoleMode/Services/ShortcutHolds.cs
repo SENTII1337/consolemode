@@ -5,7 +5,9 @@ namespace ConsoleMode.Services;
 internal sealed class ShortcutHolds
 {
     private static readonly string[] Slots = ["xinput:0", "xinput:1", "xinput:2", "xinput:3"];
-    private readonly List<(string Device, ushort Buttons)> _devices = new(8);
+    private readonly record struct Sample(string Device, ushort Buttons, ushort Unreleased);
+    private List<Sample> _devices = new(8);
+    private List<Sample> _previous = new(8);
     private readonly Hold[] _holds = new Hold[ControllerShortcuts.Slots.Length];
 
     private struct Hold
@@ -35,21 +37,38 @@ internal sealed class ShortcutHolds
             // Non-Sony HID collections only report Guide, never the other buttons of a chord.
             NeedsHomeReader |= item.Mask == ControllerShortcuts.Guide;
         }
-        if (!Enabled) _devices.Clear();
+        if (!Enabled) { _devices.Clear(); _previous.Clear(); }
     }
 
     public void BeginSample(Func<uint, ushort?> readSlot)
     {
+        (_previous, _devices) = (_devices, _previous);
         _devices.Clear();
         if (!Enabled) return;
         for (uint i = 0; i < Slots.Length; i++)
-            if (readSlot(i) is > 0 and { } buttons) _devices.Add((Slots[i], buttons));
+            if (readSlot(i) is { } buttons) Add(Slots[i], buttons);
     }
 
     public void AddHid(Dictionary<string, ushort> devices)
     {
-        foreach (var (path, buttons) in devices)
-            if (buttons != 0) _devices.Add((path, buttons));
+        foreach (var (path, buttons) in devices) Add(path, buttons);
+    }
+
+    // A reconnected pad may report a held Guide button or an entire chord.
+    // Wait for a new edge on that device, without resetting another pad's hold.
+    private void Add(string device, ushort buttons)
+    {
+        var unreleased = buttons;
+        if (buttons != 0)
+        {
+            foreach (var old in _previous)
+            {
+                if (old.Device != device) continue;
+                unreleased &= old.Unreleased;
+                break;
+            }
+        }
+        _devices.Add(new(device, buttons, unreleased));
     }
 
     public bool Fired(ShortcutSlot slot, long now)
@@ -57,9 +76,9 @@ internal sealed class ShortcutHolds
         ref var hold = ref _holds[(int)slot];
         if (hold.Mask == 0) return false;
         string? matched = null;
-        foreach (var (device, buttons) in _devices)
+        foreach (var (device, buttons, unreleased) in _devices)
         {
-            if ((buttons & hold.Mask) != hold.Mask) continue;
+            if ((buttons & hold.Mask) != hold.Mask || (unreleased & hold.Mask) == hold.Mask) continue;
             matched ??= device;
             if (device != hold.Device) continue;
             matched = device; // Keep tracking the original pad even if another joined in.

@@ -232,7 +232,8 @@ public partial class App : Application
     {
         if (e.PropertyName is MainViewModel.ShortcutsProperty or nameof(MainViewModel.HomeButtonShortPress)
             or nameof(MainViewModel.IsConsoleActive) or nameof(MainViewModel.MenuOutsideSession)
-            or nameof(MainViewModel.CanEmergencyRestore))
+            or nameof(MainViewModel.CanEmergencyRestore) or nameof(MainViewModel.IsControllerTestOpen)
+            || ViewModel?.IsControllerTestOpen == true && e.PropertyName == nameof(MainViewModel.IsMainWindowActive))
             RefreshGuideWatch();
         if (e.PropertyName == nameof(MainViewModel.IsConsoleActive) && ViewModel?.IsConsoleActive == false)
             _connect?.QuietFor(ControllerConnectPolicy.RestoreGrace);
@@ -244,7 +245,7 @@ public partial class App : Application
         var home = ViewModel.GetShortcut(ShortcutSlot.Home);
         var task = ViewModel.GetShortcut(ShortcutSlot.TaskView);
         var active = ViewModel.IsConsoleActive;
-        var idle = !ViewModel.IsCapturingShortcut;
+        var idle = !ViewModel.IsCapturingShortcut && !(ViewModel.IsControllerTestOpen && ViewModel.IsMainWindowActive);
         var watchHome = ControllerHomeAction.ShouldWatch(
             ViewModel.HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start,
             home != 0, !idle, active);

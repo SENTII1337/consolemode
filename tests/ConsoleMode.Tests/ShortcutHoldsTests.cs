@@ -127,6 +127,51 @@ public sealed class ShortcutHoldsTests
     }
 
     [Fact]
+    public void Reconnected_xinput_slot_with_guide_down_is_not_a_short_press()
+    {
+        var state = Create();
+        state.Configure(ShortcutSlot.Menu, Guide, TimeSpan.Zero);
+        Assert.False(Sample(state, 0, 0));
+        state.BeginSample(_ => null);
+        Assert.False(state.Fired(ShortcutSlot.Menu, 100));
+        Assert.False(Sample(state, 200, Guide));
+        Assert.False(Sample(state, 1500, Guide));
+        Assert.False(Sample(state, 1600, 0));
+        Assert.True(Sample(state, 1700, Guide));
+    }
+
+    [Fact]
+    public void A_held_hid_chord_after_reconnect_requires_a_fresh_edge_on_that_pad()
+    {
+        var state = Create();
+        bool Poll(long time, ushort? mask)
+        {
+            state.BeginSample(_ => null);
+            if (mask is { } held) state.AddHid(new() { ["Sony1"] = held });
+            return state.Fired(ShortcutSlot.Menu, time);
+        }
+        Assert.False(Poll(0, 0));
+        Assert.False(Poll(100, Chord));
+        Assert.False(Poll(300, null));
+        Assert.False(Poll(400, Chord));
+        Assert.False(Poll(700, Chord));
+        Assert.False(Poll(900, Y));
+        Assert.False(Poll(1000, Chord));
+        Assert.True(Poll(1250, Chord));
+    }
+
+    [Fact]
+    public void Reconnecting_a_second_pad_does_not_cancel_a_real_hold()
+    {
+        var state = Create();
+        Assert.False(Sample(state, 0, 0));
+        Assert.False(Sample(state, 100, Chord));
+        state.BeginSample(i => i == 0 ? Chord : null);
+        Assert.False(state.Fired(ShortcutSlot.Menu, 200));
+        Assert.True(Sample(state, 350, Chord, Chord));
+    }
+
+    [Fact]
     public void A_hundred_ticks_with_four_active_shortcuts_read_each_slot_only_once_per_tick()
     {
         var state = Create();

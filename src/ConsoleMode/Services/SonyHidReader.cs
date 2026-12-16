@@ -16,9 +16,13 @@ public static class SonyHidReader
     private static readonly Dictionary<string, BatteryReading> Batteries = new(StringComparer.OrdinalIgnoreCase);
     private static CancellationTokenSource? _cts;
     private static int _users;
+    private static int _connection;
 
     /// <summary>XInput-style bits held on any Sony pad (see ControllerMapping.SonyButtons).</summary>
     public static ushort Held
+        => Navigation.Buttons;
+
+    internal static (ushort Buttons, int Connection) Navigation
     {
         get
         {
@@ -26,7 +30,7 @@ public static class SonyHidReader
             {
                 ushort bits = 0;
                 foreach (var b in Buttons.Values) bits |= b;
-                return bits;
+                return (bits, _connection);
             }
         }
     }
@@ -183,7 +187,11 @@ public static class SonyHidReader
                 lock (Gate)
                 {
                     if (ct.IsCancellationRequested) return;
-                    if (changed.Buttons) Buttons[path] = bits;
+                    if (changed.Buttons)
+                    {
+                        if (!Buttons.ContainsKey(path)) _connection++;
+                        Buttons[path] = bits;
+                    }
                     if (changed.Sticks && sticks is { } s) Sticks[path] = s;
                     if (battery is { } b)
                         Batteries[path] = new BatteryReading(path, pad.DualSense ? "DualSense" : "DualShock 4", b.Percent, b.Charging, false, ControllerBattery.SourceSony);
