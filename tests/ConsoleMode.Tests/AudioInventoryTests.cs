@@ -40,6 +40,88 @@ public sealed class AudioInventoryTests
         Assert.Equal("pc", read.BackupAudioDefaults!.Multimedia);
     }
 
+    [Fact]
+    public void Two_active_devices_with_the_same_friendly_name_do_not_hide_a_manual_switch()
+    {
+        var current = new AudioInventory(new("other", "desk", "desk"), [Speakers, Other]);
+        Assert.Single(current.Devices);
+        Assert.Equal(new(null, "tv", "tv"), AudioDefaults.All("tv").RestoreTargets(Desk, current));
+    }
+
+    [Fact]
+    public void A_crash_mid_switch_restores_both_old_and_attempted_endpoints_but_keeps_an_outside_choice()
+    {
+        var journal = new SessionJournal { BackupAudioDefaults = AudioDefaults.All("pc"), SessionAudio = AudioDefaults.All("desk") };
+        string? saved = null;
+        var proposed = AudioDefaults.All("other");
+        Assert.Throws<IOException>(() => journal.ApplyAudioChoice(proposed, () => throw new Exception(),
+            () => saved = SessionJournal.Serialize(journal), choice =>
+            {
+                Assert.Equal(proposed, choice);
+                Assert.Equal(proposed, SessionJournal.Parse(saved)!.PendingAudio);
+                throw new IOException("second role failed");
+            }));
+        var recovered = SessionJournal.Parse(saved)!;
+        var current = new AudioInventory(new("OTHER", "desk", "manual"), [
+            Speakers, Other with { Name = "Headset" }, Speakers with { Id = "manual", Name = "External" }]);
+        Assert.Equal(new("pc", "pc", null), recovered.BackupAudioDefaults!.RestoreTargets(
+            recovered.SessionAudio, current, recovered.PendingAudio));
+        Assert.Equal(AudioDefaults.All("pc"), recovered.BackupAudioDefaults);
+    }
+
+    [Fact]
+    public void A_failed_audio_checkpoint_makes_no_write_and_a_missing_original_role_is_never_assigned()
+    {
+        var journal = new SessionJournal { BackupAudioDefaults = new("desk", "desk", null) };
+        var all = AudioDefaults.All("tv");
+        Assert.Throws<IOException>(() => journal.ApplyAudioChoice(all, () => throw new Exception(),
+            () => throw new IOException(), _ => Assert.Fail()));
+        Assert.Null(journal.PendingAudio);
+        Assert.Null(journal.SessionAudio);
+        var confirmed = new AudioDefaults("tv", "tv", null);
+        journal.ApplyAudioChoice(all, () => throw new Exception(), () => Assert.Equal(confirmed, journal.PendingAudio),
+            targets => Assert.Equal(confirmed, targets));
+        Assert.Null(journal.PendingAudio);
+        Assert.Equal(confirmed, journal.SessionAudio);
+    }
+
+    [Fact]
+    public void A_second_choice_preserves_the_partial_first_switch_if_its_own_write_is_interrupted()
+    {
+        var journal = new SessionJournal
+        {
+            BackupAudioDefaults = AudioDefaults.All("pc"),
+            SessionAudio = AudioDefaults.All("tv"),
+            PendingAudio = AudioDefaults.All("first")
+        };
+        var second = AudioDefaults.All("second");
+        Assert.Throws<InvalidOperationException>(() => journal.ApplyAudioChoice(second, () => null,
+            () => Assert.Fail(), _ => Assert.Fail()));
+        Assert.Throws<InvalidOperationException>(() => journal.ApplyAudioChoice(second, () => new("first", null, "tv"),
+            () => Assert.Fail(), _ => Assert.Fail()));
+        Assert.Equal(AudioDefaults.All("first"), journal.PendingAudio);
+        string? saved = null;
+        journal.ApplyAudioChoice(second, () => new("first", "tv", "manual"),
+            () => saved = SessionJournal.Serialize(journal), _ => { });
+        var inProgress = SessionJournal.Parse(saved)!;
+        Assert.Equal(new("first", "tv", "tv"), inProgress.SessionAudio);
+        Assert.Equal(second, inProgress.PendingAudio);
+        Assert.Null(journal.PendingAudio);
+        Assert.Equal(second, journal.SessionAudio);
+    }
+
+    [Fact]
+    public void A_profile_rollback_keeps_the_receipt_for_roles_it_did_not_write()
+    {
+        var journal = new SessionJournal { BackupAudioDefaults = AudioDefaults.All("pc"), SessionAudio = AudioDefaults.All("tv") };
+        var targets = new AudioDefaults("game", null, "headset");
+        journal.ApplyAudioChoice(targets, () => throw new Exception(), () => { }, selected => Assert.Equal(targets, selected));
+        Assert.Equal(new("game", "tv", "headset"), journal.SessionAudio);
+        var missing = new SessionJournal();
+        Assert.Throws<InvalidOperationException>(() => missing.ApplyAudioChoice(targets, () => throw new Exception(),
+            () => Assert.Fail(), _ => Assert.Fail()));
+    }
+
     private static readonly AudioEndpoint Speakers = new("desk", "Speakers", "USB", true);
     private static readonly AudioEndpoint Other = Speakers with { Id = "other" };
     private static readonly AudioEndpoint Unplugged = Speakers with { Id = "missing", IsActive = false };

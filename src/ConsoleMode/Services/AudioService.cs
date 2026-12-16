@@ -53,17 +53,9 @@ public sealed class AudioService
         }
     }
 
-    internal string SetMenuOutput(string endpointId)
+    internal void ApplyDefaults(AudioDefaults targets)
     {
-        var friendlyId = ActiveSnapshot()?.ActiveFriendlyId(endpointId)
-            ?? throw new InvalidOperationException("A saída escolhida não está mais disponível.");
-        SetActiveOutput(endpointId);
-        return friendlyId;
-    }
-
-    internal void SetActiveOutput(string endpointId)
-    {
-        try { CoreAudio.SetDefaults(AudioDefaults.All(endpointId)); }
+        try { CoreAudio.SetDefaults(targets); }
         finally { ClearCache(); }
     }
 

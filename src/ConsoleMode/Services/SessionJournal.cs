@@ -17,6 +17,35 @@ public sealed class SessionJournal
     /// <summary>False during setup. Old journals have no marker and retain the original behavior.</summary>
     public bool? BigPictureLaunched { get; set; }
 
+    // Save the intent before the first native call. On error the checkpoint
+    // must continue to describe both possible outputs for each role.
+    internal void ApplyAudioChoice(AudioDefaults requested, Func<AudioDefaults?> read,
+        Action checkpoint, Action<AudioDefaults> apply)
+    {
+        if (BackupAudioDefaults is not { } backup)
+            throw new InvalidOperationException("Saídas anteriores indisponíveis.");
+        var targets = requested.RestrictTo(backup);
+        if (targets is { Console: null, Multimedia: null, Communications: null }) return;
+        var prior = SessionAudio ?? backup;
+        if (PendingAudio != targets)
+        {
+            if (PendingAudio is { } previous)
+                prior = prior.WithConfirmed(previous,
+                    read() ?? throw new InvalidOperationException("Não foi possível verificar a troca anterior."));
+            var original = (SessionAudio, PendingAudio);
+            (SessionAudio, PendingAudio) = (prior, targets);
+            try { checkpoint(); }
+            catch
+            {
+                (SessionAudio, PendingAudio) = original;
+                throw;
+            }
+        }
+        apply(targets);
+        SessionAudio = prior.WithConfirmed(targets, targets);
+        PendingAudio = null;
+    }
+
     public bool ShouldCloseSteamOnRecovery(bool automatic) =>
         automatic && RecoveryAttempts == 1 && FullscreenMode == "bigPicture" && BigPictureLaunched != false;
     /// <summary>The default audio output before the session.</summary>
@@ -26,6 +55,9 @@ public sealed class SessionJournal
     /// <summary>Last confirmed selection and the roles still owned during rollback.
     /// Keep the original snapshot intact even if recovery is interrupted again.</summary>
     public AudioDefaults? SessionAudio { get; set; }
+    /// <summary>Core Audio writes one role at a time. Both the previous and
+    /// proposed outputs belong to the session if it dies between those writes.</summary>
+    public AudioDefaults? PendingAudio { get; set; }
     public AudioDefaults? AudioRestoreTargets { get; set; }
     /// <summary>The desktop icons before the session; null when they aren't restored.</summary>
     public List<DesktopIcon>? DesktopIcons { get; set; }

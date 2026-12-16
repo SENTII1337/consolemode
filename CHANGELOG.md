@@ -34,7 +34,7 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 - Abra Biblioteca entre Início e Sessão para buscar jogos instalados do Steam, ordenar por atividade recente ou favoritos, adicionar um EXE ou importar um atalho .url do Steam ou Playnite. O Console Mode mantém o iniciador padrão e carrega as capas locais ao navegar. Reutiliza até 12 imagens até você atualizar a lista ou sair da biblioteca. (PR pendente)
 
-- A sessão acompanha cada função de áudio do Windows e preserva mudanças externas quando as duas saídas continuam disponíveis. O log oculta nomes de usuário, credenciais e arquivos pessoais antes de gravar. O relatório também esconde caminhos de aplicativos personalizados em registros antigos. Salve um relatório atualizado em arquivo de texto na aba Sistema. (PR pendente)
+- A sessão acompanha cada função de áudio do Windows mesmo se a troca for interrompida. Mudanças manuais são preservadas quando as duas saídas continuam conectadas, inclusive em dispositivos de mesmo nome. O log oculta nomes de usuário, credenciais e arquivos pessoais antes de gravar. O relatório também esconde caminhos de aplicativos personalizados em registros antigos. Salve um relatório atualizado em arquivo de texto na aba Sistema. (PR pendente)
 
 - Cancele a preparação pela janela, bandeja ou atalho do controle. Ctrl+Alt+Shift+R pede a restauração durante a sessão ou com uma cópia pendente. Após retomar o PC ou mudar de tela, o menu pode oferecer a restauração na tela disponível. O fechamento do Steam ou Playnite antes da primeira janela tem um período de tolerância. (PR pendente)
 

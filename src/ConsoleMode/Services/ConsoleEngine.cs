@@ -270,7 +270,7 @@ public sealed partial class ConsoleEngine
         Audio.ClearCache();
 
         token.ThrowIfCancellationRequested();
-        _audioWatch = AudioWatch.Create(audioBefore, State.AudioAutoSwitch, config.AudioDeviceId,
+        _audioWatch = !CanSwitchAudio ? null : AudioWatch.Create(audioBefore, State.AudioAutoSwitch, config.AudioDeviceId,
             config.AudioDeviceName, ready.Monitor.MonitorName, Environment.TickCount64);
         TickAudio();
         // Windows itself may have switched roles during wake or HDMI negotiation.
@@ -487,7 +487,7 @@ public sealed partial class ConsoleEngine
         try
         {
             steps.Run("sobreposição", Rtss.StopOverlay);
-            History.Stop();
+            steps.Run("histórico", History.Stop);
             steps.Run("RDR2", () => Rdr2.RequestRestore());
             if (!interrupted)
             {
@@ -502,7 +502,8 @@ public sealed partial class ConsoleEngine
             var targets = _journal?.AudioRestoreTargets ?? State.BackupAudioDefaults;
             if (_journal is { SessionAudio: not null } journal && targets is not null)
             {
-                var filtered = targets.RestoreTargets(journal.SessionAudio, Audio.Snapshot(includeAllRoles: true));
+                var filtered = targets.RestoreTargets(journal.SessionAudio, Audio.Snapshot(includeAllRoles: true),
+                    journal.PendingAudio);
                 if (filtered != targets)
                 {
                     targets = journal.AudioRestoreTargets = filtered;
@@ -995,21 +996,45 @@ public sealed partial class ConsoleEngine
     /// <summary>A manual or profile choice supersedes any pending automatic switch.</summary>
     internal void SelectMenuOutput(string endpointId)
     {
-        OutputSelected(Audio.SetMenuOutput(endpointId));
-        RememberSessionAudio(AudioDefaults.All(endpointId));
+        var friendlyId = Audio.ActiveSnapshot()?.ActiveFriendlyId(endpointId)
+            ?? throw new InvalidOperationException("A saída escolhida não está mais disponível.");
+        ApplyAudioChoice(AudioDefaults.All(endpointId));
+        OutputSelected(friendlyId);
     }
 
     private void SelectOutput(string friendlyId)
     {
-        var endpoint = Audio.SetOutput(friendlyId);
+        if (Audio.ActiveSnapshot()?.Find(friendlyId) is not { Device.IsActive: true } output)
+            throw new InvalidOperationException("Saída indisponível.");
+        ApplyAudioChoice(AudioDefaults.All(output.Id));
         OutputSelected(friendlyId);
-        RememberSessionAudio(AudioDefaults.All(endpoint));
+    }
+
+    internal bool CanSwitchAudio => !State.IsActive || State.BackupAudioDefaults?.Console is { Length: > 0 };
+
+    private void ApplyAudioChoice(AudioDefaults choice)
+    {
+        if (!State.IsActive)
+        {
+            Audio.ApplyDefaults(choice); // explicit desktop menu change
+            return;
+        }
+        if (!CanSwitchAudio || _journal is not { } journal)
+            throw new InvalidOperationException("Saídas anteriores indisponíveis.");
+        journal.ApplyAudioChoice(choice, AudioService.ReadRoles,
+            () => SessionJournal.Write(AppPaths.SessionJournalFile, journal), Audio.ApplyDefaults);
+        SaveAudioReceipt(journal);
     }
 
     private void RememberSessionAudio(AudioDefaults? expected)
     {
-        if (_journal is not { } journal || expected is null || journal.SessionAudio == expected) return;
+        if (_journal is not { PendingAudio: null } journal || expected is null || journal.SessionAudio == expected) return;
         journal.SessionAudio = expected;
+        SaveAudioReceipt(journal);
+    }
+
+    private static void SaveAudioReceipt(SessionJournal journal)
+    {
         try { SessionJournal.Write(AppPaths.SessionJournalFile, journal); }
         catch (Exception ex) { AppLog.Write($"Diário de áudio: falha ao registrar a saída ({ex.GetType().Name})"); }
     }
@@ -1029,7 +1054,7 @@ public sealed partial class ConsoleEngine
     {
         try
         {
-            Audio.SetActiveOutput(endpointId);
+            ApplyAudioChoice(AudioDefaults.All(endpointId));
             return true;
         }
         catch (Exception ex)

@@ -381,6 +381,7 @@ public partial class MainViewModel
 
     private PickerItem[] ReadAudioChoices()
     {
+        if (!Engine.CanSwitchAudio) return [];
         var inventory = Engine.Audio.ActiveSnapshot();
         if (inventory is null) return [];
         return inventory.Devices.Where(d => d.IsActive)

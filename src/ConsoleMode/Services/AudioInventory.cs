@@ -10,17 +10,39 @@ public sealed record AudioDefaults(string? Console, string? Multimedia, string? 
     /// <summary>A different default is evidence of an outside choice only while
     /// both endpoints are still available. HDMI loss causes automatic fallback.
     /// A null role is never written, including on a later recovery attempt.</summary>
-    internal AudioDefaults RestoreTargets(AudioDefaults? session, AudioInventory? current)
+    internal AudioDefaults RestoreTargets(AudioDefaults? session, AudioInventory? current, AudioDefaults? pending = null)
     {
         if (session is null || current is null) return this;
-        string? Target(string? original, string? expected, string? actual) =>
+        string? Target(string? original, string? expected, string? actual, string? proposed) =>
             original is not null && expected is not null && actual is not null
             && !Matches(expected, actual) && !Matches(original, actual)
-            && current.ActiveFriendlyId(expected) is not null && current.ActiveFriendlyId(actual) is not null
+            && !string.Equals(proposed, actual, StringComparison.OrdinalIgnoreCase)
+            && current.IsActive(expected) && current.IsActive(actual)
                 ? null : original;
-        return new(Target(Console, session.Console, current.Defaults.Console),
-            Target(Multimedia, session.Multimedia, current.Defaults.Multimedia),
-            Target(Communications, session.Communications, current.Defaults.Communications));
+        return new(Target(Console, session.Console, current.Defaults.Console, pending?.Console),
+            Target(Multimedia, session.Multimedia, current.Defaults.Multimedia, pending?.Multimedia),
+            Target(Communications, session.Communications, current.Defaults.Communications, pending?.Communications));
+    }
+
+    internal AudioDefaults RestrictTo(AudioDefaults backup) => new(
+        string.IsNullOrWhiteSpace(backup.Console) ? null : Console,
+        string.IsNullOrWhiteSpace(backup.Multimedia) ? null : Multimedia,
+        string.IsNullOrWhiteSpace(backup.Communications) ? null : Communications);
+
+    // Adopt only a role that the app requested and Windows confirmed. A different
+    // output during a failed switch could be an unrelated manual choice.
+    internal AudioDefaults WithConfirmed(AudioDefaults proposed, AudioDefaults observed)
+    {
+        static string? Role(string? previous, string? requested, string? actual)
+        {
+            if (requested is null) return previous;
+            if (string.IsNullOrWhiteSpace(actual))
+                throw new InvalidOperationException("Não foi possível verificar a troca anterior.");
+            return Matches(requested, actual) ? requested : previous;
+        }
+        return new(Role(Console, proposed.Console, observed.Console),
+            Role(Multimedia, proposed.Multimedia, observed.Multimedia),
+            Role(Communications, proposed.Communications, observed.Communications));
     }
 
     /// <summary>Change only the roles we captured. Try independent roles even if one
@@ -61,6 +83,9 @@ internal sealed record AudioEndpoint(string Id, string Name, string AdapterName,
 internal sealed class AudioInventory
 {
     private readonly Dictionary<string, (AudioDevice Device, string Id)> _byName = new(StringComparer.OrdinalIgnoreCase);
+    // The device picker groups equal labels. Ownership still needs every native ID.
+    private readonly HashSet<string> _active = new(StringComparer.OrdinalIgnoreCase);
+    internal bool IsActive(string endpointId) => _active.Contains(endpointId);
     public IReadOnlyList<AudioDevice> Devices { get; }
     public AudioDefaults Defaults { get; }
     public string? DefaultId { get; }
@@ -70,6 +95,7 @@ internal sealed class AudioInventory
         Defaults = defaults;
         foreach (var endpoint in endpoints)
         {
+            if (endpoint.IsActive) _active.Add(endpoint.Id);
             var id = AudioNaming.FriendlyId(endpoint.AdapterName, endpoint.Name);
             var isDefault = string.Equals(endpoint.Id, defaults.Console, StringComparison.OrdinalIgnoreCase);
             if (_byName.TryGetValue(id, out var existing)

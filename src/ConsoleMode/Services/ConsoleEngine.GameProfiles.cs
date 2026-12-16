@@ -75,12 +75,7 @@ public sealed partial class ConsoleEngine
         if (fields.HasFlag(ProfileFields.Fps) && profile.FpsLimit is { } fps && fps != State.FpsLimit)
             ApplyFps(fps);
         if (fields.HasFlag(ProfileFields.Audio) && profile.AudioDeviceId is { } audio && audio != before.AudioDeviceId)
-            Try("áudio", () =>
-            {
-                if (Audio.GetDevices().FirstOrDefault(d => d.FriendlyId == audio) is not { IsActive: true })
-                    throw new InvalidOperationException("saída indisponível");
-                SelectOutput(audio);
-            });
+            Try("áudio", () => SelectOutput(audio));
     }
 
     private void EndGame(GameKey game)
@@ -109,14 +104,9 @@ public sealed partial class ConsoleEngine
                 Try("áudio", () =>
                 {
                     var targets = before.AudioDefaults?.RestoreTargets(_journal?.SessionAudio,
-                        Audio.Snapshot(includeAllRoles: true));
-                    Audio.Restore(before.AudioDeviceId, targets);
+                        Audio.Snapshot(includeAllRoles: true), _journal?.PendingAudio);
+                    if (targets is not null) ApplyAudioChoice(targets);
                     State.AudioDeviceId = targets == before.AudioDefaults ? before.AudioDeviceId : Audio.GetDefaultId();
-                    // Nulls are roles changed externally. Keep the previous owner
-                    // there so the desktop restore will also leave them alone.
-                    if (targets is not null && _journal?.SessionAudio is { } prior)
-                        RememberSessionAudio(new(targets.Console ?? prior.Console, targets.Multimedia ?? prior.Multimedia,
-                            targets.Communications ?? prior.Communications));
                 });
         }
         State.GameBaseline = null;
