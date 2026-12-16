@@ -20,9 +20,9 @@ public class SamsungWakeProofTests
         SamsungProfiles = SamsungPreferences.Remember(null, null, Id, new(StandbyAfterWake: optIn))
     };
 
-    private static MonitorInfo Screen(string id = "display", int port = 3) => new()
+    private static MonitorInfo Screen(string id = "display", int port = 3, string path = "") => new()
     {
-        MonitorId = id, ShortId = "SAM1234", HdmiInput = port, IsPrimary = true, IsActive = true,
+        DevicePath = path, MonitorId = id, ShortId = "SAM1234", HdmiInput = port, IsPrimary = true, IsActive = true,
         ActiveLayout = new("desktop", id, "", 32, 1920, 1080, 240, 0, 0)
     };
 
@@ -56,6 +56,16 @@ public class SamsungWakeProofTests
         Assert.False(proof.HasRestoredDesktop([]));
         Assert.False(proof.HasRestoredDesktop([Screen()]));
         Assert.True(proof.HasRestoredDesktop([Screen("desk")]));
+        Assert.False(proof.HasRestoredDesktop([Screen("desk"), Screen("other")]));
+        Assert.False(proof.HasRestoredDesktop([Screen("desk"), Screen()]));
+        Assert.False(proof.HasRestoredDesktop([new MonitorInfo
+        {
+            IsActive = true, IsPrimary = true, Name = @"\\.\DISPLAY1",
+            ActiveLayout = new("desktop", "", "", 32, 1920, 1080, 240, 0, 0)
+        }]));
+        proof.Arm(Screen(path: "same-connector"));
+        Assert.False(proof.HasRestoredDesktop([Screen("new-id", path: "SAME-CONNECTOR")]));
+        Assert.True(proof.HasRestoredDesktop([Screen("desk", path: "other-connector")]));
         Assert.False(proof.Matches(null));
         Assert.False(proof.Matches(new(Host, "", "", "") { DeviceId = "other" }));
         Assert.True(proof.Matches(new(Host, "", "", "") { DeviceId = Id }));

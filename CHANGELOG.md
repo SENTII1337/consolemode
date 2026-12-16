@@ -26,7 +26,7 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 - Edite resolução, frequência, HDR, áudio, FPS e argumentos de abertura pelo cartão da biblioteca. Remova ajustes individuais no menu da sessão ou redefina o rascunho antes de salvar. A abertura direta de programas exige a correspondência do executável verificado. (PR pendente)
 
-- O repouso da Samsung é experimental e vem desativado. Exige ativação confirmada, mesma TV, certificado e HDMI e área de trabalho restaurada em outra tela. O teste não coloca a TV em repouso. (PR pendente)
+- O repouso da Samsung é experimental e vem desativado. Exige ativação confirmada, mesma TV, certificado e HDMI e área de trabalho restaurada com uma única tela principal diferente e sem pendências. O teste não coloca a TV em repouso. (PR pendente)
 
 - Salve por TV Samsung as tentativas de despertar, o tempo de confirmação de energia e HDMI e a entrada HDMI opcional. Cancele testes e veja a última etapa confirmada. A descoberta pede uma escolha quando o endereço salvo deixa de corresponder. (PR pendente)
 

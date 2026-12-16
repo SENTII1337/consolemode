@@ -26,7 +26,7 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 - Edit display, refresh rate, HDR, audio, FPS and local launch arguments from a library tile. Clear individual overrides in the session menu or reset the draft before saving. Directly launched programs must match the verified executable. (PR pending)
 
-- Samsung standby is experimental and off by default. It requires a verified power transition, matching TV, certificate and HDMI, and a restored desktop on another screen. The TV test cannot put a TV in standby. (PR pending)
+- Samsung standby is experimental and off by default. It requires a verified power transition, matching TV, certificate and HDMI, and a restored desktop with one other primary screen and no pending recovery. The TV test cannot put a TV in standby. (PR pending)
 
 - Save wake attempts, power and HDMI confirmation timeouts and an optional HDMI input for each Samsung TV. Cancel tests and see the last confirmed step. Discovery requires a choice when a saved address no longer matches. (PR pending)
 

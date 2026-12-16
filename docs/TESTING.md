@@ -50,6 +50,8 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 ## Repouso experimental da Samsung
 
+- [ ] Simular falha de restauração de HDR, RTSS ou energia e uma troca de monitor durante o retorno. Enquanto a mesa ou a tela principal continuar incerta, conferir que a TV fica ligada.
+
 - [ ] Com a opção desativada, o teste, a saída da sessão e a recuperação de uma falha nunca devem desligar a TV. Ative apenas em um aparelho de teste com autorização do dono.
 - [ ] Na Q77D, compare TV já ligada, despertada só por WoL e TV que responde powerOff, aceita powerOn e confirma ligada. Só o último caso pode enviar um único powerOff ao voltar ao PC, após confirmar o monitor principal de trabalho. Registre separadamente se o firmware confirma a leitura de volta.
 - [ ] Teste outro HDMI selecionado no controle remoto, token recusado, certificado diferente, outro aparelho no IP antigo, TV não identificada, restauração parcial e PC sem outra tela ativa. A TV deve permanecer ligada em todos esses casos.

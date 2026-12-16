@@ -525,17 +525,8 @@ public sealed partial class ConsoleEngine
             steps.Run("plano de energia", PowerPlan.Restore);
             Monitors.ClearCache();
             Audio.ClearCache();
-            if (State.Tv is { IsEnabled: true, HasRestoreStep: true } tv)
-                steps.RestoreTv(() =>
-                {
-                    if (tv.Provider == TvControlConfig.Samsung && (interrupted || steps.HadError
-                        || tv.SamsungWake?.HasRestoredDesktop(Monitors.CurrentLayout()) != true))
-                    {
-                        AppLog.Write("evento=tv acao=manter_ligada motivo=mesa_nao_confirmada");
-                        return;
-                    }
-                    Tv.Restore(tv);
-                });
+            if (State.Tv is { IsEnabled: true, HasRestoreStep: true, Provider: not TvControlConfig.Samsung } tv)
+                steps.RestoreTv(() => Tv.Restore(tv));
             steps.Run("diário", () => Recovery.Finish(steps.ScreensRestored && iconsRestored && audioRestored));
             AppLog.Write(DesktopRestorePending
                 ? "Diário da sessão: mantido, a restauração não foi confirmada"
@@ -544,6 +535,21 @@ public sealed partial class ConsoleEngine
         finally
         {
             steps.Run("notificações", () => CleanupOnUi(() => FocusMode.Restore()));
+            // The independent restore services also report failures through pending flags.
+            // Wait for their results and for the desktop journal to close before standby.
+            if (State.Tv is { HasRestoreStep: true, Provider: TvControlConfig.Samsung } samsung)
+                steps.RestoreTv(() =>
+                {
+                    if (interrupted || steps.HadError || DesktopRestorePending || DisplayTrialPending
+                        || Video.RestorePending || Rtss.RestorePending || PowerPlan.Pending
+                        || Rdr2.IsRestorePending || FocusMode.LastErrorKey == "FocusModeRestoreFailed"
+                        || samsung.SamsungWake?.HasRestoredDesktop(Monitors.CurrentLayout()) != true)
+                    {
+                        AppLog.Write("evento=tv acao=manter_ligada motivo=mesa_nao_confirmada");
+                        return;
+                    }
+                    Tv.Restore(samsung);
+                });
             State.RestoreInProgress = false;
             State.IsActive = false;
             State.NativeMenuSession = false;

@@ -25,6 +25,7 @@ internal sealed class SamsungWakeProof
     internal int Input { get; }
     internal bool Armed { get; private set; }
     private int _consumed;
+    private string? _devicePath;
 
     private SamsungWakeProof(TvControlConfig tv, string fingerprint, int input)
     {
@@ -52,12 +53,20 @@ internal sealed class SamsungWakeProof
             && gameScreen.ShortId.StartsWith("SAM", StringComparison.OrdinalIgnoreCase)
             && gameScreen.StableId.Equals(_screen, StringComparison.OrdinalIgnoreCase)
             && (gameScreen.HdmiInput is null || gameScreen.HdmiInput == Input);
+        _devicePath = Armed ? gameScreen.DevicePath : null;
     }
 
-    internal bool HasRestoredDesktop(IEnumerable<MonitorInfo> screens) =>
-        Armed && screens.Any(screen => screen.IsActive && screen.IsPrimary && !screen.IsSavedOnly
-            && screen.ActiveLayout is { Width: > 0, Height: > 0 } && !screen.Matches(_screen)
-            && !string.IsNullOrWhiteSpace(screen.StableId));
+    internal bool HasRestoredDesktop(IEnumerable<MonitorInfo> screens)
+    {
+        if (!Armed) return false;
+        // A transient HDMI change can leave multiple primary flags or only a reusable GDI name.
+        var primary = screens.Where(s => s.IsActive && s.IsPrimary && !s.IsSavedOnly).Take(2).ToArray();
+        return primary.Length == 1 && primary[0].ActiveLayout is { Width: > 0, Height: > 0 }
+            && !primary[0].Matches(_screen)
+            && (!string.IsNullOrWhiteSpace(primary[0].MonitorId) || !string.IsNullOrWhiteSpace(primary[0].ShortId))
+            && (string.IsNullOrWhiteSpace(_devicePath)
+                || !string.Equals(_devicePath, primary[0].DevicePath, StringComparison.OrdinalIgnoreCase));
+    }
 
     internal bool Consume(TvControlConfig tv) => Interlocked.Exchange(ref _consumed, 1) == 0
         && Armed && tv.Provider == TvControlConfig.Samsung && SamsungPreferences.For(tv).StandbyAfterWake
