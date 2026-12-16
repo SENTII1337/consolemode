@@ -85,11 +85,12 @@ public sealed class RtssService
 
     public bool RestorePending => Limits.RestorePending;
 
-    public OperationResult SetLimit(int fpsLimit, ConsoleRuntimeState state)
+    public OperationResult SetLimit(int fpsLimit, ConsoleRuntimeState state, bool preserveExternal = false)
     {
         try
         {
-            Limits.SetLimit(fpsLimit, state);
+            if (!Limits.SetLimit(fpsLimit, state, preserveExternal))
+                return new OperationResult { Success = false, Message = "Mantida a alteração externa do limite de FPS." };
             return new OperationResult { Success = true };
         }
         catch (Exception ex)

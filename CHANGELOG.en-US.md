@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- FPS changes now verify both RTSS settings. Profile and desktop recovery keep a later adjustment made directly in RTSS, including after a restart. (PR pending)
+
 - Pick an existing Windows power plan for a session in System → Performance (experimental, off by default). Recovery preserves later manual selections. (PR pending)
 
 - The preparation screen accepts Back on the controller and Escape. The emergency restore hint reflects whether Windows registered Ctrl+Alt+Shift+R. The first session after a change to HDR or VRR also asks for picture confirmation. (PR pending)

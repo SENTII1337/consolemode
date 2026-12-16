@@ -101,7 +101,8 @@ public sealed partial class ConsoleEngine
                 // limit can differ from both zero and the session's configured cap.
                 if (!before.HadSessionLimit && State.RtssBackup is not null)
                     Try("FPS", () => Rtss.Restore(State));
-                else if (before.HadSessionLimit && (!State.RtssLimitApplied || before.FpsLimit != State.FpsLimit))
+                else if (before.HadSessionLimit && State.RtssBackup is not null
+                    && (!State.RtssLimitApplied || before.FpsLimit != State.FpsLimit))
                     ApplyFps(before.FpsLimit);
             }
             if (fields.HasFlag(ProfileFields.Audio))
@@ -191,7 +192,7 @@ public sealed partial class ConsoleEngine
     private void ApplyFps(int fps) => Try("FPS", () =>
     {
         if (!Rtss.IsReady) return;
-        var result = Rtss.SetLimit(fps, State);
+        var result = Rtss.SetLimit(fps, State, preserveExternal: true);
         if (!result.Success) throw new InvalidOperationException(result.Message);
     });
 

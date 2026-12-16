@@ -61,6 +61,94 @@ public sealed class RtssLimitSessionTests : IDisposable
         Assert.False(File.Exists(Backup));
     }
 
+    [Theory]
+    [InlineData(true, 144, true)]
+    [InlineData(true, 120, false)]
+    [InlineData(false, 85, false)]
+    [InlineData(false, 165, true)]
+    public void An_external_choice_after_a_verified_apply_survives_even_a_crash(bool capped, int chosen, bool enabled)
+    {
+        var session = NewSession();
+        session.SetLimit(capped ? 120 : 0, _state);
+        _limit = chosen;
+        _enabled = enabled;
+        var writes = _writes;
+        var next = NewSession();
+        next.Restore(new ConsoleRuntimeState());
+        Assert.Equal((chosen, enabled), (_limit, _enabled));
+        Assert.Equal(writes, _writes);
+        Assert.False(next.RestorePending);
+        Assert.Empty(Directory.GetFiles(_dir));
+    }
+
+    [Fact]
+    public void Changing_the_cap_again_in_the_menu_captures_the_latest_outside_choice()
+    {
+        var session = NewSession();
+        session.SetLimit(120, _state);
+        _limit = 144;
+        session.SetLimit(60, _state);
+        session.Restore(_state);
+        Assert.Equal((144, true), (_limit, _enabled));
+    }
+
+    [Fact]
+    public void Profile_rollback_cannot_take_over_a_manual_change_in_rtss()
+    {
+        var session = NewSession();
+        session.SetLimit(120, _state);
+        Assert.True(session.SetLimit(60, _state, preserveExternal: true));
+        _limit = 144;
+        var writes = _writes;
+        Assert.False(session.SetLimit(120, _state, preserveExternal: true));
+        Assert.False(_state.RtssLimitApplied);
+        Assert.Equal(144, _state.FpsLimit);
+        session.Restore(_state);
+        Assert.Equal(writes, _writes);
+        Assert.Equal((144, true), (_limit, _enabled));
+        Assert.Empty(Directory.GetFiles(_dir));
+    }
+
+    [Fact]
+    public void An_unreadable_or_unrelated_receipt_cannot_discard_the_original_or_change_rtss()
+    {
+        var session = NewSession();
+        session.SetLimit(120, _state);
+        var writes = _writes;
+        var receipt = File.ReadAllText(Backup + ".applied");
+        File.WriteAllText(Backup + ".applied", """{"framerateLimit":30,"limiterEnabled":true,"savedAt":"wrong"}""");
+        Assert.Throws<InvalidDataException>(() => session.Restore(_state));
+        File.WriteAllText(Backup + ".applied", new string('x', RecoveryFile.StateBytes + 1));
+        Assert.Throws<RecoveryFile.TooLargeException>(() => session.Restore(_state));
+        Assert.True(session.RestorePending);
+        Assert.True(File.Exists(Backup));
+        Assert.Equal(writes, _writes);
+        File.WriteAllText(Backup + ".applied", receipt);
+        NewSession().Restore(new ConsoleRuntimeState());
+        Assert.Equal((75, false), (_limit, _enabled));
+    }
+
+    [Fact]
+    public void A_pre_receipt_backup_recovers_the_pair_as_before()
+    {
+        File.WriteAllText(Backup, """{"framerateLimit":88,"limiterEnabled":true}""");
+        NewSession().Restore(_state);
+        Assert.Equal((88, true), (_limit, _enabled));
+        Assert.Empty(Directory.GetFiles(_dir));
+    }
+
+    [Fact]
+    public void An_ignored_write_is_not_reported_as_an_applied_cap()
+    {
+        _ignoreLimit = true;
+        var session = NewSession();
+        Assert.Throws<InvalidOperationException>(() => session.SetLimit(120, _state));
+        Assert.False(_state.RtssLimitApplied);
+        _ignoreLimit = false;
+        session.Restore(_state);
+        Assert.Equal((75, false), (_limit, _enabled));
+    }
+
     [Fact]
     public void A_failed_game_change_marks_the_old_session_value_as_unconfirmed()
     {

@@ -132,6 +132,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Encerrar o processo de teste com o plano temporário em uso. Reabrir a mesma cópia e conferir a restauração. Quando o plano original estiver inacessível, conferir o aviso e a nova tentativa, sem bloquear a recuperação das telas.
 - [ ] Em uma máquina com um só plano ou onde a política não permite trocá-lo, confirmar que a sessão continua. Escolher “Não alterar” para limpar uma seleção antiga indisponível. Nenhum plano deve ser criado, editado ou apagado.
 
+## Limite de FPS alterado fora do aplicativo
+
+- [ ] Em um ambiente de teste, anotar o limite global e a ativação do limitador no RTSS. Usar um limite de sessão e outro por jogo. Sem mudanças externas, conferir a volta ao limite da sessão e depois aos dois valores globais originais.
+- [ ] Trocar manualmente o limite no RTSS com o jogo aberto. Encerrar o jogo e a sessão. Repetir alterando apenas a ativação do limitador. A escolha manual deve continuar em vigor.
+- [ ] Após um ajuste manual no RTSS, escolher outro limite no menu do Console Mode. Encerrar o processo de teste e reabrir a mesma cópia. Conferir a recuperação da escolha manual mais recente.
+- [ ] Com o auxiliar indisponível, verificar que a restauração fica pendente e que o aplicativo preserva a cópia original para nova tentativa.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.
