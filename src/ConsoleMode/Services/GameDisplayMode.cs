@@ -36,9 +36,17 @@ internal static class GameDisplayMode
         && DisplayRate.Matches(mode, current.Frequency, current.ExactRate, accepted: true);
 
     internal static MonitorInfo? Apply(string id, SavedDisplayMode mode, Func<IReadOnlyList<MonitorInfo>> read,
-        Func<string, bool, int> change, Action<int> sleep)
+        Func<string, bool, int> change, Action<int> sleep, string? expectedPath = null)
     {
         if (!Valid(mode) || string.IsNullOrWhiteSpace(id)) return null;
+        string? identity = null;
+        bool SameDevice(MonitorInfo screen)
+        {
+            identity ??= screen.StableId;
+            expectedPath ??= screen.DevicePath;
+            return identity.Equals(screen.StableId, StringComparison.OrdinalIgnoreCase)
+                && expectedPath.Equals(screen.DevicePath, StringComparison.OrdinalIgnoreCase);
+        }
         var attempts = 0;
         var nextAttempt = 0;
         var accepted = false;
@@ -48,6 +56,7 @@ internal static class GameDisplayMode
             if (poll > 0) sleep(200);
             var screen = GameScreenReadiness.Unique(read(), id);
             if (screen is not { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } }) continue;
+            if (!SameDevice(screen)) return null;
             if (accepted ? Matches(screen, mode) : DesktopSnapshot.AlreadyApplied(screen, mode, requirePrimary: false))
                 return screen;
             if (attempts == 3 || poll < nextAttempt || poll == 12) continue;
@@ -57,7 +66,7 @@ internal static class GameDisplayMode
             var target = GameScreenReadiness.Unique(read(), id);
             if (target is not { IsActive: true, ActiveLayout: { Width: > 0, Height: > 0 } }
                 || !string.Equals(target.Name, screen.Name, StringComparison.OrdinalIgnoreCase)) continue;
-            if (change(target.Name, false) != 0) return null;
+            if (!SameDevice(target) || change(target.Name, false) != 0) return null;
             accepted = true;
             attempts++;
             nextAttempt = poll + 4;

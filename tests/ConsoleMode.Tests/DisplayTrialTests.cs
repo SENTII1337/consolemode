@@ -102,6 +102,52 @@ public sealed class DisplayTrialTests : IDisposable
     }
 
     [Fact]
+    public void Recovery_knows_if_a_confirmed_persistent_write_was_interrupted()
+    {
+        var trial = DisplayTrial.Plan(_now, Mode(120), null);
+        string? duringWrite = null;
+        trial.Run(() => _now, (mode, hdr, persist) =>
+        {
+            Apply(mode, hdr, persist);
+            if (persist) duringWrite = File.ReadAllText(_file);
+        }, _ => true, _errors.Add, _file, default);
+        Assert.NotNull(duringWrite);
+        File.WriteAllText(_file, duringWrite);
+        Assert.True(DisplayTrial.Recover(_file, _ => _now, (_, mode, hdr, persist) => Apply(mode, hdr, persist)));
+        Assert.Equal((60, null, true), _writes[^1]);
+        Assert.False(File.Exists(_file));
+    }
+
+    [Fact]
+    public void Oversized_recovery_never_queries_or_changes_a_display()
+    {
+        File.WriteAllText(_file, new string('x', 32 * 1024 + 1));
+        Assert.Throws<RecoveryFile.TooLargeException>(() =>
+            DisplayTrial.Recover(_file, _ => throw new Exception(), (_, _, _, _) => throw new Exception()));
+        Assert.True(File.Exists(_file));
+    }
+
+    [Fact]
+    public void Persistent_rollback_still_keeps_a_new_user_selection()
+    {
+        var entry = DisplayTrial.Plan(_now, Mode(120), null) with { Persisting = true };
+        File.WriteAllText(_file, System.Text.Json.JsonSerializer.Serialize(entry));
+        Assert.True(DisplayTrial.Recover(_file, _ => Reading(144), (_, _, _, _) => throw new Exception()));
+        Assert.False(File.Exists(_file));
+    }
+
+    [Fact]
+    public void A_malformed_checkpoint_with_no_change_cannot_authorize_an_HDR_write()
+    {
+        var invalid = new DisplayTrial("stable", "path", null, true, null, true);
+        File.WriteAllText(_file, System.Text.Json.JsonSerializer.Serialize(invalid));
+        Assert.Throws<InvalidDataException>(() =>
+            DisplayTrial.Recover(_file, _ => _now, (_, mode, hdr, persist) => Apply(mode, hdr, persist)));
+        Assert.Empty(_writes);
+        Assert.True(File.Exists(_file));
+    }
+
+    [Fact]
     public void Unchanged_or_unsupported_options_never_write()
     {
         Assert.Throws<InvalidOperationException>(() => DisplayTrial.Plan(Reading(60, null), null, true));

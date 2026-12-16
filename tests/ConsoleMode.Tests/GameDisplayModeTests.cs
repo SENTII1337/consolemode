@@ -138,6 +138,34 @@ public sealed class GameDisplayModeTests
         Assert.Equal("B", result!.Name);
     }
 
+    [Theory]
+    [InlineData("tv", "tv", "different path")]
+    [InlineData("A", "other", "path")]
+    public void A_reused_name_or_id_cannot_cross_the_gap_between_test_and_apply(string lookup, string id, string path)
+    {
+        var calls = new List<bool>();
+        Assert.Null(GameDisplayMode.Apply(lookup, UHD(),
+            () => calls.Count == 0 ? [Screen()] : [Screen(id: id, path: path)],
+            (_, test) => { calls.Add(test); return 0; }, _ => { }));
+        Assert.Equal([true], calls);
+    }
+
+    [Fact]
+    public void A_target_replaced_while_the_screen_is_dark_cannot_confirm_the_previous_display()
+    {
+        var applied = false;
+        Assert.Null(GameDisplayMode.Apply("tv", UHD(),
+            () => applied ? [Screen(120, path: "other")] : [Screen()],
+            (_, test) => { applied = !test; return 0; }, _ => { }));
+    }
+
+    [Fact]
+    public void The_path_from_the_initial_snapshot_is_checked_before_the_first_test()
+    {
+        Assert.Null(GameDisplayMode.Apply("tv", UHD(), () => [Screen()],
+            (_, _) => throw new Exception(), _ => throw new Exception(), expectedPath: "previous"));
+    }
+
     [Fact]
     public void A_replacement_or_ambiguous_screen_never_receives_the_change()
     {

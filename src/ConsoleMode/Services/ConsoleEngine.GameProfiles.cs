@@ -173,7 +173,7 @@ public sealed partial class ConsoleEngine
                 var screen = CurrentGameDisplay();
                 if (screen is null) throw new InvalidOperationException("tela de jogo indisponível");
                 if (!DesktopSnapshot.AlreadyApplied(screen, mode, requirePrimary: false))
-                    screen = Monitors.ApplyFocusMode(screen.StableId, mode);
+                    screen = Monitors.ApplyFocusMode(screen.StableId, mode, expectedPath: screen.DevicePath);
                 State.FocusMonitor = screen.Name;
                 MonitorService.UpdateFocusRect(screen.Name, State);
             });

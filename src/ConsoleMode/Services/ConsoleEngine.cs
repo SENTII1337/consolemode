@@ -254,7 +254,7 @@ public sealed partial class ConsoleEngine
 
         if (config.MonitorModes.TryGetValue(config.FocusMonitor, out var mode))
         {
-            Monitors.ApplyFocusMode(saved.FocusMonitor, mode, token: token);
+            Monitors.ApplyFocusMode(saved.FocusMonitor, mode, token: token, expectedPath: ready.Monitor.DevicePath);
             ready = RequireGameScreen(saved.FocusMonitor, makePrimary: true, token: token);
             config = FollowFocusRename(saved, config, ready.Screens);
         }

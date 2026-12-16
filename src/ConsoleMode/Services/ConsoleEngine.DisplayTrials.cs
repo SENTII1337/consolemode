@@ -50,7 +50,7 @@ public sealed partial class ConsoleEngine
 
         if (mode is not null)
         {
-            Monitors.ApplyFocusMode(Target().StableId, mode);
+            Monitors.ApplyFocusMode(Target().StableId, mode, expectedPath: trial.Path);
             if (persist) Monitors.PersistVerifiedMode(trial.Id, trial.Path, mode);
         }
         if (hdr.HasValue)

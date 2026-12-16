@@ -143,6 +143,9 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 ## Confirmação de imagem e recuperação da interface
 
+- [ ] Trocar o monitor durante a validação de uma frequência inteira, inclusive com o mesmo número do Windows. O substituto não deve receber o modo da tela anterior.
+- [ ] Em uma cópia de teste, interromper a gravação de uma mudança já confirmada no menu fora da sessão. Conferir a recuperação do modo salvo após reiniciar e a preservação de uma escolha manual diferente.
+
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.
 - [ ] Durante a troca de modo, desconectar a TV antes da confirmação. Conferir que a janela não aparece em outro monitor e que a mesa volta sem abrir o jogo.
 - [ ] Com o depurador, atrasar só a thread de interface por mais de 10 s antes de criar a confirmação. Soltar a thread e conferir a restauração, sem janela atrasada, cortinas presas ou exceção ao sair.

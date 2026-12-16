@@ -12,6 +12,9 @@ internal sealed record DisplayReading(string Id, string Path, SavedDisplayMode M
 internal sealed record DisplayTrial(string Id, string Path, SavedDisplayMode? BeforeMode, bool? BeforeHdr,
     SavedDisplayMode? ProposedMode, bool? ProposedHdr)
 {
+    private const int MaxBytes = 32 * 1024;
+    public bool Persisting { get; init; }
+
     internal static DisplayTrial Plan(DisplayReading before, SavedDisplayMode? mode, bool? hdr)
     {
         if (string.IsNullOrWhiteSpace(before.Id) || string.IsNullOrWhiteSpace(before.Path)
@@ -48,7 +51,7 @@ internal sealed record DisplayTrial(string Id, string Path, SavedDisplayMode? Be
             token.ThrowIfCancellationRequested();
             if (checkpoint is not null)
             {
-                AtomicFile.WriteText(checkpoint, JsonSerializer.Serialize(this), overwrite: false);
+                RecoveryFile.WriteText(checkpoint, JsonSerializer.Serialize(this), MaxBytes, overwrite: false);
                 saved = true;
             }
             var current = read();
@@ -69,6 +72,9 @@ internal sealed record DisplayTrial(string Id, string Path, SavedDisplayMode? Be
                 if (!Verified(read())) throw new InvalidOperationException("Tela alterada durante a confirmação.");
                 if (checkpoint is not null && ProposedMode is not null)
                 {
+                    // A crash between saving the driver setting and deleting the
+                    // checkpoint must be able to undo both the live and saved mode.
+                    RecoveryFile.WriteText(checkpoint, JsonSerializer.Serialize(this with { Persisting = true }), MaxBytes);
                     persisting = true;
                     apply(ProposedMode, null, true);
                     if (!Verified(read())) throw new InvalidOperationException("Não foi possível salvar o modo.");
@@ -111,16 +117,18 @@ internal sealed record DisplayTrial(string Id, string Path, SavedDisplayMode? Be
         Action<DisplayTrial, SavedDisplayMode?, bool?, bool> apply)
     {
         if (!File.Exists(path)) return false;
-        if (new FileInfo(path).Length is <= 0 or > 32768
-            || JsonSerializer.Deserialize<DisplayTrial>(File.ReadAllText(path)) is not { } entry
+        if (JsonSerializer.Deserialize<DisplayTrial>(RecoveryFile.ReadText(path, MaxBytes)) is not { } entry
             || string.IsNullOrWhiteSpace(entry.Id) || string.IsNullOrWhiteSpace(entry.Path)
             || (entry.ProposedMode is null) != (entry.BeforeMode is null)
             || entry.ProposedHdr.HasValue != entry.BeforeHdr.HasValue
+            || entry.ProposedHdr.HasValue && entry.ProposedHdr == entry.BeforeHdr
+            || entry.ProposedMode is null && (entry.Persisting || !entry.ProposedHdr.HasValue)
             || entry.BeforeMode is { } before && (before.Width <= 0 || before.Height <= 0 || before.Frequency <= 0
-                || !GameDisplayMode.Valid(before) || !GameDisplayMode.Valid(entry.ProposedMode!)))
+                || !GameDisplayMode.Valid(before) || !GameDisplayMode.Valid(entry.ProposedMode!)
+                || Fits(before, entry.ProposedMode!, accepted: false)))
             throw new InvalidDataException("Cópia de teste de vídeo inválida.");
         if (!entry.RollBack(() => read(entry), (mode, hdr, persist) => apply(entry, mode, hdr, persist),
-                force: false, persist: false)) return false;
+                force: false, persist: entry.Persisting)) return false;
         File.Delete(path);
         return true;
     }

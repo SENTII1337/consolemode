@@ -298,16 +298,17 @@ public sealed class MonitorService
             _backend.PowerOff(name);
     }
 
-    public MonitorInfo ApplyFocusMode(string id, SavedDisplayMode mode, bool persist = false, CancellationToken token = default)
+    public MonitorInfo ApplyFocusMode(string id, SavedDisplayMode mode, bool persist = false,
+        CancellationToken token = default, string? expectedPath = null)
     {
         token.ThrowIfCancellationRequested();
-        var expectedPath = mode.ExactRate.HasValue ? GameScreenReadiness.Unique(CurrentLayout(), id)?.DevicePath : null;
+        if (mode.ExactRate.HasValue) expectedPath ??= GameScreenReadiness.Unique(CurrentLayout(), id)?.DevicePath;
         var result = GameDisplayMode.Apply(id, mode, CurrentLayout,
             (name, test) =>
             {
                 token.ThrowIfCancellationRequested();
                 return _backend.ChangeGameMode(name, mode, test, persist, expectedPath);
-            }, ms => WaitForDisplay(ms, token));
+            }, ms => WaitForDisplay(ms, token), expectedPath);
         if (result?.ActiveLayout is not { } current)
         {
             AppLog.Write($"Telas: o Windows não confirmou o modo {mode.Key} em {id}");
