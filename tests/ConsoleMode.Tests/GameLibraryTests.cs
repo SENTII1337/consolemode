@@ -1,0 +1,105 @@
+using ConsoleMode.Models;
+using ConsoleMode.Services;
+
+namespace ConsoleMode.Tests;
+
+public sealed class GameLibraryTests
+{
+    [Fact]
+    public void Library_launch_never_replaces_the_default_launcher_or_resets_confirmation()
+    {
+        var saved = new AppConfig { FullscreenMode = "playnite", FocusMonitor = "tv" };
+        var session = saved.ForLauncher(ConsoleMenuSession.Mode);
+        Assert.Equal(saved.SetupKey, session.SetupKey);
+        Assert.Equal("playnite", saved.FullscreenMode);
+        Assert.Equal(ConsoleMenuSession.Mode, session.FullscreenMode);
+    }
+
+    [Theory]
+    [InlineData("steam://run/42", "steam://run/42")]
+    [InlineData("STEAM://rungameid/730/", "steam://run/730")]
+    [InlineData("playnite://playnite/start/64F78CD1-0B00-4271-A9E1-89ABC55F66CC", "playnite://playnite/start/64f78cd1-0b00-4271-a9e1-89abc55f66cc")]
+    public void Rebuilds_a_canonical_launch_target_from_an_explicit_shortcut(string url, string canonical)
+    {
+        var shortcut = GameLibrary.Import($"[InternetShortcut]\r\nURL={url}\r\nIconFile=unused.exe", "game");
+        Assert.Equal(canonical, shortcut?.LaunchUri);
+    }
+
+    [Theory]
+    [InlineData("steam://run/0")]
+    [InlineData("steam://run/7?cmd=other")]
+    [InlineData("steam://run/123/extra")]
+    [InlineData("file:///C:/bad.exe")]
+    [InlineData("steam://run/42\nURL=https://example.com")]
+    [InlineData("https://example.com/start")]
+    [InlineData("playnite://playnite/start/00000000-0000-0000-0000-000000000000")]
+    [InlineData("playnite://playnite/start/../123")]
+    [InlineData("playnite://other/start/64f78cd1-0b00-4271-a9e1-89abc55f66cc")]
+    public void Never_pass_arbitrary_commands_or_parameters_from_an_import_to_the_shell(string url) =>
+        Assert.Null(GameLibrary.Import($"[InternetShortcut]\nURL={url}", "game"));
+
+    [Fact]
+    public void Search_sort_and_favorites_keep_the_installed_entry_over_a_duplicate_shortcut()
+    {
+        LibraryGame[] games = [new("steam:1", "Zeta", 1, "installed.acf", 100), new("steam:2", "Alpha", 2),
+            new("steam:1", "Copy", 1)];
+        var prefs = new LibraryPreferences { Favorites = ["steam:1", "stale"] };
+        Assert.Equal(["Alpha", "Zeta"], GameLibrary.View(games, prefs, "", false).Select(g => g.Name));
+        Assert.Equal("Zeta", Assert.Single(GameLibrary.View(games, prefs, "ET", true)).Name);
+        prefs.Sort = "favorites";
+        Assert.Equal("installed.acf", GameLibrary.View(games, prefs, "", false)[0].Manifest);
+        prefs.Sort = "recent";
+        Assert.Equal(1, GameLibrary.View(games, prefs, null, false)[0].AppId);
+        Assert.Equal(2, GameLibrary.View(games, prefs, "", false, new Dictionary<string, long> { ["steam:2"] = 200 })[0].AppId);
+    }
+
+    [Fact]
+    public void Absent_or_malformed_library_settings_preserve_profiles_and_shortcuts()
+    {
+        var folder = Directory.CreateTempSubdirectory("ConsoleMode.LibConfig.");
+        try
+        {
+            var path = Path.Combine(folder.FullName, "config.json");
+            var store = new ConfigStore(path, new() { PropertyNameCaseInsensitive = true }, _ => { });
+            File.WriteAllText(path, """{"homeShortcut":32,"gameProfiles":[{"steamAppId":42,"fpsLimit":90}]}""");
+            var config = store.Load(1);
+            Assert.False(config.Library.HistoryEnabled);
+            Assert.Empty(config.Library.Favorites);
+            config.Library = new()
+            {
+                Sort = "unknown", Shortcuts = [new("Bad", "file:///test"), null!, new("Play", "steam://run/5")],
+                Favorites = [null!, "steam:5", "steam:5"]
+            };
+            store.Save(config);
+            var loaded = store.Load(1);
+            Assert.Equal(32, loaded.HomeShortcut);
+            Assert.Equal(90, Assert.Single(loaded.GameProfiles).FpsLimit);
+            Assert.Equal("name", loaded.Library.Sort);
+            Assert.Single(loaded.Library.Shortcuts);
+            Assert.Equal(["steam:5"], loaded.Library.Favorites);
+        }
+        finally { folder.Delete(true); }
+    }
+
+    [Fact]
+    public void Unknown_or_another_steam_id_never_confirms_a_launch_or_ends_a_game_on_its_own()
+    {
+        var launch = new LibraryPlayback(new("steam:42", "Game", 42), 1000);
+        Assert.Equal(GamePhase.Launching, launch.Observe(123, 2000));
+        Assert.Equal(GamePhase.Launching, launch.Observe(null, 3000));
+        Assert.Equal(GamePhase.Running, launch.Observe(42, 4000));
+        Assert.Equal(GamePhase.Running, launch.Observe(0, 5000));
+        Assert.Equal(GamePhase.Running, launch.Observe(null, 6000));
+        Assert.Equal(GamePhase.Running, launch.Observe(42, 7000));
+        Assert.Equal(GamePhase.Running, launch.Observe(0, 8000));
+        Assert.Equal(GamePhase.Stopped, launch.Observe(0, 10000));
+    }
+
+    [Fact]
+    public void An_unconfirmed_launch_times_out_without_claiming_a_game_was_played()
+    {
+        var launch = new LibraryPlayback(new("steam:42", "Game", 42), 1000);
+        Assert.Equal(GamePhase.Unconfirmed, launch.Observe(0, 91000));
+        Assert.Equal(GamePhase.Unconfirmed, launch.Observe(42, 92000));
+    }
+}

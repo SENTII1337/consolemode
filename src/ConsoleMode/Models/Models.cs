@@ -33,6 +33,7 @@ public sealed class AppConfig
 
     /// <summary>Every custom app, each a tile on Home; CustomAppId is the selected one (CustomApp.Selected).</summary>
     public List<CustomAppEntry> CustomApps { get; set; } = [];
+    public LibraryPreferences Library { get; set; } = new();
     public string CustomAppId { get; set; } = "";
     public string AudioDeviceId { get; set; } = "";
     public string AudioDeviceName { get; set; } = "";
@@ -178,6 +179,13 @@ public sealed class AppConfig
     [JsonIgnore]
     public string SetupKey =>
         $"{FocusMonitor}|{(MonitorModes.TryGetValue(FocusMonitor, out var mode) ? mode.Key : "current")}";
+
+    internal AppConfig ForLauncher(string mode)
+    {
+        var copy = (AppConfig)MemberwiseClone();
+        copy.FullscreenMode = mode;
+        return copy;
+    }
 }
 
 public sealed class TvControlConfig
@@ -544,3 +552,13 @@ public sealed class CustomAppEntry
     public string Arguments { get; set; } = "";
     public string WatchProcess { get; set; } = "";
 }
+
+public sealed class LibraryPreferences
+{
+    public List<string> Favorites { get; set; } = [];
+    public List<GameShortcut> Shortcuts { get; set; } = [];
+    public string Sort { get; set; } = "name";
+    public bool HistoryEnabled { get; set; }
+}
+
+public sealed record GameShortcut(string Name, string Target);

@@ -36,7 +36,7 @@ internal static class SteamMetadata
         return name.Length > 0 && !name.Any(char.IsControl) ? name : null;
     }
 
-    private static string? ReadFile(string path, int limit)
+    internal static string? ReadFile(string path, int limit)
     {
         try
         {

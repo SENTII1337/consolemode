@@ -1189,6 +1189,7 @@ public partial class MainViewModel : ObservableObject
             FullscreenMode = IsNativeConsoleMenu ? ConsoleMenuSession.Mode
                 : CustomApp.IsEntryMode(SelectedLaunch?.Value) ? CustomApp.Mode : SelectedLaunch?.Value ?? "bigPicture",
             CustomApps = CustomAppsToSave(),
+            Library = _loadedConfig.Library,
             CustomAppId = _customAppId,
             RtssPath = _rtssPath,
             PlaynitePath = PlaynitePath,

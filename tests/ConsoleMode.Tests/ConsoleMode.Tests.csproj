@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../../src/ConsoleMode/Services/SteamLibrary.cs" Link="SteamLibrary.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/GameLibrary.cs" Link="GameLibrary.cs" />
     <Compile Include="../../src/ConsoleMode/Native/BlackCurtain.cs" Link="BlackCurtain.cs" />
     <Compile Include="../../src/ConsoleMode/Native/WindowChrome.cs" Link="WindowChrome.cs" />
     <Compile Include="../../src/ConsoleMode/Services/EmbeddedFiles.cs" Link="EmbeddedFiles.cs" />
