@@ -12,6 +12,28 @@ public sealed class LocalizationTests
     private static readonly Regex PlaceholderPattern = new(@"\{\d+\}", RegexOptions.Compiled);
 
     [Fact]
+    public void Reading_a_language_loads_it_once_and_loads_only_the_needed_fallbacks()
+    {
+        var loads = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var catalogs = new TranslationCatalogs(code =>
+        {
+            loads.Enqueue(code);
+            return new Dictionary<string, string> { [code] = code };
+        });
+
+        Assert.Empty(loads);
+        Parallel.For(0, 50, _ => Assert.Equal("pl-PL", catalogs.Lookup("pl-PL", "pl-PL")));
+        Assert.Equal(["pl-PL"], loads);
+        Assert.Equal("en-US", catalogs.Lookup("pl-PL", "en-US"));
+        Assert.Equal(["pl-PL", "en-US"], loads);
+        Assert.Equal("pt-BR", catalogs.Lookup("pl-PL", "pt-BR"));
+        Assert.Equal("[missing]", catalogs.Lookup("pl-PL", "missing"));
+        Assert.Equal(["pl-PL", "en-US", "pt-BR"], loads);
+        Assert.Equal(["fr-FR"], catalogs.Keys("fr-FR"));
+        Assert.Equal(["pl-PL", "en-US", "pt-BR", "fr-FR"], loads);
+    }
+
+    [Fact]
     public void Embedded_catalogs_support_en_us_and_pt_br_with_matching_keys()
     {
         LocalizationService.SetLanguage(LocalizationService.PortugueseBrazil);

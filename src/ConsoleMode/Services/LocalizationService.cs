@@ -35,8 +35,7 @@ public static class LocalizationService
         new(PolishPoland, "Polski")
     ];
 
-    private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Catalogs =
-        SupportedLanguages.ToDictionary(l => l.Code, l => Load(l.Code), StringComparer.OrdinalIgnoreCase);
+    private static readonly TranslationCatalogs Catalogs = new(Load);
 
     private static string _language = PortugueseBrazil;
 
@@ -57,17 +56,15 @@ public static class LocalizationService
 
     public static string Get(string key, params object?[] arguments)
     {
-        var value = Catalogs[_language].GetValueOrDefault(key)
-                    ?? Catalogs[EnglishUnitedStates].GetValueOrDefault(key)
-                    ?? Catalogs[PortugueseBrazil].GetValueOrDefault(key)
-                    ?? $"[{key}]";
+        var language = _language;
+        var value = Catalogs.Lookup(language, key);
         return arguments.Length == 0
             ? value
-            : string.Format(CultureInfo.GetCultureInfo(_language), value, arguments);
+            : string.Format(CultureInfo.GetCultureInfo(language), value, arguments);
     }
 
     public static IReadOnlyCollection<string> GetKeys(string language) =>
-        Catalogs[Normalize(language)].Keys.ToArray();
+        Catalogs.Keys(Normalize(language));
 
     /// <summary>
     /// Language for this run: the saved choice wins, then the installer's language dialog,
@@ -100,6 +97,23 @@ public static class LocalizationService
         return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)
                ?? throw new InvalidOperationException($"Localization resource '{name}' is empty or invalid.");
     }
+}
+
+// The tray usually needs a single language. UI and background readers can
+// race on first use, but each immutable resource is decoded at most once.
+internal sealed class TranslationCatalogs(Func<string, IReadOnlyDictionary<string, string>> load)
+{
+    private readonly Dictionary<string, Lazy<IReadOnlyDictionary<string, string>>> _catalogs =
+        LocalizationService.SupportedLanguages.ToDictionary(l => l.Code,
+            l => new Lazy<IReadOnlyDictionary<string, string>>(() => load(l.Code)), StringComparer.OrdinalIgnoreCase);
+
+    internal string Lookup(string language, string key) =>
+        _catalogs[language].Value.GetValueOrDefault(key)
+        ?? _catalogs[LocalizationService.EnglishUnitedStates].Value.GetValueOrDefault(key)
+        ?? _catalogs[LocalizationService.PortugueseBrazil].Value.GetValueOrDefault(key)
+        ?? $"[{key}]";
+
+    internal IReadOnlyCollection<string> Keys(string language) => _catalogs[language].Value.Keys.ToArray();
 }
 
 public sealed class LocalizedStrings : INotifyPropertyChanged
@@ -144,6 +158,7 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
 
     internal void NotifyAll()
     {
+        if (PropertyChanged is null) return;
         foreach (var property in typeof(LocalizedStrings).GetProperties(BindingFlags.Instance | BindingFlags.Public))
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property.Name));
     }
