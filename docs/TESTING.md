@@ -23,6 +23,8 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 ## Biblioteca de jogos
 
+- [ ] Alternar duas páginas 24 vezes e depois avançar depressa enquanto as capas carregam. Conferir memória e IDs corretos. Trocar uma imagem local em uma biblioteca de teste e atualizar a lista. Sair da aba ou minimizar deve liberar o cache de até 12 capas.
+
 - [ ] Com o app na bandeja e o atalho configurado, abrir o menu pelo controle. Navegar com LB/RB para Biblioteca, pesquisar pelo título, limpar com B/Esc, usar favoritos, mudar a ordem e avançar e voltar páginas. Verificar controle Xbox e DualSense. O botão de opções sobre um jogo alterna o favorito.
 - [ ] Abrir em 1080p e 4K e escalas de 100%, 150% e 200%. Conferir os sete idiomas, títulos extensos e foco após atualizar ou remover um atalho. Repetir sem Steam, sem capas e com imagem ilegível.
 - [ ] Mover e desinstalar um jogo do Steam, atualizar a lista e iniciar durante uma atualização do cliente. Conferir se um mesmo ID não se repete. Tentar abrir um bloco antigo após desinstalar o jogo.

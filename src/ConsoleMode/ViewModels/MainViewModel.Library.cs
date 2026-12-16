@@ -52,6 +52,7 @@ public partial class MainViewModel
     private string? _libraryCustomName;
     private CancellationTokenSource? _scanning, _artwork;
     private readonly SemaphoreSlim _coverSlots = new(2);
+    private readonly LibraryArtCache<BitmapImage> _covers = new(2 * LibraryPageSize);
     [ObservableProperty] private LibraryTile[] _libraryTiles = [];
     [ObservableProperty] private string _libraryQuery = "";
     [ObservableProperty] private string _libraryPageText = "";
@@ -118,6 +119,7 @@ public partial class MainViewModel
                 return (root, recent, games: SteamLibrary.Read(root, scan.Token));
             }, scan.Token);
             if (scan.IsCancellationRequested || !IsLibraryTab) return;
+            _covers.Clear();
             _steamRoot = result.root;
             _recentGames = result.recent;
             _installedGames = result.games;
@@ -129,6 +131,7 @@ public partial class MainViewModel
             AppLog.Write($"Biblioteca: falha na leitura ({ex.GetType().Name})");
             if (!scan.IsCancellationRequested)
             {
+                _covers.Clear();
                 _installedGames = [];
                 FilterLibrary();
                 SetStatus(LocalizationService.Get("LibraryReadFailed"), InfoBarSeverity.Warning);
@@ -148,10 +151,17 @@ public partial class MainViewModel
     {
         _scanning?.Cancel();
         _artwork?.Cancel();
+        _covers.Clear();
         _installedGames = [];
         _visibleGames = [];
         _recentGames = null;
         LibraryTiles = [];
+    }
+
+    partial void OnLibraryTilesChanged(LibraryTile[]? oldValue, LibraryTile[] newValue)
+    {
+        if (oldValue is null) return;
+        foreach (var tile in oldValue) tile.Art = null;
     }
 
     partial void OnLibraryQueryChanged(string value) => FilterLibrary();
@@ -197,18 +207,32 @@ public partial class MainViewModel
         {
             await Task.WhenAll(page.Where(t => t.Game.AppId > 0 && t.Art is null).Select(async tile =>
             {
+                if (_covers.TryGet(tile.Game.AppId, out var cached))
+                {
+                    tile.Art = cached;
+                    return;
+                }
                 await _coverSlots.WaitAsync(load.Token);
                 try
                 {
                     var path = await Task.Run(() => SteamLibrary.Cover(root, tile.Game.AppId), load.Token);
-                    if (path is null || load.IsCancellationRequested) return;
+                    if (load.IsCancellationRequested || !ReferenceEquals(page, LibraryTiles)) return;
+                    if (path is null)
+                    {
+                        _covers.Remember(tile.Game.AppId, null);
+                        return;
+                    }
                     using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
                         4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
                     if (file.Length is <= 0 or > SteamLibrary.MaxCoverBytes) return;
                     using var stream = file.AsRandomAccessStream();
                     var image = new BitmapImage { DecodePixelWidth = 320, DecodePixelHeight = 480 };
                     await image.SetSourceAsync(stream);
-                    if (!load.IsCancellationRequested && ReferenceEquals(page, LibraryTiles)) tile.Art = image;
+                    if (!load.IsCancellationRequested && ReferenceEquals(page, LibraryTiles))
+                    {
+                        _covers.Remember(tile.Game.AppId, image);
+                        tile.Art = image;
+                    }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
