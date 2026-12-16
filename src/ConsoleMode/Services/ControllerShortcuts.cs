@@ -89,6 +89,26 @@ public static class ControllerShortcuts
         return null;
     }
 
+    internal readonly record struct Issue(ShortcutSlot Slot, ShortcutSlot? Conflict);
+
+    /// <summary>A hand-edited file can give one chord several jobs. Keep the
+    /// first accepted binding and explain each skipped one in diagnostics.</summary>
+    internal static Issue[] Load(IReadOnlyList<int> saved, ushort[] accepted)
+    {
+        Array.Clear(accepted);
+        var issues = new List<Issue>();
+        foreach (var slot in Slots)
+        {
+            var raw = saved[(int)slot];
+            if (raw == 0) continue;
+            var mask = Sanitize(raw);
+            if (!IsAcceptable(mask)) issues.Add(new(slot, null));
+            else if (FindConflict(slot, mask, accepted) is { } conflict) issues.Add(new(slot, conflict));
+            else accepted[(int)slot] = mask;
+        }
+        return [.. issues];
+    }
+
     /// <summary>"Select + Y" on an Xbox pad, "Create + △" on a PlayStation one; "" when not set.</summary>
     public static string Format(ushort mask, bool playStation)
     {

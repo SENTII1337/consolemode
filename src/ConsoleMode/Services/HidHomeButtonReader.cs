@@ -108,10 +108,10 @@ public static class HidHomeButtonReader
                 reading = Open.ContainsKey(i.Path);
                 pressed = c.Pressed.Snapshot();
             }
-            var home = c.HomeUsage is null ? "sem botão central padrão" : $"botão central = {c.HomeUsage}";
-            var state = c.Unreadable ? "o Windows não deixa ler" : reading ? "lido" : "não lido";
-            var now = pressed.Count == 0 ? "" : " · apertado: " + string.Join(", ", pressed.Select(u => ControllerMapping.DescribeUsage(u.Page, u.Id)));
-            sb.AppendLine($"HID {i.VendorId:X4}:{i.ProductId:X4} {ControllerMapping.DescribeUsage(i.UsagePage, i.Usage)}: {home}; {state}{now}");
+            var home = c.HomeUsage is null ? "—" : $"{c.HomeUsage}";
+            var state = c.Unreadable ? LocalizationService.Get("ControllerInvalidRead") : reading ? "✓" : "—";
+            var now = pressed.Count == 0 ? "" : " · " + string.Join(", ", pressed.Select(u => ControllerMapping.DescribeUsage(u.Page, u.Id)));
+            sb.AppendLine($"HID {i.VendorId:X4}:{i.ProductId:X4} {ControllerMapping.DescribeUsage(i.UsagePage, i.Usage)} · ⌂ {home} · {state}{now}");
         }
         return sb.ToString().TrimEnd();
     }

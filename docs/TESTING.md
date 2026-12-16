@@ -93,6 +93,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Abrir Testar controle e usar os atalhos de Menu, Início e Visão de tarefas. Nenhum deve disparar. Fechar, soltar e pressionar novamente para conferir a retomada.
 - [ ] Minimizar o teste, reativar a janela e sair com B. Repetir com Xbox e DualSense por cabo e sem fio.
 
+## Identificação dos controles
+
+- [ ] Em Testar controle, apertar botões alternadamente em um Xbox e um DualSense. Conferir a origem ativa, o retorno ao estado ocioso e o tipo de conexão informado pelo Windows.
+- [ ] No mesmo modelo, comparar dois controles com cargas diferentes. Um nível sem identificador correspondente deve aparecer como fonte separada. Repetir com cabo, receptor, Bluetooth e emulação por Steam Input.
+- [ ] Abrir uma cópia da configuração com atalhos repetidos, um acorde que inclui outro e um botão simples inválido. Conferir qual atalho ficou ativo e o motivo de cada descarte. Editar e repetir o teste.
+- [ ] Copiar o diagnóstico em cada idioma e conferir que nenhum caminho pessoal ou identificador interno de dispositivo foi incluído.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

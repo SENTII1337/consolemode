@@ -43,11 +43,13 @@ public static class ControllerBatteryMonitor
         }
 
         var xinput = new List<BatteryReading>();
+        var links = new bool?[4];
         for (uint i = 0; i < 4; i++)
         {
             try
             {
                 if (XInputGetBatteryInformation(i, BatteryDevTypeGamepad, out var info) != 0) continue;
+                links[i] = ControllerBattery.IsWireless(info.BatteryType);
                 if (ControllerBattery.FromXInput(info.BatteryType, info.BatteryLevel) is not { } percent) continue;
                 xinput.Add(new BatteryReading($"xinput{i}", $"XInput {i + 1}", percent, false, true, ControllerBattery.SourceXInput));
             }
@@ -76,12 +78,19 @@ public static class ControllerBatteryMonitor
         lock (Gate)
         {
             _snapshot = all;
+            _xinputLinks = links;
             _sources = [.. sony, .. bluetooth, .. wgi.Select(w => w.Item1), .. xinput];
         }
         return all;
     }
 
     private static IReadOnlyList<BatteryReading> _sources = [];
+    private static bool?[] _xinputLinks = new bool?[4];
+
+    internal static bool? XInputLink(uint slot)
+    {
+        lock (Gate) return slot < _xinputLinks.Length ? _xinputLinks[slot] : null;
+    }
 
     /// <summary>
     /// For the controller test: what every source said at the last refresh, and which reading is shown, so a pad whose
@@ -95,12 +104,14 @@ public static class ControllerBatteryMonitor
             sources = _sources;
             shown = _snapshot;
         }
-        if (sources.Count == 0) return "Bateria: nenhuma fonte";
+        if (sources.Count == 0) return LocalizationService.Get("ControllerBatteryUnknown");
         return string.Join(Environment.NewLine, sources.Select(r =>
         {
             var ids = r.VendorId == 0 ? "" : $" ({r.VendorId:X4}:{r.ProductId:X4})";
-            var used = shown.Contains(r) ? " ← mostrada" : "";
-            return $"Bateria {r.Source}: {r.Name}{ids} {ControllerBattery.Format(r)}{(r.Charging ? ", carregando" : "")}{used}";
+            var used = shown.Contains(r) ? " ✓" : "";
+            var battery = LocalizationService.Get(r.Charging ? "ControllerBatteryCharging" : "ControllerBattery",
+                ControllerBattery.Format(r));
+            return $"{r.Name}{ids} ({r.Source}) · {battery}{used}";
         }));
     }
 

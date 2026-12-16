@@ -1444,13 +1444,17 @@
                            Foreground="{ThemeResource SystemFillColorCautionBrush}"/>
             </StackPanel>
             <StackPanel Grid.Row="1" Spacing="6">
+                <TextBlock Text="{x:Bind ViewModel.ControllerActiveText, Mode=OneWay}" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Text="{x:Bind ViewModel.ControllerShortcutStatus, Mode=OneWay}" FontSize="17" TextWrapping="Wrap"/>
+            </StackPanel>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsTabStop="False">
+                <StackPanel Spacing="6">
                 <TextBlock Text="{x:Bind ViewModel.Texts.ControllerDevicesHeading, Mode=OneWay}" Style="{StaticResource ConsoleHeading}" Margin="4,8,0,4"/>
                 <TextBlock Text="{x:Bind ViewModel.ControllerDevicesText, Mode=OneWay}" FontFamily="Consolas" FontSize="16" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-            </StackPanel>
-            <StackPanel Grid.Row="2" Spacing="6">
                 <TextBlock Text="{x:Bind ViewModel.Texts.ControllerSampleHeading, Mode=OneWay}" Style="{StaticResource ConsoleHeading}" Margin="4,8,0,4"/>
                 <TextBlock Text="{x:Bind ViewModel.ControllerSampleText, Mode=OneWay}" FontFamily="Consolas" FontSize="18" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-            </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
             <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="16">
                 <Button x:Name="CopyDiagnosticsButton" Style="{StaticResource ConsoleSmallButton}" Height="56" Padding="24,0" Command="{x:Bind ViewModel.CopyControllerDiagnosticsCommand}">
                     <TextBlock Text="{x:Bind ViewModel.Texts.CopyDiagnostics, Mode=OneWay}"/>

@@ -12,10 +12,14 @@ namespace ConsoleMode.ViewModels;
 public partial class MainViewModel
 {
     private DispatcherQueueTimer? _controllerTestTimer;
+    private ControllerInput.DiagnosticReader? _diagnosticReader;
+    private long _lastInput;
 
     [ObservableProperty] private bool _isControllerTestOpen;
     [ObservableProperty] private string _controllerDevicesText = "";
     [ObservableProperty] private string _controllerSampleText = "";
+    [ObservableProperty] private string _controllerActiveText = "";
+    [ObservableProperty] private string _controllerShortcutStatus = "";
 
     [RelayCommand]
     private void OpenControllerTest()
@@ -36,12 +40,19 @@ public partial class MainViewModel
         if (!Activity.Diagnostics)
         {
             _controllerTestTimer?.Stop();
+            _diagnosticReader = null;
             _controllerTestReading = false;
             HidHomeButtonReader.ReleaseDiagnostics();
+            SonyHidReader.Release();
             return;
         }
         _controllerTestReading = true;
+        _diagnosticReader = new();
+        _lastInput = 0;
+        ControllerActiveText = LocalizationService.Get("ControllerInputIdle");
+        ControllerShortcutStatus = DiagnosticShortcutStatus();
         HidHomeButtonReader.AcquireDiagnostics();
+        SonyHidReader.Acquire();
         _ = RefreshBatteryAsync();
         ControllerDevicesText = DescribeControllerTestDevices();
         ControllerSampleText = "";
@@ -55,12 +66,35 @@ public partial class MainViewModel
 
     /// <summary>The device list and the battery of each source.</summary>
     private static string DescribeControllerTestDevices() =>
-        ControllerInput.DescribeDevices() + Environment.NewLine + ControllerBatteryMonitor.DescribeSources();
+        ControllerInput.DescribeDevices(localized: true) + Environment.NewLine + ControllerBatteryMonitor.DescribeSources();
+
+    private string DiagnosticShortcutStatus()
+    {
+        var status = _shortcutIssues.Length == 0 ? LocalizationService.Get("ControllerShortcutsOk")
+            : string.Join(Environment.NewLine, _shortcutIssues.Select(issue => issue.Conflict is { } other
+                ? LocalizationService.Get("ControllerShortcutConflict", ShortcutName(issue.Slot), ShortcutName(other))
+                : LocalizationService.Get("ControllerShortcutInvalid", ShortcutName(issue.Slot))));
+        return $"{LocalizationService.Get("ControllerTestPaused")}  {status}";
+    }
 
     /// <summary>The live sample, with what the pads' HID collections declare and the usages pressed right now.</summary>
-    private static string SampleControllerTest()
+    private string SampleControllerTest()
     {
-        var sample = ControllerInput.SampleDiagnostics();
+        if (_diagnosticReader is null) return "";
+        var sample = _diagnosticReader.Read(out var active);
+        var sony = SonyHidReader.Held;
+        if (sony != 0)
+        {
+            if (active.Length == 0) active = "Sony HID";
+            sample += $"{Environment.NewLine}Sony HID · 0x{sony:X4}";
+        }
+        if (active.Length > 0)
+        {
+            _lastInput = Environment.TickCount64;
+            ControllerActiveText = LocalizationService.Get("ControllerInputActive", active);
+        }
+        else if (Environment.TickCount64 - _lastInput >= 1000)
+            ControllerActiveText = LocalizationService.Get("ControllerInputIdle");
         var hid = HidHomeButtonReader.Describe();
         return hid.Length == 0 ? sample : sample + Environment.NewLine + hid;
     }
@@ -82,9 +116,11 @@ public partial class MainViewModel
     {
         var text = new StringBuilder()
             .AppendLine($"Console Mode {UpdateService.CurrentVersion} · {Environment.OSVersion.Version}")
-            .AppendLine("Dispositivos:")
+            .AppendLine(ControllerActiveText)
+            .AppendLine(ControllerShortcutStatus)
+            .AppendLine(LocalizationService.Get("ControllerDevicesHeading"))
             .AppendLine(ControllerDevicesText)
-            .AppendLine("Amostra:")
+            .AppendLine(LocalizationService.Get("ControllerSampleHeading"))
             .AppendLine(ControllerSampleText)
             .ToString();
         try

@@ -267,8 +267,11 @@ public sealed class ControllerInput : IDisposable
             {
                 // XInputGetState never has the Guide button; the shortcuts read it with XInputGetStateEx, so show that.
                 var withGuide = ControllerHoldWatcher.ReadButtonsWithGuide(i) ?? b;
+                if (withGuide != 0 || state.Gamepad.bLeftTrigger > 30 || state.Gamepad.bRightTrigger > 30
+                    || Math.Abs((int)state.Gamepad.sThumbLX) > StickThreshold || Math.Abs((int)state.Gamepad.sThumbLY) > StickThreshold)
+                    workspace.Active.Add($"XInput {i + 1}");
                 var guide = (withGuide & ControllerHoldWatcher.GuideButton) != 0 ? " (Guide)" : "";
-                diag.AppendLine($"XInput #{i}: buttons=0x{withGuide:X4}{guide} LX={state.Gamepad.sThumbLX} LY={state.Gamepad.sThumbLY}");
+                diag.AppendLine($"XInput {i + 1} · 0x{withGuide:X4}{guide} LX={state.Gamepad.sThumbLX} LY={state.Gamepad.sThumbLY}");
             }
         }
         workspace.NewDevice |= (connected & ~workspace.XInput) != 0;
@@ -281,11 +284,13 @@ public sealed class ControllerInput : IDisposable
         var pads = Gamepad.Gamepads;
         workspace.NewDevice |= pads.Count > workspace.Gamepads;
         workspace.Gamepads = pads.Count;
+        var index = 0;
         foreach (var pad in pads)
         {
+            index++;
             if (invalidGamepads.Contains(pad))
             {
-                diag?.AppendLine("Gamepad: ignorado (leitura HID inválida)");
+                diag?.AppendLine($"WGI {index} · {LocalizationService.Get("ControllerInvalidRead")}");
                 continue;
             }
             try
@@ -303,12 +308,15 @@ public sealed class ControllerInput : IDisposable
                 held[(int)ControllerAction.Down] |= b.HasFlag(GamepadButtons.DPadDown) || r.LeftThumbstickY < -0.5;
                 held[(int)ControllerAction.Left] |= b.HasFlag(GamepadButtons.DPadLeft) || r.LeftThumbstickX < -0.5;
                 held[(int)ControllerAction.Right] |= b.HasFlag(GamepadButtons.DPadRight) || r.LeftThumbstickX > 0.5;
-                diag?.AppendLine($"Gamepad: buttons={b} LX={r.LeftThumbstickX:F2} LY={r.LeftThumbstickY:F2}");
+                if (diag is not null && (b != GamepadButtons.None || Math.Abs(r.LeftThumbstickX) > 0.5
+                    || Math.Abs(r.LeftThumbstickY) > 0.5 || r.LeftTrigger > 0.12 || r.RightTrigger > 0.12))
+                    workspace.Active.Add($"WGI {index}");
+                diag?.AppendLine($"WGI {index} · {b} LX={r.LeftThumbstickX:F2} LY={r.LeftThumbstickY:F2}");
             }
             catch (Exception ex)
             {
                 LogDeviceOnce("Gamepad", ex);
-                diag?.AppendLine($"Gamepad: erro {ex.Message}");
+                diag?.AppendLine($"WGI {index} · {LocalizationService.Get("ControllerInvalidRead")} ({ex.GetType().Name})");
             }
         }
     }
@@ -322,6 +330,7 @@ public sealed class ControllerInput : IDisposable
     {
         public int XInput, Gamepads;
         public bool NewDevice;
+        public HashSet<string> Active { get; } = [];
         public HashSet<Gamepad> InvalidGamepads { get; } = [];
         public HashSet<string> Present { get; } = [];
         public HashSet<RawGameController> Seen { get; } = [];
@@ -373,11 +382,11 @@ public sealed class ControllerInput : IDisposable
                 if (DistrustedPads.Contains(name))
                 {
                     if (gamepad is not null) invalidGamepads.Add(gamepad);
-                    diag?.AppendLine($"HID {name}: ignorado (leitura inválida)");
+                    diag?.AppendLine($"HID {name} · {LocalizationService.Get("ControllerInvalidRead")}");
                     continue;
                 }
                 // Xbox pads also show up here; XInput already covers them, unless XInput saw nothing.
-                if (!ControllerMapping.ShouldReadHid(isGamepad, xinputPads)) { diag?.AppendLine($"HID {name}: coberto pelo XInput"); continue; }
+                if (!ControllerMapping.ShouldReadHid(isGamepad, xinputPads)) continue;
                 if (raw.ButtonCount < 2) continue;
 
                 var buttons = buffers.Buttons;
@@ -421,6 +430,7 @@ public sealed class ControllerInput : IDisposable
                     held[(int)ControllerAction.Left] |= s is GameControllerSwitchPosition.Left or GameControllerSwitchPosition.UpLeft or GameControllerSwitchPosition.DownLeft;
                     held[(int)ControllerAction.Right] |= s is GameControllerSwitchPosition.Right or GameControllerSwitchPosition.UpRight or GameControllerSwitchPosition.DownRight;
                 }
+                var stick = false;
                 if (axes.Length > 1)
                 {
                     // The stick counts only once it has been seen centred: one stuck at 0 would hold Up forever.
@@ -434,6 +444,7 @@ public sealed class ControllerInput : IDisposable
                     if (counts)
                     {
                         var (l, r, u, d) = ControllerMapping.StickDirections(axes[0], axes[1]);
+                        stick = l || r || u || d;
                         held[(int)ControllerAction.Left] |= l;
                         held[(int)ControllerAction.Right] |= r;
                         held[(int)ControllerAction.Up] |= u;
@@ -447,16 +458,18 @@ public sealed class ControllerInput : IDisposable
 
                 if (diag is not null)
                 {
+                    if (pressedCount != 0 || stick || switches.Length > 0 && switches[0] != GameControllerSwitchPosition.Center)
+                        workspace.Active.Add(name);
                     var pressed = string.Join(",", buttons.Select((on, i) => on ? i.ToString() : null).Where(s => s is not null));
                     var axisText = string.Join(" ", axes.Take(4).Select((a, i) => $"a{i}={a:F2}"));
-                    diag.AppendLine($"HID {name}: botões=[{pressed}] hat={(switches.Length > 0 ? switches[0].ToString() : "-")} {axisText}");
+                    diag.AppendLine($"HID {name} · [{pressed}] POV={(switches.Length > 0 ? switches[0].ToString() : "-")} {axisText}");
                 }
             }
             catch (Exception ex)
             {
                 // One pad that throws (unplugged mid-read, driver quirk) must not silence the rest.
                 LogDeviceOnce(name, ex);
-                diag?.AppendLine($"HID {name}: erro {ex.Message}");
+                diag?.AppendLine($"HID {name} · {LocalizationService.Get("ControllerInvalidRead")} ({ex.GetType().Name})");
             }
         }
         workspace.Removed.Clear();
@@ -501,38 +514,71 @@ public sealed class ControllerInput : IDisposable
     // ── Diagnostics (Settings → Test controller, and the startup log) ──
 
     /// <summary>Every device Windows lists, one line each, for the log and the test screen.</summary>
-    public static string DescribeDevices()
+    public static string DescribeDevices() => DescribeDevices(localized: false);
+
+    internal static string DescribeDevices(bool localized)
     {
         var sb = new StringBuilder();
         var xinput = 0;
-        for (uint i = 0; i < 4; i++) if (TryGetXInput(i, out _)) { xinput++; sb.AppendLine($"XInput #{i}: conectado"); }
+        for (uint i = 0; i < 4; i++)
+        {
+            if (!TryGetXInput(i, out _)) continue;
+            xinput++;
+            sb.AppendLine(localized ? $"XInput {i + 1} · {ControllerBattery.Connection(ControllerBatteryMonitor.XInputLink(i))}"
+                : $"XInput #{i}: conectado");
+        }
         try
         {
-            foreach (var pad in Gamepad.Gamepads) sb.AppendLine("Gamepad (Windows.Gaming.Input): " + (ControllerMapping.ShouldReadGamepads(xinput) ? "lido" : "coberto pelo XInput"));
+            var index = 0;
+            foreach (var pad in Gamepad.Gamepads)
+            {
+                if (!localized) sb.AppendLine("Gamepad (Windows.Gaming.Input): " + (ControllerMapping.ShouldReadGamepads(xinput) ? "lido" : "coberto pelo XInput"));
+                else if (ControllerMapping.ShouldReadGamepads(xinput))
+                    sb.AppendLine($"WGI {++index} · {ControllerBattery.Connection(pad.IsWireless)}");
+            }
             foreach (var raw in RawGameController.RawGameControllers)
             {
                 var isGamepad = Gamepad.FromGameController(raw) is not null;
+                if (localized)
+                {
+                    var source = ControllerMapping.ShouldReadHid(isGamepad, xinput) ? "HID" : "XInput";
+                    bool? wireless = null;
+                    try { wireless = raw.IsWireless; } catch { }
+                    sb.AppendLine($"{source} · {SafeName(raw)} · {ControllerBattery.Connection(wireless)}");
+                    continue;
+                }
                 sb.AppendLine($"HID {SafeName(raw)}: botões={raw.ButtonCount} switches={raw.SwitchCount} eixos={raw.AxisCount} gamepad={(isGamepad ? "sim" : "não")} " +
                               $"leitura={(ControllerMapping.ShouldReadHid(isGamepad, xinput) ? "sim" : "não (XInput cobre)")}");
             }
         }
         catch (Exception ex)
         {
-            sb.AppendLine($"Windows.Gaming.Input: {ex.Message}");
+            sb.AppendLine($"Windows.Gaming.Input: {(localized ? LocalizationService.Get("ControllerInvalidRead") : ex.Message)}");
         }
-        return sb.Length == 0 ? "nenhum controle detectado" : sb.ToString().TrimEnd();
+        return sb.Length == 0 ? (localized ? LocalizationService.Get("ControllerNone") : "nenhum controle detectado") : sb.ToString().TrimEnd();
     }
 
     /// <summary>One live sample with raw values, plus the actions the app would derive from it.</summary>
-    public static string SampleDiagnostics()
+    public static string SampleDiagnostics() => new DiagnosticReader().Read(out _);
+
+    internal sealed class DiagnosticReader
     {
-        var held = new bool[AllActions.Length];
-        var diag = new StringBuilder();
-        try { ReadAll(held, diag, new SampleWorkspace()); }
-        catch (Exception ex) { diag.AppendLine($"erro: {ex.Message}"); }
-        var actions = string.Join(" ", AllActions.Where(a => held[(int)a]));
-        diag.AppendLine($"→ {(actions.Length == 0 ? "(nada)" : actions)}");
-        return diag.ToString().TrimEnd();
+        private readonly bool[] _held = new bool[AllActions.Length];
+        private readonly StringBuilder _diag = new();
+        private readonly SampleWorkspace _workspace = new();
+
+        internal string Read(out string active)
+        {
+            Array.Clear(_held);
+            _diag.Clear();
+            _workspace.Active.Clear();
+            try { ReadAll(_held, _diag, _workspace); }
+            catch (Exception ex) { _diag.AppendLine($"{LocalizationService.Get("ControllerInvalidRead")} ({ex.GetType().Name})"); }
+            active = string.Join(" · ", _workspace.Active);
+            var actions = string.Join(" ", AllActions.Where(a => _held[(int)a]));
+            _diag.Append($"→ {(actions.Length == 0 ? "—" : actions)}");
+            return _diag.ToString();
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

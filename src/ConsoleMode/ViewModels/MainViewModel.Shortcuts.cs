@@ -13,6 +13,7 @@ public partial class MainViewModel
     public const string ShortcutsProperty = "Shortcuts";
 
     private readonly ushort[] _shortcuts = new ushort[ControllerShortcuts.Slots.Length];
+    private ControllerShortcuts.Issue[] _shortcutIssues = [];
     private int _shortcutCaptures;
 
     [ObservableProperty] private bool _homeShortcutShowsMenu;
@@ -129,19 +130,8 @@ public partial class MainViewModel
 
     private void LoadShortcuts(AppConfig config)
     {
-        _shortcuts[(int)ShortcutSlot.Home] = ControllerShortcuts.Sanitize(config.HomeShortcut);
-        _shortcuts[(int)ShortcutSlot.Menu] = ControllerShortcuts.Sanitize(config.MenuShortcut);
-        _shortcuts[(int)ShortcutSlot.Exit] = ControllerShortcuts.Sanitize(config.ExitShortcut);
-        _shortcuts[(int)ShortcutSlot.TaskView] = ControllerShortcuts.Sanitize(config.TaskViewShortcut);
-        // A hand-edited file could give one combo two jobs: the later one is dropped.
-        foreach (var slot in ControllerShortcuts.Slots)
-        {
-            var mask = _shortcuts[(int)slot];
-            if (mask == 0) continue;
-            if (!ControllerShortcuts.IsAcceptable(mask)
-                || ControllerShortcuts.FindConflict(slot, mask, _shortcuts) is { } other && other < slot)
-                _shortcuts[(int)slot] = 0;
-        }
+        _shortcutIssues = ControllerShortcuts.Load(
+            [config.HomeShortcut, config.MenuShortcut, config.ExitShortcut, config.TaskViewShortcut], _shortcuts);
         NotifyShortcutTexts();
     }
 
@@ -155,6 +145,7 @@ public partial class MainViewModel
 
     private void ShortcutsChanged()
     {
+        _shortcutIssues = [];
         NotifyShortcutTexts();
         SaveQuietly();
     }

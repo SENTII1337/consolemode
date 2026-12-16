@@ -31,6 +31,18 @@ public static class ControllerBattery
     public const byte XInputTypeAlkaline = 0x02;
     public const byte XInputTypeNimh = 0x03;
 
+    public static bool? IsWireless(byte? type) => type switch
+    {
+        XInputTypeWired => false,
+        XInputTypeAlkaline or XInputTypeNimh => true,
+        _ => null
+    };
+
+    internal static string Connection(bool? wireless) => LocalizationService.Get(wireless switch
+    {
+        true => "ControllerWireless", false => "ControllerWired", _ => "ControllerLinkUnknown"
+    });
+
     /// <summary>
     /// Percentage for an XInput battery (type, level 0 empty .. 3 full); null when the slot is
     /// empty, wired or unknown, which have no battery to show.

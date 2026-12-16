@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Testar controle identifica as fontes de entrada ativas, mostra conexão e bateria quando conhecidas e explica conflitos entre atalhos. Baterias sem identificação correspondente aparecem separadas. (PR pendente)
+
 - Depois da reconexão do controle, é preciso soltar os botões já pressionados para disparar um atalho. Os atalhos globais ficam suspensos durante o teste de controle em primeiro plano. (PR pendente)
 
 - O histórico local opcional guarda até 100 sessões concluídas. Consulte o tempo confirmado e as médias de CPU e GPU do PC quando houver medições do contador RTSS. Exclua uma partida ou todo o histórico na Biblioteca. (PR pendente)

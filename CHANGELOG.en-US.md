@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Test controller identifies active input sources, reports the connection and battery when known, and explains skipped shortcut conflicts. Unmatched battery sources are shown separately. (PR pending)
+
 - A controller reconnecting with a button held must release it before it can activate a shortcut. Global shortcuts pause while Test controller is in the foreground. (PR pending)
 
 - Optional local play history keeps up to 100 finished sessions. Review confirmed time, see system CPU and GPU averages when RTSS supplied measurements, or delete one or all records in Library. (PR pending)

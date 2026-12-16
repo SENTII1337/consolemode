@@ -126,9 +126,8 @@ public partial class MainViewModel
     };
 
     /// <summary>
-    /// One entry per controller Windows lists, with its battery from the last
-    /// ControllerBatteryMonitor reading in Detail (the Sony HID or XInput value for a pad
-    /// Windows itself has no battery for).
+    /// Match Windows devices by exact ID. Additional battery sources have
+    /// their own lines when there is no way to match them reliably.
     /// </summary>
     private static List<DiagnosticsController> CollectControllers()
     {
@@ -144,16 +143,17 @@ public partial class MainViewModel
                 _ => "Other"
             };
             if (Gamepad.FromGameController(raw) is not null) type += " (gamepad)";
-            var battery = batteries.FirstOrDefault(b => b.Id == raw.NonRoamableId)
-                ?? batteries.FirstOrDefault(b => b.Source == ControllerBattery.SourceBluetooth
-                    && b.VendorId == raw.HardwareVendorId && b.ProductId == raw.HardwareProductId)
-                ?? batteries.FirstOrDefault(b => b.Source == (raw.HardwareVendorId == ControllerMapping.SonyVendorId
-                    ? ControllerBattery.SourceSony
-                    : ControllerBattery.SourceXInput));
+            // Same-model controllers can have very different batteries. Keep
+            // readings without an exact device ID separate in the report.
+            var battery = batteries.FirstOrDefault(b => !string.IsNullOrEmpty(b.Id) && b.Id == raw.NonRoamableId);
             if (battery is not null) batteries.Remove(battery);
+            try { type += raw.IsWireless ? " / wireless" : " / wired"; }
+            catch { type += " / unknown"; }
             list.Add(new DiagnosticsController($"{raw.DisplayName} ({raw.HardwareVendorId:X4}:{raw.HardwareProductId:X4})", type,
                 battery is null ? null : ControllerBattery.Describe(battery)));
         }
+        foreach (var source in batteries)
+            list.Add(new DiagnosticsController(source.Name, source.Source, ControllerBattery.Describe(source)));
         return list;
     }
 
