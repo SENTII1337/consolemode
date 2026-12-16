@@ -18,6 +18,7 @@ public sealed partial class MainWindow : Window
     private bool _desktopFullscreen;
     private Native.SessionSignals? _sessionSignals;
     private ControllerInput? _cancelInput;
+    private Views.SessionPreparationView? _preparation;
 
     public void CaptureDesktopPlacement()
     {
@@ -183,6 +184,21 @@ public sealed partial class MainWindow : Window
     {
         void UpdateCancellation()
         {
+            if (ViewModel.IsStarting && _preparation is null)
+            {
+                // A failed visual must not strand IsStarting or disable Back and Esc.
+                try
+                {
+                    var view = new Views.SessionPreparationView(ViewModel);
+                    Microsoft.UI.Xaml.Controls.Grid.SetRow(view, 1);
+                    RootGrid.Children.Add(view);
+                    _preparation = view;
+                }
+                catch (Exception ex) { AppLog.Write($"Preparação: botão indisponível ({ex.GetType().Name})"); }
+            }
+            if (_preparation is not null)
+                _preparation.Visibility = ViewModel.IsStarting ? Visibility.Visible : Visibility.Collapsed;
+
             if (!ViewModel.IsStarting || !ViewModel.IsMainWindowActive)
             {
                 _cancelInput?.Stop();
@@ -203,7 +219,7 @@ public sealed partial class MainWindow : Window
                 // Home is disabled during preparation. Give Esc a focus target
                 // without ever activating the hidden tray window or stealing a prompt.
                 if (ViewModel.AcceptStartCancellation && AppWindow.IsVisible)
-                    CancelStart.Focus(FocusState.Programmatic);
+                    _preparation?.FocusCancel();
             });
         }
 

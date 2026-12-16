@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="ConsoleMode.Views.SessionPreparationView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    HorizontalAlignment="Center" VerticalAlignment="Bottom"
+    RequestedTheme="Dark" FontFamily="{StaticResource ConsoleFontFamily}">
+    <Button x:Name="CancelStart"
+            Background="#FF202A41" Foreground="White" FontSize="18" CornerRadius="12"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24" Padding="24,14"
+            AutomationProperties.Name="{x:Bind ViewModel.Texts.StartCancelKey, Mode=OneWay}"
+            AutomationProperties.HelpText="{x:Bind ViewModel.EmergencyHint, Mode=OneWay}"
+            Command="{x:Bind ViewModel.RestoreNowCommand}">
+        <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+                <TextBlock Text="{x:Bind ViewModel.StartButtonText, Mode=OneWay}"/>
+                <TextBlock Text="{x:Bind ViewModel.Texts.StartCancelKey, Mode=OneWay}" FontWeight="SemiBold"/>
+                <TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="SemiBold"/>
+            </StackPanel>
+            <TextBlock Text="{x:Bind ViewModel.EmergencyHint, Mode=OneWay}" TextWrapping="Wrap" FontSize="15" TextAlignment="Center"/>
+        </StackPanel>
+    </Button>
+</UserControl>
