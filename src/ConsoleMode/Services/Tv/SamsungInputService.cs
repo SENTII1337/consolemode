@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Net.Sockets;
+using System.Security.Cryptography;
 using ConsoleMode.Models;
 
 namespace ConsoleMode.Services.Tv;
@@ -57,13 +58,8 @@ internal static class SamsungInputService
 
             // Samsung serves a self-signed certificate. Acceptance is scoped to this fixed IP
             // and handler: no proxy, redirects or global TLS validation changes.
-            using var handler = new HttpClientHandler
-            {
-                UseProxy = false,
-                AllowAutoRedirect = false,
-                ServerCertificateCustomValidationCallback = (request, cert, _, _) =>
-                    cert is not null && request.RequestUri == endpoint
-            };
+            var peer = new SamsungSessionCertificate(endpoint);
+            using var handler = CreateHandler(peer);
             using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
             config.SamsungProgress = SamsungStage.RemoteReady;
             TimeSpan? wait = options.ConfirmationSeconds > 0 ? TimeSpan.FromSeconds(options.ConfirmationSeconds) : null;
@@ -107,6 +103,9 @@ internal static class SamsungInputService
             }
             config.SamsungDetectedInput = input;
             config.SamsungProgress = SamsungStage.InputConfirmed;
+            config.SamsungWake = SamsungWakeProof.Create(config, tv.DeviceId, peer.Fingerprint, remote.ConfirmedWakeCommand);
+            if (options.StandbyAfterWake && config.SamsungWake is null)
+                AppLog.Write("evento=tv acao=manter_ligada motivo=sem_confirmacao_de_despertar");
             if (migrate)
             {
                 try
@@ -116,6 +115,48 @@ internal static class SamsungInputService
                 catch (Exception ex) { AppLog.Write($"TV Samsung: migração pendente ({ex.GetType().Name})"); }
             }
             AppLog.Write($"evento=tv estado=confirmado entrada=HDMI{input} origem={(options.HdmiOverride > 0 ? "manual" : "EDID")}");
+        }
+        finally { Gate.Release(); }
+    }
+
+    private static HttpClientHandler CreateHandler(SamsungSessionCertificate peer) => new()
+    {
+        UseProxy = false,
+        AllowAutoRedirect = false,
+        ServerCertificateCustomValidationCallback = (request, cert, _, _) =>
+            cert is not null && peer.Accept(request.RequestUri, cert.GetCertHashString(HashAlgorithmName.SHA256))
+    };
+
+    internal static async Task StandbyAsync(TvControlConfig config, CancellationToken ct)
+    {
+        if (config.SamsungWake is not { Armed: true } proof) return;
+        await Gate.WaitAsync(ct);
+        try
+        {
+            // No search, re-pairing, old IP token, or new certificate on restore.
+            var tv = await SamsungDiscovery.ReadAsync(config.SamsungHost, ConsoleMode.Native.NetworkNeighbor.ReadMac, ct);
+            if (!proof.Matches(tv))
+            {
+                AppLog.Write("evento=tv acao=manter_ligada motivo=identidade_nao_confirmada");
+                return;
+            }
+            var name = SamsungRecovery.TokenFileName(config.MacAddress, config.SamsungDeviceId);
+            var store = new SamsungPairingStore(AppPaths.DataDir, [name], SecretProtector.Protect, SecretProtector.Unprotect);
+            if (store.Load(out var migrate) is not { } token || migrate)
+            {
+                AppLog.Write("evento=tv acao=manter_ligada motivo=sem_autorizacao");
+                return;
+            }
+            var endpoint = SamsungIpControl.Endpoint(tv!.Host);
+            using var handler = CreateHandler(new SamsungSessionCertificate(endpoint, proof.Fingerprint));
+            using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+            var remote = new SamsungIpControl(http, endpoint);
+            var off = await remote.StandbyAsync(token, proof.Input, ct);
+            AppLog.Write($"evento=tv acao=repouso confirmado={off}");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            AppLog.Write($"evento=tv acao=repouso confirmado=false erro={ex.GetType().Name}");
         }
         finally { Gate.Release(); }
     }

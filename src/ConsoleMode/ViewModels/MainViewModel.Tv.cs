@@ -78,6 +78,7 @@ public partial class MainViewModel
     {
         OnPropertyChanged(nameof(CanDiscoverSamsungTv));
         OnPropertyChanged(nameof(CanEditSamsung));
+        OnPropertyChanged(nameof(CanRequestSamsungStandby));
         OnPropertyChanged(nameof(CanCancelTv));
         OnPropertyChanged(nameof(CanStart));
         OnPropertyChanged(nameof(CanLaunchLibraryGame));
@@ -139,7 +140,11 @@ public partial class MainViewModel
         }
         finally { IsDiscoveringSamsungTv = false; }
     }
-    partial void OnTvSamsungHostChanged(string value) => SaveQuietly();
+    partial void OnTvSamsungHostChanged(string value)
+    {
+        OnPropertyChanged(nameof(CanRequestSamsungStandby));
+        SaveQuietly();
+    }
     partial void OnTvMacAddressChanged(string value)
     {
         if (!_applying)

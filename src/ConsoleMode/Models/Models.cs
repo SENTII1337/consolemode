@@ -188,7 +188,8 @@ public sealed class AppConfig
     }
 }
 
-public sealed record SamsungTvOptions(int WakeAttempts = 1, int ConfirmationSeconds = 0, int HdmiOverride = 0);
+public sealed record SamsungTvOptions(int WakeAttempts = 1, int ConfirmationSeconds = 0,
+    int HdmiOverride = 0, bool StandbyAfterWake = false);
 
 public enum SamsungStage { None, WakeSent, Identified, RemoteReady, PowerConfirmed, InputConfirmed }
 
@@ -206,6 +207,7 @@ public sealed class TvControlConfig
 
     /// <summary>Per device, keyed by a hash of the stable TV identity. Zero means automatic.</summary>
     public Dictionary<string, SamsungTvOptions> SamsungProfiles { get; set; } = new();
+    [JsonIgnore] internal ConsoleMode.Services.Tv.SamsungWakeProof? SamsungWake { get; set; }
     [JsonIgnore] public SamsungStage SamsungProgress { get; set; }
     [JsonIgnore] public int SamsungAttemptsSent { get; set; }
     [JsonIgnore] public string SamsungMonitorId { get; set; } = "";
@@ -235,7 +237,8 @@ public sealed class TvControlConfig
 
     /// <summary>Something to send the TV when going back to the PC.</summary>
     [JsonIgnore]
-    public bool HasRestoreStep => TurnOffOnRestore || !string.IsNullOrWhiteSpace(RestoreCommand);
+    public bool HasRestoreStep => Provider == Samsung ? SamsungWake is { Armed: true }
+        : TurnOffOnRestore || !string.IsNullOrWhiteSpace(RestoreCommand);
 
     [JsonIgnore]
     public bool IsEnabled => !string.IsNullOrWhiteSpace(Provider) && Provider != None;

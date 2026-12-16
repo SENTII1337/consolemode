@@ -46,6 +46,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Teste sem IP, com HDMI sem EDID e com a entrada manual incorreta. O envio WoL sozinho não comprova que a TV ligou. Uma falha de confirmação de entrada não deve esconder os monitores de trabalho.
 - [ ] Volte a Android TV e confira que endereço, comandos, opção de desligar e entrada HDMI permanecem independentes das preferências Samsung.
 
+## Repouso experimental da Samsung
+
+- [ ] Com a opção desativada, o teste, a saída da sessão e a recuperação de uma falha nunca devem desligar a TV. Ative apenas em um aparelho de teste com autorização do dono.
+- [ ] Na Q77D, compare TV já ligada, despertada só por WoL e TV que responde powerOff, aceita powerOn e confirma ligada. Só o último caso pode enviar um único powerOff ao voltar ao PC, após confirmar o monitor principal de trabalho. Registre separadamente se o firmware confirma a leitura de volta.
+- [ ] Teste outro HDMI selecionado no controle remoto, token recusado, certificado diferente, outro aparelho no IP antigo, TV não identificada, restauração parcial e PC sem outra tela ativa. A TV deve permanecer ligada em todos esses casos.
+- [ ] Interrompa a preparação antes da confirmação de vídeo e reinicie o aplicativo com o diário pendente. Nenhum desses caminhos deve emitir uma ordem de repouso. Verifique que a opção do Android continua independente.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Samsung standby is experimental and off by default. It requires a verified power transition, matching TV, certificate and HDMI, and a restored desktop on another screen. The TV test cannot put a TV in standby. (PR pending)
+
 - Save wake attempts, power and HDMI confirmation timeouts and an optional HDMI input for each Samsung TV. Cancel tests and see the last confirmed step. Discovery requires a choice when a saved address no longer matches. (PR pending)
 
 - Switch between the full session menu and Quick settings with LB/RB, L1/R1 or F2. Use the filtered window list to return to a running game. Window identity and focus are checked again before the menu closes. (PR pending)

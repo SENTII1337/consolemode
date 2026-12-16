@@ -1,4 +1,6 @@
 {
+  "TvSamsungStandby": "Repouso após ativação confirmada",
+  "TvSamsungStandbyHelp": "Experimental. Primeiro encontre e teste a TV. Ao voltar a outra tela, o repouso exige um comando de ligar confirmado nesta sessão e a mesma entrada HDMI. Só o Wake-on-LAN não basta.",
   "TvSamsungAttempts": "Tentativas de despertar pela rede",
   "TvSamsungWait": "Tempo por etapa de energia e HDMI",
   "TvSamsungOverride": "Entrada do PC nesta TV",

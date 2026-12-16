@@ -15,6 +15,7 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
     private readonly TimeSpan _selectionTimeout = PositiveDuration(selectionTimeout ?? TimeSpan.FromSeconds(15), nameof(selectionTimeout));
     private readonly TimeSpan _retryDelay = PositiveDuration(retryDelay ?? TimeSpan.FromMilliseconds(500), nameof(retryDelay));
     public bool AuthorizationRejected { get; private set; }
+    internal bool ConfirmedWakeCommand { get; private set; }
 
     public static Uri Endpoint(string host)
     {
@@ -53,6 +54,8 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
     /// <summary>May run before Windows can enumerate the TV's HDMI connection.</summary>
     public async Task PowerOnAsync(string token, CancellationToken ct)
     {
+        ConfirmedWakeCommand = false;
+        var acknowledged = false;
         using var wake = CancellationTokenSource.CreateLinkedTokenSource(ct);
         wake.CancelAfter(_powerTimeout);
         try
@@ -66,12 +69,17 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
                 {
                     var state = await CallAsync("powerControl", token, null, wake.Token);
                     wake.Token.ThrowIfCancellationRequested();
-                    if (IsPoweredOn(state)) return;
+                    if (IsPoweredOn(state))
+                    {
+                        ConfirmedWakeCommand = acknowledged;
+                        return;
+                    }
                     if (!requested)
                     {
                         // Never toggle or repeat a command after an uncertain transport failure.
                         requested = sending = true;
-                        await CallAsync("powerControl", token, null, wake.Token, power: "powerOn");
+                        var reply = await CallAsync("powerControl", token, null, wake.Token, power: "powerOn");
+                        acknowledged = IsPoweredOff(state) && IsPoweredOn(reply);
                     }
                 }
                 catch (Exception ex) when (IsTransientRemoteError(ex) && !(sending && ex is TvControlException))
@@ -92,6 +100,24 @@ public sealed class SamsungIpControl(HttpClient http, Uri endpoint,
     private static bool IsPoweredOn(JsonElement result) =>
         result.ValueKind == JsonValueKind.Object && result.TryGetProperty("power", out var value)
         && value.ValueKind == JsonValueKind.String && value.GetString() == "powerOn";
+
+    private static bool IsPoweredOff(JsonElement result) =>
+        result.ValueKind == JsonValueKind.Object && result.TryGetProperty("power", out var value)
+        && value.ValueKind == JsonValueKind.String && value.GetString() == "powerOff";
+
+    // Called only with a consumed session proof. A switched input, unreadable power
+    // state, or an expired pairing must leave the panel alone. No toggles or retries.
+    internal async Task<bool> StandbyAsync(string token, int input, CancellationToken ct)
+    {
+        if (input is < 1 or > 4 || !SamsungPairingStore.ValidToken(token)) return false;
+        ct.ThrowIfCancellationRequested();
+        if (!IsPoweredOn(await CallAsync("powerControl", token, null, ct))) return false;
+        if (!IsSource(await CallAsync("getTVStates", token, null, ct), $"HDMI{input}")) return false;
+        ct.ThrowIfCancellationRequested();
+        await CallAsync("powerControl", token, null, ct, power: "powerOff");
+        await Task.Delay(_retryDelay, ct);
+        return IsPoweredOff(await CallAsync("powerControl", token, null, ct));
+    }
 
     public async Task SelectAsync(string token, int input, CancellationToken ct)
     {

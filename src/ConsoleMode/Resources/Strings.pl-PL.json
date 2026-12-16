@@ -1,4 +1,6 @@
 {
+  "TvSamsungStandby": "Czuwanie po potwierdzonym wybudzeniu",
+  "TvSamsungStandbyHelp": "Funkcja eksperymentalna. Najpierw wyszukaj i przetestuj TV. Przy powrocie na inny ekran wymagane są potwierdzone polecenie włączenia z tej sesji i to samo wejście HDMI. Sam sygnał Wake-on-LAN nie wystarczy.",
   "TvSamsungAttempts": "Liczba prób wybudzenia",
   "TvSamsungWait": "Czas na potwierdzenie każdego etapu",
   "TvSamsungOverride": "Wejście komputera w tym TV",

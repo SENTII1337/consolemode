@@ -16,6 +16,19 @@ public partial class MainViewModel
     public string SamsungWakeText => _samsungOptions.WakeAttempts.ToString();
     public string SamsungWaitText => WaitText(_samsungOptions.ConfirmationSeconds);
     public string SamsungInputText => InputText(_samsungOptions.HdmiOverride);
+    public bool CanRequestSamsungStandby => CanEditSamsung && !string.IsNullOrWhiteSpace(_tvSamsungDeviceId)
+        && SamsungDiscovery.IsLocalHost(TvSamsungHost);
+    public bool SamsungStandby => _samsungOptions.StandbyAfterWake;
+
+    [RelayCommand]
+    private void ToggleSamsungStandby()
+    {
+        if (!CanRequestSamsungStandby) return;
+        var previous = _samsungOptions;
+        _samsungOptions = previous with { StandbyAfterWake = !previous.StandbyAfterWake };
+        if (!TrySave(BuildConfig())) _samsungOptions = previous;
+        OnPropertyChanged(nameof(SamsungStandby));
+    }
     private static string WaitText(int seconds) => seconds == 0 ? LocalizationService.Get("ControllerLayoutAuto")
         : LocalizationService.Get("TvSamsungSeconds", seconds);
     private static string InputText(int input) => input == 0 ? LocalizationService.Get("ControllerLayoutAuto") : $"HDMI {input}";
@@ -43,6 +56,8 @@ public partial class MainViewModel
     {
         OnPropertyChanged(nameof(CanEditSamsung));
         OnPropertyChanged(nameof(CanCancelTv));
+        OnPropertyChanged(nameof(CanRequestSamsungStandby));
+        OnPropertyChanged(nameof(SamsungStandby));
         OnPropertyChanged(nameof(SamsungWakeText));
         OnPropertyChanged(nameof(SamsungWaitText));
         OnPropertyChanged(nameof(SamsungInputText));

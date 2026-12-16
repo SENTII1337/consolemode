@@ -151,6 +151,7 @@ public partial class MainViewModel : ObservableObject
     private void NotifyStartState()
     {
         OnPropertyChanged(nameof(CanEditSamsung));
+        OnPropertyChanged(nameof(CanRequestSamsungStandby));
         OnPropertyChanged(nameof(CanCancelTv));
         OnPropertyChanged(nameof(CanEmergencyRestore));
         OnPropertyChanged(nameof(ShowRecoveryAction));

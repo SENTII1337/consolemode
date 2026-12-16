@@ -36,6 +36,75 @@ public sealed class SamsungIpControlTests
     private static SamsungIpControl Remote(HttpClient http, TimeSpan? selectionTimeout = null, TimeSpan? retryDelay = null) =>
         new(http, SamsungIpControl.Endpoint("192.168.1.50"), selectionTimeout, retryDelay);
 
+    [Theory]
+    [InlineData("powerOn", "powerOn", false)]
+    [InlineData("unknown", "powerOn", false)]
+    [InlineData("powerOff", "accepted", false)]
+    [InlineData("powerOff", "powerOn", true)]
+    public async Task Wake_proof_requires_explicit_off_acknowledged_on_and_fresh_readback(string initial, string ack, bool expected)
+    {
+        var requested = false;
+        using var handler = new Handler(r =>
+        {
+            if (r.GetProperty("params").TryGetProperty("power", out var setter))
+            {
+                Assert.Equal("powerOn", setter.GetString());
+                requested = true;
+                return Result(r, new { power = ack });
+            }
+            return Result(r, new { power = requested ? "powerOn" : initial });
+        });
+        using var http = new HttpClient(handler);
+        var remote = Remote(http, retryDelay: TimeSpan.FromMilliseconds(1));
+        await remote.PowerOnAsync("test-token", default);
+        Assert.Equal(expected, remote.ConfirmedWakeCommand);
+        await remote.PowerOnAsync("test-token", default);
+        Assert.False(remote.ConfirmedWakeCommand);
+    }
+
+    [Theory]
+    [InlineData("powerOn", "HDMI3", "powerOff", 1, true)]
+    [InlineData("powerOn", "HDMI3", "powerOn", 1, false)]
+    [InlineData("powerOn", "HDMI2", "powerOff", 0, false)]
+    [InlineData("powerOff", "HDMI3", "powerOff", 0, false)]
+    [InlineData("unknown", "HDMI3", "powerOff", 0, false)]
+    public async Task Standby_sends_one_discrete_command_only_on_current_input_and_checks_the_result(
+        string power, string input, string after, int writes, bool confirmed)
+    {
+        var sent = 0;
+        using var handler = new Handler(r =>
+        {
+            if (r.GetProperty("method").GetString() == "getTVStates") return Result(r, new { inputSource = input });
+            Assert.Equal("powerControl", r.GetProperty("method").GetString());
+            if (r.GetProperty("params").TryGetProperty("power", out var setter))
+            {
+                Assert.Equal("powerOff", setter.GetString());
+                sent++;
+                return Result(r, new { power = "powerOff" });
+            }
+            return Result(r, new { power = sent > 0 ? after : power });
+        });
+        using var http = new HttpClient(handler);
+        var remote = Remote(http, retryDelay: TimeSpan.FromMilliseconds(1));
+        Assert.Equal(confirmed, await remote.StandbyAsync("test-token", 3, default));
+        Assert.Equal(writes, sent);
+    }
+
+    [Fact]
+    public async Task Standby_does_not_repeat_a_write_on_an_uncertain_connection()
+    {
+        var sent = 0;
+        using var handler = new Handler(r =>
+        {
+            if (r.GetProperty("params").TryGetProperty("power", out _)) { sent++; throw new HttpRequestException(); }
+            return Result(r, new { inputSource = "HDMI3", power = "powerOn" });
+        });
+        using var http = new HttpClient(handler);
+        var remote = Remote(http);
+        await Assert.ThrowsAsync<HttpRequestException>(() => remote.StandbyAsync("test-token", 3, default));
+        Assert.Equal(1, sent);
+    }
+
     [Fact]
     public async Task Pairing_omits_params_and_returns_token()
     {

@@ -322,6 +322,7 @@ public sealed partial class ConsoleEngine
             }
         }
         Monitors.ClearCache();
+        if (!token.IsCancellationRequested) State.Tv?.SamsungWake?.Arm(ready.Monitor);
     }
 
     public string Tick()
@@ -511,7 +512,17 @@ public sealed partial class ConsoleEngine
             steps.Run("RTSS", () => Rtss.Restore(State));
             Monitors.ClearCache();
             Audio.ClearCache();
-            if (State.Tv is { IsEnabled: true, HasRestoreStep: true } tv) steps.RestoreTv(() => Tv.Restore(tv));
+            if (State.Tv is { IsEnabled: true, HasRestoreStep: true } tv)
+                steps.RestoreTv(() =>
+                {
+                    if (tv.Provider == TvControlConfig.Samsung && (interrupted || steps.HadError
+                        || tv.SamsungWake?.HasRestoredDesktop(Monitors.CurrentLayout()) != true))
+                    {
+                        AppLog.Write("evento=tv acao=manter_ligada motivo=mesa_nao_confirmada");
+                        return;
+                    }
+                    Tv.Restore(tv);
+                });
             steps.Run("diário", () => Recovery.Finish(steps.ScreensRestored && iconsRestored && audioRestored));
             AppLog.Write(DesktopRestorePending
                 ? "Diário da sessão: mantido, a restauração não foi confirmada"

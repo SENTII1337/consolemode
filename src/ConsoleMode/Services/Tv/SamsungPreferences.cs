@@ -44,6 +44,7 @@ internal static class SamsungPreferences
         var result = Normalize(profiles);
         if (Key(mac, id) is not { } key) return result;
         var options = Validated(selected);
+        if (string.IsNullOrWhiteSpace(id)) options = options with { StandbyAfterWake = false };
         result.Remove(key);
         if (options == new SamsungTvOptions()) return result;
         if (result.Count == MaxDevices) result.Remove(result.Keys.First());

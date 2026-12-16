@@ -20,7 +20,8 @@ public sealed class TvControlService
     public static ITvController? Create(string provider) => provider switch
     {
         TvControlConfig.AndroidTv => new AndroidTvController(),
-        TvControlConfig.Samsung => new SamsungTvController(WakeOnLan.SendAsync, SamsungInputService.SelectAsync),
+        TvControlConfig.Samsung => new SamsungTvController(WakeOnLan.SendAsync, SamsungInputService.SelectAsync,
+            standby: SamsungInputService.StandbyAsync),
         _ => null
     };
 
@@ -74,6 +75,7 @@ public sealed class TvControlService
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
             cts.CancelAfter(timeout);
             Task.Run(() => work(controller, config, cts.Token), cts.Token).GetAwaiter().GetResult();
+            if (config.Provider == TvControlConfig.Samsung) return; // The TV reports whether it confirmed standby.
             AppLog.Write($"TV: {action} ({config.Provider}) ok em {(DateTime.UtcNow - started).TotalSeconds:0.0}s");
         }
         catch (OperationCanceledException)

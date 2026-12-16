@@ -1,4 +1,6 @@
 {
+  "TvSamsungStandby": "Veille après réveil confirmé",
+  "TvSamsungStandbyHelp": "Expérimental. Recherchez et testez le téléviseur. Au retour sur un autre écran, la veille exige une commande d’allumage confirmée pendant cette session et la même entrée HDMI. Le Wake-on-LAN seul ne suffit pas.",
   "TvSamsungAttempts": "Tentatives de réveil réseau",
   "TvSamsungWait": "Délai par étape pour la TV et le HDMI",
   "TvSamsungOverride": "Entrée du PC sur ce téléviseur",

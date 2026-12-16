@@ -11,21 +11,25 @@ public sealed class SamsungTvController : ITvController
 {
     private readonly Func<byte[], CancellationToken, Task> _send;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
+    private readonly Func<TvControlConfig, CancellationToken, Task>? _standby;
     private readonly Func<TvControlConfig, TimeSpan, CancellationToken, Task>? _select;
 
     public SamsungTvController() : this(WakeOnLan.SendAsync) { }
 
     public SamsungTvController(Func<byte[], CancellationToken, Task> send,
         Func<TvControlConfig, TimeSpan, CancellationToken, Task>? select = null,
-        Func<TimeSpan, CancellationToken, Task>? delay = null)
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        Func<TvControlConfig, CancellationToken, Task>? standby = null)
     {
         _send = send;
         _delay = delay ?? Task.Delay;
         _select = select;
+        _standby = standby;
     }
 
     public async Task TurnOnAsync(TvControlConfig config, TimeSpan approvalTimeout, CancellationToken ct)
     {
+        config.SamsungWake = null;
         config.SamsungProgress = SamsungStage.None;
         config.SamsungAttemptsSent = 0;
         config.SamsungDetectedInput = null;
@@ -57,5 +61,10 @@ public sealed class SamsungTvController : ITvController
     }
 
     // Ignore Android-specific settings retained when switching providers.
-    public Task RestoreAsync(TvControlConfig config, CancellationToken ct) => Task.CompletedTask;
+    public Task RestoreAsync(TvControlConfig config, CancellationToken ct)
+    {
+        if (_standby is null || config.SamsungWake?.Consume(config) != true) return Task.CompletedTask;
+        ct.ThrowIfCancellationRequested();
+        return _standby(config, ct);
+    }
 }

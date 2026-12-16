@@ -1,4 +1,6 @@
 {
+  "TvSamsungStandby": "Reposo tras encendido confirmado",
+  "TvSamsungStandbyHelp": "Experimental. Busca y prueba el televisor primero. Al volver a otra pantalla, se requiere una orden de encendido confirmada en esta sesión y la misma entrada HDMI. Wake-on-LAN por sí solo no basta.",
   "TvSamsungAttempts": "Intentos de activación por red",
   "TvSamsungWait": "Espera por etapa de encendido y HDMI",
   "TvSamsungOverride": "Entrada del PC en este televisor",

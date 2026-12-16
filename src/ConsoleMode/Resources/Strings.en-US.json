@@ -1,4 +1,6 @@
 {
+  "TvSamsungStandby": "Standby after a verified wake",
+  "TvSamsungStandbyHelp": "Experimental. Discover and test this TV first. On return to another screen, standby requires a verified power-on command from this session and the same HDMI input. Wake-on-LAN alone is insufficient.",
   "TvSamsungAttempts": "Wake-on-LAN attempts",
   "TvSamsungWait": "Power and HDMI timeout per step",
   "TvSamsungOverride": "PC input on this TV",

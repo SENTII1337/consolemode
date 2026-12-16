@@ -1,4 +1,6 @@
 {
+  "TvSamsungStandby": "Standby nach bestätigtem Aufwecken",
+  "TvSamsungStandbyHelp": "Experimentell. Fernseher zuerst suchen und testen. Beim Wechsel zu einem anderen Bildschirm setzt der Standby einen bestätigten Einschaltbefehl dieser Sitzung und denselben HDMI-Eingang voraus. Wake-on-LAN allein reicht nicht aus.",
   "TvSamsungAttempts": "Aufweckversuche per Netzwerk",
   "TvSamsungWait": "Zeitlimit je Schritt für TV und HDMI",
   "TvSamsungOverride": "PC-Eingang an diesem Fernseher",

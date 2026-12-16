@@ -875,6 +875,15 @@
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.SamsungInputText, Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.ToggleSamsungStandbyCommand}"
+                                                Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}" IsEnabled="{x:Bind ViewModel.CanRequestSamsungStandby, Mode=OneWay}"
+                                                AutomationProperties.HelpText="{x:Bind ViewModel.Texts.TvSamsungStandbyHelp, Mode=OneWay}">
+                                            <Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.TvSamsungStandby, Mode=OneWay}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.SamsungStandby), Mode=OneWay}"/>
+                                            </Grid>
+                                        </Button>
+                                        <TextBlock Text="{x:Bind ViewModel.Texts.TvSamsungStandbyHelp, Mode=OneWay}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}"/>
                                         <TextBlock Text="{x:Bind ViewModel.SamsungDiagnostic, Mode=OneWay}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                                                    Visibility="{x:Bind ViewModel.IsTvSamsung, Mode=OneWay}"/>
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="tvhdmi" Visibility="{x:Bind ViewModel.UsesTvHdmiInput, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.TvHdmiDescription, Mode=OneWay}">
