@@ -57,26 +57,26 @@
             <!-- Keep one page alive, including on 4K. A partial page keeps the same scale. -->
             <Viewbox Stretch="Uniform" StretchDirection="Both">
                 <Grid Width="1452" Height="500">
-                    <ItemsControl x:Name="Games" ItemsSource="{x:Bind ViewModel.LibraryTiles, Mode=OneWay}"
+                    <ItemsControl x:Name="Games" ItemsSource="{x:Bind ViewModel.LibrarySlots}"
                                   HorizontalAlignment="Left" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:LibraryTile">
-                                <StackPanel Width="216" Spacing="13" Margin="13,0">
+                            <DataTemplate x:DataType="vm:LibrarySlot">
+                                <StackPanel Width="216" Spacing="13" Margin="13,0" Visibility="{x:Bind Occupied, Mode=OneWay}">
                                     <Button Style="{StaticResource ConsoleCard}" Width="216" MinWidth="0" Height="403" Padding="0"
-                                            Command="{x:Bind Play}" AutomationProperties.Name="{x:Bind Name}"
-                                            ToolTipService.ToolTip="{x:Bind Name}">
+                                            Command="{x:Bind Tile.Play, Mode=OneWay}" AutomationProperties.Name="{x:Bind Tile.Name, Mode=OneWay}"
+                                            ToolTipService.ToolTip="{x:Bind Tile.Name, Mode=OneWay}">
                                         <Grid>
                                             <Grid.RowDefinitions><RowDefinition Height="316"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                             <Border Background="#FF202B40" CornerRadius="18,18,0,0">
                                                 <Grid>
                                                     <FontIcon Glyph="&#xE7FC;" FontSize="52" Foreground="#99C6D9F4"/>
-                                                    <Image Source="{x:Bind Art, Mode=OneWay}" Stretch="UniformToFill"/>
+                                                    <Image Source="{x:Bind Tile.Art, Mode=OneWay}" Stretch="UniformToFill"/>
                                                 </Grid>
                                             </Border>
-                                            <TextBlock Grid.Row="1" Margin="14,8" Text="{x:Bind Name}" FontSize="20" FontWeight="SemiBold"
+                                            <TextBlock Grid.Row="1" Margin="14,8" Text="{x:Bind Tile.Name, Mode=OneWay}" FontSize="20" FontWeight="SemiBold"
                                                        VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"/>
                                         </Grid>
                                     </Button>
@@ -84,20 +84,20 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Bind Source}" Margin="6,0,0,0" FontSize="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{x:Bind Tile.Source, Mode=OneWay}" Margin="6,0,0,0" FontSize="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                         <Button Grid.Column="1" Style="{StaticResource ConsoleSmallButton}" Padding="0" Width="48" Height="48"
-                                                Command="{x:Bind Favorite}" AutomationProperties.Name="{x:Bind FavoriteLabel}"
-                                                ToolTipService.ToolTip="{x:Bind FavoriteLabel}">
-                                            <FontIcon Glyph="{x:Bind Star}" FontSize="21" Foreground="#FFFFD375"/>
+                                                Command="{x:Bind Tile.Favorite, Mode=OneWay}" AutomationProperties.Name="{x:Bind Tile.FavoriteLabel, Mode=OneWay}"
+                                                ToolTipService.ToolTip="{x:Bind Tile.FavoriteLabel, Mode=OneWay}">
+                                            <FontIcon Glyph="{x:Bind Tile.Star, Mode=OneWay}" FontSize="21" Foreground="#FFFFD375"/>
                                         </Button>
                                         <Button Grid.Column="2" Style="{StaticResource ConsoleSmallButton}" Padding="0" Width="48" Height="48"
-                                                Visibility="{x:Bind CanEdit}" Command="{x:Bind Edit}" AutomationProperties.Name="{x:Bind EditLabel}"
-                                                ToolTipService.ToolTip="{x:Bind EditLabel}">
+                                                Visibility="{x:Bind Tile.CanEdit, Mode=OneWay}" Command="{x:Bind Tile.Edit, Mode=OneWay}" AutomationProperties.Name="{x:Bind Tile.EditLabel, Mode=OneWay}"
+                                                ToolTipService.ToolTip="{x:Bind Tile.EditLabel, Mode=OneWay}">
                                             <FontIcon Glyph="&#xE713;" FontSize="20"/>
                                         </Button>
                                         <Button Grid.Column="3" Style="{StaticResource ConsoleSmallButton}" Padding="0" Width="48" Height="48"
-                                                Visibility="{x:Bind CanRemove}" Command="{x:Bind Remove}"
-                                                AutomationProperties.Name="{x:Bind RemoveLabel}" ToolTipService.ToolTip="{x:Bind RemoveLabel}">
+                                                Visibility="{x:Bind Tile.CanRemove, Mode=OneWay}" Command="{x:Bind Tile.Remove, Mode=OneWay}"
+                                                AutomationProperties.Name="{x:Bind Tile.RemoveLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Tile.RemoveLabel, Mode=OneWay}">
                                             <FontIcon Glyph="&#xE74D;" FontSize="18"/>
                                         </Button>
                                     </Grid>

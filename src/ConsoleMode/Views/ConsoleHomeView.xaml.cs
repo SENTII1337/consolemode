@@ -216,7 +216,7 @@ public sealed partial class ConsoleHomeView : UserControl
         {
             if (ViewModel.IsLibraryTab && Navigation.CanUseMenuShortcut)
             {
-                if (_navigator.Focused()?.DataContext is LibraryTile game) game.Favorite.Execute(null);
+                if (_navigator.Focused()?.DataContext is LibrarySlot { Tile: { } game }) game.Favorite.Execute(null);
                 return;
             }
             // Like a console's game row: ☰ on one of your apps opens its menu (Remove from Home). Anywhere else, it plays.

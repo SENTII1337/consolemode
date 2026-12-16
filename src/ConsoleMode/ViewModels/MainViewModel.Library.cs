@@ -8,6 +8,15 @@ using Windows.Storage.Pickers;
 
 namespace ConsoleMode.ViewModels;
 
+/// <summary>Reuse the six XAML containers. An immutable tile still identifies the exact
+/// target of each command, so a delayed action cannot act on a different game.</summary>
+public sealed partial class LibrarySlot : ObservableObject
+{
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Occupied))]
+    private LibraryTile? _tile;
+    public bool Occupied => Tile is not null;
+}
+
 public sealed partial class LibraryTile : ObservableObject
 {
     internal LibraryGame Game { get; }
@@ -53,6 +62,9 @@ public partial class MainViewModel
     private CancellationTokenSource? _scanning, _artwork;
     private readonly SemaphoreSlim _coverSlots = new(2);
     private readonly LibraryArtCache<BitmapImage> _covers = new(2 * LibraryPageSize);
+    private LibrarySlot[]? _librarySlots;
+    public LibrarySlot[] LibrarySlots => _librarySlots ??= Enumerable.Range(0, LibraryPageSize)
+        .Select(index => new LibrarySlot { Tile = LibraryTiles.ElementAtOrDefault(index) }).ToArray();
     [ObservableProperty] private LibraryTile[] _libraryTiles = [];
     [ObservableProperty] private string _libraryQuery = "";
     [ObservableProperty] private string _libraryPageText = "";
@@ -160,8 +172,11 @@ public partial class MainViewModel
 
     partial void OnLibraryTilesChanged(LibraryTile[]? oldValue, LibraryTile[] newValue)
     {
-        if (oldValue is null) return;
-        foreach (var tile in oldValue) tile.Art = null;
+        if (oldValue is not null)
+            foreach (var tile in oldValue) tile.Art = null;
+        if (_librarySlots is not null)
+            for (var i = 0; i < _librarySlots.Length; i++)
+                _librarySlots[i].Tile = newValue.ElementAtOrDefault(i);
     }
 
     partial void OnLibraryQueryChanged(string value) => FilterLibrary();
