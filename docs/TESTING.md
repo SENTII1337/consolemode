@@ -38,6 +38,14 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 - [ ] Troque de jogo com A, reabra o menu e volte à janela anterior. Teste RDR2 com o launcher em primeiro plano. Feche um jogo depois de listar as janelas e confira o aviso, sem ativar outro processo ou alterar a configuração da sessão.
 - [ ] Desconecte o controle durante um ajuste. Reconecte segurando A, solte e navegue novamente. Verifique que não há ativação inesperada e que o teclado continua funcional.
 
+## Preparação de cada Samsung e diagnóstico
+
+- [ ] Com duas TVs, selecione a Q77D, configure três envios e 30 segundos, escolha HDMI 4 e teste. Na outra TV use um envio e detecção automática. Alterne entre elas e reinicie o aplicativo. Confira opções independentes e o comando HDMI real.
+- [ ] Troque o IP por DHCP, mantenha a identidade e confira o reaproveitamento da autorização. Com outro aparelho no IP antigo, identidade ambígua, MAC inválido ou endereço diferente sem identidade, não deve ser escolhido outro aparelho.
+- [ ] Interrompa a busca e o teste enquanto aguarda autorização e confirmação. Simule IP Remote indisponível, firmware sem seleção, redefinição TLS após ligar e resposta atrasada. Confira o último estágio na interface e no relatório, sem token ou conteúdo das requisições.
+- [ ] Teste sem IP, com HDMI sem EDID e com a entrada manual incorreta. O envio WoL sozinho não comprova que a TV ligou. Uma falha de confirmação de entrada não deve esconder os monitores de trabalho.
+- [ ] Volte a Android TV e confira que endereço, comandos, opção de desligar e entrada HDMI permanecem independentes das preferências Samsung.
+
 ## Confirmação de imagem e recuperação da interface
 
 - [ ] Em uma configuração ainda não confirmada, validar com A/✕ e depois testar B/○ e o tempo esgotado. Apenas a confirmação explícita salva a configuração e abre o launcher.

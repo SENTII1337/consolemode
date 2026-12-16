@@ -152,6 +152,7 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
         config.GameProfiles.RemoveAll(profile => profile is null);
         foreach (var profile in config.GameProfiles) profile.Name ??= "";
         config.Tv ??= new();
+        config.Tv.SamsungProfiles = Tv.SamsungPreferences.Normalize(config.Tv.SamsungProfiles);
         config.FpsOverlayLayout ??= new();
         var modes = new Dictionary<string, SavedDisplayMode>(StringComparer.OrdinalIgnoreCase);
         if (config.MonitorModes is not null)

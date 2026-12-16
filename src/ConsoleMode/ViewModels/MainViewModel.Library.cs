@@ -60,7 +60,7 @@ public partial class MainViewModel
     {
         "recent" => "LibraryRecent", "favorites" => "LibraryFavoritesFirst", _ => "LibraryByName"
     });
-    public bool CanLaunchLibraryGame => !IsLoading && !IsStarting && !IsRestoring && !IsUpdating &&
+    public bool CanLaunchLibraryGame => CanDiscoverSamsungTv && !IsLoading && !IsStarting && !IsRestoring && !IsUpdating &&
         (!IsConsoleActive || ConsoleMenuSession.CanLaunch(Engine.State) && !Engine.LibraryBusy);
 
     [RelayCommand(AllowConcurrentExecutions = true)]

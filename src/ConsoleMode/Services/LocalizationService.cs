@@ -113,6 +113,10 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string LibraryNext => LocalizationService.Get(nameof(LibraryNext));
     public string LibraryEmptyText => LocalizationService.Get(nameof(LibraryEmptyText));
     public string LibraryAdd => LocalizationService.Get(nameof(LibraryAdd));
+    public string Cancel => LocalizationService.Get(nameof(Cancel));
+    public string TvSamsungAttempts => LocalizationService.Get(nameof(TvSamsungAttempts));
+    public string TvSamsungWait => LocalizationService.Get(nameof(TvSamsungWait));
+    public string TvSamsungOverride => LocalizationService.Get(nameof(TvSamsungOverride));
     public string SetupCheckTitle => LocalizationService.Get(nameof(SetupCheckTitle));
     public string RestoreSetup => LocalizationService.Get(nameof(RestoreSetup));
     public string SettingsLoading => LocalizationService.Get(nameof(SettingsLoading));

@@ -14,6 +14,7 @@ internal static class SamsungInputService
         await Gate.WaitAsync(ct);
         try
         {
+            var options = SamsungPreferences.For(config);
             var previousHost = config.SamsungHost ?? "";
             var previousMac = config.MacAddress ?? "";
             var previousDeviceId = config.SamsungDeviceId ?? "";
@@ -24,13 +25,18 @@ internal static class SamsungInputService
                 cancellationToken => SamsungDiscovery.FindAsync(ConsoleMode.Native.NetworkNeighbor.ReadMac, cancellationToken), ct);
             if (tv is null)
                 throw new TvControlException(LocalizationService.Get("TvSamsungRecoveryNotFound"));
+            config.SamsungProgress = SamsungStage.Identified;
             config.SamsungHost = tv.Host;
             config.MacAddress = tv.MacAddress.Length > 0 ? tv.MacAddress : previousMac;
             config.SamsungDeviceId = tv.DeviceId.Length > 0 ? tv.DeviceId : previousDeviceId;
             config.SamsungConnectionUpdated = config.SamsungHost != previousHost
                 || config.MacAddress != previousMac || config.SamsungDeviceId != previousDeviceId;
             if (config.SamsungConnectionUpdated)
+            {
+                config.SamsungProfiles = SamsungPreferences.Remember(config.SamsungProfiles,
+                    config.MacAddress, config.SamsungDeviceId, options);
                 AppLog.Write("TV Samsung: conexão da TV conhecida atualizada pela descoberta local");
+            }
             var endpoint = SamsungIpControl.Endpoint(config.SamsungHost);
             // Wait for IP Remote after the identity endpoint becomes available.
             var deadline = Environment.TickCount64 + 18000;
@@ -59,7 +65,9 @@ internal static class SamsungInputService
                     cert is not null && request.RequestUri == endpoint
             };
             using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
-            var remote = new SamsungIpControl(http, endpoint);
+            config.SamsungProgress = SamsungStage.RemoteReady;
+            TimeSpan? wait = options.ConfirmationSeconds > 0 ? TimeSpan.FromSeconds(options.ConfirmationSeconds) : null;
+            var remote = new SamsungIpControl(http, endpoint, selectionTimeout: wait, powerTimeout: wait);
             var tokenNames = SamsungRecovery.TokenCandidates(previousHost, config.SamsungHost,
                 previousMac, config.MacAddress, previousDeviceId, config.SamsungDeviceId);
             var store = new SamsungPairingStore(AppPaths.DataDir, tokenNames, SecretProtector.Protect, SecretProtector.Unprotect);
@@ -79,8 +87,11 @@ internal static class SamsungInputService
             {
                 // Some TVs remove HDMI hotplug in standby. Power the panel first, then
                 // read fresh EDID for the selected stable display id, never another screen.
-                input = await remote.TurnOnAndSelectAsync(token,
+                await remote.PowerOnAsync(token, ct);
+                config.SamsungProgress = SamsungStage.PowerConfirmed;
+                input = await SamsungPreferences.ResolveInputAsync(options,
                     cancellationToken => DetectInputAsync(config.SamsungMonitorId, cancellationToken), ct);
+                await remote.SelectAsync(token, input, ct);
             }
             catch (TvControlException) when (remote.AuthorizationRejected)
             {
@@ -95,6 +106,7 @@ internal static class SamsungInputService
                 throw;
             }
             config.SamsungDetectedInput = input;
+            config.SamsungProgress = SamsungStage.InputConfirmed;
             if (migrate)
             {
                 try
@@ -103,7 +115,7 @@ internal static class SamsungInputService
                 }
                 catch (Exception ex) { AppLog.Write($"TV Samsung: migração pendente ({ex.GetType().Name})"); }
             }
-            AppLog.Write($"TV Samsung: ligada (powerOn); entrada HDMI {input} detectada no EDID e confirmada pela TV");
+            AppLog.Write($"evento=tv estado=confirmado entrada=HDMI{input} origem={(options.HdmiOverride > 0 ? "manual" : "EDID")}");
         }
         finally { Gate.Release(); }
     }

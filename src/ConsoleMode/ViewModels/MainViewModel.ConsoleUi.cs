@@ -257,6 +257,12 @@ public partial class MainViewModel
             "controllerlayout" => (LocalizationService.Get("ControllerLayoutCard"), ControllerLayoutOptions.Select(o => (o.Text, o.Value)), SelectedControllerLayout?.Value),
             "tvprovider" => (LocalizationService.Get("TvControlCard"), TvProviders.Select(o => (o.Text, o.Value)), SelectedTvProvider?.Value),
             "introstyle" => (LocalizationService.Get("IntroStyleCard"), IntroStyleOptions.Select(o => (o.Text, o.Value)), SelectedIntroStyle?.Value),
+            "samsungWake" when CanEditSamsung => (LocalizationService.Get("TvSamsungAttempts"),
+                Enumerable.Range(1, 5).Select(n => (n.ToString(), n.ToString())), SamsungWakeText),
+            "samsungWait" when CanEditSamsung => (LocalizationService.Get("TvSamsungWait"),
+                new[] { 0, 5, 10, 15, 20, 30, 45, 60 }.Select(n => (WaitText(n), n.ToString())), _samsungOptions.ConfirmationSeconds.ToString()),
+            "samsungInput" when CanEditSamsung => (LocalizationService.Get("TvSamsungOverride"),
+                Enumerable.Range(0, 5).Select(n => (InputText(n), n.ToString())), _samsungOptions.HdmiOverride.ToString()),
             "tvhdmi" => (LocalizationService.Get("TvHdmiCard"), TvHdmiInputs.Select(o => (o.Text, o.Value)), SelectedTvHdmiInput?.Value),
             "overlay" => (LocalizationService.Get("FpsOverlayCard"), FpsOverlayOptions.Select(o => (o.Text, o.Value)), SelectedFpsOverlay?.Value),
             "overlaysize" => (LocalizationService.Get("FpsOverlaySize"), FpsOverlaySizeOptions.Select(o => (o.Text, o.Value)), SelectedFpsOverlaySize?.Value),
@@ -292,6 +298,7 @@ public partial class MainViewModel
             case "controllerlayout": SelectedControllerLayout = ControllerLayoutOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedControllerLayout; break;
             case "tvprovider": SelectedTvProvider = TvProviders.FirstOrDefault(o => o.Value == item.Value) ?? SelectedTvProvider; break;
             case "introstyle": ChooseIntroStyle(item.Value); break;
+            case "samsungWake" or "samsungWait" or "samsungInput": PickSamsungOption(_pickerKey, item.Value); break;
             case "tvhdmi": SelectedTvHdmiInput = TvHdmiInputs.FirstOrDefault(o => o.Value == item.Value) ?? SelectedTvHdmiInput; break;
             case "overlay": SelectedFpsOverlay = FpsOverlayOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedFpsOverlay; break;
             case "overlaysize": SelectedFpsOverlaySize = FpsOverlaySizeOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedFpsOverlaySize; break;

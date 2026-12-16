@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Salve por TV Samsung as tentativas de despertar, o tempo de confirmação de energia e HDMI e a entrada HDMI opcional. Cancele testes e veja a última etapa confirmada. A descoberta pede uma escolha quando o endereço salvo deixa de corresponder. (PR pendente)
+
 - Alterne entre o menu completo da sessão e os ajustes rápidos com LB/RB, L1/R1 ou F2. Use a lista filtrada de janelas para voltar a um jogo em execução. A identidade da janela e o foco são verificados novamente antes de fechar o menu. (PR pendente)
 
 - Abra Biblioteca entre Início e Sessão para buscar jogos instalados do Steam, ordenar por atividade recente ou favoritos, adicionar um EXE ou importar um atalho .url do Steam ou Playnite. O Console Mode mantém o iniciador padrão e carrega apenas as capas locais da página atual. (PR pendente)

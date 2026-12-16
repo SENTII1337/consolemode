@@ -72,7 +72,8 @@ public sealed class SamsungDiscoveryTests
         Assert.Null(SamsungDiscovery.ChooseAutomatic(found, "192.168.1.60", "00:11:22:33:44:99"));
         Assert.Equal(found[1], SamsungDiscovery.ChooseAutomatic(found, "192.168.1.70", ""));
         Assert.Equal(found[0], SamsungDiscovery.ChooseAutomatic([found[0]], "", ""));
-        Assert.Equal(found[0], SamsungDiscovery.ChooseAutomatic([found[0]], "192.168.1.118", ""));
+        Assert.Null(SamsungDiscovery.ChooseAutomatic([found[0]], "192.168.1.118", ""));
+        Assert.Null(SamsungDiscovery.ChooseAutomatic([found[0]], "", "incomplete"));
         Assert.Null(SamsungDiscovery.ChooseAutomatic(found, "192.168.1.118", ""));
     }
 

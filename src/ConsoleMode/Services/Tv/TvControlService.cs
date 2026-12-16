@@ -30,7 +30,8 @@ public sealed class TvControlService
         var controller = Create(config.Provider) ?? throw new TvControlException(LocalizationService.Get("TvNotConfigured"));
         AppLog.Write($"TV: teste ({config.Provider})");
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeoutCts.CancelAfter(TestTimeout);
+        var wait = config.Provider == TvControlConfig.Samsung ? SamsungPreferences.For(config).ConfirmationSeconds : 0;
+        timeoutCts.CancelAfter(wait > 0 ? TimeSpan.FromSeconds(110 + 2 * wait) : TestTimeout);
         try
         {
             await controller.TurnOnAsync(config, PairingTimeout, timeoutCts.Token);
@@ -38,6 +39,11 @@ public sealed class TvControlService
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             throw new TvControlException(LocalizationService.Get("TvTestTimedOut"));
+        }
+        finally
+        {
+            if (config.Provider == TvControlConfig.Samsung)
+                AppLog.Write($"evento=tv etapa={config.SamsungProgress} envios={config.SamsungAttemptsSent} cancelada={ct.IsCancellationRequested}");
         }
     }
 

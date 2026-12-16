@@ -188,6 +188,10 @@ public sealed class AppConfig
     }
 }
 
+public sealed record SamsungTvOptions(int WakeAttempts = 1, int ConfirmationSeconds = 0, int HdmiOverride = 0);
+
+public enum SamsungStage { None, WakeSent, Identified, RemoteReady, PowerConfirmed, InputConfirmed }
+
 public sealed class TvControlConfig
 {
     public const string None = "none";
@@ -200,6 +204,10 @@ public sealed class TvControlConfig
     /// <summary>Opaque Samsung identity used to recover the TV after DHCP/interface changes.</summary>
     public string SamsungDeviceId { get; set; } = "";
 
+    /// <summary>Per device, keyed by a hash of the stable TV identity. Zero means automatic.</summary>
+    public Dictionary<string, SamsungTvOptions> SamsungProfiles { get; set; } = new();
+    [JsonIgnore] public SamsungStage SamsungProgress { get; set; }
+    [JsonIgnore] public int SamsungAttemptsSent { get; set; }
     [JsonIgnore] public string SamsungMonitorId { get; set; } = "";
     [JsonIgnore] public int? SamsungDetectedInput { get; set; }
     [JsonIgnore] public bool SamsungConnectionUpdated { get; set; }

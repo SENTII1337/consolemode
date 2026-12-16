@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Save wake attempts, power and HDMI confirmation timeouts and an optional HDMI input for each Samsung TV. Cancel tests and see the last confirmed step. Discovery requires a choice when a saved address no longer matches. (PR pending)
+
 - Switch between the full session menu and Quick settings with LB/RB, L1/R1 or F2. Use the filtered window list to return to a running game. Window identity and focus are checked again before the menu closes. (PR pending)
 
 - Open Library between Home and Session to search installed Steam titles, sort by recent play or favorites, add an EXE or import a Steam or Playnite .url shortcut. Console Mode keeps your default launcher and loads only the current page’s covers from the PC. (PR pending)

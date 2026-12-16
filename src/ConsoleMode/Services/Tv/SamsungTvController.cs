@@ -10,27 +10,48 @@ namespace ConsoleMode.Services.Tv;
 public sealed class SamsungTvController : ITvController
 {
     private readonly Func<byte[], CancellationToken, Task> _send;
+    private readonly Func<TimeSpan, CancellationToken, Task> _delay;
     private readonly Func<TvControlConfig, TimeSpan, CancellationToken, Task>? _select;
 
     public SamsungTvController() : this(WakeOnLan.SendAsync) { }
 
     public SamsungTvController(Func<byte[], CancellationToken, Task> send,
-        Func<TvControlConfig, TimeSpan, CancellationToken, Task>? select = null)
+        Func<TvControlConfig, TimeSpan, CancellationToken, Task>? select = null,
+        Func<TimeSpan, CancellationToken, Task>? delay = null)
     {
         _send = send;
+        _delay = delay ?? Task.Delay;
         _select = select;
     }
 
     public async Task TurnOnAsync(TvControlConfig config, TimeSpan approvalTimeout, CancellationToken ct)
     {
+        config.SamsungProgress = SamsungStage.None;
+        config.SamsungAttemptsSent = 0;
+        config.SamsungDetectedInput = null;
+        config.SamsungConnectionUpdated = false;
         ct.ThrowIfCancellationRequested();
         if (!WakeOnLan.TryParseMac(config.MacAddress, out var mac)
             || mac.All(b => b == 0) || (mac[0] & 1) != 0)
             throw new TvControlException(LocalizationService.Get("TvSamsungMacInvalid"));
 
-        config.SamsungDetectedInput = null;
-        config.SamsungConnectionUpdated = false;
-        await _send(mac, ct);
+        // One attempt preserves the original 3 bursts on UDP 7 and 9.
+        // Never repeat pairing or the HDMI setter because a WoL packet was lost.
+        var attempts = SamsungPreferences.For(config).WakeAttempts;
+        for (var attempt = 1; attempt <= attempts; attempt++)
+        {
+            if (attempt > 1) await _delay(TimeSpan.FromMilliseconds(800), ct);
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                await _send(mac, ct);
+                config.SamsungAttemptsSent++;
+                config.SamsungProgress = SamsungStage.WakeSent;
+            }
+            catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException
+                && (attempt < attempts || config.SamsungAttemptsSent > 0)) { }
+        }
+        ct.ThrowIfCancellationRequested();
         if (!string.IsNullOrWhiteSpace(config.SamsungHost) && _select is not null)
             await _select(config, approvalTimeout, ct);
     }

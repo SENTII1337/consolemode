@@ -64,12 +64,13 @@ public static class SamsungDiscovery
     {
         if (!string.IsNullOrWhiteSpace(deviceId)) return SamsungRecovery.FindMatch(found, mac, deviceId);
         var knownMac = NormalizeMac(mac);
+        if (knownMac.Length == 0 && !string.IsNullOrWhiteSpace(mac)) return null;
         var matches = knownMac.Length > 0
             ? found.Where(tv => tv.MacAddress == knownMac).ToArray()
             : !string.IsNullOrWhiteSpace(host)
                 ? found.Where(tv => tv.Host == host.Trim()).ToArray()
                 : found.ToArray();
-        if (knownMac.Length == 0 && matches.Length == 0 && found.Count == 1) return found[0];
+        // A saved IP without a MAC is not consent to switch to the only other TV.
         return matches.Length == 1 ? matches[0] : null;
     }
 

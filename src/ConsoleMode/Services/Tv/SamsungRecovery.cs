@@ -59,11 +59,13 @@ public static class SamsungRecovery
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }
     }
 
-    public static string TokenFileName(string mac, string deviceId)
+    public static string TokenFileName(string mac, string deviceId) => $"samsung-device-{Identity(mac, deviceId)}.token";
+
+    internal static string Identity(string mac, string deviceId)
     {
         var id = deviceId.Trim();
         var key = id.Length > 0 ? $"id:{id}" : $"mac:{SamsungDiscovery.NormalizeMac(mac)}";
-        return $"samsung-device-{Hash(key)}.token";
+        return Hash(key);
     }
 
     public static IReadOnlyList<string> TokenCandidates(string oldHost, string newHost,

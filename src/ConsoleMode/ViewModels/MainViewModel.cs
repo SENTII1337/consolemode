@@ -92,7 +92,7 @@ public partial class MainViewModel : ObservableObject
     public bool ShowActiveSession => IsConsoleActive && !IsNativeConsoleMenu;
     public bool IsIdle => !IsConsoleActive || IsNativeConsoleMenu;
     private bool CanPrepareDisplay => DisplayPreferences.CanPrepare(FocusRow?.Monitor, IsTvEnabled);
-    public bool CanStart => HasMonitors && CanPrepareDisplay && !IsLoading && !IsStarting && !IsRestoring
+    public bool CanStart => HasMonitors && CanPrepareDisplay && CanDiscoverSamsungTv && !IsLoading && !IsStarting && !IsRestoring
         && (!IsConsoleActive || IsNativeConsoleMenu && Engine.State.FullscreenMode == ConsoleMenuSession.Mode
             && !Engine.LibraryBusy && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
     public bool ShowTiles => HasMonitors && IsIdle;
@@ -150,6 +150,8 @@ public partial class MainViewModel : ObservableObject
 
     private void NotifyStartState()
     {
+        OnPropertyChanged(nameof(CanEditSamsung));
+        OnPropertyChanged(nameof(CanCancelTv));
         OnPropertyChanged(nameof(CanEmergencyRestore));
         OnPropertyChanged(nameof(ShowRecoveryAction));
         OnPropertyChanged(nameof(CanManageRtss));
@@ -214,6 +216,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(FocusModeDescription));
         OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(InstallKindText));
+        RefreshSamsungOptions();
         OnPropertyChanged(nameof(UpdateActionText));
         if (IsConsoleActive) ActiveDescText = DescribeActive(_loadedConfig);
         if (IsStatusOpen) IsStatusOpen = false;
@@ -813,7 +816,7 @@ public partial class MainViewModel : ObservableObject
         token.ThrowIfCancellationRequested();
         if (IsUpdating || IsLoading) return;
         if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(token); return; }
-        if (IsConsoleActive || IsDiscoveringSamsungTv || IsSetupWizardOpen) return;
+        if (IsConsoleActive || !CanDiscoverSamsungTv || IsSetupWizardOpen) return;
         if (!CanPrepareDisplay)
         {
             SetStatus(LocalizationService.Get(FocusRow?.Monitor.IsSavedOnly == true
