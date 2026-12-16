@@ -1,5 +1,38 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## 16.12.2026 — audyt i plan sesji sterowanych padem
+
+Punkt odniesienia to czysty lokalny fork SENTII1337/consolemode, commit
+`84a2f3f`, gałąź robocza `feat/controller-library-and-safe-sessions`.
+Kod ma wersję 1.7.3, a 1.7.2 to publiczne wydanie opisane w README. WinUI 3
+i .NET 8 obsługują Windows 10 i 11 (minimum projektu 17763). Na Windows x64
+przed zmianami przeszło 1667 testów. Kompilacja Release na SDK 9.0.321
+zakończyła się bez błędów ze 167 ostrzeżeniami. Wersja zainstalowana i jej
+ustawienia pozostają oddzielone od prób.
+
+Już działają kolejka operacji i współdzielone odtwarzanie, atomowy dziennik
+sprzed wybudzania HDMI, osobne kopie HDR, VRR, RTSS, RDR2 i powiadomień,
+rozpoznawanie monitorów po zmianie numeracji oraz ponawianie z zasobnika.
+Są też parowanie Tizen z DPAPI i odzyskiwanie po zmianie IP, Android TV,
+menu sesji z regulacją obrazu i audio, przełączaniem okien i baterią, powrót
+do gry, profile Steam i obserwowanych programów, kontrola konfliktów
+skrótów, oszczędzanie zasobów, raport do schowka oraz siedem języków.
+Poniższy plan dotyczy braków. Każdy etap obejmuje testy niezależnej logiki,
+kompilację Windows i przegląd zmian.
+
+| Etap | Miejsca zmian | Kryterium odbioru |
+| --- | --- | --- |
+| P0. Przerwanie i odzyskiwanie | SessionOperations, ConsoleEngine, MainViewModel, TvControlService, MainWindow | Stop przerywa start i potwierdzanie, nie uruchamia kolejnej aplikacji i współdzieli jeden powrót. Pozostaje dostępna ścieżka ratunkowa także po wznowieniu lub utracie ekranu. Nieudana próba nie kasuje kopii. |
+| P0. Własność zmian i diagnostyka | AudioService, SessionJournal, AppLog, DiagnosticsReport | Zachować rozpoznawalne ręczne zmiany, nie nadpisywać brakujących danych. Etapy i błędy są widoczne w ograniczonym lokalnym dzienniku i raporcie po usunięciu sekretów. |
+| P1. Biblioteka | SteamMetadata, LaunchService, ConsoleHomeView, MainViewModel, AppConfig | Skan na żądanie, bez duplikatów po przeniesieniu i z obsługą odinstalowania. Kafelki działają też bez grafiki. Wyszukiwanie, ulubione, sortowanie i uruchamianie zachowują oba dotychczasowe sposoby startu. |
+| P1. Menu w grze | SessionMenuWindow, MainViewModel.SessionMenu, GameResumeService | Szybki dostęp do obsługiwanych ustawień i działających okien. Weryfikacja celu, powrót padem i Esc bez usypiania gry. |
+| P1. TV | TvControlConfig, Services/Tv, MainViewModel.Tv | Ograniczone próby i czas oczekiwania, ręczne HDMI przypisane do TV. Brak podmiany urządzenia po DHCP. Czuwanie tylko za zgodą i przy potwierdzonym wsparciu. |
+| P1. Profile | GameProfiles, ConsoleEngine.GameProfiles, MonitorService, menu sesji | Dziedziczenie i reset, bezpieczne argumenty, potwierdzanie z wycofaniem i rozróżnianie częstotliwości w granicach danych sterownika. Zachowanie zgodności RDR2. |
+| P2. Sterowanie, historia i pomiary | ControllerInput, MainViewModel, docs/PERFORMANCE.md | Wiarygodność odczytów, usuwalna historia lokalna za zgodą. Pomiar powtarzalnego obciążenia i kosztów biblioteki bez skanowania w zasobniku. |
+| Weryfikacja | Resources, README, docs/GUIDE, docs/TESTING.md, oba changelogi, build/Publish-ConsoleMode.ps1 | Siedem zgodnych katalogów i poradników, komplet testów i lokalne paczki. Osobna lista prób sprzętowych 1080p/240 Hz ↔ Q77D 4K/120 Hz, HDR, audio, wznowienie i pady. Bez publikowania i zmiany wersji. |
+
+## Poprzednie etapy
+
 Stan na 12.12.2026. Punktem wyjścia jest lokalny commit `635d0a1` z gałęzi
 `feat/samsung-tizen-v1.7.1`. Zmiany powstają na `fix/session-recovery-and-efficiency`.
 Kod forka jest nowszy niż część wpisów w `docs/PRD.md`. Przed kolejną zmianą
