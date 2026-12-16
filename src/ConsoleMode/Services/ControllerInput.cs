@@ -285,11 +285,8 @@ public sealed class ControllerInput : IDisposable
 
     private static void ReadGamepads(bool[] held, StringBuilder? diag, HashSet<Gamepad> invalidGamepads, SampleWorkspace workspace)
     {
-        var pads = Gamepad.Gamepads;
-        workspace.NewDevice |= pads.Count > workspace.Gamepads;
-        workspace.Gamepads = pads.Count;
         var index = 0;
-        foreach (var pad in pads)
+        foreach (var pad in Gamepad.Gamepads)
         {
             index++;
             if (invalidGamepads.Contains(pad))
@@ -323,6 +320,9 @@ public sealed class ControllerInput : IDisposable
                 diag?.AppendLine($"WGI {index} · {LocalizationService.Get("ControllerInvalidRead")} ({ex.GetType().Name})");
             }
         }
+        // Count the devices we actually visited, without extra WinRT calls on every tick.
+        workspace.NewDevice |= index > workspace.Gamepads;
+        workspace.Gamepads = index;
     }
 
     private static readonly Dictionary<string, int> NoisyStreaks = [];
