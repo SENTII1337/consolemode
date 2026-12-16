@@ -42,7 +42,7 @@ public static class ShortcutService
             Marshal.FinalReleaseComObject(shell);
         }
 
-        AppLog.Write($"Atalho criado: {path}");
+        AppLog.Write("evento=atalho acao=criar resultado=sucesso");
         return path;
     }
 }

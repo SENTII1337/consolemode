@@ -27,6 +27,23 @@ public sealed class DiagnosticsPrivacyTests
     public void Protects_TV_and_authorization_values_without_losing_adjacent_fields(string input, string expected) =>
         Assert.Equal(expected, DiagnosticsReport.Redact(input));
 
+    [Theory]
+    [InlineData(@"C:\Users\O'Brien\Desktop\Project secret\private.exe", @"C:\Users\…\Desktop\[redacted]")]
+    [InlineData(@"D:\Users\Zofia\OneDrive - Business\Docs\private.docx", @"D:\Users\…\OneDrive\[redacted]")]
+    [InlineData(@"C:/Users/test/Downloads/personal file", @"C:/Users/…/Downloads/[redacted]")]
+    [InlineData(@"C:\Users\O'Brien\AppData\Local\Steam", @"C:\Users\…\AppData\Local\Steam")]
+    [InlineData(@"Aplicativo personalizado: adicionado D:\Private project\game.exe", "Aplicativo personalizado: adicionado [redacted]")]
+    [InlineData(@"Aplicativo personalizado: removido \\server\alice\file.exe", "Aplicativo personalizado: removido [redacted]")]
+    [InlineData(@"Start: aplicativo personalizado E:\Secret\app.exe, acompanhando o processo app", "Start: aplicativo personalizado [redacted]")]
+    [InlineData(@"Atalho criado: E:\My folder\app.lnk", "Atalho criado: [redacted]")]
+    [InlineData(@"Início: ícone de ""D:\My app\game.exe"": error", "Início: ícone de [redacted]")]
+    [InlineData("Atalho criado: -----BEGIN PRIVATE KEY-----\nbody", "Atalho criado: [redacted]")]
+    public void Hides_personal_subfolders_and_legacy_custom_program_paths(string value, string expected)
+    {
+        Assert.Equal(expected, DiagnosticsReport.Redact(value));
+        Assert.Equal(expected, DiagnosticsReport.Redact(expected));
+    }
+
     [Fact]
     public void Normal_startup_events_pass_through_without_rebuilding_the_line()
     {

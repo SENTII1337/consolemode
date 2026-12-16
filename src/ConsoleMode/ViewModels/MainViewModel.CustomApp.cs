@@ -120,7 +120,7 @@ public partial class MainViewModel
         _customAppId = app.Id;
         ShowSelectedCustomApp();
         RebuildLaunchOptions(CustomApp.EntryMode(app.Id));
-        AppLog.Write($"Aplicativo personalizado: adicionado {path}");
+        AppLog.Write("evento=aplicativo_personalizado acao=adicionar");
         SettingChanged();
     }
 
@@ -153,7 +153,7 @@ public partial class MainViewModel
             ShowSelectedCustomApp();
         }
         RebuildLaunchOptions(wasLauncher ? "bigPicture" : null);
-        AppLog.Write($"Aplicativo personalizado: removido {app.Path}");
+        AppLog.Write("evento=aplicativo_personalizado acao=remover");
         SettingChanged();
     }
 

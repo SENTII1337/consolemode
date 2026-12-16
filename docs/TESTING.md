@@ -19,7 +19,7 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 - [ ] Definir alto-falantes e um fone de comunicação no PC. Entrar na TV com áudio HDMI. Alterar só a saída de comunicação no Windows, sem desconectar o HDMI. Sair da sessão e verificar cada função. Repetir com perfil e após recuperação.
 - [ ] Desconectar o HDMI durante a sessão. A troca automática do Windows não deve ser interpretada como escolha manual. Verificar os padrões originais e a cópia pendente se faltar uma saída.
-- [ ] Em Sistema, copiar e salvar dois relatórios após eventos diferentes. Cancelar o seletor e conferir o log e o TXT com dados de teste. Verificar a ausência de tokens e do nome de usuário em caminhos do perfil.
+- [ ] Em Sistema, copiar e salvar dois relatórios após eventos diferentes. Cancelar o seletor e conferir o log e o TXT com dados de teste. Verificar a ausência de tokens e do nome de usuário em caminhos do perfil. Incluir nomes fictícios com apóstrofo e registros antigos de aplicativos personalizados, atalhos, arquivos da área de trabalho e pastas do OneDrive empresarial.
 
 ## Biblioteca de jogos
 

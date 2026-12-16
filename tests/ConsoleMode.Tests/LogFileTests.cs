@@ -14,7 +14,7 @@ public sealed class LogFileTests : IDisposable
         LogFile.Append(PathName, @"C:\Users\PrivateUser\Desktop\app.exe token=not-for-disk" +
             "\r\nAuthorization: Bearer confidential\r\n-----BEGIN PRIVATE KEY-----\nsecret-body\n-----END PRIVATE KEY-----");
         var stored = File.ReadAllText(PathName);
-        foreach (var secret in new[] { "PrivateUser", "not-for-disk", "confidential", "secret-body" })
+        foreach (var secret in new[] { "PrivateUser", "app.exe", "not-for-disk", "confidential", "secret-body" })
             Assert.DoesNotContain(secret, stored);
         Assert.Contains("redacted", stored);
     }

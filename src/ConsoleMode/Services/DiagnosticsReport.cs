@@ -117,7 +117,11 @@ public static class DiagnosticsReport
     // Build a matching automaton only when its required literal occurs.
     private static Lazy<Regex> Pattern(string text, RegexOptions extra = RegexOptions.None) =>
         new(() => new Regex(text, MatchOptions | extra));
-    private static readonly Lazy<Regex> UserPath = Pattern(@"\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n""']+");
+    private static readonly Lazy<Regex> UserPath = Pattern(@"\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n""]+");
+    private static readonly Lazy<Regex> PersonalFile = Pattern(
+        @"(\b[a-z]:[\\/]+(?:users|documents and settings)[\\/]+…[\\/]+(?:desktop|documents|downloads|pictures|music|videos|saved games|onedrive))(?: - [^\\/\r\n""]+)?([\\/]+)[^\r\n""]+");
+    private static readonly Lazy<Regex> LegacyApp = Pattern(
+        @"((?:Aplicativo personalizado: (?:adicionado|removido)|Start: aplicativo personalizado|Atalho criado:|Início: ícone de) )[^\r\n]+");
     private static readonly Lazy<Regex> Pem = Pattern(@"-----BEGIN [A-Z0-9 -]+-----.*?(-----END [A-Z0-9 -]+-----|\z)", RegexOptions.Singleline);
     private static readonly Lazy<Regex> PemEnd = Pattern(@"-----END [A-Z0-9 -]+-----");
     private static readonly Lazy<Regex> Dpapi = Pattern(SecretPrefix + @"[A-Za-z0-9+/=]+");
@@ -135,19 +139,23 @@ public static class DiagnosticsReport
     public static string Redact(string text)
     {
         bool Has(string marker) => text.Contains(marker, StringComparison.OrdinalIgnoreCase);
-        if (Has("Startup: exe=")) text = LegacyArguments.Value.Replace(text, "$1[redacted]");
-        if (Has("Janelas: ")) text = LegacyWindowTitle.Value.Replace(text, "$1[redacted]");
         if (Has("-----BEGIN ")) text = Pem.Value.Replace(text, "[redacted key]");
         // A log tail may start partway through a key, without its BEGIN marker.
         if (Has("-----END ") && PemEnd.Value.Match(text) is { Success: true } end)
             text = "[redacted key]" + text[(end.Index + end.Length)..];
+        if (Has("Startup: exe=")) text = LegacyArguments.Value.Replace(text, "$1[redacted]");
+        if (Has("Janelas: ")) text = LegacyWindowTitle.Value.Replace(text, "$1[redacted]");
+        if (Has("aplicativo personalizado") || Has("Atalho criado:") || Has("Início: ícone de"))
+            text = LegacyApp.Value.Replace(text, "$1[redacted]");
         if (Has(SecretPrefix)) text = Dpapi.Value.Replace(text, SecretPrefix + "[redacted]");
         var auth = Has("authorization");
         if (auth) text = Authorization.Value.Replace(text, "$1[redacted]");
         // Invariant regex case folding also accepts the Kelvin sign for K.
         if (auth || Has("token") || Has("passw") || Has("secret") || Has("key") || text.Contains('\u212A'))
             text = NamedSecret.Value.Replace(text, RedactValue);
-        return Has("users") || Has("documents and settings") ? UserPath.Value.Replace(text, "$1…") : text;
+        if (!Has("users") && !Has("documents and settings")) return text;
+        text = UserPath.Value.Replace(text, "$1…");
+        return text.Contains('…') ? PersonalFile.Value.Replace(text, "$1$2[redacted]") : text;
 
         static string RedactValue(Match match)
         {

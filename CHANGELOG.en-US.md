@@ -34,7 +34,7 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 - Open Library between Home and Session to search installed Steam titles, sort by recent play or favorites, add an EXE or import a Steam or Playnite .url shortcut. Console Mode keeps your default launcher and loads local covers as you browse. It reuses up to 12 images until you refresh or leave the library. (PR pending)
 
-- The session tracks each Windows audio role and keeps outside changes when both outputs are still present. New log entries redact user names and credentials before writing to disk. Save a fresh diagnostic report as a text file from System. (PR pending)
+- The session tracks each Windows audio role and keeps outside changes when both outputs are still present. New log entries redact user names, credentials and personal files before writing to disk. Reports also hide custom app paths in older logs. Save a fresh diagnostic report as a text file from System. (PR pending)
 
 - Cancel preparation from the window, tray or configured controller shortcut. Ctrl+Alt+Shift+R requests recovery while a session or a backup is pending. After resume or a display change, the menu can offer recovery on a remaining screen. Steam and Playnite exits before the first window now have a grace period. (PR pending)
 

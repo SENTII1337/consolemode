@@ -104,7 +104,7 @@ public sealed partial class ConsoleEngine
                 break;
             case CustomApp.Mode:
                 State.CustomAppWatchName = CustomApp.WatchedProcess(config.CustomAppPath, config.CustomAppWatchProcess);
-                AppLog.Write($"Start: aplicativo personalizado {CustomApp.CleanPath(config.CustomAppPath)}, acompanhando o processo {State.CustomAppWatchName}");
+                AppLog.Write("evento=aplicativo_personalizado acao=iniciar");
                 var started = DateTime.UtcNow.ToFileTimeUtc();
                 State.CustomAppLaunchPid = Launch.StartCustomApp(config.CustomAppPath, config.CustomAppArguments);
                 ReleaseCustomWatch();

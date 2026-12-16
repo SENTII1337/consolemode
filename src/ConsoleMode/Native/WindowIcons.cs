@@ -42,7 +42,7 @@ public static class WindowIcons
         }
         catch (Exception ex)
         {
-            AppLog.Write($"Início: ícone de \"{appUserModelId ?? exePath}\": {ex.Message}");
+            AppLog.Write($"Início: ícone indisponível ({ex.GetType().Name})");
             return null;
         }
     }
