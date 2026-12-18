@@ -4,9 +4,13 @@ Details, die nicht ins [README](../README.de-DE.md) passen.
 
 [English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · Deutsch · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md) · [Polski](GUIDE.pl-PL.md)
 
-## Einrichtung prüfen und Controller-Tastenkombinationen
+## Startseite und Controller-Tastenkombinationen
 
-Die Startseite zeigt deine zugewiesenen Controller-Tastenkombinationen; wähle eine Karte zum Bearbeiten. Einrichtung prüfen liest den aktuellen Windows-Bildschirm, den gewählten Sitzungsmodus, den erkannten Samsung-HDMI-Eingang und bei aktivierter Synchronisierung die RDR2-Bilddatei. Prüfe Aufwecken und Eingangswahl mit dem Verbindungstest unter System → TV.
+Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmprüfungen. **…** öffnet die Sitzungseinstellungen. Den Verbindungstest unter **System → Fernseher** startest du bei Bedarf selbst. Wähle eine Karte aus, um die angezeigte Tastenkombination zu bearbeiten.
+
+In neuen Profilen gilt die Kombination nur während der Sitzung. Nach einem Update wird sie bei unbelegtem Menü einmal angeboten. Eigene Belegungen bleiben erhalten. Unter **System → Controller** kannst du sie ändern oder entfernen. Konflikte werden angezeigt. **Select + X / Create + □** öffnet standardmäßig die Aufgabenansicht.
+
+Deaktiviere nach dem Update **Sitzungsmenü außerhalb des Konsolenmodus**, wenn du das Kürzel nur in Sitzungen verwenden möchtest. Ist PS oder Xbox Guide als Home-Taste belegt, wähle **Aktion der Home-Taste → Konsolensitzung starten**. So startest du die Sitzung vom Desktop aus und die Taste bleibt beim Spielen für Steam frei.
 
 Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode in den Vordergrund oder starte die Sitzung erneut über den Infobereich oder den Controller. Die App prüft die leere Liste erneut und behält die Auswahl des Fernsehers bei. In den Einstellungen kannst du die gesamte Liste aktualisieren.
 
@@ -29,15 +33,15 @@ Die Aufzeichnung ist zunächst aus. Aktiviere sie unter **Bibliothek → Spielve
 
 ### Schnelleinstellungen und Wiederherstellung
 
-- Im Sitzungsmenü öffnest du die **Schnelleinstellungen** mit **LB / RB**, **L1 / R1** oder **F2**. Je nach Gerät erscheinen Audioausgang, Lautstärke, HDR, Auflösung, Bildwiederholrate, FPS-Limit und Akkustand. Wähle ein erkanntes laufendes Spiel, um zu seinem Fenster zu wechseln. Die vollständige Ansicht zeigt weitere Fenster. **B / ○** oder **Esc** führt eine Ebene zurück. Der Spielprozess muss noch laufen.
+- **LB / RB**, **L1 / R1** oder **F2** wechseln zwischen Schnelleinstellungen und vollständigem Sitzungsmenü. Die Fenster findest du im vollständigen Menü. Über das Zahnrad der Bibliothekskachel bearbeitest du das Spielprofil.
 - Drücke im Controllertest eine Taste, um das aktive Gerät zu erkennen. Prüfe Konflikte der Tastenkombinationen. Akkustand und Verbindungsart sind teils unbekannt. Lass nach dem erneuten Verbinden die Tasten los, bevor du eine Kombination verwendest.
 - Unter **System → Optionale Extras** wählst du mit **Energiesparplan für die Sitzung** vorübergehend einen vorhandenen Windows-Plan. Diese experimentelle Funktion ist standardmäßig aus. Spätere manuelle Änderungen am Plan oder am RTSS-Limit bleiben erhalten.
 - **B / ○** oder **Esc** bricht die Vorbereitung ab. Nutze im Notfall **Strg+Alt+Umschalt+R**. Ist die Kombination belegt, wähle **Konfiguration wiederherstellen** im Infobereich. Verbinde fehlende Bildschirme wieder und versuche es erneut. Wähle unter **System → Tastenkombination, Hilfe und Daten** den Eintrag **Diagnose als Textdatei speichern**. Der lokale Bericht enthält bis zu 50 Protokollzeilen. Erkannte Zugangsdaten und Windows-Profilnamen in Pfaden werden ausgeblendet. Prüfe ihn vor der Weitergabe.
 
 ## Erst das Menü öffnen, dann auf dem Fernseher spielen
 
-1. Weise unter **System → Controller** die PS- / Xbox-Taste als Tastenkombination zum Öffnen von Console Mode zu. Wähle **Aktion der Home-Taste → Menü von Console Mode öffnen** und aktiviere für einen einfachen Druck **Kurzer Druck auf die PS- / Xbox-Taste**.
-2. Vor einer Sitzung öffnet die Taste Home von Console Mode im **Vollbild auf dem PC**; während einer TV-Sitzung erscheint das Vollbildmenü auf dem Fernseher. Falls Steam die Taste abfängt, deaktiviere **Steam → Einstellungen → Controller → Guide button focuses Steam**.
+1. Für die Startseite im Vollbild kannst du unter **System → Controller** eine eigene Kombination zuweisen und **Menü von Console Mode öffnen** als Aktion der Home-Taste wählen.
+2. Standardmäßig bleibt PS / Xbox Guide während des Spiels für Steam frei. Wenn du die Taste zuweist, kann **Guide button focuses Steam** gleichzeitig Steam öffnen. Wähle bei Konflikten eine andere Kombination.
 3. Wähle auf Home **Menü von Console Mode** als Launcher und drücke **Jetzt spielen**. Die App bereitet den Fernseher vor und verschiebt ihr eigenes Menü im Vollbild dorthin, ohne einen externen Launcher zu öffnen.
 4. Wähle Steam Big Picture, Playnite, Xbox oder eine eigene App und drücke **Ausgewählten Launcher öffnen**. Nach dem Schließen von Big Picture, Playnite oder der beobachteten App erscheint wieder das Console-Mode-Menü auf dem Fernseher; die Sitzung bleibt aktiv.
 
@@ -47,13 +51,13 @@ Wenn die Home-Aktion das Menü anzeigen soll und die Tastenkombination eingerich
 
 ## RDR2 auf dem Fernseher und zurück zum Spiel
 
-Aktiviere **System → Spielbildschirm → RDR2-Bild an den Spielbildschirm anpassen**, um Bildgröße und Bildwiederholrate vor dem Öffnen des Launchers anzupassen. Die Option ist standardmäßig aus. Schließe RDR2 vor dem Sitzungsstart. Die Videoeinstellungen des Monitors werden gespeichert und bei der Rückkehr zum PC wiederhergestellt, bei Bedarf erst nach dem Schließen des Spiels. Grafikqualität, DLSS und Renderer bleiben erhalten.
+Nach Bestätigung des Bildschirms durch Windows passt Console Mode vor dem Launcher-Start Auflösung und Bildwiederholrate in einer vorhandenen, gültigen `system.xml` von RDR2 automatisch an. Das gilt auch beim späteren Spielstart aus Big Picture. Grafikqualität, Renderer und Fenstermodus bleiben erhalten. Bei fehlender oder unlesbarer Datei oder laufendem Spiel startet die Sitzung ohne Anpassung.
 
-PS / Xbox öffnet während des Spiels weiterhin Console Mode. **Zurück zum Spiel** oder **B / ○ / Esc** auf der obersten Home-Ebene blendet das Menü aus und gibt dem Spiel den Fokus zurück, ohne die TV-Sitzung zu beenden. Zurück schließt zuerst offene Untermenüs. Für DualSense in RDR2 nutze Steam Input mit einem **Gamepad**-Layout; die Navigation in Console Mode ersetzt die Controller-Einrichtung im Spiel nicht.
+Halte **Create + △** oder **View/Select + Y** **1 Sekunde** lang, um das kleine Menü zu öffnen. Lass los und wiederhole die Kombination zum Schließen. **○ / B / Esc** geht eine Ebene zurück und auf der obersten Ebene zum vorherigen Spielfenster, sofern es noch besteht. Die Sitzung läuft weiter.
 
-Gibt das Spielprofil von RDR2 eine Auflösung oder Bildwiederholrate vor, entferne diese Vorgabe oder passe sie vor dem Aktivieren der Synchronisierung an den Spielbildschirm an. Vorgaben für HDR, FPS und Audio können bleiben.
+Die ursprünglichen Werte werden vor dem Schreiben gesichert. Bei Rückkehr oder Wiederherstellung werden nur Felder zurückgesetzt, die noch den übernommenen Wert enthalten. Läuft das Spiel, wartet die Wiederherstellung auch nach einem Neustart auf dessen Ende. Ein Spielprofil kann den Modus später ändern.
 
-Damit PS / Xbox Console Mode öffnet, deaktiviere **Guide button focuses Steam** und **Enable Guide Button Chord Layout** in den Controller-Einstellungen von Steam. Lass **Steam Input für RDR2 aktiviert**, mit dem Gamepad-Layout; diese Guide-Optionen sind von der Controller-Unterstützung im Spiel getrennt.
+Auch das Spiel oder Steam kann die Eingaben empfangen. Bei erkanntem Steam-Overlay im Vordergrund bleibt das Menü geschlossen. Exklusive Eingabe, Pause und Sichtbarkeit im exklusiven Vollbild sind nicht garantiert. Probiere den randlosen Modus oder eine andere Kombination.
 
 Das separate englischsprachige [Toggle-UAC.bat](../build/Toggle-UAC.bat) bleibt ein manuelles Werkzeug mit **Disable UAC**, **Enable UAC** und **Exit**. Es benötigt Administratorrechte und ändert `EnableLUA` für ganz Windows; das Ausschalten verringert den Schutz und erfordert einen manuellen Windows-Neustart. Die optionalen Installereinstellungen verwenden einen eigenen Helfer nur nach ausdrücklicher Auswahl.
 
@@ -84,11 +88,11 @@ Du kannst auch jederzeit über den Infobereich wiederherstellen (*Konfiguration 
 
 Bei der schwarzen Abdeckung prüft die App die Bildschirmanordnung nach der Änderung von Auflösung und HDR erneut. Wenn ein schwarzes Fenster den Spielbildschirm verdecken könnte oder Windows es nicht erstellen kann, bricht Console Mode den Start ab und versucht, den Desktop wiederherzustellen.
 
-Das Sitzungsmenü bietet zwei Wege hinaus. **Zurück zum PC** beendet die Sitzung und setzt Bildschirme, Auflösung, HDR, Ton und die FPS-Begrenzung auf den vorherigen Stand zurück; die App bleibt im Infobereich. **Console Mode beenden** macht dasselbe und schließt danach die App, sodass die Controller-Tastenkombinationen nicht mehr reagieren, bis du sie wieder öffnest. Beim ersten Öffnen bietet das Menü eine Führung an, die jede Option erklärt. Um sie später anzusehen, drücke im Menü **Y** (△ bei PlayStation) oder **F1**, oder verwende **System → App → Führung durch das Sitzungsmenü**.
+Im vollständigen Menü stellt **Zurück zum PC** den Desktop wieder her. **Console Mode beenden** schließt zusätzlich die App. **Y / △** oder **F1** öffnet die Einführung.
 
 Wenn der Fernseher **während einer Sitzung** getrennt wird, öffne das Menü auf dem verbleibenden Bildschirm und kehre zum PC zurück. Schließe für Auflösung und HDR den Spielbildschirm wieder an und öffne das Menü erneut.
 
-Das Menü funktioniert auch **außerhalb des Konsolenmodus**, um den PC vom Sofa aus zu bedienen, ohne etwas zu starten: Solange Console Mode geöffnet ist (auch nur im Infobereich), öffnen es die Menü-Tastenkombination, das Symbol im Infobereich oder `consolemode://menu` auf dem Spielbildschirm, wenn er eingeschaltet ist, sonst auf dem Hauptbildschirm. Dort kannst du Fenster wechseln, Lautstärke, Auflösung, Audioausgabe und HDR ändern, ControlFS und JoyChromium öffnen, den Mauszeiger ausblenden und die Maus mit dem Controller steuern. Was du änderst, bleibt so, bis du es wieder änderst, denn es gibt keine Sitzung zum Rückgängigmachen; FPS-Begrenzung und FPS-Anzeige erscheinen nur in einer Sitzung. Stört die Tastenkombination in einem Spiel, schalte **System → Controller → Sitzungsmenü außerhalb des Konsolenmodus** aus (über den Infobereich öffnet sich das Menü weiterhin).
+Außerhalb einer Sitzung kannst du die Tastenkombination unter **System → Controller** aktivieren oder das Menü über den Infobereich oder `consolemode://menu` öffnen. Die Vorschau erscheint auf dem aktiven Spielbildschirm oder dem Hauptbildschirm. Bild- und Tonänderungen bleiben erhalten. FPS-Optionen erfordern eine Sitzung.
 
 Bei der Rückkehr zum integrierten Menü von Console Mode prüft die App die aktuelle Position des Spielbildschirms. Ist der Fernseher nicht verfügbar, öffnet sich das Sitzungsmenü auf dem Hauptbildschirm, damit du zum Desktop zurückkehren kannst. Schließe den Fernseher wieder an und öffne das Menü erneut, um Auflösung und HDR zu ändern.
 
@@ -110,7 +114,7 @@ Ein Wechsel des Hauptbildschirms kann Windows dazu bringen, die Desktopsymbole n
 
 **Mauszeiger aus dem Weg räumen** (standardmäßig an): Sobald der Launcher auf dem Fernseher erscheint, wandert der Zeiger in die untere rechte Ecke des Spielbildschirms, und einige Sekunden später noch einmal, weil Steam ihn beim Öffnen von Big Picture wieder zentriert. Beim Zurückkehren zum PC kommt er an seine alte Stelle zurück. Den Zeiger ganz auszublenden bleibt eine Option im Sitzungsmenü.
 
-**PC mit dem Controller aufwecken** erlaubt dem Xbox Wireless Adapter, Bluetooth oder einem Controller am Kabel, den PC mit der mittleren Taste des Controllers aus dem Energiesparmodus zu wecken. **Einschalten** fragt Windows nach Administratorrechten und aktiviert bei diesen Geräten *Gerät kann den Computer aus dem Ruhezustand aktivieren*. Ein ausgeschalteter PC oder einer im Ruhezustand wacht nicht auf, und manche PCs schalten Bluetooth im Energiesparmodus ab. Zusammen mit **Beim Verbinden eines Controllers starten** wacht der PC direkt im Konsolenmodus auf.
+**PC mit dem Controller aufwecken** prüft beim Öffnen der Controller-Einstellungen die von Windows angebotenen Geräte. Wähle ein Gerät und bestätige die Windows-Abfrage. Die App liest den Status erneut. Teste den Energiesparmodus und prüfe `powercfg /lastwake`. Eine leere Ausgabe ist nicht aussagekräftig. TV-Wake-on-LAN, Ruhezustand und Einschalten des PCs sind davon unabhängig.
 
 **Profile pro Spiel** geben jedem Steam-Spiel eine eigene Auflösung, HDR, ein FPS-Limit und eine Audioausgabe. Öffne bei laufendem Spiel das Sitzungsmenü und wähle **Spielprofil → Aktuelle Einstellungen für … speichern**: Gespeichert wird, was der Spielbildschirm in diesem Moment nutzt. Wenn das Spiel das nächste Mal während einer Sitzung startet, wendet Console Mode das Profil an, und beim Schließen kehrt der Bildschirm in den vorherigen Zustand zurück. Das Spiel wird über Steam erkannt, egal ob es aus Big Picture, Playnite oder der Xbox-App gestartet wurde. Die gespeicherten Profile stehen unter System → Beim Starten des Konsolenmodus → **Profile pro Spiel** und lassen sich dort löschen.
 
@@ -242,7 +246,7 @@ Die automatische Auswahl des TV-Tons überspringt Ausgänge, deren Name auf eine
 
 ### Der Controller wird erkannt, tut aber nichts (DualSense / DualShock)
 
-Öffne **System → Tastenkombination, Hilfe und Daten → Controller testen**: Dort siehst du live, was Windows von jedem Controller empfängt. Bleibt die Anzeige leer, während du Tasten drückst, fängt höchstwahrscheinlich Steam den Controller ab (läuft Steam mit PlayStation-Unterstützung in Steam Input, macht es ihn auf dem Desktop zu Tastatur/Maus). Schließe Steam oder schalte die PlayStation-Unterstützung in Steam Input aus und teste erneut. Zeigt die Anzeige immer noch nichts, verwende **Diagnosedaten kopieren** und füge sie in das Feedbackformular ein.
+Drücke in **Controller testen** Create und dann △ auf demselben Controller. Vergleiche natives HID und XInput. **0x0020** steht für Create/Select und **0x8020** für beide Tasten. Zeigt eine Quelle nur **0x8000**, versuche eine andere Kombination. Starte die App mit `CONSOLEMODE_CONTROLLER_TRACE=1`, um Änderungen beim Zuweisen und Spielen zu protokollieren. Globale Tastenkombinationen pausieren im Test.
 
 ### HDR oder VRR hat sich nicht geändert
 

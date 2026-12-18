@@ -12,9 +12,9 @@ Transformez votre PC Windows en **console de jeu** en un clic : la TV passe au p
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-## Vérification et raccourcis manette
+## Accueil et raccourcis de la manette
 
-L’accueil affiche les raccourcis manette attribués ; sélectionnez une carte pour les modifier. Vérifier la configuration lit l’écran Windows actuel, le mode choisi pour la session, l’entrée HDMI Samsung détectée et le fichier vidéo de RDR2 si la synchronisation est activée. Utilisez le test de connexion dans Système → TV pour vérifier le réveil et le choix de l’entrée.
+Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituelles de l’écran. **…** ouvre les réglages de session. Le test de connexion du téléviseur dans **Système → TV** ne s’exécute qu’à votre demande. Sélectionnez une carte pour modifier le raccourci affiché.
 
 ## Téléchargement
 
@@ -41,7 +41,7 @@ L’application et l’installateur proposent **Polski**. Un Windows polonais ou
 ## Jouer à la manette dans cette version en développement
 
 - Ouvrez **Bibliothèque** entre **Accueil** et **Session**. Parcourez les jeux Steam installés, ajoutez un EXE local ou importez un raccourci `.url` Steam ou Playnite. Utilisez **X / □** ou **Ctrl+F** pour chercher un jeu ou un réglage. Marquez les favoris avec **☰ / Options**.
-- Dans le menu de session, appuyez sur **LB / RB**, **L1 / R1** ou **F2** pour accéder aux **Réglages rapides**. Sélectionnez un jeu en cours pour revenir à sa fenêtre. La roue dentée sur la vignette du jeu permet de modifier son profil.
+- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Les fenêtres sont dans le menu complet. La roue dentée sur la vignette du jeu permet de modifier son profil.
 - Annulez la préparation avec **B / ○** ou **Échap**. Pour restaurer le bureau, utilisez **Ctrl+Alt+Maj+R** si disponible ou choisissez **Restaurer la configuration** dans la zone de notification.
 
 Le [guide d’utilisation et de récupération](docs/GUIDE.fr-FR.md) décrit l’historique local, le changement de mode d’alimentation et la veille expérimentale Samsung. Ces trois options sont désactivées par défaut.
@@ -65,20 +65,22 @@ La compatibilité dépend des fonctions locales proposées par le modèle et son
 
 Plutôt canapé ? Avec l'application dans la zone de notification, maintenez votre raccourci manette et elle démarre depuis là.
 
-Configurez les raccourcis dans Système → Manette. La vue des tâches utilise initialement Select + X (Create + □ sur PlayStation). Attribuez les raccourcis pour ouvrir Console Mode, le menu de session et revenir au PC. L’accueil montre les combinaisons actuelles. Les combinaisons en conflit sont refusées.
+Pour les nouveaux profils, le raccourci du panneau fonctionne uniquement en session. Après une mise à jour, la combinaison est proposée une fois si le menu n’a pas de raccourci. Vos affectations sont conservées. Modifiez ou supprimez les raccourcis dans **Système → Manette**. Les conflits sont signalés. **Select + X / Create + □** ouvre par défaut la vue des tâches.
+
+Après la mise à jour, désactivez **Menu de session hors du mode console** pour limiter le raccourci aux sessions. Si PS ou Xbox Guide est associé à Home, choisissez **Action du bouton Home → Démarrer une session console** pour lancer la session depuis le bureau et laisser la touche disponible pour Steam pendant la partie.
 
 | Raccourci manette | Action | Suggestion |
 |---|---|---|
 | Maintenir le raccourci **d'ouverture** | Entrer en mode console depuis la zone de notification | **Home** (Xbox / PS) |
-| Maintenir le raccourci **du menu** | Menu par-dessus le jeu : fenêtres ouvertes, explorateur de fichiers, volume, résolution, son, FPS, HDR, sortie | **Select + Y** (Create + △) |
+| Maintenir le raccourci **du menu** | Panneau rapide, volume et retour au jeu | **Select + Y** (Create + △) |
 | Maintenir le raccourci **de retour au PC** | Retour au PC | **Start + Select** (Options + Create) |
 
 Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouver la même TV grâce à son identité enregistrée ou son MAC actif. L’appairage est conservé après un changement d’IP ; aucune autre TV n’est choisie silencieusement. Cette récupération doit encore être vérifiée pour chaque réseau et modèle.
 
 ## Ouvrir le menu avant de jouer sur la TV
 
-1. Dans **Système → Manette**, affectez le bouton PS / Xbox au raccourci d’ouverture de Console Mode. Choisissez **Action du bouton Home → Ouvrir le menu Console Mode**, puis activez **Appui court sur le bouton PS / Xbox** pour un simple appui.
-2. Avant une session, le bouton ouvre Accueil de Console Mode en **plein écran sur le PC** ; pendant une session TV, il affiche le menu en plein écran sur la TV. Si Steam intercepte le bouton, désactivez **Steam → Paramètres → Manette → Guide button focuses Steam**.
+1. Pour ouvrir l’accueil en plein écran, vous pouvez définir un raccourci distinct dans **Système → Manette** et choisir **Ouvrir le menu Console Mode** comme action du bouton Home.
+2. Par défaut, PS / Xbox Guide reste disponible pour Steam pendant la partie. Si vous lui attribuez une action, **Guide button focuses Steam** peut aussi ouvrir Steam. Changez de combinaison si les deux réagissent.
 3. Sur Accueil, choisissez **Menu Console Mode** comme lanceur, puis **Jouer**. L’application prépare la TV et y déplace son propre menu en plein écran, sans encore ouvrir de lanceur externe.
 4. Choisissez Steam Big Picture, Playnite, Xbox ou une application et appuyez sur **Ouvrir le lanceur sélectionné**. Fermer Big Picture, Playnite ou l’application surveillée ramène au menu Console Mode sur la TV, en gardant la session active.
 
@@ -94,9 +96,11 @@ L’installateur propose deux options distinctes et décochées : masquer les de
 
 ## RDR2 sur la TV et retour au jeu
 
-Activez **Système → Écran de jeu → Synchroniser l’image de RDR2 avec l’écran de jeu** pour adapter la taille d’image et la fréquence avant d’ouvrir le lanceur. Cette option est désactivée par défaut. Fermez RDR2 avant la session. Les réglages vidéo du moniteur sont conservés puis rétablis au retour sur le PC, après la fermeture du jeu si nécessaire. La qualité graphique, DLSS et le moteur de rendu sont conservés.
+Une fois l’écran confirmé par Windows, Console Mode adapte automatiquement la résolution et la fréquence dans le fichier `system.xml` existant et valide de RDR2 avant d’ouvrir le lanceur. Cela vaut aussi pour un démarrage ultérieur depuis Big Picture. La qualité graphique, le moteur de rendu et le mode de fenêtre sont préservés. Si le fichier est absent, illisible ou si le jeu est déjà ouvert, la session continue sans cet ajustement.
 
-PS / Xbox ouvre toujours Console Mode pendant le jeu. **Retour au jeu**, ou **B / ○ / Esc** à la racine d’Accueil, masque le menu et rend le focus au jeu sans terminer la session TV. Retour ferme d’abord les sous-menus ouverts. Pour une DualSense dans RDR2, utilisez Steam Input avec une disposition **Gamepad** ; la navigation de Console Mode ne configure pas la manette du jeu.
+Maintenez **Create + △** ou **View/Select + Y** pendant **1 seconde** pour ouvrir le petit panneau. Relâchez puis répétez pour le fermer. **○ / B / Échap** remonte d’un niveau puis redonne la main à la fenêtre précédente du jeu si elle existe encore. La session reste active.
+
+Le jeu ou Steam peut aussi recevoir les commandes. Si la superposition Steam est détectée au premier plan, le panneau reste fermé. L’exclusivité des entrées, la mise en pause et la visibilité en plein écran exclusif ne sont pas garanties. Essayez le mode sans bordure ou un autre raccourci.
 
 ## Revenir au PC
 

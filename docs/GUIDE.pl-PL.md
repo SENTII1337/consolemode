@@ -9,7 +9,7 @@
 1. Włącz TV i wybierz na nim wejście komputera. Sprawdź w ustawieniach ekranu Windows, czy telewizor jest widoczny.
 2. Otwórz Console Mode. Jeśli chcesz zmienić język, wybierz **System → Aplikacja → Język → Polski**. W tej samej sekcji możesz ponownie otworzyć **Pierwszą konfigurację**.
 3. Na telewizorze ustaw **Graj tutaj**. Na drugim ekranie wybierz **Pozostaw włączony** lub **Wyłącz**. Na pierwszą próbę zostaw rozdzielczość i dźwięk **Bez zmian**.
-4. Na karcie **Start** wybierz **Sprawdź zestaw**. To sprawdzenie dotyczy ekranu Windows i ustawień obrazu. Połączenie sieciowe z telewizorem ma osobny test.
+4. Na karcie **Start** przycisk **Graj teraz** uruchamia sesję ze sprawdzeniem wybranego ekranu. Przycisk **…** otwiera ustawienia sesji. Test połączenia z telewizorem uruchamiasz osobno w **System → TV**.
 5. Wybierz kafelek **Menu Console Mode** i naciśnij **Graj teraz**. Gdy pojawi się pytanie **Czy widzisz ten ekran?**, potwierdź je na ekranie do grania w ciągu 15 sekund. Przy braku obrazu poczekaj na automatyczny powrót pulpitu.
 6. W menu na TV wybierz launcher i naciśnij **Uruchom wybrany launcher**. Po zamknięciu Big Picture, Playnite lub obserwowanej gry wrócisz do tego menu. Aby zakończyć całą sesję, wybierz **Wróć do PC**.
 
@@ -36,7 +36,7 @@ W **Biblioteka → Historia gry** włącz zapis i zatwierdź. Domyślnie jest wy
 
 ### Szybkie ustawienia i odzyskiwanie
 
-- W otwartym menu sesji naciśnij **LB / RB**, **L1 / R1** lub **F2**, aby wyświetlić **Szybkie ustawienia**. Dostępne opcje zależą od sprzętu i obejmują wyjście audio, głośność, HDR, rozdzielczość, odświeżanie, limit FPS i stan baterii pada. Wybór rozpoznanej gry przenosi do jej okna. Pełne menu pokazuje także inne okna. **B / ○** lub **Esc** cofa o jeden poziom. Powrót do gry wymaga działającego procesu.
+- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna, a pod ikoną koła zębatego na kafelku biblioteki zmienisz profil gry.
 - W teście pada naciśnij przycisk, aby rozpoznać aktywne urządzenie. Sprawdź konflikty skrótów. Niektóre pady nie zgłaszają baterii ani rodzaju połączenia. Po ponownym podłączeniu puść przyciski przed użyciem skrótu.
 - W **System → Dodatkowe opcje** znajdziesz **Plan zasilania sesji**. Ta eksperymentalna opcja jest domyślnie wyłączona i pozwala tymczasowo wybrać istniejący plan Windows. Późniejszy ręczny wybór planu lub limitu w RTSS ma pierwszeństwo przy przywracaniu.
 - Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Awaryjny powrót uruchamia **Ctrl+Alt+Shift+R**. Jeśli skrót jest zajęty, wybierz **Przywróć konfigurację** w zasobniku. Podłącz brakujące ekrany i w razie potrzeby ponów próbę. W **System → Skrót, pomoc i dane** wybierz **Zapisz diagnostykę w pliku tekstowym**. Raport zawiera do 50 ostatnich wierszy dziennika. Aplikacja maskuje rozpoznane sekrety i nazwy profili Windows w ścieżkach. Raport pozostaje na komputerze. Przejrzyj go przed udostępnieniem.
@@ -83,25 +83,39 @@ Tryb automatyczny najpierw szuka nowego wyjścia audio. Po 10 sekundach może te
 
 Przy automatycznym wyborze dźwięku TV aplikacja pomija wyjścia rozpoznane po nazwie jako głośniki pada. Jeśli chcesz słuchać przez kontroler, wybierz jego wyjście ręcznie.
 
-Gra może używać innego trybu obrazu niż pulpit. Dla Red Dead Redemption 2 dostępna jest opcja **Dopasuj obraz RDR2 do ekranu do grania**. Jeśli aplikacja czeka z przywróceniem ustawień RDR2, najpierw zamknij grę.
+Po potwierdzeniu trybu ekranu przez Windows, przed otwarciem launchera, Console Mode automatycznie dopasowuje rozdzielczość i odświeżanie w istniejącym pliku `system.xml` gry **Red Dead Redemption 2**. Działa to również przy późniejszym uruchomieniu RDR2 z biblioteki Big Picture. Jakość grafiki, API renderowania i tryb okna pozostają bez zmian. Jeśli gra działa, pliku brakuje lub nie można go bezpiecznie zmienić, sesja rusza bez tej operacji. Przyczyna trafia do dziennika.
+
+Przed zapisem aplikacja robi kopię. Przy powrocie na PC lub odzyskiwaniu po awarii przywraca tylko te pola, które nadal zawierają nadane przez nią wartości. Jeśli gra jest otwarta, aplikacja czeka na jej zamknięcie, także po ponownym uruchomieniu Console Mode. Osobny profil gry może później zmienić tryb ekranu.
 
 ## Pad i menu sesji
 
-W **System → Pad** przypisz osobne skróty do otwierania aplikacji, menu sesji i powrotu na PC. Skrót Home może otwierać główne menu lub uruchamiać sesję. Krótkie naciśnięcie PS / Xbox jest opcjonalne.
+W nowym profilu skrót menu działa tylko podczas sesji. Po aktualizacji, jeśli skrót nie był przypisany, aplikacja zaproponuje go jeden raz. Zachowa własne kombinacje i ostrzeże o konflikcie. Aktualne przypisania widać na karcie **Start**. Aby zmienić lub usunąć skrót, wybierz jego kartę albo otwórz **System → Pad**.
+
+Po aktualizacji wyłącz **Menu sesji poza trybem konsoli**, jeśli chcesz używać skrótu wyłącznie w sesji. Jeśli PS lub Xbox Guide jest przypisany do Home, wybierz **Działanie przycisku Home → Rozpocznij sesję konsoli**, aby przycisk rozpoczynał sesję z pulpitu i pozostawał wolny dla Steama podczas gry.
+
+Podczas gry domyślnie możesz używać **PS / Xbox Guide** w Steamie. Jeśli przypiszesz ten przycisk do Console Mode, opcja **Guide button focuses Steam** może równocześnie otworzyć Steam. W razie konfliktu wybierz inny skrót w Console Mode.
 
 | Działanie | Obsługa |
 | --- | --- |
 | Wybór i zatwierdzenie | Krzyżak lub lewy drążek, następnie **A / ✕** |
 | Cofnięcie | **B / ○** zamyka najpierw otwarty panel |
 | Widok zadań Windows | Domyślnie **Select + X** albo **Create + □** |
-| Menu sesji | Przypisz np. **Select + Y** albo **Create + △** |
+| Menu sesji | Domyślnie **View/Select + Y** albo **Create + △** przez sekundę |
 | Zakończenie sesji | Przypisz np. **Start + Select** albo **Options + Create** |
 
-**Menu sesji** otwiera panel z oknami, głośnością i ustawieniami obrazu. **Wróć do gry** zamyka panel i przekazuje sterowanie grze. **Wróć do PC** przywraca pulpit. Poza sesją zmiany ekranu, HDR i dźwięku pozostają w Windows. Przed zmianą sprawdź, czy widzisz oznaczenie **Poza sesją**.
+Przytrzymaj **Create + △** na DualSense albo **View/Select + Y** na Xbox przez **1 sekundę**. W panelu wybierz głośność, zatwierdź i zmień wartość w lewo lub w prawo. **○ / B / Esc** cofa o jeden poziom, a na głównym poziomie zamyka panel i oddaje fokus poprzedniemu oknu gry, jeśli nadal istnieje. Ponowne przytrzymanie po zwolnieniu przycisków także zamyka panel. Sesja trwa dalej.
+
+W pełnym menu **Wróć do PC** kończy sesję i przywraca pulpit. Poza sesją włącz skrót menu osobno w **System → Pad** lub otwórz je z zasobnika. Zmiany obrazu i dźwięku wprowadzone poza sesją pozostają w Windows.
 
 Jeśli TV odłączy się **w trakcie sesji**, otwórz menu na dostępnym ekranie i wybierz **Wróć do PC**. Aby zmienić rozdzielczość lub HDR, podłącz ekran do grania i otwórz menu ponownie. **Poza sesją** menu działa na aktywnym ekranie do grania lub na głównym ekranie Windows, gdy TV jest wyłączony.
 
-Gdy pad nie reaguje, otwórz **System → Skrót, pomoc i dane → Testuj pad**. Przy podwójnych ruchach w Widoku zadań sprawdź, czy inne narzędzie nie emuluje pada Xbox. Możesz wtedy wyłączyć **Obsługuj Widok zadań padem PlayStation**. Jeśli skrót PS lub Xbox otwiera Big Picture, sprawdź przypisania przycisku Guide w Steam.
+Gra lub Steam mogą równocześnie odebrać przyciski. Gdy aplikacja wykryje nakładkę Steam na pierwszym planie, pominie otwarcie panelu. Widoczność w pełnym ekranie wyłącznym, wyłączność wejścia i pauza w grze nie są gwarantowane. W razie problemu wypróbuj tryb bez ramek albo zmień skrót.
+
+W **System → Skrót, pomoc i dane → Testuj pad** przytrzymaj Create, a potem dołącz △ na tym samym padzie. Porównaj natywne HID i XInput. **0x0020** oznacza Create/Select, **0x8020** oba przyciski, a **0x8000** samo △/Y. Jeśli jedno źródło pomija Create, sprawdź inne przypisanie. W trakcie testu skróty globalne są wstrzymane. Aby rejestrować zmiany przy przypisywaniu skrótu i w grze, uruchom aplikację ze zmienną `CONSOLEMODE_CONTROLLER_TRACE=1`.
+
+Przy podwójnych ruchach w Widoku zadań sprawdź, czy inne narzędzie nie emuluje pada Xbox. Możesz wtedy wyłączyć **Obsługuj Widok zadań padem PlayStation**.
+
+**Wybudzaj PC za pomocą pada** sprawdza urządzenia udostępnione przez Windows po otwarciu ustawień pada. Wybierz jedno urządzenie i potwierdź zgodę administratora. Aplikacja ponownie odczyta jego stan. Uśpij PC i spróbuj wybudzić go padem. Sprawdź `powercfg /lastwake`. Pusty wynik nie rozstrzyga, co wybudziło komputer. Funkcja jest niezależna od Wake-on-LAN telewizora, hibernacji i włączania wyłączonego PC.
 
 ## Profile gier
 

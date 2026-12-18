@@ -4,9 +4,13 @@ Les détails qui ne tiennent pas dans le [README](../README.fr-FR.md).
 
 [English](GUIDE.md) · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · Français · [Русский](GUIDE.ru-RU.md) · [Polski](GUIDE.pl-PL.md)
 
-## Vérification et raccourcis manette
+## Accueil et raccourcis de la manette
 
-L’accueil affiche les raccourcis manette attribués ; sélectionnez une carte pour les modifier. Vérifier la configuration lit l’écran Windows actuel, le mode choisi pour la session, l’entrée HDMI Samsung détectée et le fichier vidéo de RDR2 si la synchronisation est activée. Utilisez le test de connexion dans Système → TV pour vérifier le réveil et le choix de l’entrée.
+Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituelles de l’écran. **…** ouvre les réglages de session. Le test de connexion du téléviseur dans **Système → TV** ne s’exécute qu’à votre demande. Sélectionnez une carte pour modifier le raccourci affiché.
+
+Pour les nouveaux profils, le raccourci du panneau fonctionne uniquement en session. Après une mise à jour, la combinaison est proposée une fois si le menu n’a pas de raccourci. Vos affectations sont conservées. Modifiez ou supprimez les raccourcis dans **Système → Manette**. Les conflits sont signalés. **Select + X / Create + □** ouvre par défaut la vue des tâches.
+
+Après la mise à jour, désactivez **Menu de session hors du mode console** pour limiter le raccourci aux sessions. Si PS ou Xbox Guide est associé à Home, choisissez **Action du bouton Home → Démarrer une session console** pour lancer la session depuis le bureau et laisser la touche disponible pour Steam pendant la partie.
 
 Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez Console Mode au premier plan ou réessayez de lancer la session depuis la zone de notification ou avec la manette. L’application vérifie à nouveau la liste vide et conserve le téléviseur choisi. Vous pouvez aussi actualiser la liste complète dans les paramètres.
 
@@ -29,15 +33,15 @@ L’enregistrement est désactivé par défaut. Activez-le dans **Bibliothèque 
 
 ### Réglages rapides et récupération
 
-- Dans le menu de session, **LB / RB**, **L1 / R1** ou **F2** ouvre les **Réglages rapides**. Selon le matériel, vous trouverez la sortie audio, le volume, le HDR, la résolution, la fréquence, la limite d’IPS et la batterie. Sélectionnez un jeu reconnu en cours pour revenir à sa fenêtre. La vue complète inclut les autres fenêtres. **B / ○** ou **Échap** remonte d’un niveau. Le jeu doit toujours être en cours d’exécution.
+- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Les fenêtres sont dans le menu complet. La roue dentée sur la vignette du jeu permet de modifier son profil.
 - Dans le test de la manette, appuyez sur un bouton pour identifier la manette active. Vérifiez les conflits de raccourcis. Le niveau de la batterie et le type de connexion peuvent être inconnus. Après une reconnexion, relâchez les boutons avant d’utiliser un raccourci.
 - Dans **Système → Options supplémentaires**, **Mode d’alimentation de la session** sélectionne temporairement un mode Windows existant. Cette option expérimentale est désactivée par défaut. Les changements manuels ultérieurs du mode ou de la limite RTSS sont conservés.
 - Annulez la préparation avec **B / ○** ou **Échap**. En cas d’urgence, utilisez **Ctrl+Alt+Maj+R**. Si le raccourci est pris, choisissez **Restaurer la configuration** dans la zone de notification. Rebranchez les écrans absents et réessayez. Dans **Système → Raccourci, aide et données**, choisissez **Enregistrer le diagnostic au format texte**. Le rapport local contient jusqu’à 50 lignes du journal et masque les identifiants reconnus et les noms de profils Windows dans les chemins. Relisez-le avant de le partager.
 
 ## Ouvrir le menu avant de jouer sur la TV
 
-1. Dans **Système → Manette**, affectez le bouton PS / Xbox au raccourci d’ouverture de Console Mode. Choisissez **Action du bouton Home → Ouvrir le menu Console Mode**, puis activez **Appui court sur le bouton PS / Xbox** pour un simple appui.
-2. Avant une session, le bouton ouvre Accueil de Console Mode en **plein écran sur le PC** ; pendant une session TV, il affiche le menu en plein écran sur la TV. Si Steam intercepte le bouton, désactivez **Steam → Paramètres → Manette → Guide button focuses Steam**.
+1. Pour ouvrir l’accueil en plein écran, vous pouvez définir un raccourci distinct dans **Système → Manette** et choisir **Ouvrir le menu Console Mode** comme action du bouton Home.
+2. Par défaut, PS / Xbox Guide reste disponible pour Steam pendant la partie. Si vous lui attribuez une action, **Guide button focuses Steam** peut aussi ouvrir Steam. Changez de combinaison si les deux réagissent.
 3. Sur Accueil, choisissez **Menu Console Mode** comme lanceur, puis **Jouer**. L’application prépare la TV et y déplace son propre menu en plein écran, sans encore ouvrir de lanceur externe.
 4. Choisissez Steam Big Picture, Playnite, Xbox ou une application et appuyez sur **Ouvrir le lanceur sélectionné**. Fermer Big Picture, Playnite ou l’application surveillée ramène au menu Console Mode sur la TV, en gardant la session active.
 
@@ -47,13 +51,13 @@ Si l’action Home affiche le menu et que son raccourci est configuré, fermer l
 
 ## RDR2 sur la TV et retour au jeu
 
-Activez **Système → Écran de jeu → Synchroniser l’image de RDR2 avec l’écran de jeu** pour adapter la taille d’image et la fréquence avant d’ouvrir le lanceur. Cette option est désactivée par défaut. Fermez RDR2 avant la session. Les réglages vidéo du moniteur sont conservés puis rétablis au retour sur le PC, après la fermeture du jeu si nécessaire. La qualité graphique, DLSS et le moteur de rendu sont conservés.
+Une fois l’écran confirmé par Windows, Console Mode adapte automatiquement la résolution et la fréquence dans le fichier `system.xml` existant et valide de RDR2 avant d’ouvrir le lanceur. Cela vaut aussi pour un démarrage ultérieur depuis Big Picture. La qualité graphique, le moteur de rendu et le mode de fenêtre sont préservés. Si le fichier est absent, illisible ou si le jeu est déjà ouvert, la session continue sans cet ajustement.
 
-PS / Xbox ouvre toujours Console Mode pendant le jeu. **Retour au jeu**, ou **B / ○ / Esc** à la racine d’Accueil, masque le menu et rend le focus au jeu sans terminer la session TV. Retour ferme d’abord les sous-menus ouverts. Pour une DualSense dans RDR2, utilisez Steam Input avec une disposition **Gamepad** ; la navigation de Console Mode ne configure pas la manette du jeu.
+Maintenez **Create + △** ou **View/Select + Y** pendant **1 seconde** pour ouvrir le petit panneau. Relâchez puis répétez pour le fermer. **○ / B / Échap** remonte d’un niveau puis redonne la main à la fenêtre précédente du jeu si elle existe encore. La session reste active.
 
-Si le profil de RDR2 impose une résolution ou une fréquence, supprimez cette valeur ou alignez-la sur l’écran de jeu avant d’activer la synchronisation. Les réglages HDR, FPS et audio peuvent rester.
+Les valeurs initiales sont sauvegardées avant l’écriture. Au retour ou à la récupération, seuls les champs ayant encore les valeurs appliquées sont restaurés. Si le jeu reste ouvert, la restauration attend sa fermeture, même après un redémarrage de l’application. Le profil du jeu peut modifier le mode ensuite.
 
-Pour réserver PS / Xbox à Console Mode, désactivez **Guide button focuses Steam** et **Enable Guide Button Chord Layout** dans les réglages de manette Steam. Gardez **Steam Input activé pour RDR2** avec la disposition Gamepad ; les options du bouton Guide sont distinctes de la prise en charge de la manette dans le jeu.
+Le jeu ou Steam peut aussi recevoir les commandes. Si la superposition Steam est détectée au premier plan, le panneau reste fermé. L’exclusivité des entrées, la mise en pause et la visibilité en plein écran exclusif ne sont pas garanties. Essayez le mode sans bordure ou un autre raccourci.
 
 Le fichier autonome et en anglais [Toggle-UAC.bat](../build/Toggle-UAC.bat) reste un outil manuel avec **Disable UAC**, **Enable UAC** et **Exit**. Il demande les droits administrateur et modifie `EnableLUA` dans tout Windows ; le désactiver réduit la protection et nécessite un redémarrage manuel. Les options de l’installateur utilisent leur propre auxiliaire uniquement après une sélection explicite.
 
@@ -84,11 +88,11 @@ Vous pouvez aussi restaurer à tout moment depuis la zone de notification (*Rest
 
 Avec les écrans noirs, l’application vérifie la disposition des écrans après le réglage de la résolution et du HDR. Si une fenêtre noire risque de couvrir l’écran de jeu ou si Windows ne peut pas la créer, Console Mode annule le démarrage et tente de restaurer le bureau.
 
-Le menu de session propose deux sorties. **Retour au PC** termine la session et remet les écrans, la résolution, le HDR, le son et la limite de FPS comme avant ; l'application reste dans la zone de notification. **Quitter Console Mode** fait la même chose puis ferme l'application : les raccourcis manette ne fonctionnent plus jusqu'à ce que vous la rouvriez. À la première ouverture, le menu propose une visite qui explique chaque option ; pour la revoir plus tard, appuyez sur **Y** (△ sur PlayStation) ou **F1** dans le menu, ou utilisez **Système → Application → Visite du menu de session**.
+Dans le menu complet, **Retour au PC** restaure le bureau. **Quitter Console Mode** ferme aussi l’application. **Y / △** ou **F1** lance la visite.
 
 Si le téléviseur se déconnecte **pendant la session**, ouvrez le menu sur l’écran disponible pour revenir au PC. Pour modifier la résolution ou le HDR, rebranchez l’écran de jeu et rouvrez le menu.
 
-Le menu fonctionne aussi **hors du mode console**, pour utiliser le PC depuis le canapé sans rien lancer : tant que Console Mode est ouvert (même seulement dans la zone de notification), le raccourci du menu, l'icône de la zone de notification ou `consolemode://menu` l'ouvrent sur l'écran de jeu s'il est allumé, sinon sur l'écran principal. Vous pouvez y changer de fenêtre, régler le volume, la résolution, la sortie audio et le HDR, ouvrir ControlFS et JoyChromium, masquer le pointeur et piloter la souris à la manette. Ce que vous changez reste ainsi jusqu'à ce que vous le changiez de nouveau, car il n'y a pas de session à annuler ; la limite et le compteur de FPS n'apparaissent que pendant une session. Si le raccourci gêne dans un jeu, désactivez **Système → Manette → Menu de session hors du mode console** (l'icône de la zone de notification ouvre toujours le menu).
+Hors session, activez le raccourci dans **Système → Manette** ou utilisez la zone de notification ou `consolemode://menu`. L’aperçu utilise l’écran de jeu actif ou l’écran principal. Les réglages de l’écran et du son persistent. Les options de FPS nécessitent une session.
 
 Au retour au menu intégré de Console Mode, l’application vérifie la position actuelle de l’écran de jeu. Si le téléviseur est indisponible, le menu de session s’ouvre sur l’écran principal pour permettre le retour au bureau. Rebranchez le téléviseur et rouvrez le menu pour régler la résolution et le HDR.
 
@@ -110,7 +114,7 @@ Changer d'écran principal peut amener Windows à mélanger les icônes du burea
 
 **Écarter le pointeur de la souris** (activé par défaut) : quand le lanceur apparaît sur la TV, le pointeur part dans le coin inférieur droit de l'écran de jeu, puis encore quelques secondes plus tard, car Steam le recentre à l'ouverture de Big Picture. Au retour sur le PC, il revient là où il était. Masquer complètement le pointeur reste un choix du menu de session.
 
-**Réveiller le PC avec la manette** permet à l'adaptateur sans fil Xbox, au Bluetooth ou à une manette filaire de sortir le PC de la veille avec le bouton central de la manette. **Activer** demande l'autorisation d'administrateur à Windows et coche *Autoriser ce périphérique à sortir l'ordinateur du mode veille* sur ces périphériques. Un PC éteint ou en veille prolongée ne se réveille pas, et certains PC coupent le Bluetooth pendant la veille. Avec **Entrer à la connexion d'une manette**, le PC se réveille directement en mode console.
+**Réveiller le PC avec la manette** recherche les périphériques proposés par Windows à l’ouverture des réglages de la manette. Choisissez un périphérique et acceptez la demande de Windows. L’application relit son état. Testez la sortie de veille et consultez `powercfg /lastwake`. Un résultat vide ne permet pas de conclure. Cette fonction est indépendante du Wake-on-LAN du téléviseur, de la veille prolongée et de la mise sous tension du PC.
 
 Les **profils par jeu** donnent à chaque jeu Steam sa propre résolution, son HDR, sa limite de FPS et sa sortie audio. Pendant que le jeu tourne, ouvrez le menu de la session et choisissez **Profil du jeu → Enregistrer les réglages actuels pour…** : ce qu'utilise l'écran de jeu à ce moment-là est enregistré. La prochaine fois que ce jeu démarre pendant une session, Console Mode applique le profil et, quand le jeu se ferme, l'écran revient à son état précédent. Le jeu est détecté via Steam, qu'il soit lancé depuis Big Picture, Playnite ou l'application Xbox. Les profils enregistrés sont listés dans Système → À l'entrée en mode console → **Profils par jeu**, où vous pouvez les supprimer.
 
@@ -242,7 +246,7 @@ La sélection automatique de la sortie audio du téléviseur ignore les haut-par
 
 ### La manette est détectée mais ne fait rien (DualSense / DualShock)
 
-Ouvrez **Système → Raccourci, aide et données → Tester la manette** : la lecture en direct montre ce que Windows reçoit de chaque manette. Si elle reste vide quand vous appuyez sur les boutons, c'est très probablement Steam qui capture la manette (Steam lancé avec la prise en charge PlayStation activée dans Steam Input la transforme en clavier/souris sur le bureau). Fermez Steam, ou désactivez la prise en charge PlayStation dans Steam Input, puis testez à nouveau. Si la lecture n'affiche toujours rien, utilisez **Copier le diagnostic** et collez-le dans le formulaire de commentaires.
+Dans **Tester la manette**, appuyez sur Create puis sur △ avec la même manette. Comparez HID natif et XInput. **0x0020** correspond à Create/Select et **0x8020** aux deux boutons ensemble. Si une source affiche seulement **0x8000**, essayez une autre combinaison. Lancez l’application avec `CONSOLEMODE_CONTROLLER_TRACE=1` pour journaliser les changements pendant l’affectation et le jeu. Les raccourcis globaux sont suspendus durant le test.
 
 ### Le HDR ou le VRR n'a pas changé
 

@@ -4,6 +4,16 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- O Início agora mostra **Jogar agora** ao lado de **…**. O início da sessão verifica a tela e o teste de conexão da TV continua disponível separadamente em Sistema. (PR pendente)
+
+- Antes de abrir o inicializador, inclusive o Big Picture, o Console Mode ajusta automaticamente a configuração de vídeo existente do RDR2 ao modo confirmado pelo Windows. A restauração aguarda o fechamento do jogo e preserva alterações posteriores. (PR pendente)
+
+- Segure **Create + △** ou **View/Select + Y** por um segundo para abrir o painel compacto da sessão. Em perfis novos, o atalho só funciona na sessão. Após atualizar, a combinação é oferecida uma vez se o menu estiver sem atalho. As escolhas anteriores são preservadas. (PR pendente)
+
+- A captura de atalhos do DualSense agora lida com uma cópia parcial no XInput e relatórios Bluetooth com preenchimento. Testar controle indica Create/Select separadamente para cada fonte. (PR pendente)
+
+- O ajuste para acordar o PC pelo controle distingue falha na consulta, rádio Bluetooth sem opção de ativação no Windows e dispositivo já habilitado. Escolha um único dispositivo e confira o estado após a autorização do Windows. (PR pendente)
+
 - O menu da sessão reaproveita a janela e libera os controles, as associações de dados e a leitura do controle anterior ao fechar. A confirmação de imagem e os avisos também liberam os eventos ao fechar. (PR pendente)
 
 - Ao mudar o limite de FPS, o aplicativo verifica os dois ajustes do RTSS. A volta ao perfil da sessão ou à mesa preserva alterações posteriores feitas no próprio RTSS, mesmo após reiniciar. (PR pendente)

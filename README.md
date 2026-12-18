@@ -12,9 +12,9 @@ English · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-## Setup checks and controller shortcuts
+## Home and controller shortcuts
 
-Home shows your assigned controller shortcuts; select a card to edit it. Check setup reads the current Windows display, selected session mode, detected Samsung HDMI input and RDR2 video file when synchronization is enabled. Run the TV connection test in System → TV to check waking and input selection.
+On **Home**, select **Play now** to start with the usual display checks. The **…** button opens session settings. Test the TV connection separately under **System → TV**. Opening the app does not run that test. Select a shortcut card to edit the assignment shown.
 
 ## Get this fork
 
@@ -49,7 +49,7 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 ## Playing with a controller in this development build
 
 - Open **Library** between **Home** and **Session**. Browse installed Steam games, add a local EXE or import a Steam or Playnite `.url`. Use **X / □** or **Ctrl+F** to search games and settings. Mark favorites with **☰ / Options**.
-- Open the session menu and press **LB / RB**, **L1 / R1** or **F2** for **Quick settings**. Pick a running game to return to its window. Use the gear on a library tile to edit the game's profile.
+- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu for windows and the gear on a library tile to edit a game profile.
 - Cancel preparation with **B / ○** or **Esc**. To restore the desktop, press **Ctrl+Alt+Shift+R** if available or choose **Restore setup** in the tray.
 
 [Controller guide and recovery](docs/GUIDE.md) covers optional local play history, power plans and experimental Samsung standby. All three are off by default.
@@ -70,8 +70,8 @@ If DHCP changes the TV address, the app can search again and recover the same TV
 
 ## Open the menu first, then play on the TV
 
-1. Under **System → Controller**, assign the PS / Xbox button as the shortcut to open Console Mode. Set **Home button action → Open Console Mode menu** and enable **Short press of the PS / Xbox button** if you want a single press instead of holding.
-2. A press opens the Home tab of Console Mode in **full screen on the PC** before a session; during a TV session it shows the full-screen menu on the TV. If Steam captures this button, disable **Steam → Settings → Controller → Guide button focuses Steam**.
+1. For optional full-screen Home access, assign a separate shortcut in **System → Controller** and choose **Open Console Mode menu** as the Home button action.
+2. By default, PS / Xbox Guide remains available to Steam during play. If you assign it, **Guide button focuses Steam** can bring up Steam too. Choose another combination if both respond.
 3. On Home, choose **Console Mode menu** as the launcher and press **Play now**. Console Mode prepares the TV and moves its own menu to the TV in full screen; it does not start an external launcher yet.
 4. Choose Steam Big Picture, Playnite, Xbox or a custom app and press **Open selected launcher** when ready. Closing Steam Big Picture, Playnite or the watched custom app returns to the Console Mode menu on the TV, keeping the TV session active.
 
@@ -87,9 +87,11 @@ The installer offers two separate, unchecked choices: hide new-app firewall acce
 
 ## RDR2 on the TV and returning to the game
 
-Enable **System → Game display → Sync RDR2 display with game screen** to match RDR2’s output size and refresh rate to the active game screen before opening the launcher. It is off by default. Close RDR2 before starting the session; the app preserves its monitor video settings and restores them on return to the PC, waiting until the game closes if necessary. Graphics quality, DLSS and the renderer are kept.
+After Windows confirms the game display, Console Mode automatically updates the size and refresh rate in an existing, valid RDR2 `system.xml` before the launcher opens. This includes games started later from Big Picture. Graphics quality, renderer and window mode stay unchanged. A missing or unreadable file or a running game skips the update without stopping the session.
 
-While a game is running, PS / Xbox still opens Console Mode. Use **Return to game**, or **B / ○ / Esc** at the root of Home, to hide the menu and return focus to the game without ending the TV session. Back first closes an open submenu. Controller support in Console Mode does not replace the game’s controller configuration; for a DualSense in RDR2, use Steam Input with a **Gamepad** layout.
+Hold **Create + △** or **View/Select + Y** for **1 second** to open the small panel. Release and repeat to close it. **○ / B / Esc** goes back one level, then returns focus to the previous game window if it still exists. The session stays active.
+
+A game or Steam can also see these buttons. Console Mode skips a detected foreground Steam overlay. It cannot guarantee exclusive input, a pause or visibility over exclusive fullscreen. Try borderless mode or change the shortcut.
 
 ## Return to the PC
 
@@ -103,12 +105,14 @@ Choose **Back to the PC** in Console Mode, or right-click its tray icon and choo
 
 Prefer the couch? With the app in the tray, hold your controller shortcut and it starts from there.
 
-Configure shortcuts in System → Controller. Task View starts as Select + X (Create + □ on PlayStation). Assign opening Console Mode, the session menu and returning to the PC as needed. Home shows the current combinations. Conflicting combinations are rejected.
+New profiles use the panel shortcut only during a session. After an update, an unassigned menu gets a one-time offer. Existing assignments are kept. Set or remove shortcuts in **System → Controller**. Conflicts are shown. **Select + X / Create + □** opens Task View by default.
+
+After upgrading, turn off **Session menu outside console mode** to limit the shortcut to sessions. If PS or Xbox Guide is assigned to Home, choose **Home button action → Start console session** to start a session from the desktop and leave the button free for Steam during play.
 
 | Controller shortcut | Does | Suggested |
 |---|---|---|
 | Hold your **open** shortcut | Enter console mode from the tray | **Home** (Xbox / PS) |
-| Hold your **menu** shortcut | Menu over the game: open windows, file explorer, volume, resolution, audio, FPS, HDR, exit | **Select + Y** (Create + △) |
+| Hold your **menu** shortcut | Quick panel, volume and return to the game | **Select + Y** (Create + △) |
 | Hold your **back to the PC** shortcut | Back to the PC | **Start + Select** (Options + Create) |
 
 ## Features

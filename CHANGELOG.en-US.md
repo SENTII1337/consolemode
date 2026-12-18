@@ -4,6 +4,16 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Home now places **Play now** beside **…**. Starting a session checks the display and the TV connection test remains available separately in System. (PR pending)
+
+- Console Mode automatically prepares an existing RDR2 video configuration for the confirmed Windows display mode before opening the launcher, including Big Picture. Recovery waits for an open game and preserves later edits. (PR pending)
+
+- Hold **Create + △** or **View/Select + Y** for one second to open the compact session panel. New profiles use it only in a session. Upgrades offer the shortcut once if unassigned. Existing choices stay in place. (PR pending)
+
+- DualSense shortcut capture now handles a partial XInput mirror and padded Bluetooth reports. Test controller shows Create/Select separately for each source. (PR pending)
+
+- Controller wake settings now distinguish a failed check, a Bluetooth radio without a Windows wake option and an already enabled device. Choose one device and verify its state after the Windows prompt. (PR pending)
+
 - Repeatedly opening the session menu reuses its window and releases the previous controls, bindings and controller listeners. Picture confirmations and notifications also release their handlers on close. (PR pending)
 
 - FPS changes now verify both RTSS settings. Profile and desktop recovery keep a later adjustment made directly in RTSS, including after a restart. (PR pending)

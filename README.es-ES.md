@@ -12,9 +12,9 @@ Convierte tu PC con Windows en una **consola** con un clic: enfoca la TV, apaga 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-## Comprobación y atajos del mando
+## Inicio y atajos del mando
 
-Inicio muestra los atajos asignados del mando; selecciona una tarjeta para editarlos. Comprobar configuración lee la pantalla actual de Windows, el modo elegido para la sesión, la entrada HDMI Samsung detectada y el archivo de vídeo de RDR2 cuando la sincronización está activa. Usa la prueba de conexión en Sistema → TV para comprobar el encendido y la selección de entrada.
+En **Inicio**, **Jugar ahora** inicia la sesión con las comprobaciones de pantalla habituales. **…** abre los ajustes de la sesión. La prueba de conexión del televisor en **Sistema → TV** solo se ejecuta cuando la solicitas. Elige una tarjeta para editar el atajo que muestra.
 
 ## Descarga
 
@@ -41,7 +41,7 @@ La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamen
 ## Jugar con mando en esta versión en desarrollo
 
 - Abre **Biblioteca** entre **Inicio** y **Sesión**. Explora los juegos instalados de Steam, añade un EXE local o importa un acceso directo `.url` de Steam o Playnite. Pulsa **X / □** o **Ctrl+F** para buscar juegos y ajustes. Marca favoritos con **☰ / Options**.
-- En el menú de sesión, pulsa **LB / RB**, **L1 / R1** o **F2** para abrir **Ajustes rápidos**. Elige un juego en ejecución para volver a su ventana. Edita el perfil desde el engranaje de la ficha del juego.
+- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. Las ventanas están en el menú completo. Usa el engranaje de la ficha de la biblioteca para editar el perfil del juego.
 - Cancela la preparación con **B / ○** o **Esc**. Para recuperar el escritorio, pulsa **Ctrl+Alt+Mayús+R** si está disponible o elige **Restaurar pantallas** en la bandeja.
 
 La [guía de uso y recuperación](docs/GUIDE.es-ES.md) explica el historial local, el cambio de plan de energía y el reposo experimental de Samsung. Las tres opciones están desactivadas de forma predeterminada.
@@ -65,20 +65,22 @@ La compatibilidad depende de las funciones locales que ofrezcan el modelo y su f
 
 ¿Prefieres el sofá? Con la aplicación en la bandeja, mantén pulsado tu atajo del mando y empieza desde ahí.
 
-Configura los atajos en Sistema → Mando. Vista de tareas empieza con Select + X (Create + □ en PlayStation). Asigna los atajos para abrir Console Mode, el menú de sesión y volver al PC. Inicio muestra las combinaciones actuales. Las combinaciones en conflicto se rechazan.
+En perfiles nuevos el atajo del panel solo funciona durante la sesión. Tras actualizar, si el menú no tiene atajo, se ofrece la combinación una vez. Se conservan las asignaciones existentes. Cambia o elimina atajos en **Sistema → Mando**. La aplicación avisa de conflictos. **Select + X / Create + □** abre por defecto la Vista de tareas.
+
+Tras actualizar, desactiva **Menú de la sesión fuera del modo consola** para usar el atajo solo en la sesión. Si has asignado PS o Xbox Guide a Home, selecciona **Acción del botón Home → Iniciar sesión de consola** para iniciar la sesión desde el escritorio y dejar el botón libre para Steam durante la partida.
 
 | Atajo del mando | Qué hace | Sugerido |
 |---|---|---|
 | Mantén tu atajo para **abrir** | Entra en el modo consola desde la bandeja | **Home** (Xbox / PS) |
-| Mantén tu atajo del **menú** | Menú sobre el juego: ventanas abiertas, explorador de archivos, volumen, resolución, audio, FPS, HDR, salir | **Select + Y** (Create + △) |
+| Mantén tu atajo del **menú** | Panel rápido, volumen y vuelta al juego | **Select + Y** (Create + △) |
 | Mantén tu atajo para **volver al PC** | Volver al PC | **Start + Select** (Options + Create) |
 
 Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar la misma TV por su identidad guardada o MAC activo. Conserva la vinculación al cambiar el IP y no sustituye silenciosamente la TV por otra. Hay que comprobar esta recuperación en cada red y modelo.
 
 ## Abrir primero el menú y después jugar en la TV
 
-1. En **Sistema → Mando**, asigna el botón PS / Xbox al atajo para abrir Console Mode. Elige **Acción del botón Home → Abrir menú de Console Mode** y activa **Pulsación corta del botón PS / Xbox** para pulsarlo una vez en lugar de mantenerlo.
-2. El botón abre Inicio de Console Mode en **pantalla completa en el PC** antes de una sesión y el menú a pantalla completa en la TV durante una sesión en ella. Si Steam captura el botón, desactiva **Steam → Ajustes → Mando → Guide button focuses Steam**.
+1. Si quieres abrir Inicio a pantalla completa, asigna un atajo independiente en **Sistema → Mando** y elige **Abrir menú de Console Mode** como acción del botón Home.
+2. Por defecto, PS / Xbox Guide queda libre para Steam durante la partida. Si lo asignas, **Guide button focuses Steam** también puede abrir Steam. Cambia la combinación si responden ambos.
 3. En Inicio, elige **Menú de Console Mode** como iniciador y pulsa **Jugar ahora**. La aplicación prepara la TV y mueve su propio menú a pantalla completa en ella, sin abrir todavía un iniciador externo.
 4. Elige Steam Big Picture, Playnite, Xbox o una aplicación y pulsa **Abrir iniciador seleccionado**. Cerrar Big Picture, Playnite o la aplicación observada vuelve al menú de Console Mode en la TV y mantiene la sesión activa.
 
@@ -94,9 +96,11 @@ El instalador ofrece dos opciones separadas y desmarcadas: ocultar preguntas de 
 
 ## RDR2 en la TV y vuelta al juego
 
-Activa **Sistema → Pantalla de juego → Sincronizar la imagen de RDR2 con la pantalla de juego** para ajustar el tamaño de imagen y la frecuencia de RDR2 antes de abrir el lanzador. Está desactivado por defecto. Cierra RDR2 antes de iniciar la sesión; los ajustes de vídeo del monitor se guardan y se restauran al volver al PC, esperando al cierre del juego si es necesario. Se conservan la calidad gráfica, DLSS y el renderizador.
+Cuando Windows confirma la pantalla, Console Mode ajusta automáticamente la resolución y la frecuencia en el archivo `system.xml` existente y válido de RDR2 antes de abrir el lanzador. También funciona al iniciar el juego después desde Big Picture. Conserva la calidad gráfica, la API de renderizado y el modo de ventana. Si falta el archivo, no se puede leer o el juego ya está abierto, la sesión continúa sin el ajuste.
 
-PS / Xbox sigue abriendo Console Mode durante el juego. **Volver al juego**, o **B / ○ / Esc** en la pantalla principal de Inicio, oculta el menú y devuelve el foco al juego sin cerrar la sesión de TV. Atrás cierra primero los submenús abiertos. Para DualSense en RDR2, configura Steam Input con un diseño **Gamepad**; navegar por Console Mode no configura el mando del juego.
+Mantén **Create + △** o **View/Select + Y** durante **1 segundo** para abrir el panel compacto. Suelta y repite para cerrarlo. **○ / B / Esc** retrocede un nivel y, en la raíz, devuelve el foco a la ventana anterior del juego si sigue abierta. La sesión continúa.
+
+El juego o Steam también pueden recibir los botones. Si se detecta la superposición de Steam en primer plano, el panel no se abre. No se garantiza el control exclusivo, la pausa ni la visibilidad en pantalla completa exclusiva. Prueba el modo sin bordes u otro atajo.
 
 ## Volver al PC
 

@@ -4,9 +4,13 @@ Detalhes que não cabem no [README](../README.pt-BR.md).
 
 [English](GUIDE.md) · Português (Brasil) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md) · [Polski](GUIDE.pl-PL.md)
 
-## Verificação e atalhos do controle
+## Início e atalhos do controle
 
-A tela inicial mostra seus atalhos do controle; selecione um cartão para editar. Verificar configuração lê a tela atual do Windows, o modo escolhido para a sessão, o HDMI Samsung detectado e o arquivo de vídeo do RDR2 quando a sincronização está ativa. Use o teste em Sistema → TV para conferir o despertar e a seleção da entrada.
+No **Início**, use **Jogar agora** para iniciar com as verificações de tela. **…** abre os ajustes da sessão. O teste de conexão da TV fica em **Sistema → TV** e só roda quando você o solicita. Selecione um cartão de atalho para editar a combinação exibida.
+
+Em perfis novos, o atalho do painel só funciona na sessão. Após uma atualização, se o menu estiver sem atalho, o aplicativo oferece a combinação uma vez. Suas escolhas são mantidas. Defina ou remova atalhos em **Sistema → Controle**. O aplicativo avisa sobre conflitos. **Select + X / Create + □** abre a Visão de Tarefas por padrão.
+
+Após a atualização, desative **Menu da sessão fora do modo console** para usar o atalho só na sessão. Se PS ou Xbox Guide estiver atribuído a Home, escolha **Ação do botão Home → Iniciar sessão do console** para iniciar a sessão pela área de trabalho e deixar o botão livre para o Steam durante o jogo.
 
 Se o Windows não detectou telas enquanto o PC estava bloqueado, traga o Console Mode para a frente ou tente iniciar a sessão de novo pela bandeja ou pelo controle. O aplicativo consulta a lista vazia novamente e mantém a TV escolhida. Você ainda pode atualizar a lista completa nas configurações.
 
@@ -29,15 +33,15 @@ Em **Biblioteca → Histórico de partidas**, ative a gravação e salve. Ela ve
 
 ### Ajustes rápidos e recuperação
 
-- No menu da sessão, use **LB / RB**, **L1 / R1** ou **F2** para abrir **Ajustes rápidos**. Conforme o suporte, aparecem saída, volume, HDR, resolução, frequência, limite de FPS e bateria. Escolha um jogo reconhecido em execução para voltar à janela dele. A visão completa inclui outras janelas. **B / ○** ou **Esc** volta um nível. O processo do jogo precisa continuar aberto.
+- **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para ver janelas e a engrenagem do cartão da biblioteca para editar o perfil do jogo.
 - No teste do controle, aperte um botão para identificar o controle ativo e confira conflitos de atalhos. Nem todo controle informa a bateria ou o tipo de conexão. Depois de reconectar, solte os botões antes de usar um atalho.
 - Em **Sistema → Extras opcionais**, **Plano de energia da sessão** seleciona temporariamente um plano existente do Windows. É experimental e vem desligado. A restauração respeita ajustes manuais posteriores do plano e do limite do RTSS.
 - Cancele a preparação com **B / ○** ou **Esc**. Para voltar em uma emergência, use **Ctrl+Alt+Shift+R**. Se o atalho estiver ocupado, escolha **Restaurar setup** na bandeja. Reconecte telas ausentes e tente de novo. Em **Sistema → Atalho, ajuda e dados**, escolha **Salvar diagnóstico em arquivo de texto**. O relatório local inclui até 50 linhas do registro e oculta credenciais conhecidas e nomes de perfis do Windows nos caminhos. Revise antes de compartilhar.
 
 ## Abrir o menu primeiro e depois jogar na TV
 
-1. Em **Sistema → Controle**, defina o botão PS / Xbox como atalho para abrir o Console Mode. Escolha **Ação do botão Home → Abrir menu do Console Mode** e ative **Toque curto no botão PS / Xbox** para usar um toque em vez de segurar.
-2. O botão abre a Home do Console Mode em **tela cheia no PC** antes da sessão; durante uma sessão na TV, mostra o menu em tela cheia na TV. Se a Steam capturar o botão, desative **Steam → Configurações → Controle → Guide button focuses Steam**.
+1. Se quiser abrir o Início em tela cheia, defina um atalho separado em **Sistema → Controle** e escolha **Abrir menu do Console Mode** como ação do botão Home.
+2. Por padrão, PS / Xbox Guide fica livre para o Steam durante a partida. Se você atribuir esse botão, **Guide button focuses Steam** também pode abrir o Steam. Troque a combinação se os dois responderem.
 3. Na Home, escolha **Menu do Console Mode** como iniciador e use **Jogar agora**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
 4. Escolha Steam Big Picture, Playnite, Xbox ou um app personalizado e use **Abrir iniciador selecionado**. Fechar Big Picture, Playnite ou o app acompanhado volta ao menu do Console Mode na TV, mantendo a sessão ativa.
 
@@ -47,13 +51,13 @@ Com a ação Home configurada para mostrar o menu e o atalho definido, fechar a 
 
 ## RDR2 na TV e volta ao jogo
 
-Ative **Sistema → Tela de jogo → Sincronizar a imagem do RDR2 com a tela de jogo** para ajustar o tamanho da imagem e a taxa de atualização do RDR2 à tela ativa antes de abrir o iniciador. Vem desligado. Feche o RDR2 antes de iniciar a sessão; o app preserva os ajustes de vídeo do monitor e os restaura ao voltar ao PC, aguardando o jogo fechar quando necessário. Qualidade gráfica, DLSS e renderizador são mantidos.
+Depois de confirmar a tela no Windows, o Console Mode ajusta automaticamente a resolução e a frequência no `system.xml` válido e existente do RDR2 antes de abrir o inicializador. Isso também vale para jogos iniciados depois pelo Big Picture. A qualidade gráfica, a API de renderização e o modo de janela são preservados. Se o arquivo faltar, estiver ilegível ou o jogo já estiver rodando, a sessão continua sem o ajuste.
 
-Com um jogo aberto, PS / Xbox continua abrindo o Console Mode. Use **Voltar ao jogo**, ou **B / ○ / Esc** na raiz da Home, para ocultar o menu e devolver o foco ao jogo sem encerrar a sessão na TV. Voltar fecha primeiro um submenu aberto. A navegação do Console Mode não substitui a configuração do controle no jogo; no RDR2 com DualSense, use Steam Input com o esquema **Gamepad**.
+Segure **Create + △** ou **View/Select + Y** por **1 segundo** para abrir o painel compacto. Solte e repita para fechá-lo. **○ / B / Esc** volta um nível e, na raiz, devolve o foco à janela anterior do jogo se ainda existir. A sessão continua ativa.
 
-Se o perfil por jogo do RDR2 substituir a resolução ou a taxa de atualização, remova essa substituição ou iguale o modo à tela de jogo antes de ativar a sincronização. Ajustes de HDR, FPS e áudio podem permanecer.
+Uma cópia guarda os valores originais antes da gravação. Na volta ou na recuperação, só são restaurados os campos que ainda têm os valores aplicados. Se o jogo estiver aberto, a restauração aguarda o fechamento, mesmo após reiniciar o aplicativo. O perfil do jogo pode mudar o modo depois.
 
-Para manter PS / Xbox no Console Mode, desative **Guide button focuses Steam** e **Enable Guide Button Chord Layout** nos ajustes de controle da Steam. Mantenha **Steam Input ativado para o RDR2** com o esquema Gamepad; as opções do botão Guide são separadas do suporte ao controle no jogo.
+O jogo ou o Steam também pode receber os botões. O painel não abre se o aplicativo detectar a sobreposição do Steam em primeiro plano. Não há garantia de entrada exclusiva, pausa ou visibilidade em tela cheia exclusiva. Experimente o modo sem bordas ou outro atalho.
 
 O [Toggle-UAC.bat](../build/Toggle-UAC.bat), separado e em inglês, continua sendo uma ferramenta manual com **Disable UAC**, **Enable UAC** e **Exit**. Exige permissão de administrador e altera `EnableLUA` em todo o Windows; desligá-lo reduz a proteção e exige reinicialização manual do Windows. As opções do instalador usam seu próprio auxiliar somente após seleção explícita.
 
@@ -88,11 +92,11 @@ Também dá para restaurar a qualquer momento pela bandeja (*Restaurar setup* / 
 
 Ao usar as cortinas pretas, o aplicativo confere a posição das telas depois de ajustar a resolução e o HDR. Se uma janela preta puder cobrir a tela de jogo ou o Windows não conseguir criá-la, o Console Mode cancela o início e tenta restaurar a área de trabalho.
 
-No menu da sessão há duas saídas. **Voltar ao PC** encerra a sessão e devolve telas, resolução, HDR, áudio e limite de FPS ao que eram; o app continua na bandeja. **Sair do Console Mode** faz o mesmo e depois fecha o app, então os atalhos do controle param até você abri-lo de novo. Na primeira vez que o menu abre, ele oferece um tour que explica cada opção; para vê-lo depois, aperte **Y** (△ no PlayStation) ou **F1** no menu, ou use **Sistema → App → Tour do menu da sessão**.
+No menu completo, **Voltar ao PC** restaura a área de trabalho. **Sair do Console Mode** também fecha o aplicativo. **Y / △** ou **F1** abre o guia.
 
 Se a TV for desconectada **durante a sessão**, abra o menu na tela disponível e escolha **Voltar ao PC**. Para alterar a resolução ou o HDR, reconecte a tela de jogo e reabra o menu.
 
-O menu também funciona **fora do modo console**, para usar o PC do sofá sem iniciar nada: com o Console Mode aberto (mesmo só na bandeja), o atalho do menu, o ícone da bandeja ou `consolemode://menu` o abrem na tela de jogo, se ela estiver ligada, ou na principal. Ali dá para trocar de janela, mexer no volume, na resolução, na saída de áudio e no HDR, abrir o ControlFS e o JoyChromium, esconder o cursor e controlar o mouse com o controle. O que você muda fica assim até ser trocado de novo, já que não há sessão para desfazer; o limite e o contador de FPS só aparecem numa sessão. Se o atalho atrapalhar algum jogo, desligue **Sistema → Controle → Menu da sessão fora do modo console** (a bandeja continua abrindo o menu).
+Fora da sessão, ative o atalho do menu em **Sistema → Controle** ou use a bandeja ou `consolemode://menu`. A prévia usa a tela de jogo ativa ou a principal. Mudanças de tela e áudio permanecem. Os ajustes de FPS exigem uma sessão.
 
 Ao voltar ao menu integrado do Console Mode, o aplicativo verifica a posição atual da tela de jogo. Se a TV estiver indisponível, o menu da sessão abre na tela principal para você voltar ao PC. Reconecte a TV e reabra o menu para ajustar a resolução e o HDR.
 
@@ -118,7 +122,7 @@ Trocar a tela principal pode fazer o Windows embaralhar os ícones da área de t
 
 **Tirar o ponteiro do mouse do caminho** (ligado por padrão): quando o iniciador aparece na TV, o ponteiro vai para o canto inferior direito da tela de jogo, e de novo alguns segundos depois, porque a Steam o recentraliza ao abrir o Big Picture. Ao voltar ao PC, ele volta para onde estava. Esconder o ponteiro de vez continua sendo uma escolha no menu da sessão.
 
-**Acordar o PC pelo controle** deixa o adaptador sem fio Xbox, o Bluetooth ou o controle no cabo acordarem o PC da suspensão pelo botão central do controle. **Ativar** pede permissão de administrador ao Windows e marca *Permitir que este dispositivo ative o computador* nesses dispositivos. Não acorda o PC desligado ou em hibernação, e alguns PCs cortam a energia do Bluetooth ao suspender. Junto com **Entrar ao conectar um controle**, o PC já acorda no modo console.
+**Acordar o PC pelo controle** consulta os dispositivos oferecidos pelo Windows ao abrir os ajustes do controle. Escolha um dispositivo e autorize no Windows. O aplicativo lê o estado novamente. Teste após suspender o PC e confira `powercfg /lastwake`. Uma resposta vazia é inconclusiva. Essa função é independente do Wake-on-LAN da TV, da hibernação e da inicialização do PC desligado.
 
 **Perfis por jogo** dão a cada jogo da Steam sua própria resolução, HDR, limite de FPS e saída de áudio. Com o jogo rodando, abra o menu da sessão e escolha **Perfil do jogo → Salvar os ajustes atuais para…**: o que a tela de jogo usa naquele momento fica salvo. Da próxima vez que esse jogo abrir durante uma sessão, o Console Mode aplica o perfil e, quando o jogo fecha, a tela volta a ser como era. O jogo é detectado pela Steam, seja ele aberto pelo Big Picture, pelo Playnite ou pelo app Xbox. Os perfis salvos ficam em Sistema → Ao entrar no modo console → **Perfis por jogo**, onde dá para apagá-los.
 
@@ -250,7 +254,7 @@ A seleção automática de áudio da TV ignora saídas identificadas pelo nome c
 
 ### O controle aparece mas não faz nada (DualSense / DualShock)
 
-Abra **Sistema → Atalho, ajuda e dados → Testar controle**: ele mostra ao vivo o que o Windows entrega de cada controle. Se a leitura fica vazia enquanto você aperta botões, quase sempre é o Steam capturando o controle (Steam aberto com suporte a PlayStation no Steam Input vira teclado/mouse no desktop). Feche o Steam, ou desligue o suporte a PlayStation no Steam Input, e teste de novo. Se continuar vazio, use **Copiar diagnóstico** e cole no formulário de feedback.
+Em **Testar controle**, pressione Create e depois △ no mesmo controle. Compare HID nativo e XInput. **0x0020** indica Create/Select e **0x8020** indica os dois botões juntos. Se uma fonte mostrar apenas **0x8000**, experimente outra combinação. Para registrar as mudanças durante a captura e o jogo, inicie o aplicativo com `CONSOLEMODE_CONTROLLER_TRACE=1`. Os atalhos globais ficam suspensos durante o teste.
 
 ### HDR ou VRR não mudaram
 

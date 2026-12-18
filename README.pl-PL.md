@@ -44,7 +44,7 @@ Konfigurator otworzysz ponownie w **System → Aplikacja → Pierwsza konfigurac
 ## Granie padem w wersji rozwojowej
 
 - Otwórz **Biblioteka** między kartami **Start** i **Sesja**. Znajdziesz tam zainstalowane gry Steam. Możesz też dodać lokalny plik EXE lub skrót `.url` ze Steam albo Playnite. **X / □** lub **Ctrl+F** otwiera wyszukiwanie gier i ustawień. **☰ / Options** zmienia status ulubionej gry.
-- W menu sesji naciśnij **LB / RB**, **L1 / R1** lub **F2**, aby otworzyć **Szybkie ustawienia**. Wybierz uruchomioną grę, aby wrócić do jej okna. Profil gry zmienisz pod ikoną koła zębatego na kafelku w bibliotece.
+- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna, a pod ikoną koła zębatego na kafelku biblioteki zmienisz profil gry.
 - Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Pulpit przywrócisz skrótem **Ctrl+Alt+Shift+R**, jeśli jest dostępny, albo opcją **Przywróć konfigurację** w zasobniku.
 
 [Poradnik obsługi i odzyskiwania](docs/GUIDE.pl-PL.md) opisuje również lokalną historię gry, zmianę planu zasilania oraz eksperymentalne czuwanie Samsunga. Wszystkie trzy funkcje są domyślnie wyłączone.
@@ -67,32 +67,38 @@ Do **samego wybudzania** możesz pozostawić MAC i usunąć IP telewizora. Wtedy
 
 Obsługa zależy od funkcji sieciowych danego modelu i jego oprogramowania. Protokół sprawdzano z Samsungiem Q77D; nie oznacza to zgodności z każdym telewizorem Tizen. Nieudane przygotowanie TV lub niedostępny ekran do grania zatrzymują rozpoczęcie sesji i powodują przywrócenie wykonanych zmian. Więcej opisuje [poradnik sterowania telewizorem](docs/GUIDE.pl-PL.md#sterowanie-telewizorem).
 
-## Przycisk PS / Xbox i menu na telewizorze
+## Opcjonalny skrót Home i menu na telewizorze
 
-1. W **System → Pad** przypisz przycisk PS / Xbox do otwierania Console Mode.
+1. Jeśli chcesz otwierać kartę Start na pełnym ekranie za pomocą pada, przypisz skrót Home w **System → Pad**.
 2. Ustaw **Działanie przycisku Home → Otwórz menu Console Mode**. Włącz **Krótkie naciśnięcie przycisku PS / Xbox**, jeśli chcesz otwierać menu pojedynczym naciśnięciem zamiast przytrzymania.
-3. Naciśnięcie skrótu otworzy główne menu na pełnym ekranie: przed sesją na PC, a podczas sesji na telewizorze.
+3. Ten skrót otwiera ekran Start przed sesją na PC, a w sesji na telewizorze.
 4. Na karcie **Start** wybierz kafelek **Menu Console Mode**, a następnie **Graj teraz**. Aplikacja przygotuje TV i przeniesie na niego swoje menu.
 5. Wybierz Steam Big Picture, Playnite, Xbox lub własną aplikację i użyj **Uruchom wybrany launcher**.
 
-Jeśli Steam przechwytuje PS / Xbox i otwiera Big Picture, wyłącz w jego ustawieniach kontrolera **Guide button focuses Steam** oraz **Enable Guide Button Chord Layout**. Steam Input dla samej gry może pozostać włączone.
+Podczas gry domyślnie możesz używać **PS / Xbox Guide** w Steamie. Jeśli przypiszesz ten przycisk do Console Mode, opcja **Guide button focuses Steam** może równocześnie otworzyć Steam. W razie konfliktu wybierz inny skrót w Console Mode.
 
 W sesji uruchomionej przez **Menu Console Mode** zamknięcie Big Picture, Playnite lub obserwowanej aplikacji wraca do menu Console Mode na TV, zachowując sesję. Przy bezpośrednim uruchomieniu Big Picture lub Playnite ich zamknięcie przywraca pulpit PC.
 
-Po przypisaniu skrótu Home i ustawieniu akcji otwierania menu zamknięcie głównego okna krzyżykiem **X** pozostawia aplikację w zasobniku. PS / Xbox może ją ponownie otworzyć. Opcja **Zakończ** w menu zasobnika zamyka aplikację całkowicie.
+Jeśli skrót Home otwiera menu, zamknięcie okna krzyżykiem **X** pozostawia aplikację w zasobniku. Możesz ponownie otworzyć ją tym skrótem. Opcja **Zakończ** w zasobniku zamyka aplikację całkowicie.
 
 ## Skróty pada i przełączanie okien
 
-Skróty ustawisz w **System → Pad**. Na karcie **Start** widać aktualne kombinacje; wybranie karty skrótu otwiera jego edycję. Skróty otwierania aplikacji, menu sesji i powrotu na PC trzeba przypisać. Aplikacja odrzuca kombinacje, które ze sobą kolidują.
+Na karcie **Start** przycisk **Graj teraz** uruchamia sesję ze sprawdzeniem wybranego ekranu. Przycisk **…** otwiera ustawienia sesji. Test połączenia z telewizorem uruchamiasz osobno w **System → TV**.
+
+W nowym profilu skrót menu działa tylko podczas sesji. Po aktualizacji, jeśli skrót nie był przypisany, aplikacja zaproponuje go jeden raz. Zachowa własne kombinacje i ostrzeże o konflikcie. Aktualne przypisania widać na karcie **Start**. Aby zmienić lub usunąć skrót, wybierz jego kartę albo otwórz **System → Pad**.
+
+Po aktualizacji wyłącz **Menu sesji poza trybem konsoli**, jeśli chcesz używać skrótu wyłącznie w sesji. Jeśli PS lub Xbox Guide jest przypisany do Home, wybierz **Działanie przycisku Home → Rozpocznij sesję konsoli**, aby przycisk rozpoczynał sesję z pulpitu i pozostawał wolny dla Steama podczas gry.
 
 | Działanie | Obsługa |
 | --- | --- |
 | Otwieranie Console Mode | Przypisany skrót Home. Otwiera menu lub rozpoczyna sesję zgodnie z ustawieniem **Działanie przycisku Home**. |
-| Menu sesji | Własny skrót, np. **Select + Y** na Xbox lub **Create + △** na PlayStation. Pozwala zarządzać oknami, głośnością, ekranem, dźwiękiem, FPS i HDR. |
+| Menu sesji | Domyślnie **Create + △** albo **View/Select + Y** przez sekundę. |
 | Widok zadań Windows | Domyślnie **Select + X**, czyli **Create + □** na PlayStation. Wybierz okno krzyżakiem lub drążkiem, zatwierdź **A / ✕**, a **B / ○** zamknij widok. |
 | Powrót na PC | Własny skrót, np. **Start + Select**, czyli **Options + Create**, przytrzymany przez sekundę. |
 
-Obsługę Widoku zadań padem PlayStation można wyłączyć, jeśli inne narzędzie emuluje pad Xbox i ruchy się powtarzają. **Menu Console Mode** jako launcher i **menu sesji** ze skrótu to osobne funkcje: pierwsze jest ekranem wyboru launchera, drugie daje dostęp do okien i ustawień podczas gry.
+Przytrzymaj **Create + △** na DualSense albo **View/Select + Y** na Xbox przez **1 sekundę**. W panelu wybierz głośność, zatwierdź i zmień wartość w lewo lub w prawo. **○ / B / Esc** cofa o jeden poziom, a na głównym poziomie zamyka panel i oddaje fokus poprzedniemu oknu gry, jeśli nadal istnieje. Ponowne przytrzymanie po zwolnieniu przycisków także zamyka panel. Sesja trwa dalej.
+
+Przy powtarzających się ruchach możesz wyłączyć obsługę Widoku zadań padem PlayStation, jeśli inne narzędzie emuluje pad Xbox.
 
 ## Powrót do gry lub na PC
 
@@ -100,11 +106,15 @@ Obsługę Widoku zadań padem PlayStation można wyłączyć, jeśli inne narzę
 - **Wróć do PC** kończy sesję i przywraca ekrany, dźwięk oraz rozdzielczość pulpitu. Możesz też wybrać **Przywróć konfigurację** z menu ikony w zasobniku.
 - W sesji z menu na TV powrót na PC przenosi również okno Console Mode do jego poprzedniego stanu na pulpicie.
 
-Przycisk PS / Xbox nadal otwiera Console Mode. Do wznowienia gry użyj **Wróć do gry** lub przycisku Wstecz zgodnie z opisem powyżej.
+Gra lub Steam mogą równocześnie odebrać przyciski. Gdy aplikacja wykryje nakładkę Steam na pierwszym planie, pominie otwarcie panelu. Widoczność w pełnym ekranie wyłącznym, wyłączność wejścia i pauza w grze nie są gwarantowane. W razie problemu wypróbuj tryb bez ramek albo zmień skrót.
 
 ## Obraz na TV
 
 Console Mode pozwala wybrać rozdzielczość oraz odświeżanie dla ekranu do grania. Tryb **4K przy 120 Hz** musi być obsługiwany przez cały tor połączenia: kartę graficzną, porty, przewód i telewizor. Zmiana trybu Windows nie zmienia automatycznie ustawień każdej gry.
+
+Po potwierdzeniu trybu ekranu przez Windows, przed otwarciem launchera, Console Mode automatycznie dopasowuje rozdzielczość i odświeżanie w istniejącym pliku `system.xml` gry **Red Dead Redemption 2**. Działa to również przy późniejszym uruchomieniu RDR2 z biblioteki Big Picture. Jakość grafiki, API renderowania i tryb okna pozostają bez zmian. Jeśli gra działa, pliku brakuje lub nie można go bezpiecznie zmienić, sesja rusza bez tej operacji. Przyczyna trafia do dziennika.
+
+Przed zapisem aplikacja robi kopię. Przy powrocie na PC lub odzyskiwaniu po awarii przywraca tylko te pola, które nadal zawierają nadane przez nią wartości. Jeśli gra jest otwarta, aplikacja czeka na jej zamknięcie, także po ponownym uruchomieniu Console Mode. Osobny profil gry może później zmienić tryb ekranu.
 
 ## Powiadomienia i opcje instalatora
 
@@ -126,7 +136,7 @@ Tylko wybrane opcje wymagają zatwierdzenia uprawnień administratora. Instalato
 - Obsługa myszy padem, przywracanie kursora i układu ikon pulpitu.
 - Własne pliki `.exe` jako kafelki launcherów.
 - Eksplorator plików [ControlFS](https://github.com/nextestudios/ControlFS) i przeglądarka [JoyChromium](https://github.com/lippdev/joychromium) dostępne z menu sesji.
-- Opcjonalne wybudzanie PC padem, zależne od możliwości sprzętu i ustawień Windows.
+- **Wybudzaj PC za pomocą pada** sprawdza urządzenia udostępnione przez Windows po otwarciu ustawień pada. Wybierz jedno urządzenie i potwierdź zgodę administratora. Aplikacja ponownie odczyta jego stan. Uśpij PC i spróbuj wybudzić go padem. Sprawdź `powercfg /lastwake`. Pusty wynik nie rozstrzyga, co wybudziło komputer. Funkcja jest niezależna od Wake-on-LAN telewizora, hibernacji i włączania wyłączonego PC.
 - [Przywracanie konfiguracji po przerwaniu sesji lub awarii aplikacji](docs/GUIDE.pl-PL.md#odzyskiwanie-pulpitu).
 - Automatyzacja przez `consolemode://start`, `consolemode://stop`, `consolemode://menu` i [lokalne API sterowania](docs/GUIDE.pl-PL.md#sterowanie-lokalne).
 

@@ -1,5 +1,35 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## 18.12.2026 — sesja na TV, menu pada i wybudzanie PC
+
+Gałąź `fix/tv-session-dualsense-and-wake` powstała z `9ac2e40`. Wersja kodu
+pozostaje 1.7.3. Zmiany i pakiet do testów są lokalne.
+
+- [x] Na karcie Start obok „Graj teraz” pozostał przycisk „…”. Kontrola
+  wybranego ekranu przy starcie i osobny test TV pozostają dostępne.
+- [x] Po potwierdzeniu trybu Windows i przed otwarciem launchera aplikacja
+  przygotowuje istniejący XML RDR2. Kopia rozróżnia wartości pierwotne
+  i zapisane przez aplikację. Odzyskiwanie czeka na zamknięcie gry i działa
+  po restarcie także wtedy, gdy dziennik ekranów został już rozliczony.
+- [x] Nowy profil ma skrót Create + △ lub View/Select + Y tylko w sesji.
+  Starszy profil bez skrótu otrzymuje jednorazową propozycję. Skrót otwiera
+  mały panel, a powrót sprawdza poprzednie okno i tożsamość procesu.
+  Diagnostyka rozdziela stan HID i XInput.
+- [x] Odczyt wybudzania rozróżnia błędy, brak dopasowania, brak wpisu
+  dla obecnego radia i aktywne uprawnienie. Zmiana wymaga wyboru urządzenia
+  i ponownego potwierdzenia stanu w Windows.
+- [x] Windows x64, .NET 8. Po 1938 zaliczonych testów w Debug i Release
+  wobec 1865 przed zmianami. Kompilacja WinUI Release x64 zakończyła się
+  bez błędów ze 180 ostrzeżeniami MVVMTK0045. Ukryte okna testowe przeszły
+  28 sprawdzeń układu i nawigacji przy symulowanych wymiarach i skalach.
+- [x] Zweryfikowano 466 plików lokalnego pakietu ZIP x64. Odczyt na Windows
+  dopasował 19 z 19 wpisów WMI, wskazał jedno powiązane radio Bluetooth
+  i brak jego wpisu do konfiguracji wybudzania.
+- [ ] Próby sprzętowe z checklisty w [docs/TESTING.md](docs/TESTING.md).
+  Pozostają do sprawdzenia fizyczny pad przez USB i Bluetooth, Steam Input,
+  zachowanie gry na TV w obu trybach pełnego ekranu, powrót monitorów,
+  odczyt po UAC oraz rzeczywiste wybudzenie komputera.
+
 ## 16.12.2026 — audyt i plan sesji sterowanych padem
 
 Punkt odniesienia to czysty lokalny fork SENTII1337/consolemode, commit

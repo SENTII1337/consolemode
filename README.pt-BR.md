@@ -12,9 +12,9 @@ Este fork de [lippdev/consolemode](https://github.com/lippdev/consolemode), base
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-## Verificação e atalhos do controle
+## Início e atalhos do controle
 
-A tela inicial mostra seus atalhos do controle; selecione um cartão para editar. Verificar configuração lê a tela atual do Windows, o modo escolhido para a sessão, o HDMI Samsung detectado e o arquivo de vídeo do RDR2 quando a sincronização está ativa. Use o teste em Sistema → TV para conferir o despertar e a seleção da entrada.
+No **Início**, use **Jogar agora** para iniciar com as verificações de tela. **…** abre os ajustes da sessão. O teste de conexão da TV fica em **Sistema → TV** e só roda quando você o solicita. Selecione um cartão de atalho para editar a combinação exibida.
 
 ## Obter este fork
 
@@ -49,7 +49,7 @@ Na primeira abertura interativa, um assistente de três etapas ajuda a escolher 
 ## Jogar com o controle nesta versão em desenvolvimento
 
 - Abra **Biblioteca** entre **Início** e **Sessão**. Veja os jogos instalados pelo Steam, adicione um EXE local ou importe um atalho `.url` do Steam ou Playnite. Use **X / □** ou **Ctrl+F** para buscar jogos e ajustes. Marque favoritos com **☰ / Options**.
-- No menu da sessão, pressione **LB / RB**, **L1 / R1** ou **F2** para abrir **Ajustes rápidos**. Escolha um jogo em execução para voltar à janela dele. Edite o perfil na engrenagem do cartão do jogo na biblioteca.
+- **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para ver janelas e a engrenagem do cartão da biblioteca para editar o perfil do jogo.
 - Para cancelar a preparação, use **B / ○** ou **Esc**. Para recuperar a mesa, use **Ctrl+Alt+Shift+R** quando disponível ou escolha **Restaurar setup** na bandeja.
 
 O [guia de uso e recuperação](docs/GUIDE.pt-BR.md) explica o histórico local de partidas, a troca do plano de energia e o repouso experimental da Samsung. Os três vêm desativados.
@@ -70,8 +70,8 @@ Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a m
 
 ## Abrir o menu primeiro e depois jogar na TV
 
-1. Em **Sistema → Controle**, defina o botão PS / Xbox como atalho para abrir o Console Mode. Escolha **Ação do botão Home → Abrir menu do Console Mode** e ative **Toque curto no botão PS / Xbox** para usar um toque em vez de segurar.
-2. O botão abre a Home do Console Mode em **tela cheia no PC** antes da sessão; durante uma sessão na TV, mostra o menu em tela cheia na TV. Se a Steam capturar o botão, desative **Steam → Configurações → Controle → Guide button focuses Steam**.
+1. Se quiser abrir o Início em tela cheia, defina um atalho separado em **Sistema → Controle** e escolha **Abrir menu do Console Mode** como ação do botão Home.
+2. Por padrão, PS / Xbox Guide fica livre para o Steam durante a partida. Se você atribuir esse botão, **Guide button focuses Steam** também pode abrir o Steam. Troque a combinação se os dois responderem.
 3. Na Home, escolha **Menu do Console Mode** como iniciador e use **Jogar agora**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
 4. Escolha Steam Big Picture, Playnite, Xbox ou um app personalizado e use **Abrir iniciador selecionado**. Fechar Big Picture, Playnite ou o app acompanhado volta ao menu do Console Mode na TV, mantendo a sessão ativa.
 
@@ -87,9 +87,11 @@ O instalador oferece duas opções separadas e desmarcadas: ocultar perguntas de
 
 ## RDR2 na TV e volta ao jogo
 
-Ative **Sistema → Tela de jogo → Sincronizar a imagem do RDR2 com a tela de jogo** para ajustar o tamanho da imagem e a taxa de atualização do RDR2 à tela ativa antes de abrir o iniciador. Vem desligado. Feche o RDR2 antes de iniciar a sessão; o app preserva os ajustes de vídeo do monitor e os restaura ao voltar ao PC, aguardando o jogo fechar quando necessário. Qualidade gráfica, DLSS e renderizador são mantidos.
+Depois de confirmar a tela no Windows, o Console Mode ajusta automaticamente a resolução e a frequência no `system.xml` válido e existente do RDR2 antes de abrir o inicializador. Isso também vale para jogos iniciados depois pelo Big Picture. A qualidade gráfica, a API de renderização e o modo de janela são preservados. Se o arquivo faltar, estiver ilegível ou o jogo já estiver rodando, a sessão continua sem o ajuste.
 
-Com um jogo aberto, PS / Xbox continua abrindo o Console Mode. Use **Voltar ao jogo**, ou **B / ○ / Esc** na raiz da Home, para ocultar o menu e devolver o foco ao jogo sem encerrar a sessão na TV. Voltar fecha primeiro um submenu aberto. A navegação do Console Mode não substitui a configuração do controle no jogo; no RDR2 com DualSense, use Steam Input com o esquema **Gamepad**.
+Segure **Create + △** ou **View/Select + Y** por **1 segundo** para abrir o painel compacto. Solte e repita para fechá-lo. **○ / B / Esc** volta um nível e, na raiz, devolve o foco à janela anterior do jogo se ainda existir. A sessão continua ativa.
+
+O jogo ou o Steam também pode receber os botões. O painel não abre se o aplicativo detectar a sobreposição do Steam em primeiro plano. Não há garantia de entrada exclusiva, pausa ou visibilidade em tela cheia exclusiva. Experimente o modo sem bordas ou outro atalho.
 
 ## Voltar ao PC
 
@@ -103,12 +105,14 @@ Escolha **Voltar ao PC** no Console Mode ou clique com o botão direito no ícon
 
 Prefere o sofá? Com o app na bandeja, segure o seu atalho do controle e ele começa dali.
 
-Configure os atalhos em Sistema → Controle. A Visão de tarefas começa com Select + X (Create + □ no PlayStation). Escolha os atalhos para abrir o Console Mode, o menu da sessão e voltar ao PC. A tela inicial mostra as combinações atuais. Combinações conflitantes são recusadas.
+Em perfis novos, o atalho do painel só funciona na sessão. Após uma atualização, se o menu estiver sem atalho, o aplicativo oferece a combinação uma vez. Suas escolhas são mantidas. Defina ou remova atalhos em **Sistema → Controle**. O aplicativo avisa sobre conflitos. **Select + X / Create + □** abre a Visão de Tarefas por padrão.
+
+Após a atualização, desative **Menu da sessão fora do modo console** para usar o atalho só na sessão. Se PS ou Xbox Guide estiver atribuído a Home, escolha **Ação do botão Home → Iniciar sessão do console** para iniciar a sessão pela área de trabalho e deixar o botão livre para o Steam durante o jogo.
 
 | Atalho no controle | Faz | Sugestão |
 |---|---|---|
 | Segurar o seu atalho de **abrir** | Entra no modo console a partir da bandeja | **Home** (Xbox / PS) |
-| Segurar o seu atalho do **menu** | Menu sobre o jogo: janelas abertas, explorador de arquivos, volume, resolução, áudio, FPS, HDR, sair | **Select + Y** (Create + △) |
+| Segurar o seu atalho do **menu** | Painel rápido, volume e volta ao jogo | **Select + Y** (Create + △) |
 | Segurar o seu atalho de **voltar ao PC** | Volta para o PC | **Start + Select** (Options + Create) |
 
 ## Recursos

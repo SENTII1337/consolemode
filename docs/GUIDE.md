@@ -4,9 +4,13 @@ Details that don't fit in the [README](../README.md).
 
 English · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) · [Deutsch](GUIDE.de-DE.md) · [Français](GUIDE.fr-FR.md) · [Русский](GUIDE.ru-RU.md) · [Polski](GUIDE.pl-PL.md)
 
-## Setup checks and controller shortcuts
+## Home and controller shortcuts
 
-Home shows your assigned controller shortcuts; select a card to edit it. Check setup reads the current Windows display, selected session mode, detected Samsung HDMI input and RDR2 video file when synchronization is enabled. Run the TV connection test in System → TV to check waking and input selection.
+On **Home**, select **Play now** to start with the usual display checks. The **…** button opens session settings. Test the TV connection separately under **System → TV**. Opening the app does not run that test. Select a shortcut card to edit the assignment shown.
+
+New profiles use the panel shortcut only during a session. After an update, an unassigned menu gets a one-time offer. Existing assignments are kept. Set or remove shortcuts in **System → Controller**. Conflicts are shown. **Select + X / Create + □** opens Task View by default.
+
+After upgrading, turn off **Session menu outside console mode** to limit the shortcut to sessions. If PS or Xbox Guide is assigned to Home, choose **Home button action → Start console session** to start a session from the desktop and leave the button free for Steam during play.
 
 If Windows reported no displays while the PC was locked, bring Console Mode to the foreground or try starting a session again from the tray or a controller. The app rechecks an empty list on demand and keeps your saved TV selection. You can still refresh the full list in settings.
 
@@ -29,15 +33,15 @@ Under **Library → Play history**, enable recording and save. Recording starts 
 
 ### Quick settings and recovery
 
-- With the session menu open, use **LB / RB**, **L1 / R1** or **F2** for **Quick settings**. Available controls include output, volume, HDR, resolution, refresh rate, FPS cap and controller battery. Pick a recognized running game to focus its window. The full view also lists other windows. **B / ○** or **Esc** goes back one level. Returning to a game requires its process to still be running.
+- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu for windows and the gear on a library tile to edit a game profile.
 - In the controller test, press a button to identify the active device and review shortcut conflicts. Some devices report neither battery nor connection type. After reconnecting, release the buttons before using a shortcut.
 - Under **System → Optional extras**, **Session power plan** temporarily selects an existing Windows plan. This experimental option is off by default. A later manual choice of plan or RTSS limit takes priority during recovery.
 - Cancel preparation with **B / ○** or **Esc**. For an emergency return use **Ctrl+Alt+Shift+R**. If Windows has reserved the shortcut, choose **Restore setup** from the tray. Reconnect missing displays and retry there. Under **System → Shortcut, help, and data** choose **Save diagnostics as a text file** to save a report with up to 50 log lines. Known credentials and Windows profile names in paths are masked. Review the report before sharing. It stays local.
 
 ## Open the menu first, then play on the TV
 
-1. Under **System → Controller**, assign the PS / Xbox button as the shortcut to open Console Mode. Set **Home button action → Open Console Mode menu** and enable **Short press of the PS / Xbox button** if you want a single press instead of holding.
-2. A press opens the Home tab of Console Mode in **full screen on the PC** before a session; during a TV session it shows the full-screen menu on the TV. If Steam captures this button, disable **Steam → Settings → Controller → Guide button focuses Steam**.
+1. For optional full-screen Home access, assign a separate shortcut in **System → Controller** and choose **Open Console Mode menu** as the Home button action.
+2. By default, PS / Xbox Guide remains available to Steam during play. If you assign it, **Guide button focuses Steam** can bring up Steam too. Choose another combination if both respond.
 3. On Home, choose **Console Mode menu** as the launcher and press **Play now**. Console Mode prepares the TV and moves its own menu to the TV in full screen; it does not start an external launcher yet.
 4. Choose Steam Big Picture, Playnite, Xbox or a custom app and press **Open selected launcher** when ready. Closing Steam Big Picture, Playnite or the watched custom app returns to the Console Mode menu on the TV, keeping the TV session active.
 
@@ -47,13 +51,13 @@ With the Home action set to show the menu and its shortcut configured, closing t
 
 ## RDR2 on the TV and returning to the game
 
-Enable **System → Game display → Sync RDR2 display with game screen** to match RDR2’s output size and refresh rate to the active game screen before opening the launcher. It is off by default. Close RDR2 before starting the session; the app preserves its monitor video settings and restores them on return to the PC, waiting until the game closes if necessary. Graphics quality, DLSS and the renderer are kept.
+After Windows confirms the game display, Console Mode automatically updates the size and refresh rate in an existing, valid RDR2 `system.xml` before the launcher opens. This includes games started later from Big Picture. Graphics quality, renderer and window mode stay unchanged. A missing or unreadable file or a running game skips the update without stopping the session.
 
-While a game is running, PS / Xbox still opens Console Mode. Use **Return to game**, or **B / ○ / Esc** at the root of Home, to hide the menu and return focus to the game without ending the TV session. Back first closes an open submenu. Controller support in Console Mode does not replace the game’s controller configuration; for a DualSense in RDR2, use Steam Input with a **Gamepad** layout.
+Hold **Create + △** or **View/Select + Y** for **1 second** to open the small panel. Release and repeat to close it. **○ / B / Esc** goes back one level, then returns focus to the previous game window if it still exists. The session stays active.
 
-If the RDR2 per-game profile overrides resolution or refresh rate, remove that override or match it to the game screen before enabling synchronization. HDR, FPS and audio overrides can stay.
+The original values are backed up before writing. On return or recovery, only fields still set to the applied values are restored. An open game delays recovery until it exits, even across a restart. A later per-game mode override may differ from the initial mode.
 
-To keep PS / Xbox assigned to Console Mode, turn off both **Guide button focuses Steam** and **Enable Guide Button Chord Layout** in Steam’s controller settings. Leave **Steam Input enabled for RDR2** with its Gamepad layout; those Guide options are separate from gamepad support.
+A game or Steam can also see these buttons. Console Mode skips a detected foreground Steam overlay. It cannot guarantee exclusive input, a pause or visibility over exclusive fullscreen. Try borderless mode or change the shortcut.
 
 The separate English-language [Toggle-UAC.bat](../build/Toggle-UAC.bat) remains a manual utility with **Disable UAC**, **Enable UAC** and **Exit**. It needs administrator permission and changes `EnableLUA` for all of Windows; disabling it reduces protection and requires a manual Windows restart. The optional installer choices use their own helper only after explicit selection.
 
@@ -88,11 +92,11 @@ You can also restore anytime from the tray (*Restore setup* / *Show window*). Wi
 
 The black screen option checks the monitor layout again after switching resolution and HDR. If a black window could cover the game display or Windows cannot create it, Console Mode cancels the start and attempts to restore the desktop.
 
-The session menu has two ways out. **Back to the PC** ends the session and puts screens, resolution, HDR, audio and the FPS limit back as they were; the app stays in the tray. **Exit Console Mode** does the same and then closes the app, so the controller shortcuts stop until you open it again. The first time the menu opens, it offers a tour that explains each option; to see it later, press **Y** (△ on PlayStation) or **F1** in the menu, or use **System → App → Session menu tour**.
+In the full menu, **Back to the PC** restores the desktop. **Exit Console Mode** also closes the app. **Y / △** or **F1** starts the tour.
 
 If the TV disconnects **during a session**, open the menu on the remaining display and choose **Back to the PC**. Resolution and HDR stay unavailable until you reconnect the game display and reopen the menu.
 
-The menu also works **outside console mode**, to use the PC from the couch without starting anything: with Console Mode open (even just in the tray), the menu shortcut, the tray icon or `consolemode://menu` opens it on the game screen, if it is on, or on the primary one. There you can switch windows, change the volume, resolution, audio output and HDR, open ControlFS and JoyChromium, hide the pointer and drive the mouse with the controller. What you change stays that way until changed again, since there is no session to undo; the FPS limit and counter only show in a session. If the shortcut gets in the way in a game, turn off **System → Controller → Session menu outside console mode** (the tray still opens the menu).
+Outside a session, enable the menu shortcut separately in **System → Controller**, or use the tray or `consolemode://menu`. The preview uses the active game display or the primary screen. Display and audio changes persist. FPS controls require a session.
 
 When returning to the built-in Console Mode menu, the app checks where the game display is now. If the TV is unavailable, the session menu opens on the primary display so you can return to the desktop. Reconnect the TV and reopen the menu to use its resolution and HDR controls.
 
@@ -118,7 +122,7 @@ Changing the main display can make Windows reshuffle the desktop icons. **Put de
 
 **Move the mouse pointer out of the way** (on by default): when the launcher shows up on the TV, the pointer goes to the bottom-right corner of the game screen, and again a few seconds later because Steam recenters it while Big Picture opens. Going back to the PC puts it back where it was. Hiding the pointer altogether is still a choice in the session menu.
 
-**Wake the PC with the controller** lets the Xbox Wireless Adapter, the Bluetooth radio or a wired controller wake the PC from sleep with the controller's center button. **Turn on** asks Windows for administrator permission and ticks *Allow this device to wake the computer* on those devices. It can't wake a PC that is shut down or hibernating, and some PCs cut power to Bluetooth while asleep. Together with **Enter when a controller connects**, the PC wakes straight into console mode.
+**Wake the PC with the controller** checks the devices Windows exposes when you open controller settings. Select one device and approve the Windows prompt. The app reads the setting again. Test from sleep and check `powercfg /lastwake`. An empty result is inconclusive. This is separate from TV Wake-on-LAN, hibernation and power-on.
 
 **Per-game profiles** give each Steam game its own resolution, HDR, FPS limit and audio output. With the game running, open the session menu and pick **Game profile → Save the current settings for…**: whatever the game screen uses at that moment is saved. Next time that game starts during a session, Console Mode applies it, and when the game closes the screen goes back to how it was. The game is detected from Steam, whether it was opened from Big Picture, Playnite or the Xbox app. The saved profiles are listed in System → When entering console mode → **Per-game profiles**, where you can delete them.
 
@@ -250,7 +254,7 @@ Automatic TV audio selection skips outputs identified by name as controller spea
 
 ### The controller shows up but does nothing (DualSense / DualShock)
 
-Open **System → Shortcut, help, and data → Test controller**: it shows live what Windows delivers from each pad. If the reading stays empty while you press buttons, Steam is most likely capturing the pad (Steam running with PlayStation support in Steam Input turns it into keyboard/mouse on the desktop). Close Steam, or turn off PlayStation support in Steam Input, and test again. If the reading still shows nothing, use **Copy diagnostics** and paste it into the feedback form.
+In **Test controller**, press Create and then △ on one pad. Compare native HID with XInput. **0x0020** means Create/Select and **0x8020** means both buttons together. If a source shows only **0x8000**, try a different combination. To trace changes during capture and play, start the app with `CONSOLEMODE_CONTROLLER_TRACE=1`. Global shortcuts pause during the test.
 
 ### HDR or VRR did not change
 

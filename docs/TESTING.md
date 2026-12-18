@@ -9,7 +9,7 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 ## Interrupção do início e perda de sinal
 
 - [ ] Iniciar com a TV em espera. Durante a descoberta, autorização, ativação do HDMI e confirmação, testar separadamente Esc na janela, Cancelar, a bandeja, o atalho de retorno do controle e Ctrl+Alt+Shift+R. Repetir o pedido. Conferir um único retorno, sem abrir o jogo depois do cancelamento.
-- [ ] Com o atalho de emergência já ocupado em outro aplicativo, verificar a alternativa da bandeja. No menu rápido e completo, conferir a instrução inteira no botão de voltar ao PC em alemão, francês e russo, inclusive a 200% de escala. Confirmar que a combinação fica livre no desktop após restaurar.
+- [ ] Com o atalho de emergência já ocupado em outro aplicativo, verificar a alternativa da bandeja. No menu completo, conferir a instrução inteira no botão de voltar ao PC em alemão, francês e russo, inclusive a 200% de escala. Confirmar que a combinação fica livre no desktop após restaurar.
 - [ ] Suspender e retomar com HDMI ligado. Bloquear e desbloquear o Windows. Aguardar uma troca de modo temporária. Nenhum desses eventos deve oferecer o menu de recuperação quando a TV voltar a tempo.
 - [ ] Desligar o HDMI com um monitor do PC disponível. Após duas leituras estáveis, conferir o menu de retorno no monitor, sem oferecer ajustes de imagem do TV ali. Reconectar e abrir de novo. Repetir com a bandeja e sem a tela principal original.
 - [ ] Encerrar o launcher de teste antes da primeira janela. Após 90 s e duas ausências, verificar a volta ao menu nativo ou ao PC. Repetir durante uma atualização demorada com o processo ainda presente.
@@ -38,9 +38,9 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 ## Ajustes rápidos e janelas de jogos
 
-- [ ] Em uma sessão real, abra o menu com o atalho configurado. Alterne com LB/RB no Xbox, L1/R1 no DualSense, F2 e o botão do painel. Confira foco, locução, rolagem, bateria e retorno ao menu completo por B ou Esc. O tour sempre deve usar o menu completo.
-- [ ] Teste sem RTSS, sem dispositivo de áudio, em tela SDR e com a TV desconectada. Os ajustes rápidos devem ocultar os controles indisponíveis e manter a volta ao PC. Teste volume zero, mudo e troca de saída com dois dispositivos de nomes iguais.
-- [ ] Deixe dois jogos e um editor abertos. O modo rápido deve mostrar as janelas reconhecidas dos jogos Steam e dos executáveis adicionados. X e Delete não devem fechar jogos nesse modo. Confira todas as janelas no menu completo.
+- [ ] Em uma sessão real, abrir pelo atalho e alternar com LB/RB, L1/R1, F2 e o botão do painel. Conferir foco, locução, rolagem e bateria. B ou Esc volta ao painel compacto se ele for a raiz. No menu aberto pela bandeja, B ou Esc nos ajustes rápidos volta ao menu completo. O tour sempre usa o menu completo.
+- [ ] Testar sem RTSS, sem dispositivo de áudio, em tela SDR e com a TV desconectada. Os ajustes rápidos devem ocultar os controles indisponíveis. O menu de recuperação deve manter a volta ao PC. Testar volume zero, mudo e troca de saída com dois dispositivos de nomes iguais.
+- [ ] Deixar dois jogos e um editor abertos. O painel compacto deve ocultar a grade de janelas. Abrir o menu pela bandeja e alternar para ajustes rápidos. Conferir ali as janelas de jogos reconhecidos, sem permitir fechá-las com X ou Delete. Conferir todas as janelas no menu completo.
 - [ ] Troque de jogo com A, reabra o menu e volte à janela anterior. Teste RDR2 com o launcher em primeiro plano. Feche um jogo depois de listar as janelas e confira o aviso, sem ativar outro processo ou alterar a configuração da sessão.
 - [ ] Desconecte o controle durante um ajuste. Reconecte segurando A, solte e navegue novamente. Verifique que não há ativação inesperada e que o teclado continua funcional.
 
@@ -540,16 +540,12 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 ## 0. Atalhos do controle configuráveis e primeira configuração
 
-Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou apague a chave/`config.json`); controle Xbox e, se tiver, um PlayStation. Nenhum atalho vem ligado.
+### Primeira abertura e atualização
 
-### Primeira abertura da versão
-
-- [ ] Ao abrir o app (janela visível, interface desktop), aparece "Configure os atalhos do controle" com as três ações (Abrir o Console Mode, Menu da sessão, Voltar ao PC), todas "Não definido". Resultado: ______
-- [ ] Com o **tour** de primeiro uso pendente, o tour vem primeiro e a configuração dos atalhos aparece ao terminá-lo ou pulá-lo. Resultado: ______
-- [ ] Iniciado com `--tray` (janela oculta): nada aparece; ao abrir a janela pela bandeja, a configuração aparece. Resultado: ______
-- [ ] "Usar os atalhos sugeridos" preenche só os vazios (Xbox, Select + Y, Select + Start). Resultado: ______
-- [ ] Fechar a janela em "Concluir", com atalhos vazios, e reabrir o app: a configuração **não** volta a aparecer. Resultado: ______
-- [ ] Antes de concluir, nenhum atalho dispara (segurar Home, Select + Y, Start + Select não fazem nada). Resultado: ______
+- [ ] Em uma pasta de dados de teste nova, confirmar **Create + △** ou **View/Select + Y** no cartão do menu. Fora da sessão, o atalho deve estar inativo. Verificar a Visão de Tarefas em **Create + □** e a volta ao PC sem combinação atribuída.
+- [ ] Atualizar uma instalação com menu sem atalho. Abrir primeiro com `--tray` e verificar que a pergunta só aparece na primeira abertura interativa. Aceitar, reiniciar e conferir o cartão, a configuração salva e a duração de 1 s.
+- [ ] Repetir recusando a oferta. Reiniciar e verificar que a oferta não se repete. Remover o atalho no editor, reiniciar e confirmar que continua removido.
+- [ ] Atualizar com combinações personalizadas e a preferência de uso fora da sessão. Confirmar que continuam iguais. Ocupar **Create + △** com outra ação e conferir que o conflito permite escolher outra combinação sem substituir nenhuma.
 
 ### Escolher um botão
 
@@ -564,9 +560,9 @@ Pré-condições: config sem `shortcutsOnboardingDone` (instalação nova, ou ap
 - [ ] Enquanto captura, um atalho já existente **não** dispara (ex.: capturar o Home com o Home já definido não abre o modo console). Resultado: ______
 - [ ] Os atalhos ficam salvos ao fechar e abrir o app (`homeShortcut`, `menuShortcut`, `exitShortcut` no `config.json`). Resultado: ______
 - [ ] Ajustes → cards de Home, menu da sessão e voltar ao PC mostram o mesmo estado; o "Toque curto" só fica ativo com o atalho Home definido. Resultado: ______
-- [ ] Interface Console → Ajustes: A numa linha de atalho liga com o padrão sugerido ou desliga; a dica "Ou segure … no controle" na sessão mostra o atalho de voltar (e some se não houver). Resultado: ______
+- [ ] Em Sistema → Controle, pressionar A na linha do menu abre o editor. A combinação só muda após a captura ou a remoção. Conferir a dica da volta ao PC quando houver um atalho atribuído.
 - [ ] O toast "Menu do Console Mode" no início da sessão mostra o atalho escolhido e **não** aparece se o menu não tiver atalho. Resultado: ______
-- [ ] Um `config.json` de versão anterior (com `homeButtonLaunch: true`) abre sem atalhos ligados e mostra a configuração. Resultado: ______
+- [ ] Com um perfil antigo sem combinação do menu, recusar a oferta e verificar que nenhuma atribuição do usuário foi trocada.
 
 ## 0b. Interface Console: abas, fundo e sons
 
@@ -658,15 +654,17 @@ Pré-condições: Ajustes → "Entrar ao conectar um controle" **ligado**; app n
 
 ## 1b2. Acordar o PC pelo controle (issue #155)
 
-Pré-condições: PC com adaptador sem fio Xbox, Bluetooth ou controle no cabo; a suspensão (não hibernação) habilitada.
+Usar Windows 11 com o controle ligado por USB e repetir com DualSense por Bluetooth em adaptador USB. Fazer leituras antes de qualquer alteração. Usar uma máquina de teste autorizada para o UAC e a suspensão.
 
-- [ ] Ajustes → **Acordar o PC pelo controle**: a linha de status lista o adaptador/Bluetooth/controle e diz se já pode acordar o PC. Num PC sem nenhum deles, diz que nenhum dispositivo pode e a aba Sistema do modo Console mostra "Indisponível". Resultado: ______
-- [ ] **Ativar** abre o pedido de administrador (UAC); aceitando, aparece "Pronto…" e o Gerenciador de Dispositivos → (adaptador/rádio Bluetooth) → Gerenciamento de Energia mostra *Permitir que este dispositivo ative o computador* marcado. Resultado: ______
-- [ ] Recusar o UAC: aviso de que nada foi alterado; nenhum dispositivo muda. Resultado: ______
-- [ ] Clicar em **Ativar**, desconectar o adaptador ou o controle com o UAC aberto e depois aceitar: aparece o aviso de que o dispositivo não foi encontrado (não "Pronto…"), e o log mostra o código 2. Resultado: ______
-- [ ] Suspender o PC (Iniciar → Energia → Suspender) e apertar o botão Xbox/PS: o PC acorda. Anote a conexão (adaptador Xbox, Bluetooth, cabo) e o modelo do controle. Resultado: ______
-- [ ] Com **Entrar ao conectar um controle** ligado e o app na bandeja: acordar pelo controle já entra no modo console. Resultado: ______
-- [ ] Teclado e mouse não aparecem na lista e não são alterados. Resultado: ______
+- [ ] Executar `powercfg /a`, `powercfg /devicequery wake_programmable` e `powercfg /devicequery wake_armed`. Anotar S3 ou S0 de baixo consumo (Modern Standby). Distinguir dispositivos configuráveis dos já armados. Tratar nomes iguais ou traduzidos pelo ID de instância.
+- [ ] Comparar `Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceWakeEnable | Select-Object InstanceName,Enable` com `Get-PnpDevice -PresentOnly | Where-Object { $_.Class -in 'Bluetooth','HIDClass','USB','XboxComposite','XnaComposite' } | Select-Object Class,FriendlyName,InstanceId,Status`. Conferir a cadeia de pais até o rádio e as contagens do log. Repetir com dois rádios, nomes em inglês e polonês, dispositivo sem classe e rádio sem entrada WMI.
+- [ ] Abrir o aplicativo, o tour e a bandeja sem entrar nos ajustes do controle. Não deve surgir PowerShell para essa consulta. Abrir **Sistema → Controle** e conferir a leitura assíncrona. Reconectar e retomar da suspensão. Conferir que o resultado é atualizado ao voltar aos ajustes.
+- [ ] Simular no ambiente de teste falta de acesso, tempo esgotado, saída vazia, JSON inválido, lista vazia, falha de associação e descarte pelo filtro. Conferir o motivo no log sem endereço do dispositivo nem saída bruta. Mostrar nova tentativa quando faltam dados.
+- [ ] Confirmar que controle pareado, teclado, mouse, dispositivo de áudio Sony e hub USB não são confundidos com o rádio. Com o rádio identificado e sem entrada para ativação no Windows, conferir o aviso sobre USB ou driver. Com o controle no cabo, verificar a mensagem para a conexão correta.
+- [ ] Um dispositivo já armado dispensa UAC. Com dois alvos disponíveis, escolher só um e cancelar o UAC. Conferir que nada mudou. Repetir desconectando o escolhido durante o UAC. Verificar o aviso e a lista atualizada.
+- [ ] Autorizar somente o alvo escolhido. Comparar novamente os IDs e o estado de cada dispositivo. Conferir que só o escolhido mudou. Uma nova leitura deve confirmar a ativação. Restaurar manualmente a condição inicial do equipamento de teste após a prova.
+- [ ] Suspender pelo Windows, pressionar PS ou Xbox e executar `powercfg /lastwake` logo após o retorno. Registrar a origem quando disponível. Se não houver origem, marcar o resultado como inconclusivo. Repetir por cabo e por Bluetooth. Distinguir suspensão de hibernação, PC desligado e Wake-on-LAN da TV.
+- [ ] Com **Entrar ao conectar um controle** ativo e o aplicativo na bandeja, conferir separadamente o comportamento ao reconectar após o retorno.
 ## 1b3. Perfis por jogo (issue #69)
 
 Pré-condições: dois jogos da Steam instalados (de preferência um que aceite outra resolução sem reiniciar); RTSS instalado para o limite de FPS; sessão ativa.
@@ -681,12 +679,12 @@ Pré-condições: dois jogos da Steam instalados (de preferência um que aceite 
 - [ ] A saída de áudio do perfil desconectada (fone desligado): o resto do perfil é aplicado e o log diz que a saída não está ativa. Resultado: ______
 - [ ] Apagar: pelo menu da sessão (Perfil do jogo → Apagar), em Ajustes (botão **Apagar**) e na aba Sistema → Ao entrar no modo console → Perfis por jogo. Sem perfis, a linha da aba Sistema fica desativada. Resultado: ______
 
-## 1c. Menu da sessão (atalho sugerido: Select + Y)
+## 1c. Menu da sessão e painel rápido
 
-### Tela cheia estilo Steam (Shift+Tab), prévia e janelas
+### Menu completo, prévia e janelas
 
-- [ ] O menu cobre a **tela inteira** do monitor do jogo (ou o principal, na prévia), com o jogo escurecido e desfocado por trás: painel lateral à esquerda com as opções e, no meio, o bloco "Janelas". Resultado: ______
-- [ ] Com o atalho do menu definido e **sem** sessão ativa, segurar o atalho abre o menu (prévia), com o selo "Prévia · fora da sessão". O link `consolemode://menu` e o item da bandeja também abrem. Resultado: ______
+- [ ] Abrir o menu completo pela bandeja ou expandir o painel com **LB / RB**, **L1 / R1** ou **F2**. Verificar a lateral de opções e a grade de janelas na tela de jogo.
+- [ ] Fora de uma sessão, habilitar o atalho explicitamente e testar a prévia. Desabilitar o atalho e confirmar que a bandeja e `consolemode://menu` continuam disponíveis.
 - [ ] Na prévia: o FPS não aparece, "Voltar ao PC" vira "Fechar menu" e só fecha o menu, e "Sair do Console Mode" fecha o app sem restaurar nada. Volume, saída de áudio, resolução e HDR valem de verdade (não há sessão para desfazê-los). Resultado: ______
 - [ ] O painel lateral entra deslizando pela esquerda com as linhas em cascata, as janelas sobem e aparecem, e ao fechar (B, Esc ou o atalho) tudo some em ~0,2 s. Com as animações do Windows desligadas, abre e fecha sem movimento. Resultado: ______
 - [ ] A linha/card em foco ganha contorno branco e cresce um pouco; há som ao mover, confirmar e voltar. Resultado: ______
@@ -708,27 +706,27 @@ Pré-condições: dois jogos da Steam instalados (de preferência um que aceite 
 
 Pré-condições: sessão ativa com Big Picture (ou jogo borderless) na tela; controle Xbox ou PlayStation; atalhos do menu e de voltar ao PC definidos. Nos passos abaixo, "Select + Y" e "Start + Select" são os atalhos sugeridos: use os que você escolheu.
 
-- [ ] Segurar **Select + Y** por ~0,3 s abre o menu centralizado na tela de jogo, por cima do Big Picture, com foco em "Voltar ao jogo". Resultado: ______
-- [ ] Select + Y de novo (ou B, ou Esc) fecha o menu e o jogo continua onde estava. Resultado: ______
-- [ ] O aviso "Menu do Console Mode" do início da sessão some sozinho em cerca de 7 s, em várias sessões seguidas, e nunca fica preso na tela. Resultado: ______
-- [ ] Cabeçalho mostra o relógio, "Jogando há X min" e o controle detectado. Resultado: ______
-- [ ] **Volume:** ◀/▶ na linha muda de 5 em 5 e o Windows reflete; A alterna mudo. O valor inicial é o atual do Windows. Resultado: ______
+- [ ] Segurar **Select + Y / Create + △** por 1 s. Verificar um único painel lateral no monitor do jogo, com foco em **Voltar ao jogo**, sem janelas, convite do tour ou botões de encerrar a sessão. Soltar em etapas e confirmar que nada foi ativado.
+- [ ] Soltar, repetir o atalho e conferir o retorno à janela do jogo. Com o painel aberto, usar **○ / B / Esc** para sair da edição de volume, fechar um seletor ou voltar do menu completo ao painel. Na raiz, fechar o painel sem restaurar o PC.
+- [ ] Conferir que o aviso de entrada dura cerca de 7 s e mostra a combinação atual, o tipo de controle e 1 s. Repetir com atalho removido e verificar a orientação de configuração.
+- [ ] No menu completo, conferir relógio, tempo de sessão e controle. No painel compacto, verificar que o cabeçalho, os rótulos, a bateria e as dicas cabem no espaço disponível.
+- [ ] Em **Volume**, confirmar com A / ✕, ajustar com ◀ / ▶, conferir o valor no Windows e testar mudo com X / □. Sair da edição e expandir o menu para as verificações a seguir.
 - [ ] **Resolução:** abre a lista com a atual marcada; escolher outra aplica na TV, o Big Picture continua aberto e a sessão não se encerra sozinha. Ao restaurar no fim, a resolução original volta. Resultado: ______
 - [ ] **Saída de áudio:** lista só saídas ativas; escolher troca o som na hora e o "ao conectar" não desfaz. Resultado: ______
 - [ ] **Limite de FPS** (só com RTSS): trocar o limite vale no jogo; "Sem limite" desliga o limitador; ao restaurar, o RTSS volta ao que era antes da sessão. Resultado: ______
 - [ ] **HDR:** alternar liga/desliga na TV; ao restaurar, o HDR volta ao estado de antes da sessão (inclusive se você desligou um que estava ligado). Resultado: ______
-- [ ] "Gravar os últimos 30 s" aparece desativado com "em breve". Resultado: ______
+- [ ] Ao expandir e recolher o menu, verificar que o tamanho da janela acompanha o painel e que o foco continua em uma linha visível.
 - [ ] **Voltar ao PC** restaura e o app fica na bandeja; **Sair do Console Mode** restaura e fecha o app. Resultado: ______
-- [ ] Start + Select continua restaurando direto, sem abrir o menu. Resultado: ______
+- [ ] Com **Start + Select / Options + Create** atribuído à volta ao PC, confirmar a restauração direta. Sem atribuição, verificar que esse gesto não encerra a sessão.
 - [ ] Com **PlayStation**: D-pad/✕/○ funcionam no menu (a janela toma o primeiro plano). Resultado: ______
-- [ ] Jogo em **tela cheia exclusiva**: o menu não aparece por cima (limitação documentada); Select + Y não quebra nada. Resultado: ______
-- [ ] `start consolemode://menu` no cmd abre o menu; fora da sessão, não faz nada. Resultado: ______
+- [ ] Comparar o modo sem bordas com a tela cheia exclusiva. Se o painel não puder ficar acima da imagem, registrar a limitação e verificar que o atalho ainda consegue fechá-lo sem encerrar a sessão.
+- [ ] Após a configuração inicial, abrir `consolemode://menu` fora da sessão e conferir a prévia na tela de jogo ativa ou na principal.
 
 ### Tour guiado do menu
 
 Pré-condição para o convite: `SessionMenuTourDone` ausente ou `false` no `config.json` da pasta de dados.
 
-- [ ] **Convite na primeira vez**: ao abrir o menu (sessão ou prévia), depois que as linhas terminam de entrar, aparece um cartão centralizado "Primeira vez neste menu?", com "Agora não" (B) e "Fazer o tour" (A, em foco). A dica do convite mostra o botão certo (Y no Xbox, △ no PlayStation). Resultado: ______
+- [ ] Abrir o menu completo pela bandeja com o tour pendente e conferir o convite. O painel compacto aberto pelo atalho deve ir direto aos controles. Testar **Y / △** e **F1** para iniciar o tour por escolha do usuário.
 - [ ] **Agora não** (ou B): o cartão some, o foco volta para "Voltar ao jogo" e o convite **não** aparece mais ao reabrir o menu (`SessionMenuTourDone: true` no config). Resultado: ______
 - [ ] **Fechar o menu com o convite aberto** (pelo atalho): o convite aparece de novo na próxima abertura. Resultado: ______
 - [ ] **Paradas**: A avança por Voltar ao jogo → Explorador de arquivos → Volume → Tela e som → FPS (só com RTSS e fora da prévia) → Janelas → Voltar ao PC (ou "Fechar menu" na prévia) → Sair do Console Mode. Cada parada escurece o resto do menu, contorna na cor de destaque só as linhas certas (resolução e áudio juntas e o HDR à parte quando as linhas de FPS estão entre eles) e mostra "n de N". Resultado: ______
@@ -746,7 +744,7 @@ Pré-condição para o convite: `SessionMenuTourDone` ausente ou `false` no `con
 
 Pré-condição: ControlFS instalado (https://github.com/nextestudios/ControlFS), exceto nos itens de instalação pelo menu.
 
-- [ ] Select + Y: no topo da lateral esquerda, fora da lista que rola, há o painel "Explorador de arquivos (ControlFS)"; o restante das opções rola por baixo dele. Resultado: ______
+- [ ] Abrir o painel e expandir o menu. Conferir o Explorador de arquivos (ControlFS) no topo da lateral esquerda, fora da lista que rola.
 - [ ] Direcional para cima a partir de "Voltar ao jogo" chega nele; A abre o ControlFS em tela cheia na TV, por cima do jogo/Big Picture, e o menu fecha. Resultado: ______
 - [ ] O ControlFS abre **sempre em tela cheia** na tela da sessão (a TV), cobrindo-a por inteiro, mesmo que ele estivesse em janela ou maximizado; se já estava em tela cheia, nada muda. Resultado: ______
 - [ ] Se outra aplicação permanecer em primeiro plano porque o Windows negou o foco ao ControlFS, o F11 não é enviado a ela; a janela de outra aplicação não muda de estado. Resultado: ______
@@ -928,7 +926,7 @@ Pré-condições: 1.6 instalada por cima da 1.5, com a configuração da 1.5 (sa
 - [ ] Se a troca de saída falhar (ex.: o dispositivo some no meio), a sessão continua e o log mostra `Áudio: não foi possível trocar para …`; a mesa não é desfeita. Resultado: ______
 - [ ] "A que aparecer ao conectar (TV)" com a TV começando **desligada**: quando a TV liga, o som vai para o HDMI dela. Resultado: ______
 - [ ] Uma saída **desabilitada** em Configurações → Som: escolhê-la liga a saída e o som vai para ela. Resultado: ______
-- [ ] Menu da sessão (Select + Y): o volume inicial é o do Windows; ◀/▶ muda de 5 em 5 e tira o mudo; A alterna o mudo. Resultado: ______
+- [ ] No menu da sessão, confirmar o volume inicial do Windows. Entrar na edição com A / ✕, ajustar com ◀ / ▶, testar mudo com X / □ e sair da edição com B / ○.
 - [ ] Ao restaurar a mesa, o som volta para a saída de antes do modo console. Resultado: ______
 
 ## Restaurar a mesa: posições das telas
@@ -1002,7 +1000,7 @@ Pré-condições: 1.6 instalada por cima da 1.5, com a configuração da 1.5 (te
 - [ ] Reconectar o DualShock com a tela Console aberta: a navegação volta a responder. Resultado: ______
 - [ ] **DualSense (PS5) por Bluetooth**, sem Steam Input/DS4Windows e com o jogo/Big Picture em foco: Select + Y (Create + △) abre o overlay e, nele, D-pad, ✕, ○ e □ respondem. Repetir por USB. Resultado: ______
 - [ ] O `consolemode.log` tem, por controle Sony, uma linha `Controle: HID DualSense: relatório 0x.. com N bytes (descritor declara M)`. Se o menu não responder, essa linha (e `relatório 0x.. não reconhecido`, se houver) diz o motivo. Resultado: ______
-- [ ] Durante o jogo, Share + △ (Select + Y) abre o overlay; → em uma opção lateral leva ao primeiro cartão de janela e ✕ ativa a janela escolhida. Resultado: ______
+- [ ] Durante o jogo, abrir o painel com Share + △, expandir com L1 / R1 e usar → para ir ao primeiro cartão de janela. Confirmar a janela com ✕.
 - [ ] No primeiro cartão de uma coluna, ← retorna à opção lateral de origem; ↑/↓ e ←/→ navegam pelos demais cartões, inclusive com rolagem. Resultado: ______
 - [ ] Com seletor de sessão ou confirmação de fechamento aberto, as direções ficam dentro do diálogo. Sem janelas abertas, → não perde o foco. Resultado: ______
 - [ ] Com **3 ou mais janelas** abertas (uma linha de cartões): → e ← percorrem a linha cartão a cartão; → no último cartão não faz nada (não pula para outro lugar); ← no primeiro volta à opção lateral de origem. Com várias linhas: → e ← ficam na linha do cartão. Resultado: ______
@@ -1303,7 +1301,7 @@ Pré-condições: um `config.json` sem `consoleTourDone` (vale para quem atualiz
 
 - [ ] Aviso de início de sessão (com o atalho do menu definido) e de bateria fraca: entra deslizando da borda direita da TV, sem aparecer em outra tela ao lado; o fundo em volta do card é transparente (sem retângulo preto); a barrinha verde esvazia e o aviso sai deslizando para a direita. O jogo não perde o foco em nenhum momento. Resultado: ______
 
-- [ ] Menu fora do modo console: com o atalho do menu definido e o Console Mode só na bandeja, segurar o atalho abre o Menu da sessão na tela de jogo (ou na principal, com a TV desligada), com o selo "Fora da sessão" e sem limite/contador de FPS. Resultado: ______
+- [ ] Com o atalho configurado e o uso fora da sessão habilitado, testar a prévia na bandeja. Conferir o selo da prévia e a ausência do limite e do contador de FPS.
 - [ ] Fora da sessão, **Controlar o mouse com o controle** move o ponteiro e clica; com a janela do Console Mode em primeiro plano o controle volta a navegar a interface (o mouse espera); com o menu aberto, também. **Ocultar o cursor** some com a seta. Começar uma sessão desliga os dois; fechar o Console Mode traz o cursor de volta. Resultado: ______
 - [ ] Sistema → Controle → **Menu da sessão fora do modo console** desligado: o atalho não abre o menu fora da sessão (abre numa sessão), o ícone da bandeja continua abrindo; desligar com o mouse do controle ligado o desliga. Resultado: ______
 
@@ -1436,23 +1434,22 @@ Os testes físicos abaixo estão pendentes. Usar uma configuração de tela/modo
 - [ ] Confirmar uma configuração, voltar ao PC e iniciar novamente sem mudar tela/modo: não repetir a pergunta. Trocar para uma configuração ainda não confirmada volta a exigir confirmação. Resultado: ______
 - [ ] Abrir Confirmação na TV pelos ajustes: repetir confirmação, recusa, navegação sem decisão, botão mantido, teclado/mouse e tempo esgotado; conferir o resultado e a origem da resposta. Esse teste não altera as telas nem substitui a confirmação da primeira sessão real. Resultado: ______
 
-### RDR2: vídeo por tela, controle e volta ao jogo
+### RDR2, Big Picture e DualSense no Windows 11
 
-Os testes físicos abaixo estão pendentes. Usar RDR2 instalado, uma configuração de vídeo do monitor já salva e uma sessão na TV com modo ativo conhecido. A resolução do Windows e a resolução de saída do jogo são verificações separadas; não julgar a resolução apenas pelas barras das cenas cinematográficas.
+Provas físicas pendentes. Registrar o modelo, a conexão, a versão do driver, o estado do Steam Input e o modo que o Windows realmente aplicou. Guardar os arquivos de teste e o estado inicial dos monitores antes de iniciar.
 
-- [ ] Instalação/configuração nova: a sincronização do RDR2 vem desligada; ligar em Sistema → Tela de jogo, reabrir o app e conferir a opção salva. Desligada, não alterar o arquivo do jogo. Resultado: ______
-- [ ] RDR2 fechado, monitor em 1920×1080 e TV selecionada em 3840×2160@120: iniciar a sessão, conferir o modo real do Windows antes do launcher e a saída 3840×2160 no menu gráfico do RDR2, em janela sem bordas. Confirmar o tamanho correto na jogabilidade, sem exigir 120 FPS de renderização. Resultado: ______
-- [ ] Definir um perfil por jogo do RDR2 com resolução ou taxa diferente do modo ativo da TV: recusar antes de editar o XML ou abrir o launcher, com mensagem traduzida. Igualar/remover o modo permite sincronizar; manter ajustes independentes de HDR, FPS e áudio. Resultado: ______
-- [ ] Conferir que a preparação mudou apenas o vídeo necessário: manter qualidade gráfica, DLSS e API Vulkan/DirectX; preservar elementos desconhecidos do XML e não adivinhar índices de resolução de outro dispositivo. Resultado: ______
-- [ ] Voltar ao PC com o RDR2 fechado: restaurar a seção de vídeo original do monitor e conservar mudanças fora dela feitas durante a sessão. Iniciar a próxima sessão na TV e repetir a troca. Resultado: ______
-- [ ] Voltar ao PC com RDR2 ainda aberto: restaurar os monitores normalmente, avisar que o vídeo do jogo está pendente e não editar seu arquivo enquanto o processo existe. Fechar RDR2 e conferir a restauração posterior. Resultado: ______
-- [ ] Encerrar o Console Mode com restauração pendente e reabri-lo antes/depois de fechar RDR2; simular interrupção entre gravação do diário e atualização do XML. Recuperar os ajustes originais sem perder o diário antes do sucesso e sem deixar a tela de jogo ligada por causa dessa pendência. Resultado: ______
-- [ ] Tentar iniciar com RDR2 já aberto: orientar fechar o jogo antes da sincronização. Arquivo ausente, XML inválido, arquivo somente leitura ou gravação negada: mostrar erro traduzido, não truncar configurações nem abrir o launcher anunciando sucesso. Resultado: ______
-- [ ] No Steam, salvar uma cópia do esquema anterior, habilitar Steam Input para RDR2 e aplicar Gamepad. Com DualSense USB/Bluetooth, testar direcional, analógicos, gatilhos e confirmação no menu e na jogabilidade antes de apertar PS. Distinguir falha de mapeamento de perda de foco; não considerar o controle funcionando no Console Mode como prova de suporte no jogo. Resultado: ______
-- [ ] Com RDR2 à frente, apertar PS: abrir Console Mode e navegar pelo menu. Apertar PS outra vez mantém a ação de abrir; ○/B/Esc na raiz da Home ou Voltar ao jogo oculta o menu e devolve foco ao mesmo jogo, sem restaurar o PC nem encerrar a sessão. Resultado: ______
-- [ ] Abrir um submenu e apertar ○/B/Esc: primeiro fechar o submenu; só na raiz voltar ao jogo. Fechar RDR2 com o menu aberto ou trocar seu processo: o destino antigo não ativa outra janela por reutilização de identificador e a falha tem mensagem clara. Resultado: ______
-- [ ] Com o menu do Console Mode aberto sobre RDR2, provocar recriação da janela do jogo durante a inicialização, troca de modo de vídeo ou Alt+Tab: ○/B/Esc e Voltar ao jogo devem reencontrar a janela visível do mesmo processo RDR2 e devolver o foco. Encerrar o processo original e iniciar outro, mesmo com nome ou identificador reutilizado, deve invalidar o destino anterior, sem ativar o novo processo como se fosse o mesmo jogo. Resultado: ______
-- [ ] Trocar de aplicativo intencionalmente durante o jogo: Console Mode não força foco em cada ciclo. Abrir outro jogo/launcher e conferir o funcionamento anterior, com a sincronização limitada ao RDR2. Resultado: ______
+- [ ] Usar Samsung 3840 × 2160 a 120 Hz e dois monitores de mesa. Desativar os dois monitores na sessão e confirmar o modo real. Repetir com outra tela, 2560 × 1440 a 75 Hz e uma frequência fracionária oferecida pelo driver. Verificar a saída do jogo além da resolução do Windows.
+- [ ] Atualizar um perfil com `rdr2DisplaySyncEnabled` em `false` e outro em `true`. Verificar a ausência da opção nos ajustes e no tour e a preservação das demais preferências. Confirmar que iniciar o aplicativo não aciona o teste da TV.
+- [ ] Com RDR2 fechado, iniciar Big Picture e abrir o jogo pela biblioteca, sem seleção prévia no Console Mode. Antes do inicializador, verificar a cópia e o tamanho e a frequência em `system.xml`. Confirmar que o modo de janela, a API, a qualidade, os índices de saída e os campos desconhecidos não mudaram. Repetir com um perfil de jogo diferente e conferir o modo de entrada no log.
+- [ ] Repetir com valores já iguais e comparar data e hash do arquivo. Repetir com o jogo aberto, arquivo ausente, XML inválido ou pasta sem permissão de gravação. Confirmar o registro do motivo e a abertura do Steam ou de outra aplicação sem alerta bloqueante e sem criar um XML.
+- [ ] Testar retorno normal, cancelamento e interrupção após preparar o vídeo. Alterar uma opção gráfica e uma dimensão durante a partida. Restaurar apenas os campos que ainda correspondem aos aplicados. Conferir os dois monitores, a tela principal, HDR, resolução, áudio e ausência de alterações de topologia ao abrir ou fechar o painel.
+- [ ] Voltar ao PC com RDR2 aberto, reiniciar o Console Mode e tentar iniciar nova sessão. Conferir que a cópia pendente é preservada. Fechar o jogo e confirmar a restauração mesmo sem o diário dos monitores.
+- [ ] Testar **USB** e **Bluetooth** com Steam fechado, com Big Picture e com o jogo da biblioteca. Repetir com Steam Input ligado e desligado e em janela sem bordas e tela cheia exclusiva. Anotar se o Steam ou o jogo também reage ao atalho, ao direcional, a ✕ e a ○. Não pressupor pausa automática.
+- [ ] Em **Testar controle**, apertar Create sozinho e depois Create + △. Registrar por fonte o ID e o comprimento do relatório, **0x0020** e **0x8020**. Comparar HID nativo e XInput virtual. Se XInput ficar em **0x8000** enquanto HID chega a **0x8020**, conferir a captura e a execução pelo HID. Se o HID também omitir Create, anotar o relatório, testar por cabo e escolher outra combinação.
+- [ ] Iniciar com `CONSOLEMODE_CONTROLLER_TRACE=1` para registrar as transições na captura e no jogo. Conferir `0x01` USB, `0x01` básico Bluetooth com ou sem preenchimento e `0x31` estendido quando disponíveis. Identificar a etapa que recusou a ação e conferir que o log não contém pacotes brutos ou caminhos HID.
+- [ ] Testar Create antes e depois de △, liberação antes de 1 s, retenção por 5 s, liberação parcial, repetição, dois controles com um botão em cada um, desconexão no meio, reconexão com botões pressionados e retorno da suspensão. Exigir uma ação por gesto completo em um único controle.
+- [ ] Conferir Create sozinho, Options, PS, clique do touchpad, **Create + □** e **Options + Create**. No perfil padrão, PS / Guide fica com o Steam. Com Home configurado explicitamente, confirmar o aviso sobre **Guide button focuses Steam**. Se a sobreposição identificável do Steam estiver em primeiro plano, não abrir um segundo painel.
+- [ ] Abrir o painel sobre RDR2, ajustar o volume e voltar à partida sem passar pela área de trabalho. Repetir após a recriação da janela e após fechar o jogo com o painel aberto. Outro jogo em primeiro plano deve ter prioridade sobre RDR2 em segundo plano. Verificar o comportamento com o launcher da Rockstar na frente.
 
 ### Script UAC separado (somente máquina virtual)
 
@@ -1489,8 +1486,8 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 
 ### RDR2 com dimensões de janela ausentes
 
-- [ ] Com RDR2 fechado, guardar uma cópia de system.xml e testar um arquivo sem screenWidthWindowed, sem screenHeightWindowed e sem ambos. Iniciar uma sessão com sincronização: preencher os campos com o modo real da TV e abrir o jogo. Conferir imagem e controle no hardware. Resultado: ______
-- [ ] Voltar ao PC e fechar o jogo: restaurar a seção de vídeo original, inclusive a ausência desses campos, preservando mudanças nas opções gráficas. Resultado: ______
+- [ ] Usar cópias de teste sem `screenWidthWindowed`, sem `screenHeightWindowed` e sem ambos. Confirmar que a preparação não cria campos ausentes e que o jogo usa o modo adequado.
+- [ ] Voltar ao PC e confirmar que os campos ausentes continuam ausentes e as alterações gráficas do jogador foram mantidas.
 
 ### Atalhos na tela inicial
 
@@ -1498,13 +1495,12 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 
 - [x] Prévia local em polonês, janela de 946 × 754 pixels: nomes e combinações visíveis nos quatro cartões; nomes e descrições expostos na árvore de acessibilidade. Menu da sessão e Visão de tarefas abrem seus editores, Escape devolve o foco ao cartão, seta direita navega e Enter abre a edição. Verificado com mouse e teclado em 10/12/2026; teste físico do controle e TV continua pendente.
 
-### Verificar configuração antes da sessão
+### Início e validação antes da sessão
 
-- [ ] Abrir Verificar configuração na tela inicial: mostrar modo atual do Windows, modo escolhido, HDMI detectado para Samsung e validação de system.xml se a sincronização RDR2 estiver ativa. Conferir com o Windows e o arquivo real. Resultado: ______
-- [ ] Com arquivo RDR2 ausente, inválido ou inacessível, mostrar erro localizado. A verificação não altera o arquivo, diário de restauração ou layout das telas. Resultado: ______
-- [ ] Fechar a verificação com B/○ ou Escape: devolver foco ao botão. Testar setas e confirmação no diálogo; Options, △ e L1/R1 não devem iniciar uma sessão ou mudar abas por trás. Resultado: ______
-
-- [x] Prévia local em polonês, 10/12/2026: botão visível, relatório mostra SAMSUNG inativa no Windows e modo escolhido sem alterações, valida o arquivo RDR2 real e fecha com Escape devolvendo foco ao botão. SHA-256 de system.xml idêntico antes/depois. Teste físico do pad e cenários de erro continuam pendentes.
+- [ ] Em 1080p a 100% e 125% e em 4K a 150% e 200%, verificar **Jogar agora** e **…** lado a lado nos sete idiomas, sem coluna ou foco vazio. Verificar ida e volta pelo teclado, direcional, analógico, Tab e Shift+Tab. Conferir que **…** abre a aba de sessão.
+- [ ] Com TV desconectada ou modo indisponível, verificar a indicação do problema antes do inicializador e a volta à mesa pela bandeja ou pelo atalho de emergência quando registrado. Executar o teste da conexão da TV apenas por solicitação em **Sistema → TV**.
+- [x] Em 18/12/2026, 28 combinações de idioma e dimensão simulada em janelas WinUI ocultas passaram na medição e na navegação programática para os dois lados. O ensaio não inclui botões físicos nem troca real de DPI.
+- [x] Histórico da versão anterior à remoção do botão. Prévia local em polonês, 10/12/2026: botão visível, relatório mostra SAMSUNG inativa no Windows e modo escolhido sem alterações, valida o arquivo RDR2 real e fecha com Escape devolvendo foco ao botão. SHA-256 de system.xml idêntico antes/depois. Teste físico do pad e cenários de erro continuam pendentes.
 
 ### Manifests do portátil e instalador
 
@@ -1516,7 +1512,7 @@ Os testes que alteram o UAC devem ser feitos somente em uma VM Windows descartá
 - [x] Publicação All concluiu com validação dos manifests embutidos: portátil redireciona WinUI ao diretório extraído; pasta do instalador usa DLLs locais.
 - [x] EXE portátil final respondeu à API com versão 1.7.2-samsung.8 e sessão inativa. Dados temporários do teste foram retirados da pasta de entrega.
 - [x] Atualização silenciosa da instalação existente terminou com código 0 e iniciou samsung.8. Valores de configuração do usuário preservados; EnableLUA e os estados de proteção/notificação dos perfis Private/Public conferidos antes/depois. Helper de ajustes do Windows ausente do log da atualização.
-- [x] Interface instalada conferida com configuração real: cartões de atalhos legíveis e relatório mostrando modo escolhido 3840 × 2160 @ 120 Hz, HDMI 3 detectado e arquivo RDR2 válido. Escape fecha o relatório. Sem iniciar sessão na TV.
+- [x] Histórico da versão anterior à remoção do botão. Interface instalada conferida com configuração real: cartões de atalhos legíveis e relatório mostrando modo escolhido 3840 × 2160 @ 120 Hz, HDMI 3 detectado e arquivo RDR2 válido. Escape fecha o relatório. Sem iniciar sessão na TV.
 - [x] SHA256SUMS.txt corresponde aos dois EXEs entregues. 938 testes da aplicação e 12 testes simulados do helper aprovados.
 
 Os cenários físicos de controle/TV e as validações UAC em VM continuam na checklist manual. Esta entrega verifica instalação, inicialização, interface e lógica automatizada.
