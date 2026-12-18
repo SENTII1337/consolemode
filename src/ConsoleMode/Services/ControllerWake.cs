@@ -6,9 +6,9 @@ namespace ConsoleMode.Services;
 public enum WakeDeviceKind { None, XboxAdapter, Bluetooth, Controller }
 
 /// <summary>A device Windows can let wake the PC (WMI MSPower_DeviceWakeEnable) and whether it may now.</summary>
-public sealed record WakeDevice(string InstanceName, string Name, string PnpClass, bool Armed)
+public sealed record WakeDevice(string InstanceName, string Name, string PnpClass, bool Armed, bool GamepadUsage = false)
 {
-    public WakeDeviceKind Kind => ControllerWake.Classify(InstanceName, PnpClass);
+    public WakeDeviceKind Kind => ControllerWake.Classify(InstanceName, PnpClass, GamepadUsage);
 }
 
 /// <summary>
@@ -22,32 +22,32 @@ public static class ControllerWake
     // Xbox Wireless Adapter for Windows: the original, the slim one, and the newer revisions.
     private static readonly string[] XboxAdapterIds = ["PID_02E6", "PID_02FE", "PID_02F9", "PID_091E"];
 
-    // Sony, Nintendo, 8BitDo, Valve, Logitech gamepads, PowerA, PDP, Hori, Nacon. Xbox pads are
-    // found by their class instead: Microsoft also makes the keyboards and mice.
-    private static readonly string[] GamepadVendors =
-        ["VID_054C", "VID_057E", "VID_2DC8", "VID_28DE", "VID_046D&PID_C2", "VID_20D6", "VID_0E6F", "VID_0F0D", "VID_146B"];
+    private static readonly string[] SonyGamepads = ["PID_0CE6", "PID_0DF2", "PID_05C4", "PID_09CC", "PID_0BA0"];
 
-    public static WakeDeviceKind Classify(string? instanceName, string? pnpClass)
+    public static WakeDeviceKind Classify(string? instanceName, string? pnpClass, bool gamepadUsage = false)
     {
         var id = (instanceName ?? "").ToUpperInvariant();
-        var cls = pnpClass ?? "";
-        if (id.Length == 0) return WakeDeviceKind.None;
-
-        if (id.StartsWith(@"USB\VID_045E&", StringComparison.Ordinal) && XboxAdapterIds.Any(id.Contains))
-            return WakeDeviceKind.XboxAdapter;
-
-        // The radio itself, not the devices paired through it (BTHENUM\…, BTHLE\…).
-        if (cls.Equals("Bluetooth", StringComparison.OrdinalIgnoreCase) && (id.StartsWith(@"USB\", StringComparison.Ordinal) || id.StartsWith(@"PCI\", StringComparison.Ordinal)))
+        var cls = (pnpClass ?? "").ToUpperInvariant();
+        if (id.Length == 0 || cls.Length == 0) return WakeDeviceKind.None;
+        var usb = id.StartsWith(@"USB\", StringComparison.Ordinal);
+        var hid = id.StartsWith(@"HID\", StringComparison.Ordinal);
+        if (cls == "BLUETOOTH" && (usb || id.StartsWith(@"PCI\", StringComparison.Ordinal)))
             return WakeDeviceKind.Bluetooth;
+        if (!usb && !hid) return WakeDeviceKind.None; // e.g. a paired BTHENUM device
 
-        // XInput pads show up as HID collections marked IG_; Xbox pads on a cable as their own class.
-        if (id.Contains("&IG_", StringComparison.Ordinal) || cls.Equals("XnaComposite", StringComparison.OrdinalIgnoreCase)
-            || cls.Equals("XboxComposite", StringComparison.OrdinalIgnoreCase))
+        var hardware = id.Split('\\').ElementAtOrDefault(1)?.Split('&') ?? [];
+        if (usb && hardware.Contains("VID_045E") && hardware.Any(XboxAdapterIds.Contains))
+            return WakeDeviceKind.XboxAdapter;
+        if (cls is "XNACOMPOSITE" or "XBOXCOMPOSITE") return WakeDeviceKind.Controller;
+        if (cls is not ("HIDCLASS" or "USB") || id.StartsWith(@"USB\ROOT_HUB", StringComparison.Ordinal))
+            return WakeDeviceKind.None;
+        if (cls == "HIDCLASS" && (gamepadUsage || id.Contains("&IG_", StringComparison.Ordinal)))
             return WakeDeviceKind.Controller;
-        if ((id.StartsWith(@"USB\", StringComparison.Ordinal) || id.StartsWith(@"HID\", StringComparison.Ordinal))
-            && GamepadVendors.Any(id.Contains))
+        if (hardware.Contains("VID_054C") && hardware.Any(SonyGamepads.Contains)
+            && (cls == "HIDCLASS" || !id.Contains("&MI_", StringComparison.Ordinal)))
             return WakeDeviceKind.Controller;
-
+        if (cls == "HIDCLASS" && hardware.Contains("VID_2DC8") && hardware.Contains("PID_3106"))
+            return WakeDeviceKind.Controller;
         return WakeDeviceKind.None;
     }
 
@@ -55,23 +55,85 @@ public static class ControllerWake
     public static List<WakeDevice> Relevant(IEnumerable<WakeDevice> devices) =>
         [.. devices.Where(d => d.Kind != WakeDeviceKind.None).OrderBy(d => d.Kind).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase)];
 
-    /// <summary>Reads the JSON the query script prints (one object or an array).</summary>
-    public static List<WakeDevice> Parse(string? json)
+    public static WakeReport ReadResult(int exitCode, string stdout, string error = "")
     {
-        var list = new List<WakeDevice>();
-        if (string.IsNullOrWhiteSpace(json)) return list;
-        using var doc = JsonDocument.Parse(json);
-        var items = doc.RootElement.ValueKind == JsonValueKind.Array ? doc.RootElement.EnumerateArray().ToList() : [doc.RootElement];
-        foreach (var item in items)
+        if (exitCode != 0)
+            return new(exitCode == 5 || error.Contains("0x80070005", StringComparison.OrdinalIgnoreCase)
+                || error.Contains("0x80041003", StringComparison.OrdinalIgnoreCase)
+                ? WakeState.AccessDenied : WakeState.ProcessFailed);
+        if (string.IsNullOrWhiteSpace(stdout)) return new(WakeState.EmptyOutput);
+        try
         {
-            if (item.ValueKind != JsonValueKind.Object) continue;
-            var instance = Text(item, "InstanceName");
-            if (string.IsNullOrWhiteSpace(instance)) continue;
-            var armed = item.TryGetProperty("Enable", out var enable) && enable.ValueKind == JsonValueKind.True;
-            var name = Text(item, "Name");
-            list.Add(new WakeDevice(instance, string.IsNullOrWhiteSpace(name) ? DeviceId(instance) : name, Text(item, "PnpClass"), armed));
+            using var json = JsonDocument.Parse(stdout);
+            var root = json.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("Wake", out var wake) || wake.ValueKind != JsonValueKind.Array
+                || !root.TryGetProperty("Present", out var present) || present.ValueKind != JsonValueKind.Array)
+                return new(WakeState.InvalidData);
+
+            var nodes = new Dictionary<string, Device>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in present.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object || Text(item, "Id") is not { Length: > 0 } id)
+                    return new(WakeState.InvalidData);
+                var cls = Text(item, "Class");
+                if (cls.Length == 0 && Text(item, "Service").Equals("BTHUSB", StringComparison.OrdinalIgnoreCase))
+                    cls = "Bluetooth";
+                if (!nodes.TryAdd(id, new(id, Text(item, "Name"), cls, Text(item, "Parent"),
+                    item.TryGetProperty("Gamepad", out var usage) && usage.ValueKind == JsonValueKind.True)))
+                    return new(WakeState.InvalidData);
+            }
+            return Match(wake, nodes);
         }
-        return list;
+        catch (JsonException) { return new(WakeState.InvalidJson); }
+    }
+
+    private sealed record Device(string Id, string Name, string Class, string Parent, bool Gamepad)
+    {
+        internal WakeDeviceKind Kind => Classify(Id, Class, Gamepad);
+    }
+
+    private static WakeReport Match(JsonElement wake, Dictionary<string, Device> nodes)
+    {
+        int count = wake.GetArrayLength(), matched = 0;
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var devices = new List<WakeDevice>();
+        foreach (var item in wake.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object || Text(item, "InstanceName") is not { Length: > 0 } key
+                || !item.TryGetProperty("Enable", out var enabled) || enabled.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                return new(WakeState.InvalidData, count, matched);
+            var id = DeviceId(key);
+            if (!nodes.TryGetValue(id, out var node) || node.Class.Length == 0) continue;
+            matched++;
+            if (node.Kind == WakeDeviceKind.None) continue;
+            if (!ids.Add(id)) return new(WakeState.Unmatched, count, matched);
+            devices.Add(new(key, string.IsNullOrWhiteSpace(node.Name) ? id : node.Name, node.Class, enabled.GetBoolean(), node.Gamepad));
+        }
+
+        // A paired device is a clue to which radio is relevant, never a writable target.
+        var linked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var node in nodes.Values.Where(n => n.Id.StartsWith(@"BTH", StringComparison.OrdinalIgnoreCase)
+            && (n.Gamepad || n.Id.Contains("VID&0002054C_PID&0CE6", StringComparison.OrdinalIgnoreCase)
+                || n.Id.Contains("VID&0002054C_PID&0DF2", StringComparison.OrdinalIgnoreCase))))
+        {
+            var parent = node.Parent;
+            for (var depth = 0; depth < 8 && nodes.TryGetValue(parent, out var ancestor); depth++)
+            {
+                if (ancestor.Kind == WakeDeviceKind.Bluetooth) { linked.Add(ancestor.Id); break; }
+                parent = ancestor.Parent;
+            }
+        }
+        bool Related(string id) => linked.Count == 0 || linked.Contains(id);
+        devices.RemoveAll(d => d.Kind == WakeDeviceKind.Bluetooth && !Related(DeviceId(d.InstanceName)));
+        var radio = nodes.Values.FirstOrDefault(n => n.Kind == WakeDeviceKind.Bluetooth && Related(n.Id));
+        var state = devices.Count > 0 ? (devices.All(d => d.Armed) ? WakeState.Armed : WakeState.Available)
+            : count == 0 ? WakeState.EmptyList
+            : matched < count ? WakeState.Unmatched
+            : radio is not null ? WakeState.RadioUnavailable
+            : nodes.Values.Any(n => n.Kind == WakeDeviceKind.Controller) ? WakeState.ControllerUnavailable
+            : WakeState.Filtered;
+        return new(state, count, matched, Relevant(devices), radio?.Name, linked.Count);
     }
 
     /// <summary>WMI names wake entries after the device with an "_N" suffix.</summary>
@@ -83,34 +145,56 @@ public static class ControllerWake
             : instanceName;
     }
 
-    /// <summary>Lists every device that can wake the PC, with its name and class, as JSON.</summary>
+    // Query the present devices independently of WMI. A radio can be present without a wake entry.
     public const string QueryScript = """
         [Console]::OutputEncoding = [Text.Encoding]::UTF8
         $ErrorActionPreference = 'Stop'
-        $pnp = @{}
-        Get-CimInstance Win32_PnPEntity -Property DeviceID,Name,PNPClass | ForEach-Object { $pnp[$_.DeviceID] = $_ }
-        $rows = @(Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceWakeEnable | ForEach-Object {
-            $d = $pnp[($_.InstanceName -replace '_\d+$', '')]
-            [pscustomobject]@{ InstanceName = $_.InstanceName; Name = $d.Name; PnpClass = $d.PNPClass; Enable = [bool]$_.Enable }
-        })
-        ConvertTo-Json -InputObject $rows -Compress
+        $ProgressPreference = 'SilentlyContinue'
+        try {
+            $wake = @(Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceWakeEnable |
+                Select-Object InstanceName,Enable)
+            $ids = @{}
+            foreach ($w in $wake) { $ids[($w.InstanceName -replace '_\d+$', '')] = $true }
+            $pnp = @(Get-CimInstance Win32_PnPEntity -Filter 'Present = TRUE' -Property DeviceID,Name,PNPClass,Service,CompatibleID,ConfigManagerErrorCode |
+                Where-Object { $_.ConfigManagerErrorCode -eq 0 -and ($ids.ContainsKey($_.DeviceID) -or
+                    $_.PNPClass -in 'Bluetooth','HIDClass','USB','XboxComposite','XnaComposite','XboxWirelessAdapter' -or
+                    $_.Service -eq 'BTHUSB' -or $_.DeviceID -like 'BTH*') })
+            $parents = @{}
+            foreach ($node in $pnp) {
+                if ($node.DeviceID -notlike 'BTH*') { continue }
+                $property = Invoke-CimMethod -InputObject $node -MethodName GetDeviceProperties -ErrorAction SilentlyContinue -Arguments @{
+                    devicePropertyKeys=[string[]]@('DEVPKEY_Device_Parent') }
+                if ($property.ReturnValue -eq 0) { $parents[$node.DeviceID] = $property.deviceProperties[0].Data }
+            }
+            $present = @(foreach ($d in $pnp) {
+                [pscustomobject]@{ Id=$d.DeviceID; Name=$d.Name; Class=$d.PNPClass; Service=$d.Service
+                    Parent=$parents[$d.DeviceID]; Gamepad=[bool]($d.CompatibleID -match '^HID_DEVICE_(SYSTEM_GAME|UP:0001_U:000[45])$') }
+            })
+            ConvertTo-Json -InputObject @{ Wake=$wake; Present=$present } -Depth 4 -Compress
+        } catch {
+            if ($_.CategoryInfo.Category -eq 'PermissionDenied' -or $_.Exception -is [UnauthorizedAccessException] -or
+                $_.Exception.HResult -in -2147024891,-2147217405) { exit 5 }
+            exit 1
+        }
         """;
 
-    /// <summary>Exit code of <see cref="EnableScript"/> when none of the devices is there any more (unplugged meanwhile).</summary>
     public const int NotFoundExitCode = 2;
 
-    /// <summary>
-    /// Turns on "may wake the computer" for the given WMI entries (needs an elevated PowerShell). Exits with
-    /// <see cref="NotFoundExitCode"/> when none of them is found, instead of succeeding without changing anything.
-    /// </summary>
-    public static string EnableScript(IEnumerable<string> instanceNames)
+    // One immutable instance, rechecked after UAC. No wildcard or user text in the command.
+    public static string EnableScript(WakeDevice device)
     {
-        var quoted = string.Join(",", instanceNames.Select(n => "'" + n.Replace("'", "''") + "'"));
-        return "$ErrorActionPreference = 'Stop'\n"
-             + $"$ids = @({quoted})\n"
-             + "$found = @(Get-CimInstance -Namespace root\\wmi -ClassName MSPower_DeviceWakeEnable | Where-Object { $ids -contains $_.InstanceName })\n"
-             + $"if ($found.Count -eq 0) {{ exit {NotFoundExitCode} }}\n"
-             + "$found | Set-CimInstance -Property @{ Enable = $true }\n";
+        if (device.Armed || device.Kind == WakeDeviceKind.None) throw new ArgumentException(nameof(device));
+        return $$"""
+            $ErrorActionPreference = 'Stop'
+            $id = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{{Encode(device.InstanceName)}}'))
+            $pnpId = $id -replace '_\d+$', ''
+            $node = @(Get-CimInstance Win32_PnPEntity -Filter 'Present = TRUE' -Property DeviceID,ConfigManagerErrorCode |
+                Where-Object { $_.DeviceID -eq $pnpId -and $_.ConfigManagerErrorCode -eq 0 })
+            $found = @(Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceWakeEnable |
+                Where-Object { $_.InstanceName -eq $id })
+            if ($found.Count -ne 1 -or $node.Count -ne 1) { exit {{NotFoundExitCode}} }
+            if ($found[0].Enable -eq $false) { $found[0] | Set-CimInstance -Property @{ Enable = $true } }
+            """;
     }
 
     /// <summary>
@@ -129,4 +213,16 @@ public static class ControllerWake
 
     private static string Text(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+}
+
+public enum WakeState
+{
+    ProcessFailed, AccessDenied, Timeout, EmptyOutput, InvalidJson, InvalidData, EmptyList,
+    Unmatched, Filtered, RadioUnavailable, ControllerUnavailable, Available, Armed
+}
+
+public sealed record WakeReport(WakeState State, int Records = 0, int Matched = 0,
+    IReadOnlyList<WakeDevice>? Candidates = null, string? Radio = null, int LinkedRadios = 0)
+{
+    public IReadOnlyList<WakeDevice> Devices => Candidates ?? [];
 }

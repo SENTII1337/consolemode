@@ -17,6 +17,11 @@ public class ControllerWakeTests
     [InlineData(@"HID\VID_046D&PID_C547&MI_00\A&26C66045&0&0000_0", "Mouse", WakeDeviceKind.None)]
     [InlineData(@"HID\VID_045E&PID_07B2&MI_00\8&1_0", "Keyboard", WakeDeviceKind.None)]
     [InlineData(@"PCI\VEN_10EC&DEV_8168&SUBSYS_E0001458&REV_16\1CF_0", "Net", WakeDeviceKind.None)]
+    [InlineData(@"USB\VID_054C&PID_1234\1_0", "HIDClass", WakeDeviceKind.None)]
+    [InlineData(@"USB\VID_054C&PID_0CE6\1_0", "AudioEndpoint", WakeDeviceKind.None)]
+    [InlineData(@"USB\ROOT_HUB30\0_0", "USB", WakeDeviceKind.None)]
+    [InlineData(@"HID\VID_046D&PID_C547&MI_02\foo_0", "HIDClass", WakeDeviceKind.None)]
+    [InlineData(@"BTHENUM\DEV_054C\id_0", "Bluetooth", WakeDeviceKind.None)]
     [InlineData("", "Bluetooth", WakeDeviceKind.None)]
     public void Devices_are_told_apart_by_instance_id_and_class(string instance, string pnpClass, WakeDeviceKind expected) =>
         Assert.Equal(expected, ControllerWake.Classify(instance, pnpClass));
@@ -34,22 +39,6 @@ public class ControllerWakeTests
         Assert.Equal(["Xbox Wireless Adapter", "Intel Bluetooth"], relevant.Select(d => d.Name));
     }
 
-    [Fact]
-    public void The_query_output_is_read_as_a_list_or_a_single_object()
-    {
-        const string many = """[{"InstanceName":"USB\\VID_8087&PID_0033\\5_0","Name":"Intel Bluetooth","PnpClass":"Bluetooth","Enable":true},{"InstanceName":"PCI\\VEN_10EC\\1_0","Name":null,"PnpClass":null,"Enable":false}]""";
-        var list = ControllerWake.Parse(many);
-        Assert.Equal(2, list.Count);
-        Assert.True(list[0].Armed);
-        Assert.Equal(@"PCI\VEN_10EC\1", list[1].Name);
-        Assert.False(list[1].Armed);
-
-        const string one = """{"InstanceName":"USB\\VID_045E&PID_02FE\\6_0","Name":"Xbox Wireless Adapter","PnpClass":"XboxWirelessAdapter","Enable":false}""";
-        Assert.Single(ControllerWake.Parse(one));
-        Assert.Empty(ControllerWake.Parse(""));
-        Assert.Empty(ControllerWake.Parse("[]"));
-    }
-
     [Theory]
     [InlineData(@"USB\VID_8087&PID_0033\5&2A&0&10_0", @"USB\VID_8087&PID_0033\5&2A&0&10")]
     [InlineData(@"USB\X\Y_12", @"USB\X\Y")]
@@ -59,20 +48,75 @@ public class ControllerWakeTests
         Assert.Equal(expected, ControllerWake.DeviceId(instance));
 
     [Fact]
-    public void The_enable_script_quotes_every_id()
+    public void Enable_requires_one_present_unarmed_target_after_the_uac_prompt()
     {
-        var script = ControllerWake.EnableScript([@"USB\VID_045E&PID_02FE\6_0", "it's"]);
-        Assert.Contains(@"$ids = @('USB\VID_045E&PID_02FE\6_0','it''s')", script);
-        Assert.Contains("Set-CimInstance -Property @{ Enable = $true }", script);
+        var device = new WakeDevice(@"USB\VID_045E&PID_02FE\it's_0", "USB", "Net", false);
+        var script = ControllerWake.EnableScript(device);
+        Assert.Contains(ControllerWake.Encode(device.InstanceName), script);
+        Assert.DoesNotContain("it's", script);
+        Assert.Contains("$_.InstanceName -eq $id", script);
+        Assert.Contains("$found.Count -ne 1 -or $node.Count -ne 1", script);
+        Assert.True(script.IndexOf("exit", StringComparison.Ordinal) < script.IndexOf("Set-CimInstance", StringComparison.Ordinal));
+        Assert.Throws<ArgumentException>(() => ControllerWake.EnableScript(device with { Armed = true }));
+        Assert.Throws<ArgumentException>(() => ControllerWake.EnableScript(device with { InstanceName = @"USB\ROOT_HUB30\x_0" }));
+    }
+
+    [Theory]
+    [InlineData(5, "", WakeState.AccessDenied)]
+    [InlineData(1, "OK", WakeState.ProcessFailed)]
+    [InlineData(0, " ", WakeState.EmptyOutput)]
+    [InlineData(0, "{", WakeState.InvalidJson)]
+    [InlineData(0, "null", WakeState.InvalidData)]
+    [InlineData(0, "{\"Wake\":[],\"Present\":[]}", WakeState.EmptyList)]
+    [InlineData(0, "{\"Wake\":[{}],\"Present\":[]}", WakeState.InvalidData)]
+    public void Missing_evidence_is_distinct_from_an_empty_inventory(int exit, string data, WakeState expected) =>
+        Assert.Equal(expected, ControllerWake.ReadResult(exit, data).State);
+
+    private static WakeReport Probe(string wake, string present) =>
+        ControllerWake.ReadResult(0, $$"""{"Wake":[{{wake}}],"Present":[{{present}}]}""");
+
+    private const string Mouse = """{"InstanceName":"HID\\MOUSE\\1_0","Enable":true}""";
+    private const string MousePnp = """{"Id":"HID\\MOUSE\\1","Class":"Mouse","Name":"Mysz zgodna z HID"}""";
+    private const string Radio = """{"Id":"USB\\BT\\1","Class":"Bluetooth","Name":"Radio"}""";
+
+    [Fact]
+    public void No_pnp_match_filtered_device_and_genuine_radio_without_wake_are_distinct()
+    {
+        Assert.Equal(WakeState.Unmatched, Probe(Mouse, "").State);
+        Assert.Equal(WakeState.Filtered, Probe(Mouse, MousePnp).State);
+        var result = Probe(Mouse, MousePnp + "," + Radio);
+        Assert.Equal(WakeState.RadioUnavailable, result.State);
+        Assert.Empty(result.Devices);
+        Assert.Equal(1, result.Matched);
+        Assert.Equal("Radio", result.Radio);
     }
 
     [Fact]
-    public void The_enable_script_fails_when_no_device_matches()
+    public void Missing_class_needs_corroboration_and_armed_device_does_not_need_uac()
     {
-        // Unplugged while the UAC prompt was open: it must not exit 0 with nothing changed.
-        var script = ControllerWake.EnableScript([@"USB\VID_045E&PID_02FE\6_0"]);
-        Assert.Contains($"if ($found.Count -eq 0) {{ exit {ControllerWake.NotFoundExitCode} }}", script);
-        Assert.True(script.IndexOf("exit", StringComparison.Ordinal) < script.IndexOf("Set-CimInstance", StringComparison.Ordinal));
+        const string wake = """{"InstanceName":"usb\\bt\\1_12","Enable":true}""";
+        const string missing = """{"Id":"USB\\BT\\1","Name":"Bluetooth"}""";
+        Assert.Equal(WakeState.Unmatched, Probe(wake, missing).State);
+        var ready = Probe(wake, """{"Id":"USB\\BT\\1","Service":"BTHUSB"}""");
+        Assert.Equal(WakeState.Armed, ready.State);
+        Assert.True(Assert.Single(ready.Devices).Armed);
+        Assert.Equal(WakeState.Unmatched, Probe(wake + "," + wake, Radio).State);
+    }
+
+    [Fact]
+    public void Trace_the_paired_pad_to_its_actual_radio_even_when_names_are_duplicated()
+    {
+        var present = Radio + "," + """
+            {"Id":"USB\\BT\\2","Class":"Bluetooth","Name":"Radio"},
+            {"Id":"BTH\\MS_BTHBRB\\hub","Class":"Bluetooth","Parent":"USB\\BT\\2"},
+            {"Id":"BTHENUM\\VID&0002054C_PID&0CE6\\dev","Class":"HIDClass","Parent":"BTH\\MS_BTHBRB\\hub"}
+            """;
+        var wake = """{"InstanceName":"USB\\BT\\1_0","Enable":true}""";
+        Assert.Equal(WakeState.RadioUnavailable, Probe(wake, present).State);
+        var linked = Probe(wake + """,{"InstanceName":"USB\\BT\\2_0","Enable":false}""", present);
+        Assert.Equal(WakeState.Available, linked.State);
+        Assert.Equal(1, linked.LinkedRadios);
+        Assert.Equal(@"USB\BT\2_0", Assert.Single(linked.Devices).InstanceName);
     }
 
     [Fact]

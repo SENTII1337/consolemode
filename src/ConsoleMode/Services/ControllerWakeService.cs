@@ -12,30 +12,39 @@ public static class ControllerWakeService
     private static readonly string PowerShell = Path.Combine(Environment.SystemDirectory,
         "WindowsPowerShell", "v1.0", "powershell.exe");
 
-    /// <summary>The controller-related devices that can wake the PC, or null when they couldn't be read.</summary>
-    public static async Task<List<WakeDevice>?> ReadAsync()
+    public static async Task<WakeReport> ReadAsync()
     {
         try
         {
-            var json = await ProcessRunner.RunCaptureAsync(PowerShell,
+            var (exit, json, error) = await ProcessRunner.CaptureResultAsync(PowerShell,
                 ["-NoProfile", "-NonInteractive", "-EncodedCommand", ControllerWake.Encode(ControllerWake.QueryScript)],
                 timeoutMs: 20000).ConfigureAwait(false);
-            return ControllerWake.Relevant(ControllerWake.Parse(json));
+            var result = json.Length > ProcessRunner.MaxOutputChars
+                ? new WakeReport(WakeState.InvalidData) : ControllerWake.ReadResult(exit, json, error);
+            // A category is safe to log. Raw stderr may include paths, device addresses or localized names.
+            AppLog.Write($"Acordar pelo controle: saída={exit}, estado={result.State}, WMI={result.Records}, " +
+                $"associados={result.Matched}, relevantes={result.Devices.Count}, rádios vinculados={result.LinkedRadios}");
+            return result;
         }
         catch (Exception ex)
         {
-            AppLog.Write($"Acordar pelo controle: leitura falhou: {ex.Message}");
-            return null;
+            var state = ex switch
+            {
+                TimeoutException => WakeState.Timeout,
+                UnauthorizedAccessException or Win32Exception { NativeErrorCode: 5 } => WakeState.AccessDenied,
+                _ => WakeState.ProcessFailed
+            };
+            AppLog.Write($"Acordar pelo controle: leitura falhou ({state}, {ex.GetType().Name})");
+            return new WakeReport(state);
         }
     }
 
     public enum EnableResult { Done, Canceled, Failed, NotFound }
 
-    /// <summary>Lets the given devices wake the PC. Shows the UAC prompt; blocks until PowerShell exits.</summary>
-    public static EnableResult Enable(IReadOnlyCollection<WakeDevice> devices)
+    public static EnableResult Enable(WakeDevice device)
     {
-        if (devices.Count == 0) return EnableResult.Done;
-        var script = ControllerWake.EnableScript(devices.Select(d => d.InstanceName));
+        if (device.Armed || device.Kind == WakeDeviceKind.None) return EnableResult.Failed;
+        var script = ControllerWake.EnableScript(device);
         try
         {
             using var process = Process.Start(new ProcessStartInfo
@@ -52,7 +61,7 @@ public static class ControllerWakeService
                 AppLog.Write("Acordar pelo controle: o PowerShell não terminou em 30 s");
                 return EnableResult.Failed;
             }
-            AppLog.Write($"Acordar pelo controle: {string.Join(", ", devices.Select(d => d.Name))} => {process.ExitCode}");
+            AppLog.Write($"Acordar pelo controle: {device.Kind} => {process.ExitCode}");
             return process.ExitCode switch
             {
                 0 => EnableResult.Done,
@@ -67,7 +76,7 @@ public static class ControllerWakeService
         }
         catch (Exception ex)
         {
-            AppLog.Write($"Acordar pelo controle: {ex.Message}");
+            AppLog.Write($"Acordar pelo controle: {ex.GetType().Name}");
             return EnableResult.Failed;
         }
     }

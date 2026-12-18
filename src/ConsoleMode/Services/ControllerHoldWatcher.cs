@@ -25,6 +25,12 @@ public sealed class ControllerHoldWatcher : IDisposable
         _timer.Tick += Poll;
     }
 
+    internal void OnResume()
+    {
+        ConsoleMode.Native.HidDevices.Inventory.Invalidate();
+        _holds.Reset();
+    }
+
     public void Configure(ShortcutSlot slot, ushort mask, TimeSpan duration) =>
         _holds.Configure(slot, mask, duration);
 

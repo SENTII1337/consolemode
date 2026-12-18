@@ -40,6 +40,17 @@ internal sealed class ShortcutHolds
         if (!Enabled) { _devices.Clear(); _previous.Clear(); }
     }
 
+    public void Reset()
+    {
+        _devices.Clear();
+        _previous.Clear();
+        for (var i = 0; i < _holds.Length; i++)
+        {
+            _holds[i].Device = null;
+            _holds[i].WaitForRelease = true;
+        }
+    }
+
     public void BeginSample(Func<uint, ushort?> readSlot)
     {
         (_previous, _devices) = (_devices, _previous);

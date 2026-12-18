@@ -91,6 +91,7 @@ public partial class MainViewModel
     /// </summary>
     public void OnControllerPresenceChanged()
     {
+        InvalidateControllerWake();
         _ = RefreshBatteryAsync(devicesChanged: true);
         if (Activity.Hints) DetectController();
         if (IsSessionMenuOpen) RefreshSessionController();

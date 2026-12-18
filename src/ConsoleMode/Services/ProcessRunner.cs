@@ -34,6 +34,11 @@ public static class ProcessRunner
         return stdout;
     }
 
+    // The wake probe needs to distinguish access denied and helper failure from empty stdout.
+    internal static Task<(int ExitCode, string Output, string Error)> CaptureResultAsync(
+        string fileName, IEnumerable<string> arguments, int timeoutMs) =>
+        RunAsync(fileName, arguments, timeoutMs, capture: true);
+
     private static async Task<(int ExitCode, string Output, string Error)> RunAsync(string fileName,
         IEnumerable<string> arguments, int timeoutMs, bool capture, CancellationToken token = default)
     {

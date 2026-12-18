@@ -828,6 +828,8 @@
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.ControllerWakeValue, Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
+                                        <TextBlock Text="{x:Bind ViewModel.ControllerWakeStatus, Mode=OneWay}" TextWrapping="Wrap"
+                                                   FontSize="16" Opacity="0.8" Margin="16,0,16,6"/>
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="shortpress" IsEnabled="{x:Bind ViewModel.HomeShortcutSet, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.HomeButtonShortPressCard, Mode=OneWay}"/>

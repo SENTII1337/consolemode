@@ -17,6 +17,7 @@ public sealed partial class MainWindow : Window
     private bool _desktopMaximized;
     private bool _desktopFullscreen;
     private Native.SessionSignals? _sessionSignals;
+    internal event Action? ControllerResumed;
     private ControllerInput? _cancelInput;
     private Views.SessionPreparationView? _preparation;
 
@@ -225,17 +226,19 @@ public sealed partial class MainWindow : Window
 
         void Refresh()
         {
-            if (ViewModel.CanEmergencyRestore)
-                _sessionSignals ??= new Native.SessionSignals(hwnd,
-                    () => DispatcherQueue.TryEnqueue(() =>
-                    {
-                        if (ViewModel.CanEmergencyRestore) _ = ViewModel.RestoreNowAsync();
-                    }), () => DispatcherQueue.TryEnqueue(ViewModel.OnDisplayChanged));
-            else
-            {
-                _sessionSignals?.Dispose();
-                _sessionSignals = null;
-            }
+            _sessionSignals ??= new Native.SessionSignals(hwnd,
+                () => DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (ViewModel.CanEmergencyRestore) _ = ViewModel.RestoreNowAsync();
+                }), () =>
+                {
+                    if (ViewModel.CanEmergencyRestore) DispatcherQueue.TryEnqueue(ViewModel.OnDisplayChanged);
+                }, resumed => DispatcherQueue.TryEnqueue(() =>
+                {
+                    ViewModel.InvalidateControllerWake();
+                    if (resumed) ControllerResumed?.Invoke();
+                }));
+            _sessionSignals.WatchRestore(ViewModel.CanEmergencyRestore);
             ViewModel.EmergencyKeyRegistered = _sessionSignals?.ShortcutRegistered == true;
         }
 

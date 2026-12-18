@@ -175,6 +175,7 @@ public partial class App : Application
     {
         if (_window is null || ViewModel is null) return;
         _shortcuts = new ControllerHoldWatcher(_window.DispatcherQueue);
+        _window.ControllerResumed += _shortcuts.OnResume;
         _shortcuts.Held += slot =>
         {
             if (ViewModel is null) return;
@@ -220,6 +221,7 @@ public partial class App : Application
     {
         ViewModel?.CancelPendingMenu();
         if (ViewModel is not null) ViewModel.PropertyChanged -= OnViewModelChangedForGuide;
+        if (_window is not null && _shortcuts is not null) _window.ControllerResumed -= _shortcuts.OnResume;
         _shortcuts?.Dispose();
         _connect?.Dispose();
         _control?.Dispose();

@@ -1,102 +1,159 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Services;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace ConsoleMode.ViewModels;
 
-// Waking the PC from sleep with the controller (issue #155): shows which of the controller's
-// adapters may wake it and turns the rest on (Windows asks for administrator rights).
 public partial class MainViewModel
 {
-    private List<WakeDevice>? _wakeDevices;
-    private bool _wakeChecked;
+    private WakeReport? _wakeReport;
+    private Task? _wakeRefresh;
+    private int _wakeRevision;
+    private bool _changingWake;
 
     [ObservableProperty] private string _controllerWakeStatus = "";
-    /// <summary>Short value for the console row: on, the button's verb, or unavailable.</summary>
     [ObservableProperty] private string _controllerWakeValue = "";
     [ObservableProperty] private bool _canEnableControllerWake = true;
 
-    private Task? _wakeRefresh;
     private Task RefreshControllerWakeAsync() => _wakeRefresh is { IsCompleted: false }
         ? _wakeRefresh : _wakeRefresh = ReadControllerWakeAsync();
+
+    // WM_DEVICECHANGE can fire several times per adapter. Don't start a shell at app startup.
+    internal async void InvalidateControllerWake()
+    {
+        var revision = ++_wakeRevision;
+        if (!IsSystemTab || SystemCategory != 2 || _changingWake) return;
+        await Task.Delay(750);
+        if (revision == _wakeRevision && IsSystemTab && SystemCategory == 2 && !_changingWake)
+            await RefreshControllerWakeAsync();
+    }
 
     private async Task ReadControllerWakeAsync()
     {
         CanEnableControllerWake = false;
-        ControllerWakeStatus = LocalizationService.Get("ControllerWakeChecking");
-        ControllerWakeValue = ControllerWakeStatus;
-        _wakeDevices = await Task.Run(ControllerWakeService.ReadAsync);
-        _wakeChecked = true;
-        CanEnableControllerWake = true;
+        ControllerWakeValue = ControllerWakeStatus = LocalizationService.Get("ControllerWakeChecking");
+        int revision;
+        do
+        {
+            revision = _wakeRevision;
+            _wakeReport = await Task.Run(ControllerWakeService.ReadAsync);
+        } while (revision != _wakeRevision && IsSystemTab && SystemCategory == 2);
+        CanEnableControllerWake = !_changingWake;
         RefreshControllerWakeText();
     }
 
     private void RefreshControllerWakeText()
     {
-        if (!_wakeChecked) return;
-        if (_wakeDevices is null)
+        if (_wakeReport is not { } report) return;
+        var ready = report.Devices.Where(d => d.Armed).ToList();
+        var off = report.Devices.Where(d => !d.Armed).ToList();
+        ControllerWakeStatus = report.State switch
         {
-            ControllerWakeStatus = LocalizationService.Get("ControllerWakeUnknown");
-            ControllerWakeValue = LocalizationService.Get("ControllerWakeUnavailable");
-            return;
-        }
-        if (_wakeDevices.Count == 0)
+            WakeState.Armed => LocalizationService.Get("ControllerWakeReady", Names(ready)),
+            WakeState.Available => (ready.Count == 0 ? "" : LocalizationService.Get("ControllerWakeReady", Names(ready)) + " ")
+                + LocalizationService.Get("ControllerWakeOff", Names(off)),
+            WakeState.RadioUnavailable => LocalizationService.Get("ControllerWakeRadio", report.Radio ?? ""),
+            WakeState.ControllerUnavailable => LocalizationService.Get("ControllerWakeWired"),
+            WakeState.Filtered => LocalizationService.Get("ControllerWakeNone"),
+            WakeState.Unmatched => LocalizationService.Get("ControllerWakeUnmatched"),
+            WakeState.AccessDenied => LocalizationService.Get("ControllerWakeAccess"),
+            WakeState.Timeout => LocalizationService.Get("ControllerWakeTimeout"),
+            _ => LocalizationService.Get("ControllerWakeUnknown")
+        };
+        ControllerWakeValue = LocalizationService.Get(report.State switch
         {
-            ControllerWakeStatus = LocalizationService.Get("ControllerWakeNone");
-            ControllerWakeValue = LocalizationService.Get("ControllerWakeUnavailable");
-            return;
-        }
-        var off = _wakeDevices.Where(d => !d.Armed).ToList();
-        ControllerWakeStatus = off.Count == 0
-            ? LocalizationService.Get("ControllerWakeReady", Names(_wakeDevices))
-            : LocalizationService.Get("ControllerWakeOff", Names(off));
-        ControllerWakeValue = LocalizationService.Get(off.Count == 0 ? "ToggleOn" : "ControllerWakeButton");
+            WakeState.Armed => "ToggleOn",
+            WakeState.Available => "ControllerWakeButton",
+            _ => "ControllerWakeUnavailable"
+        });
     }
 
     private static string Names(IEnumerable<WakeDevice> devices) =>
         string.Join(", ", devices.Select(d => d.Name).Distinct(StringComparer.CurrentCultureIgnoreCase).Take(3));
 
-    /// <summary>Reads the devices again (an adapter may have been plugged in since) and turns on the ones still off.</summary>
+    private async Task<WakeDevice?> SelectWakeDeviceAsync(List<WakeDevice> choices)
+    {
+        if (App.MainWindowInstance?.Content?.XamlRoot is not { } root) return null;
+        var list = new StackPanel { Spacing = 8 };
+        var dialog = new ContentDialog
+        {
+            Title = LocalizationService.Get("ControllerWakeCard"), XamlRoot = root,
+            PrimaryButtonText = LocalizationService.Get("ControllerWakeButton"),
+            CloseButtonText = LocalizationService.Get("Back"), DefaultButton = ContentDialogButton.Close,
+            IsPrimaryButtonEnabled = choices.Count == 1, RequestedTheme = ElementTheme.Dark,
+            Content = new ScrollViewer { MaxHeight = 340, Content = list }
+        };
+        list.Children.Add(new TextBlock { Text = LocalizationService.Get("ControllerWakeDescription"), TextWrapping = TextWrapping.Wrap });
+        WakeDevice? selection = null;
+        foreach (var device in choices)
+        {
+            var label = choices.Count(d => d.Name.Equals(device.Name, StringComparison.OrdinalIgnoreCase)) > 1
+                ? $"{device.Name}\n{ControllerWake.DeviceId(device.InstanceName)}" : device.Name;
+            var button = new RadioButton { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap } };
+            button.Checked += (_, _) => { selection = device; dialog.IsPrimaryButtonEnabled = true; };
+            list.Children.Add(button);
+            if (choices.Count == 1) button.IsChecked = true;
+        }
+        return await ShowDialogAsync(dialog) == ContentDialogResult.Primary ? selection : null;
+    }
+
     [RelayCommand]
     private async Task EnableControllerWakeAsync()
     {
-        if (!CanEnableControllerWake) return;
-        await RefreshControllerWakeAsync();
-        var off = _wakeDevices?.Where(d => !d.Armed).ToList();
-        if (off is not { Count: > 0 })
+        if (!CanEnableControllerWake || _changingWake || ActiveDialog is not null) return;
+        _changingWake = true;
+        try
         {
-            // Nothing to turn on: say why (the console row only shows a word).
-            SetStatus(ControllerWakeStatus, _wakeDevices is { Count: > 0 } ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
-            return;
+            await RefreshControllerWakeAsync();
+            var off = _wakeReport?.Devices.Where(d => !d.Armed).ToList();
+            if (off is not { Count: > 0 })
+            {
+                SetStatus(ControllerWakeStatus, _wakeReport?.State == WakeState.Armed ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
+                return;
+            }
+
+            var revision = _wakeRevision;
+            var selected = await SelectWakeDeviceAsync(off);
+            if (selected is null) return;
+            if (revision != _wakeRevision)
+            {
+                await RefreshControllerWakeAsync();
+                if (_wakeReport?.Devices.Contains(selected) != true)
+                {
+                    SetStatus(ControllerWakeStatus, InfoBarSeverity.Warning);
+                    return;
+                }
+            }
+            var result = await Task.Run(() => ControllerWakeService.Enable(selected));
+            await RefreshControllerWakeAsync();
+            if (result == ControllerWakeService.EnableResult.Done
+                && ControllerWake.StillOff([selected], _wakeReport?.Devices).Count != 0)
+            {
+                SetStatus(ControllerWakeStatus, InfoBarSeverity.Warning);
+                return;
+            }
+
+            var message = result switch
+            {
+                ControllerWakeService.EnableResult.Done => "ControllerWakeEnabled",
+                ControllerWakeService.EnableResult.Canceled => "ControllerWakeCanceled",
+                ControllerWakeService.EnableResult.NotFound => "ControllerWakeGone",
+                _ => "ControllerWakeFailed"
+            };
+            SetStatus(LocalizationService.Get(message), result == ControllerWakeService.EnableResult.Done
+                ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
         }
-
-        CanEnableControllerWake = false;
-        var result = await Task.Run(() => ControllerWakeService.Enable(off));
-        CanEnableControllerWake = true;
-        await RefreshControllerWakeAsync();
-
-        // PowerShell saying it's done isn't proof: read the devices again and check they really can wake the PC.
-        if (result == ControllerWakeService.EnableResult.Done && ControllerWake.StillOff(off, _wakeDevices) is { Count: > 0 } stillOff)
+        catch (Exception ex)
         {
-            AppLog.Write($"Acordar pelo controle: ainda desligado depois de ativar: {Names(stillOff)}");
-            result = _wakeDevices is null ? ControllerWakeService.EnableResult.Failed : ControllerWakeService.EnableResult.NotFound;
+            AppLog.Write($"Acordar pelo controle: operação interrompida ({ex.GetType().Name})");
+            SetStatus(LocalizationService.Get("ControllerWakeFailed"), InfoBarSeverity.Error);
         }
-
-        switch (result)
+        finally
         {
-            case ControllerWakeService.EnableResult.Done:
-                SetStatus(LocalizationService.Get("ControllerWakeEnabled"), InfoBarSeverity.Success);
-                break;
-            case ControllerWakeService.EnableResult.Canceled:
-                SetStatus(LocalizationService.Get("ControllerWakeCanceled"), InfoBarSeverity.Warning);
-                break;
-            case ControllerWakeService.EnableResult.NotFound:
-                SetStatus(LocalizationService.Get("ControllerWakeGone"), InfoBarSeverity.Warning);
-                break;
-            default:
-                SetStatus(LocalizationService.Get("ControllerWakeFailed"), InfoBarSeverity.Error);
-                break;
+            _changingWake = false;
+            CanEnableControllerWake = true;
         }
     }
 }

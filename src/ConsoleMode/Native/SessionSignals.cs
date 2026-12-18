@@ -3,7 +3,7 @@ using ConsoleMode.Services;
 
 namespace ConsoleMode.Native;
 
-/// <summary>Listen on our own window while a session or recovery is pending.
+/// <summary>Listen for device and power changes. Register the hotkey only during a session or recovery.
 /// No keyboard polling. A conflicting shortcut remains with its original owner.</summary>
 internal sealed class SessionSignals : IDisposable
 {
@@ -13,19 +13,32 @@ internal sealed class SessionSignals : IDisposable
     private readonly WindowCallback _callback;
     private readonly Action _restore;
     private readonly Action _displayChanged;
+    private readonly Action<bool> _devicesChanged;
     private bool _attached;
 
     internal bool ShortcutRegistered { get; private set; }
 
-    internal SessionSignals(nint window, Action restore, Action displayChanged)
+    internal SessionSignals(nint window, Action restore, Action displayChanged, Action<bool> devicesChanged)
     {
         _window = window;
         _restore = restore;
         _displayChanged = displayChanged;
+        _devicesChanged = devicesChanged;
         _callback = ProcessMessage;
         _attached = SetWindowSubclass(window, _callback, RestoreId, 0);
+    }
+
+    internal void WatchRestore(bool enable)
+    {
+        if (!_attached || enable == ShortcutRegistered) return;
+        if (!enable)
+        {
+            UnregisterHotKey(_window, RestoreId);
+            ShortcutRegistered = false;
+            return;
+        }
         // Ctrl + Alt + Shift + R. MOD_NOREPEAT protects a new session from a held key.
-        ShortcutRegistered = _attached && RegisterHotKey(window, RestoreId, 0x4007, 0x52);
+        ShortcutRegistered = _attached && RegisterHotKey(_window, RestoreId, 0x4007, 0x52);
         if (!ShortcutRegistered) AppLog.Write("Sessão: atalho de emergência indisponível");
     }
 
@@ -33,13 +46,15 @@ internal sealed class SessionSignals : IDisposable
     {
         try
         {
-            if (_attached && message == HotKey && wParam == RestoreId)
+            if (ShortcutRegistered && message == HotKey && wParam == RestoreId)
             {
                 _restore();
                 return 0;
             }
-            if (_attached && (message == DisplayChange || message == PowerBroadcast && wParam is 7 or 18))
-                _displayChanged();
+            var resume = message == PowerBroadcast && wParam is 7 or 18;
+            if (_attached && (resume || message == 0x219 && wParam is 7 or 0x8000 or 0x8004))
+                _devicesChanged(resume); // WM_DEVICECHANGE
+            if (_attached && (message == DisplayChange || resume)) _displayChanged();
         }
         catch (Exception ex) { AppLog.Write($"Sessão: falha ao receber evento ({ex.GetType().Name})"); }
         return DefSubclassProc(hwnd, message, wParam, lParam);
