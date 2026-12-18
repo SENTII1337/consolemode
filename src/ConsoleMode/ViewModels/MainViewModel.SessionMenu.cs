@@ -256,7 +256,9 @@ public partial class MainViewModel
             if (!IsConsoleActive || IsSessionMenuOpen || Engine.State.SessionStartedAt != started) return;
             try
             {
-                _ = new SessionHintWindow(LocalizationService.Get("SessionHintTitle"),
+                // A tray start can bypass the visible Home page and its controller detection.
+                DetectController();
+                _ = new SessionHintWindow(LocalizationService.Get("SessionMenuTitle"),
                     MenuSessionHint,
                     Engine.State.FocusMonitorRect, TimeSpan.FromSeconds(7));
                 AppLog.Write("Menu da sessão: aviso exibido");

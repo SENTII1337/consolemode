@@ -236,7 +236,6 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string SessionMenuTitle => LocalizationService.Get(nameof(SessionMenuTitle));
     public string BackToGame => LocalizationService.Get(nameof(BackToGame));
     public string VolumeRow => LocalizationService.Get(nameof(VolumeRow));
-    public string SessionMenuHint => LocalizationService.Get(nameof(SessionMenuHint));
     public string ExitConsoleMode => LocalizationService.Get(nameof(ExitConsoleMode));
     public string HintVolume => LocalizationService.Get(nameof(HintVolume));
     public string SessionMenuCard => LocalizationService.Get(nameof(SessionMenuCard));

@@ -143,7 +143,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsIdle));
         NotifyStartState();
         ResetSessionPointer();
-        if (value && !IsNativeConsoleMenu) _ = ShowSessionHintAsync();
+        if (value) _ = ShowSessionHintAsync();
     }
     partial void OnFocusRowChanged(MonitorRowViewModel? value)
     {

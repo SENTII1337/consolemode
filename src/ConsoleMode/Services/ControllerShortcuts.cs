@@ -193,3 +193,45 @@ public sealed class ShortcutCapture
         return result == 0 ? null : result;
     }
 }
+
+/// <summary>In a session menu, defer only the face buttons that can start a shortcut.
+/// A tap is delivered on release. Once a single device reports the entire chord, none
+/// of its face buttons should also trigger menu navigation, even on a partial release.</summary>
+internal sealed class ShortcutNavigation
+{
+    private const ushort Faces = ControllerShortcuts.A | ControllerShortcuts.B | ControllerShortcuts.X | ControllerShortcuts.Y;
+    private readonly ushort[] _chords;
+    private readonly ushort _deferred;
+    private ushort _used, _previous, _pending;
+
+    internal ShortcutNavigation(ushort[] shortcuts)
+    {
+        _chords = shortcuts.Where(mask => (mask & Faces) != 0 && ControllerShortcuts.IsAcceptable(mask)).ToArray();
+        foreach (var mask in _chords)
+        {
+            _deferred |= (ushort)(mask & Faces);
+            NeedsGuide |= (mask & ControllerShortcuts.Guide) != 0;
+        }
+    }
+
+    internal bool NeedsGuide { get; }
+
+    // Called once per device, before merging the inputs used for ordinary navigation.
+    internal void Observe(ushort buttons)
+    {
+        if ((buttons & _deferred) == 0) return;
+        foreach (var mask in _chords)
+            if ((buttons & mask) == mask) _used |= mask;
+    }
+
+    internal ushort Read(ushort buttons, bool primed)
+    {
+        var held = buttons & Faces;
+        var taps = primed ? _pending & ~held & ~_used : 0;
+        var pressed = held & ~_previous;
+        _pending = primed ? (ushort)((_pending & held | pressed) & _deferred & ~_used) : (ushort)0;
+        _previous = (ushort)held;
+        _used = 0;
+        return (ushort)((held & ~_deferred) | taps);
+    }
+}

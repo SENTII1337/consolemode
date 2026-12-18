@@ -78,6 +78,10 @@ public partial class MainViewModel
         var body = conflict is { } taken
             ? LocalizationService.Get("ShortcutInUse", combo, ShortcutName(taken))
             : LocalizationService.Get("MenuShortcutOffer", combo, ControllerShortcuts.MenuHoldSeconds);
+        if (conflict is null)
+            body += $"\n\n{LocalizationService.Get("MenuOutsideSessionCard")} · {OnOff(MenuOutsideSession)}";
+        if (HomeShortcutShowsMenu && (GetShortcut(ShortcutSlot.Home) & ControllerShortcuts.Guide) != 0)
+            body += "\n\n" + LocalizationService.Get("HomeButtonSteamHint");
         try
         {
             var answer = await ShowDialogAsync(new ContentDialog

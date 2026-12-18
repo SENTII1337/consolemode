@@ -72,15 +72,4 @@ public static class SessionMenuTour
         SessionTourStop.BackToPc => preview ? "SessionTourCloseMenuBody" : "SessionTourBackToPcBody",
         _ => preview ? "SessionTourExitPreviewBody" : "SessionTourExitBody"
     };
-
-    /// <summary>
-    /// Y opens the tour, unless it is part of a controller shortcut being held right now: Select + Y is the
-    /// suggested way to close this very menu, and that press must not start a tour on its way out.
-    /// </summary>
-    public static bool IsTourPress(IEnumerable<ushort> shortcuts, IEnumerable<ushort> deviceStates)
-    {
-        var states = deviceStates.ToList();
-        return !shortcuts.Any(mask => (mask & ControllerShortcuts.Y) != 0
-                                      && ControllerShortcuts.IsHeldOnAnyDevice(mask, states));
-    }
 }

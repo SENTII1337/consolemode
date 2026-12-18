@@ -74,6 +74,7 @@ public sealed class GamepadNavigator : IDisposable
     }
 
     internal bool WaitForNeutral { set => _input.WaitForNeutral = value; }
+    internal ushort[] ShortcutMasks { set => _input.ShortcutNavigation = new ShortcutNavigation(value); }
     public bool IsRunning => _input.IsRunning;
 
     public void Start() => _input.Start();
@@ -273,6 +274,10 @@ public sealed class GamepadNavigator : IDisposable
                 break;
             case ToggleSwitch sw:
                 sw.IsOn = !sw.IsOn;
+                break;
+            case RadioButton radio:
+                // RadioButton exposes SelectionItem, not the ButtonBase Invoke/Toggle patterns.
+                if (radio.IsEnabled) radio.IsChecked = true;
                 break;
             case SelectorItem selectorItem:
                 selectorItem.IsSelected = true;

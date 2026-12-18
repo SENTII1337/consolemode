@@ -261,4 +261,51 @@ public class ControllerShortcutsTests
         Assert.Matches(@"^HID #[0-9A-F]{8}$", ShortcutDiagnostics.Source(path));
         Assert.Equal("0x8020 · Create + △", ShortcutDiagnostics.Bits(0x8021, true));
     }
+
+    [Theory]
+    [InlineData(ControllerShortcuts.A)]
+    [InlineData(ControllerShortcuts.B)]
+    [InlineData(ControllerShortcuts.X)]
+    [InlineData(ControllerShortcuts.Y)]
+    public void A_chord_must_not_select_a_row_go_back_mute_or_start_a_tour(ushort face)
+    {
+        const ushort create = ControllerShortcuts.Back;
+        var both = (ushort)(face | create);
+        var guard = new ShortcutNavigation([both]);
+        ushort Read(ushort buttons, bool primed = true)
+        {
+            guard.Observe(buttons);
+            return guard.Read(buttons, primed);
+        }
+        Assert.Equal(0, Read(both, false));
+        Assert.Equal(0, Read(face));
+        Assert.Equal(0, Read(0));
+        Assert.Equal(0, Read(face));
+        Assert.Equal(0, Read(both)); // Face first.
+        Assert.Equal(0, Read(face));
+        Assert.Equal(0, Read(0));
+        Assert.Equal(0, Read(create));
+        Assert.Equal(0, Read(both)); // Create first.
+        Assert.Equal(0, Read(create));
+        Assert.Equal(0, Read(0));
+        Assert.Equal(0, Read(face));
+        Assert.Equal(0, Read(0, false)); // Disconnect or loss of focus.
+        Assert.Equal(0, Read(face));
+        Assert.Equal(face, Read(0)); // A separate tap still works.
+        Assert.Equal(0, Read(0));
+    }
+
+    [Fact]
+    public void Navigation_ignores_a_modifier_on_another_pad_and_keeps_unbound_buttons_immediate()
+    {
+        const ushort y = ControllerShortcuts.Y, back = ControllerShortcuts.Back, a = ControllerShortcuts.A;
+        var guard = new ShortcutNavigation([back | y, back | ControllerShortcuts.Start]);
+        guard.Observe(y);
+        guard.Observe(back);
+        Assert.Equal(0, guard.Read(y, true));
+        Assert.Equal(y, guard.Read(0, true));
+        Assert.Equal(a, guard.Read(a, true));
+        Assert.Equal(0, guard.Read(0, true));
+        Assert.Equal(y, new ShortcutNavigation([]).Read(y, true));
+    }
 }

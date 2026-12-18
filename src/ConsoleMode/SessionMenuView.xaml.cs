@@ -144,6 +144,7 @@ public sealed partial class SessionMenuView : UserControl
         _navigator = new GamepadNavigator(DispatcherQueue, Root, hwnd: _hwnd, readSonyHid: true)
         {
             WaitForNeutral = ViewModel.ShortcutMenuRoot,
+            ShortcutMasks = ControllerShortcuts.Slots.Select(ViewModel.GetShortcut).ToArray(),
             Sounds = true,
             // The side panel and the windows grid sit next to each other, never on the same row.
             NearestOnSides = true,
@@ -204,7 +205,7 @@ public sealed partial class SessionMenuView : UserControl
             else ViewModel.SessionMenuBack();
         };
         // Y / Triangle: the tour, on demand.
-        _navigator.AltRequested += RequestTourFromPad;
+        _navigator.AltRequested += StartTourOnDemand;
         _navigator.TabRequested += _ =>
         {
             if (!_editingVolume && CloseConfirmOverlay.Visibility != Visibility.Visible)
@@ -603,7 +604,6 @@ public sealed partial class SessionMenuView : UserControl
     private const double TourHoleRadius = 18;
     private const double TourMargin = 32;
     /// <summary>How long Y waits to tell a press of its own from Select + Y, the suggested shortcut that closes this menu.</summary>
-    private static readonly TimeSpan TourChordWait = TimeSpan.FromMilliseconds(150);
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _tourTimer;
     private Action? _tourAction;
     private Control? _tourOpener;
@@ -646,25 +646,6 @@ public sealed partial class SessionMenuView : UserControl
         var action = _tourAction;
         _tourAction = null;
         if (!_closing) action?.Invoke();
-    }
-
-    /// <summary>Y: the tour, a moment later and only if Y was not part of a shortcut being held.</summary>
-    private void RequestTourFromPad()
-    {
-        if (ViewModel.IsSessionTourOpen) return;
-        AfterDelay(TourChordWait, CheckTourChord);
-    }
-
-    private void CheckTourChord()
-    {
-        if (_closing || ViewModel.IsSessionTourOpen) return;
-        var states = ControllerHoldWatcher.ReadHeldByDevice().Values.ToArray();
-        var shortcuts = ControllerShortcuts.Slots.Select(ViewModel.GetShortcut);
-        if (!SessionMenuTour.IsTourPress(shortcuts, states)) return;
-        // Triangle may arrive before Create. Don't start the tour while Y is still held.
-        if (states.Any(bits => (bits & ControllerShortcuts.Y) != 0))
-            AfterDelay(TourChordWait, CheckTourChord);
-        else StartTourOnDemand();
     }
 
     /// <summary>Y or F1: the tour without the invite, unless something else is open over the menu.</summary>

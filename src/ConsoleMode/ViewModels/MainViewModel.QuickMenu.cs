@@ -7,13 +7,14 @@ namespace ConsoleMode.ViewModels;
 public partial class MainViewModel
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFullMenu), nameof(QuickMenuLabel), nameof(SwitcherTitle),
+    [NotifyPropertyChangedFor(nameof(IsFullMenu), nameof(ShowMenuRestore), nameof(QuickMenuLabel), nameof(SwitcherTitle),
         nameof(SwitcherEmptyText), nameof(SessionBackHint), nameof(IsFpsOverlayAvailable), nameof(ShowMenuProfile))]
     private bool _isQuickMenu;
 
     private bool _menuHasHdr, _menuHasModes, _menuHasOutputs;
     private int _quickRead;
     public bool IsFullMenu => !IsQuickMenu;
+    public bool ShowMenuRestore => !ShortcutMenuRoot || IsFullMenu;
     public bool ShowMenuProfile => IsFullMenu && IsSessionGameRunning;
     public string QuickMenuLabel => LocalizationService.Get(IsQuickMenu ? "MenuAllSettings" : "MenuQuickSettings");
     public string SwitcherTitle => LocalizationService.Get(IsQuickMenu ? "MenuGames" : "SessionWindowsCard");

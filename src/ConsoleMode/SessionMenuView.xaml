@@ -383,10 +383,10 @@
                             </Grid>
                         </Button>
 
-                        <Border Height="1" Margin="8,6" Background="{ThemeResource MenuRule}"/>
+                        <Border Height="1" Margin="8,6" Background="{ThemeResource MenuRule}" Visibility="{x:Bind ViewModel.ShowMenuRestore, Mode=OneWay}"/>
 
-                        <!-- The two ways out: the main one filled -->
-                        <Button x:Name="BackToPcRow" Tag="row" Visibility="{x:Bind ViewModel.IsFullMenu, Mode=OneWay}" Style="{StaticResource SideRow}" Height="Auto" MinHeight="64" Padding="16,6"
+                        <!-- Keep recovery available in the regular menu and off the compact game panel. -->
+                        <Button x:Name="BackToPcRow" Tag="row" Visibility="{x:Bind ViewModel.ShowMenuRestore, Mode=OneWay}" Style="{StaticResource SideRow}" Height="Auto" MinHeight="64" Padding="16,6"
                                 Command="{x:Bind ViewModel.RestoreFromMenuCommand}"
                                 Background="{ThemeResource AccentFillColorDefaultBrush}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                 FocusVisualPrimaryBrush="White">

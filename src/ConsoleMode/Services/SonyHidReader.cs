@@ -27,18 +27,19 @@ public static class SonyHidReader
 
     /// <summary>XInput-style bits held on any Sony pad (see ControllerMapping.SonyButtons).</summary>
     public static ushort Held
-        => Navigation.Buttons;
+        => ReadNavigation(null).Buttons;
 
-    internal static (ushort Buttons, int Connection) Navigation
+    internal static (ushort Buttons, int Connection) ReadNavigation(ShortcutNavigation? navigation)
     {
-        get
+        lock (Gate)
         {
-            lock (Gate)
+            ushort bits = 0;
+            foreach (var b in Buttons.Values)
             {
-                ushort bits = 0;
-                foreach (var b in Buttons.Values) bits |= b;
-                return (bits, _connection);
+                navigation?.Observe(b);
+                bits |= b;
             }
+            return (bits, _connection);
         }
     }
 
@@ -139,7 +140,7 @@ public static class SonyHidReader
                             {
                                 if (!ct.IsCancellationRequested)
                                 {
-                                    Buttons.Remove(path);
+                                    if (Buttons.Remove(path)) _connection++;
                                     Reports.Remove(path);
                                     Sticks.Remove(path);
                                     Batteries.Remove(path);

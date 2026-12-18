@@ -65,19 +65,18 @@ public class SessionMenuTourTests
     }
 
     [Fact]
-    public void Y_opens_the_tour_unless_it_is_part_of_a_shortcut_being_held()
+    public void Y_opens_the_tour_only_after_a_separate_tap()
     {
         const ushort selectY = ControllerShortcuts.Back | ControllerShortcuts.Y;
         const ushort startSelect = ControllerShortcuts.Start | ControllerShortcuts.Back;
-        ushort[] shortcuts = [0, selectY, startSelect];
-
-        Assert.True(SessionMenuTour.IsTourPress(shortcuts, [ControllerShortcuts.Y]));
-        Assert.False(SessionMenuTour.IsTourPress(shortcuts, [selectY]));
-        // Another pad holding Select doesn't make it a chord.
-        Assert.True(SessionMenuTour.IsTourPress(shortcuts, [ControllerShortcuts.Y, ControllerShortcuts.Back]));
-        // Only shortcuts that use Y count: holding one without it doesn't hide this press.
-        Assert.True(SessionMenuTour.IsTourPress([0, startSelect, 0], [startSelect | ControllerShortcuts.Y]));
-        Assert.True(SessionMenuTour.IsTourPress([0, 0, 0], [selectY]));
+        var guard = new ShortcutNavigation([0, selectY, startSelect]);
+        guard.Observe(selectY);
+        Assert.Equal(0, guard.Read(ControllerShortcuts.Y, true));
+        Assert.Equal(0, guard.Read(0, true));
+        // A shortcut without Y doesn't hide this press.
+        guard = new ShortcutNavigation([0, startSelect, 0]);
+        guard.Observe(startSelect | ControllerShortcuts.Y);
+        Assert.Equal(ControllerShortcuts.Y, guard.Read(ControllerShortcuts.Y, true));
     }
 
     [Fact]

@@ -117,6 +117,9 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(VrrText));
         OnPropertyChanged(nameof(BackgroundModeText));
         RefreshConsoleTourTexts();
+        NotifyShortcutTexts();
+        OnPropertyChanged(nameof(QuickMenuLabel));
+        OnPropertyChanged(nameof(SessionBackHint));
         if (IsShortcutEditorOpen) ShortcutEditorTitle = ShortcutName(_shortcutEditorSlot);
     }
 

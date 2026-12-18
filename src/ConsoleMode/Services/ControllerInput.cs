@@ -78,6 +78,7 @@ public sealed class ControllerInput : IDisposable
     /// </summary>
     public Func<bool>? IsActive { get; set; }
     internal bool WaitForNeutral { get; set; }
+    internal ShortcutNavigation? ShortcutNavigation { set => _workspace.Navigation = value; }
 
     public ControllerInput(DispatcherQueue dispatcher)
     {
@@ -174,11 +175,13 @@ public sealed class ControllerInput : IDisposable
         Array.Clear(held);
         try
         {
+            var previousSlots = _workspace.XInput;
             ReadAll(held, null, _workspace);
+            if (_workspace.Navigation is not null && previousSlots != _workspace.XInput) _primed = false;
             if (_workspace.NewDevice) _primed = false;
             if (ReadSonyHid)
             {
-                var (buttons, connection) = SonyHidReader.Navigation;
+                var (buttons, connection) = SonyHidReader.ReadNavigation(_workspace.Navigation);
                 if (connection != _sonyConnection) _primed = false;
                 _sonyConnection = connection;
                 ReadSony(held, buttons);
@@ -202,6 +205,19 @@ public sealed class ControllerInput : IDisposable
                 || held[(int)ControllerAction.Option]) return;
             WaitForNeutral = false;
             _primed = false;
+        }
+
+        if (_workspace.Navigation is { } navigation)
+        {
+            var faces = (held[(int)ControllerAction.Confirm] ? XInputA : 0)
+                | (held[(int)ControllerAction.Back] ? XInputB : 0)
+                | (held[(int)ControllerAction.Option] ? XInputX : 0)
+                | (held[(int)ControllerAction.Alt] ? XInputY : 0);
+            var active = navigation.Read((ushort)faces, _primed);
+            held[(int)ControllerAction.Confirm] = (active & XInputA) != 0;
+            held[(int)ControllerAction.Back] = (active & XInputB) != 0;
+            held[(int)ControllerAction.Option] = (active & XInputX) != 0;
+            held[(int)ControllerAction.Alt] = (active & XInputY) != 0;
         }
 
         // A diagonal on the D-pad or stick moves vertically, the common case in these lists.
@@ -268,6 +284,8 @@ public sealed class ControllerInput : IDisposable
             count++;
             connected |= 1 << (int)i;
             var b = state.Gamepad.wButtons;
+            if (workspace.Navigation is { } navigation)
+                navigation.Observe(navigation.NeedsGuide ? ControllerHoldWatcher.ReadButtonsWithGuide(i) ?? b : b);
             held[(int)ControllerAction.Confirm] |= (b & XInputA) != 0;
             held[(int)ControllerAction.Back] |= (b & XInputB) != 0;
             held[(int)ControllerAction.Option] |= (b & XInputX) != 0;
@@ -347,6 +365,7 @@ public sealed class ControllerInput : IDisposable
     {
         public int XInput, Gamepads;
         public ShortcutObservations? Shortcuts { get; init; }
+        public ShortcutNavigation? Navigation { get; set; }
         public bool NewDevice;
         public HashSet<string> Active { get; } = [];
         public HashSet<Gamepad> InvalidGamepads { get; } = [];
