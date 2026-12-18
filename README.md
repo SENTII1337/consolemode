@@ -18,13 +18,14 @@ On **Home**, select **Play now** to start with the usual display checks. The **�
 
 ## Get this fork
 
-**Fork release: [1.7.2](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.2).** Download the x64 package you prefer:
+**Fork release: [1.7.3](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.3).** Download the x64 package you prefer:
 
-- **[Installer EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Setup-x64.exe)** — installs for the current Windows user; settings stay in `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Portable-x64.exe)** — one EXE; bundled components extract locally on first start, and settings stay in `ConsoleMode_Data` beside the EXE.
-- [SHA-256 checksums](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/SHA256SUMS.txt)
+- **[Installer EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Setup-x64.exe)** — installs for the current Windows user; settings stay in `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.exe)** — one EXE; bundled components extract locally on first start, and settings stay in `ConsoleMode_Data` beside the EXE.
+- **[Portable ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.zip)** — Extract the entire folder and run `ConsoleMode.exe`. Update this package manually.
+- [SHA-256 checksums](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/SHA256SUMS.txt)
 
-Both packages include the .NET and Windows App SDK runtime components. The built-in updater checks [this fork's releases](https://github.com/SENTII1337/consolemode/releases). The [source branch](https://github.com/SENTII1337/consolemode/tree/main) is also available.
+All three packages include the .NET and Windows App SDK runtime components. The built-in updater checks [this fork's releases](https://github.com/SENTII1337/consolemode/releases). The [source branch](https://github.com/SENTII1337/consolemode/tree/main) is also available.
 
 The [original project's releases](https://github.com/lippdev/consolemode/releases/tag/v1.7.1) and `winget install lippdev.ConsoleMode` install the upstream application without these fork changes.
 
@@ -131,6 +132,15 @@ After upgrading, turn off **Session menu outside console mode** to limit the sho
 - Puts the **desktop icons** and the **mouse pointer** back where they were, can let the controller **wake the PC**, and restores the desk on the next start if a session was cut short
 - Automation with `consolemode://start` / `stop` / `menu` links (Stream Deck, scripts) and a [local control API](docs/GUIDE.md#local-control-api)
 - English, Portuguese, Spanish, German, French, Russian and Polish
+
+## What's new in 1.7.3
+
+- Hold **Create + △** or **View/Select + Y** for one second to open a compact panel over the game. Existing profiles without a shortcut get a one-time offer.
+- Launch games from **Library**, search with **X / □** and save display, audio and FPS preferences for each game.
+- Console Mode prepares the existing RDR2 video settings for the confirmed display mode before opening Big Picture. Recovery waits for the game to close and preserves later edits.
+- Controller diagnostics distinguish native DualSense input from XInput. Wake settings show which devices Windows can configure.
+
+See the [full changelog](CHANGELOG.en-US.md#173).
 
 ## What's new in 1.7.2
 

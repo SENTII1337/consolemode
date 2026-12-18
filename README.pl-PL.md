@@ -14,17 +14,25 @@ Ten fork projektu [lippdev/consolemode](https://github.com/lippdev/consolemode) 
 
 Wybierz pakiet tego forka z obsługą Samsung Tizen:
 
-- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
-- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
+- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
+- **[Przenośny ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.zip)** — Rozpakuj całe archiwum i uruchom `ConsoleMode.exe`. Tę wersję aktualizujesz ręcznie.
+- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
 
-Oba pakiety zawierają wymagane składniki .NET i Windows App SDK. Aktualizator sprawdza [wydania tego forka](https://github.com/SENTII1337/consolemode/releases). Dostępny jest też [kod źródłowy](https://github.com/SENTII1337/consolemode/tree/main).
+Wszystkie trzy pakiety zawierają wymagane składniki .NET i Windows App SDK. Aktualizator sprawdza [wydania tego forka](https://github.com/SENTII1337/consolemode/releases). Dostępny jest też [kod źródłowy](https://github.com/SENTII1337/consolemode/tree/main).
 
 [Wydania oryginalnego projektu](https://github.com/lippdev/consolemode/releases) oraz polecenie `winget install lippdev.ConsoleMode` instalują aplikację oryginalną, bez zmian tego forka.
 
 Wymagany jest **Windows 10 lub 11**. Jako launcher możesz wybrać [Steam Big Picture](https://store.steampowered.com/), [Playnite](https://playnite.link/), aplikację Xbox albo własny plik `.exe`. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) jest opcjonalny i służy do ograniczania oraz wyświetlania FPS.
 
 W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu.
+
+## Co nowego w 1.7.3
+
+- Przytrzymaj **Create + △** lub **View/Select + Y** przez sekundę, aby otworzyć mały panel nad grą. Jeśli dotąd nie przypisano skrótu menu, aplikacja zaproponuje go jeden raz.
+- Uruchamiaj gry z **Biblioteki**, wyszukuj je przyciskiem **X / □** i zapisuj dla każdej z nich ustawienia ekranu, dźwięku oraz limitu FPS.
+- Przed otwarciem Big Picture aplikacja dopasowuje istniejące ustawienia obrazu RDR2 do trybu potwierdzonego przez Windows. Przywracanie czeka na zamknięcie gry i zachowuje późniejsze zmiany.
+- Diagnostyka pada rozróżnia natywne raporty DualSense i sygnały XInput. Ustawienia wybudzania wskazują, które urządzenia można skonfigurować w Windows.
 
 ## Co nowego w 1.7.2
 

@@ -3,7 +3,7 @@
 ## 18.12.2026 — sesja na TV, menu pada i wybudzanie PC
 
 Gałąź `fix/tv-session-dualsense-and-wake` powstała z `9ac2e40`. Wersja kodu
-pozostaje 1.7.3. Zmiany i pakiet do testów są lokalne.
+pozostaje 1.7.3. Testy wykonano na lokalnej kompilacji przed wydaniem.
 
 - [x] Na karcie Start obok „Graj teraz” pozostał przycisk „…”. Kontrola
   wybranego ekranu przy starcie i osobny test TV pozostają dostępne.

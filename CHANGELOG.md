@@ -4,91 +4,93 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
-- O Início agora mostra **Jogar agora** ao lado de **…**. O início da sessão verifica a tela e o teste de conexão da TV continua disponível separadamente em Sistema. (PR pendente)
+## [1.7.3]
 
-- Antes de abrir o inicializador, inclusive o Big Picture, o Console Mode ajusta automaticamente a configuração de vídeo existente do RDR2 ao modo confirmado pelo Windows. A restauração aguarda o fechamento do jogo e preserva alterações posteriores. (PR pendente)
+- O Início agora mostra **Jogar agora** ao lado de **…**. O início da sessão verifica a tela e o teste de conexão da TV continua disponível separadamente em Sistema.
 
-- Segure **Create + △** ou **View/Select + Y** por um segundo para abrir o painel compacto da sessão. Em perfis novos, o atalho só funciona na sessão. Após atualizar, a combinação é oferecida uma vez se o menu estiver sem atalho. As escolhas anteriores são preservadas. (PR pendente)
+- Antes de abrir o inicializador, inclusive o Big Picture, o Console Mode ajusta automaticamente a configuração de vídeo existente do RDR2 ao modo confirmado pelo Windows. A restauração aguarda o fechamento do jogo e preserva alterações posteriores.
 
-- A captura de atalhos do DualSense agora lida com uma cópia parcial no XInput e relatórios Bluetooth com preenchimento. Testar controle indica Create/Select separadamente para cada fonte. (PR pendente)
+- Segure **Create + △** ou **View/Select + Y** por um segundo para abrir o painel compacto da sessão. Em perfis novos, o atalho só funciona na sessão. Após atualizar, a combinação é oferecida uma vez se o menu estiver sem atalho. As escolhas anteriores são preservadas.
 
-- O ajuste para acordar o PC pelo controle distingue falha na consulta, rádio Bluetooth sem opção de ativação no Windows e dispositivo já habilitado. Escolha um único dispositivo e confira o estado após a autorização do Windows. (PR pendente)
+- A captura de atalhos do DualSense agora lida com uma cópia parcial no XInput e relatórios Bluetooth com preenchimento. Testar controle indica Create/Select separadamente para cada fonte.
 
-- O menu da sessão reaproveita a janela e libera os controles, as associações de dados e a leitura do controle anterior ao fechar. A confirmação de imagem e os avisos também liberam os eventos ao fechar. (PR pendente)
+- O ajuste para acordar o PC pelo controle distingue falha na consulta, rádio Bluetooth sem opção de ativação no Windows e dispositivo já habilitado. Escolha um único dispositivo e confira o estado após a autorização do Windows.
 
-- Ao mudar o limite de FPS, o aplicativo verifica os dois ajustes do RTSS. A volta ao perfil da sessão ou à mesa preserva alterações posteriores feitas no próprio RTSS, mesmo após reiniciar. (PR pendente)
+- O menu da sessão reaproveita a janela e libera os controles, as associações de dados e a leitura do controle anterior ao fechar. A confirmação de imagem e os avisos também liberam os eventos ao fechar.
 
-- Escolha um plano de energia do Windows para a sessão em Sistema → Extras opcionais (experimental, desativado por padrão). A restauração respeita mudanças manuais posteriores. (PR pendente)
+- Ao mudar o limite de FPS, o aplicativo verifica os dois ajustes do RTSS. A volta ao perfil da sessão ou à mesa preserva alterações posteriores feitas no próprio RTSS, mesmo após reiniciar.
 
-- A tela de preparação aceita Voltar no controle e Esc. A dica de recuperação indica se o Windows registrou Ctrl+Alt+Shift+R. A alternativa da bandeja ocupa mais de uma linha quando necessário para mostrar o comando inteiro. A primeira sessão após mudar HDR ou VRR também pede confirmação da imagem. (PR pendente)
+- Escolha um plano de energia do Windows para a sessão em Sistema → Extras opcionais (experimental, desativado por padrão). A restauração respeita mudanças manuais posteriores.
 
-- Abra a pesquisa com X ou Quadrado, ou Ctrl+F, em Sistema ou Biblioteca. O teclado na tela traz os alfabetos latino e cirílico. Ao selecionar um ajuste, o foco vai até ele. (PR pendente)
+- A tela de preparação aceita Voltar no controle e Esc. A dica de recuperação indica se o Windows registrou Ctrl+Alt+Shift+R. A alternativa da bandeja ocupa mais de uma linha quando necessário para mostrar o comando inteiro. A primeira sessão após mudar HDR ou VRR também pede confirmação da imagem.
 
-- Escolha Início, Biblioteca ou favoritos como página inicial em Sistema → Aplicativo. O iniciador e os atalhos de inicialização mantêm suas ações. (PR pendente)
+- Abra a pesquisa com X ou Quadrado, ou Ctrl+F, em Sistema ou Biblioteca. O teclado na tela traz os alfabetos latino e cirílico. Ao selecionar um ajuste, o foco vai até ele.
 
-- Testar controle identifica as fontes de entrada ativas, mostra conexão e bateria quando conhecidas e explica conflitos entre atalhos. Baterias sem identificação correspondente aparecem separadas. (PR pendente)
+- Escolha Início, Biblioteca ou favoritos como página inicial em Sistema → Aplicativo. O iniciador e os atalhos de inicialização mantêm suas ações.
 
-- Depois da reconexão do controle, é preciso soltar os botões já pressionados para disparar um atalho. Os atalhos globais ficam suspensos durante o teste de controle em primeiro plano. (PR pendente)
+- Testar controle identifica as fontes de entrada ativas, mostra conexão e bateria quando conhecidas e explica conflitos entre atalhos. Baterias sem identificação correspondente aparecem separadas.
 
-- O histórico local opcional guarda até 100 sessões concluídas. Consulte o tempo confirmado e as médias de CPU e GPU do PC quando houver medições do contador RTSS. Exclua uma partida ou todo o histórico na Biblioteca. (PR pendente)
+- Depois da reconexão do controle, é preciso soltar os botões já pressionados para disparar um atalho. Os atalhos globais ficam suspensos durante o teste de controle em primeiro plano.
 
-- Os seletores de tela e de perfil distinguem 59,94 de 60 Hz nas telas ativas. O driver valida as frequências exatas, que também ficam na cópia de recuperação. As preferências inteiras existentes continuam válidas. (PR pendente)
+- O histórico local opcional guarda até 100 sessões concluídas. Consulte o tempo confirmado e as médias de CPU e GPU do PC quando houver medições do contador RTSS. Exclua uma partida ou todo o histórico na Biblioteca.
 
-- Confirme em 15 segundos as mudanças de vídeo dos perfis e do menu da sessão. Fora da sessão, o menu guarda uma cópia temporária antes da mudança. Ao fechar o jogo, ajustes posteriores de vídeo, áudio e FPS são preservados. (PR pendente)
+- Os seletores de tela e de perfil distinguem 59,94 de 60 Hz nas telas ativas. O driver valida as frequências exatas, que também ficam na cópia de recuperação. As preferências inteiras existentes continuam válidas.
 
-- Edite resolução, frequência, HDR, áudio, FPS e argumentos de abertura pelo cartão da biblioteca. Remova ajustes individuais no menu da sessão ou redefina o rascunho antes de salvar. A abertura direta de programas exige a correspondência do executável verificado. (PR pendente)
+- Confirme em 15 segundos as mudanças de vídeo dos perfis e do menu da sessão. Fora da sessão, o menu guarda uma cópia temporária antes da mudança. Ao fechar o jogo, ajustes posteriores de vídeo, áudio e FPS são preservados.
 
-- O repouso da Samsung é experimental e vem desativado. Exige ativação confirmada, mesma TV, certificado e HDMI e área de trabalho restaurada com uma única tela principal diferente e sem pendências. O teste não coloca a TV em repouso. (PR pendente)
+- Edite resolução, frequência, HDR, áudio, FPS e argumentos de abertura pelo cartão da biblioteca. Remova ajustes individuais no menu da sessão ou redefina o rascunho antes de salvar. A abertura direta de programas exige a correspondência do executável verificado.
 
-- Salve por TV Samsung as tentativas de despertar, o tempo de confirmação de energia e HDMI e a entrada HDMI opcional. Cancele testes e veja a última etapa confirmada. A descoberta pede uma escolha quando o endereço salvo deixa de corresponder. (PR pendente)
+- O repouso da Samsung é experimental e vem desativado. Exige ativação confirmada, mesma TV, certificado e HDMI e área de trabalho restaurada com uma única tela principal diferente e sem pendências. O teste não coloca a TV em repouso.
 
-- Alterne entre o menu completo da sessão e os ajustes rápidos com LB/RB, L1/R1 ou F2. Use a lista filtrada de janelas para voltar a um jogo em execução. A identidade da janela e o foco são verificados novamente antes de fechar o menu. (PR pendente)
+- Salve por TV Samsung as tentativas de despertar, o tempo de confirmação de energia e HDMI e a entrada HDMI opcional. Cancele testes e veja a última etapa confirmada. A descoberta pede uma escolha quando o endereço salvo deixa de corresponder.
 
-- Abra Biblioteca entre Início e Sessão para buscar jogos instalados do Steam, ordenar por atividade recente ou favoritos, adicionar um EXE ou importar um atalho .url do Steam ou Playnite. O Console Mode mantém o iniciador padrão e carrega as capas locais ao navegar. A leitura automática de metadados ignora caminhos relativos e unidades de rede. Reutiliza até 12 imagens até você atualizar a lista ou sair da biblioteca. Uma falha de leitura do Steam deixa de bloquear novos pedidos indefinidamente. Antes de voltar ao primeiro plano, a biblioteca confere se há outro jogo. (PR pendente)
+- Alterne entre o menu completo da sessão e os ajustes rápidos com LB/RB, L1/R1 ou F2. Use a lista filtrada de janelas para voltar a um jogo em execução. A identidade da janela e o foco são verificados novamente antes de fechar o menu.
 
-- A sessão acompanha cada função de áudio do Windows mesmo se a troca for interrompida. Mudanças manuais são preservadas quando as duas saídas continuam conectadas, inclusive em dispositivos de mesmo nome. O log oculta nomes de usuário, credenciais e arquivos pessoais antes de gravar. O relatório também esconde caminhos de aplicativos personalizados em registros antigos. Salve um relatório atualizado em arquivo de texto na aba Sistema. (PR pendente)
+- Abra Biblioteca entre Início e Sessão para buscar jogos instalados do Steam, ordenar por atividade recente ou favoritos, adicionar um EXE ou importar um atalho .url do Steam ou Playnite. O Console Mode mantém o iniciador padrão e carrega as capas locais ao navegar. A leitura automática de metadados ignora caminhos relativos e unidades de rede. Reutiliza até 12 imagens até você atualizar a lista ou sair da biblioteca. Uma falha de leitura do Steam deixa de bloquear novos pedidos indefinidamente. Antes de voltar ao primeiro plano, a biblioteca confere se há outro jogo.
 
-- Cancele a preparação pela janela, bandeja ou atalho do controle. Ctrl+Alt+Shift+R pede a restauração durante a sessão ou com uma cópia pendente. Após retomar o PC ou mudar de tela, o menu pode oferecer a restauração na tela disponível. O fechamento do Steam ou Playnite antes da primeira janela tem um período de tolerância. (PR pendente)
+- A sessão acompanha cada função de áudio do Windows mesmo se a troca for interrompida. Mudanças manuais são preservadas quando as duas saídas continuam conectadas, inclusive em dispositivos de mesmo nome. O log oculta nomes de usuário, credenciais e arquivos pessoais antes de gravar. O relatório também esconde caminhos de aplicativos personalizados em registros antigos. Salve um relatório atualizado em arquivo de texto na aba Sistema.
 
-- Se o Windows não encontrou telas, o Console Mode consulta a lista novamente ao voltar para o primeiro plano ou tentar iniciar uma sessão pela bandeja ou pelo controle. Pedidos simultâneos usam a mesma consulta e preservam a TV escolhida. (PR pendente)
+- Cancele a preparação pela janela, bandeja ou atalho do controle. Ctrl+Alt+Shift+R pede a restauração durante a sessão ou com uma cópia pendente. Após retomar o PC ou mudar de tela, o menu pode oferecer a restauração na tela disponível. O fechamento do Steam ou Playnite antes da primeira janela tem um período de tolerância.
 
-- A compilação para Windows agora inclui um ZIP portátil para sistemas em que o EXE autoextraível não abre. O ZIP salva as configurações em ConsoleMode_Data e abre a página de versões do fork para a atualização manual do conjunto de arquivos. (PR pendente)
+- Se o Windows não encontrou telas, o Console Mode consulta a lista novamente ao voltar para o primeiro plano ou tentar iniciar uma sessão pela bandeja ou pelo controle. Pedidos simultâneos usam a mesma consulta e preservam a TV escolhida.
 
-- Quando outro cliente bloqueia a sobreposição do RTSS ao sair ou trocar de estilo, o Console Mode tenta limpá-la mais duas vezes, preservando a sessão ou o estilo mais recente. (PR pendente)
+- A compilação para Windows agora inclui um ZIP portátil para sistemas em que o EXE autoextraível não abre. O ZIP salva as configurações em ConsoleMode_Data e abre a página de versões do fork para a atualização manual do conjunto de arquivos.
 
-- O contador espera menos por um espaço ocupado no RTSS. Após duas falhas de gravação, libera os contadores de CPU e GPU, reduz a frequência das tentativas e retoma com novas amostras. (PR pendente)
+- Quando outro cliente bloqueia a sobreposição do RTSS ao sair ou trocar de estilo, o Console Mode tenta limpá-la mais duas vezes, preservando a sessão ou o estilo mais recente.
 
-- Versões estáveis respeitam a preferência por versões de teste mesmo quando um beta ou candidato a lançamento aparece como estável no GitHub. Dados inválidos de uma versão e números grandes demais deixam de interromper a verificação inteira. (PR pendente)
+- O contador espera menos por um espaço ocupado no RTSS. Após duas falhas de gravação, libera os contadores de CPU e GPU, reduz a frequência das tentativas e retoma com novas amostras.
 
-- As configurações voltam a ficar disponíveis se o WinGet demorar mais de cinco minutos. Verificar o RTSS durante a instalação evita abrir outro instalador ou oferecer o Guru3D antes da hora. (PR pendente)
+- Versões estáveis respeitam a preferência por versões de teste mesmo quando um beta ou candidato a lançamento aparece como estável no GitHub. Dados inválidos de uma versão e números grandes demais deixam de interromper a verificação inteira.
 
-- Relatórios repetidos do DualSense e do DualShock 4 deixam de atualizar botões e analógicos sem mudanças. A leitura da bateria continua independente. (PR pendente)
+- As configurações voltam a ficar disponíveis se o WinGet demorar mais de cinco minutos. Verificar o RTSS durante a instalação evita abrir outro instalador ou oferecer o Guru3D antes da hora.
 
-- O mouse pelo controle fica em espera enquanto o menu da sessão está aberto. Fechar o menu com o botão pressionado não prolonga um arraste nem um clique anterior no jogo. (PR pendente)
+- Relatórios repetidos do DualSense e do DualShock 4 deixam de atualizar botões e analógicos sem mudanças. A leitura da bateria continua independente.
 
-- A versão para Windows de 32 bits agora usa as funções compatíveis do sistema para o menu da sessão, avisos, alternância de janelas e ícones. (PR pendente)
+- O mouse pelo controle fica em espera enquanto o menu da sessão está aberto. Fechar o menu com o botão pressionado não prolonga um arraste nem um clique anterior no jogo.
 
-- Corrigida a criação das cortinas pretas no Windows. O aplicativo confere as posições após alterações de resolução e HDR e descarta ações de início atrasadas, mantendo a restauração na fila. (PR pendente)
+- A versão para Windows de 32 bits agora usa as funções compatíveis do sistema para o menu da sessão, avisos, alternância de janelas e ícones.
 
-- Na inicialização e na atualização, a detecção de áudio, Playnite e RTSS ocorre em paralelo com a leitura das telas, após a recuperação de sessões interrompidas. (PR pendente)
+- Corrigida a criação das cortinas pretas no Windows. O aplicativo confere as posições após alterações de resolução e HDR e descarta ações de início atrasadas, mantendo a restauração na fila.
 
-- A seleção automática de áudio da TV ignora os alto-falantes de controles reconhecidos pelo nome. O menu lê o volume diretamente no dispositivo padrão e a troca usa a saída atual do Windows mesmo com nomes repetidos. (PR pendente)
+- Na inicialização e na atualização, a detecção de áudio, Playnite e RTSS ocorre em paralelo com a leitura das telas, após a recuperação de sessões interrompidas.
 
-- Ao voltar ao menu integrado, o aplicativo verifica a posição atual da TV. Se o Windows perder a tela de jogo, o menu da sessão permite voltar ao PC sem alterar a resolução ou o HDR de outro monitor. (PR pendente)
+- A seleção automática de áudio da TV ignora os alto-falantes de controles reconhecidos pelo nome. O menu lê o volume diretamente no dispositivo padrão e a troca usa a saída atual do Windows mesmo com nomes repetidos.
 
-- O contador de FPS opcional inicia em segundo plano. O iniciador pode abrir enquanto o RTSS prepara a sobreposição. Trocar de estilo ou encerrar a sessão cancela as tentativas pendentes. (PR pendente)
+- Ao voltar ao menu integrado, o aplicativo verifica a posição atual da TV. Se o Windows perder a tela de jogo, o menu da sessão permite voltar ao PC sem alterar a resolução ou o HDR de outro monitor.
 
-- O limitador de FPS verifica o rtss-cli incluído no pacote antes da execução. Na inicialização, o aplicativo recupera cópias danificadas do auxiliar e do ícone da bandeja e guarda os arquivos substituídos. (PR pendente)
+- O contador de FPS opcional inicia em segundo plano. O iniciador pode abrir enquanto o RTSS prepara a sobreposição. Trocar de estilo ou encerrar a sessão cancela as tentativas pendentes.
 
-- Ao iniciar na bandeja ou abrir diretamente o menu da sessão, a tela Início e o fundo só são carregados ao mostrar a janela principal pela primeira vez. A abertura continua aparecendo na inicialização normal. (PR pendente)
+- O limitador de FPS verifica o rtss-cli incluído no pacote antes da execução. Na inicialização, o aplicativo recupera cópias danificadas do auxiliar e do ícone da bandeja e guarda os arquivos substituídos.
 
-- O diário da sessão agora guarda o layout e a tela principal juntos. A recuperação consegue restaurar a área de trabalho correta mesmo se os arquivos de backup separados sumirem ou forem de outra sessão. (PR pendente)
+- Ao iniciar na bandeja ou abrir diretamente o menu da sessão, a tela Início e o fundo só são carregados ao mostrar a janela principal pela primeira vez. A abertura continua aparecendo na inicialização normal.
 
-- A restauração acompanha o caminho do dispositivo quando o Windows renumera uma tela sem identificador de registro. Seções ambíguas ou truncadas impedem a aplicação de um layout parcial. (PR pendente)
+- O diário da sessão agora guarda o layout e a tela principal juntos. A recuperação consegue restaurar a área de trabalho correta mesmo se os arquivos de backup separados sumirem ou forem de outra sessão.
 
-- Arquivos de recuperação grandes ou danificados deixam de forçar uma leitura completa na inicialização. Um diário de sessão acima do limite fica disponível para arquivamento e impede uma nova sessão até a revisão. (PR pendente)
+- A restauração acompanha o caminho do dispositivo quando o Windows renumera uma tela sem identificador de registro. Seções ambíguas ou truncadas impedem a aplicação de um layout parcial.
 
-- Enquanto o RDR2 permanece aberto após a sessão, o Console Mode registra uma única vez a restauração pendente de vídeo e espera o jogo fechar. Erros repetidos no arquivo espaçam as novas tentativas. (PR pendente)
+- Arquivos de recuperação grandes ou danificados deixam de forçar uma leitura completa na inicialização. Um diário de sessão acima do limite fica disponível para arquivamento e impede uma nova sessão até a revisão.
+
+- Enquanto o RDR2 permanece aberto após a sessão, o Console Mode registra uma única vez a restauração pendente de vídeo e espera o jogo fechar. Erros repetidos no arquivo espaçam as novas tentativas.
 
 ## [1.7.2]
 

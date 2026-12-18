@@ -20,11 +20,12 @@ Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmpr�
 
 Lade diesen Fork mit Samsung-Tizen-Integration herunter:
 
-- **[Installer-EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Setup-x64.exe)** — speichert Einstellungen unter `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Portable-x64.exe)** — entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE.
-- [SHA-256-Prüfsummen](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/SHA256SUMS.txt)
+- **[Installer-EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Setup-x64.exe)** — speichert Einstellungen unter `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.exe)** — entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE.
+- **[Portables ZIP-Archiv x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.zip)** — Entpacke das gesamte Archiv und starte `ConsoleMode.exe`. Aktualisiere dieses Paket manuell.
+- [SHA-256-Prüfsummen](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/SHA256SUMS.txt)
 
-Beide Pakete enthalten die .NET- und Windows-App-SDK-Laufzeit. Der Updater prüft die [Releases dieses Forks](https://github.com/SENTII1337/consolemode/releases). Der [Quellcode](https://github.com/SENTII1337/consolemode/tree/main) und die [Build-Anleitung für Windows](docs/GUIDE.md#build-from-source-windows) (auf Englisch) sind ebenfalls verfügbar.
+Alle drei Pakete enthalten die .NET- und Windows-App-SDK-Laufzeit. Der Updater prüft die [Releases dieses Forks](https://github.com/SENTII1337/consolemode/releases). Der [Quellcode](https://github.com/SENTII1337/consolemode/tree/main) und die [Build-Anleitung für Windows](docs/GUIDE.md#build-from-source-windows) (auf Englisch) sind ebenfalls verfügbar.
 
 Die [Original-Releases von lippdev](https://github.com/lippdev/consolemode/releases/latest) und `winget install lippdev.ConsoleMode` installieren das Originalprojekt ohne diese Fork-Änderungen.
 

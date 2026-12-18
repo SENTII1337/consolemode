@@ -4,91 +4,93 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
-- Home now places **Play now** beside **…**. Starting a session checks the display and the TV connection test remains available separately in System. (PR pending)
+## [1.7.3]
 
-- Console Mode automatically prepares an existing RDR2 video configuration for the confirmed Windows display mode before opening the launcher, including Big Picture. Recovery waits for an open game and preserves later edits. (PR pending)
+- Home now places **Play now** beside **…**. Starting a session checks the display and the TV connection test remains available separately in System.
 
-- Hold **Create + △** or **View/Select + Y** for one second to open the compact session panel. New profiles use it only in a session. Upgrades offer the shortcut once if unassigned. Existing choices stay in place. (PR pending)
+- Console Mode automatically prepares an existing RDR2 video configuration for the confirmed Windows display mode before opening the launcher, including Big Picture. Recovery waits for an open game and preserves later edits.
 
-- DualSense shortcut capture now handles a partial XInput mirror and padded Bluetooth reports. Test controller shows Create/Select separately for each source. (PR pending)
+- Hold **Create + △** or **View/Select + Y** for one second to open the compact session panel. New profiles use it only in a session. Upgrades offer the shortcut once if unassigned. Existing choices stay in place.
 
-- Controller wake settings now distinguish a failed check, a Bluetooth radio without a Windows wake option and an already enabled device. Choose one device and verify its state after the Windows prompt. (PR pending)
+- DualSense shortcut capture now handles a partial XInput mirror and padded Bluetooth reports. Test controller shows Create/Select separately for each source.
 
-- Repeatedly opening the session menu reuses its window and releases the previous controls, bindings and controller listeners. Picture confirmations and notifications also release their handlers on close. (PR pending)
+- Controller wake settings now distinguish a failed check, a Bluetooth radio without a Windows wake option and an already enabled device. Choose one device and verify its state after the Windows prompt.
 
-- FPS changes now verify both RTSS settings. Profile and desktop recovery keep a later adjustment made directly in RTSS, including after a restart. (PR pending)
+- Repeatedly opening the session menu reuses its window and releases the previous controls, bindings and controller listeners. Picture confirmations and notifications also release their handlers on close.
 
-- Pick an existing Windows power plan for a session in System → Optional extras (experimental, off by default). Recovery preserves later manual selections. (PR pending)
+- FPS changes now verify both RTSS settings. Profile and desktop recovery keep a later adjustment made directly in RTSS, including after a restart.
 
-- The preparation screen accepts Back on the controller and Escape. The emergency restore hint reflects whether Windows registered Ctrl+Alt+Shift+R. The tray fallback wraps to keep the full command visible. The first session after a change to HDR or VRR also asks for picture confirmation. (PR pending)
+- Pick an existing Windows power plan for a session in System → Optional extras (experimental, off by default). Recovery preserves later manual selections.
 
-- Open search with X or Square, or Ctrl+F, in System or Library. The on-screen keyboard supports Latin and Cyrillic. Choosing a settings result moves focus to the control. (PR pending)
+- The preparation screen accepts Back on the controller and Escape. The emergency restore hint reflects whether Windows registered Ctrl+Alt+Shift+R. The tray fallback wraps to keep the full command visible. The first session after a change to HDR or VRR also asks for picture confirmation.
 
-- Pick Home, Library or favorites as your opening page in System → App. The existing launcher and startup shortcuts keep their actions. (PR pending)
+- Open search with X or Square, or Ctrl+F, in System or Library. The on-screen keyboard supports Latin and Cyrillic. Choosing a settings result moves focus to the control.
 
-- Test controller identifies active input sources, reports the connection and battery when known, and explains skipped shortcut conflicts. Unmatched battery sources are shown separately. (PR pending)
+- Pick Home, Library or favorites as your opening page in System → App. The existing launcher and startup shortcuts keep their actions.
 
-- A controller reconnecting with a button held must release it before it can activate a shortcut. Global shortcuts pause while Test controller is in the foreground. (PR pending)
+- Test controller identifies active input sources, reports the connection and battery when known, and explains skipped shortcut conflicts. Unmatched battery sources are shown separately.
 
-- Optional local play history keeps up to 100 finished sessions. Review confirmed time, see system CPU and GPU averages when RTSS supplied measurements, or delete one or all records in Library. (PR pending)
+- A controller reconnecting with a button held must release it before it can activate a shortcut. Global shortcuts pause while Test controller is in the foreground.
 
-- The display and profile pickers can distinguish 59.94 from 60 Hz on active screens. Exact rates are verified with the driver and included in desktop recovery. Existing integer preferences remain valid. (PR pending)
+- Optional local play history keeps up to 100 finished sessions. Review confirmed time, see system CPU and GPU averages when RTSS supplied measurements, or delete one or all records in Library.
 
-- Confirm display changes from profiles and the session menu within 15 seconds. The desktop menu saves a temporary recovery file before a change. Profile cleanup respects later display, audio and cap changes. (PR pending)
+- The display and profile pickers can distinguish 59.94 from 60 Hz on active screens. Exact rates are verified with the driver and included in desktop recovery. Existing integer preferences remain valid.
 
-- Edit display, refresh rate, HDR, audio, FPS and local launch arguments from a library tile. Clear individual overrides in the session menu or reset the draft before saving. Directly launched programs must match the verified executable. (PR pending)
+- Confirm display changes from profiles and the session menu within 15 seconds. The desktop menu saves a temporary recovery file before a change. Profile cleanup respects later display, audio and cap changes.
 
-- Samsung standby is experimental and off by default. It requires a verified power transition, matching TV, certificate and HDMI, and a restored desktop with one other primary screen and no pending recovery. The TV test cannot put a TV in standby. (PR pending)
+- Edit display, refresh rate, HDR, audio, FPS and local launch arguments from a library tile. Clear individual overrides in the session menu or reset the draft before saving. Directly launched programs must match the verified executable.
 
-- Save wake attempts, power and HDMI confirmation timeouts and an optional HDMI input for each Samsung TV. Cancel tests and see the last confirmed step. Discovery requires a choice when a saved address no longer matches. (PR pending)
+- Samsung standby is experimental and off by default. It requires a verified power transition, matching TV, certificate and HDMI, and a restored desktop with one other primary screen and no pending recovery. The TV test cannot put a TV in standby.
 
-- Switch between the full session menu and Quick settings with LB/RB, L1/R1 or F2. Use the filtered window list to return to a running game. Window identity and focus are checked again before the menu closes. (PR pending)
+- Save wake attempts, power and HDMI confirmation timeouts and an optional HDMI input for each Samsung TV. Cancel tests and see the last confirmed step. Discovery requires a choice when a saved address no longer matches.
 
-- Open Library between Home and Session to search installed Steam titles, sort by recent play or favorites, add an EXE or import a Steam or Playnite .url shortcut. Console Mode keeps your default launcher and loads local covers as you browse. Automatic metadata lookups skip relative paths and network drives. It reuses up to 12 images until you refresh or leave the library. Lost Steam status no longer blocks new requests indefinitely. The library rechecks for a new game before returning to the foreground. (PR pending)
+- Switch between the full session menu and Quick settings with LB/RB, L1/R1 or F2. Use the filtered window list to return to a running game. Window identity and focus are checked again before the menu closes.
 
-- The session tracks each Windows audio role, even if a switch is interrupted. Manual changes are preserved when both outputs are still connected, including devices with identical names. New log entries redact user names, credentials and personal files before writing to disk. Reports also hide custom app paths in older logs. Save a fresh diagnostic report as a text file from System. (PR pending)
+- Open Library between Home and Session to search installed Steam titles, sort by recent play or favorites, add an EXE or import a Steam or Playnite .url shortcut. Console Mode keeps your default launcher and loads local covers as you browse. Automatic metadata lookups skip relative paths and network drives. It reuses up to 12 images until you refresh or leave the library. Lost Steam status no longer blocks new requests indefinitely. The library rechecks for a new game before returning to the foreground.
 
-- Cancel preparation from the window, tray or configured controller shortcut. Ctrl+Alt+Shift+R requests recovery while a session or a backup is pending. After resume or a display change, the menu can offer recovery on a remaining screen. Steam and Playnite exits before the first window now have a grace period. (PR pending)
+- The session tracks each Windows audio role, even if a switch is interrupted. Manual changes are preserved when both outputs are still connected, including devices with identical names. New log entries redact user names, credentials and personal files before writing to disk. Reports also hide custom app paths in older logs. Save a fresh diagnostic report as a text file from System.
 
-- When Windows returned an empty display list, bringing Console Mode to the foreground or starting a session from the tray or a controller now checks again. Concurrent requests share one read and keep your saved TV selection. (PR pending)
+- Cancel preparation from the window, tray or configured controller shortcut. Ctrl+Alt+Shift+R requests recovery while a session or a backup is pending. After resume or a display change, the menu can offer recovery on a remaining screen. Steam and Playnite exits before the first window now have a grace period.
 
-- Windows builds now include a portable ZIP for systems where the self-extracting EXE fails to start. The ZIP keeps settings in ConsoleMode_Data and opens the fork’s release page for manual updates so its libraries stay together. (PR pending)
+- When Windows returned an empty display list, bringing Console Mode to the foreground or starting a session from the tray or a controller now checks again. Concurrent requests share one read and keep your saved TV selection.
 
-- When another RTSS client holds the overlay lock on exit or a style change, Console Mode retries cleanup twice without clearing a newer session or style. (PR pending)
+- Windows builds now include a portable ZIP for systems where the self-extracting EXE fails to start. The ZIP keeps settings in ConsoleMode_Data and opens the fork’s release page for manual updates so its libraries stay together.
 
-- The statistics overlay spends less time waiting for a busy RTSS slot. After two failed writes it releases CPU and GPU counters, probes the slot less often and resumes with fresh samples. (PR pending)
+- When another RTSS client holds the overlay lock on exit or a style change, Console Mode retries cleanup twice without clearing a newer session or style.
 
-- Stable builds respect the test-version preference even when a beta or release candidate is incorrectly marked as stable on GitHub. Malformed release entries and oversized version numbers no longer interrupt the whole check. (PR pending)
+- The statistics overlay spends less time waiting for a busy RTSS slot. After two failed writes it releases CPU and GPU counters, probes the slot less often and resumes with fresh samples.
 
-- Settings become available again if WinGet takes longer than five minutes. Checking RTSS while installation continues avoids a duplicate installer or an early Guru3D prompt. (PR pending)
+- Stable builds respect the test-version preference even when a beta or release candidate is incorrectly marked as stable on GitHub. Malformed release entries and oversized version numbers no longer interrupt the whole check.
 
-- Repeated DualSense and DualShock 4 reports now skip redundant button and stick updates while keeping battery readings independent. (PR pending)
+- Settings become available again if WinGet takes longer than five minutes. Checking RTSS while installation continues avoids a duplicate installer or an early Guru3D prompt.
 
-- The controller mouse sleeps while the session menu is open. Closing the menu with a button held no longer carries an earlier drag or click into the game. (PR pending)
+- Repeated DualSense and DualShock 4 reports now skip redundant button and stick updates while keeping battery readings independent.
 
-- The 32-bit Windows build now uses compatible window APIs for the session overlay, hints, window switcher and app icons. (PR pending)
+- The controller mouse sleeps while the session menu is open. Closing the menu with a button held no longer carries an earlier drag or click into the game.
 
-- Fixed black screen creation on Windows. The app checks positions after resolution and HDR changes and cancels delayed setup actions while keeping desktop cleanup queued. (PR pending)
+- The 32-bit Windows build now uses compatible window APIs for the session overlay, hints, window switcher and app icons.
 
-- Startup and refresh discover audio, Playnite and RTSS alongside the display scan, after interrupted-session recovery completes. (PR pending)
+- Fixed black screen creation on Windows. The app checks positions after resolution and HDR changes and cancels delayed setup actions while keeping desktop cleanup queued.
 
-- Automatic TV audio selection skips recognizable gamepad speakers. The session menu reads volume directly from the default device, and a pending switch uses the current Windows endpoint even if names are duplicated. (PR pending)
+- Startup and refresh discover audio, Playnite and RTSS alongside the display scan, after interrupted-session recovery completes.
 
-- Returning to the built-in menu rechecks the TV location. If Windows loses the game display, the session menu offers a way back to the desktop without changing another monitor’s resolution or HDR. (PR pending)
+- Automatic TV audio selection skips recognizable gamepad speakers. The session menu reads volume directly from the default device, and a pending switch uses the current Windows endpoint even if names are duplicated.
 
-- The optional FPS counter starts in the background. Launchers can open while RTSS prepares its overlay. Changing styles or ending the session cancels pending counter retries. (PR pending)
+- Returning to the built-in menu rechecks the TV location. If Windows loses the game display, the session menu offers a way back to the desktop without changing another monitor’s resolution or HDR.
 
-- The FPS limiter verifies the bundled rtss-cli helper before execution. Startup recovers damaged copies of the helper and tray icon, keeping the replaced files as backups. (PR pending)
+- The optional FPS counter starts in the background. Launchers can open while RTSS prepares its overlay. Changing styles or ending the session cancels pending counter retries.
 
-- Starting in the tray or opening the session menu directly now defers the Home interface and its backdrop until you first show the main window. The opening animation still runs on a regular launch. (PR pending)
+- The FPS limiter verifies the bundled rtss-cli helper before execution. Startup recovers damaged copies of the helper and tray icon, keeping the replaced files as backups.
 
-- The session journal now contains the original display layout and primary monitor together. Recovery can still find the right desktop if separate backup files go missing or belong to an older session. (PR pending)
+- Starting in the tray or opening the session menu directly now defers the Home interface and its backdrop until you first show the main window. The opening animation still runs on a regular launch.
 
-- Display recovery can now follow the device path when Windows renumbers an output with no monitor registry ID. It rejects ambiguous or truncated layout sections before applying a partial desktop. (PR pending)
+- The session journal now contains the original display layout and primary monitor together. Recovery can still find the right desktop if separate backup files go missing or belong to an older session.
 
-- Large or damaged recovery files can no longer force a full read at startup. An oversized session journal stays available for archiving and blocks a new session until reviewed. (PR pending)
+- Display recovery can now follow the device path when Windows renumbers an output with no monitor registry ID. It rejects ambiguous or truncated layout sections before applying a partial desktop.
 
-- While RDR2 is still running after a session, Console Mode records the pending video restore once and waits for the game to close. Repeated file errors now trigger less frequent retries. (PR pending)
+- Large or damaged recovery files can no longer force a full read at startup. An oversized session journal stays available for archiving and blocks a new session until reviewed.
+
+- While RDR2 is still running after a session, Console Mode records the pending video restore once and waits for the game to close. Repeated file errors now trigger less frequent retries.
 
 ## [1.7.2]
 

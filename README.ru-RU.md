@@ -20,11 +20,12 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 Скачайте этот форк с интеграцией Samsung Tizen:
 
-- **[Установщик EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Setup-x64.exe)** — хранит настройки в `%LOCALAPPDATA%\ConsoleMode`.
-- **[Переносимый EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/ConsoleMode-Portable-x64.exe)** — извлекает компоненты локально при первом запуске и хранит настройки в `ConsoleMode_Data` рядом с EXE.
-- [Контрольные суммы SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.2/SHA256SUMS.txt)
+- **[Установщик EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Setup-x64.exe)** — хранит настройки в `%LOCALAPPDATA%\ConsoleMode`.
+- **[Переносимый EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.exe)** — извлекает компоненты локально при первом запуске и хранит настройки в `ConsoleMode_Data` рядом с EXE.
+- **[Переносимая версия ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.zip)** — Распакуйте весь архив и запустите `ConsoleMode.exe`. Обновляйте этот пакет вручную.
+- [Контрольные суммы SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/SHA256SUMS.txt)
 
-Оба пакета включают среды .NET и Windows App SDK. Обновление проверяет [релизы этого форка](https://github.com/SENTII1337/consolemode/releases). Также доступны [исходный код](https://github.com/SENTII1337/consolemode/tree/main) и [инструкция по сборке Windows](docs/GUIDE.md#build-from-source-windows) (на английском).
+Все три пакета включают среды .NET и Windows App SDK. Обновление проверяет [релизы этого форка](https://github.com/SENTII1337/consolemode/releases). Также доступны [исходный код](https://github.com/SENTII1337/consolemode/tree/main) и [инструкция по сборке Windows](docs/GUIDE.md#build-from-source-windows) (на английском).
 
 [Релизы исходного проекта lippdev](https://github.com/lippdev/consolemode/releases/latest) и `winget install lippdev.ConsoleMode` устанавливают исходный проект без этих изменений форка.
 
