@@ -257,6 +257,7 @@
   "ControllerWakeReady": "Wybudzanie włączone w Windows dla {0}. Przetestuj po uśpieniu.",
   "ControllerWakeOff": "Możesz włączyć wybudzanie dla {0}.",
   "ControllerWakeNone": "Nie znaleziono pasującego urządzenia wśród źródeł wybudzania. Podłącz pad lub adapter i sprawdź ponownie.",
+  "ControllerWakeEmpty": "Windows zwrócił pustą listę źródeł wybudzania. Podłącz pad lub adapter i sprawdź ponownie.",
   "ControllerWakeUnknown": "Nie udało się odczytać ustawień wybudzania. Spróbuj ponownie.",
   "ControllerWakeEnabled": "Gotowe. Uśpij PC i naciśnij środkowy przycisk pada, aby sprawdzić działanie.",
   "ControllerWakeCanceled": "Windows nie otrzymał zgody; niczego nie zmieniono.",

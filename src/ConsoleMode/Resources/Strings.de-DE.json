@@ -257,6 +257,7 @@
   "ControllerWakeReady": "Windows erlaubt das Aufwecken durch {0}. Teste es im Energiesparmodus.",
   "ControllerWakeOff": "Du kannst das Aufwecken durch {0} aktivieren.",
   "ControllerWakeNone": "Keine Reaktivierungsquelle passt zu einem Controller oder Adapter. Schließe ein Gerät an und prüfe erneut.",
+  "ControllerWakeEmpty": "Windows hat eine leere Liste von Reaktivierungsquellen zurückgegeben. Schließe den Controller oder Adapter an und prüfe erneut.",
   "ControllerWakeUnknown": "Die Einstellungen zum Aufwecken konnten nicht gelesen werden. Versuche es erneut.",
   "ControllerWakeEnabled": "Fertig. Versetze den PC in den Energiesparmodus und drücke die mittlere Taste des Controllers, um es zu testen.",
   "ControllerWakeCanceled": "Windows hat keine Berechtigung erhalten; nichts wurde geändert.",

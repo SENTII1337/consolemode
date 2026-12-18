@@ -35,6 +35,7 @@ public partial class MainViewModel
         if (value)
         {
             DetectController();
+            RefreshWakeIfNeeded();
             _ = RetryMissingDisplaysAsync();
         }
         if (value && IsSystemTab && SystemCategory == 4) RefreshPerformanceSettings();

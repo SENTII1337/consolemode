@@ -257,6 +257,7 @@
   "ControllerWakeReady": "Wake is enabled in Windows for {0}. Test it after putting the PC to sleep.",
   "ControllerWakeOff": "You can enable wake for {0}.",
   "ControllerWakeNone": "No wake source matched a controller or adapter. Connect one and check again.",
+  "ControllerWakeEmpty": "Windows returned an empty list of wake sources. Connect the controller or adapter and check again.",
   "ControllerWakeUnknown": "Could not read the wake settings. Try again.",
   "ControllerWakeEnabled": "Done. Put the PC to sleep and press the controller's center button to try it.",
   "ControllerWakeCanceled": "Windows didn't get permission; nothing changed.",

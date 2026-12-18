@@ -28,7 +28,8 @@ public static class ControllerWake
     {
         var id = (instanceName ?? "").ToUpperInvariant();
         var cls = (pnpClass ?? "").ToUpperInvariant();
-        if (id.Length == 0 || cls.Length == 0) return WakeDeviceKind.None;
+        if (id.Length == 0 || cls.Length == 0 || id.StartsWith(@"USB\ROOT_HUB", StringComparison.Ordinal))
+            return WakeDeviceKind.None;
         var usb = id.StartsWith(@"USB\", StringComparison.Ordinal);
         var hid = id.StartsWith(@"HID\", StringComparison.Ordinal);
         if (cls == "BLUETOOTH" && (usb || id.StartsWith(@"PCI\", StringComparison.Ordinal)))
@@ -39,8 +40,7 @@ public static class ControllerWake
         if (usb && hardware.Contains("VID_045E") && hardware.Any(XboxAdapterIds.Contains))
             return WakeDeviceKind.XboxAdapter;
         if (cls is "XNACOMPOSITE" or "XBOXCOMPOSITE") return WakeDeviceKind.Controller;
-        if (cls is not ("HIDCLASS" or "USB") || id.StartsWith(@"USB\ROOT_HUB", StringComparison.Ordinal))
-            return WakeDeviceKind.None;
+        if (cls is not ("HIDCLASS" or "USB")) return WakeDeviceKind.None;
         if (cls == "HIDCLASS" && (gamepadUsage || id.Contains("&IG_", StringComparison.Ordinal)))
             return WakeDeviceKind.Controller;
         if (hardware.Contains("VID_054C") && hardware.Any(SonyGamepads.Contains)
@@ -66,6 +66,7 @@ public static class ControllerWake
         {
             using var json = JsonDocument.Parse(stdout);
             var root = json.RootElement;
+            if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() == 0) return new(WakeState.EmptyList);
             if (root.ValueKind != JsonValueKind.Object
                 || !root.TryGetProperty("Wake", out var wake) || wake.ValueKind != JsonValueKind.Array
                 || !root.TryGetProperty("Present", out var present) || present.ValueKind != JsonValueKind.Array)
@@ -83,7 +84,7 @@ public static class ControllerWake
                     item.TryGetProperty("Gamepad", out var usage) && usage.ValueKind == JsonValueKind.True)))
                     return new(WakeState.InvalidData);
             }
-            return Match(wake, nodes);
+            return Match(wake, nodes) with { Present = nodes.Count };
         }
         catch (JsonException) { return new(WakeState.InvalidJson); }
     }
@@ -113,10 +114,12 @@ public static class ControllerWake
 
         // A paired device is a clue to which radio is relevant, never a writable target.
         var linked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var paired = false;
         foreach (var node in nodes.Values.Where(n => n.Id.StartsWith(@"BTH", StringComparison.OrdinalIgnoreCase)
             && (n.Gamepad || n.Id.Contains("VID&0002054C_PID&0CE6", StringComparison.OrdinalIgnoreCase)
                 || n.Id.Contains("VID&0002054C_PID&0DF2", StringComparison.OrdinalIgnoreCase))))
         {
+            paired = true;
             var parent = node.Parent;
             for (var depth = 0; depth < 8 && nodes.TryGetValue(parent, out var ancestor); depth++)
             {
@@ -124,14 +127,15 @@ public static class ControllerWake
                 parent = ancestor.Parent;
             }
         }
-        bool Related(string id) => linked.Count == 0 || linked.Contains(id);
+        bool Related(string id) => !paired || linked.Contains(id);
         devices.RemoveAll(d => d.Kind == WakeDeviceKind.Bluetooth && !Related(DeviceId(d.InstanceName)));
         var radio = nodes.Values.FirstOrDefault(n => n.Kind == WakeDeviceKind.Bluetooth && Related(n.Id));
         var state = devices.Count > 0 ? (devices.All(d => d.Armed) ? WakeState.Armed : WakeState.Available)
             : count == 0 ? WakeState.EmptyList
-            : matched < count ? WakeState.Unmatched
-            : radio is not null ? WakeState.RadioUnavailable
+            : matched < count || paired && linked.Count == 0 ? WakeState.Unmatched
+            : paired && radio is not null ? WakeState.RadioUnavailable
             : nodes.Values.Any(n => n.Kind == WakeDeviceKind.Controller) ? WakeState.ControllerUnavailable
+            : radio is not null ? WakeState.RadioUnavailable
             : WakeState.Filtered;
         return new(state, count, matched, Relevant(devices), radio?.Name, linked.Count);
     }
@@ -151,14 +155,17 @@ public static class ControllerWake
         $ErrorActionPreference = 'Stop'
         $ProgressPreference = 'SilentlyContinue'
         try {
+            $stage = 10
             $wake = @(Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceWakeEnable |
                 Select-Object InstanceName,Enable)
             $ids = @{}
             foreach ($w in $wake) { $ids[($w.InstanceName -replace '_\d+$', '')] = $true }
+            $stage = 11
             $pnp = @(Get-CimInstance Win32_PnPEntity -Filter 'Present = TRUE' -Property DeviceID,Name,PNPClass,Service,CompatibleID,ConfigManagerErrorCode |
                 Where-Object { $_.ConfigManagerErrorCode -eq 0 -and ($ids.ContainsKey($_.DeviceID) -or
                     $_.PNPClass -in 'Bluetooth','HIDClass','USB','XboxComposite','XnaComposite','XboxWirelessAdapter' -or
                     $_.Service -eq 'BTHUSB' -or $_.DeviceID -like 'BTH*') })
+            $stage = 12
             $parents = @{}
             foreach ($node in $pnp) {
                 if ($node.DeviceID -notlike 'BTH*') { continue }
@@ -174,7 +181,7 @@ public static class ControllerWake
         } catch {
             if ($_.CategoryInfo.Category -eq 'PermissionDenied' -or $_.Exception -is [UnauthorizedAccessException] -or
                 $_.Exception.HResult -in -2147024891,-2147217405) { exit 5 }
-            exit 1
+            exit $stage
         }
         """;
 
@@ -224,5 +231,6 @@ public enum WakeState
 public sealed record WakeReport(WakeState State, int Records = 0, int Matched = 0,
     IReadOnlyList<WakeDevice>? Candidates = null, string? Radio = null, int LinkedRadios = 0)
 {
+    public int Present { get; init; }
     public IReadOnlyList<WakeDevice> Devices => Candidates ?? [];
 }

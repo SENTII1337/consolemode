@@ -12,17 +12,20 @@ public static class ControllerWakeService
     private static readonly string PowerShell = Path.Combine(Environment.SystemDirectory,
         "WindowsPowerShell", "v1.0", "powershell.exe");
 
-    public static async Task<WakeReport> ReadAsync()
+    public static Task<WakeReport> ReadAsync() => ReadAsync(() => ProcessRunner.CaptureResultAsync(PowerShell,
+        ["-NoProfile", "-NonInteractive", "-EncodedCommand", ControllerWake.Encode(ControllerWake.QueryScript)],
+        timeoutMs: 20000));
+
+    internal static async Task<WakeReport> ReadAsync(Func<Task<(int ExitCode, string Output, string Error)>> probe)
     {
         try
         {
-            var (exit, json, error) = await ProcessRunner.CaptureResultAsync(PowerShell,
-                ["-NoProfile", "-NonInteractive", "-EncodedCommand", ControllerWake.Encode(ControllerWake.QueryScript)],
-                timeoutMs: 20000).ConfigureAwait(false);
+            var (exit, json, error) = await probe().ConfigureAwait(false);
             var result = json.Length > ProcessRunner.MaxOutputChars
                 ? new WakeReport(WakeState.InvalidData) : ControllerWake.ReadResult(exit, json, error);
             // A category is safe to log. Raw stderr may include paths, device addresses or localized names.
-            AppLog.Write($"Acordar pelo controle: saída={exit}, estado={result.State}, WMI={result.Records}, " +
+            var stage = exit switch { 0 => "ok", 10 => "WMI", 11 => "PnP", 12 => "associação", _ => "processo" };
+            AppLog.Write($"Acordar pelo controle: saída={exit}, etapa={stage}, estado={result.State}, WMI={result.Records}, PnP={result.Present}, " +
                 $"associados={result.Matched}, relevantes={result.Devices.Count}, rádios vinculados={result.LinkedRadios}");
             return result;
         }

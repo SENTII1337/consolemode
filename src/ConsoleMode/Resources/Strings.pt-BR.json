@@ -257,6 +257,7 @@
   "ControllerWakeReady": "O Windows permite que {0} acorde o PC. Teste após suspender o PC.",
   "ControllerWakeOff": "Você pode ativar o despertar por {0}.",
   "ControllerWakeNone": "Nenhuma fonte de ativação corresponde a um controle ou adaptador. Conecte um e verifique de novo.",
+  "ControllerWakeEmpty": "O Windows retornou uma lista vazia de fontes de ativação. Conecte o controle ou adaptador e verifique novamente.",
   "ControllerWakeUnknown": "Não foi possível ler as opções de ativação. Tente de novo.",
   "ControllerWakeEnabled": "Pronto. Suspenda o PC e aperte o botão central do controle para testar.",
   "ControllerWakeCanceled": "O Windows não recebeu a permissão; nada foi alterado.",

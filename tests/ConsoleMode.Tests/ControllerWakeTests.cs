@@ -67,6 +67,7 @@ public class ControllerWakeTests
     [InlineData(0, " ", WakeState.EmptyOutput)]
     [InlineData(0, "{", WakeState.InvalidJson)]
     [InlineData(0, "null", WakeState.InvalidData)]
+    [InlineData(0, "[]", WakeState.EmptyList)]
     [InlineData(0, "{\"Wake\":[],\"Present\":[]}", WakeState.EmptyList)]
     [InlineData(0, "{\"Wake\":[{}],\"Present\":[]}", WakeState.InvalidData)]
     public void Missing_evidence_is_distinct_from_an_empty_inventory(int exit, string data, WakeState expected) =>
@@ -135,4 +136,73 @@ public class ControllerWakeTests
     [Fact]
     public void Scripts_are_encoded_for_powershell_as_utf16() =>
         Assert.Equal("dwBoAG8AYQBtAGkA", ControllerWake.Encode("whoami"));
+
+    [Fact]
+    public void Missing_bluetooth_ancestry_cannot_make_an_arbitrary_radio_a_target()
+    {
+        const string paired = """{"Id":"BTHENUM\\VID&0002054C_PID&0CE6\\dev","Class":"HIDClass","Parent":"BTH\\missing"}""";
+        const string radioWake = """{"InstanceName":"USB\\BT\\1_0","Enable":false}""";
+        var report = Probe(radioWake, Radio + "," + paired);
+        Assert.Equal(WakeState.Unmatched, report.State);
+        Assert.Empty(report.Devices);
+    }
+
+    [Fact]
+    public void A_cabled_pad_takes_priority_over_unrelated_bluetooth_for_missing_wake()
+    {
+        const string usb = """{"Id":"USB\\VID_054C&PID_0CE6\\pad","Class":"USB","Name":"Kontroler"}""";
+        var report = Probe(Mouse, MousePnp + "," + Radio + "," + usb);
+        Assert.Equal(WakeState.ControllerUnavailable, report.State);
+        Assert.Empty(report.Devices);
+    }
+
+    [Fact]
+    public void A_hub_is_never_an_adapter_even_when_its_class_is_wrong()
+    {
+        Assert.Equal(WakeDeviceKind.None, ControllerWake.Classify(@"USB\ROOT_HUB30\0_0", "Bluetooth"));
+        Assert.Equal(WakeDeviceKind.None, ControllerWake.Classify(@"USB\ROOT_HUB\0_0", "XboxComposite"));
+    }
+
+    [Fact]
+    public async Task A_timeout_a_denied_read_and_a_missing_process_have_separate_results()
+    {
+        Assert.Equal(WakeState.Timeout, (await ControllerWakeService.ReadAsync(() => throw new TimeoutException())).State);
+        Assert.Equal(WakeState.AccessDenied, (await ControllerWakeService.ReadAsync(
+            () => throw new System.ComponentModel.Win32Exception(5))).State);
+        Assert.Equal(WakeState.ProcessFailed, (await ControllerWakeService.ReadAsync(
+            () => throw new System.ComponentModel.Win32Exception(2))).State);
+        Assert.Equal(WakeState.AccessDenied, (await ControllerWakeService.ReadAsync(
+            () => Task.FromResult((1, "", "0x80041003")))).State);
+    }
+
+    [Fact]
+    public async Task Pnp_Wmi_and_matching_counts_are_distinct_and_output_is_bounded()
+    {
+        var data = $$"""{"Wake":[{{Mouse}}],"Present":[{{MousePnp}},{{Radio}}]}""";
+        var report = await ControllerWakeService.ReadAsync(() => Task.FromResult((0, data, "")));
+        Assert.Equal(1, report.Records);
+        Assert.Equal(2, report.Present);
+        Assert.Equal(1, report.Matched);
+        Assert.Empty(report.Devices);
+        var oversized = new string(' ', ProcessRunner.MaxOutputChars + 1);
+        Assert.Equal(WakeState.InvalidData, (await ControllerWakeService.ReadAsync(
+            () => Task.FromResult((0, oversized, "")))).State);
+    }
+
+    [Theory]
+    [InlineData("Urządzenie zgodne z HID")]
+    [InlineData("HID-compliant device")]
+    public void Duplicated_localized_device_names_never_match_a_different_instance(string name)
+    {
+        var nodes = $$"""
+            {"Id":"USB\\VID_054C&PID_0CE6\\a","Class":"USB","Name":"{{name}}"},
+            {"Id":"USB\\VID_054C&PID_0CE6\\b","Class":"USB","Name":"{{name}}"}
+            """;
+        const string wake = """{"InstanceName":"USB\\VID_054C&PID_0CE6\\a_0","Enable":false},{"InstanceName":"USB\\VID_054C&PID_0CE6\\b_12","Enable":true}""";
+        var result = Probe(wake, nodes);
+        Assert.Equal(WakeState.Available, result.State);
+        var selected = Assert.Single(result.Devices, d => !d.Armed);
+        Assert.Equal(@"USB\VID_054C&PID_0CE6\a_0", selected.InstanceName);
+        Assert.Equal([selected], ControllerWake.StillOff([selected], result.Devices));
+    }
 }

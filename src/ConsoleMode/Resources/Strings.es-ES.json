@@ -257,6 +257,7 @@
   "ControllerWakeReady": "Windows permite que {0} reactive el PC. Pruébalo tras suspender el equipo.",
   "ControllerWakeOff": "Puedes activar la reactivación con {0}.",
   "ControllerWakeNone": "Ningún origen de reactivación coincide con un mando o adaptador. Conecta uno y vuelve a comprobarlo.",
+  "ControllerWakeEmpty": "Windows devolvió una lista vacía de dispositivos de reactivación. Conecta el mando o el adaptador y vuelve a comprobarlo.",
   "ControllerWakeUnknown": "No se pudieron leer los ajustes de reactivación. Inténtalo de nuevo.",
   "ControllerWakeEnabled": "Listo. Suspende el PC y pulsa el botón central del mando para probarlo.",
   "ControllerWakeCanceled": "Windows no recibió el permiso; no se ha cambiado nada.",

@@ -257,6 +257,7 @@
   "ControllerWakeReady": "Le réveil par {0} est activé dans Windows. Faites un essai après la mise en veille.",
   "ControllerWakeOff": "Vous pouvez activer le réveil par {0}.",
   "ControllerWakeNone": "Aucune source de réveil ne correspond à une manette ou à un adaptateur. Branchez-en un et réessayez.",
+  "ControllerWakeEmpty": "Windows a renvoyé une liste vide de sources de réveil. Branchez la manette ou l’adaptateur et réessayez.",
   "ControllerWakeUnknown": "Impossible de lire les paramètres de réveil. Réessayez.",
   "ControllerWakeEnabled": "C'est fait. Mettez le PC en veille et appuyez sur le bouton central de la manette pour essayer.",
   "ControllerWakeCanceled": "Windows n'a pas reçu l'autorisation ; rien n'a été modifié.",

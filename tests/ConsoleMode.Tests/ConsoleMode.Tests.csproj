@@ -125,6 +125,7 @@
     <Compile Include="../../src/ConsoleMode/Services/DiagnosticsReport.cs" Link="DiagnosticsReport.cs" />
     <Compile Include="../../src/ConsoleMode/Services/DesktopIconLayout.cs" Link="DesktopIconLayout.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerWake.cs" Link="ControllerWake.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/ControllerWakeService.cs" Link="ControllerWakeService.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ProcessRunner.cs" Link="ProcessRunner.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ProcessCatalog.cs" Link="ProcessCatalog.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PackageLogo.cs" Link="PackageLogo.cs" />

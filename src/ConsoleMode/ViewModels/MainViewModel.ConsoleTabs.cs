@@ -48,13 +48,13 @@ public partial class MainViewModel
         if (IsLibraryTab) _ = RefreshLibraryAsync();
         else ReleaseLibrary();
         if (IsSystemTab && SystemCategory == 4) RefreshPerformanceSettings();
-        if (value == SystemTabIndex && SystemCategory == 2) _ = RefreshControllerWakeAsync();
+        if (WakeSettingsVisible) _ = RefreshControllerWakeAsync();
     }
 
     partial void OnSystemCategoryChanged(int value)
     {
         if (IsSystemTab && value == 4) RefreshPerformanceSettings();
-        if (IsSystemTab && value == 2) _ = RefreshControllerWakeAsync();
+        if (WakeSettingsVisible) _ = RefreshControllerWakeAsync();
     }
 
     [RelayCommand]

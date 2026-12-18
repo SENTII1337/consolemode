@@ -11,7 +11,9 @@ public partial class MainViewModel
     private WakeReport? _wakeReport;
     private Task? _wakeRefresh;
     private int _wakeRevision;
+    private int _readWakeRevision = -1;
     private bool _changingWake;
+    private bool WakeSettingsVisible => IsMainWindowActive && IsSystemTab && SystemCategory == 2 && !IsConsoleTourOpen;
 
     [ObservableProperty] private string _controllerWakeStatus = "";
     [ObservableProperty] private string _controllerWakeValue = "";
@@ -24,22 +26,26 @@ public partial class MainViewModel
     internal async void InvalidateControllerWake()
     {
         var revision = ++_wakeRevision;
-        if (!IsSystemTab || SystemCategory != 2 || _changingWake) return;
+        if (!WakeSettingsVisible || _changingWake) return;
         await Task.Delay(750);
-        if (revision == _wakeRevision && IsSystemTab && SystemCategory == 2 && !_changingWake)
-            await RefreshControllerWakeAsync();
+        if (revision == _wakeRevision) RefreshWakeIfNeeded();
+    }
+
+    private void RefreshWakeIfNeeded()
+    {
+        if (WakeSettingsVisible && !_changingWake && _readWakeRevision != _wakeRevision)
+            _ = RefreshControllerWakeAsync();
     }
 
     private async Task ReadControllerWakeAsync()
     {
         CanEnableControllerWake = false;
         ControllerWakeValue = ControllerWakeStatus = LocalizationService.Get("ControllerWakeChecking");
-        int revision;
         do
         {
-            revision = _wakeRevision;
+            _readWakeRevision = _wakeRevision;
             _wakeReport = await Task.Run(ControllerWakeService.ReadAsync);
-        } while (revision != _wakeRevision && IsSystemTab && SystemCategory == 2);
+        } while (_readWakeRevision != _wakeRevision && WakeSettingsVisible);
         CanEnableControllerWake = !_changingWake;
         RefreshControllerWakeText();
     }
@@ -56,6 +62,7 @@ public partial class MainViewModel
                 + LocalizationService.Get("ControllerWakeOff", Names(off)),
             WakeState.RadioUnavailable => LocalizationService.Get("ControllerWakeRadio", report.Radio ?? ""),
             WakeState.ControllerUnavailable => LocalizationService.Get("ControllerWakeWired"),
+            WakeState.EmptyList => LocalizationService.Get("ControllerWakeEmpty"),
             WakeState.Filtered => LocalizationService.Get("ControllerWakeNone"),
             WakeState.Unmatched => LocalizationService.Get("ControllerWakeUnmatched"),
             WakeState.AccessDenied => LocalizationService.Get("ControllerWakeAccess"),
@@ -154,6 +161,7 @@ public partial class MainViewModel
         {
             _changingWake = false;
             CanEnableControllerWake = true;
+            RefreshWakeIfNeeded();
         }
     }
 }
