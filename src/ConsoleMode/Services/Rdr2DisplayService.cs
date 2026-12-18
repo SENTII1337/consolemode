@@ -1,10 +1,9 @@
 using ConsoleMode.Models;
-using ConsoleMode.Native;
 
 namespace ConsoleMode.Services;
 
 /// <summary>Windows lifetime wrapper; the XML/journal implementation is portable and tested separately.</summary>
-public sealed class Rdr2DisplayService
+public sealed class Rdr2DisplayService(Func<Rdr2DisplaySync> createSync)
 {
     private readonly object _gate = new();
     private Rdr2DisplaySync? _sync;
@@ -14,24 +13,13 @@ public sealed class Rdr2DisplayService
     private bool _waitingForGame;
     private string? _lastError;
 
-    private Rdr2DisplaySync Sync => _sync ??= new Rdr2DisplaySync(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            "Rockstar Games", "Red Dead Redemption 2", "Settings", "system.xml"),
-        Path.Combine(AppPaths.DataDir, "rdr2_video_backup.json"), IsRunning);
+    private Rdr2DisplaySync Sync => _sync ??= createSync();
 
-    public bool IsRestorePending
-    {
-        get
-        {
-            lock (_gate)
-            {
-                try { return Sync.IsRestorePending; }
-                catch { return Sync.HasBackup; }
-            }
-        }
-    }
+    // The timer is armed whenever recovery is waiting or retrying. The UI can read this
+    // without waiting for a worker's file lock or opening a journal on the UI thread.
+    public bool IsRestorePending => Volatile.Read(ref _restoreTimer) is not null;
 
-    public void Prepare(string monitor, SavedDisplayMode? gameOverride)
+    public void Prepare(LayoutEntry? mode, SavedDisplayMode? gameOverride)
     {
         lock (_gate)
         {
@@ -40,10 +28,8 @@ public sealed class Rdr2DisplayService
                 if (Sync.HasBackup)
                 {
                     AppLog.Write("RDR2: cópia anterior preservada, preparo ignorado");
-                    RequestRestore();
                     return;
                 }
-                var mode = NativeWindows.GetCurrentDisplayMode(monitor);
                 if (mode is null || mode.Width <= 0 || mode.Height <= 0 || mode.Frequency <= 0)
                     throw new Rdr2SettingsException("Rdr2SettingsInvalid");
                 if (gameOverride is { Width: > 0, Height: > 0 }
@@ -51,8 +37,8 @@ public sealed class Rdr2DisplayService
                         gameOverride.Frequency > 0 ? gameOverride.Frequency : mode.Frequency,
                         mode.Width, mode.Height, mode.Frequency))
                     AppLog.Write("RDR2: perfil posterior diferente, usando o modo confirmado pelo Windows");
-                if (Sync.Prepare(mode.Width, mode.Height, mode.Frequency))
-                    AppLog.Write($"RDR2: vídeo preparado em {mode.Width}x{mode.Height}@{mode.Frequency}");
+                if (Sync.Prepare(mode.Width, mode.Height, mode.Frequency, mode.ExactRate))
+                    AppLog.Write($"RDR2: vídeo preparado em {mode.Width}x{mode.Height}@{DisplayRate.Key(mode.Frequency, mode.ExactRate)}");
                 else AppLog.Write("RDR2: modo já corresponde ao Windows, sem gravação");
             }
             catch (Exception ex)
@@ -83,7 +69,7 @@ public sealed class Rdr2DisplayService
                 AppLog.Write("RDR2: restauração de vídeo adiada até o jogo fechar");
             }
             catch (Exception ex) { LogError(ex); }
-            if (!Sync.HasBackup) { StopTimer(); return; }
+            if (_sync?.HasBackup != true) { StopTimer(); return; }
             if (_restoreTimer is null)
             {
                 Timer? timer = null;
@@ -104,7 +90,7 @@ public sealed class Rdr2DisplayService
             {
                 // While the game is writing its XML, avoid opening either file.
                 // On exit revalidate both files and check for a restarted game.
-                if (!_waitingForGame || !IsRunning())
+                if (!_waitingForGame || !Sync.IsGameRunning)
                 {
                     if (Sync.RequestRestore())
                     {
@@ -142,6 +128,4 @@ public sealed class Rdr2DisplayService
         _lastError = error;
         AppLog.Write($"RDR2: restauração de vídeo não concluída; cópia mantida ({error})");
     }
-
-    private static bool IsRunning() => ProcessCatalog.IsRunning("RDR2");
 }

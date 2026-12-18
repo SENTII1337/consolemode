@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace ConsoleMode.Services;
@@ -20,18 +21,9 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
         get { lock (_gate) return File.Exists(_journalPath) && ReadBackup().RestoreRequested; }
     }
 
-    /// <summary>Preflight before any TV/display changes; never edits a running game's file.</summary>
-    public void ValidateForStart()
-    {
-        lock (_gate)
-        {
-            RequireStopped();
-            if (File.Exists(_journalPath) && !RestoreCore(ReadBackup())) throw new Rdr2SettingsException("Rdr2AlreadyRunning");
-            _ = Rdr2VideoSettings.CaptureVideo(ReadSettings());
-        }
-    }
+    internal bool IsGameRunning => isGameRunning();
 
-    public bool Prepare(int width, int height, int frequency)
+    public bool Prepare(int width, int height, int frequency, DisplayRate? exactRate = null)
     {
         lock (_gate)
         {
@@ -39,7 +31,7 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
             // Do not replace the only copy of the PC configuration, including on duplicate starts.
             if (File.Exists(_journalPath)) throw new Rdr2SettingsException("Rdr2SettingsInvalid");
             var current = ReadSettings();
-            var prepared = Rdr2VideoSettings.Apply(current, width, height, frequency);
+            var prepared = Rdr2VideoSettings.Apply(current, width, height, frequency, exactRate);
             if (prepared == current) return false;
             RequireStopped();
             var backup = new VideoBackup
@@ -55,8 +47,11 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
                 WriteIfUnchanged(current, prepared);
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                // A failed precondition means no replacement was attempted. Even a value that
+                // happens to match our proposed mode belongs to the player in this case.
+                if (ex is Rdr2SettingsException) backup.AppliedVideo = backup.OriginalVideo;
                 backup.RestoreRequested = true;
                 WriteBackup(backup);
                 throw;
@@ -107,12 +102,19 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
     private void WriteIfUnchanged(string expected, string replacement)
     {
         using var stream = File.Open(_settingsPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-        if (RecoveryFile.ReadText(stream, RecoveryFile.JournalBytes) != expected)
-            throw new Rdr2SettingsException("Rdr2SettingsChanged");
+        // Preserve the original BOM and encoding. Never turn invalid bytes into replacement characters.
+        if (stream.Length > RecoveryFile.JournalBytes) throw new RecoveryFile.TooLargeException();
+        using var reader = new StreamReader(stream, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+        if (reader.ReadToEnd() != expected) throw new Rdr2SettingsException("Rdr2SettingsChanged");
+        var encoding = reader.CurrentEncoding;
+        var bytes = encoding.GetBytes(replacement);
+        if (bytes.Length + encoding.Preamble.Length > RecoveryFile.JournalBytes) throw new RecoveryFile.TooLargeException();
         RequireStopped();
-        var bytes = System.Text.Encoding.UTF8.GetBytes(replacement);
-        if (bytes.Length > RecoveryFile.JournalBytes) throw new RecoveryFile.TooLargeException();
-        AtomicFile.Write(_settingsPath, target => target.Write(bytes), requireExisting: true);
+        AtomicFile.Write(_settingsPath, target =>
+        {
+            target.Write(encoding.Preamble);
+            target.Write(bytes);
+        }, requireExisting: true);
     }
 
     private string ReadSettings()

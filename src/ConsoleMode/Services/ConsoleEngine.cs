@@ -19,7 +19,10 @@ public sealed partial class ConsoleEngine
     public LaunchService Launch { get; } = new();
     public VideoFeaturesService Video { get; } = new();
     public TvControlService Tv { get; } = new();
-    public Rdr2DisplayService Rdr2 { get; } = new();
+    public Rdr2DisplayService Rdr2 { get; } = new(() => new Rdr2DisplaySync(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            "Rockstar Games", "Red Dead Redemption 2", "Settings", "system.xml"),
+        Path.Combine(AppPaths.DataDir, "rdr2_video_backup.json"), () => ProcessCatalog.IsRunning("RDR2")));
     public FocusModeService FocusMode { get; } = new();
     internal PowerPlanSession PowerPlan { get; } = new(Path.Combine(AppPaths.DataDir, "power-plan.json"),
         PowerSchemes.Read, PowerSchemes.SwitchIfCurrent, ex => AppLog.Write($"evento=energia falha={ex.GetType().Name}"));
@@ -317,7 +320,7 @@ public sealed partial class ConsoleEngine
             throw MonitorService.ModeUnavailable(mode);
         // Big Picture may launch RDR2 later, without a game selection in Console Mode.
         token.ThrowIfCancellationRequested();
-        Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
+        Rdr2.Prepare(ready.Monitor.ActiveLayout, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
 
         token.ThrowIfCancellationRequested();
         if (State.NativeMenuSession)

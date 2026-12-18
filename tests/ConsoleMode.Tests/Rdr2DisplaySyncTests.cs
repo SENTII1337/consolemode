@@ -108,7 +108,6 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
     public void Preparing_and_returning_to_pc_roundtrips_video_and_removes_only_the_completed_backup()
     {
         var sync = Create();
-        sync.ValidateForStart();
         sync.Prepare(3840, 2160, 120);
         Assert.True(File.Exists(Journal));
         Assert.False(sync.IsRestorePending);
@@ -190,7 +189,6 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
     {
         _running = true;
         var sync = Create();
-        Assert.Equal("Rdr2AlreadyRunning", Assert.Throws<Rdr2SettingsException>(sync.ValidateForStart).MessageKey);
         Assert.Equal("Rdr2AlreadyRunning", Assert.Throws<Rdr2SettingsException>(() => sync.Prepare(3840, 2160, 120)).MessageKey);
         Assert.Equal(PcSettings, File.ReadAllText(Settings));
         Assert.False(File.Exists(Journal));
@@ -220,11 +218,11 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
     }
 
     [Fact]
-    public void An_oversized_game_file_blocks_start_and_keeps_a_previous_backup_retryable()
+    public void An_oversized_game_file_skips_preparation_and_keeps_a_previous_backup_retryable()
     {
         var sync = Create();
         using (var file = File.Create(Settings)) file.SetLength(RecoveryFile.JournalBytes + 1);
-        Assert.Equal("Rdr2SettingsInvalid", Assert.Throws<Rdr2SettingsException>(sync.ValidateForStart).MessageKey);
+        Assert.Equal("Rdr2SettingsInvalid", Assert.Throws<Rdr2SettingsException>(() => sync.Prepare(3840, 2160, 120)).MessageKey);
         Assert.False(File.Exists(Journal));
         File.WriteAllText(Settings, PcSettings);
         sync.Prepare(3840, 2160, 120);
@@ -242,7 +240,7 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
     public void Missing_settings_and_corrupt_video_do_not_create_backups()
     {
         File.Delete(Settings);
-        Assert.Equal("Rdr2SettingsMissing", Assert.Throws<Rdr2SettingsException>(Create().ValidateForStart).MessageKey);
+        Assert.Equal("Rdr2SettingsMissing", Assert.Throws<Rdr2SettingsException>(() => Create().Prepare(3840, 2160, 120)).MessageKey);
         File.WriteAllText(Settings, "invalid");
         Assert.Throws<Rdr2SettingsException>(() => Create().Prepare(3840, 2160, 120));
         Assert.Equal("invalid", File.ReadAllText(Settings));
@@ -277,7 +275,7 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
         Assert.Equal(tv, File.ReadAllText(Settings));
         Assert.False(File.Exists(Path.Combine(_directory, "unrelated.xml")));
         File.WriteAllText(Journal, "half-written journal");
-        Assert.Throws<Rdr2SettingsException>(sync.ValidateForStart);
+        Assert.Throws<Rdr2SettingsException>(() => sync.Prepare(3840, 2160, 120));
         Assert.Equal(tv, File.ReadAllText(Settings));
         Assert.True(File.Exists(Journal));
     }
@@ -349,4 +347,98 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
 
     private string? VideoValue(string name) => Value(XDocument.Load(Settings).Root!.Element("video")!, name);
     private static string? Value(XElement video, string field) => (string?)video.Element(field)?.Attribute("value");
+
+    [Fact]
+    public void The_xml_header_matches_the_bytes_even_after_a_unicode_source()
+    {
+        File.WriteAllText(Settings, PcSettings.Replace("UTF-8", "utf-16"), System.Text.Encoding.Unicode);
+        var sync = Create();
+        Assert.True(sync.Prepare(2560, 1440, 75));
+        Assert.Equal("2560", Value(XDocument.Load(Settings).Root!.Element("video")!, "screenWidth"));
+        Assert.True(sync.RequestRestore());
+        Assert.Equal("1920", Value(XDocument.Load(Settings).Root!.Element("video")!, "screenWidth"));
+    }
+
+    [Fact]
+    public void A_concurrent_save_between_read_and_journal_is_preserved()
+    {
+        var changed = PcSettings.Replace("1920", "3840"); // The player picked the same width we would have written.
+        var reads = 0;
+        var sync = new Rdr2DisplaySync(Settings, Journal, () =>
+        {
+            if (++reads == 2) File.WriteAllText(Settings, changed);
+            return false;
+        });
+        Assert.Equal("Rdr2SettingsChanged", Assert.Throws<Rdr2SettingsException>(() => sync.Prepare(3840, 2160, 120)).MessageKey);
+        Assert.Equal(changed, File.ReadAllText(Settings));
+        Assert.True(Create().RequestRestore());
+        Assert.Equal(changed, File.ReadAllText(Settings));
+    }
+
+    private static LayoutEntry Confirmed => new("TV", "device", "", 32, 2560, 1440, 119, 0, 0)
+    {
+        ExactRate = new DisplayRate(120000, 1001)
+    };
+
+    [Fact]
+    public void The_confirmed_fractional_mode_wins_over_a_later_profile_and_survives_duplicate_start()
+    {
+        var service = new Rdr2DisplayService(Create);
+        service.Prepare(Confirmed, new() { Width = 1920, Height = 1080, Frequency = 75 });
+        Assert.Equal("2560", VideoValue("screenWidth"));
+        Assert.Equal("1440", VideoValue("screenHeight"));
+        Assert.Equal("120000", VideoValue("refreshRateNumerator"));
+        Assert.Equal("1001", VideoValue("refreshRateDenominator"));
+        Assert.False(service.IsRestorePending);
+        var journal = File.ReadAllText(Journal);
+        service.Prepare(Confirmed with { Width = 1920 }, null);
+        Assert.Equal("2560", VideoValue("screenWidth"));
+        Assert.Equal(journal, File.ReadAllText(Journal));
+        _running = true;
+        service.RequestRestore();
+        try
+        {
+            Assert.True(service.IsRestorePending);
+            var pending = File.ReadAllText(Journal);
+            service.Prepare(Confirmed with { Width = 1920 }, null);
+            Assert.Equal(pending, File.ReadAllText(Journal));
+        }
+        finally
+        {
+            _running = false;
+            service.RequestRestore();
+        }
+        Assert.False(service.IsRestorePending);
+        Assert.Equal("1920", VideoValue("screenWidth"));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void The_same_rate_in_a_different_fraction_does_not_trigger_a_write()
+    {
+        var sync = Create();
+        Assert.False(sync.Prepare(1920, 1080, 240, new DisplayRate(240000, 1000)));
+        Assert.False(sync.HasBackup);
+        Assert.Equal(PcSettings, File.ReadAllText(Settings));
+    }
+
+    [Fact]
+    public void Preparation_failures_do_not_escape_to_the_launcher_or_create_a_missing_system_xml()
+    {
+        var service = new Rdr2DisplayService(Create);
+        service.Prepare(null, null);
+        service.Prepare(Confirmed with { ExactRate = new(0, 1) }, null);
+        _running = true;
+        service.Prepare(Confirmed, null);
+        Assert.Equal(PcSettings, File.ReadAllText(Settings));
+        _running = false;
+        File.Delete(Settings);
+        service.Prepare(Confirmed, null);
+        Assert.False(File.Exists(Settings));
+        File.WriteAllText(Settings, "not XML");
+        service.Prepare(Confirmed, null);
+        Assert.Equal("not XML", File.ReadAllText(Settings));
+        new Rdr2DisplayService(() => throw new UnauthorizedAccessException()).Prepare(Confirmed, null);
+        Assert.False(File.Exists(Journal));
+    }
 }

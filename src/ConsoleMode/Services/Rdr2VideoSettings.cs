@@ -9,18 +9,27 @@ public static class Rdr2VideoSettings
 {
     public static string CaptureVideo(string xml) => ReadVideo(Parse(xml)).ToString(SaveOptions.DisableFormatting);
 
-    public static string Apply(string xml, int width, int height, int frequency)
+    public static string Apply(string xml, int width, int height, int frequency, DisplayRate? exactRate = null)
     {
         if (width <= 0 || height <= 0 || frequency <= 0) throw Invalid();
+        var numerator = frequency;
+        var denominator = 1;
+        if (exactRate is { } rate)
+        {
+            if (!rate.Valid || rate.Numerator > int.MaxValue || rate.Denominator > int.MaxValue
+                || Math.Abs(rate.Hertz - frequency) >= 1) throw Invalid();
+            numerator = (int)rate.Numerator;
+            denominator = (int)rate.Denominator;
+        }
         var document = Parse(xml);
         var video = ReadVideo(document);
         var changed = Set(video, "screenWidth", width) | Set(video, "screenHeight", height);
         // Some installations have no windowed fields. Don't invent them or change the window mode.
         changed |= Set(video, "screenWidthWindowed", width) | Set(video, "screenHeightWindowed", height);
-        if (Number(video, Numerator) != (long)frequency * Number(video, Denominator))
+        if ((long)denominator * Number(video, Numerator) != (long)numerator * Number(video, Denominator))
         {
-            Set(video, Numerator, frequency);
-            Set(video, Denominator, 1);
+            Set(video, Numerator, numerator);
+            Set(video, Denominator, denominator);
             changed = true;
         }
         return changed ? Serialize(document) : xml;
