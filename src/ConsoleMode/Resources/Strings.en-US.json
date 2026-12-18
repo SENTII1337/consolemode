@@ -251,6 +251,7 @@
   "ControllerWakeAccess": "Windows denied access to wake settings. Check your permissions.",
   "ControllerWakeTimeout": "Windows did not respond in time. Check the devices again.",
   "ControllerWakeUnmatched": "Could not match wake sources to devices. Reconnect the adapter and try again.",
+  "ControllerWakeRetry": "Check again",
   "ControllerWakeChecking": "Checking the devices…",
   "ControllerWakeReady": "Wake is enabled in Windows for {0}. Test it after putting the PC to sleep.",
   "ControllerWakeOff": "You can enable wake for {0}.",

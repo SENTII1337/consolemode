@@ -92,6 +92,11 @@ public static class ControllerWake
     private sealed record Device(string Id, string Name, string Class, string Parent, bool Gamepad)
     {
         internal WakeDeviceKind Kind => Classify(Id, Class, Gamepad);
+        internal bool BluetoothChild => Id.StartsWith("BTH", StringComparison.OrdinalIgnoreCase)
+            || Parent.StartsWith("BTH", StringComparison.OrdinalIgnoreCase);
+        internal bool UnknownTransport => Kind == WakeDeviceKind.Controller
+            && Id.StartsWith(@"HID\", StringComparison.OrdinalIgnoreCase) && !BluetoothChild
+            && !Parent.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase);
     }
 
     private static WakeReport Match(JsonElement wake, Dictionary<string, Device> nodes)
@@ -107,7 +112,7 @@ public static class ControllerWake
             var id = DeviceId(key);
             if (!nodes.TryGetValue(id, out var node) || node.Class.Length == 0) continue;
             matched++;
-            if (node.Kind == WakeDeviceKind.None) continue;
+            if (node.BluetoothChild || node.UnknownTransport || node.Kind == WakeDeviceKind.None) continue;
             if (!ids.Add(id)) return new(WakeState.Unmatched, count, matched);
             devices.Add(new(key, string.IsNullOrWhiteSpace(node.Name) ? id : node.Name, node.Class, enabled.GetBoolean(), node.Gamepad));
         }
@@ -115,8 +120,8 @@ public static class ControllerWake
         // A paired device is a clue to which radio is relevant, never a writable target.
         var linked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var paired = false;
-        foreach (var node in nodes.Values.Where(n => n.Id.StartsWith(@"BTH", StringComparison.OrdinalIgnoreCase)
-            && (n.Gamepad || n.Id.Contains("VID&0002054C_PID&0CE6", StringComparison.OrdinalIgnoreCase)
+        foreach (var node in nodes.Values.Where(n => n.BluetoothChild
+            && (n.Gamepad || n.Kind == WakeDeviceKind.Controller || n.Id.Contains("VID&0002054C_PID&0CE6", StringComparison.OrdinalIgnoreCase)
                 || n.Id.Contains("VID&0002054C_PID&0DF2", StringComparison.OrdinalIgnoreCase))))
         {
             paired = true;
@@ -132,9 +137,9 @@ public static class ControllerWake
         var radio = nodes.Values.FirstOrDefault(n => n.Kind == WakeDeviceKind.Bluetooth && Related(n.Id));
         var state = devices.Count > 0 ? (devices.All(d => d.Armed) ? WakeState.Armed : WakeState.Available)
             : count == 0 ? WakeState.EmptyList
-            : matched < count || paired && linked.Count == 0 ? WakeState.Unmatched
+            : matched < count || paired && linked.Count == 0 || nodes.Values.Any(n => n.UnknownTransport) ? WakeState.Unmatched
             : paired && radio is not null ? WakeState.RadioUnavailable
-            : nodes.Values.Any(n => n.Kind == WakeDeviceKind.Controller) ? WakeState.ControllerUnavailable
+            : nodes.Values.Any(n => !n.BluetoothChild && n.Kind == WakeDeviceKind.Controller) ? WakeState.ControllerUnavailable
             : radio is not null ? WakeState.RadioUnavailable
             : WakeState.Filtered;
         return new(state, count, matched, Relevant(devices), radio?.Name, linked.Count);
@@ -168,7 +173,7 @@ public static class ControllerWake
             $stage = 12
             $parents = @{}
             foreach ($node in $pnp) {
-                if ($node.DeviceID -notlike 'BTH*') { continue }
+                if ($node.DeviceID -notlike 'BTH*' -and $node.DeviceID -notlike 'HID\*') { continue }
                 $property = Invoke-CimMethod -InputObject $node -MethodName GetDeviceProperties -ErrorAction SilentlyContinue -Arguments @{
                     devicePropertyKeys=[string[]]@('DEVPKEY_Device_Parent') }
                 if ($property.ReturnValue -eq 0) { $parents[$node.DeviceID] = $property.deviceProperties[0].Data }
@@ -195,8 +200,10 @@ public static class ControllerWake
             $ErrorActionPreference = 'Stop'
             $id = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{{Encode(device.InstanceName)}}'))
             $pnpId = $id -replace '_\d+$', ''
-            $node = @(Get-CimInstance Win32_PnPEntity -Filter 'Present = TRUE' -Property DeviceID,ConfigManagerErrorCode |
-                Where-Object { $_.DeviceID -eq $pnpId -and $_.ConfigManagerErrorCode -eq 0 })
+            $class = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{{Encode(device.PnpClass)}}'))
+            $node = @(Get-CimInstance Win32_PnPEntity -Filter 'Present = TRUE' -Property DeviceID,PNPClass,Service,ConfigManagerErrorCode |
+                Where-Object { $_.DeviceID -eq $pnpId -and $_.ConfigManagerErrorCode -eq 0 -and
+                    ($_.PNPClass -eq $class -or (!$_.PNPClass -and $_.Service -eq 'BTHUSB' -and $class -eq 'Bluetooth')) })
             $found = @(Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceWakeEnable |
                 Where-Object { $_.InstanceName -eq $id })
             if ($found.Count -ne 1 -or $node.Count -ne 1) { exit {{NotFoundExitCode}} }

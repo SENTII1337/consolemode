@@ -251,6 +251,7 @@
   "ControllerWakeAccess": "Windows odmówił dostępu do ustawień wybudzania. Sprawdź uprawnienia.",
   "ControllerWakeTimeout": "Windows nie odpowiedział na czas. Ponów sprawdzenie urządzeń.",
   "ControllerWakeUnmatched": "Nie udało się powiązać źródeł wybudzania z urządzeniami. Podłącz ponownie adapter i spróbuj jeszcze raz.",
+  "ControllerWakeRetry": "Sprawdź ponownie",
   "ControllerWakeChecking": "Sprawdzanie urządzeń…",
   "ControllerWakeReady": "Wybudzanie włączone w Windows dla {0}. Przetestuj po uśpieniu.",
   "ControllerWakeOff": "Możesz włączyć wybudzanie dla {0}.",

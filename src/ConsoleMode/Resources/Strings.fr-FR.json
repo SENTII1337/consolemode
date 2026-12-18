@@ -251,6 +251,7 @@
   "ControllerWakeAccess": "Windows a refusé l’accès aux paramètres de réveil. Vérifiez vos autorisations.",
   "ControllerWakeTimeout": "Windows n’a pas répondu à temps. Vérifiez à nouveau les appareils.",
   "ControllerWakeUnmatched": "Impossible d’associer les sources de réveil aux appareils. Rebranchez l’adaptateur et réessayez.",
+  "ControllerWakeRetry": "Vérifier à nouveau",
   "ControllerWakeChecking": "Vérification des périphériques…",
   "ControllerWakeReady": "Le réveil par {0} est activé dans Windows. Faites un essai après la mise en veille.",
   "ControllerWakeOff": "Vous pouvez activer le réveil par {0}.",

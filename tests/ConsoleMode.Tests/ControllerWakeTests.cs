@@ -53,6 +53,8 @@ public class ControllerWakeTests
         var device = new WakeDevice(@"USB\VID_045E&PID_02FE\it's_0", "USB", "Net", false);
         var script = ControllerWake.EnableScript(device);
         Assert.Contains(ControllerWake.Encode(device.InstanceName), script);
+        Assert.Contains(ControllerWake.Encode(device.PnpClass), script);
+        Assert.Contains("$_.PNPClass -eq $class", script);
         Assert.DoesNotContain("it's", script);
         Assert.Contains("$_.InstanceName -eq $id", script);
         Assert.Contains("$found.Count -ne 1 -or $node.Count -ne 1", script);
@@ -204,5 +206,35 @@ public class ControllerWakeTests
         var selected = Assert.Single(result.Devices, d => !d.Armed);
         Assert.Equal(@"USB\VID_054C&PID_0CE6\a_0", selected.InstanceName);
         Assert.Equal([selected], ControllerWake.StillOff([selected], result.Devices));
+    }
+
+    [Fact]
+    public void A_bluetooth_hid_collection_and_its_radio_are_not_two_wired_controllers()
+    {
+        const string hid = """{"Id":"HID\\VID_054C&PID_0CE6\\pad","Class":"HIDClass","Parent":"BTHENUM\\device","Gamepad":true}""";
+        const string parent = """{"Id":"BTHENUM\\device","Class":"HIDClass","Parent":"USB\\BT\\1"}""";
+        const string wake = """{"InstanceName":"HID\\VID_054C&PID_0CE6\\pad_0","Enable":false}""";
+        var devices = hid + "," + parent + "," + Radio;
+        var report = Probe(wake, devices);
+        Assert.Equal(1, report.LinkedRadios);
+        Assert.Equal(WakeState.RadioUnavailable, report.State);
+        Assert.Empty(report.Devices);
+        var available = Probe(wake + """,{"InstanceName":"USB\\BT\\1_0","Enable":false}""", devices);
+        Assert.Equal(WakeDeviceKind.Bluetooth, Assert.Single(available.Devices).Kind);
+    }
+
+    [Theory]
+    [InlineData("", WakeState.Unmatched)]
+    [InlineData(@"ROOT\\VIRTUAL\\1", WakeState.Unmatched)]
+    [InlineData(@"BTHENUM\\device", WakeState.Unmatched)]
+    [InlineData(@"USB\\VID_054C&PID_0CE6&MI_03\\1", WakeState.Available)]
+    public void A_hid_pad_requires_usb_ancestry_to_be_a_wired_target(string parent, WakeState expected)
+    {
+        var hid = $$"""{"Id":"HID\\VID_054C&PID_0CE6\\pad","Class":"HIDClass","Parent":"{{parent}}"}""";
+        const string wake = """{"InstanceName":"HID\\VID_054C&PID_0CE6\\pad_0","Enable":false}""";
+        var report = Probe(wake, hid);
+        Assert.Equal(expected, report.State);
+        if (expected == WakeState.Available) Assert.Equal(WakeDeviceKind.Controller, Assert.Single(report.Devices).Kind);
+        else Assert.Empty(report.Devices);
     }
 }

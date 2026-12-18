@@ -251,6 +251,7 @@
   "ControllerWakeAccess": "O Windows negou acesso às opções de ativação. Verifique suas permissões.",
   "ControllerWakeTimeout": "O Windows não respondeu a tempo. Verifique os dispositivos de novo.",
   "ControllerWakeUnmatched": "Não foi possível associar as fontes de ativação aos dispositivos. Reconecte o adaptador e tente de novo.",
+  "ControllerWakeRetry": "Verificar novamente",
   "ControllerWakeChecking": "Verificando os dispositivos…",
   "ControllerWakeReady": "O Windows permite que {0} acorde o PC. Teste após suspender o PC.",
   "ControllerWakeOff": "Você pode ativar o despertar por {0}.",

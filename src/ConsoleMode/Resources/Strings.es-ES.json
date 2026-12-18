@@ -251,6 +251,7 @@
   "ControllerWakeAccess": "Windows denegó el acceso a los ajustes de reactivación. Comprueba los permisos.",
   "ControllerWakeTimeout": "Windows no respondió a tiempo. Vuelve a comprobar los dispositivos.",
   "ControllerWakeUnmatched": "No se pudieron asociar los orígenes de reactivación a los dispositivos. Vuelve a conectar el adaptador e inténtalo de nuevo.",
+  "ControllerWakeRetry": "Volver a comprobar",
   "ControllerWakeChecking": "Comprobando los dispositivos…",
   "ControllerWakeReady": "Windows permite que {0} reactive el PC. Pruébalo tras suspender el equipo.",
   "ControllerWakeOff": "Puedes activar la reactivación con {0}.",

@@ -73,7 +73,7 @@ public partial class MainViewModel
         {
             WakeState.Armed => "ToggleOn",
             WakeState.Available => "ControllerWakeButton",
-            _ => "ControllerWakeUnavailable"
+            _ => "ControllerWakeRetry"
         });
     }
 

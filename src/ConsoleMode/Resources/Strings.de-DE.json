@@ -251,6 +251,7 @@
   "ControllerWakeAccess": "Windows verweigert den Zugriff auf die Einstellungen zum Aufwecken. Prüfe deine Berechtigungen.",
   "ControllerWakeTimeout": "Windows hat nicht rechtzeitig geantwortet. Prüfe die Geräte erneut.",
   "ControllerWakeUnmatched": "Die Reaktivierungsquellen konnten keinen Geräten zugeordnet werden. Schließe den Adapter erneut an und versuche es noch einmal.",
+  "ControllerWakeRetry": "Erneut prüfen",
   "ControllerWakeChecking": "Geräte werden geprüft…",
   "ControllerWakeReady": "Windows erlaubt das Aufwecken durch {0}. Teste es im Energiesparmodus.",
   "ControllerWakeOff": "Du kannst das Aufwecken durch {0} aktivieren.",
