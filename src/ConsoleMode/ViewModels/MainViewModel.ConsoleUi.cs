@@ -165,7 +165,6 @@ public partial class MainViewModel
             case "vrr": VrrEnable = !VrrEnable; break;
             case "lowresource": LowResourceMode = !LowResourceMode; break;
             case "focusmode": FocusModeEnabled = !FocusModeEnabled; break;
-            case "rdr2display": Rdr2DisplaySyncEnabled = !Rdr2DisplaySyncEnabled; break;
             case "hide": SelectedHideStrategy = Next(HideStrategies, SelectedHideStrategy, step); break;
             case "language": SelectedLanguage = Next(LanguageOptions, SelectedLanguage, step); break;
             case "home": ToggleSuggestedShortcut(ShortcutSlot.Home); break;

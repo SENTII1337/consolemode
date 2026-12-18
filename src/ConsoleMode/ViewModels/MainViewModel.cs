@@ -85,7 +85,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _lowResourceMode;
     private GamingResources GamingPolicy => new(LowResourceMode);
     [ObservableProperty] private bool _focusModeEnabled = true;
-    [ObservableProperty] private bool _rdr2DisplaySyncEnabled;
     [ObservableProperty] private MonitorRowViewModel? _selectedMonitor;
     [ObservableProperty] private MonitorRowViewModel? _focusRow;
 
@@ -512,7 +511,6 @@ public partial class MainViewModel : ObservableObject
             VrrEnable = config.VrrEnable;
             LowResourceMode = config.LowResourceMode;
             FocusModeEnabled = config.FocusModeEnabled;
-            Rdr2DisplaySyncEnabled = config.Rdr2DisplaySyncEnabled;
             CheckUpdates = config.CheckUpdates;
             BetaUpdates = config.BetaUpdates;
             LoadShortcuts(config);
@@ -748,7 +746,6 @@ public partial class MainViewModel : ObservableObject
             _ = Engine.Rtss.ChangeOverlayAsync(FpsOverlayStyle, layout, value);
     }
     partial void OnFocusModeEnabledChanged(bool value) => SettingChanged();
-    partial void OnRdr2DisplaySyncEnabledChanged(bool value) => SettingChanged();
     partial void OnSelectedLaunchChanged(ComboOption? value)
     {
         OnCustomAppPicked(value?.Value);
@@ -1260,7 +1257,6 @@ public partial class MainViewModel : ObservableObject
             LowResourceMode = LowResourceMode,
             SessionPowerPlan = _loadedConfig.SessionPowerPlan,
             FocusModeEnabled = FocusModeEnabled,
-            Rdr2DisplaySyncEnabled = Rdr2DisplaySyncEnabled,
             ConsoleTourDone = _loadedConfig.ConsoleTourDone,
             SetupWizardDone = _loadedConfig.SetupWizardDone,
             SessionMenuTourDone = _loadedConfig.SessionMenuTourDone,

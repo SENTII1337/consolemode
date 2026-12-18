@@ -31,22 +31,18 @@ public sealed class Rdr2DisplayService
         }
     }
 
-    public void ValidateForStart()
-    {
-        lock (_gate)
-        {
-            try { Sync.ValidateForStart(); StopTimer(); }
-            catch (Exception ex) { throw ForUser(ex); }
-        }
-    }
-
     public void Prepare(string monitor, SavedDisplayMode? gameOverride)
     {
         lock (_gate)
         {
             try
             {
-                StopTimer();
+                if (Sync.HasBackup)
+                {
+                    AppLog.Write("RDR2: cópia anterior preservada, preparo ignorado");
+                    RequestRestore();
+                    return;
+                }
                 var mode = NativeWindows.GetCurrentDisplayMode(monitor);
                 if (mode is null || mode.Width <= 0 || mode.Height <= 0 || mode.Frequency <= 0)
                     throw new Rdr2SettingsException("Rdr2SettingsInvalid");
@@ -54,15 +50,21 @@ public sealed class Rdr2DisplayService
                     && !DisplayModeMatch.IsSame(gameOverride.Width, gameOverride.Height,
                         gameOverride.Frequency > 0 ? gameOverride.Frequency : mode.Frequency,
                         mode.Width, mode.Height, mode.Frequency))
-                    throw new Rdr2SettingsException("Rdr2ProfileModeConflict");
-                Sync.Prepare(mode.Width, mode.Height, mode.Frequency);
-                AppLog.Write($"RDR2: vídeo preparado em {mode.Width}x{mode.Height}@{mode.Frequency}, janela sem bordas");
+                    AppLog.Write("RDR2: perfil posterior diferente, usando o modo confirmado pelo Windows");
+                if (Sync.Prepare(mode.Width, mode.Height, mode.Frequency))
+                    AppLog.Write($"RDR2: vídeo preparado em {mode.Width}x{mode.Height}@{mode.Frequency}");
+                else AppLog.Write("RDR2: modo já corresponde ao Windows, sem gravação");
             }
-            catch (Exception ex) { throw ForUser(ex); }
+            catch (Exception ex)
+            {
+                var reason = ex is Rdr2SettingsException settings ? settings.MessageKey : ex.GetType().Name;
+                AppLog.Write($"RDR2: preparo ignorado ({reason}), continuando a sessão");
+                if (_sync?.HasBackup == true) RequestRestore();
+            }
         }
     }
 
-    /// <summary>Also called at startup, even when the display journal is gone or the option is now disabled.</summary>
+    /// <summary>Also called at startup, even when the display journal is gone.</summary>
     public void RequestRestore()
     {
         lock (_gate)
@@ -140,10 +142,6 @@ public sealed class Rdr2DisplayService
         _lastError = error;
         AppLog.Write($"RDR2: restauração de vídeo não concluída; cópia mantida ({error})");
     }
-
-    private static Exception ForUser(Exception ex) => new InvalidOperationException(
-        ex is Rdr2SettingsException settings ? LocalizationService.Get(settings.MessageKey)
-            : LocalizationService.Get("Rdr2SettingsFailed", ex.Message), ex);
 
     private static bool IsRunning() => ProcessCatalog.IsRunning("RDR2");
 }

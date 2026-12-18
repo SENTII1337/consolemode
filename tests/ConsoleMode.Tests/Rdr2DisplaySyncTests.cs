@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using ConsoleMode.Services;
@@ -52,13 +53,13 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
         var tv = Rdr2VideoSettings.Apply(original, 3840, 2160, 120);
         Assert.Equal("3840", Value(XDocument.Parse(tv).Root!.Element("video")!, "screenWidth"));
         var preparedVideo = XDocument.Parse(tv).Root!.Element("video")!;
-        Assert.Equal("3840", Value(preparedVideo, "screenWidthWindowed"));
-        Assert.Equal("2160", Value(preparedVideo, "screenHeightWindowed"));
-        Assert.Equal(backup, Rdr2VideoSettings.CaptureVideo(Rdr2VideoSettings.Restore(tv, backup)));
+        Assert.Equal(omitWidth ? null : "3840", Value(preparedVideo, "screenWidthWindowed"));
+        Assert.Equal(omitHeight ? null : "2160", Value(preparedVideo, "screenHeightWindowed"));
+        Assert.Equal(backup, Rdr2VideoSettings.CaptureVideo(Rdr2VideoSettings.Restore(tv, backup, Rdr2VideoSettings.CaptureVideo(tv))));
     }
 
     [Fact]
-    public void Tv_video_changes_size_refresh_and_borderless_without_touching_graphics_or_unknown_fields()
+    public void Tv_video_changes_size_refresh_without_touching_window_mode_graphics_or_unknown_fields()
     {
         var result = Rdr2VideoSettings.Apply(PcSettings, 3840, 2160, 120);
         var before = XDocument.Parse(PcSettings);
@@ -70,19 +71,20 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
         foreach (var field in new[] { "screenHeight", "screenHeightWindowed" }) Assert.Equal("2160", Value(video, field));
         Assert.Equal("120", Value(video, "refreshRateNumerator"));
         Assert.Equal("1", Value(video, "refreshRateDenominator"));
-        Assert.Equal("2", Value(video, "windowed"));
+        Assert.Equal("0", Value(video, "windowed"));
         Assert.Equal("unchanged", Value(video, "futureSetting"));
         Assert.Equal("UTF-8", after.Declaration!.Encoding);
     }
 
     [Fact]
-    public void Restore_replaces_the_whole_original_video_including_cached_indices_but_keeps_new_graphics_changes()
+    public void Restore_preserves_new_video_indices_and_graphics_changes()
     {
         var originalVideo = Rdr2VideoSettings.CaptureVideo(PcSettings);
         var tv = Rdr2VideoSettings.Apply(PcSettings, 3840, 2160, 120)
             .Replace("kSettingLevel_Ultra", "kSettingLevel_High").Replace("resolutionIndex value=\"14\"", "resolutionIndex value=\"27\"");
-        var restored = Rdr2VideoSettings.Restore(tv, originalVideo);
-        Assert.Equal(originalVideo, Rdr2VideoSettings.CaptureVideo(restored));
+        var restored = Rdr2VideoSettings.Restore(tv, originalVideo, Rdr2VideoSettings.CaptureVideo(tv));
+        Assert.Contains("resolutionIndex value=\"27\"", restored);
+        Assert.Contains("screenWidth value=\"1920\"", restored);
         Assert.Contains("kSettingLevel_High", restored);
         Assert.Contains("<dlssQuality value=\"6\"", restored);
     }
@@ -297,6 +299,54 @@ public sealed class Rdr2DisplaySyncTests : IDisposable
         Assert.False(File.Exists(Journal));
     }
 
+    [Fact]
+    public void Matching_mode_never_writes_or_journals_even_with_equivalent_fraction()
+    {
+        var same = PcSettings.Replace("Numerator value=\"240\"", "Numerator value=\"480\"")
+            .Replace("Denominator value=\"1\"", "Denominator value=\"2\"");
+        File.WriteAllText(Settings, same);
+        Create().Prepare(1920, 1080, 240);
+        Assert.Equal(same, File.ReadAllText(Settings));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void Player_edits_in_video_survive_deferred_restore_and_restart()
+    {
+        var sync = Create();
+        sync.Prepare(2560, 1440, 75);
+        _running = true;
+        Assert.False(sync.RequestRestore());
+        var changed = File.ReadAllText(Settings)
+            .Replace("screenWidth value=\"2560\"", "screenWidth value=\"1600\"")
+            .Replace("vSync value=\"0\"", "vSync value=\"1\"")
+            .Replace("Numerator value=\"75\"", "Numerator value=\"60000\"")
+            .Replace("Denominator value=\"1\"", "Denominator value=\"1001\"");
+        File.WriteAllText(Settings, changed);
+        _running = false;
+        Assert.True(Create().TryPendingRestore());
+        Assert.Equal("1", VideoValue("vSync"));
+        Assert.Equal("1600", VideoValue("screenWidth"));
+        Assert.Equal("1080", VideoValue("screenHeight"));
+        Assert.Equal("60000", VideoValue("refreshRateNumerator"));
+        Assert.Equal("1001", VideoValue("refreshRateDenominator"));
+    }
+
+    [Fact]
+    public void Legacy_backup_restores_legacy_fields_only()
+    {
+        var old = JsonSerializer.Serialize(new { version = 1, settingsPath = Settings,
+            originalVideo = Rdr2VideoSettings.CaptureVideo(PcSettings), restoreRequested = true });
+        File.WriteAllText(Journal, old);
+        File.WriteAllText(Settings, Rdr2VideoSettings.Apply(PcSettings, 2560, 1440, 60)
+            .Replace("windowed value=\"0\"", "windowed value=\"2\"")
+            .Replace("vSync value=\"0\"", "vSync value=\"1\""));
+        Assert.True(Create().TryPendingRestore());
+        Assert.Equal("1", VideoValue("vSync"));
+        Assert.Equal("1920", VideoValue("screenWidth"));
+        Assert.Equal("0", VideoValue("windowed"));
+    }
+
     private string? VideoValue(string name) => Value(XDocument.Load(Settings).Root!.Element("video")!, name);
-    private static string? Value(XElement video, string field) => (string?)video.Element(field)!.Attribute("value");
+    private static string? Value(XElement video, string field) => (string?)video.Element(field)?.Attribute("value");
 }

@@ -49,9 +49,6 @@ public sealed class AppConfig
     public string? SessionPowerPlan { get; set; }
     /// <summary>Quiet Windows notifications during the prepared game session, then restore the previous profile.</summary>
     public bool FocusModeEnabled { get; set; } = true;
-    /// <summary>Adapt RDR2's video settings to the game display and restore its PC settings afterwards.</summary>
-    public bool Rdr2DisplaySyncEnabled { get; set; }
-
     /// <summary>"auto" | "xbox" | "playstation": which controller symbols to show in the console UI.</summary>
     public string ControllerLayout { get; set; } = "auto";
 

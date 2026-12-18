@@ -31,7 +31,7 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
         }
     }
 
-    public void Prepare(int width, int height, int frequency)
+    public bool Prepare(int width, int height, int frequency)
     {
         lock (_gate)
         {
@@ -39,15 +39,21 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
             // Do not replace the only copy of the PC configuration, including on duplicate starts.
             if (File.Exists(_journalPath)) throw new Rdr2SettingsException("Rdr2SettingsInvalid");
             var current = ReadSettings();
-            var original = Rdr2VideoSettings.CaptureVideo(current);
             var prepared = Rdr2VideoSettings.Apply(current, width, height, frequency);
+            if (prepared == current) return false;
             RequireStopped();
-            var backup = new VideoBackup { SettingsPath = _settingsPath, OriginalVideo = original };
+            var backup = new VideoBackup
+            {
+                Version = 2,
+                SettingsPath = _settingsPath,
+                OriginalVideo = Rdr2VideoSettings.CaptureVideo(current),
+                AppliedVideo = Rdr2VideoSettings.CaptureVideo(prepared)
+            };
             WriteBackup(backup, overwrite: false); // durable before touching the game's configuration
             try
             {
-                RequireStopped();
-                RecoveryFile.WriteText(_settingsPath, prepared, RecoveryFile.JournalBytes);
+                WriteIfUnchanged(current, prepared);
+                return true;
             }
             catch
             {
@@ -89,11 +95,24 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
     private bool RestoreCore(VideoBackup backup)
     {
         if (isGameRunning()) return false;
-        var restored = Rdr2VideoSettings.Restore(ReadSettings(), backup.OriginalVideo);
+        var current = ReadSettings();
+        var restored = Rdr2VideoSettings.Restore(current, backup.OriginalVideo, backup.AppliedVideo);
         if (isGameRunning()) return false;
-        RecoveryFile.WriteText(_settingsPath, restored, RecoveryFile.JournalBytes);
+        if (restored != current) WriteIfUnchanged(current, restored);
         File.Delete(_journalPath); // a failed write/deletion always leaves a retryable backup
         return true;
+    }
+
+    // Refuse to create a missing file or overwrite a concurrent save. Permit atomic replacement.
+    private void WriteIfUnchanged(string expected, string replacement)
+    {
+        using var stream = File.Open(_settingsPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        if (RecoveryFile.ReadText(stream, RecoveryFile.JournalBytes) != expected)
+            throw new Rdr2SettingsException("Rdr2SettingsChanged");
+        RequireStopped();
+        var bytes = System.Text.Encoding.UTF8.GetBytes(replacement);
+        if (bytes.Length > RecoveryFile.JournalBytes) throw new RecoveryFile.TooLargeException();
+        AtomicFile.Write(_settingsPath, target => target.Write(bytes), requireExisting: true);
     }
 
     private string ReadSettings()
@@ -118,11 +137,14 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
         try
         {
             var backup = JsonSerializer.Deserialize<VideoBackup>(ReadVideoFile(_journalPath), Options);
-            if (backup is null || backup.Version != 1 || string.IsNullOrWhiteSpace(backup.OriginalVideo)
+            if (backup is null || backup.Version is not (1 or 2) || string.IsNullOrWhiteSpace(backup.OriginalVideo)
                 || !string.Equals(Path.GetFullPath(backup.SettingsPath), _settingsPath, StringComparison.OrdinalIgnoreCase))
                 throw new Rdr2SettingsException("Rdr2SettingsInvalid");
             // A malformed or unrelated journal must never become a write to another file.
             Rdr2VideoSettings.ValidateVideoBackup(backup.OriginalVideo);
+            if (backup.Version == 2)
+                Rdr2VideoSettings.ValidateVideoBackup(backup.AppliedVideo ?? throw new Rdr2SettingsException("Rdr2SettingsInvalid"));
+            else backup.AppliedVideo = null;
             return backup;
         }
         catch (JsonException ex) { throw new Rdr2SettingsException("Rdr2SettingsInvalid", ex); }
@@ -134,7 +156,8 @@ public sealed class Rdr2DisplaySync(string settingsPath, string journalPath, Fun
 
     private sealed class VideoBackup
     {
-        public int Version { get; set; } = 1;
+        public int Version { get; set; }
+        public string? AppliedVideo { get; set; }
         public string SettingsPath { get; set; } = "";
         public string OriginalVideo { get; set; } = "";
         public bool RestoreRequested { get; set; }

@@ -45,37 +45,6 @@ public sealed partial class ConsoleHomeView : UserControl
         _ => Root
     };
 
-    private async void OnSetupCheckClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel.ActiveDialog is not null || ViewModel.IsStarting || ViewModel.IsRestoring || XamlRoot is null) return;
-        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 18, IsTextSelectionEnabled = true };
-        var progress = new ProgressRing { IsActive = true, Width = 32, Height = 32 };
-        var body = new StackPanel { Spacing = 16, MinWidth = 300 };
-        body.Children.Add(progress);
-        body.Children.Add(text);
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = LocalizationService.Get("SetupCheckTitle"),
-            CloseButtonText = LocalizationService.Get("Back"),
-            RequestedTheme = ElementTheme.Dark,
-            Content = new ScrollViewer { Content = body, MaxHeight = 440 }
-        };
-        dialog.Opened += async (_, _) =>
-        {
-            try { text.Text = await ViewModel.CheckSetupAsync(); }
-            catch (Exception ex)
-            {
-                AppLog.Write($"Configuração: verificação falhou ({ex.GetType().Name})");
-                text.Text = LocalizationService.Get("SetupCheckFailed");
-            }
-            finally { progress.IsActive = false; progress.Visibility = Visibility.Collapsed; }
-        };
-        try { await ViewModel.ShowDialogAsync(dialog); }
-        catch (Exception ex) { AppLog.Write($"Configuração: diálogo indisponível ({ex.GetType().Name})"); }
-        finally { if (_windowActive && _navigator?.CanFocus(SetupCheckButton) == true) SetupCheckButton.Focus(FocusState.Keyboard); }
-    }
-
     private GamepadNavigator? _navigator;
     private bool _windowActive;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _clock;

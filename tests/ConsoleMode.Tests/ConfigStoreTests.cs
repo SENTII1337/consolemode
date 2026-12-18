@@ -13,6 +13,22 @@ public sealed class ConfigStoreTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Legacy_rdr2_switch_is_ignored_without_losing_other_preferences(bool enabled)
+    {
+        File.WriteAllText(PathName, JsonSerializer.Serialize(new { rdr2DisplaySyncEnabled = enabled,
+            appLanguage = "pl-PL", menuShortcut = 0x4020 }));
+        var store = Open();
+        var read = store.Read(2);
+        Assert.False(read.RequiresReview);
+        Assert.Equal("pl-PL", read.Settings.AppLanguage);
+        Assert.Equal(0x4020, read.Settings.MenuShortcut);
+        store.Save(read.Settings);
+        Assert.DoesNotContain("rdr2DisplaySyncEnabled", File.ReadAllText(PathName));
+    }
+
     [Fact]
     public void Missing_settings_are_initialized_once_and_existing_files_can_migrate()
     {

@@ -14,22 +14,58 @@ public static class Rdr2VideoSettings
         if (width <= 0 || height <= 0 || frequency <= 0) throw Invalid();
         var document = Parse(xml);
         var video = ReadVideo(document);
-        Set(video, "screenWidth", width);
-        Set(video, "screenHeight", height);
-        Set(video, "screenWidthWindowed", width);
-        Set(video, "screenHeightWindowed", height);
-        Set(video, "refreshRateNumerator", frequency);
-        Set(video, "refreshRateDenominator", 1);
-        Set(video, "windowed", 2); // RDR2: borderless, using the prepared desktop's output mode.
-        return Serialize(document);
+        var changed = Set(video, "screenWidth", width) | Set(video, "screenHeight", height);
+        // Some installations have no windowed fields. Don't invent them or change the window mode.
+        changed |= Set(video, "screenWidthWindowed", width) | Set(video, "screenHeightWindowed", height);
+        if (Number(video, Numerator) != (long)frequency * Number(video, Denominator))
+        {
+            Set(video, Numerator, frequency);
+            Set(video, Denominator, 1);
+            changed = true;
+        }
+        return changed ? Serialize(document) : xml;
     }
 
-    public static string Restore(string currentXml, string originalVideo)
+    private const string Numerator = "refreshRateNumerator";
+    private const string Denominator = "refreshRateDenominator";
+    private static readonly string[] Dimensions =
+        ["screenWidth", "screenHeight", "screenWidthWindowed", "screenHeightWindowed"];
+
+    public static string Restore(string currentXml, string originalVideo, string? appliedVideo = null)
     {
         var document = Parse(currentXml);
         var current = ReadVideo(document);
-        current.ReplaceWith(ParseVideo(originalVideo));
-        return Serialize(document);
+        var original = ParseVideo(originalVideo);
+        var applied = appliedVideo is null ? null : ParseVideo(appliedVideo);
+        // Version 1 recorded only the original. It always forced borderless, a single size
+        // and integer Hz. Do not roll back an unrecognizable or subsequently edited layout.
+        var legacy = applied is null;
+        if (legacy && (Number(current, "windowed") != 2 || Number(current, Denominator) != 1
+            || Number(current, "screenWidthWindowed") != Number(current, "screenWidth")
+            || Number(current, "screenHeightWindowed") != Number(current, "screenHeight")))
+            return currentXml;
+
+        bool StillOurs(string field) => legacy || Number(current, field) == Number(applied!, field);
+        bool RestoreField(string field)
+        {
+            var before = Number(original, field);
+            if (!StillOurs(field) || before == Number(current, field)) return false;
+            if (before is { } value) return Set(current, field, value);
+            if (!legacy) return false;
+            current.Element(field)?.Remove(); // v1 inserted missing windowed dimensions
+            return true;
+        }
+
+        bool changed = false;
+        foreach (var field in Dimensions) changed |= RestoreField(field);
+        // Never mix the numerator the game chose with an old denominator (or vice versa).
+        if (StillOurs(Numerator) && StillOurs(Denominator))
+        {
+            changed |= RestoreField(Numerator);
+            changed |= RestoreField(Denominator);
+        }
+        if (legacy) changed |= RestoreField("windowed");
+        return changed ? Serialize(document) : currentXml;
     }
 
     public static void ValidateVideoBackup(string originalVideo) => _ = ParseVideo(originalVideo);
@@ -80,21 +116,19 @@ public static class Rdr2VideoSettings
         }
     }
 
-    private static void Set(XElement video, string name, int value)
+    private static int? Number(XElement video, string field) => (int?)video.Element(field)?.Attribute("value");
+
+    private static bool Set(XElement video, string name, int value)
     {
-        var element = video.Element(name);
-        if (element is null)
-        {
-            element = new XElement(name);
-            video.Add(element);
-        }
+        if (video.Element(name) is not { } element || Number(video, name) == value) return false;
         element.SetAttributeValue("value", value.ToString(CultureInfo.InvariantCulture));
+        return true;
     }
 
     private static XmlReaderSettings ReaderSettings() => new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
 
     private static string Serialize(XDocument document) =>
-        (document.Declaration is { } declaration ? declaration + Environment.NewLine : "")
+        (document.Declaration is { } declaration ? declaration.ToString() : "")
         + document.ToString(SaveOptions.DisableFormatting);
 
     private static Rdr2SettingsException Invalid(Exception? inner = null) => new("Rdr2SettingsInvalid", inner);

@@ -11,7 +11,7 @@ internal static class AtomicFile
         Write(path, stream => stream.Write(Encoding.UTF8.GetBytes(text)), flushToDisk, backupPath, overwrite);
 
     internal static void Write(string path, Action<Stream> write, bool flushToDisk = true,
-        string? backupPath = null, bool overwrite = true)
+        string? backupPath = null, bool overwrite = true, bool requireExisting = false)
     {
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         var created = false;
@@ -24,7 +24,7 @@ internal static class AtomicFile
                 if (flushToDisk) stream.Flush(flushToDisk: true);
             }
 
-            if (overwrite && backupPath is not null && File.Exists(path))
+            if (requireExisting || overwrite && backupPath is not null && File.Exists(path))
                 File.Replace(temp, path, backupPath);
             else
                 File.Move(temp, path, overwrite);

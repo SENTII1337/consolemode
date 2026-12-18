@@ -137,6 +137,10 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
     private AppConfig Parse(string json)
     {
         var config = JsonSerializer.Deserialize<AppConfig>(json, options) ?? throw new JsonException();
+        // Former opt-in is obsolete. All unrelated extension keys must still round-trip.
+        if (config.OtherSettings is { } extra)
+            foreach (var key in extra.Keys.Where(k => k.Equals("rdr2DisplaySyncEnabled", StringComparison.OrdinalIgnoreCase)).ToArray())
+                extra.Remove(key);
         config.FocusMonitor ??= "";
         config.HideMonitors ??= [];
         config.HideMonitors.RemoveAll(string.IsNullOrWhiteSpace);

@@ -92,7 +92,6 @@ public sealed partial class ConsoleEngine
             throw new InvalidOperationException(LocalizationService.Get("DesktopRestorePending", LocalizationService.Get("RestoreSetup")));
         // Before anything changes on screen: a custom app that can't be launched blocks the start.
         CustomApp.RequireAvailable(config);
-        if (config.Rdr2DisplaySyncEnabled) Rdr2.ValidateForStart();
         // Even a failed pairing can make the TV appear as an active display.
         // Take the backup before any command that can wake the HDMI sink.
         var desktop = Monitors.SaveBackup();
@@ -316,8 +315,9 @@ public sealed partial class ConsoleEngine
         config = FollowFocusRename(saved, config, ready.Screens);
         if (mode is not null && !GameDisplayMode.Matches(ready.Monitor, mode))
             throw MonitorService.ModeUnavailable(mode);
-        if (config.Rdr2DisplaySyncEnabled)
-            Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
+        // Big Picture may launch RDR2 later, without a game selection in Console Mode.
+        token.ThrowIfCancellationRequested();
+        Rdr2.Prepare(config.FocusMonitor, GameProfiles.Find(config.GameProfiles, 1174180)?.Mode);
 
         token.ThrowIfCancellationRequested();
         if (State.NativeMenuSession)
