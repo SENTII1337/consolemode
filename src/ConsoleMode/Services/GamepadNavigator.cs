@@ -73,6 +73,7 @@ public sealed class GamepadNavigator : IDisposable
         _input.Pressed += OnPressed;
     }
 
+    internal bool WaitForNeutral { set => _input.WaitForNeutral = value; }
     public bool IsRunning => _input.IsRunning;
 
     public void Start() => _input.Start();

@@ -122,8 +122,10 @@ public sealed class ShortcutPicker : StackPanel
         _clear.Content = LocalizationService.Get("ShortcutClear");
         _clear.Visibility = isSet && _capture is null ? Visibility.Visible : Visibility.Collapsed;
         _value.Opacity = isSet || _capture is not null ? 1 : 0.6;
-        _captureHint.Text = LocalizationService.Get("ShortcutCaptureHint", _vm.HintBack);
-        _captureHint.Visibility = _capture is null ? Visibility.Collapsed : Visibility.Visible;
+        var guide = (_vm.GetShortcut(_slot) & ControllerShortcuts.Guide) != 0;
+        _captureHint.Text = _capture is not null ? LocalizationService.Get("ShortcutCaptureHint", _vm.HintBack)
+            : guide ? LocalizationService.Get("HomeButtonSteamHint") : "";
+        _captureHint.Visibility = _capture is not null || guide ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void StartCapture()
@@ -169,6 +171,9 @@ public sealed class ShortcutPicker : StackPanel
         // Combinations containing B still reach TrySetShortcut unchanged.
         if (mask == ControllerShortcuts.B) return;
         var error = _vm.TrySetShortcut(_slot, mask);
+        if (ShortcutDiagnostics.Enabled)
+            AppLog.Write($"Controle: captura {_slot}, máscara=0x{mask:X4}, " +
+                (error is null ? "aceita" : ControllerShortcuts.IsAcceptable(mask) ? "conflito" : "inválida"));
         _error.Text = error ?? "";
         _error.Visibility = error is null ? Visibility.Collapsed : Visibility.Visible;
     }

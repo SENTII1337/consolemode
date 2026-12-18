@@ -31,7 +31,7 @@ public class ControllerShortcutsTests
         devices.ToDictionary(device => device.Id, device => device.Buttons, StringComparer.OrdinalIgnoreCase);
 
     [Fact]
-    public void A_new_config_has_no_shortcut_set_and_no_setup_done()
+    public void Legacy_json_has_no_menu_shortcut_or_onboarding_marker()
     {
         var config = JsonSerializer.Deserialize<AppConfig>("{}")!;
         Assert.Equal(0, config.HomeShortcut);
@@ -48,6 +48,16 @@ public class ControllerShortcutsTests
         Assert.Equal(0, config.HomeShortcut);
         Assert.False(config.ShortcutsOnboardingDone);
     }
+
+    [Theory]
+    [InlineData(0, false, false, true)]
+    [InlineData(0, true, false, false)]
+    [InlineData(0, false, true, false)]
+    [InlineData(0x8020, false, false, false)]
+    [InlineData(0x4020, false, false, false)]
+    public void Legacy_offer_respects_prior_decisions_custom_assignments_and_unreadable_profiles(
+        int saved, bool offered, bool review, bool expected) =>
+        Assert.Equal(expected, ControllerShortcuts.OfferMenu(saved, offered, review));
 
     [Fact]
     public void Suggested_shortcuts_are_valid_and_do_not_collide()
@@ -209,5 +219,46 @@ public class ControllerShortcutsTests
         Assert.True(ControllerShortcuts.IsHeldOnAnyDevice(
             ControllerShortcuts.Back | ControllerShortcuts.Y,
             [ControllerShortcuts.Back, ControllerShortcuts.Back | ControllerShortcuts.Y]));
+    }
+
+    [Theory]
+    [InlineData(0x8000, 0x8020)]
+    [InlineData(0x4000, 0x4020)]
+    [InlineData(0x0010, 0x0030)]
+    public void A_partial_virtual_pad_cannot_hide_a_complete_native_chord(int partial, int complete)
+    {
+        var capture = new ShortcutCapture();
+        capture.Feed(Devices(("xinput:0", 0), ("sony:a", 0)));
+        capture.Feed(Devices(("xinput:0", (ushort)partial), ("sony:a", 0)));
+        capture.Feed(Devices(("xinput:0", (ushort)partial), ("sony:a", (ushort)complete)));
+        Assert.Equal((ushort)complete, capture.CurrentHeld);
+        Assert.Equal((ushort)complete, capture.Feed(Devices(("xinput:0", 0), ("sony:a", 0))));
+    }
+
+    [Fact]
+    public void The_diagnostic_keeps_create_evidence_per_source_until_disconnect()
+    {
+        var test = new ShortcutObservations();
+        Assert.True(test.Observe("sony:pad-a", ControllerShortcuts.Back));
+        Assert.False(test.Observe("xinput:0", ControllerShortcuts.Y));
+        Assert.False(test.Observe("sony:pad-b", ControllerShortcuts.Start));
+        test.EndSample();
+        Assert.True(test.Observe("sony:pad-a", 0));
+        Assert.False(test.Observe("xinput:0", 0));
+        test.EndSample();
+        Assert.True(test.Observe("xinput:0", ControllerShortcuts.Back));
+        test.EndSample();
+        Assert.False(test.Observe("sony:pad-a", 0));
+        Assert.True(test.Observe("xinput:0", 0));
+    }
+
+    [Fact]
+    public void Source_names_only_expose_a_slot_or_a_session_local_alias()
+    {
+        const string path = @"\\?\hid#vid_054c&pid_0ce6#private-device-instance";
+        Assert.Equal("XInput 1", ShortcutDiagnostics.Source("xinput:0"));
+        Assert.Equal(ShortcutDiagnostics.Source(path), ShortcutDiagnostics.Source("sony:" + path));
+        Assert.Matches(@"^HID #[0-9A-F]{8}$", ShortcutDiagnostics.Source(path));
+        Assert.Equal("0x8020 · Create + △", ShortcutDiagnostics.Bits(0x8021, true));
     }
 }

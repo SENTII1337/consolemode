@@ -77,7 +77,7 @@ public sealed class AppConfig
 
     /// <summary>
     /// Controller shortcuts the user picked, as XInput button bits (see ControllerShortcuts);
-    /// 0 = not set, which is how every install starts: nothing fires until they choose.
+    /// 0 = not set. Only ConfigStore initializes the menu on a real first run.
     /// Home: from the tray, enters console mode. Menu: in a session, opens the menu over the
     /// game. Exit: in a session, goes back to the PC.
     /// </summary>
@@ -85,6 +85,8 @@ public sealed class AppConfig
     /// <summary>"start" preserves the original Home shortcut; "show" opens the Console Mode menu.</summary>
     public string HomeShortcutAction { get; set; } = "start";
     public int MenuShortcut { get; set; }
+    /// <summary>Separate from the tour: older profiles persisted both skipped and disabled as zero.</summary>
+    public bool MenuShortcutOffered { get; set; }
     public int ExitShortcut { get; set; }
     /// <summary>
     /// Opens Windows' Task View (Win + Tab), driven with the controller; 0 = turned off. Set from the start to

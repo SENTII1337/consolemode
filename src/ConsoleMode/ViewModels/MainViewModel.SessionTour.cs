@@ -68,7 +68,7 @@ public partial class MainViewModel
             _sessionTourOnOpen = false;
             StartSessionTour(invite: false);
         }
-        else if (!_loadedConfig.SessionMenuTourDone) StartSessionTour(invite: true);
+        else if (!ShortcutMenuRoot && !_loadedConfig.SessionMenuTourDone) StartSessionTour(invite: true);
     }
 
     /// <summary>Y in the menu, or Settings with the menu already open: the tour straight away, no invite.</summary>

@@ -39,6 +39,7 @@ public partial class MainViewModel
         if (Activity.Diagnostics == _controllerTestReading) return;
         if (!Activity.Diagnostics)
         {
+            ShortcutDiagnostics.Testing = false;
             _controllerTestTimer?.Stop();
             _diagnosticReader = null;
             _controllerTestReading = false;
@@ -46,6 +47,7 @@ public partial class MainViewModel
             SonyHidReader.Release();
             return;
         }
+        ShortcutDiagnostics.Testing = true;
         _controllerTestReading = true;
         _diagnosticReader = new();
         _lastInput = 0;
@@ -74,7 +76,7 @@ public partial class MainViewModel
             : string.Join(Environment.NewLine, _shortcutIssues.Select(issue => issue.Conflict is { } other
                 ? LocalizationService.Get("ControllerShortcutConflict", ShortcutName(issue.Slot), ShortcutName(other))
                 : LocalizationService.Get("ControllerShortcutInvalid", ShortcutName(issue.Slot))));
-        return $"{LocalizationService.Get("ControllerTestPaused")}  {status}";
+        return $"{LocalizationService.Get("ControllerTestPaused")}  {status}  {MenuHoldText}";
     }
 
     /// <summary>The live sample, with what the pads' HID collections declare and the usages pressed right now.</summary>
@@ -82,12 +84,16 @@ public partial class MainViewModel
     {
         if (_diagnosticReader is null) return "";
         var sample = _diagnosticReader.Read(out var active);
-        var sony = SonyHidReader.Held;
-        if (sony != 0)
+        foreach (var (path, report) in SonyHidReader.ReadReports())
         {
-            if (active.Length == 0) active = "Sony HID";
-            sample += $"{Environment.NewLine}Sony HID · 0x{sony:X4}";
+            var source = ShortcutDiagnostics.Source(path);
+            if (report.Buttons != 0 && active.Length == 0) active = source;
+            sample += $"{Environment.NewLine}Sony {source} · 0x{report.Id:X2} · {report.Bytes}/{report.Descriptor} B · "
+                + (report.Valid ? ShortcutDiagnostics.Bits(report.Buttons, true) + " · "
+                    + _diagnosticReader.Shortcuts.Describe(path, report.Buttons, true)
+                    : LocalizationService.Get("ControllerReportInvalid"));
         }
+        _diagnosticReader.Shortcuts.EndSample();
         if (active.Length > 0)
         {
             _lastInput = Environment.TickCount64;

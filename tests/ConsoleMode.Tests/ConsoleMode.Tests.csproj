@@ -102,6 +102,7 @@
     <Compile Include="../../src/ConsoleMode/Services/DisplayModeOptions.cs" Link="DisplayModeOptions.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMapping.cs" Link="ControllerMapping.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerShortcuts.cs" Link="ControllerShortcuts.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/ShortcutDiagnostics.cs" Link="ShortcutDiagnostics.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ShortcutHolds.cs" Link="ShortcutHolds.cs" />
     <Compile Include="../../src/ConsoleMode/Native/HidInventory.cs" Link="HidInventory.cs" />
     <Compile Include="../../src/ConsoleMode/Native/HidButtonState.cs" Link="HidButtonState.cs" />

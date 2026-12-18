@@ -291,4 +291,19 @@ public sealed class ConfigStoreTests : IDisposable
         Assert.Equal("unrelated", File.ReadAllText(PathName + ".tmp"));
         Assert.Equal(2, Directory.GetFiles(_dir).Length);
     }
+
+    [Fact]
+    public void Only_a_real_first_run_sets_the_session_only_menu_shortcut()
+    {
+        var config = Open().Read(2).Settings;
+        Assert.Equal(0x8020, config.MenuShortcut);
+        Assert.False(config.MenuOutsideSession);
+        Assert.Equal(0, config.HomeShortcut);
+        File.WriteAllText(PathName, "{}");
+        var old = Open().Read(2).Settings;
+        Assert.Equal(0, old.MenuShortcut);
+        Assert.True(old.MenuOutsideSession);
+        File.WriteAllText(PathName, "broken");
+        Assert.Equal(0, Open().Read(2).Settings.MenuShortcut);
+    }
 }

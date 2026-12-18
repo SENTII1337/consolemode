@@ -266,4 +266,39 @@ public class ControllerMappingTests
     [InlineData(0xFF00, 0x01, "page 0xFF00 usage 0x01")]
     public void Usages_have_readable_names(ushort page, ushort id, string name) =>
         Assert.Equal(name, ControllerMapping.DescribeUsage(page, id));
+
+    // Sony simple and common packets, checked against SDL_hidapi_ps5.c. Offsets include the report ID.
+    [Theory]
+    [InlineData(0x01, 64, 64, 8, 1)]
+    [InlineData(0x01, 10, 78, 5, 1)]
+    [InlineData(0x01, 78, 78, 5, 1)]
+    [InlineData(0x01, 78, 0, 5, 1)]
+    [InlineData(0x31, 78, 78, 9, 2)]
+    public void DualSense_create_options_ps_and_touchpad_are_distinct(int id, int length, int descriptor, int face, int stick)
+    {
+        var report = NeutralReport(id, length, face, stick);
+        ushort Buttons() => ControllerMapping.SonyButtons(report, true, descriptor);
+        report[face + 1] = 0x10;
+        Assert.Equal(0x0020, Buttons());
+        report[face] |= 0x80;
+        Assert.Equal(0x8020, Buttons());
+        report[face] = 0x08;
+        report[face + 1] = 0x20;
+        Assert.Equal(0x0010, Buttons());
+        report[face + 1] = 0;
+        report[face + 2] = 0x01;
+        Assert.Equal(0x0400, Buttons());
+        report[face + 2] = 0x02;
+        Assert.Equal(0, Buttons());
+    }
+
+    [Fact]
+    public void Truncated_usb_must_not_be_misread_as_simple_bluetooth()
+    {
+        var shortUsb = NeutralReport(1, 10, 5, 1);
+        shortUsb[6] = 0x10;
+        Assert.Equal(0, ControllerMapping.SonyButtons(shortUsb, true, 64));
+        for (int length = 0; length < 12; length++)
+            Assert.Equal(0, ControllerMapping.SonyButtons(Enumerable.Repeat((byte)0x31, length).ToArray(), true, 78));
+    }
 }

@@ -77,6 +77,7 @@ public sealed class ControllerInput : IDisposable
     /// primed, so a button held while inactive doesn't fire on the way back.
     /// </summary>
     public Func<bool>? IsActive { get; set; }
+    internal bool WaitForNeutral { get; set; }
 
     public ControllerInput(DispatcherQueue dispatcher)
     {
@@ -192,6 +193,17 @@ public sealed class ControllerInput : IDisposable
             return;
         }
 
+        if (WaitForNeutral)
+        {
+            // Swallow the opening gesture, including a partial virtual mirror. An unrelated
+            // stick or D-pad held in the game must not lock the entire panel.
+            if (held[(int)ControllerAction.Confirm] || held[(int)ControllerAction.Back]
+                || held[(int)ControllerAction.Menu] || held[(int)ControllerAction.Alt]
+                || held[(int)ControllerAction.Option]) return;
+            WaitForNeutral = false;
+            _primed = false;
+        }
+
         // A diagonal on the D-pad or stick moves vertically, the common case in these lists.
         if (held[(int)ControllerAction.Up] || held[(int)ControllerAction.Down])
             held[(int)ControllerAction.Left] = held[(int)ControllerAction.Right] = false;
@@ -275,7 +287,8 @@ public sealed class ControllerInput : IDisposable
                     || Math.Abs((int)state.Gamepad.sThumbLX) > StickThreshold || Math.Abs((int)state.Gamepad.sThumbLY) > StickThreshold)
                     workspace.Active.Add($"XInput {i + 1}");
                 var guide = (withGuide & ControllerHoldWatcher.GuideButton) != 0 ? " (Guide)" : "";
-                diag.AppendLine($"XInput {i + 1} · 0x{withGuide:X4}{guide} LX={state.Gamepad.sThumbLX} LY={state.Gamepad.sThumbLY}");
+                var observed = workspace.Shortcuts!.Describe($"xinput:{i}", withGuide, false);
+                diag.AppendLine($"XInput {i + 1} · {ShortcutDiagnostics.Bits(withGuide, false)}{guide} · {observed} · LX={state.Gamepad.sThumbLX} LY={state.Gamepad.sThumbLY}");
             }
         }
         workspace.NewDevice |= (connected & ~workspace.XInput) != 0;
@@ -333,6 +346,7 @@ public sealed class ControllerInput : IDisposable
     private sealed class SampleWorkspace
     {
         public int XInput, Gamepads;
+        public ShortcutObservations? Shortcuts { get; init; }
         public bool NewDevice;
         public HashSet<string> Active { get; } = [];
         public HashSet<Gamepad> InvalidGamepads { get; } = [];
@@ -569,7 +583,8 @@ public sealed class ControllerInput : IDisposable
     {
         private readonly bool[] _held = new bool[AllActions.Length];
         private readonly StringBuilder _diag = new();
-        private readonly SampleWorkspace _workspace = new();
+        private readonly SampleWorkspace _workspace = new() { Shortcuts = new() };
+        internal ShortcutObservations Shortcuts => _workspace.Shortcuts!;
 
         internal string Read(out string active)
         {

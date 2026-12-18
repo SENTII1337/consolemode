@@ -102,16 +102,51 @@ public partial class MainViewModel
     /// <summary>Select + Y, the tray, or consolemode://menu.</summary>
     public void ToggleSessionMenu() => _ = ToggleSessionMenuAsync();
 
-    internal async Task ToggleSessionMenuAsync()
+    internal bool ShortcutMenuRoot { get; private set; }
+
+    internal async Task ToggleSessionMenuAsync(bool fromShortcut = false)
     {
-        if (_confirmingDisplay) return;
-        if (IsSessionMenuOpen) { CloseSessionMenu(); return; }
-        if (!CanOpenSessionMenu) return;
+        if (_confirmingDisplay)
+        {
+            if (ShortcutDiagnostics.Enabled) AppLog.Write("Menu da sessão: confirmação de tela em andamento");
+            return;
+        }
+        if (IsSessionMenuOpen)
+        {
+            if (IsSessionMenuBusy)
+            {
+                if (ShortcutDiagnostics.Enabled) AppLog.Write("Menu da sessão: alteração em andamento");
+                return;
+            }
+            if (!IsSessionMenuPreview && !GameResumeService.SteamOverlayInFront()) DismissToGame();
+            else CloseSessionMenu();
+            return;
+        }
+        if (!CanOpenSessionMenu)
+        {
+            if (ShortcutDiagnostics.Enabled) AppLog.Write("Menu da sessão: indisponível no contexto atual");
+            return;
+        }
         var preview = !IsConsoleActive;
+        var quick = fromShortcut && !preview;
+        if (quick && GameResumeService.SteamOverlayInFront())
+        {
+            AppLog.Write("Menu da sessão: sobreposição do Steam em primeiro plano");
+            return;
+        }
         var id = RequestedMenuDisplayId;
         var target = await LookupMenuTargetAsync(id, preview, home: false);
-        if (target is null || !CanOpenSessionMenu || preview == IsConsoleActive || id != RequestedMenuDisplayId) return;
-        TryShowSessionMenu(target, preview);
+        if (target is null || !CanOpenSessionMenu || preview == IsConsoleActive || id != RequestedMenuDisplayId)
+        {
+            if (ShortcutDiagnostics.Enabled) AppLog.Write("Menu da sessão: pedido cancelado ou contexto alterado");
+            return;
+        }
+        if (quick && GameResumeService.SteamOverlayInFront())
+        {
+            AppLog.Write("Menu da sessão: o Steam assumiu o primeiro plano durante a consulta");
+            return;
+        }
+        TryShowSessionMenu(target, preview, quick);
     }
 
     private Task<SessionMenuTarget?> LookupMenuTargetAsync(string id, bool preview, bool home)
@@ -123,11 +158,11 @@ public partial class MainViewModel
         return home ? _menuLookup.ShowHomeAsync(Read, timeout, Report) : _menuLookup.ToggleAsync(Read, timeout, Report);
     }
 
-    private void TryShowSessionMenu(SessionMenuTarget target, bool preview)
+    private void TryShowSessionMenu(SessionMenuTarget target, bool preview, bool quick = false)
     {
         try
         {
-            ShowSessionMenu(target, preview);
+            ShowSessionMenu(target, preview, quick);
         }
         catch (Exception ex)
         {
@@ -148,6 +183,7 @@ public partial class MainViewModel
         _menuBounds = null;
         _menuMonitorId = "";
         IsSessionMenuOpen = false;
+        ShortcutMenuRoot = false;
         IsQuickMenu = false;
         _menuHasHdr = false;
         IsSessionPickerOpen = false;
@@ -169,10 +205,12 @@ public partial class MainViewModel
         _sessionHost = null;
     }
 
-    private void ShowSessionMenu(SessionMenuTarget target, bool preview)
+    private void ShowSessionMenu(SessionMenuTarget target, bool preview, bool quick)
     {
         if (!preview) CaptureResumeGameTarget();
         IsSessionMenuPreview = preview;
+        ShortcutMenuRoot = quick && target.Display is not null && target.Bounds is { Width: > 0, Height: > 0 };
+        IsQuickMenu = ShortcutMenuRoot;
         _menuMonitorId = target.Display?.StableId ?? "";
         _menuBounds = target.Bounds;
         var menu = _sessionMenu = CreateSessionMenu(target.Bounds);
@@ -200,7 +238,8 @@ public partial class MainViewModel
         if (!IsCurrentMenu(menu)) return;
         menu.BringToFront();
         _ = LoadSessionValuesAsync(target);
-        _ = RefreshSwitcherAsync();
+        if (IsQuickMenu) _ = ReadQuickOptionsAsync();
+        else _ = RefreshSwitcherAsync();
         AppLog.Write(IsSessionMenuPreview ? "Menu da sessão: aberto (prévia, fora da sessão)" : "Menu da sessão: aberto");
     }
 
@@ -214,12 +253,11 @@ public partial class MainViewModel
         await Task.Delay(TimeSpan.FromSeconds(5));
         _dispatcher.TryEnqueue(() =>
         {
-            if (!IsConsoleActive || IsSessionMenuOpen || !MenuShortcutSet || Engine.State.SessionStartedAt != started) return;
+            if (!IsConsoleActive || IsSessionMenuOpen || Engine.State.SessionStartedAt != started) return;
             try
             {
-                var combo = MenuShortcutText;
                 _ = new SessionHintWindow(LocalizationService.Get("SessionHintTitle"),
-                    LocalizationService.Get("SessionHintBody", combo),
+                    MenuSessionHint,
                     Engine.State.FocusMonitorRect, TimeSpan.FromSeconds(7));
                 AppLog.Write("Menu da sessão: aviso exibido");
             }
@@ -242,8 +280,10 @@ public partial class MainViewModel
     public void SessionMenuBack()
     {
         if (IsSessionPickerOpen) IsSessionPickerOpen = false;
-        else if (IsQuickMenu && !IsSessionMenuBusy) IsQuickMenu = false;
-        else CloseSessionMenu();
+        else if (IsSessionMenuBusy) CloseSessionMenu(); // Cancels a pending display trial.
+        else if (IsQuickMenu != ShortcutMenuRoot) IsQuickMenu = ShortcutMenuRoot;
+        else if (IsSessionMenuPreview) CloseSessionMenu();
+        else DismissToGame();
     }
 
     private void StartSessionClock()

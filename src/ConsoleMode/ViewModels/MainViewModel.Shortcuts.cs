@@ -1,12 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Models;
+using Microsoft.UI.Xaml.Controls;
 using ConsoleMode.Services;
 
 namespace ConsoleMode.ViewModels;
 
-// The controller shortcuts the user picks (Home, session menu, back to the PC, Task View). Nothing is set
-// until they choose in the first-run setup or in Settings; a combo can serve one purpose only.
 public partial class MainViewModel
 {
     /// <summary>Raised (as a PropertyChanged) whenever any shortcut changes.</summary>
@@ -62,6 +61,45 @@ public partial class MainViewModel
 
     public string HomeShortcutText => ShortcutText(ShortcutSlot.Home);
     public string MenuShortcutText => ShortcutText(ShortcutSlot.Menu);
+    public string MenuHoldText => MenuShortcutSet
+        ? LocalizationService.Get("MenuShortcutHold", MenuShortcutText, ControllerShortcuts.MenuHoldSeconds)
+        : LocalizationService.Get("MenuShortcutConfigure");
+    public string MenuSessionHint => MenuShortcutSet
+        ? LocalizationService.Get("SessionHintBody", MenuShortcutText, ControllerShortcuts.MenuHoldSeconds)
+        : LocalizationService.Get("MenuShortcutConfigure");
+
+    private async Task OfferMenuShortcutAsync()
+    {
+        if (!ControllerShortcuts.OfferMenu(_loadedConfig.MenuShortcut, _loadedConfig.MenuShortcutOffered, _currentConfig.RequiresReview)
+            || MenuShortcutSet || App.MainWindowInstance?.Content?.XamlRoot is not { } root) return;
+        var suggested = ControllerShortcuts.Suggested(ShortcutSlot.Menu);
+        var combo = ControllerShortcuts.Format(suggested, IsPlayStationHints);
+        var conflict = ControllerShortcuts.FindConflict(ShortcutSlot.Menu, suggested, _shortcuts);
+        var body = conflict is { } taken
+            ? LocalizationService.Get("ShortcutInUse", combo, ShortcutName(taken))
+            : LocalizationService.Get("MenuShortcutOffer", combo, ControllerShortcuts.MenuHoldSeconds);
+        try
+        {
+            var answer = await ShowDialogAsync(new ContentDialog
+            {
+                XamlRoot = root, Title = LocalizationService.Get("ShortcutMenu"), Content = body,
+                PrimaryButtonText = LocalizationService.Get(conflict is null ? "ShortcutSet" : "ShortcutChange"),
+                CloseButtonText = LocalizationService.Get("Cancel"),
+                DefaultButton = ContentDialogButton.Close
+            });
+            if (_currentConfig.RequiresReview || MenuShortcutSet) return;
+            var config = BuildConfig();
+            config.MenuShortcutOffered = true;
+            var accept = answer == ContentDialogResult.Primary;
+            if (accept && conflict is null && ControllerShortcuts.FindConflict(ShortcutSlot.Menu, suggested, _shortcuts) is null)
+                config.MenuShortcut = suggested;
+            if (!TrySave(config)) return;
+            if (config.MenuShortcut != 0) LoadShortcuts(config);
+            else if (accept) OpenShortcutEditor("menu");
+        }
+        catch (Exception ex) { AppLog.Write($"Controle: oferta de atalho indisponível ({ex.GetType().Name})"); }
+    }
+
     public string ExitShortcutText => ShortcutText(ShortcutSlot.Exit);
     public string TaskViewShortcutText => ShortcutText(ShortcutSlot.TaskView);
 
@@ -159,6 +197,8 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(HomeShortcutText));
         OnPropertyChanged(nameof(HomeShortcutActionText));
         OnPropertyChanged(nameof(MenuShortcutText));
+        OnPropertyChanged(nameof(MenuHoldText));
+        OnPropertyChanged(nameof(MenuSessionHint));
         OnPropertyChanged(nameof(ExitShortcutText));
         OnPropertyChanged(nameof(TaskViewShortcutText));
         OnPropertyChanged(nameof(ConsoleActiveHintText));

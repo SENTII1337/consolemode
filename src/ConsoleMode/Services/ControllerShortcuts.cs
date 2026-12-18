@@ -36,7 +36,12 @@ public static class ControllerShortcuts
 
     public static readonly ShortcutSlot[] Slots = [ShortcutSlot.Home, ShortcutSlot.Menu, ShortcutSlot.Exit, ShortcutSlot.TaskView];
 
-    /// <summary>The combo offered (never applied by itself) for each shortcut.</summary>
+    public const int MenuHoldSeconds = 1;
+
+    public static bool OfferMenu(int savedMenu, bool offered, bool requiresReview) =>
+        savedMenu == 0 && !offered && !requiresReview;
+
+    /// <summary>The combination offered in the editor. Only fresh installs default to Menu.</summary>
     public static ushort Suggested(ShortcutSlot slot) => slot switch
     {
         ShortcutSlot.Home => Guide,
@@ -145,42 +150,46 @@ public sealed class ShortcutCapture
     /// <summary>Feed one poll of device IDs and states; returns the combo on release/disconnect.</summary>
     public ushort? Feed(IReadOnlyDictionary<string, ushort> devices)
     {
+        var previous = CurrentHeld;
         CurrentHeld = 0;
         foreach (var id in _releasedSinceStart.Where(id => !devices.ContainsKey(id)).ToArray())
             _releasedSinceStart.Remove(id);
 
-        if (_capturingDevice is not null)
+        foreach (var (id, buttons) in devices)
+            if ((buttons & ControllerShortcuts.Allowed) == 0) _releasedSinceStart.Add(id);
+
+        // Steam Input can expose a partial XInput mirror before the native HID chord arrives.
+        // Switch only to a complete superset on a single armed pad. Never OR two sources.
+        if (!ControllerShortcuts.IsAcceptable(_seen))
         {
-            if (!devices.TryGetValue(_capturingDevice, out var held) ||
-                (held &= ControllerShortcuts.Allowed) == 0)
+            foreach (var (id, buttons) in devices.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase))
             {
-                var device = _capturingDevice;
-                _capturingDevice = null;
-                if (devices.ContainsKey(device)) _releasedSinceStart.Add(device);
-                else _releasedSinceStart.Remove(device);
-                var result = _seen;
-                _seen = 0;
-                return result == 0 ? null : result;
+                if (!_releasedSinceStart.Contains(id)) continue;
+                var held = (ushort)(buttons & ControllerShortcuts.Allowed);
+                if (held == 0) continue;
+                if (_capturingDevice is null) _capturingDevice = id;
+                if (!ControllerShortcuts.IsAcceptable(held) || (held & _seen) != _seen) continue;
+                _capturingDevice = id;
+                _seen = held;
+                break;
             }
-            CurrentHeld = held;
-            _seen |= held;
-            return null;
         }
 
-        foreach (var (id, buttons) in devices.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase))
+        if (_capturingDevice is null) return null;
+        CurrentHeld = (ushort)(devices.GetValueOrDefault(_capturingDevice) & ControllerShortcuts.Allowed);
+        if (previous != CurrentHeld && ShortcutDiagnostics.Enabled)
+            ShortcutDiagnostics.Record("captura", _capturingDevice, CurrentHeld,
+                CurrentHeld == 0 ? "liberado" : ControllerShortcuts.IsAcceptable(CurrentHeld) ? "válido" : "combinação incompleta");
+        if (CurrentHeld != 0)
         {
-            var held = (ushort)(buttons & ControllerShortcuts.Allowed);
-            if (held == 0)
-            {
-                _releasedSinceStart.Add(id);
-                continue;
-            }
-            if (!_releasedSinceStart.Contains(id)) continue;
-            _capturingDevice = id;
-            CurrentHeld = held;
-            _seen = held;
-            break;
+            // Only a simultaneous combination counts. Releasing in stages keeps its peak.
+            if (ControllerShortcuts.ButtonCount(CurrentHeld) > ControllerShortcuts.ButtonCount(_seen))
+                _seen = CurrentHeld;
+            return null;
         }
-        return null;
+        _capturingDevice = null;
+        var result = _seen;
+        _seen = 0;
+        return result == 0 ? null : result;
     }
 }

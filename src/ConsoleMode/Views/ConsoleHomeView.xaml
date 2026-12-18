@@ -354,10 +354,10 @@
                                         <TextBlock Text="{x:Bind ViewModel.HomeShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="HomeMenuShortcutCard" Style="{StaticResource ConsoleSmallButton}" Height="Auto" MinHeight="76" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="menu" AutomationProperties.Name="{x:Bind ViewModel.Texts.ShortcutMenu, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.MenuShortcutText, Mode=OneWay}">
+                                <Button x:Name="HomeMenuShortcutCard" Style="{StaticResource ConsoleSmallButton}" Height="Auto" MinHeight="76" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="menu" AutomationProperties.Name="{x:Bind ViewModel.Texts.ShortcutMenu, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.MenuHoldText, Mode=OneWay}">
                                     <StackPanel Spacing="4">
                                         <TextBlock Text="{x:Bind ViewModel.Texts.ShortcutMenu, Mode=OneWay}" FontSize="14"/>
-                                        <TextBlock Text="{x:Bind ViewModel.MenuShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{x:Bind ViewModel.MenuHoldText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" MaxWidth="310" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="HomeTaskViewShortcutCard" Style="{StaticResource ConsoleSmallButton}" Height="Auto" MinHeight="76" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="taskview" AutomationProperties.Name="{x:Bind ViewModel.Texts.ShortcutTaskView, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.TaskViewShortcutText, Mode=OneWay}">

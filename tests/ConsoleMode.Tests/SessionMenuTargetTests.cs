@@ -178,4 +178,18 @@ public sealed class SessionMenuTargetTests
     }
 
     private static void Fail(Exception ex) => Assert.Fail(ex.Message);
+
+    [Theory]
+    [InlineData(0, 0, 1920, 1080)]
+    [InlineData(-3840, -600, 3840, 2160)]
+    [InlineData(1920, 0, 1080, 1920)]
+    public void Compact_panel_stays_on_the_game_display(int x, int y, int width, int height)
+    {
+        var area = new ScreenRect { X = x, Y = y, Width = width, Height = height };
+        var panel = SessionMenuTarget.PanelBounds(area);
+        Assert.InRange(panel.X, x, x + width - panel.Width);
+        Assert.InRange(panel.Y, y, y + height - panel.Height);
+        Assert.InRange(Math.Abs(panel.Width - panel.Height * 600d / 960), 0, 1);
+        if (width > height) Assert.True(panel.Width < width / 2);
+    }
 }

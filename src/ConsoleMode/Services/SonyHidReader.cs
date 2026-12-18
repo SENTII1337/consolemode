@@ -14,6 +14,13 @@ public static class SonyHidReader
     private static readonly Dictionary<string, ushort> Buttons = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, (byte LeftX, byte LeftY, byte RightX, byte RightY)> Sticks = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, BatteryReading> Batteries = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly record struct Report(byte Id, int Bytes, int Descriptor, ushort Buttons, bool Valid);
+    private static readonly Dictionary<string, Report> Reports = new(StringComparer.OrdinalIgnoreCase);
+    internal static KeyValuePair<string, Report>[] ReadReports()
+    {
+        lock (Gate) return Reports.ToArray();
+    }
+
     private static CancellationTokenSource? _cts;
     private static int _users;
     private static int _connection;
@@ -97,6 +104,7 @@ public static class SonyHidReader
             _cts?.Cancel();
             _cts = null;
             Buttons.Clear();
+            Reports.Clear();
             Sticks.Clear();
             Batteries.Clear();
         }
@@ -132,6 +140,7 @@ public static class SonyHidReader
                                 if (!ct.IsCancellationRequested)
                                 {
                                     Buttons.Remove(path);
+                                    Reports.Remove(path);
                                     Sticks.Remove(path);
                                     Batteries.Remove(path);
                                 }
@@ -160,6 +169,7 @@ public static class SonyHidReader
             var loggedFirst = false;
             var loggedUnknown = false;
             var state = new SonyReportState();
+            Report? previous = null;
             long nextBattery = 0;
             while (!ct.IsCancellationRequested)
             {
@@ -183,10 +193,18 @@ public static class SonyHidReader
                 var battery = now >= nextBattery ? ControllerBattery.FromSonyReport(buffer.AsSpan(0, read), pad.DualSense, pad.ReportLength) : null;
                 if (now >= nextBattery) nextBattery = now + 5000;
                 var changed = state.Update(bits, sticks);
-                if (!changed.Buttons && !changed.Sticks && battery is null) continue;
+                var report = new Report(buffer[0], read, pad.ReportLength, (ushort)(bits & ControllerShortcuts.Allowed),
+                    ControllerMapping.HasButtonBytes(buffer.AsSpan(0, read), pad.DualSense, pad.ReportLength));
+                var reportChanged = previous != report;
+                if (!changed.Buttons && !changed.Sticks && battery is null && !reportChanged) continue;
+                previous = report;
+                if (reportChanged && ShortcutDiagnostics.Enabled)
+                    ShortcutDiagnostics.Record("Sony", path, bits, $"relatório=0x{report.Id:X2}, bytes={read}/{pad.ReportLength}, " +
+                        (report.Valid ? "decodificado" : "ignorado: curto ou desconhecido"));
                 lock (Gate)
                 {
                     if (ct.IsCancellationRequested) return;
+                    if (reportChanged) Reports[path] = report;
                     if (changed.Buttons)
                     {
                         if (!Buttons.ContainsKey(path)) _connection++;

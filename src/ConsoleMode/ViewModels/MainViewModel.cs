@@ -1266,6 +1266,7 @@ public partial class MainViewModel : ObservableObject
             HomeShortcut = _shortcuts[(int)ShortcutSlot.Home],
             HomeShortcutAction = HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start,
             MenuShortcut = _shortcuts[(int)ShortcutSlot.Menu],
+            MenuShortcutOffered = _loadedConfig.MenuShortcutOffered || _loadedConfig.MenuShortcut != 0 || MenuShortcutSet,
             ExitShortcut = _shortcuts[(int)ShortcutSlot.Exit],
             TaskViewShortcut = _shortcuts[(int)ShortcutSlot.TaskView],
             TaskViewHintsShown = _taskViewHintsShown,
@@ -1309,6 +1310,9 @@ public partial class MainViewModel : ObservableObject
         try
         {
             ConfigService.Save(config);
+            if (ShortcutDiagnostics.Enabled && (_loadedConfig.MenuShortcut != config.MenuShortcut
+                || _loadedConfig.MenuShortcutOffered != config.MenuShortcutOffered))
+                AppLog.Write($"Controle: atalho do menu salvo, máscara=0x{config.MenuShortcut:X4}, fora da sessão={config.MenuOutsideSession}");
             _currentConfig = _currentConfig.AfterEdit(config);
             return true;
         }

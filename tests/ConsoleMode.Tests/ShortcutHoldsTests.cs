@@ -210,4 +210,80 @@ public sealed class ShortcutHoldsTests
         Assert.Equal(2000, fired);
         Assert.Equal(0, allocated);
     }
+
+    [Fact]
+    public void Resume_invalidates_pending_hold_and_requires_a_new_press()
+    {
+        var state = Create();
+        Assert.False(Sample(state, 0, 0));
+        Assert.False(Sample(state, 100, Chord));
+        state.Reset();
+        Assert.False(Sample(state, 4000, Chord));
+        Assert.False(Sample(state, 5000, Chord));
+        Assert.False(Sample(state, 5100, 0));
+        Assert.False(Sample(state, 5200, Chord));
+        Assert.True(Sample(state, 5500, Chord));
+    }
+
+    [Theory]
+    [InlineData(Back)]
+    [InlineData(Y)]
+    public void Menu_fires_once_per_complete_hold_after_either_press_order(ushort first)
+    {
+        var state = Create();
+        state.Configure(ShortcutSlot.Menu, Chord, TimeSpan.FromSeconds(MenuHoldSeconds));
+        Assert.False(Sample(state, 0, 0));
+        Assert.False(Sample(state, 1, first));
+        Assert.False(Sample(state, 1500, Chord));
+        Assert.False(Sample(state, 2499, 0));
+        Assert.False(Sample(state, 2600, Chord));
+        Assert.False(Sample(state, 3599, Chord));
+        Assert.True(Sample(state, 3600, Chord));
+        Assert.False(Sample(state, 8000, Chord, Chord));
+        Assert.False(Sample(state, 8100, first));
+        Assert.False(Sample(state, 8200, Chord));
+        Assert.False(Sample(state, 9300, Chord));
+        Assert.False(Sample(state, 9400, 0));
+        Assert.False(Sample(state, 9500, Chord));
+        Assert.True(Sample(state, 10500, Chord));
+    }
+
+    [Fact]
+    public void Two_overlapping_gestures_cannot_open_another_panel_or_exit_a_session()
+    {
+        var holds = Create();
+        holds.Configure(ShortcutSlot.Exit, Start | Back, Long);
+        holds.Configure(ShortcutSlot.TaskView, Back | X, Quick);
+        foreach (var now in new[] { 0, 100, 400, 1500 })
+        {
+            holds.BeginSample(i => i == 0 ? (ushort)(now == 0 ? 0 : Chord | Start | X) : null);
+            foreach (var slot in Slots) Assert.False(holds.Fired(slot, now));
+        }
+        Assert.False(Sample(holds, 1600, 0));
+        Assert.False(Sample(holds, 1700, Chord | 1));
+        Assert.True(Sample(holds, 1950, Chord | 1)); // A stick doesn't invalidate the chord.
+    }
+
+    [Fact]
+    public void Hid_and_a_delayed_xinput_mirror_cannot_fire_twice()
+    {
+        var holds = Create();
+        var hid = new Dictionary<string, ushort>();
+        bool Feed(long time, ushort sony, ushort steam)
+        {
+            holds.BeginSample(i => i == 0 ? steam : null);
+            hid["pad"] = sony;
+            holds.AddHid(hid);
+            return holds.Fired(ShortcutSlot.Menu, time);
+        }
+        Assert.False(Feed(0, 0, 0));
+        Assert.False(Feed(100, Chord, Y));
+        Assert.False(Feed(200, Chord, Chord));
+        Assert.True(Feed(350, Chord, Chord));
+        Assert.False(Feed(500, 0, Chord));
+        Assert.False(Feed(1000, 0, Chord));
+        Assert.False(Feed(1100, 0, 0));
+        Assert.False(Feed(1200, Chord, Chord));
+        Assert.True(Feed(1450, Chord, Chord));
+    }
 }

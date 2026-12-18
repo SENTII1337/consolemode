@@ -42,7 +42,15 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
                 _lastJson = file.ReadToEnd();
                 return new ConfigRead(Parse(_lastJson));
             }
-            catch (FileNotFoundException) { return new ConfigRead(new AppConfig(), FirstRun: true); }
+            catch (FileNotFoundException)
+            {
+                return new ConfigRead(new AppConfig
+                {
+                    MenuShortcut = ControllerShortcuts.Suggested(ShortcutSlot.Menu),
+                    MenuOutsideSession = false,
+                    MenuShortcutOffered = true
+                }, FirstRun: true);
+            }
             catch (JsonException)
             {
                 _invalid = true;

@@ -19,12 +19,8 @@ using WinRT.Interop;
 namespace ConsoleMode;
 
 /// <summary>
-/// The Select + Y menu over the game (see MainViewModel.SessionMenu), in the spirit of Steam's
-/// Shift + Tab: it covers the whole screen, the game dims and blurs behind it, the options sit in
-/// a side panel and the open windows (an always-visible Alt + Tab) fill the middle. Driven by the
-/// controller through GamepadNavigator or by keyboard. The panel slides in from the left and the
-/// rows follow one after another; closing fades it out. Exclusive-fullscreen games can't be
-/// covered; Big Picture and borderless games can.
+/// The shortcut opens a compact panel on the session display. The expanded menu
+/// adds the window switcher. Exclusive fullscreen games may not accept an overlay.
 /// </summary>
 internal sealed class SessionMenuWindow : Window
 {
@@ -94,6 +90,8 @@ public sealed partial class SessionMenuView : UserControl
     // Kept: its handlers keep the list's edges and thumb in line with the scrolling.
     private readonly Controls.ScrollEdges _rowsEdges;
     private readonly GamepadNavigator _navigator;
+    private ScreenRect? _target;
+    private bool Compact => ViewModel.ShortcutMenuRoot && ViewModel.IsQuickMenu;
     private bool _editingVolume;
     private bool _closing;
     private bool _detached;
@@ -116,7 +114,11 @@ public sealed partial class SessionMenuView : UserControl
         _window = window;
         ViewModel = viewModel;
         InitializeComponent();
-        Controls.UiScaleHost.Attach(ScaleArea, UiScaleBox, Root);
+        _target = target;
+        Controls.UiScaleHost.Attach(ScaleArea, UiScaleBox, Root, _ =>
+        {
+            if (Compact) { Root.Width = 600; Root.Height = 960; }
+        });
         _rowsEdges = new Controls.ScrollEdges(RowsScroller, RowsFadeTop, RowsFadeBottom, RowsScrollTrack, RowsScrollThumb);
 
         _hwnd = WindowNative.GetWindowHandle(window);
@@ -131,17 +133,17 @@ public sealed partial class SessionMenuView : UserControl
         }
         // Before sizing: the classic frame is what shows as a light border and eats 6 px of the client area.
         WindowChrome.Strip(_hwnd);
-        WindowPlacement.FillScreen(appWindow, target);
+        ApplyMenuLayout();
         TryRemoveRoundingAndOutline();
         ApplyMaterial();
 
         // Hidden until its entrance animation runs, or the rows would flash in place first.
         if (_animateEntrance) HideForEntrance();
 
-        // No foreground gate and HID for PlayStation pads: the game often keeps the focus even
-        // with the menu on top, and then the menu never heard the controller.
-        _navigator = new GamepadNavigator(DispatcherQueue, Root, readSonyHid: true)
+        // Suppress background navigation if Steam or a game owns the foreground.
+        _navigator = new GamepadNavigator(DispatcherQueue, Root, hwnd: _hwnd, readSonyHid: true)
         {
+            WaitForNeutral = ViewModel.ShortcutMenuRoot,
             Sounds = true,
             // The side panel and the windows grid sit next to each other, never on the same row.
             NearestOnSides = true,
@@ -650,11 +652,19 @@ public sealed partial class SessionMenuView : UserControl
     private void RequestTourFromPad()
     {
         if (ViewModel.IsSessionTourOpen) return;
-        AfterDelay(TourChordWait, () =>
-        {
-            var shortcuts = ControllerShortcuts.Slots.Select(ViewModel.GetShortcut);
-            if (SessionMenuTour.IsTourPress(shortcuts, ControllerHoldWatcher.ReadHeldByDevice().Values)) StartTourOnDemand();
-        });
+        AfterDelay(TourChordWait, CheckTourChord);
+    }
+
+    private void CheckTourChord()
+    {
+        if (_closing || ViewModel.IsSessionTourOpen) return;
+        var states = ControllerHoldWatcher.ReadHeldByDevice().Values.ToArray();
+        var shortcuts = ControllerShortcuts.Slots.Select(ViewModel.GetShortcut);
+        if (!SessionMenuTour.IsTourPress(shortcuts, states)) return;
+        // Triangle may arrive before Create. Don't start the tour while Y is still held.
+        if (states.Any(bits => (bits & ControllerShortcuts.Y) != 0))
+            AfterDelay(TourChordWait, CheckTourChord);
+        else StartTourOnDemand();
     }
 
     /// <summary>Y or F1: the tour without the invite, unless something else is open over the menu.</summary>
@@ -1107,8 +1117,19 @@ public sealed partial class SessionMenuView : UserControl
     internal void UpdateBounds(ScreenRect bounds)
     {
         if (_closing) return;
+        _target = bounds;
+        ApplyMenuLayout();
+    }
+
+    private void ApplyMenuLayout()
+    {
+        var compact = Compact && _target is not null;
+        WindowsPanel.Visibility = HeaderClock.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        Grid.SetColumnSpan(SidebarPanel, compact ? 2 : 1);
+        Root.Padding = compact ? new Thickness(22, 24, 22, 20) : new Thickness(56, 36, 56, 30);
+        var bounds = compact ? SessionMenuTarget.PanelBounds(_target!) : _target;
         var appWindow = _window.AppWindow;
-        if (appWindow.Position.X != bounds.X || appWindow.Position.Y != bounds.Y
+        if (bounds is null || appWindow.Position.X != bounds.X || appWindow.Position.Y != bounds.Y
             || appWindow.Size.Width != bounds.Width || appWindow.Size.Height != bounds.Height)
             WindowPlacement.FillScreen(appWindow, bounds);
     }
@@ -1122,6 +1143,7 @@ public sealed partial class SessionMenuView : UserControl
                 Close();
                 break;
             case nameof(MainViewModel.IsQuickMenu):
+                if (!_closing && ViewModel.IsSessionMenuOpen) ApplyMenuLayout();
                 _lastSidebarFocus = null;
                 SetEditingVolume(false);
                 DispatcherQueue.TryEnqueue(() =>

@@ -60,4 +60,30 @@ public class GameResumeRulesTests
         Assert.False(GameResumeRules.IsSameProcess(saved, new(0, 20, 100, "RDR2")));
         Assert.False(GameResumeRules.IsSameProcess(default, default));
     }
+
+    [Fact]
+    public void The_foreground_game_takes_priority_over_a_background_copy_of_rdr2()
+    {
+        ResumeWindowIdentity game = new(12, 21, 200, "AnotherGame");
+        ResumeWindowIdentity rdr = new(13, 22, 300, "RDR2");
+        Assert.Equal(game, GameResumeRules.Select([rdr, game], game.Handle, 1));
+    }
+
+    [Theory]
+    [InlineData("gameoverlayui", true)]
+    [InlineData("GameOverlayUI64", true)]
+    [InlineData("steam", false)]
+    [InlineData("RDR2", false)]
+    [InlineData(null, false)]
+    public void Only_the_actual_steam_overlay_is_excluded(string? process, bool blocked) =>
+        Assert.Equal(blocked, GameResumeRules.IsSteamOverlay(process));
+
+    [Fact]
+    public void An_unavailable_foreground_or_overlay_does_not_redirect_to_a_background_game()
+    {
+        ResumeWindowIdentity rdr = new(13, 22, 300, "RDR2");
+        ResumeWindowIdentity overlay = new(10, 23, 310, "GameOverlayUI");
+        Assert.Null(GameResumeRules.Select([rdr], 99, 1));
+        Assert.Null(GameResumeRules.Select([rdr, overlay], overlay.Handle, 1));
+    }
 }

@@ -12,29 +12,40 @@ public sealed class GameResumeService
 
     public void Clear() => _target = null;
 
+    // A running overlay process is not evidence that it is currently on screen.
+    internal static bool SteamOverlayInFront() =>
+        GameResumeRules.IsSteamOverlay(ReadWindow(NativeWindows.GetForegroundWindow())?.ProcessName);
+
     public void Capture(bool sessionActive)
     {
         if (!sessionActive) { Clear(); return; }
         var foreground = NativeWindows.GetForegroundWindow();
-        var candidates = new List<ResumeWindowIdentity>();
-        // A Rockstar launcher may still be in front while the real game is already available.
-        try
+        if (foreground != 0)
         {
-            foreach (var handle in LaunchService.GetProcessWindows("RDR2"))
-                if (ReadWindow(handle) is { } game) candidates.Add(game);
+            NativeWindows.GetWindowThreadProcessId(foreground, out var owner);
+            if (owner == Environment.ProcessId && CanResume) return;
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
-        {
-            AppLog.Write($"Menu Console Mode: janela do RDR2 indisponível: {ex.Message}");
-        }
-        if (WindowSwitcher.Read(foreground) is { } candidate && ReadWindow(foreground) is { } previous
-            && candidate.ProcessId == previous.ProcessId)
-            candidates.Add(previous);
+        Clear();
+        if (ReadWindow(foreground) is not { } previous || GameResumeRules.IsSteamOverlay(previous.ProcessName)) return;
+        var launcher = GameResumeRules.IsRockstarLauncher(previous.ProcessName);
+        if (!launcher && (WindowSwitcher.Read(foreground) is not { } candidate || candidate.ProcessId != previous.ProcessId))
+            return;
 
-        if (GameResumeRules.Select(candidates, foreground, (uint)Environment.ProcessId) is { } selected)
-            _target = selected;
-        else if (!CanResume)
-            Clear(); // Repeated PS over our own menu keeps the still-valid previous game.
+        var candidates = new List<ResumeWindowIdentity> { previous };
+        // A Rockstar launcher may still be in front while the real game is already available.
+        if (launcher)
+        {
+            try
+            {
+                foreach (var handle in LaunchService.GetProcessWindows("RDR2"))
+                    if (ReadWindow(handle) is { } game) candidates.Add(game);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                AppLog.Write($"Menu Console Mode: janela do RDR2 indisponível ({ex.GetType().Name})");
+            }
+        }
+        _target = GameResumeRules.Select(candidates, foreground, (uint)Environment.ProcessId);
     }
 
     public bool TryResume()

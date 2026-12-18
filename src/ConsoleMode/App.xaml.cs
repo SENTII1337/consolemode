@@ -166,7 +166,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// The shortcuts the user picked (Settings, or the first-run setup); none is set until then.
+    /// Use the saved bindings, including the first-run session-only menu.
     /// Home: open the main menu or enter console mode, according to its action setting
     /// (a hold, or a press once Game Bar's shortcut is off). Menu: the Session menu, in a session
     /// and (unless turned off) outside one. Exit, in a session: back to the PC.
@@ -193,7 +193,7 @@ public partial class App : Application
                     break;
                 case ShortcutSlot.Menu:
                     AppLog.Write("Controle: atalho Menu da sessão");
-                    ViewModel.ToggleSessionMenu();
+                    _ = ViewModel.ToggleSessionMenuAsync(fromShortcut: true);
                     break;
                 case ShortcutSlot.TaskView:
                     AppLog.Write("Controle: atalho Visão de tarefas");
@@ -252,10 +252,12 @@ public partial class App : Application
         var watchHome = ControllerHomeAction.ShouldWatch(
             ViewModel.HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start,
             home != 0, !idle, active);
+        if (ShortcutDiagnostics.Enabled)
+            AppLog.Write($"Controle: contexto sessão={active}, livre={idle}, Home={watchHome}, menu fora={ViewModel.MenuOutsideSession}, máscara=0x{ViewModel.GetShortcut(ShortcutSlot.Menu):X4}");
         _shortcuts.Configure(ShortcutSlot.Home, watchHome ? home : (ushort)0,
             ViewModel.HomeButtonShortPress ? TimeSpan.Zero : ControllerHoldWatcher.LongHold);
         _shortcuts.Configure(ShortcutSlot.Menu, idle && (active || ViewModel.MenuOutsideSession)
-            ? ViewModel.GetShortcut(ShortcutSlot.Menu) : (ushort)0, TimeSpan.FromMilliseconds(250));
+            ? ViewModel.GetShortcut(ShortcutSlot.Menu) : (ushort)0, TimeSpan.FromSeconds(ControllerShortcuts.MenuHoldSeconds));
         _shortcuts.Configure(ShortcutSlot.Exit, idle && ViewModel.CanEmergencyRestore
             ? ViewModel.GetShortcut(ShortcutSlot.Exit) : (ushort)0, ControllerHoldWatcher.LongHold);
         _shortcuts.Configure(ShortcutSlot.TaskView, idle ? task : (ushort)0,

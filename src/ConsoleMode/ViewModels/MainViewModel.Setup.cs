@@ -25,6 +25,9 @@ public partial class MainViewModel
     public async Task OfferSetupAsync()
     {
         if (IsIntroShowing || IsLoading || _currentConfig.RequiresReview) return;
+        if (!IsConsoleActive && !_operations.Busy && !IsSetupWizardOpen && !IsConsoleTourOpen && ActiveDialog is null)
+            await OfferMenuShortcutAsync();
+        if (IsShortcutEditorOpen || ActiveDialog is not null) return;
         if (SetupWizard.ShouldOffer(_loadedConfig.SetupWizardDone, interactive: true,
                 IsConsoleActive, _operations.Busy || IsLoading || IsSetupWizardOpen))
             await RunSetupAsync();

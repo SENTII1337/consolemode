@@ -79,6 +79,20 @@ internal sealed class ShortcutHolds
                 break;
             }
         }
+        if (ShortcutDiagnostics.Enabled)
+        {
+            var changed = true;
+            foreach (var old in _previous)
+                if (old.Device == device && ((old.Buttons ^ buttons) & ControllerShortcuts.Allowed) == 0) { changed = false; break; }
+            if (changed)
+            {
+                var menu = _holds[(int)ShortcutSlot.Menu].Mask;
+                ShortcutDiagnostics.Record("amostra", device, buttons, menu == 0 ? "menu inativo"
+                    : (buttons & menu) != menu ? "combinação incompleta"
+                    : (buttons & ControllerShortcuts.Allowed) != menu ? "outros botões de atalho pressionados"
+                    : (unreleased & menu) == menu ? "aguardando liberação inicial" : "combinação detectada");
+            }
+        }
         _devices.Add(new(device, buttons, unreleased));
     }
 
@@ -86,10 +100,16 @@ internal sealed class ShortcutHolds
     {
         ref var hold = ref _holds[(int)slot];
         if (hold.Mask == 0) return false;
+        // After a firing, a partial release on that pad must not re-arm the same gesture.
+        if (hold.WaitForRelease && hold.Device is not null)
+            foreach (var sample in _devices)
+                if (sample.Device == hold.Device && (sample.Buttons & hold.Mask) != 0) return false;
+
         string? matched = null;
         foreach (var (device, buttons, unreleased) in _devices)
         {
-            if ((buttons & hold.Mask) != hold.Mask || (unreleased & hold.Mask) == hold.Mask) continue;
+            // Only one exact chord can match. A stick or a shoulder button is irrelevant.
+            if ((buttons & ControllerShortcuts.Allowed) != hold.Mask || (unreleased & hold.Mask) == hold.Mask) continue;
             matched ??= device;
             if (device != hold.Device) continue;
             matched = device; // Keep tracking the original pad even if another joined in.
@@ -97,6 +117,9 @@ internal sealed class ShortcutHolds
         }
         if (matched is null)
         {
+            if (hold.Device is not null && ShortcutDiagnostics.Enabled)
+                ShortcutDiagnostics.Record("atalho", hold.Device, hold.Mask, hold.WaitForRelease
+                    ? "liberado" : $"interrompido antes do limite ({now - hold.Since} ms)");
             hold.Device = null;
             hold.WaitForRelease = false;
             return false;
@@ -106,9 +129,13 @@ internal sealed class ShortcutHolds
         {
             hold.Device = matched;
             hold.Since = now;
+            if (ShortcutDiagnostics.Enabled)
+                ShortcutDiagnostics.Record("atalho", matched, hold.Mask, $"{slot}: aguardando {hold.Duration} ms");
         }
         if (now - hold.Since < hold.Duration) return false;
         hold.WaitForRelease = true;
+        if (ShortcutDiagnostics.Enabled)
+            ShortcutDiagnostics.Record("atalho", matched, hold.Mask, $"{slot}: acionado após {now - hold.Since} ms");
         return true;
     }
 }

@@ -107,22 +107,24 @@ public static class ControllerMapping
         {
             0x31 => (9, 2),                                     // DualSense, Bluetooth
             0x11 => (7, 3),                                     // DS4, Bluetooth
-            0x01 when IsDualSenseUsbReport(report.Length, dualSense, inputReportLength) => (8, 1), // DualSense, USB
+            // USB and basic Bluetooth share 0x01. Never reinterpret truncated USB as Bluetooth.
+            0x01 when dualSense && inputReportLength == DualSenseUsbReportLength
+                => report.Length >= DualSenseUsbReportLength ? (8, 1) : (-1, -1),
+            0x01 when dualSense && inputReportLength == 0 && report.Length == DualSenseUsbReportLength => (8, 1),
+            0x01 when dualSense && report.Length < 10 => (-1, -1),
             0x01 => (5, 1),                                     // DS4 USB, or either pad's basic Bluetooth report
             _ => (-1, -1)
         };
     }
 
+    internal static bool HasButtonBytes(ReadOnlySpan<byte> report, bool dualSense, int declared)
+    {
+        var (start, _) = SonyOffsets(report, dualSense, declared);
+        return start >= 0 && report.Length >= start + 3;
+    }
+
     /// <summary>Report IDs <see cref="SonyButtons"/> reads: basic/USB (0x01), DS4 Bluetooth (0x11), DualSense Bluetooth (0x31).</summary>
     public static bool IsKnownSonyReport(byte reportId) => reportId is 0x01 or 0x11 or 0x31;
-
-    /// <summary>ID 0x01 on a DualSense is the USB report only when the pad's reports are USB-sized (64 bytes).</summary>
-    private static bool IsDualSenseUsbReport(int reportLength, bool dualSense, int inputReportLength)
-    {
-        if (!dualSense || reportLength < DualSenseUsbReportLength) return false;
-        // Padded to the Bluetooth size (78): this is the basic Bluetooth report.
-        return inputReportLength is 0 or DualSenseUsbReportLength;
-    }
 
     /// <summary>HID button indexes (confirm, back, option, alt, menu) for a vendor's layout.</summary>
     /// <remarks>

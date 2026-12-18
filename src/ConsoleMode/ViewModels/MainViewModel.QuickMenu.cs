@@ -18,7 +18,8 @@ public partial class MainViewModel
     public string QuickMenuLabel => LocalizationService.Get(IsQuickMenu ? "MenuAllSettings" : "MenuQuickSettings");
     public string SwitcherTitle => LocalizationService.Get(IsQuickMenu ? "MenuGames" : "SessionWindowsCard");
     public string SwitcherEmptyText => LocalizationService.Get(IsQuickMenu ? "MenuNoGames" : "SwitcherEmpty");
-    public string SessionBackHint => LocalizationService.Get(IsQuickMenu ? "MenuAllSettings" : "BackToGame");
+    public string SessionBackHint => LocalizationService.Get(IsQuickMenu == ShortcutMenuRoot
+        ? "BackToGame" : IsQuickMenu ? "MenuAllSettings" : "MenuQuickSettings");
 
     private QuickMenuOptions Options => new(IsQuickMenu, CanEditMenuDisplay, _menuHasModes, _menuHasHdr,
         _menuHasOutputs, VolumePercent);
@@ -42,7 +43,7 @@ public partial class MainViewModel
         if (!IsSessionMenuOpen) return;
         DropSwitcher();
         if (value) _ = ReadQuickOptionsAsync();
-        _ = RefreshSwitcherAsync();
+        if (!ShortcutMenuRoot || !value) _ = RefreshSwitcherAsync();
     }
 
     private void RefreshQuickRows()
@@ -83,12 +84,16 @@ public partial class MainViewModel
     private void ReturnFromMenu()
     {
         if (!IsCurrentMenu(_sessionMenu) || IsSessionMenuBusy || IsSessionPickerOpen || IsSessionTourOpen) return;
+        DismissToGame();
+    }
+
+    private void DismissToGame()
+    {
         if (IsSessionMenuLive && CanResumeGame && !_gameResume.TryResume())
         {
             CanResumeGame = _gameResume.CanResume;
-            SessionNotice = LocalizationService.Get("ResumeGameUnavailable");
-            _ = RefreshSwitcherAsync();
-            return;
+            // The game can exit while the menu is up. Don't trap the user or focus a different process.
+            AppLog.Write("Menu da sessão: janela do jogo indisponível ao fechar");
         }
         CloseSessionMenu();
     }

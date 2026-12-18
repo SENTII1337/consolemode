@@ -6,6 +6,19 @@ namespace ConsoleMode.Services;
 /// it can host the recovery menu, but never inherit another display's settings.</summary>
 internal sealed record SessionMenuTarget(MonitorInfo? Display, ScreenRect? Bounds)
 {
+    // A 600 x 960 logical side panel. Scale with the TV, including non-primary and portrait displays.
+    internal static ScreenRect PanelBounds(ScreenRect display)
+    {
+        var scale = Math.Min(display.Width / 660d, display.Height / 1080d);
+        var width = Math.Max(1, (int)Math.Round(600 * scale));
+        var height = Math.Max(1, (int)Math.Round(960 * scale));
+        return new ScreenRect
+        {
+            X = display.X + (int)Math.Round(30 * scale), Y = display.Y + (display.Height - height) / 2,
+            Width = width, Height = height
+        };
+    }
+
     internal static readonly SessionMenuTarget Unavailable = new(null, null);
 
     internal static async Task<SessionMenuTarget?> CheckDisconnectAsync(Func<Task<SessionMenuTarget>> read,
