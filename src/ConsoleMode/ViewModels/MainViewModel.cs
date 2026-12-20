@@ -559,8 +559,8 @@ public partial class MainViewModel : ObservableObject
 
         var ordered = loaded.OrderBy(m => ParseLeft(m.Info.LeftTop)).ThenBy(m => m.Info.WindowsDisplayNumber).ToList();
 
-        var focus = DisplayPreferences.Focus(ordered.Select(m => m.Info).ToList(), config.FocusMonitor);
-        var firstRun = string.IsNullOrWhiteSpace(config.FocusMonitor);
+        var focus = DisplayPreferences.Focus(ordered.Select(m => m.Info).ToList(), config.FocusMonitor, config.FocusMonitorCleared);
+        var firstRun = focus is not null && string.IsNullOrWhiteSpace(config.FocusMonitor);
         if (focus is { IsSavedOnly: true }) ordered.Add(new LoadedMonitor(focus, []));
 
         foreach (var (monitor, monitorModes) in ordered)
@@ -1212,6 +1212,7 @@ public partial class MainViewModel : ObservableObject
             AppLanguage = SelectedLanguage?.Value ?? LocalizationService.Language,
             // Listing failed: keep the saved screens instead of wiping them.
             FocusMonitor = _loadedConfig.FocusMonitor,
+            FocusMonitorCleared = _loadedConfig.FocusMonitorCleared,
             HideMonitors = [.. _loadedConfig.HideMonitors],
             MonitorModes = new Dictionary<string, SavedDisplayMode>(_loadedConfig.MonitorModes, StringComparer.OrdinalIgnoreCase),
             HideStrategy = SelectedHideStrategy?.Value ?? "disconnect",

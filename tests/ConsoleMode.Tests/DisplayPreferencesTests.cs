@@ -24,6 +24,38 @@ public class DisplayPreferencesTests
     }
 
     [Fact]
+    public void Clearing_the_game_screen_keeps_each_role_and_blocks_autostart_across_reload()
+    {
+        var desk = Screen("desk", "D1", primary: true);
+        var second = Screen("second", "D2");
+        var tv = Screen(Tv, "D3", on: false);
+        var config = new AppConfig { FocusMonitor = Tv, HideMonitors = ["desk"] };
+        DisplayPreferences.Update(config, [(desk, false, true, Current), (second, false, false, Current), (tv, false, false, Current)]);
+        var saved = System.Text.Json.JsonSerializer.Serialize(config);
+        var reloaded = System.Text.Json.JsonSerializer.Deserialize<AppConfig>(saved)!;
+        var choice = DisplayPreferences.Focus([desk, second, tv], reloaded.FocusMonitor, reloaded.FocusMonitorCleared);
+        Assert.Null(choice);
+        Assert.False(DisplayPreferences.CanPrepare(choice, controlsTv: true));
+        Assert.Equal(["desk"], reloaded.HideMonitors);
+
+        DisplayPreferences.Update(reloaded, [(desk, false, true, Current), (second, true, false, Current), (tv, false, false, Current)]);
+        Assert.False(reloaded.FocusMonitorCleared);
+        Assert.Same(second, DisplayPreferences.Focus([desk, second, tv], reloaded.FocusMonitor, reloaded.FocusMonitorCleared));
+    }
+
+    [Fact]
+    public void A_cleared_marker_never_wins_over_a_new_explicit_selection()
+    {
+        var desk = Screen("desk", "D1", primary: true);
+        var tv = Screen(Tv, "D2");
+        Assert.Same(tv, DisplayPreferences.Focus([desk, tv], Tv, cleared: true));
+        var config = new AppConfig { FocusMonitorCleared = true };
+        SetupWizard.Configure(config, Tv, Current, "bigPicture", false, ["desk", Tv], new());
+        Assert.False(config.FocusMonitorCleared);
+        Assert.Equal(Tv, config.FocusMonitor);
+    }
+
+    [Fact]
     public void A_missing_saved_screen_is_never_replaced_by_an_unrelated_inactive_monitor()
     {
         var desk = Screen("desk", "D1", primary: true);

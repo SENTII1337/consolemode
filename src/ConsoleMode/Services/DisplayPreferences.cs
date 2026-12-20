@@ -10,11 +10,11 @@ internal static class DisplayPreferences
     private static bool IsTemporaryName(string id) =>
         id.StartsWith(@"\\.\DISPLAY", StringComparison.OrdinalIgnoreCase);
 
-    internal static MonitorInfo? Focus(IReadOnlyList<MonitorInfo> ordered, string? saved)
+    internal static MonitorInfo? Focus(IReadOnlyList<MonitorInfo> ordered, string? saved, bool cleared = false)
     {
         if (ordered.Count == 0) return null;
         if (string.IsNullOrWhiteSpace(saved))
-            return ordered.FirstOrDefault(m => !m.IsActive) ?? ordered.FirstOrDefault(m => m.IsPrimary) ?? ordered[0];
+            return cleared ? null : ordered.FirstOrDefault(m => !m.IsActive) ?? ordered.FirstOrDefault(m => m.IsPrimary) ?? ordered[0];
 
         var found = ordered.FirstOrDefault(m => m.Matches(saved));
         if (found is not null) return found;
@@ -61,6 +61,7 @@ internal static class DisplayPreferences
             if (mode.UseCurrent) modes.Remove(id);
             else modes[id] = new SavedDisplayMode { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency, ExactRate = mode.ExactRate };
         }
+        config.FocusMonitorCleared = string.IsNullOrWhiteSpace(config.FocusMonitor);
         hidden.Remove(config.FocusMonitor);
         config.HideMonitors = [.. hidden];
     }

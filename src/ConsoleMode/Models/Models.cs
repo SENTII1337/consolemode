@@ -16,6 +16,9 @@ public sealed class AppConfig
     /// <summary>Empty until the user (or the installer) picks one; the app then follows Windows.</summary>
     public string AppLanguage { get; set; } = "";
     public string FocusMonitor { get; set; } = "";
+    /// <summary>An intentionally empty role must not trigger first-run display selection on reload.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FocusMonitorCleared { get; set; }
     public List<string> HideMonitors { get; set; } = [];
     public string HideStrategy { get; set; } = "disconnect";
     public string FullscreenMode { get; set; } = "bigPicture";
@@ -171,6 +174,7 @@ public sealed class AppConfig
     {
         var copy = (AppConfig)MemberwiseClone();
         copy.FocusMonitor = focusMonitor;
+        if (!string.IsNullOrWhiteSpace(focusMonitor)) copy.FocusMonitorCleared = false;
         copy.HideMonitors = hideMonitors;
         copy.MonitorModes = monitorModes;
         return copy;

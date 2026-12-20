@@ -19,6 +19,7 @@ public static class SetupWizard
         string launcher, bool hideOthers, IEnumerable<string> monitorIds, TvControlConfig tv)
     {
         config.FocusMonitor = monitorId;
+        config.FocusMonitorCleared = false;
         config.HideMonitors = hideOthers ? monitorIds.Where(id => id != monitorId).ToList() : [];
         if (mode.UseCurrent) config.MonitorModes.Remove(monitorId);
         else config.MonitorModes[monitorId] = new() { Width = mode.Width, Height = mode.Height, Frequency = mode.Frequency, ExactRate = mode.ExactRate };
