@@ -10,10 +10,9 @@ namespace ConsoleMode.ViewModels;
 // Update notices (GitHub Releases) and "start with Windows".
 public partial class MainViewModel
 {
-    private UpdateInfo? _update;
-    private UpdateStatusKind _updateStatusKind;
-
-    private enum UpdateStatusKind { InstallKind, Searching, Latest, Available, Failed }
+    private UpdateNotice _notice = UpdateNotice.Idle;
+    private bool AllowPrereleases => UpdateChannel.IncludePrereleases(
+        UpdateService.SemVer.Parse(UpdateService.CurrentVersion).IsPrerelease, BetaUpdates);
 
     [ObservableProperty] private bool _checkUpdates = true;
     [ObservableProperty] private bool _betaUpdates;
@@ -30,44 +29,46 @@ public partial class MainViewModel
     [ObservableProperty] private bool _isUpdateOpen;
     [ObservableProperty] private string _updateTitle = "";
     [ObservableProperty] private string _updateMessage = "";
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRefresh))] private bool _isUpdating;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanChangeUpdateSettings)), NotifyCanExecuteChangedFor(nameof(CheckNowCommand))]
+    private bool _isUpdating;
     [ObservableProperty] private double _updateProgress;
-    [ObservableProperty] private bool _isCheckingUpdates;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CheckNowCommand))] private bool _isCheckingUpdates;
     [ObservableProperty] private string _updateStatusText = "";
 
     public string InstallKindText => LocalizationService.Get(
         AppPaths.IsInstalled ? "InstallKindInstalled" : "InstallKindPortable", UpdateService.CurrentVersion);
 
-    public string UpdateActionText => LocalizationService.Get(_update?.AssetUrl is null ? "Download" : "UpdateNow");
+    public string UpdateActionText => LocalizationService.Get(_notice.Release?.AssetUrl is null ? "Download" : "UpdateNow");
+    public bool CanChangeUpdateSettings => !IsUpdating;
+    private bool CanCheckNow => !IsCheckingUpdates && !IsUpdating;
+
+    partial void OnIsUpdatingChanged(bool value) => NotifyStartState();
 
     private void InitializeAppSettings()
     {
         StartWithWindows = StartupService.IsEnabled;
-        _updateStatusKind = UpdateStatusKind.InstallKind;
-        RefreshUpdateStatusText();
+        SetUpdateNotice(UpdateNotice.Idle);
     }
 
-    private void RefreshUpdateStatusText()
+    private void SetUpdateNotice(UpdateNotice notice)
     {
-        UpdateStatusText = _updateStatusKind switch
-        {
-            UpdateStatusKind.InstallKind => InstallKindText,
-            UpdateStatusKind.Searching => LocalizationService.Get("SearchingUpdates"),
-            UpdateStatusKind.Latest => LocalizationService.Get("LatestVersionStatus", InstallKindText),
-            UpdateStatusKind.Available => LocalizationService.Get("UpdateAvailableStatus", InstallKindText, _update?.Version ?? ""),
-            UpdateStatusKind.Failed => LocalizationService.Get("UpdateCheckFailedStatus", InstallKindText),
-            _ => InstallKindText
-        };
+        _notice = notice;
+        RefreshUpdateStrings();
+        IsUpdateOpen = notice.Open;
     }
 
     private void RefreshUpdateStrings()
     {
-        RefreshUpdateStatusText();
-        if (_update is null) return;
-        UpdateTitle = LocalizationService.Get("UpdateAvailableTitle", _update.Version,
-            _update.IsPrerelease ? LocalizationService.Get("BetaSuffix") : "");
-        UpdateMessage = FirstNoteLine(_update.Notes) ?? LocalizationService.Get("NewVersionOnGithub");
+        UpdateStatusText = _notice.StatusText(InstallKindText);
         OnPropertyChanged(nameof(UpdateActionText));
+        if (_notice.Release is not { } update)
+        {
+            UpdateTitle = UpdateMessage = "";
+            return;
+        }
+        UpdateTitle = LocalizationService.Get("UpdateAvailableTitle", update.Version,
+            update.IsPrerelease ? LocalizationService.Get("BetaSuffix") : "");
+        UpdateMessage = FirstNoteLine(update.Notes) ?? LocalizationService.Get("NewVersionOnGithub");
     }
 
     partial void OnStartWithWindowsChanged(bool value)
@@ -90,6 +91,8 @@ public partial class MainViewModel
 
     partial void OnBetaUpdatesChanged(bool value)
     {
+        if (_notice.Release is { IsPrerelease: true } && !AllowPrereleases)
+            SetUpdateNotice(UpdateNotice.Idle);
         SaveQuietly();
         if (_applying || IsLoading) return;
         if (value) SetStatus(LocalizationService.Get("BetaUpdatesWarning"), InfoBarSeverity.Warning);
@@ -139,47 +142,28 @@ public partial class MainViewModel
         await CheckForUpdatesAsync(manual: false);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanCheckNow))]
     private Task CheckNowAsync() => CheckForUpdatesAsync(manual: true);
 
     private async Task CheckForUpdatesAsync(bool manual)
     {
-        if (IsCheckingUpdates) return;
+        if (!CanCheckNow) return;
         IsCheckingUpdates = true;
-        if (manual)
-        {
-            _updateStatusKind = UpdateStatusKind.Searching;
-            RefreshUpdateStatusText();
-        }
+        if (manual) SetUpdateNotice(UpdateNotice.Searching);
         try
         {
             var update = await UpdateService.CheckAsync(BetaUpdates);
-            if (update is null)
-            {
-                _updateStatusKind = UpdateStatusKind.Latest;
-                RefreshUpdateStatusText();
-                if (manual) SetStatus(LocalizationService.Get("AppUpToDate"), InfoBarSeverity.Success);
-                return;
-            }
-
-            AppLog.Write($"Atualização disponível: {update.Version} ({update.AssetName ?? "sem arquivo"})");
-            _updateStatusKind = UpdateStatusKind.Available;
-            RefreshUpdateStatusText();
-            if (!manual && string.Equals(update.Version, _loadedConfig.SkippedUpdateVersion, StringComparison.OrdinalIgnoreCase))
-                return;
-
-            _update = update;
-            UpdateTitle = LocalizationService.Get("UpdateAvailableTitle", update.Version,
-                update.IsPrerelease ? LocalizationService.Get("BetaSuffix") : "");
-            UpdateMessage = FirstNoteLine(update.Notes) ?? LocalizationService.Get("NewVersionOnGithub");
-            OnPropertyChanged(nameof(UpdateActionText));
-            IsUpdateOpen = true;
+            if (!manual && !CheckUpdates) return;
+            SetUpdateNotice(UpdateNotice.Result(update, manual, _loadedConfig.SkippedUpdateVersion, AllowPrereleases));
+            if (_notice.Release is { } release)
+                AppLog.Write($"Atualização disponível: {release.Version} ({release.AssetName ?? "sem arquivo"})");
+            else if (manual && update is null)
+                SetStatus(LocalizationService.Get("AppUpToDate"), InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
             AppLog.Write($"Atualizações: {ex.Message}");
-            _updateStatusKind = UpdateStatusKind.Failed;
-            RefreshUpdateStatusText();
+            SetUpdateNotice(UpdateNotice.Failed);
             if (manual) SetStatus(LocalizationService.Get("UpdateSearchFailure", ex.Message), InfoBarSeverity.Warning);
         }
         finally
@@ -191,14 +175,14 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task ApplyUpdateAsync()
     {
-        if (_update is null || IsUpdating) return;
+        if (_notice.Release is not { } update || !IsUpdateOpen || IsUpdating || IsCheckingUpdates) return;
         if (SessionInProgress)
         {
             // The app restarts during an update; never leave the desk screens off.
             SetStatus(LocalizationService.Get("ExitConsoleBeforeUpdate"), InfoBarSeverity.Warning);
             return;
         }
-        if (_update.AssetUrl is null)
+        if (update.AssetUrl is null)
         {
             OpenReleasePage();
             return;
@@ -209,8 +193,8 @@ public partial class MainViewModel
         try
         {
             var progress = new Progress<double>(p => UpdateProgress = p * 100);
-            await UpdateService.ApplyAsync(_update, progress);
-            AppLog.Write($"Atualização {_update.Version}: saindo para instalar");
+            await UpdateService.ApplyAsync(update, progress);
+            AppLog.Write($"Atualização {update.Version}: saindo para instalar");
             Application.Current.Exit();
         }
         catch (Exception ex)
@@ -224,7 +208,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void OpenReleasePage()
     {
-        var url = _update?.PageUrl ?? $"https://github.com/{UpdateService.Repository}/releases";
+        var url = _notice.Release?.PageUrl ?? $"https://github.com/{UpdateService.Repository}/releases";
         try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true })?.Dispose(); }
         catch (Exception ex) { SetStatus(LocalizationService.Get("BrowserOpenFailure", ex.Message), InfoBarSeverity.Error); }
     }
@@ -232,11 +216,10 @@ public partial class MainViewModel
     [RelayCommand]
     private void SkipUpdate()
     {
-        if (_update is null) return;
+        if (_notice.Release is not { } update || !IsUpdateOpen || IsUpdating) return;
         var config = BuildConfig();
-        config.SkippedUpdateVersion = _update.Version;
-        TrySave(config);
-        IsUpdateOpen = false;
+        config.SkippedUpdateVersion = update.Version;
+        if (TrySave(config)) IsUpdateOpen = false;
     }
 
     /// <summary>B/Esc on the console notice: close without marking the version as skipped (it reappears next check).</summary>

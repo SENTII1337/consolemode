@@ -187,7 +187,7 @@ public partial class MainViewModel
             case "minimizetray": MinimizeToTray = !MinimizeToTray; break;
             case "menuoutside": MenuOutsideSession = !MenuOutsideSession; break;
             case "updates": CheckUpdates = !CheckUpdates; break;
-            case "betas": BetaUpdates = !BetaUpdates; break;
+            case "betas" when CanChangeUpdateSettings: BetaUpdates = !BetaUpdates; break;
             case "closest": CloseSteamOnRestore = !CloseSteamOnRestore; break;
             case "desktopicons": RestoreDesktopIcons = !RestoreDesktopIcons; break;
             case "hidedesktopicons": HideDesktopIcons = !HideDesktopIcons; break;

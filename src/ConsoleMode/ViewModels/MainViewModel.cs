@@ -98,7 +98,7 @@ public partial class MainViewModel : ObservableObject
     public bool ShowActiveSession => IsConsoleActive && !IsNativeConsoleMenu;
     public bool IsIdle => !IsConsoleActive || IsNativeConsoleMenu;
     private bool CanPrepareDisplay => DisplayPreferences.CanPrepare(FocusRow?.Monitor, IsTvEnabled);
-    public bool CanStart => HasMonitors && CanPrepareDisplay && CanDiscoverSamsungTv && !IsLoading && !IsStarting && !IsRestoring
+    public bool CanStart => HasMonitors && CanPrepareDisplay && CanDiscoverSamsungTv && !IsLoading && !IsStarting && !IsRestoring && !IsUpdating
         && (!IsConsoleActive || IsNativeConsoleMenu && Engine.State.FullscreenMode == ConsoleMenuSession.Mode
             && !Engine.LibraryBusy && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
     public bool ShowTiles => HasMonitors && IsIdle;
