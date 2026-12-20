@@ -67,7 +67,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private InfoBarSeverity _statusSeverity = InfoBarSeverity.Informational;
     [ObservableProperty] private string _summaryTitle = "";
     [ObservableProperty] private string _activeDescText = "";
-    [ObservableProperty] private bool _isPlayniteAvailable = true;
     [ObservableProperty] private string _fpsStatusText = "";
     [ObservableProperty] private string _audioHintText = LocalizationService.Get("AudioHint");
     [ObservableProperty] private ComboOption? _selectedHideStrategy;
@@ -103,7 +102,7 @@ public partial class MainViewModel : ObservableObject
     public string LaunchDescription => SelectedLaunch?.Value switch
     {
         ConsoleMenuSession.Mode => LocalizationService.Get("LaunchConsoleMenuDescription"),
-        "playnite" => LocalizationService.Get("LaunchPlayniteDescription"),
+        "playnite" => _playnite.Executable is null ? PlaynitePathText : LocalizationService.Get("LaunchPlayniteDescription"),
         "xboxMode" => LocalizationService.Get("LaunchXboxDescription"),
         var custom when CustomApp.IsEntryMode(custom) => LocalizationService.Get("LaunchCustomAppDescription"),
         _ => LocalizationService.Get("LaunchSteamDescription")
@@ -218,6 +217,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(LaunchDescription));
         OnPropertyChanged(nameof(CustomAppName));
         OnPropertyChanged(nameof(CustomAppPathText));
+        OnPropertyChanged(nameof(PlaynitePathText));
         OnPropertyChanged(nameof(FocusModeDescription));
         OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(InstallKindText));
@@ -295,7 +295,7 @@ public partial class MainViewModel : ObservableObject
             LaunchOptions.Clear();
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchConsoleMenu"), Value = ConsoleMenuSession.Mode });
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchSteam"), Value = "bigPicture" });
-            if (IsPlayniteAvailable)
+            if (_playnite.ShowLauncher(value))
                 LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchPlaynite"), Value = "playnite" });
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchXbox"), Value = "xboxMode" });
             foreach (var app in _customApps)
@@ -487,7 +487,6 @@ public partial class MainViewModel : ObservableObject
             var config = _loadedConfig;
             if (!string.IsNullOrWhiteSpace(config.AppLanguage)) LocalizationService.SetLanguage(config.AppLanguage);
             _playnite = data.Playnite;
-            IsPlayniteAvailable = _playnite.Executable is not null;
             PlaynitePath = config.PlaynitePath ?? "";
             OnPropertyChanged(nameof(PlaynitePathText));
             _rtssPath = config.RtssPath ?? "";
@@ -800,6 +799,11 @@ public partial class MainViewModel : ObservableObject
     {
         token.ThrowIfCancellationRequested();
         if (IsUpdating || IsLoading || ActiveDialog is not null) return;
+        if (_playnite.MissingForLaunch(SelectedLaunch?.Value, forLibrary))
+        {
+            SetStatus(PlaynitePathText, InfoBarSeverity.Warning);
+            return;
+        }
         if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(token); return; }
         if (IsConsoleActive || !CanDiscoverSamsungTv || IsSetupWizardOpen) return;
         if (!CanPrepareDisplay)

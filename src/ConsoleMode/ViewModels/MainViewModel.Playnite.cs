@@ -35,8 +35,6 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(HasPlaynitePath));
         OnPropertyChanged(nameof(PlaynitePathText));
         if (_applying) return;
-        // The launcher list only offers Playnite when it can be found.
-        IsPlayniteAvailable = _playnite.Executable is not null;
         BuildLocalizedOptions();
         SaveQuietly();
     }
