@@ -661,6 +661,7 @@
   "ResumeGame": "Volver al juego",
   "ResumeGameUnavailable": "La ventana del juego ya no está disponible. Abre el juego de nuevo para volver a él.",
   "FocusModeLabel": "Silenciar notificaciones al jugar",
+  "FpsPositiveInteger": "Introduce un número entero mayor que cero.",
   "HomeButtonGuideRequired": "La pulsación breve funciona si asignas a Inicio solo el botón PS o Xbox. Esta opción cambia el acceso directo a la Game Bar de Windows.",
   "FocusModeDescription": "Activar No molestar de Windows cuando la pantalla de juego esté lista y restaurar el estado anterior de las notificaciones al volver al PC.",
   "FocusModeUnavailable": "El modo silencioso de notificaciones de Windows no está disponible en este PC. La sesión en el televisor puede continuar.",

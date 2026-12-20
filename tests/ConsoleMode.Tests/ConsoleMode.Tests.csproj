@@ -80,6 +80,7 @@
     <Compile Include="../../src/ConsoleMode/Services/ControllerMouseMath.cs" Link="ControllerMouseMath.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMouseSampler.cs" Link="ControllerMouseSampler.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssSetup.cs" Link="RtssSetup.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/FpsLimits.cs" Link="FpsLimits.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssOverlay.cs" Link="RtssOverlay.cs" />
     <Compile Include="../../src/ConsoleMode/Services/OverlayUpdates.cs" Link="OverlayUpdates.cs" />
     <Compile Include="../../src/ConsoleMode/Services/OverlaySampling.cs" Link="OverlaySampling.cs" />

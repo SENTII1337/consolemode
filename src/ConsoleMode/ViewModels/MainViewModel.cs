@@ -25,8 +25,6 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<string> SummaryItems { get; } = [];
     public LocalizedStrings Texts => LocalizationService.Texts;
 
-    private static readonly int[] FpsPresets = [30, 48, 50, 59, 60, 72, 75, 90, 120, 144];
-    private const int FpsCustomValue = -1;
     private const double LayoutMaxWidth = 1100;
     private const double LayoutMaxHeight = 300;
     private const double TileInset = 6;
@@ -77,8 +75,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private ComboOption? _selectedFps;
     [ObservableProperty] private ComboOption? _selectedAudio;
     [ObservableProperty] private ComboOption? _selectedLanguage;
-    [ObservableProperty] private string _customFpsText = "60";
-    [ObservableProperty] private bool _showCustomFps;
     [ObservableProperty] private bool _isFpsAvailable;
     [ObservableProperty] private bool _hdrEnable;
     [ObservableProperty] private bool _vrrEnable;
@@ -249,7 +245,7 @@ public partial class MainViewModel : ObservableObject
     {
         var hideValue = saved?.HideStrategy ?? SelectedHideStrategy?.Value ?? "disconnect";
         var launchValue = saved is null ? SelectedLaunch?.Value ?? "bigPicture" : CustomApp.LaunchValue(saved, _customApps);
-        var fpsValue = SelectedFps?.Value ?? "0";
+        var fpsValue = saved?.FpsLimit ?? ReadFpsLimit();
         var audioValue = saved is null ? SelectedAudio?.Value ?? ""
             : saved.AudioAutoSwitch ? ConsoleEngine.AudioOnConnectId : saved.AudioDeviceId ?? "";
         var wasApplying = _applying;
@@ -264,13 +260,7 @@ public partial class MainViewModel : ObservableObject
 
             RebuildLaunchOptions(launchValue);
 
-            FpsOptions.Clear();
-            FpsOptions.Add(new ComboOption { Text = LocalizationService.Get("FpsNoLimit"), Value = "0" });
-            foreach (var fps in FpsPresets)
-                FpsOptions.Add(new ComboOption { Text = $"{fps} FPS", Value = fps.ToString() });
-            FpsOptions.Add(new ComboOption { Text = LocalizationService.Get("FpsCustom"), Value = FpsCustomValue.ToString() });
-            SelectedFps = FpsOptions.FirstOrDefault(x => x.Value == fpsValue) ?? FpsOptions[0];
-            ShowCustomFps = SelectedFps.Value == FpsCustomValue.ToString();
+            BuildFpsOptions(fpsValue);
 
             if (LanguageOptions.Count == 0)
             {
@@ -541,20 +531,6 @@ public partial class MainViewModel : ObservableObject
             SelectedControllerLayout = ControllerLayoutOptions.FirstOrDefault(o => o.Value == config.ControllerLayout) ?? ControllerLayoutOptions[0];
 
             LoadFpsOverlay(config);
-
-            if (config.FpsLimit > 0 && FpsPresets.Contains(config.FpsLimit))
-            {
-                SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == config.FpsLimit.ToString());
-            }
-            else if (config.FpsLimit > 0)
-            {
-                SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == FpsCustomValue.ToString());
-                CustomFpsText = config.FpsLimit.ToString();
-            }
-            else
-            {
-                SelectedFps = FpsOptions[0];
-            }
         }
         finally
         {
@@ -720,13 +696,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     // Every setting saves as soon as it changes; there is no Save button.
-    partial void OnSelectedFpsChanged(ComboOption? value)
-    {
-        ShowCustomFps = value?.Value == FpsCustomValue.ToString();
-        SettingChanged();
-    }
-
-    partial void OnCustomFpsTextChanged(string value) => SettingChanged();
+    partial void OnSelectedFpsChanged(ComboOption? value) => SettingChanged();
     partial void OnSelectedAudioChanged(ComboOption? value) => SettingChanged();
     partial void OnSelectedLanguageChanged(ComboOption? value)
     {
@@ -1327,13 +1297,7 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    private int ReadFpsLimit()
-    {
-        if (SelectedFps is null) return 0;
-        if (SelectedFps.Value == FpsCustomValue.ToString())
-            return int.TryParse(CustomFpsText, out var custom) && custom > 0 ? custom : 0;
-        return int.TryParse(SelectedFps.Value, out var fps) ? fps : 0;
-    }
+    private int ReadFpsLimit() => int.TryParse(SelectedFps?.Value, out var fps) ? fps : 0;
 
     private void UpdateSummary()
     {

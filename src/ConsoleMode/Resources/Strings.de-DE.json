@@ -661,6 +661,7 @@
   "ResumeGame": "Zurück zum Spiel",
   "ResumeGameUnavailable": "Das Spielfenster ist nicht mehr verfügbar. Öffne das Spiel erneut, um dorthin zurückzukehren.",
   "FocusModeLabel": "Benachrichtigungen beim Spielen stummschalten",
+  "FpsPositiveInteger": "Gib eine ganze Zahl größer als null ein.",
   "HomeButtonGuideRequired": "Ein kurzer Druck funktioniert, wenn Home nur der PS- oder Xbox-Taste zugewiesen ist. Diese Einstellung ändert die Tastenkombination für die Game Bar in Windows.",
   "FocusModeDescription": "Nicht stören in Windows aktivieren, sobald der Spielbildschirm bereit ist, und beim Zurückkehren zum PC den vorherigen Benachrichtigungszustand wiederherstellen.",
   "FocusModeUnavailable": "Der Ruhemodus für Windows-Benachrichtigungen ist auf diesem PC nicht verfügbar. Die TV-Sitzung kann fortgesetzt werden.",

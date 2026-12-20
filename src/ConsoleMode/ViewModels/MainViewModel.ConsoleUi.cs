@@ -154,11 +154,7 @@ public partial class MainViewModel
         {
             case "launch": SelectedLaunch = Next(LaunchOptions, SelectedLaunch, step); break;
             case "audio": SelectedAudio = Next(AudioOptions, SelectedAudio, step); break;
-            case "fps":
-                // Custom FPS needs a keyboard; the console cards skip it.
-                var presets = FpsOptions.Where(o => o.Value != FpsCustomValue.ToString()).ToList();
-                SelectedFps = Next(presets, SelectedFps, step);
-                break;
+            case "fps" when IsFpsAvailable: SelectedFps = Next(FpsOptions, SelectedFps, step); break;
             case "mode":
                 if (FocusRow is null) return;
                 var index = OptionCycle.Cycle(FocusRow.Modes.Count, FocusRow.Modes.ToList().IndexOf(FocusRow.SelectedMode), step);
@@ -277,7 +273,8 @@ public partial class MainViewModel
                 new[] { "home", "library", "favorites" }.Select(page => (PageTitle(page), page)), _loadedConfig.Library.StartPage),
             "launch" => (LocalizationService.Get("LaunchCard"), LaunchOptions.Select(o => (o.Text, o.Value)), SelectedLaunch?.Value),
             "audio" => (LocalizationService.Get("AudioOutputCard"), AudioOptions.Select(o => (o.Text, o.Value)), SelectedAudio?.Value),
-            "fps" => (LocalizationService.Get("FpsCard"), FpsOptions.Select(o => (o.Text, o.Value)), SelectedFps?.Value),
+            "fps" when IsFpsAvailable => (LocalizationService.Get("FpsCard"),
+                FpsOptions.Select(o => (o.Text, o.Value)).Append((LocalizationService.Get("FpsCustom"), "custom")), SelectedFps?.Value),
             "hide" => (LocalizationService.Get("HideOtherScreensCard"), HideStrategies.Select(o => (o.Text, o.Value)), SelectedHideStrategy?.Value),
             "language" => (LocalizationService.Get("LanguageCard"), LanguageOptions.Select(o => (o.Text, o.Value)), SelectedLanguage?.Value),
             "controllerlayout" => (LocalizationService.Get("ControllerLayoutCard"), ControllerLayoutOptions.Select(o => (o.Text, o.Value)), SelectedControllerLayout?.Value),
@@ -320,7 +317,15 @@ public partial class MainViewModel
             case "startpage": SaveStartPage(item.Value); break;
             case "launch": SelectedLaunch = LaunchOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedLaunch; break;
             case "audio": SelectedAudio = AudioOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedAudio; break;
-            case "fps": SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedFps; break;
+            case "fps" when IsFpsAvailable:
+                if (item.Value == "custom")
+                {
+                    IsPickerOpen = false;
+                    await EditCustomFpsAsync();
+                    return;
+                }
+                SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedFps;
+                break;
             case "hide": SelectedHideStrategy = HideStrategies.FirstOrDefault(o => o.Value == item.Value) ?? SelectedHideStrategy; break;
             case "language": SelectedLanguage = LanguageOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedLanguage; break;
             case "controllerlayout": SelectedControllerLayout = ControllerLayoutOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedControllerLayout; break;

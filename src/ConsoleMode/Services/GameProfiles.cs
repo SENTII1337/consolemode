@@ -14,6 +14,10 @@ internal enum ProfileFields { None = 0, Mode = 1, Hdr = 2, Fps = 4, Audio = 8 }
 /// </summary>
 public static partial class GameProfiles
 {
+    // The initial zero means we haven't touched RTSS. A global cap may still be active.
+    internal static bool NeedsLimit(GameBaseline before, int requested) =>
+        before.FpsLimit != requested || !before.HadSessionLimit && requested == 0;
+
     /// <summary>Track only requested settings with a usable original. Re-saving a
     /// profile must not lose the old undo information while a game is running.</summary>
     internal static ProfileFields Track(GameBaseline before, GameProfile profile)

@@ -476,8 +476,8 @@ public partial class MainViewModel
                     break;
                 case "fps" when IsFpsMenuAvailable:
                     title = LocalizationService.Get("FpsCard");
-                    options = [new(LocalizationService.Get("FpsNoLimit"), "0", fps == 0),
-                        .. FpsPresets.Select(f => new PickerItem($"{f} FPS", f.ToString(), fps == f))];
+                    options = FpsLimits.Choices(fps, ReadFpsLimit(), Engine.State.GameBaseline?.AppliedLimit)
+                        .Select(f => new PickerItem(FpsLimits.Label(f), f.ToString(), fps == f)).ToArray();
                     break;
                 case "profile" when _sessionGameId != GameKey.None && !IsSessionMenuPreview:
                     title = LocalizationService.Get("GameProfileRow");
