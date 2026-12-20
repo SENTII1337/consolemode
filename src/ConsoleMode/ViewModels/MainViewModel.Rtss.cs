@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Services;
+using ConsoleMode.Views;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Storage.Pickers;
 
@@ -23,6 +24,23 @@ public partial class MainViewModel
     public bool ShowRtssRefresh => !_rtssInstall.Pending && !_rtss.Running;
     public bool HasRtssOverride => _rtssPath.Length != 0;
 
+    private void BuildFpsOptions(int selected)
+    {
+        FpsOptions.Clear();
+        foreach (var fps in FpsLimits.Choices(selected))
+            FpsOptions.Add(new() { Text = FpsLimits.Label(fps), Value = fps.ToString() });
+        SelectedFps = FpsOptions.FirstOrDefault(x => x.Value == selected.ToString()) ?? FpsOptions[0];
+    }
+
+    private async Task EditCustomFpsAsync()
+    {
+        if (App.MainWindowInstance?.Content?.XamlRoot is not { } root || !CanRefresh) return;
+        var editor = new FpsLimitDialog(ReadFpsLimit()) { XamlRoot = root };
+        if (await ShowDialogAsync(editor) != ContentDialogResult.Primary || editor.Limit is not { } limit
+            || !CanRefresh || !IsFpsAvailable || limit == ReadFpsLimit()) return;
+        BuildFpsOptions(limit);
+    }
+
     private void ApplyRtss(RtssStatus state)
     {
         _rtss = state;
@@ -41,8 +59,6 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(CanManageRtss));
         OnPropertyChanged(nameof(ShowRtssRefresh));
         OnPropertyChanged(nameof(HasRtssOverride));
-        OnPropertyChanged(nameof(IsFpsMenuAvailable));
-        OnPropertyChanged(nameof(IsFpsOverlayAvailable));
     }
 
     private Task<RtssStatus> ProbeRtssAsync()

@@ -10,6 +10,21 @@ public class PlaynitePathTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
+    [Theory]
+    [InlineData(null, "playnite", true, true)]
+    [InlineData(null, "consoleMenu", false, false)]
+    [InlineData(null, "bigPicture", false, false)]
+    [InlineData("Playnite.FullscreenApp.exe", "bigPicture", true, false)]
+    [InlineData("Playnite.FullscreenApp.exe", "playnite", true, false)]
+    public void A_missing_portable_launcher_stays_selected_without_becoming_a_new_default(
+        string? executable, string selected, bool listed, bool needsPath)
+    {
+        var location = new PlayniteLocation(executable, false);
+        Assert.Equal(listed, location.ShowLauncher(selected));
+        Assert.Equal(needsPath, location.MissingForLaunch(selected, forLibrary: false));
+        Assert.False(location.MissingForLaunch(selected, forLibrary: true));
+    }
+
     [Fact]
     public void Portable_choice_skips_detection_and_keeps_the_resolved_executable()
     {

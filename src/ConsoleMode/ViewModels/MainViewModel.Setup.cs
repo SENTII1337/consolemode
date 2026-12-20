@@ -34,7 +34,7 @@ public partial class MainViewModel
         else if (!IsSetupWizardOpen && !IsLoading) OfferConsoleTour();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSessionSetup))]
     private async Task RunSetupAsync()
     {
         if (_operations.Busy || IsLoading || IsIntroShowing || IsConsoleActive || IsSetupWizardOpen

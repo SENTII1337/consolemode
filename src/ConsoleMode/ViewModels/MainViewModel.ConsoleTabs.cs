@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ConsoleMode.Services;
 
 namespace ConsoleMode.ViewModels;
 
@@ -47,14 +48,25 @@ public partial class MainViewModel
         IsConsoleSettingsOpen = value == SystemTabIndex;
         if (IsLibraryTab) _ = RefreshLibraryAsync();
         else ReleaseLibrary();
-        if (IsSystemTab && SystemCategory == 4) RefreshPerformanceSettings();
+        RefreshVisibleSettings();
         if (WakeSettingsVisible) _ = RefreshControllerWakeAsync();
     }
 
     partial void OnSystemCategoryChanged(int value)
     {
-        if (IsSystemTab && value == 4) RefreshPerformanceSettings();
+        RefreshVisibleSettings();
         if (WakeSettingsVisible) _ = RefreshControllerWakeAsync();
+    }
+
+    private void RefreshVisibleSettings()
+    {
+        if (!IsSystemTab) return;
+        switch (SystemCategory)
+        {
+            case 2: RefreshHomeButtonHint(); break;
+            case 4: RefreshPerformanceSettings(); break;
+            case 5: StartWithWindows = StartupService.IsEnabled; break;
+        }
     }
 
     [RelayCommand]

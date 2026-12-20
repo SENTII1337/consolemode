@@ -38,7 +38,9 @@ public partial class MainViewModel
     public bool UsesTvMac => IsTvAndroid || IsTvSamsung;
     public string TvMacLabel => LocalizationService.Get(IsTvSamsung ? "TvSamsungMacCard" : "TvMacCard");
     public string TvTestHelp => LocalizationService.Get(IsTvSamsung ? "TvSamsungTestDescription" : "TvTestDescription");
-    public string TvSamsungInputStatus => FocusRow?.Monitor is { HdmiInput: int input } monitor
+    public string TvSamsungInputStatus => _samsungOptions.HdmiOverride is >= 1 and <= 4
+        ? LocalizationService.Get("TvSamsungInputManual", _samsungOptions.HdmiOverride)
+        : FocusRow?.Monitor is { HdmiInput: int input } monitor
         && monitor.ShortId.StartsWith("SAM", StringComparison.OrdinalIgnoreCase)
         ? LocalizationService.Get("TvSamsungInputDetected", input)
         : LocalizationService.Get("TvSamsungInputUnknown");
@@ -54,6 +56,18 @@ public partial class MainViewModel
 
     partial void OnSelectedTvProviderChanged(ComboOption? value)
     {
+        if (!_applying)
+        {
+            // Replace the address and the provider together, without simulating a manual MAC edit.
+            _applying = true;
+            try
+            {
+                TvMacAddress = TvWakeAddresses.For(_loadedConfig.Tv, TvProvider);
+                SelectedDiscoveredSamsungTv = null;
+                SamsungDiscoveryStatus = "";
+            }
+            finally { _applying = false; }
+        }
         OnPropertyChanged(nameof(IsTvEnabled));
         OnPropertyChanged(nameof(CanStart));
         OnPropertyChanged(nameof(IsTvAndroid));
@@ -61,7 +75,6 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(UsesTvMac));
         OnPropertyChanged(nameof(TvMacLabel));
         OnPropertyChanged(nameof(TvTestHelp));
-        OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(UsesTvHost));
         OnPropertyChanged(nameof(UsesTvHdmiInput));
         OnPropertyChanged(nameof(TvProviderDescription));
@@ -86,25 +99,24 @@ public partial class MainViewModel
 
     partial void OnSelectedDiscoveredSamsungTvChanged(SamsungDiscoveredTv? value)
     {
-        if (value is null || !IsTvSamsung || IsTestingTv) return;
-        // Persist the selected host, MAC and stable ID as one change.
-        var applying = _applying;
-        _applying = true;
-        try
+        if (value is null || !IsTvSamsung || IsTestingTv || _applying || IsLoading) return;
+        var config = BuildConfig();
+        SamsungRecovery.Select(config.Tv, value);
+        if (!TrySave(config))
         {
-            TvSamsungHost = value.Host;
-            TvMacAddress = value.MacAddress;
-            _tvSamsungDeviceId = value.DeviceId;
-            LoadSamsungOptions();
+            SelectedDiscoveredSamsungTv = null;
+            SamsungDiscoveryStatus = StatusText;
+            return;
         }
-        finally { _applying = applying; }
-        SamsungDiscoveryStatus = value.MacAddress.Length > 0
+        _applying = true;
+        try { ApplyTv(config.Tv); }
+        finally { _applying = false; }
+        SamsungDiscoveryStatus = config.Tv.MacAddress.Length > 0
             ? LocalizationService.Get("TvSamsungDiscoverySaved", value.Name)
             : LocalizationService.Get("TvSamsungDiscoveryMacMissing");
-        SaveQuietly();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSessionSetup))]
     private async Task DiscoverSamsungTvAsync(CancellationToken token = default)
     {
         if (!IsTvSamsung || !CanDiscoverSamsungTv || IsConsoleActive || IsRestoring) return;
@@ -145,11 +157,13 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(CanRequestSamsungStandby));
         SaveQuietly();
     }
-    partial void OnTvMacAddressChanged(string value)
+    partial void OnTvMacAddressChanged(string? oldValue, string newValue)
     {
-        if (!_applying)
+        if (!_applying && IsTvSamsung)
         {
-            _tvSamsungDeviceId = "";
+            var normalized = SamsungDiscovery.NormalizeMac(newValue);
+            if (normalized.Length == 0 || normalized != SamsungDiscovery.NormalizeMac(oldValue))
+                _tvSamsungDeviceId = "";
             LoadSamsungOptions();
         }
         SaveQuietly();
@@ -202,6 +216,8 @@ public partial class MainViewModel
             TvMacAddress, _tvSamsungDeviceId, _samsungOptions) : SamsungPreferences.Normalize(_loadedConfig.Tv.SamsungProfiles),
         SamsungMonitorId = FocusRow?.Monitor.StableId ?? "",
         MacAddress = TvMacAddress.Trim(),
+        SamsungMacAddress = TvWakeAddresses.Inactive(_loadedConfig.Tv, TvProvider, TvControlConfig.Samsung),
+        AndroidMacAddress = TvWakeAddresses.Inactive(_loadedConfig.Tv, TvProvider, TvControlConfig.AndroidTv),
         HdmiInput = int.TryParse(SelectedTvHdmiInput?.Value, out var hdmi) ? hdmi : 1,
         InputCommand = TvInputCommand.Trim(),
         TurnOffOnRestore = TvTurnOffOnRestore,
@@ -209,7 +225,7 @@ public partial class MainViewModel
     };
 
     /// <summary>Turns the TV on and switches the input now; the first time, pairs with the TV.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSessionSetup))]
     private async Task TestTvAsync(CancellationToken token)
     {
         if (!CanRefresh || IsSetupWizardOpen) return;

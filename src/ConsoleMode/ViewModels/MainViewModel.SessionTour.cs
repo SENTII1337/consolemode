@@ -53,6 +53,11 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(IsSessionTourOpen));
         OnPropertyChanged(nameof(SessionTourStop));
         OnPropertyChanged(nameof(IsSessionTourInvite));
+        RefreshSessionTourTexts();
+    }
+
+    private void RefreshSessionTourTexts()
+    {
         OnPropertyChanged(nameof(SessionTourTitle));
         OnPropertyChanged(nameof(SessionTourBody));
         OnPropertyChanged(nameof(SessionTourProgress));
@@ -77,7 +82,9 @@ public partial class MainViewModel
         if (!IsSessionMenuOpen || IsSessionTourOpen || IsSessionMenuBusy) return;
         IsSessionPickerOpen = false;
         IsQuickMenu = false;
-        _sessionTourStops = SessionMenuTour.Stops(invite, IsFpsMenuAvailable || IsFpsOverlayAvailable);
+        // The entrance animation can end before the first background read.
+        var fpsRows = IsSessionMenuLive && (_menuFps?.Overlay ?? _rtss.Installed);
+        _sessionTourStops = SessionMenuTour.Stops(invite, fpsRows);
         SessionTourIndex = 0;
         AppLog.Write(invite ? "Menu da sessão: tour oferecido" : "Menu da sessão: tour iniciado");
     }

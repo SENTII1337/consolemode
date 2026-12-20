@@ -50,6 +50,8 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(HintMenu));
         OnPropertyChanged(nameof(HintLb));
         OnPropertyChanged(nameof(HintRb));
+        OnPropertyChanged(nameof(ControllerMouseHint));
+        if (IsSessionTourOpen) OnPropertyChanged(nameof(SessionTourBody));
         NotifyShortcutTexts();
         RefreshConsoleTourTexts();
     }
@@ -120,6 +122,13 @@ public partial class MainViewModel
         NotifyShortcutTexts();
         OnPropertyChanged(nameof(QuickMenuLabel));
         OnPropertyChanged(nameof(SessionBackHint));
+        OnPropertyChanged(nameof(ControllerBatteryLabel));
+        OnPropertyChanged(nameof(ControllerMouseHint));
+        OnPropertyChanged(nameof(SwitcherTitle));
+        OnPropertyChanged(nameof(SwitcherEmptyText));
+        OnPropertyChanged(nameof(BackToPcText));
+        OnPropertyChanged(nameof(VolumeText));
+        if (IsSessionTourOpen) RefreshSessionTourTexts();
         if (IsShortcutEditorOpen) ShortcutEditorTitle = ShortcutName(_shortcutEditorSlot);
     }
 
@@ -136,7 +145,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void OpenFullSettings()
     {
-        if (IsConsoleActive) return;
+        if (!IsIdle) return;
         IsRolePanelOpen = false;
         ConsoleTabIndex = SystemTabIndex;
     }
@@ -154,11 +163,7 @@ public partial class MainViewModel
         {
             case "launch": SelectedLaunch = Next(LaunchOptions, SelectedLaunch, step); break;
             case "audio": SelectedAudio = Next(AudioOptions, SelectedAudio, step); break;
-            case "fps":
-                // Custom FPS needs a keyboard; the console cards skip it.
-                var presets = FpsOptions.Where(o => o.Value != FpsCustomValue.ToString()).ToList();
-                SelectedFps = Next(presets, SelectedFps, step);
-                break;
+            case "fps" when IsFpsAvailable: SelectedFps = Next(FpsOptions, SelectedFps, step); break;
             case "mode":
                 if (FocusRow is null) return;
                 var index = OptionCycle.Cycle(FocusRow.Modes.Count, FocusRow.Modes.ToList().IndexOf(FocusRow.SelectedMode), step);
@@ -176,18 +181,18 @@ public partial class MainViewModel
             case "exitshortcut": ToggleSuggestedShortcut(ShortcutSlot.Exit); break;
             case "taskviewshortcut": ToggleSuggestedShortcut(ShortcutSlot.TaskView); break;
             case "taskviewplaystation": TaskViewPlayStation = !TaskViewPlayStation; break;
-            case "shortpress": HomeButtonShortPress = !HomeButtonShortPress; break;
+            case "shortpress": ToggleHomeShortPress(); break;
             case "autostart": AutoStartOnController = !AutoStartOnController; break;
             case "controllerwake": _ = EnableControllerWakeAsync(); break;
             case "sounds": InterfaceSounds = !InterfaceSounds; break;
             case "introsound": IntroSound = !IntroSound; break;
             case "background": CycleBackgroundMode(); break;
             case "backgroundimage": PickBackgroundImage(); break;
-            case "startup": StartWithWindows = !StartWithWindows; break;
+            case "startup": ToggleStartWithWindows(); break;
             case "minimizetray": MinimizeToTray = !MinimizeToTray; break;
             case "menuoutside": MenuOutsideSession = !MenuOutsideSession; break;
             case "updates": CheckUpdates = !CheckUpdates; break;
-            case "betas": BetaUpdates = !BetaUpdates; break;
+            case "betas" when CanChangeUpdateSettings: BetaUpdates = !BetaUpdates; break;
             case "closest": CloseSteamOnRestore = !CloseSteamOnRestore; break;
             case "desktopicons": RestoreDesktopIcons = !RestoreDesktopIcons; break;
             case "hidedesktopicons": HideDesktopIcons = !HideDesktopIcons; break;
@@ -212,7 +217,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void OpenShortcutEditor(string slot)
     {
-        if (IsConsoleActive) return;
+        if (!IsIdle) return;
         var target = slot switch
         {
             "home" => ShortcutSlot.Home,
@@ -246,11 +251,13 @@ public partial class MainViewModel
     [ObservableProperty] private string _pickerTitle = "";
     private string _pickerKey = "";
 
+    private bool CanOpenPicker(string? key) => ConsoleMenuSession.CanOpenPicker(key, IsConsoleActive, IsNativeConsoleMenu);
+
     /// <summary>"launch", "audio", "mode", "fps", "hide", "language", "overlay"…: the row's key.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanOpenPicker))]
     private async Task OpenPickerAsync(string key)
     {
-        if (IsConsoleActive) return;
+        if (!CanOpenPicker(key)) return;
         if (key == "mode" && FocusRow is { Monitor.IsActive: true } row)
         {
             var tab = ConsoleTabIndex;
@@ -277,7 +284,8 @@ public partial class MainViewModel
                 new[] { "home", "library", "favorites" }.Select(page => (PageTitle(page), page)), _loadedConfig.Library.StartPage),
             "launch" => (LocalizationService.Get("LaunchCard"), LaunchOptions.Select(o => (o.Text, o.Value)), SelectedLaunch?.Value),
             "audio" => (LocalizationService.Get("AudioOutputCard"), AudioOptions.Select(o => (o.Text, o.Value)), SelectedAudio?.Value),
-            "fps" => (LocalizationService.Get("FpsCard"), FpsOptions.Select(o => (o.Text, o.Value)), SelectedFps?.Value),
+            "fps" when IsFpsAvailable => (LocalizationService.Get("FpsCard"),
+                FpsOptions.Select(o => (o.Text, o.Value)).Append((LocalizationService.Get("FpsCustom"), "custom")), SelectedFps?.Value),
             "hide" => (LocalizationService.Get("HideOtherScreensCard"), HideStrategies.Select(o => (o.Text, o.Value)), SelectedHideStrategy?.Value),
             "language" => (LocalizationService.Get("LanguageCard"), LanguageOptions.Select(o => (o.Text, o.Value)), SelectedLanguage?.Value),
             "controllerlayout" => (LocalizationService.Get("ControllerLayoutCard"), ControllerLayoutOptions.Select(o => (o.Text, o.Value)), SelectedControllerLayout?.Value),
@@ -314,13 +322,22 @@ public partial class MainViewModel
     private async Task PickOptionAsync(PickerItem? item)
     {
         if (item is null || !IsPickerOpen || !PickerOptions.Any(row => ReferenceEquals(row, item))) return;
+        if (!CanOpenPicker(_pickerKey)) { IsPickerOpen = false; return; }
         switch (_pickerKey)
         {
             case "powerplan": SavePowerPlan(item.Value); break;
             case "startpage": SaveStartPage(item.Value); break;
             case "launch": SelectedLaunch = LaunchOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedLaunch; break;
             case "audio": SelectedAudio = AudioOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedAudio; break;
-            case "fps": SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedFps; break;
+            case "fps" when IsFpsAvailable:
+                if (item.Value == "custom")
+                {
+                    IsPickerOpen = false;
+                    await EditCustomFpsAsync();
+                    return;
+                }
+                SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedFps;
+                break;
             case "hide": SelectedHideStrategy = HideStrategies.FirstOrDefault(o => o.Value == item.Value) ?? SelectedHideStrategy; break;
             case "language": SelectedLanguage = LanguageOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedLanguage; break;
             case "controllerlayout": SelectedControllerLayout = ControllerLayoutOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedControllerLayout; break;
@@ -351,7 +368,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void ClosePicker() => IsPickerOpen = false;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSessionSetup))]
     private void OpenRolePanel(MonitorRowViewModel? row)
     {
         if (row is null || IsConsoleActive) return;

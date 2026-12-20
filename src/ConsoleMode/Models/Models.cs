@@ -16,6 +16,9 @@ public sealed class AppConfig
     /// <summary>Empty until the user (or the installer) picks one; the app then follows Windows.</summary>
     public string AppLanguage { get; set; } = "";
     public string FocusMonitor { get; set; } = "";
+    /// <summary>An intentionally empty role must not trigger first-run display selection on reload.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FocusMonitorCleared { get; set; }
     public List<string> HideMonitors { get; set; } = [];
     public string HideStrategy { get; set; } = "disconnect";
     public string FullscreenMode { get; set; } = "bigPicture";
@@ -171,6 +174,7 @@ public sealed class AppConfig
     {
         var copy = (AppConfig)MemberwiseClone();
         copy.FocusMonitor = focusMonitor;
+        if (!string.IsNullOrWhiteSpace(focusMonitor)) copy.FocusMonitorCleared = false;
         copy.HideMonitors = hideMonitors;
         copy.MonitorModes = monitorModes;
         return copy;
@@ -223,6 +227,10 @@ public sealed class TvControlConfig
 
     /// <summary>For Wake-on-LAN; required for Samsung, optional for Android TV.</summary>
     public string MacAddress { get; set; } = "";
+
+    /// <summary>Only inactive providers use these slots. The active address stays in MacAddress.</summary>
+    public string? SamsungMacAddress { get; set; }
+    public string? AndroidMacAddress { get; set; }
 
     /// <summary>HDMI input the PC is plugged into (1-4).</summary>
     public int HdmiInput { get; set; } = 1;

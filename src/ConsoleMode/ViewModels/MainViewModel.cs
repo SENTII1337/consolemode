@@ -25,8 +25,6 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<string> SummaryItems { get; } = [];
     public LocalizedStrings Texts => LocalizationService.Texts;
 
-    private static readonly int[] FpsPresets = [30, 48, 50, 59, 60, 72, 75, 90, 120, 144];
-    private const int FpsCustomValue = -1;
     private const double LayoutMaxWidth = 1100;
     private const double LayoutMaxHeight = 300;
     private const double TileInset = 6;
@@ -61,7 +59,10 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _hasMonitors;
-    [ObservableProperty] private bool _isConsoleActive;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenPickerCommand), nameof(OpenRolePanelCommand), nameof(RunSetupCommand),
+        nameof(StartTourCommand), nameof(DiscoverSamsungTvCommand), nameof(TestTvCommand))]
+    private bool _isConsoleActive;
     [ObservableProperty] private bool _isStarting;
     [ObservableProperty] private bool _isRestoring;
     [ObservableProperty] private bool _isStatusOpen;
@@ -69,7 +70,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private InfoBarSeverity _statusSeverity = InfoBarSeverity.Informational;
     [ObservableProperty] private string _summaryTitle = "";
     [ObservableProperty] private string _activeDescText = "";
-    [ObservableProperty] private bool _isPlayniteAvailable = true;
     [ObservableProperty] private string _fpsStatusText = "";
     [ObservableProperty] private string _audioHintText = LocalizationService.Get("AudioHint");
     [ObservableProperty] private ComboOption? _selectedHideStrategy;
@@ -77,8 +77,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private ComboOption? _selectedFps;
     [ObservableProperty] private ComboOption? _selectedAudio;
     [ObservableProperty] private ComboOption? _selectedLanguage;
-    [ObservableProperty] private string _customFpsText = "60";
-    [ObservableProperty] private bool _showCustomFps;
     [ObservableProperty] private bool _isFpsAvailable;
     [ObservableProperty] private bool _hdrEnable;
     [ObservableProperty] private bool _vrrEnable;
@@ -97,8 +95,9 @@ public partial class MainViewModel : ObservableObject
     public bool IsNativeConsoleMenu => IsConsoleActive && Engine.State.NativeMenuSession;
     public bool ShowActiveSession => IsConsoleActive && !IsNativeConsoleMenu;
     public bool IsIdle => !IsConsoleActive || IsNativeConsoleMenu;
+    private bool CanEditSessionSetup => !IsConsoleActive;
     private bool CanPrepareDisplay => DisplayPreferences.CanPrepare(FocusRow?.Monitor, IsTvEnabled);
-    public bool CanStart => HasMonitors && CanPrepareDisplay && CanDiscoverSamsungTv && !IsLoading && !IsStarting && !IsRestoring
+    public bool CanStart => HasMonitors && CanPrepareDisplay && CanDiscoverSamsungTv && !IsLoading && !IsStarting && !IsRestoring && !IsUpdating
         && (!IsConsoleActive || IsNativeConsoleMenu && Engine.State.FullscreenMode == ConsoleMenuSession.Mode
             && !Engine.LibraryBusy && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
     public bool ShowTiles => HasMonitors && IsIdle;
@@ -107,7 +106,7 @@ public partial class MainViewModel : ObservableObject
     public string LaunchDescription => SelectedLaunch?.Value switch
     {
         ConsoleMenuSession.Mode => LocalizationService.Get("LaunchConsoleMenuDescription"),
-        "playnite" => LocalizationService.Get("LaunchPlayniteDescription"),
+        "playnite" => _playnite.Executable is null ? PlaynitePathText : LocalizationService.Get("LaunchPlayniteDescription"),
         "xboxMode" => LocalizationService.Get("LaunchXboxDescription"),
         var custom when CustomApp.IsEntryMode(custom) => LocalizationService.Get("LaunchCustomAppDescription"),
         _ => LocalizationService.Get("LaunchSteamDescription")
@@ -222,8 +221,8 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(LaunchDescription));
         OnPropertyChanged(nameof(CustomAppName));
         OnPropertyChanged(nameof(CustomAppPathText));
+        OnPropertyChanged(nameof(PlaynitePathText));
         OnPropertyChanged(nameof(FocusModeDescription));
-        OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(InstallKindText));
         RefreshSamsungOptions();
         OnPropertyChanged(nameof(UpdateActionText));
@@ -233,6 +232,9 @@ public partial class MainViewModel : ObservableObject
         foreach (var monitor in Monitors) monitor.RefreshLocalizedText();
         UpdateSummary();
         RefreshUpdateStrings();
+        // WinUI observes the x:Bind function name as well as each boolean argument.
+        OnPropertyChanged(nameof(OnOff));
+        RefreshHomeButtonHint();
         RefreshControllerWakeText();
         RefreshGameProfileTexts();
         OnPropertyChanged(nameof(StartPageText));
@@ -246,7 +248,7 @@ public partial class MainViewModel : ObservableObject
     {
         var hideValue = saved?.HideStrategy ?? SelectedHideStrategy?.Value ?? "disconnect";
         var launchValue = saved is null ? SelectedLaunch?.Value ?? "bigPicture" : CustomApp.LaunchValue(saved, _customApps);
-        var fpsValue = SelectedFps?.Value ?? "0";
+        var fpsValue = saved?.FpsLimit ?? ReadFpsLimit();
         var audioValue = saved is null ? SelectedAudio?.Value ?? ""
             : saved.AudioAutoSwitch ? ConsoleEngine.AudioOnConnectId : saved.AudioDeviceId ?? "";
         var wasApplying = _applying;
@@ -261,13 +263,7 @@ public partial class MainViewModel : ObservableObject
 
             RebuildLaunchOptions(launchValue);
 
-            FpsOptions.Clear();
-            FpsOptions.Add(new ComboOption { Text = LocalizationService.Get("FpsNoLimit"), Value = "0" });
-            foreach (var fps in FpsPresets)
-                FpsOptions.Add(new ComboOption { Text = $"{fps} FPS", Value = fps.ToString() });
-            FpsOptions.Add(new ComboOption { Text = LocalizationService.Get("FpsCustom"), Value = FpsCustomValue.ToString() });
-            SelectedFps = FpsOptions.FirstOrDefault(x => x.Value == fpsValue) ?? FpsOptions[0];
-            ShowCustomFps = SelectedFps.Value == FpsCustomValue.ToString();
+            BuildFpsOptions(fpsValue);
 
             if (LanguageOptions.Count == 0)
             {
@@ -302,7 +298,7 @@ public partial class MainViewModel : ObservableObject
             LaunchOptions.Clear();
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchConsoleMenu"), Value = ConsoleMenuSession.Mode });
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchSteam"), Value = "bigPicture" });
-            if (IsPlayniteAvailable)
+            if (_playnite.ShowLauncher(value))
                 LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchPlaynite"), Value = "playnite" });
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchXbox"), Value = "xboxMode" });
             foreach (var app in _customApps)
@@ -494,7 +490,6 @@ public partial class MainViewModel : ObservableObject
             var config = _loadedConfig;
             if (!string.IsNullOrWhiteSpace(config.AppLanguage)) LocalizationService.SetLanguage(config.AppLanguage);
             _playnite = data.Playnite;
-            IsPlayniteAvailable = _playnite.Executable is not null;
             PlaynitePath = config.PlaynitePath ?? "";
             OnPropertyChanged(nameof(PlaynitePathText));
             _rtssPath = config.RtssPath ?? "";
@@ -538,20 +533,6 @@ public partial class MainViewModel : ObservableObject
             SelectedControllerLayout = ControllerLayoutOptions.FirstOrDefault(o => o.Value == config.ControllerLayout) ?? ControllerLayoutOptions[0];
 
             LoadFpsOverlay(config);
-
-            if (config.FpsLimit > 0 && FpsPresets.Contains(config.FpsLimit))
-            {
-                SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == config.FpsLimit.ToString());
-            }
-            else if (config.FpsLimit > 0)
-            {
-                SelectedFps = FpsOptions.FirstOrDefault(o => o.Value == FpsCustomValue.ToString());
-                CustomFpsText = config.FpsLimit.ToString();
-            }
-            else
-            {
-                SelectedFps = FpsOptions[0];
-            }
         }
         finally
         {
@@ -578,8 +559,8 @@ public partial class MainViewModel : ObservableObject
 
         var ordered = loaded.OrderBy(m => ParseLeft(m.Info.LeftTop)).ThenBy(m => m.Info.WindowsDisplayNumber).ToList();
 
-        var focus = DisplayPreferences.Focus(ordered.Select(m => m.Info).ToList(), config.FocusMonitor);
-        var firstRun = string.IsNullOrWhiteSpace(config.FocusMonitor);
+        var focus = DisplayPreferences.Focus(ordered.Select(m => m.Info).ToList(), config.FocusMonitor, config.FocusMonitorCleared);
+        var firstRun = focus is not null && string.IsNullOrWhiteSpace(config.FocusMonitor);
         if (focus is { IsSavedOnly: true }) ordered.Add(new LoadedMonitor(focus, []));
 
         foreach (var (monitor, monitorModes) in ordered)
@@ -717,13 +698,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     // Every setting saves as soon as it changes; there is no Save button.
-    partial void OnSelectedFpsChanged(ComboOption? value)
-    {
-        ShowCustomFps = value?.Value == FpsCustomValue.ToString();
-        SettingChanged();
-    }
-
-    partial void OnCustomFpsTextChanged(string value) => SettingChanged();
+    partial void OnSelectedFpsChanged(ComboOption? value) => SettingChanged();
     partial void OnSelectedAudioChanged(ComboOption? value) => SettingChanged();
     partial void OnSelectedLanguageChanged(ComboOption? value)
     {
@@ -827,6 +802,11 @@ public partial class MainViewModel : ObservableObject
     {
         token.ThrowIfCancellationRequested();
         if (IsUpdating || IsLoading || ActiveDialog is not null) return;
+        if (_playnite.MissingForLaunch(SelectedLaunch?.Value, forLibrary))
+        {
+            SetStatus(PlaynitePathText, InfoBarSeverity.Warning);
+            return;
+        }
         if (IsNativeConsoleMenu) { await OpenLauncherFromMenuAsync(token); return; }
         if (IsConsoleActive || !CanDiscoverSamsungTv || IsSetupWizardOpen) return;
         if (!CanPrepareDisplay)
@@ -1232,6 +1212,7 @@ public partial class MainViewModel : ObservableObject
             AppLanguage = SelectedLanguage?.Value ?? LocalizationService.Language,
             // Listing failed: keep the saved screens instead of wiping them.
             FocusMonitor = _loadedConfig.FocusMonitor,
+            FocusMonitorCleared = _loadedConfig.FocusMonitorCleared,
             HideMonitors = [.. _loadedConfig.HideMonitors],
             MonitorModes = new Dictionary<string, SavedDisplayMode>(_loadedConfig.MonitorModes, StringComparer.OrdinalIgnoreCase),
             HideStrategy = SelectedHideStrategy?.Value ?? "disconnect",
@@ -1324,13 +1305,7 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    private int ReadFpsLimit()
-    {
-        if (SelectedFps is null) return 0;
-        if (SelectedFps.Value == FpsCustomValue.ToString())
-            return int.TryParse(CustomFpsText, out var custom) && custom > 0 ? custom : 0;
-        return int.TryParse(SelectedFps.Value, out var fps) ? fps : 0;
-    }
+    private int ReadFpsLimit() => int.TryParse(SelectedFps?.Value, out var fps) ? fps : 0;
 
     private void UpdateSummary()
     {

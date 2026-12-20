@@ -27,6 +27,7 @@
     <Compile Include="../../src/ConsoleMode/Services/GameLaunchOptions.cs" Link="GameLaunchOptions.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungWakeProof.cs" Link="Tv/SamsungWakeProof.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungPreferences.cs" Link="Tv/SamsungPreferences.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/TvWakeAddresses.cs" Link="Tv/TvWakeAddresses.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameWindowRules.cs" Link="GameWindowRules.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SteamLibrary.cs" Link="SteamLibrary.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameLibrary.cs" Link="GameLibrary.cs" />
@@ -41,6 +42,7 @@
     <Compile Include="../../src/ConsoleMode/Services/StagedDownload.cs" Link="StagedDownload.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PortableUpdate.cs" Link="PortableUpdate.cs" />
     <Compile Include="../../src/ConsoleMode/Services/UpdateChannel.cs" Link="UpdateChannel.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/UpdateNotice.cs" Link="UpdateNotice.cs" />
     <Compile Include="../../src/ConsoleMode/Services/UpdateService.Releases.cs" Link="UpdateService.Releases.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ReleaseNotes.cs" Link="ReleaseNotes.cs" />
     <Compile Include="../../src/ConsoleMode/Services/LocalizationService.cs" Link="LocalizationService.cs" />
@@ -79,6 +81,7 @@
     <Compile Include="../../src/ConsoleMode/Services/ControllerMouseMath.cs" Link="ControllerMouseMath.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerMouseSampler.cs" Link="ControllerMouseSampler.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssSetup.cs" Link="RtssSetup.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/FpsLimits.cs" Link="FpsLimits.cs" />
     <Compile Include="../../src/ConsoleMode/Services/RtssOverlay.cs" Link="RtssOverlay.cs" />
     <Compile Include="../../src/ConsoleMode/Services/OverlayUpdates.cs" Link="OverlayUpdates.cs" />
     <Compile Include="../../src/ConsoleMode/Services/OverlaySampling.cs" Link="OverlaySampling.cs" />

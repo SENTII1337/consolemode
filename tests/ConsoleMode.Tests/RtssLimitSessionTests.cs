@@ -43,6 +43,30 @@ public sealed class RtssLimitSessionTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
+    [Fact]
+    public void A_game_requesting_no_limit_temporarily_disables_a_preexisting_global_cap()
+    {
+        _enabled = true;
+        var session = NewSession();
+        var before = new GameBaseline { FpsLimit = _state.FpsLimit, HadSessionLimit = _state.RtssLimitApplied };
+        var profile = new GameProfile { FpsLimit = 0 };
+        GameProfiles.Track(before, profile);
+        Assert.True(GameProfiles.NeedsLimit(before, 0));
+        Assert.True(session.SetLimit(0, _state, preserveExternal: true));
+        Assert.False(_enabled);
+        Assert.True(GameProfiles.StillOwned(before, null, _state.FpsLimit, null).HasFlag(ProfileFields.Fps));
+        session.Restore(_state);
+        Assert.Equal((75, true), (_limit, _enabled));
+    }
+
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(60, 60, false)]
+    [InlineData(60, 0, true)]
+    [InlineData(0, 120, true)]
+    public void The_game_need_not_reapply_a_known_session_limit(int current, int requested, bool change) =>
+        Assert.Equal(change, GameProfiles.NeedsLimit(new GameBaseline { FpsLimit = current, HadSessionLimit = true }, requested));
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

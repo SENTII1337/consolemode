@@ -6,6 +6,27 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 > **Desde a 1.7.0 o app só tem a interface Console.** Itens antigos deste roteiro que falam da interface Desktop, de "Ajustes" ou do "modo PC" valem para a aba **Sistema** (ou não se aplicam mais, como o botão "Modo desktop" e a opção Interface). O roteiro da interface única e do tour está em "Interface única e tour guiado", no fim.
 
+## Regressão dos ajustes da versão 1.7.4
+
+- [ ] Abra o painel com **Create + △** ou **View + Y**. Confira se a opção de vídeo aparece apenas para a tela ativa e se a lista mostra os modos atuais, inclusive taxas fracionárias. Feche o painel durante a leitura e abra novamente. A leitura anterior não deve alterar o novo painel.
+- [ ] Desconecte a TV ou o fone depois de abrir o painel e antes de abrir ou confirmar a lista. A opção indisponível não pode atuar sobre outro dispositivo. Reconecte e confira a lista atualizada.
+- [ ] Abra o menu fora da sessão e confirme que ele não oferece os controles de FPS. Durante a sessão, abra o menu completo, confira o contador e o limitador e use o tour com **Y / △**. Repita sem o utilitário de limite na cópia de teste. O contador continua disponível com o RTSS instalado.
+- [ ] Troque de um controle Xbox para um PlayStation durante o uso do menu e depois faça o caminho inverso. Confira **A / ✕** na dica do mouse e no tour. Repita com a seleção manual do tipo de controle. Troque o idioma e confira com o Narrador se a descrição da bateria muda imediatamente, com e sem carregamento.
+- [ ] Inicie uma sessão pela TV, volte ao jogo, abra e feche o painel várias vezes e restaure a mesa. Confira os atalhos, a resposta do controle, a entrada HDMI e a restauração das telas e do áudio.
+
+Use uma cópia portátil com dados de teste. Feche outras instâncias antes de abrir essa cópia. Anote os valores iniciais e restaure os ajustes do Windows ao terminar.
+
+- [ ] Com a TV e dois monitores, marque um monitor para desligar e outro para manter ligado. Retire **Jogar aqui** da TV e atualize a lista. Abra o app de novo. As funções devem permanecer e a sessão só deve iniciar após selecionar a tela de jogo. Repita simulando uma leitura temporária sem telas.
+- [ ] Selecione o Playnite portátil. Desconecte a unidade com o programa fechado, atualize, altere o HDR e reinicie o app. A escolha continua sendo Playnite. Tentar iniciar informa o caminho ausente antes de alterar as telas. Reconecte, atualize e inicie novamente.
+- [ ] Em **Sessão** e **Sistema**, abra o limite personalizado com 117 FPS salvos. Apague o valor, digite letras e depois 165. Cancelar mantém 117. Salvar 165 mostra o número nas duas abas. Confira foco, teclado, controle, B e Esc. No painel da sessão, mude para 60 e volte a 165.
+- [ ] Com RTSS disponível e sem CLI na cópia de teste, confirme que o contador funciona, que o perfil não oferece novos limites e que editar outro campo preserva um limite anterior. Com a CLI funcional, comece com 75 FPS no RTSS e sem limite de sessão aplicado. Use **Sem limite** no perfil. Verifique a suspensão durante o jogo e a volta a 75 ao sair. Repita com um ajuste externo durante o jogo.
+- [ ] Configure endereços de teste distintos para Samsung e Android TV. Alterne entre ambos e a opção desativada. Reinicie e confirme endereços, identidade da Samsung e HDMI manual. Refaça o assistente com a Samsung desmarcada e confirme que o Android TV continua ativo.
+- [ ] Simule uma resposta incompleta da mesma TV, uma TV diferente no mesmo IP e uma configuração alterada fora do app. Só a mesma TV pode herdar dados ausentes. Uma falha ao gravar não pode exibir confirmação de gravação. Compare o resumo de HDMI manual com o automático. Use o teste da TV apenas no aparelho escolhido.
+- [ ] Com DualSense por USB e Bluetooth, use PS sozinho e depois uma combinação. O toque curto só se aplica a PS sozinho. Remova a atribuição e desligue a opção para recuperar o atalho da Game Bar. Repita com Xbox Guide e confira a dica com a Steam aberta e fechada.
+- [ ] Num ambiente de teste com gravação negada, tente ativar o início com o Windows e o toque curto. Confira o aviso, os valores das opções e a ausência de mudanças após reabrir. Troque o idioma com opções ligadas e desligadas e verifique as linhas sem precisar alterná-las.
+- [ ] No menu nativo em 1080p e 4K, percorra os controles com o teclado e o controle. Abra os atalhos e mude o idioma. A edição das funções das telas, o assistente e os testes da TV devem ficar desabilitados. Confirme o retorno do foco e das ações após voltar ao PC.
+- [ ] Simule uma versão disponível, outra mais nova, uma resposta vazia e uma falha de rede. Compare o número em Sistema e no aviso. Pule uma versão e confira a busca manual. Numa instalação estável, desative as betas durante a consulta e depois do aviso. Nenhuma beta deve ficar disponível para instalação.
+
 ## Interrupção do início e perda de sinal
 
 - [ ] Iniciar com a TV em espera. Durante a descoberta, autorização, ativação do HDMI e confirmação, testar separadamente Esc na janela, Cancelar, a bandeja, o atalho de retorno do controle e Ctrl+Alt+Shift+R. Repetir o pedido. Conferir um único retorno, sem abrir o jogo depois do cancelamento.

@@ -29,6 +29,9 @@ public sealed class RtssService
     public bool IsInstalled => !string.IsNullOrWhiteSpace(GetInstallPath());
     public bool IsReady => IsInstalled && AppPaths.HasRtssCli;
 
+    internal SessionFpsOptions ReadMenuOptions(bool preview) =>
+        SessionFpsOptions.Read(preview, () => IsInstalled, () => AppPaths.HasRtssCli);
+
     public string? GetInstallPath() => _path is { } path && File.Exists(path) ? path : null;
 
     public bool IsRunning() => ProcessCatalog.IsRunning("RTSS") ||

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ConsoleMode.Native;
 using ConsoleMode.Services;
 
 namespace ConsoleMode.ViewModels;
@@ -62,19 +63,10 @@ public partial class MainViewModel
         var menu = _sessionMenu;
         var id = _menuMonitorId;
         var read = ++_quickRead;
-        var (modes, audio) = await Task.Run(() =>
-        {
-            bool Available(Func<PickerItem[]> readChoices)
-            {
-                try { return readChoices().Length > 0; }
-                catch (Exception ex)
-                {
-                    AppLog.Write($"Menu rápido: opção indisponível ({ex.GetType().Name})");
-                    return false;
-                }
-            }
-            return (id.Length > 0 && Available(() => ReadModeChoices(id)), Available(ReadAudioChoices));
-        });
+        var (modes, audio) = await Task.Run(() => QuickMenuOptions.Probe(id.Length > 0, Engine.CanSwitchAudio,
+            () => GameDisplayMode.HasOptions(id, Engine.Monitors.CurrentLayout, NativeWindows.HasDisplayMode),
+            Engine.Audio.HasActiveOutput,
+            ex => AppLog.Write($"Menu rápido: opção indisponível ({ex.GetType().Name})")));
         if (!IsQuickMenu || read != _quickRead || !IsCurrentMenu(menu)) return;
         _menuHasModes = modes;
         _menuHasOutputs = audio;

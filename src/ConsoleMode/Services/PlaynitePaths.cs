@@ -1,6 +1,12 @@
 namespace ConsoleMode.Services;
 
-internal readonly record struct PlayniteLocation(string? Executable, bool IsCustom);
+internal readonly record struct PlayniteLocation(string? Executable, bool IsCustom)
+{
+    // A disconnected portable drive must not change the saved launcher on an unrelated edit.
+    internal bool ShowLauncher(string selected) => Executable is not null || selected == "playnite";
+    internal bool MissingForLaunch(string? selected, bool forLibrary) =>
+        !forLibrary && selected == "playnite" && Executable is null;
+}
 
 /// <summary>Turns a user-chosen Playnite folder or exe into the fullscreen exe. Pure, so it's tested.</summary>
 public static class PlaynitePaths

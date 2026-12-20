@@ -13,6 +13,46 @@ public sealed class GameDisplayModeTests
     };
 
     [Fact]
+    public void Quick_probe_and_picker_require_the_same_active_screen()
+    {
+        var probes = 0;
+        bool Probe(string name) { Assert.Equal("A", name); probes++; return true; }
+        Assert.True(GameDisplayMode.HasOptions("tv", () => [Screen()], Probe));
+        Assert.False(GameDisplayMode.HasOptions("tv", () => [Screen(active: false)], Probe));
+        Assert.False(GameDisplayMode.HasOptions("tv", () => [Screen(), Screen(id: "desk")], Probe));
+        Assert.False(GameDisplayMode.HasOptions("tv", () => [], Probe));
+        Assert.Equal(1, probes);
+        Assert.False(GameDisplayMode.HasOptions("tv", () => [Screen()], _ => false));
+    }
+
+    [Fact]
+    public void Quick_probe_discards_disconnected_renumbered_and_replaced_targets()
+    {
+        foreach (var after in new MonitorInfo[][] { [], [Screen(name: "B")], [Screen(id: "desk")],
+                     [Screen(path: "other")], [Screen(active: false)], [Screen(), Screen(id: "desk")] })
+        {
+            var reads = 0;
+            Assert.False(GameDisplayMode.HasOptions("tv", () => ++reads == 1 ? [Screen()] : after, _ => true));
+            Assert.Equal(2, reads);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(1920, 1080, 0)]
+    [InlineData(1920, 0, 60)]
+    [InlineData(0, 1080, 120)]
+    [InlineData(3840, 2160, 119)]
+    [InlineData(1920, 1080, 60)]
+    public void Presence_matches_the_full_picker_even_when_DXGI_offers_extra_rates(int width, int height, int frequency)
+    {
+        var mode = new CachedDisplayMode(width, height, frequency);
+        var precise = new DriverTiming(3840, 2160, new DisplayRate(120000, 1001));
+        Assert.Equal(DisplayTimings.Merge([mode], [precise]).Length > 0, DisplayTimings.Usable(mode));
+        Assert.Equal(DisplayTimings.Merge([mode], []).Length > 0, DisplayTimings.Usable(mode));
+    }
+
+    [Fact]
     public void Picker_uses_the_latest_mode_on_the_original_device()
     {
         var reads = 0;

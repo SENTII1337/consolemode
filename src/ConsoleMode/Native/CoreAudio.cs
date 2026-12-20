@@ -23,6 +23,30 @@ internal static class CoreAudio
     // PKEY_DeviceInterface_FriendlyName: the adapter ("Realtek(R) Audio", "NVIDIA High Definition Audio").
     private static readonly PropertyKey InterfaceFriendlyNameKey = new(new Guid("026e516e-b814-414b-83cd-856d6fef4822"), 2);
 
+    /// <summary>Quick settings only needs one live output. Leave names,
+    /// defaults and property stores to the picker when it actually opens.</summary>
+    internal static bool HasActiveOutput()
+    {
+        var enumerator = CreateEnumerator();
+        try
+        {
+            var collection = enumerator.EnumAudioEndpoints(ERender, DeviceStateActive);
+            try
+            {
+                var count = collection.GetCount();
+                for (var i = 0; i < count; i++)
+                {
+                    var device = collection.Item(i);
+                    try { if (device.GetState() == DeviceStateActive) return true; }
+                    finally { Release(device); }
+                }
+                return false;
+            }
+            finally { Release(collection); }
+        }
+        finally { Release(enumerator); }
+    }
+
     /// <summary>Only the settings page and full snapshots need disabled and unplugged outputs.</summary>
     public static AudioInventory ReadInventory(bool includeAllRoles, bool activeOnly = false)
     {

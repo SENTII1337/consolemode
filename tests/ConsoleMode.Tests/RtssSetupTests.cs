@@ -5,6 +5,43 @@ namespace ConsoleMode.Tests;
 public class RtssSetupTests
 {
     [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    [InlineData(false, true, true)]
+    public void Menu_checks_the_helper_once_only_for_an_installed_session(bool preview, bool installed, bool cli)
+    {
+        int fileReads = 0, verifications = 0;
+        var options = SessionFpsOptions.Read(preview,
+            () => { fileReads++; return installed; },
+            () => { verifications++; return cli; });
+        for (var i = 0; i < 20; i++)
+        {
+            Assert.Equal(!preview && installed, options.Overlay);
+            Assert.Equal(!preview && installed && cli, options.Limit);
+        }
+        Assert.Equal(preview ? 0 : 1, fileReads);
+        Assert.Equal(!preview && installed ? 1 : 0, verifications);
+    }
+
+    [Fact]
+    public void Each_read_tracks_disappearing_and_replaced_files()
+    {
+        bool installed = true, verified = true;
+        SessionFpsOptions Read() => SessionFpsOptions.Read(false, () => installed, () => verified);
+        Assert.True(Read().Limit);
+        verified = false;
+        var withoutHelper = Read();
+        Assert.True(withoutHelper.Overlay);
+        Assert.False(withoutHelper.Limit);
+        installed = false;
+        Assert.Equal(default, Read());
+        installed = verified = true;
+        Assert.True(Read().Limit);
+    }
+
+    [Theory]
     [InlineData(false, false, false, "RtssAbsent", "FpsUnavailable")]
     [InlineData(false, false, true, "RtssAbsent", "FpsUnavailable")]
     [InlineData(true, false, true, "RtssInstalled", "FpsAvailable")]

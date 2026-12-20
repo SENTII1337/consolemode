@@ -54,10 +54,8 @@ internal sealed class GameProfileDialog : ContentDialog
             if (hdrAvailable || saved?.Hdr == true) _hdr.Add(true, LocalizationService.Get("GameProfileHdrOn"), saved?.Hdr == true);
             if (hdrAvailable || saved?.Hdr == false) _hdr.Add(false, LocalizationService.Get("GameProfileHdrOff"), saved?.Hdr == false);
         }
-        var limits = caps.ToList();
-        if (saved?.FpsLimit is >= 0 and var selected && !limits.Contains(selected)) limits.Add(selected);
-        foreach (var cap in limits.Order())
-            _fps.Add(cap, cap == 0 ? LocalizationService.Get("FpsNoLimit") : $"{cap} FPS", cap == saved?.FpsLimit);
+        foreach (var cap in caps)
+            _fps.Add(cap, FpsLimits.Label(cap), cap == saved?.FpsLimit);
         foreach (var output in outputs.Where(d => d.IsActive && !string.IsNullOrWhiteSpace(d.FriendlyId)))
             _audio.Add(output, output.Name, output.FriendlyId == saved?.AudioDeviceId);
         if (!string.IsNullOrWhiteSpace(saved?.AudioDeviceId) && _audio.Value is null)

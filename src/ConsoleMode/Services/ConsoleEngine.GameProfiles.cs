@@ -77,7 +77,7 @@ public sealed partial class ConsoleEngine
                 DisplayResult?.Invoke(decision);
             if (token.IsCancellationRequested || State.ShouldExit) return;
         }
-        if (fields.HasFlag(ProfileFields.Fps) && profile.FpsLimit is { } fps && fps != State.FpsLimit)
+        if (fields.HasFlag(ProfileFields.Fps) && profile.FpsLimit is { } fps && GameProfiles.NeedsLimit(before, fps))
             ApplyFps(fps);
         if (fields.HasFlag(ProfileFields.Audio) && profile.AudioDeviceId is { } audio && audio != before.AudioDeviceId)
             Try("áudio", () => SelectOutput(audio));

@@ -10,6 +10,36 @@ public sealed class SamsungRecoveryTests
     private static SamsungDiscoveredTv Tv(string host = "192.168.1.50", string mac = SavedMac, string id = "tv-1") =>
         new(host, "Living room", "QE55Q77D", mac) { DeviceId = id };
 
+    [Theory]
+    [InlineData("", "tv-1", SavedMac, "tv-1")]
+    [InlineData(SavedMac, "", SavedMac, "tv-1")]
+    [InlineData("00:11:22:33:44:66", "tv-1", "00:11:22:33:44:66", "tv-1")]
+    [InlineData("", "tv-2", "", "tv-2")]
+    [InlineData("00:11:22:33:44:66", "", "00:11:22:33:44:66", "")]
+    [InlineData("", "", "", "")]
+    public void Discovery_only_fills_missing_fields_when_the_same_tv_is_identified(
+        string mac, string id, string expectedMac, string expectedId)
+    {
+        var saved = new TvControlConfig { Provider = TvControlConfig.Samsung, MacAddress = SavedMac, SamsungDeviceId = "tv-1" };
+        var found = Tv("192.168.1.80", mac, id);
+        SamsungRecovery.Select(saved, found);
+        Assert.Equal(found.Host, saved.SamsungHost);
+        Assert.Equal(expectedMac, saved.MacAddress);
+        Assert.Equal(expectedId, saved.SamsungDeviceId);
+    }
+
+    [Theory]
+    [InlineData(false, 3)]
+    [InlineData(true, 2)]
+    public void Learning_a_stable_id_keeps_mac_preferences_without_overwriting_a_known_device(bool known, int hdmi)
+    {
+        var saved = new TvControlConfig { Provider = TvControlConfig.Samsung, MacAddress = SavedMac };
+        saved.SamsungProfiles = SamsungPreferences.Remember(null, SavedMac, "", new() { HdmiOverride = 3 });
+        if (known) saved.SamsungProfiles = SamsungPreferences.Remember(saved.SamsungProfiles, SavedMac, "tv-1", new() { HdmiOverride = 2 });
+        SamsungRecovery.Select(saved, Tv());
+        Assert.Equal(hdmi, SamsungPreferences.For(saved).HdmiOverride);
+    }
+
     [Fact]
     public async Task Healthy_verified_endpoint_does_not_scan_the_network()
     {

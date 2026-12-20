@@ -5,10 +5,34 @@ using ConsoleMode.Services;
 
 namespace ConsoleMode.Tests;
 
-// Sets the app language (shared state): never in parallel with the other tests that do.
+// Other collections also read localized strings, e.g. when comparing a
+// launcher error to its expected message. Only these writers run in isolation.
+[CollectionDefinition("App language", DisableParallelization = true)]
+public sealed class AppLanguageCollection { }
+
 [Collection("App language")]
 public sealed class LocalizationTests
 {
+    [Theory]
+    [InlineData(true, true, "~65%", "ControllerBatteryCharging")]
+    [InlineData(false, false, "65%", "ControllerBattery")]
+    public void Battery_label_uses_the_current_language_without_polling_the_pad(
+        bool charging, bool approximate, string percent, string key)
+    {
+        var old = LocalizationService.Language;
+        var reading = new BatteryReading("test", "pad", 65, charging, approximate, "test");
+        try
+        {
+            foreach (var language in LocalizationService.SupportedLanguages)
+            {
+                LocalizationService.SetLanguage(language.Code);
+                Assert.Equal(LocalizationService.Get(key, percent), ControllerBattery.Label(reading));
+                Assert.Equal("", ControllerBattery.Label(null));
+            }
+        }
+        finally { LocalizationService.SetLanguage(old); }
+    }
+
     private static readonly Regex PlaceholderPattern = new(@"\{\d+\}", RegexOptions.Compiled);
 
     [Fact]

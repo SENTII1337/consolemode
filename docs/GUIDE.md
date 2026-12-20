@@ -14,9 +14,18 @@ After upgrading, turn off **Session menu outside console mode** to limit the sho
 
 If Windows reported no displays while the PC was locked, bring Console Mode to the foreground or try starting a session again from the tray or a controller. The app rechecks an empty list on demand and keeps your saved TV selection. You can still refresh the full list in settings.
 
+### Controller, display and TV settings
+
+- The quick menu checks for available display modes and audio outputs. Open a row to see the current list. If you have disconnected the TV or headset, check the selected device before confirming.
+- The menu checks RTSS in the background during a session. The FPS counter works without `rtss-cli`. Setting a limit requires a verified copy of that tool.
+- To use a short press, assign just **PS / Xbox Guide** to Home. Other shortcuts require a hold. You can still turn short press off after changing the shortcut to restore the Game Bar button.
+- If you remove **Play here**, select another game display before starting. Refreshing the list preserves the other display roles. If a portable Playnite drive is missing, reconnect it and refresh or select another launcher.
+- In the full-screen Console Mode menu you can edit shortcuts and change the language. Return to the desktop before changing display roles or testing the TV.
+- Samsung and Android TV keep separate Wake-on-LAN addresses. If you have already set up Android TV, leave Samsung control unchecked in the wizard to keep using Android TV.
+
 ## From the library to a running game
 
-These controls are in the development build. Under **System → App → Opening page**, choose **Home**, **Library** or **Only favorites**. Setup and recovery take priority. Your direct launcher, tray startup and controller shortcuts keep their existing actions.
+Under **System → App → Opening page**, choose **Home**, **Library** or **Only favorites**. Setup and recovery take priority. Your direct launcher, tray startup and controller shortcuts keep their existing actions.
 
 To browse from the tray, set **Home button action** to **Open Console Mode menu** and use your Home shortcut. The separate **Session menu** shortcut opens the overlay. There, the shoulder buttons switch between quick and full settings.
 
@@ -214,6 +223,8 @@ Console Mode can toggle the Windows VRR optimize setting. For best results, also
 ### FPS limit (RTSS)
 
 Under **System → Optional extras**, detect RTSS or confirm its installation with WinGet. If installation fails, you can open Guru3D. After manual installation, choose **Check again** or locate the signed `RTSS.exe`. Without `rtss-cli`, the FPS counter remains available but the limit is disabled.
+
+Before starting, choose **Session → FPS limit → Custom**, enter a positive whole number and select **Save**. Cancel keeps the previous value. In a game profile, **Use session default** inherits the session limit. **No limit** temporarily turns off the RTSS limiter for that game.
 
 If WinGet takes more than five minutes, settings become available again. Finish or cancel the installer, then choose **Check again**. While WinGet is still running, this check cannot start a second installation or offer a second download.
 

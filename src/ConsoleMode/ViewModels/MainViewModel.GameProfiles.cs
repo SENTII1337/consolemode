@@ -144,8 +144,10 @@ public partial class MainViewModel
                 || ActiveDialog is not null || _gameProfiles != oldProfiles) return;
             var inherited = !IsConsoleActive && FocusRow?.SelectedMode is { Width: > 0, Height: > 0 } selected
                 ? (selected.Width, selected.Height) : (current?.Width ?? 0, current?.Height ?? 0);
-            var editor = new GameProfileDialog(id, game.Name, GameProfiles.Find(oldProfiles, id), modes,
-                inherited, hdr, IsRtssInstalled ? [0, .. FpsPresets] : [], outputs, directImage) { XamlRoot = root };
+            var saved = GameProfiles.Find(oldProfiles, id);
+            var caps = FpsLimits.Profile(Engine.Rtss.IsReady, ReadFpsLimit(), saved?.FpsLimit);
+            var editor = new GameProfileDialog(id, game.Name, saved, modes,
+                inherited, hdr, caps, outputs, directImage) { XamlRoot = root };
             if (await ShowDialogAsync(editor) != ContentDialogResult.Primary) return;
             var profile = editor.Profile();
             await _operations.RunAsync(() =>

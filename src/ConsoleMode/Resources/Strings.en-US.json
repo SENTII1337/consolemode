@@ -661,6 +661,9 @@
   "ResumeGame": "Return to game",
   "ResumeGameUnavailable": "The game window is no longer available. Open the game again to return to it.",
   "FocusModeLabel": "Silence notifications while gaming",
+  "TvSamsungInputManual": "HDMI {0} was selected manually.",
+  "FpsPositiveInteger": "Enter a whole number greater than zero.",
+  "HomeButtonGuideRequired": "Short press works when Home is assigned to the PS or Xbox button alone. This setting changes the Game Bar shortcut in Windows.",
   "FocusModeDescription": "Turn on Windows Do Not Disturb after the game display is ready, then restore the previous notification state when returning to the PC.",
   "FocusModeUnavailable": "Windows notification quiet mode is unavailable on this PC. The TV session can continue.",
   "FocusModeRestoreFailed": "Could not restore the previous Windows notification state. Check the Windows notification settings."

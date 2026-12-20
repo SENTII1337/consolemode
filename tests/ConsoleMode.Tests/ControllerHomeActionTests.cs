@@ -7,6 +7,54 @@ namespace ConsoleMode.Tests;
 public sealed class ControllerHomeActionTests
 {
     [Theory]
+    [InlineData(0, false, false, false)]
+    [InlineData(0, true, true, false)]
+    [InlineData(ControllerShortcuts.Guide, false, true, false)]
+    [InlineData(ControllerShortcuts.Guide, true, true, true)]
+    [InlineData(ControllerShortcuts.Start | ControllerShortcuts.Back, false, false, false)]
+    [InlineData(ControllerShortcuts.Start | ControllerShortcuts.Back, true, true, false)]
+    [InlineData(ControllerShortcuts.Guide | ControllerShortcuts.A, true, true, false)]
+    public void Only_guide_can_fire_instantly_but_the_preference_can_always_be_turned_off(
+        ushort home, bool enabled, bool canToggle, bool immediate)
+    {
+        Assert.Equal(canToggle, ControllerHomeAction.CanToggleShortPress(home, enabled));
+        Assert.Equal(immediate, ControllerHomeAction.ShortPressActive(home, enabled));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_denied_game_bar_change_never_saves_the_new_preference(bool enabling)
+    {
+        var saved = false;
+        Assert.Throws<UnauthorizedAccessException>(() => ControllerHomeAction.SaveShortPress(
+            enabling, enabling, _ => throw new UnauthorizedAccessException(), () => saved = true));
+        Assert.False(saved);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_failed_config_save_restores_only_the_game_bar_change_we_made(bool enabling)
+    {
+        var writes = new List<bool>();
+        Assert.False(ControllerHomeAction.SaveShortPress(enabling, enabling, writes.Add, () => false));
+        Assert.Equal([!enabling, enabling], writes);
+        writes.Clear();
+        Assert.False(ControllerHomeAction.SaveShortPress(enabling, !enabling, writes.Add, () => false));
+        Assert.Empty(writes);
+    }
+
+    [Fact]
+    public void The_toggle_is_committed_after_the_windows_change_succeeds()
+    {
+        var opensGameBar = true;
+        Assert.True(ControllerHomeAction.SaveShortPress(true, opensGameBar,
+            value => opensGameBar = value, () => !opensGameBar));
+        Assert.False(opensGameBar);
+    }
+
+    [Theory]
     [InlineData("show", true, false, true)]
     [InlineData("show", false, false, false)]
     [InlineData("start", true, false, false)]

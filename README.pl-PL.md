@@ -12,12 +12,12 @@ Ten fork projektu [lippdev/consolemode](https://github.com/lippdev/consolemode) 
 
 ## Pobieranie i instalacja
 
-Wybierz pakiet tego forka z obsługą Samsung Tizen:
+Pobierz [Console Mode 1.7.4](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.4) dla Windows x64. Instalator i przenośny EXE obsługują aktualizację z poziomu aplikacji.
 
-- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
-- **[Przenośny ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.zip)** — Rozpakuj całe archiwum i uruchom `ConsoleMode.exe`. Tę wersję aktualizujesz ręcznie.
-- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
+- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
+- **[Przenośny ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Rozpakuj całe archiwum i uruchom `ConsoleMode.exe`. Tę wersję aktualizujesz ręcznie.
+- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
 
 Wszystkie trzy pakiety zawierają wymagane składniki .NET i Windows App SDK. Aktualizator sprawdza [wydania tego forka](https://github.com/SENTII1337/consolemode/releases). Dostępny jest też [kod źródłowy](https://github.com/SENTII1337/consolemode/tree/main).
 
@@ -27,11 +27,19 @@ Wymagany jest **Windows 10 lub 11**. Jako launcher możesz wybrać [Steam Big Pi
 
 W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu.
 
+## Co nowego w 1.7.4
+
+- **Szybkie ustawienia** otwierają się szybciej. Listy trybów obrazu i wyjść audio powstają po wybraniu opcji. Podpowiedzi reagują na zmianę pada, a opis baterii na zmianę języka.
+- **Własny limit FPS** zapisuje się po zatwierdzeniu poprawnej liczby. Opcja **Bez limitu** w profilu gry tymczasowo wyłącza ogranicznik RTSS. Po zamknięciu gry wraca poprzednia wartość.
+- **Ustawienia ekranów i TV** zachowują przypisane role. Samsung i Android TV mają osobne adresy wybudzania. Odłączenie dysku z przenośnym Playnite nie zmienia wybranego launchera.
+- **Aktualizator** pokazuje wersję dostępną w wybranym kanale. Przełączniki autostartu i Game Bar odzwierciedlają stan zapisany w Windows.
+
+[Pełna lista zmian po angielsku](CHANGELOG.en-US.md#174)
+
 ## Co nowego w 1.7.3
 
 - Przytrzymaj **Create + △** lub **View/Select + Y** przez sekundę, aby otworzyć mały panel nad grą. Jeśli dotąd nie przypisano skrótu menu, aplikacja zaproponuje go jeden raz.
 - Uruchamiaj gry z **Biblioteki**, wyszukuj je przyciskiem **X / □** i zapisuj dla każdej z nich ustawienia ekranu, dźwięku oraz limitu FPS.
-- Przed otwarciem Big Picture aplikacja dopasowuje istniejące ustawienia obrazu RDR2 do trybu potwierdzonego przez Windows. Przywracanie czeka na zamknięcie gry i zachowuje późniejsze zmiany.
 - Diagnostyka pada rozróżnia natywne raporty DualSense i sygnały XInput. Ustawienia wybudzania wskazują, które urządzenia można skonfigurować w Windows.
 
 ## Co nowego w 1.7.2
@@ -49,15 +57,17 @@ W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez
 
 Konfigurator otworzysz ponownie w **System → Aplikacja → Pierwsza konfiguracja**. Język zmienisz w **System → Aplikacja → Język**. Aplikacja i instalator obsługują język polski; polski Windows lub wybór polskiego w instalatorze ustawia go automatycznie.
 
-## Granie padem w wersji rozwojowej
+## Granie padem
 
-- Otwórz **Biblioteka** między kartami **Start** i **Sesja**. Znajdziesz tam zainstalowane gry Steam. Możesz też dodać lokalny plik EXE lub skrót `.url` ze Steam albo Playnite. **X / □** lub **Ctrl+F** otwiera wyszukiwanie gier i ustawień. **☰ / Options** zmienia status ulubionej gry.
+- Na karcie **Biblioteka**, między **Start** i **Sesja**, znajdziesz zainstalowane gry Steam. Możesz też dodać lokalny plik EXE lub skrót `.url` ze Steam albo Playnite. **X / □** lub **Ctrl+F** otwiera wyszukiwanie gier i ustawień. **☰ / Options** dodaje grę do ulubionych lub ją stamtąd usuwa.
 - Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna, a pod ikoną koła zębatego na kafelku biblioteki zmienisz profil gry.
 - Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Pulpit przywrócisz skrótem **Ctrl+Alt+Shift+R**, jeśli jest dostępny, albo opcją **Przywróć konfigurację** w zasobniku.
 
 [Poradnik obsługi i odzyskiwania](docs/GUIDE.pl-PL.md) opisuje również lokalną historię gry, zmianę planu zasilania oraz eksperymentalne czuwanie Samsunga. Wszystkie trzy funkcje są domyślnie wyłączone.
 
 ## Konfiguracja Samsung Tizen
+
+> Samsung i Android TV mają osobne adresy Wake-on-LAN. Jeśli korzystasz z Android TV, pozostaw opcję sterowania Samsungiem odznaczoną w kreatorze, aby zachować dotychczasową konfigurację.
 
 1. Na czas pierwszej konfiguracji **włącz telewizor pilotem**. Połącz komputer z TV przewodem **HDMI**, a oba urządzenia podłącz do tej samej sieci lokalnej.
 2. W ustawieniach sieci telewizora włącz **Włączanie za pomocą urządzenia mobilnego (Power On with Mobile)** oraz **IP Remote**. Zwykle znajdują się w ustawieniach zaawansowanych sieci; nazwy i położenie opcji zależą od modelu i oprogramowania TV.
@@ -118,11 +128,7 @@ Gra lub Steam mogą równocześnie odebrać przyciski. Gdy aplikacja wykryje nak
 
 ## Obraz na TV
 
-Console Mode pozwala wybrać rozdzielczość oraz odświeżanie dla ekranu do grania. Tryb **4K przy 120 Hz** musi być obsługiwany przez cały tor połączenia: kartę graficzną, porty, przewód i telewizor. Zmiana trybu Windows nie zmienia automatycznie ustawień każdej gry.
-
-Po potwierdzeniu trybu ekranu przez Windows, przed otwarciem launchera, Console Mode automatycznie dopasowuje rozdzielczość i odświeżanie w istniejącym pliku `system.xml` gry **Red Dead Redemption 2**. Działa to również przy późniejszym uruchomieniu RDR2 z biblioteki Big Picture. Jakość grafiki, API renderowania i tryb okna pozostają bez zmian. Jeśli gra działa, pliku brakuje lub nie można go bezpiecznie zmienić, sesja rusza bez tej operacji. Przyczyna trafia do dziennika.
-
-Przed zapisem aplikacja robi kopię. Przy powrocie na PC lub odzyskiwaniu po awarii przywraca tylko te pola, które nadal zawierają nadane przez nią wartości. Jeśli gra jest otwarta, aplikacja czeka na jej zamknięcie, także po ponownym uruchomieniu Console Mode. Osobny profil gry może później zmienić tryb ekranu.
+Console Mode pozwala wybrać rozdzielczość oraz odświeżanie dla ekranu do grania. Tryb **4K przy 120 Hz** wymaga zgodnej karty graficznej, portów, przewodu i telewizora. Zmiana trybu Windows nie zmienia automatycznie ustawień każdej gry.
 
 ## Powiadomienia i opcje instalatora
 

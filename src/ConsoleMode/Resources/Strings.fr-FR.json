@@ -661,6 +661,9 @@
   "ResumeGame": "Retour au jeu",
   "ResumeGameUnavailable": "La fenêtre du jeu n’est plus disponible. Relancez le jeu pour y revenir.",
   "FocusModeLabel": "Couper les notifications pendant le jeu",
+  "TvSamsungInputManual": "L’entrée HDMI {0} a été sélectionnée manuellement.",
+  "FpsPositiveInteger": "Saisissez un nombre entier supérieur à zéro.",
+  "HomeButtonGuideRequired": "L’appui bref fonctionne si seul le bouton PS ou Xbox est affecté à l’accueil. Cette option modifie le raccourci de la Game Bar de Windows.",
   "FocusModeDescription": "Activer Ne pas déranger de Windows lorsque l’écran de jeu est prêt, puis rétablir l’état précédent des notifications au retour au PC.",
   "FocusModeUnavailable": "Le mode silencieux des notifications Windows n’est pas disponible sur ce PC. La session sur le téléviseur peut continuer.",
   "FocusModeRestoreFailed": "Impossible de rétablir l’état précédent des notifications Windows. Vérifiez les paramètres de notifications de Windows."
