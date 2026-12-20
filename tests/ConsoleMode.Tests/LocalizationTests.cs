@@ -5,7 +5,11 @@ using ConsoleMode.Services;
 
 namespace ConsoleMode.Tests;
 
-// Sets the app language (shared state): never in parallel with the other tests that do.
+// Other collections also read localized strings, e.g. when comparing a
+// launcher error to its expected message. Only these writers run in isolation.
+[CollectionDefinition("App language", DisableParallelization = true)]
+public sealed class AppLanguageCollection { }
+
 [Collection("App language")]
 public sealed class LocalizationTests
 {
