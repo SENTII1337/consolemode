@@ -54,6 +54,18 @@ public partial class MainViewModel
 
     partial void OnSelectedTvProviderChanged(ComboOption? value)
     {
+        if (!_applying)
+        {
+            // Replace the address and the provider together, without simulating a manual MAC edit.
+            _applying = true;
+            try
+            {
+                TvMacAddress = TvWakeAddresses.For(_loadedConfig.Tv, TvProvider);
+                SelectedDiscoveredSamsungTv = null;
+                SamsungDiscoveryStatus = "";
+            }
+            finally { _applying = false; }
+        }
         OnPropertyChanged(nameof(IsTvEnabled));
         OnPropertyChanged(nameof(CanStart));
         OnPropertyChanged(nameof(IsTvAndroid));
@@ -145,11 +157,13 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(CanRequestSamsungStandby));
         SaveQuietly();
     }
-    partial void OnTvMacAddressChanged(string value)
+    partial void OnTvMacAddressChanged(string? oldValue, string newValue)
     {
-        if (!_applying)
+        if (!_applying && IsTvSamsung)
         {
-            _tvSamsungDeviceId = "";
+            var normalized = SamsungDiscovery.NormalizeMac(newValue);
+            if (normalized.Length == 0 || normalized != SamsungDiscovery.NormalizeMac(oldValue))
+                _tvSamsungDeviceId = "";
             LoadSamsungOptions();
         }
         SaveQuietly();
@@ -202,6 +216,8 @@ public partial class MainViewModel
             TvMacAddress, _tvSamsungDeviceId, _samsungOptions) : SamsungPreferences.Normalize(_loadedConfig.Tv.SamsungProfiles),
         SamsungMonitorId = FocusRow?.Monitor.StableId ?? "",
         MacAddress = TvMacAddress.Trim(),
+        SamsungMacAddress = TvWakeAddresses.Inactive(_loadedConfig.Tv, TvProvider, TvControlConfig.Samsung),
+        AndroidMacAddress = TvWakeAddresses.Inactive(_loadedConfig.Tv, TvProvider, TvControlConfig.AndroidTv),
         HdmiInput = int.TryParse(SelectedTvHdmiInput?.Value, out var hdmi) ? hdmi : 1,
         InputCommand = TvInputCommand.Trim(),
         TurnOffOnRestore = TvTurnOffOnRestore,

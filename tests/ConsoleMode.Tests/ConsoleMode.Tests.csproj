@@ -27,6 +27,7 @@
     <Compile Include="../../src/ConsoleMode/Services/GameLaunchOptions.cs" Link="GameLaunchOptions.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungWakeProof.cs" Link="Tv/SamsungWakeProof.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungPreferences.cs" Link="Tv/SamsungPreferences.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/Tv/TvWakeAddresses.cs" Link="Tv/TvWakeAddresses.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameWindowRules.cs" Link="GameWindowRules.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SteamLibrary.cs" Link="SteamLibrary.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameLibrary.cs" Link="GameLibrary.cs" />

@@ -5,6 +5,12 @@ namespace ConsoleMode.Services;
 /// <summary>First-run setup waits for a visible, idle window; background starts never open dialogs.</summary>
 public static class SetupWizard
 {
+    public static bool SuggestSamsung(string provider, bool firstRun, bool detected) =>
+        provider == TvControlConfig.Samsung || firstRun && provider == TvControlConfig.None && detected;
+
+    public static string TvProvider(string previous, bool controlSamsung) => controlSamsung
+        ? TvControlConfig.Samsung : previous == TvControlConfig.AndroidTv ? previous : TvControlConfig.None;
+
     public static bool ShouldOffer(bool completed, bool interactive, bool active, bool busy) =>
         !completed && interactive && !active && !busy;
 

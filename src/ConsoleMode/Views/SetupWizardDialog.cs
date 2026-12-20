@@ -18,7 +18,8 @@ public sealed class SetupWizardDialog : ContentDialog
     private readonly CancellationTokenSource _lifetime = new();
     private readonly StackPanel _body = new() { Spacing = 16, MinWidth = 340, MaxWidth = 580 };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-    private TvControlConfig _tv;
+    private readonly TvControlConfig _tv;
+    private readonly string _originalProvider;
     private MonitorRowViewModel? _monitor;
     private DisplayModeOption? _mode;
     private ComboOption _launch;
@@ -39,13 +40,15 @@ public sealed class SetupWizardDialog : ContentDialog
         _launchers = launchers;
         _test = test;
         _tv = tv;
+        _originalProvider = tv.Provider;
         // Prefer a unique Samsung on initial setup; retain an explicit saved choice on repeat runs.
         var samsungs = monitors.Where(m => m.Monitor.ShortId.StartsWith("SAM", StringComparison.OrdinalIgnoreCase)).ToList();
         _monitor = preferSamsung && tv.Provider == TvControlConfig.None && samsungs.Count == 1 ? samsungs[0] : focus;
         _mode = _monitor?.SelectedMode;
         _launch = launch ?? launchers[0];
         _hideOthers = hideOthers;
-        _controlTv = tv.Provider == TvControlConfig.Samsung || (tv.Provider == TvControlConfig.None && samsungs.Count > 0);
+        _controlTv = SetupWizard.SuggestSamsung(tv.Provider, preferSamsung, samsungs.Count > 0);
+        if (_controlTv) TvWakeAddresses.Switch(_tv, TvControlConfig.Samsung);
         Title = T("SetupTitle");
         CloseButtonText = T("Back");
         SecondaryButtonText = T("SetupSkip");
@@ -96,11 +99,22 @@ public sealed class SetupWizardDialog : ContentDialog
         _tvList.SelectedItem = SamsungDiscovery.ChooseAutomatic(_found, _tv.SamsungHost, _tv.MacAddress, _tv.SamsungDeviceId);
         _tvList.SelectionChanged += (_, _) =>
         {
-            if (_tvList.SelectedItem is not SamsungDiscoveredTv picked) return;
+            if (!_controlTv || _tvList.SelectedItem is not SamsungDiscoveredTv picked) return;
             _tv.SamsungHost = picked.Host; _tv.MacAddress = picked.MacAddress; _tv.SamsungDeviceId = picked.DeviceId;
         };
-        enabled.Checked += async (_, _) => { _controlTv = true; find.IsEnabled = true; _tvList.IsEnabled = true; if (_found.Count == 0) await FindAsync(); };
-        enabled.Unchecked += (_, _) => { _controlTv = false; find.IsEnabled = false; _tvList.IsEnabled = false; };
+        enabled.Checked += async (_, _) =>
+        {
+            _controlTv = true;
+            TvWakeAddresses.Switch(_tv, TvControlConfig.Samsung);
+            find.IsEnabled = _tvList.IsEnabled = true;
+            if (_found.Count == 0) await FindAsync();
+        };
+        enabled.Unchecked += (_, _) =>
+        {
+            _controlTv = false;
+            find.IsEnabled = _tvList.IsEnabled = false;
+            _status.Text = "";
+        };
         find.Click += async (_, _) => await FindAsync();
         _body.Children.Add(enabled); _body.Children.Add(find); _body.Children.Add(_tvList);
         if (_tv.SamsungHost.Length > 0) _body.Children.Add(Text(T("SetupSavedTv", _tv.SamsungHost)));
@@ -114,7 +128,7 @@ public sealed class SetupWizardDialog : ContentDialog
         try
         {
             var found = await SamsungDiscovery.FindAsync(ConsoleMode.Native.NetworkNeighbor.ReadMac, _lifetime.Token);
-            if (_lifetime.IsCancellationRequested) return;
+            if (_lifetime.IsCancellationRequested || !_controlTv) return;
             _found = found.ToList();
             if (_tvList is not null)
             {
@@ -160,7 +174,7 @@ public sealed class SetupWizardDialog : ContentDialog
         {
             if (_busy || _monitor is null) return;
             SetBusy(true); test.IsEnabled = false;
-            _tv.Provider = TvControlConfig.Samsung; _tv.SamsungMonitorId = _monitor.Monitor.StableId;
+            _tv.SamsungMonitorId = _monitor.Monitor.StableId;
             _status.Text = T("SetupPairing");
             try
             {
@@ -194,7 +208,7 @@ public sealed class SetupWizardDialog : ContentDialog
         if (_page >= 1 && (_monitor is null || _mode is null))
         { _status.Text = T("ChooseGameScreen"); return; }
         if (_page < 2) { _page++; Render(); return; }
-        _tv.Provider = _controlTv ? TvControlConfig.Samsung : TvControlConfig.None;
+        TvWakeAddresses.Switch(_tv, SetupWizard.TvProvider(_originalProvider, _controlTv));
         Selection = new(_monitor!.Monitor.StableId, _mode!, _launch, _hideOthers, _tv);
         args.Cancel = false;
     }

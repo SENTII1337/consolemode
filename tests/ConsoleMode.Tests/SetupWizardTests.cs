@@ -7,6 +7,21 @@ namespace ConsoleMode.Tests;
 public sealed class SetupWizardTests
 {
     [Theory]
+    [InlineData(TvControlConfig.None, false, false, false, TvControlConfig.None)]
+    [InlineData(TvControlConfig.None, true, true, true, TvControlConfig.Samsung)]
+    [InlineData(TvControlConfig.None, false, true, false, TvControlConfig.None)]
+    [InlineData(TvControlConfig.AndroidTv, true, true, false, TvControlConfig.AndroidTv)]
+    [InlineData(TvControlConfig.Samsung, false, false, true, TvControlConfig.Samsung)]
+    public void Samsung_setup_respects_a_previous_opt_out_and_other_tv_providers(
+        string current, bool firstRun, bool detected, bool expected, string provider)
+    {
+        var enabled = SetupWizard.SuggestSamsung(current, firstRun, detected);
+        Assert.Equal(expected, enabled);
+        Assert.Equal(provider, SetupWizard.TvProvider(current, enabled));
+        Assert.Equal(TvControlConfig.Samsung, SetupWizard.TvProvider(current, true));
+    }
+
+    [Theory]
     [InlineData(false, true, false, false, true)]
     [InlineData(true, true, false, false, false)]
     [InlineData(false, false, false, false, false)]

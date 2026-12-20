@@ -224,6 +224,10 @@ public sealed class TvControlConfig
     /// <summary>For Wake-on-LAN; required for Samsung, optional for Android TV.</summary>
     public string MacAddress { get; set; } = "";
 
+    /// <summary>Only inactive providers use these slots. The active address stays in MacAddress.</summary>
+    public string? SamsungMacAddress { get; set; }
+    public string? AndroidMacAddress { get; set; }
+
     /// <summary>HDMI input the PC is plugged into (1-4).</summary>
     public int HdmiInput { get; set; } = 1;
 
