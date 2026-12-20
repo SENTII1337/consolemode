@@ -6,21 +6,21 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [1.7.4]
 
-- Quick settings open faster. Controller hints and battery descriptions follow the selected layout and language.
+- Quick settings open faster. Controller hints and battery descriptions follow the selected layout and language. (#1)
 
-- Display modes and audio outputs load when you open their lists. The menu checks RTSS in the background during a session and skips the check in preview. The FPS counter still works with RTSS when the limiter helper is unavailable.
+- Display modes and audio outputs load when you open their lists. The menu checks RTSS in the background during a session and skips the check in preview. The FPS counter still works with RTSS when the limiter helper is unavailable. (#1)
 
-- Updating a setting keeps the selected portable Playnite launcher even if its drive is missing. Removing **Play here** now keeps the screen unassigned and preserves the other display roles after a refresh.
+- Updating a setting keeps the selected portable Playnite launcher even if its drive is missing. Removing **Play here** now keeps the screen unassigned and preserves the other display roles after a refresh. (#1)
 
-- Custom FPS opens an editor from both Session and System. Only a valid, confirmed number changes the limit. The live list includes custom values, and game profiles respect the availability of `rtss-cli`. An explicit **No limit** temporarily suspends an existing RTSS cap.
+- Custom FPS opens an editor from both Session and System. Only a valid, confirmed number changes the limit. The live list includes custom values, and game profiles respect the availability of `rtss-cli`. An explicit **No limit** temporarily suspends an existing RTSS cap. (#1)
 
-- Samsung and Android TV keep separate wake addresses. Setup preserves Android TV when Samsung control is left off. Rediscovery keeps known details of a verified TV and reports save failures. The HDMI summary identifies manual choices.
+- Samsung and Android TV keep separate wake addresses. Setup preserves Android TV when Samsung control is left off. Rediscovery keeps known details of a verified TV and reports save failures. The HDMI summary identifies manual choices. (#1)
 
-- Short press applies only to PS / Xbox Guide alone. If Windows rejects a Game Bar or startup change, the switch keeps its previous state. On/off values refresh when the language changes.
+- Short press applies only to PS / Xbox Guide alone. If Windows rejects a Game Bar or startup change, the switch keeps its previous state. On/off values refresh when the language changes. (#1)
 
-- The native menu now opens shortcut and interface settings during a session. Unavailable setup actions appear disabled until you return to the desktop.
+- The native menu now opens shortcut and interface settings during a session. Unavailable setup actions appear disabled until you return to the desktop. (#1)
 
-- Update checks display the correct version, clear stale install actions and respect a change of beta preferences while the check is running.
+- Update checks display the correct version, clear stale install actions and respect a change of beta preferences while the check is running. (#1)
 
 <!-- summary pl-PL: Szybkie ustawienia otwierają się szybciej. Poprawiliśmy podpowiedzi pada, limity FPS i zapisywanie ustawień ekranów oraz TV. -->
 <!-- summary de-DE: Die Schnelleinstellungen öffnen sich schneller. Tastenhinweise, FPS-Limits und gespeicherte TV-Einstellungen wurden verbessert. -->
