@@ -34,11 +34,11 @@ public partial class MainViewModel
         UpdateControllerTest();
         if (value)
         {
+            RefreshVisibleSettings();
             DetectController();
             RefreshWakeIfNeeded();
             _ = RetryMissingDisplaysAsync();
         }
-        if (value && IsSystemTab && SystemCategory == 4) RefreshPerformanceSettings();
     }
 
     /// <summary>A session started or ended: what the menu turned on for the pointer goes back to off.</summary>

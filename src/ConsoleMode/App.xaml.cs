@@ -255,7 +255,7 @@ public partial class App : Application
         if (ShortcutDiagnostics.Enabled)
             AppLog.Write($"Controle: contexto sessão={active}, livre={idle}, Home={watchHome}, menu fora={ViewModel.MenuOutsideSession}, máscara=0x{ViewModel.GetShortcut(ShortcutSlot.Menu):X4}");
         _shortcuts.Configure(ShortcutSlot.Home, watchHome ? home : (ushort)0,
-            ViewModel.HomeButtonShortPress ? TimeSpan.Zero : ControllerHoldWatcher.LongHold);
+            ControllerHomeAction.ShortPressActive(home, ViewModel.HomeButtonShortPress) ? TimeSpan.Zero : ControllerHoldWatcher.LongHold);
         _shortcuts.Configure(ShortcutSlot.Menu, idle && (active || ViewModel.MenuOutsideSession)
             ? ViewModel.GetShortcut(ShortcutSlot.Menu) : (ushort)0, TimeSpan.FromSeconds(ControllerShortcuts.MenuHoldSeconds));
         _shortcuts.Configure(ShortcutSlot.Exit, idle && ViewModel.CanEmergencyRestore

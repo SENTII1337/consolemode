@@ -831,12 +831,14 @@
                                         </Button>
                                         <TextBlock Text="{x:Bind ViewModel.ControllerWakeStatus, Mode=OneWay}" TextWrapping="Wrap"
                                                    FontSize="16" Opacity="0.8" Margin="16,0,16,6"/>
-                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="shortpress" IsEnabled="{x:Bind ViewModel.HomeShortcutSet, Mode=OneWay}">
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="shortpress" IsEnabled="{x:Bind ViewModel.CanToggleShortPress, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.HomeButtonHint, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.HomeButtonShortPressCard, Mode=OneWay}"/>
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.HomeButtonShortPress), Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
+                                        <TextBlock Text="{x:Bind ViewModel.HomeButtonHint, Mode=OneWay}" TextWrapping="Wrap"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="16" Margin="16,0,16,6"/>
                                     </StackPanel>
                                     <StackPanel x:Name="SystemSection3" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 3), Mode=OneWay}">
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="tvprovider" AutomationProperties.HelpText="{x:Bind ViewModel.TvProviderDescription, Mode=OneWay}">

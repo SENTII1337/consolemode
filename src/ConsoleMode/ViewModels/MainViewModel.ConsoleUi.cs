@@ -176,14 +176,14 @@ public partial class MainViewModel
             case "exitshortcut": ToggleSuggestedShortcut(ShortcutSlot.Exit); break;
             case "taskviewshortcut": ToggleSuggestedShortcut(ShortcutSlot.TaskView); break;
             case "taskviewplaystation": TaskViewPlayStation = !TaskViewPlayStation; break;
-            case "shortpress": HomeButtonShortPress = !HomeButtonShortPress; break;
+            case "shortpress": ToggleHomeShortPress(); break;
             case "autostart": AutoStartOnController = !AutoStartOnController; break;
             case "controllerwake": _ = EnableControllerWakeAsync(); break;
             case "sounds": InterfaceSounds = !InterfaceSounds; break;
             case "introsound": IntroSound = !IntroSound; break;
             case "background": CycleBackgroundMode(); break;
             case "backgroundimage": PickBackgroundImage(); break;
-            case "startup": StartWithWindows = !StartWithWindows; break;
+            case "startup": ToggleStartWithWindows(); break;
             case "minimizetray": MinimizeToTray = !MinimizeToTray; break;
             case "menuoutside": MenuOutsideSession = !MenuOutsideSession; break;
             case "updates": CheckUpdates = !CheckUpdates; break;

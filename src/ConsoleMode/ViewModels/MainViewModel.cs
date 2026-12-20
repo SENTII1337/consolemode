@@ -233,6 +233,9 @@ public partial class MainViewModel : ObservableObject
         foreach (var monitor in Monitors) monitor.RefreshLocalizedText();
         UpdateSummary();
         RefreshUpdateStrings();
+        // WinUI observes the x:Bind function name as well as each boolean argument.
+        OnPropertyChanged(nameof(OnOff));
+        RefreshHomeButtonHint();
         RefreshControllerWakeText();
         RefreshGameProfileTexts();
         OnPropertyChanged(nameof(StartPageText));

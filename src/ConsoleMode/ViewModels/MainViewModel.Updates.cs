@@ -16,7 +16,7 @@ public partial class MainViewModel
 
     [ObservableProperty] private bool _checkUpdates = true;
     [ObservableProperty] private bool _betaUpdates;
-    [ObservableProperty] private bool _homeButtonShortPress;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanToggleShortPress))] private bool _homeButtonShortPress;
     [ObservableProperty] private bool _autoStartOnController;
     [ObservableProperty] private bool _interfaceSounds = true;
     [ObservableProperty] private bool _closeSteamOnRestore = true;
@@ -71,18 +71,19 @@ public partial class MainViewModel
         UpdateMessage = FirstNoteLine(update.Notes) ?? LocalizationService.Get("NewVersionOnGithub");
     }
 
-    partial void OnStartWithWindowsChanged(bool value)
+    private void ToggleStartWithWindows()
     {
-        if (_applying || value == StartupService.IsEnabled) return;
+        if (_applying || IsLoading) return;
         try
         {
-            StartupService.SetEnabled(value);
+            StartupService.SetEnabled(!StartWithWindows);
         }
         catch (Exception ex)
         {
             AppLog.Write($"Iniciar com o Windows: {ex}");
             SetStatus(LocalizationService.Get("StartupSettingError", ex.Message), InfoBarSeverity.Error);
         }
+        StartWithWindows = StartupService.IsEnabled;
     }
 
     partial void OnMinimizeToTrayChanged(bool value) => SaveQuietly();
@@ -111,26 +112,34 @@ public partial class MainViewModel
     partial void OnHideDesktopIconsChanged(bool value) => SaveQuietly();
     partial void OnParkPointerChanged(bool value) => SaveQuietly();
 
-    partial void OnHomeButtonShortPressChanged(bool value)
+    public bool CanToggleShortPress => ControllerHomeAction.CanToggleShortPress(
+        GetShortcut(ShortcutSlot.Home), HomeButtonShortPress);
+
+    private void ToggleHomeShortPress()
     {
-        if (_applying) return;
+        if (_applying || IsLoading || !CanToggleShortPress) return;
+        var config = BuildConfig();
+        config.HomeButtonShortPress = !HomeButtonShortPress;
         try
         {
-            GameBarService.SetGuideOpensGameBar(!value);
+            if (ControllerHomeAction.SaveShortPress(config.HomeButtonShortPress, GameBarService.GuideOpensGameBar,
+                    GameBarService.SetGuideOpensGameBar, () => TrySave(config)))
+                HomeButtonShortPress = config.HomeButtonShortPress;
         }
         catch (Exception ex)
         {
             AppLog.Write($"Game Bar: {ex}");
             SetStatus(LocalizationService.Get("GameBarSettingError", ex.Message), InfoBarSeverity.Error);
         }
-        SaveQuietly();
         RefreshHomeButtonHint();
     }
 
     /// <summary>Steam's desktop client also grabs the Guide button; only the user can change that.</summary>
     private void RefreshHomeButtonHint()
     {
-        HomeButtonHint = HomeButtonShortPress && GameBarService.IsSteamRunning()
+        HomeButtonHint = GetShortcut(ShortcutSlot.Home) != ControllerShortcuts.Guide
+            ? LocalizationService.Get("HomeButtonGuideRequired")
+            : HomeButtonShortPress && GameBarService.IsSteamRunning()
             ? LocalizationService.Get("HomeButtonSteamHint")
             : LocalizationService.Get("HomeButtonShortPressDescription");
     }

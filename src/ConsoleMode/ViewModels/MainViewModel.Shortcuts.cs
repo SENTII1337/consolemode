@@ -188,12 +188,14 @@ public partial class MainViewModel
     private void ShortcutsChanged()
     {
         _shortcutIssues = [];
+        RefreshHomeButtonHint();
         NotifyShortcutTexts();
         SaveQuietly();
     }
 
     private void NotifyShortcutTexts()
     {
+        OnPropertyChanged(nameof(CanToggleShortPress));
         OnPropertyChanged(nameof(HomeShortcutSet));
         OnPropertyChanged(nameof(MenuShortcutSet));
         OnPropertyChanged(nameof(ExitShortcutSet));
