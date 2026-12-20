@@ -219,7 +219,6 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(CustomAppPathText));
         OnPropertyChanged(nameof(PlaynitePathText));
         OnPropertyChanged(nameof(FocusModeDescription));
-        OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(InstallKindText));
         RefreshSamsungOptions();
         OnPropertyChanged(nameof(UpdateActionText));

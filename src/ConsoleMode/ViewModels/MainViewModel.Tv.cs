@@ -38,7 +38,9 @@ public partial class MainViewModel
     public bool UsesTvMac => IsTvAndroid || IsTvSamsung;
     public string TvMacLabel => LocalizationService.Get(IsTvSamsung ? "TvSamsungMacCard" : "TvMacCard");
     public string TvTestHelp => LocalizationService.Get(IsTvSamsung ? "TvSamsungTestDescription" : "TvTestDescription");
-    public string TvSamsungInputStatus => FocusRow?.Monitor is { HdmiInput: int input } monitor
+    public string TvSamsungInputStatus => _samsungOptions.HdmiOverride is >= 1 and <= 4
+        ? LocalizationService.Get("TvSamsungInputManual", _samsungOptions.HdmiOverride)
+        : FocusRow?.Monitor is { HdmiInput: int input } monitor
         && monitor.ShortId.StartsWith("SAM", StringComparison.OrdinalIgnoreCase)
         ? LocalizationService.Get("TvSamsungInputDetected", input)
         : LocalizationService.Get("TvSamsungInputUnknown");
@@ -73,7 +75,6 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(UsesTvMac));
         OnPropertyChanged(nameof(TvMacLabel));
         OnPropertyChanged(nameof(TvTestHelp));
-        OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(UsesTvHost));
         OnPropertyChanged(nameof(UsesTvHdmiInput));
         OnPropertyChanged(nameof(TvProviderDescription));
@@ -98,22 +99,21 @@ public partial class MainViewModel
 
     partial void OnSelectedDiscoveredSamsungTvChanged(SamsungDiscoveredTv? value)
     {
-        if (value is null || !IsTvSamsung || IsTestingTv) return;
-        // Persist the selected host, MAC and stable ID as one change.
-        var applying = _applying;
-        _applying = true;
-        try
+        if (value is null || !IsTvSamsung || IsTestingTv || _applying || IsLoading) return;
+        var config = BuildConfig();
+        SamsungRecovery.Select(config.Tv, value);
+        if (!TrySave(config))
         {
-            TvSamsungHost = value.Host;
-            TvMacAddress = value.MacAddress;
-            _tvSamsungDeviceId = value.DeviceId;
-            LoadSamsungOptions();
+            SelectedDiscoveredSamsungTv = null;
+            SamsungDiscoveryStatus = StatusText;
+            return;
         }
-        finally { _applying = applying; }
-        SamsungDiscoveryStatus = value.MacAddress.Length > 0
+        _applying = true;
+        try { ApplyTv(config.Tv); }
+        finally { _applying = false; }
+        SamsungDiscoveryStatus = config.Tv.MacAddress.Length > 0
             ? LocalizationService.Get("TvSamsungDiscoverySaved", value.Name)
             : LocalizationService.Get("TvSamsungDiscoveryMacMissing");
-        SaveQuietly();
     }
 
     [RelayCommand]

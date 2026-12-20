@@ -100,7 +100,7 @@ public sealed class SetupWizardDialog : ContentDialog
         _tvList.SelectionChanged += (_, _) =>
         {
             if (!_controlTv || _tvList.SelectedItem is not SamsungDiscoveredTv picked) return;
-            _tv.SamsungHost = picked.Host; _tv.MacAddress = picked.MacAddress; _tv.SamsungDeviceId = picked.DeviceId;
+            SamsungRecovery.Select(_tv, picked);
         };
         enabled.Checked += async (_, _) =>
         {

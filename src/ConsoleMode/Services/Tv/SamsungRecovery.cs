@@ -1,11 +1,28 @@
 using System.Security.Cryptography;
 using System.Text;
+using ConsoleMode.Models;
 
 namespace ConsoleMode.Services.Tv;
 
 /// <summary>Identity matching and endpoint recovery, independent of Windows and the UI.</summary>
 public static class SamsungRecovery
 {
+    /// <summary>Apply a selected discovery result to a draft. The IP alone never proves identity.</summary>
+    internal static void Select(TvControlConfig draft, SamsungDiscoveredTv found)
+    {
+        var previousMac = draft.MacAddress ?? "";
+        var previousId = draft.SamsungDeviceId ?? "";
+        var same = Matches(found, previousMac, previousId);
+        var options = SamsungPreferences.For(draft);
+        draft.SamsungHost = found.Host;
+        draft.MacAddress = same && found.MacAddress.Length == 0 ? previousMac : found.MacAddress;
+        draft.SamsungDeviceId = same && found.DeviceId.Length == 0 ? previousId : found.DeviceId;
+        if (same && previousId.Length == 0 && draft.SamsungDeviceId.Length > 0
+            && SamsungPreferences.Key(draft.MacAddress, draft.SamsungDeviceId) is { } key
+            && !draft.SamsungProfiles.ContainsKey(key))
+            draft.SamsungProfiles = SamsungPreferences.Remember(draft.SamsungProfiles, draft.MacAddress, draft.SamsungDeviceId, options);
+    }
+
     public static bool Matches(SamsungDiscoveredTv tv, string savedMac, string savedDeviceId)
     {
         var id = savedDeviceId.Trim();

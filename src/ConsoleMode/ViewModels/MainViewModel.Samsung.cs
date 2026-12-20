@@ -24,10 +24,16 @@ public partial class MainViewModel
     private void ToggleSamsungStandby()
     {
         if (!CanRequestSamsungStandby) return;
+        SaveSamsungOptions(_samsungOptions with { StandbyAfterWake = !SamsungStandby });
+    }
+
+    private void SaveSamsungOptions(SamsungTvOptions options)
+    {
+        if (_samsungOptions == options) return;
         var previous = _samsungOptions;
-        _samsungOptions = previous with { StandbyAfterWake = !previous.StandbyAfterWake };
+        _samsungOptions = options;
         if (!TrySave(BuildConfig())) _samsungOptions = previous;
-        OnPropertyChanged(nameof(SamsungStandby));
+        RefreshSamsungOptions();
     }
     private static string WaitText(int seconds) => seconds == 0 ? LocalizationService.Get("ControllerLayoutAuto")
         : LocalizationService.Get("TvSamsungSeconds", seconds);
@@ -61,6 +67,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(SamsungWakeText));
         OnPropertyChanged(nameof(SamsungWaitText));
         OnPropertyChanged(nameof(SamsungInputText));
+        OnPropertyChanged(nameof(TvSamsungInputStatus));
         OnPropertyChanged(nameof(SamsungDiagnostic));
     }
 
@@ -73,15 +80,13 @@ public partial class MainViewModel
     private void PickSamsungOption(string key, string value)
     {
         if (!CanEditSamsung || !int.TryParse(value, out var number)) return;
-        _samsungOptions = key switch
+        SaveSamsungOptions(key switch
         {
             "samsungWake" => _samsungOptions with { WakeAttempts = number },
             "samsungWait" => _samsungOptions with { ConfirmationSeconds = number },
             "samsungInput" => _samsungOptions with { HdmiOverride = number },
             _ => _samsungOptions
-        };
-        RefreshSamsungOptions();
-        SaveQuietly();
+        });
     }
 
     [RelayCommand]

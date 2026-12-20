@@ -661,6 +661,7 @@
   "ResumeGame": "Wróć do gry",
   "ResumeGameUnavailable": "Okno gry nie jest już dostępne. Uruchom grę ponownie, aby do niej wrócić.",
   "FocusModeLabel": "Wycisz powiadomienia podczas grania",
+  "TvSamsungInputManual": "Wybrano ręcznie wejście HDMI {0}.",
   "FpsPositiveInteger": "Wpisz liczbę całkowitą większą od zera.",
   "HomeButtonGuideRequired": "Krótkie naciśnięcie działa, gdy do Home przypisano sam przycisk PS lub Xbox. Ta opcja zmienia skrót Game Bar w Windows.",
   "FocusModeDescription": "Włącz tryb Nie przeszkadzać w Windows po przygotowaniu ekranu do grania i przywróć poprzedni stan powiadomień po powrocie na PC.",
