@@ -1,5 +1,9 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## Po wydaniu 1.7.4
+
+- [x] Przenieść wyszukiwanie nad kategorie ustawień i zachować powrót do wybranej kategorii.
+
 ## 20.12.2026 — wydanie 1.7.4
 
 - [x] Uwzględnić poprawki z audytu ustawień i dodać testy regresji dla menu i aktualizatora.

@@ -558,7 +558,12 @@ public sealed partial class ConsoleHomeView : UserControl
         FocusDefault();
     }
 
-    private Button CategoryButton(int index) => (Button)CategoryRail.Children[Math.Clamp(index, 0, CategoryRail.Children.Count - 1)];
+    // Search shares the rail, so a category's position can differ from its section number.
+    private Button CategoryButton(int index)
+    {
+        var tag = Math.Clamp(index, 0, 7).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return CategoryRail.Children.OfType<Button>().First(button => button.Tag as string == tag);
+    }
 
     private Panel SystemSection(int index) => index switch
     {

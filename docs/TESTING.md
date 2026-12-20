@@ -6,6 +6,10 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 > **Desde a 1.7.0 o app só tem a interface Console.** Itens antigos deste roteiro que falam da interface Desktop, de "Ajustes" ou do "modo PC" valem para a aba **Sistema** (ou não se aplicam mais, como o botão "Modo desktop" e a opção Interface). O roteiro da interface única e do tour está em "Interface única e tour guiado", no fim.
 
+## Busca nos ajustes
+
+- [ ] Em Sistema, use ↑ na primeira categoria para chegar à busca. Cancele e confira se o foco volta à busca. Abra um resultado com o controle ou teclado e pressione ← para voltar à categoria correta.
+
 ## Regressão dos ajustes da versão 1.7.4
 
 - [ ] Abra o painel com **Create + △** ou **View + Y**. Confira se a opção de vídeo aparece apenas para a tela ativa e se a lista mostra os modos atuais, inclusive taxas fracionárias. Feche o painel durante a leitura e abra novamente. A leitura anterior não deve alterar o novo painel.

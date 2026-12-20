@@ -566,6 +566,15 @@
                             <ColumnDefinition Width="*" MaxWidth="1100"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel x:Name="CategoryRail" Spacing="4" Padding="14,4,0,0">
+                            <Button x:Name="FindSettingButton" Style="{StaticResource ConsoleCategory}" Click="OnFindSetting"
+                                    AutomationProperties.Name="{x:Bind ViewModel.Texts.FindSetting, Mode=OneWay}">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE721;" FontSize="20"/>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Texts.FindSetting, Mode=OneWay}" FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.HintOption, Mode=OneWay}" FontSize="20" VerticalAlignment="Center" Opacity="0.8"/>
+                                </Grid>
+                            </Button>
                             <Button Style="{StaticResource ConsoleCategory}" Tag="0" Click="OnCategoryClick" GotFocus="OnCategoryFocused">
                                 <Grid>
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
@@ -644,15 +653,6 @@
                                     <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 7), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
-                                </Grid>
-                            </Button>
-                            <Button x:Name="FindSettingButton" Style="{StaticResource ConsoleCategory}" Click="OnFindSetting"
-                                    AutomationProperties.Name="{x:Bind ViewModel.Texts.FindSetting, Mode=OneWay}">
-                                <Grid ColumnSpacing="14">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="&#xE721;" FontSize="20"/>
-                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Texts.FindSetting, Mode=OneWay}" FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
-                                    <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.HintOption, Mode=OneWay}" FontSize="20" VerticalAlignment="Center" Opacity="0.8"/>
                                 </Grid>
                             </Button>
                         </StackPanel>

@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Settings search now appears above the categories on the System tab.
+
 ## [1.7.4]
 
 - Quick settings open faster. Controller hints and battery descriptions follow the selected layout and language. (#1)

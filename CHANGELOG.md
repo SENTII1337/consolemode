@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A busca de ajustes agora aparece acima das categorias na aba Sistema.
+
 ## [1.7.4]
 
 - Os ajustes rápidos abrem mais depressa. As dicas do controle e a descrição da bateria acompanham o tipo de controle e o idioma. (#1)
