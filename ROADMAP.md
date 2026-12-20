@@ -1,5 +1,14 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## 20.12.2026 — wydanie 1.7.4
+
+- [x] Uwzględnić poprawki z audytu ustawień i dodać testy regresji dla menu i aktualizatora.
+- [x] Sprawdzać dostępność trybów obrazu i wyjść audio bez budowania list. Zachować kontrolę tożsamości sprzętu przy wyborze.
+- [x] Przenieść sprawdzanie RTSS poza wątek interfejsu. Odświeżać podpowiedzi i opis baterii po zmianie pada lub języka.
+- [x] W czterech parach pomiarów po 40 otwarć mediana przygotowania ukrytego menu zmalała z 49,62 do 30,44 ms. [Opis metody i wyniki](docs/PERFORMANCE.md).
+- [x] Ujednolicić siedem wersji README i poradników. Uwzględnić ZIP w opisie wydania, załącznikach oraz sumach SHA-256.
+- [ ] Przeprowadzić [próby na sprzęcie](docs/TESTING.md#regressão-dos-ajustes-da-versão-174), w tym pełny cykl wybudzenia telewizora, gry i powrotu do pulpitu.
+
 ## 20.12.2026 — lokalny audyt ustawień po 1.7.3
 
 Gałąź `fix/audit-options-1.7.3` powstała z `1c2e974`. Zmiany dotyczą
@@ -28,7 +37,7 @@ odpowiedzi serwera i decyzje w edytorze FPS. Sprawdzono m.in. 30 powiązań
 przełączników w siedmiu językach oraz ponowne wczytywanie konfiguracji.
 
 - [ ] Próby na sprzęcie i z rzeczywistymi usługami Windows pozostają
-  w [liście testów ręcznych](docs/TESTING.md#regressão-dos-ajustes-da-versão-em-desenvolvimento).
+  w [liście testów ręcznych](docs/TESTING.md#regressão-dos-ajustes-da-versão-174).
 
 ## 18.12.2026 — sesja na TV, menu pada i wybudzanie PC
 

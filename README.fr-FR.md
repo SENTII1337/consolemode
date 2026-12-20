@@ -20,10 +20,10 @@ Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituel
 
 Téléchargez ce fork avec l’intégration Samsung Tizen :
 
-- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
-- **[ZIP portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.zip)** — Décompressez toute l’archive et lancez `ConsoleMode.exe`. La mise à jour de ce paquet est manuelle.
-- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/SHA256SUMS.txt)
+- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
+- **[ZIP portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Décompressez toute l’archive et lancez `ConsoleMode.exe`. La mise à jour de ce paquet est manuelle.
+- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
 
 Les trois paquets incluent les runtimes .NET et Windows App SDK. Le programme de mise à jour consulte les [releases de ce fork](https://github.com/SENTII1337/consolemode/releases). Le [code source](https://github.com/SENTII1337/consolemode/tree/main) et le [guide de compilation Windows](docs/GUIDE.md#build-from-source-windows) (en anglais) restent disponibles.
 
@@ -39,17 +39,20 @@ Dans **Système → Options supplémentaires**, détectez RTSS ou confirmez son 
 
 L’application et l’installateur proposent **Polski**. Un Windows polonais ou ce choix dans l’installateur le sélectionne automatiquement ; vous pouvez aussi le choisir dans **Système → Application → Langue**. Sept langues sont disponibles.
 
-## Jouer à la manette dans cette version en développement
+## Jouer à la manette
 
 - Ouvrez **Bibliothèque** entre **Accueil** et **Session**. Parcourez les jeux Steam installés, ajoutez un EXE local ou importez un raccourci `.url` Steam ou Playnite. Utilisez **X / □** ou **Ctrl+F** pour chercher un jeu ou un réglage. Marquez les favoris avec **☰ / Options**.
 - **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Les fenêtres sont dans le menu complet. La roue dentée sur la vignette du jeu permet de modifier son profil.
+- Les réglages rapides vérifient la disponibilité des modes d’affichage et des sorties audio. Ouvrez chaque option pour afficher la liste à jour. Si vous débranchez le téléviseur ou le casque, vérifiez le périphérique choisi avant de confirmer.
+- Les indications des touches s’adaptent au passage d’une manette Xbox à une manette PlayStation et inversement. La description de la batterie suit la langue choisie.
+- Confirmez votre limite de FPS avec **Enregistrer**. Dans le profil du jeu, **Aucune limite** suspend la limite de RTSS jusqu’à la fermeture du jeu.
 - Annulez la préparation avec **B / ○** ou **Échap**. Pour restaurer le bureau, utilisez **Ctrl+Alt+Maj+R** si disponible ou choisissez **Restaurer la configuration** dans la zone de notification.
 
 Le [guide d’utilisation et de récupération](docs/GUIDE.fr-FR.md) décrit l’historique local, le changement de mode d’alimentation et la veille expérimentale Samsung. Ces trois options sont désactivées par défaut.
 
 ## Samsung Tizen
 
-> **Version en développement** · Samsung et Android TV conservent des adresses Wake-on-LAN distinctes. Si vous utilisez déjà Android TV, laissez la commande du téléviseur Samsung décochée dans l’assistant pour conserver votre configuration.
+> Samsung et Android TV conservent des adresses Wake-on-LAN distinctes. Si vous utilisez déjà Android TV, laissez la commande du téléviseur Samsung décochée dans l’assistant pour conserver votre configuration.
 
 1. Pour la première configuration, allumez la TV et connectez le PC et la TV au même réseau local. Activez **Allumer avec un appareil mobile (Power On with Mobile)** et **IP Remote** dans Paramètres → Tous les paramètres → Connexion → Réseau → Paramètres experts (les noms peuvent varier).
 2. Choisissez la Samsung connectée comme **écran de jeu**, puis **Samsung Tizen (réseau)** dans **Système → TV**.
@@ -62,7 +65,7 @@ La compatibilité dépend des fonctions locales proposées par le modèle et son
 
 ## Comment ça marche
 
-1. Ouvrez l'application et choisissez l'écran sur lequel vous jouez. Les autres s'éteignent.
+1. Choisissez l’écran de jeu et le comportement des autres écrans. Windows applique ces réglages au démarrage de la session.
 2. Appuyez sur **Jouer**, ou utilisez le raccourci en un clic sur le Bureau. La première fois sur un nouvel écran, la TV demande « Voyez-vous cet écran ? » et revient en arrière toute seule si personne ne répond.
 3. **Retour au PC** restaure écrans, son et résolution. Fermer Big Picture ou Playnite lancé directement les restaure aussi ; une session Menu Console Mode revient plutôt au menu sur la TV.
 
@@ -97,9 +100,7 @@ Si l’action Home affiche le menu et que son raccourci est configuré, fermer l
 
 L’installateur propose deux options distinctes et décochées : masquer les demandes d’accès du pare-feu sur les réseaux privés/publics et désactiver l’UAC dans tout Windows. Seules les options explicitement choisies demandent une autorisation administrateur commune. Elles ne sont pas mémorisées lors d’une réinstallation et sont toujours ignorées pendant les mises à jour silencieuses. Masquer les demandes conserve le pare-feu et ses règles, sans autoriser l’accès réseau. Désactiver l’UAC réduit la protection et nécessite un redémarrage manuel. L’installateur ne force jamais un redémarrage ; désinstaller Console Mode conserve ces paramètres Windows.
 
-## RDR2 sur la TV et retour au jeu
-
-Une fois l’écran confirmé par Windows, Console Mode adapte automatiquement la résolution et la fréquence dans le fichier `system.xml` existant et valide de RDR2 avant d’ouvrir le lanceur. Cela vaut aussi pour un démarrage ultérieur depuis Big Picture. La qualité graphique, le moteur de rendu et le mode de fenêtre sont préservés. Si le fichier est absent, illisible ou si le jeu est déjà ouvert, la session continue sans cet ajustement.
+## Revenir au jeu
 
 Maintenez **Create + △** ou **View/Select + Y** pendant **1 seconde** pour ouvrir le petit panneau. Relâchez puis répétez pour le fermer. **○ / B / Échap** remonte d’un niveau puis redonne la main à la fenêtre précédente du jeu si elle existe encore. La session reste active.
 

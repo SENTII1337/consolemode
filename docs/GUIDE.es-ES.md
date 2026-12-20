@@ -14,8 +14,10 @@ Tras actualizar, desactiva **Menú de la sesión fuera del modo consola** para u
 
 Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ventana de Console Mode o intenta iniciar la sesión otra vez desde la bandeja o con el mando. La aplicación vuelve a consultar la lista vacía y conserva el televisor elegido. También puedes actualizar la lista completa en los ajustes.
 
-### Ajustes de la versión en desarrollo
+### Ajustes del mando, las pantallas y la TV
 
+- Los ajustes rápidos comprueban si hay modos de pantalla y salidas de audio disponibles. Abre cada opción para ver la lista actual. Si desconectas la TV o los auriculares, revisa el dispositivo seleccionado antes de confirmar.
+- Durante la sesión, el menú comprueba RTSS en segundo plano. El contador de FPS funciona sin `rtss-cli`. Para fijar un límite se necesita una copia verificada de esta herramienta.
 - Para usar una pulsación corta, asigna solo el botón **PS / Xbox Guide** a Inicio. Las demás combinaciones requieren mantener pulsados los botones. Aunque cambies el atajo, puedes desactivar la pulsación corta para restablecer el botón de la Game Bar.
 - Si quitas **Jugar aquí**, elige una pantalla de juego antes de empezar. Al actualizar la lista se conservan las funciones de las demás pantallas. Si falta la unidad de Playnite portátil, vuelve a conectarla y actualiza los ajustes o elige otro lanzador.
 - En el menú de Console Mode a pantalla completa puedes editar los atajos y cambiar el idioma. Vuelve al escritorio antes de reasignar las pantallas o probar la TV.
@@ -23,7 +25,7 @@ Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ve
 
 ## De la biblioteca a la partida
 
-En esta versión en desarrollo, elige **Inicio**, **Biblioteca** o **Solo favoritos** en **Sistema → Aplicación → Página de inicio**. La configuración inicial y la recuperación tienen prioridad. El inicio directo, la bandeja y los atajos conservan su función.
+Elige **Inicio**, **Biblioteca** o **Solo favoritos** en **Sistema → Aplicación → Página de inicio**. La configuración inicial y la recuperación tienen prioridad. El inicio directo, la bandeja y los atajos conservan su función.
 
 Para acceder a los juegos desde la bandeja, elige **Abrir menú de Console Mode** en **Acción del botón Home** y usa el atajo Home. El atajo **Menú de la sesión** abre la superposición. Allí los botones superiores alternan entre los ajustes rápidos y el menú completo.
 
@@ -214,7 +216,7 @@ Console Mode puede activar o desactivar el ajuste de optimización de VRR de Win
 
 En **Sistema → Extras opcionales**, detecta RTSS o confirma su instalación con WinGet. Si falla, puedes abrir Guru3D. Tras instalarlo manualmente, elige **Volver a comprobar** o busca el archivo firmado `RTSS.exe`. Sin `rtss-cli`, el contador sigue disponible, pero el límite de FPS queda desactivado.
 
-**Versión en desarrollo** · Antes de empezar, elige **Sesión → Límite de FPS → Personalizado**, introduce un número entero positivo y pulsa **Guardar**. Cancelar conserva el valor anterior. En el perfil del juego, **Usar el valor de la sesión** aplica el límite de la sesión. **Sin límite** desactiva el limitador de RTSS mientras juegas.
+Antes de empezar, elige **Sesión → Límite de FPS → Personalizado**, introduce un número entero positivo y pulsa **Guardar**. Cancelar conserva el valor anterior. En el perfil del juego, **Usar el valor de la sesión** aplica el límite de la sesión. **Sin límite** desactiva el limitador de RTSS mientras juegas.
 
 Si WinGet tarda más de cinco minutos, los ajustes vuelven a estar disponibles. Finaliza o cancela la instalación y elige **Volver a comprobar**. Mientras WinGet esté activo, la comprobación no inicia otra instalación ni ofrece otra descarga.
 

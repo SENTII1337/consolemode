@@ -14,8 +14,10 @@ Deaktiviere nach dem Update **Sitzungsmenü außerhalb des Konsolenmodus**, wenn
 
 Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode in den Vordergrund oder starte die Sitzung erneut über den Infobereich oder den Controller. Die App prüft die leere Liste erneut und behält die Auswahl des Fernsehers bei. In den Einstellungen kannst du die gesamte Liste aktualisieren.
 
-### Einstellungen in der Entwicklungsversion
+### Controller, Bildschirme und Fernseher einrichten
 
+- Die Schnelleinstellungen prüfen, ob Anzeigemodi und Audioausgänge verfügbar sind. Die aktuelle Liste erscheint beim Öffnen der jeweiligen Option. Prüfe nach dem Trennen eines Fernsehers oder Headsets vor dem Bestätigen, welches Gerät ausgewählt ist.
+- Während der Sitzung prüft das Menü RTSS im Hintergrund. Der FPS-Zähler funktioniert ohne `rtss-cli`. Für ein FPS-Limit ist eine geprüfte Kopie dieses Hilfsprogramms erforderlich.
 - Für einen kurzen Tastendruck weise Home nur die **PS- oder Xbox-Guide-Taste** zu. Andere Kombinationen musst du gedrückt halten. Auch nach einer Änderung kannst du den kurzen Tastendruck ausschalten und die Taste für die Game Bar wieder freigeben.
 - Wenn du **Hier spielen** entfernst, wähle vor dem Start einen Spielbildschirm aus. Beim Aktualisieren bleiben die Rollen der anderen Bildschirme erhalten. Fehlt das Laufwerk mit der portablen Playnite-Version, schließe es wieder an und aktualisiere die Einstellungen oder wähle einen anderen Launcher.
 - Im Vollbildmenü von Console Mode kannst du Tastenkombinationen und Sprache ändern. Kehre zum Desktop zurück, bevor du den Bildschirmen neue Rollen zuweist oder den Fernseher testest.
@@ -23,7 +25,7 @@ Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode
 
 ## Von der Bibliothek ins Spiel
 
-In dieser Entwicklungsversion wählst du unter **System → App → Startseite** zwischen **Startseite**, **Bibliothek** und **Nur Favoriten**. Einrichtung und Wiederherstellung haben Vorrang. Direktstart, Start im Infobereich und Tastenkombinationen funktionieren wie bisher.
+Wähle unter **System → App → Startseite** zwischen **Startseite**, **Bibliothek** und **Nur Favoriten**. Einrichtung und Wiederherstellung haben Vorrang. Direktstart, Start im Infobereich und Tastenkombinationen funktionieren wie bisher.
 
 Um deine Spiele aus dem Infobereich aufzurufen, wähle unter **Aktion der Home-Taste** den Eintrag **Menü von Console Mode öffnen** und nutze die Home-Tastenkombination. Die Tastenkombination für das **Sitzungsmenü** öffnet die Einblendung. Dort wechselst du mit den Schultertasten zwischen Schnelleinstellungen und vollständigem Menü.
 
@@ -214,7 +216,7 @@ Console Mode kann die Windows-Einstellung zur VRR-Optimierung umschalten. Für b
 
 Unter **System → Optionale Extras** kannst du RTSS erkennen lassen oder die Installation über WinGet bestätigen. Schlägt die Installation fehl, kannst du Guru3D öffnen. Wähle nach der manuellen Installation **Erneut prüfen** oder die signierte `RTSS.exe`. Ohne `rtss-cli` funktioniert der FPS-Zähler, aber das FPS-Limit ist deaktiviert.
 
-**Entwicklungsversion** · Wähle vor dem Start **Sitzung → FPS-Begrenzung → Benutzerdefiniert**, gib eine positive ganze Zahl ein und wähle **Speichern**. Bei Abbruch bleibt der bisherige Wert erhalten. Im Spielprofil übernimmt **Sitzungswert übernehmen** die FPS-Grenze der Sitzung. **Keine Begrenzung** schaltet den RTSS-Begrenzer für die Dauer des Spiels aus.
+Wähle vor dem Start **Sitzung → FPS-Begrenzung → Benutzerdefiniert**, gib eine positive ganze Zahl ein und wähle **Speichern**. Bei Abbruch bleibt der bisherige Wert erhalten. Im Spielprofil übernimmt **Sitzungswert übernehmen** die FPS-Grenze der Sitzung. **Keine Begrenzung** schaltet den RTSS-Begrenzer für die Dauer des Spiels aus.
 
 Nach fünf Minuten Wartezeit auf WinGet sind die Einstellungen wieder verfügbar. Schließe die Installation ab oder brich sie ab und wähle **Erneut prüfen**. Solange WinGet läuft, startet die Prüfung keine zweite Installation und bietet keinen weiteren Download an.
 

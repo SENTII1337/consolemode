@@ -18,12 +18,12 @@ No **Início**, use **Jogar agora** para iniciar com as verificações de tela. 
 
 ## Obter este fork
 
-**Release do fork: [1.7.3](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.3).** Escolha o pacote x64:
+**Release do fork: [1.7.4](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.4).** Escolha o pacote x64:
 
-- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
-- **[ZIP portátil x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.zip)** — Extraia todo o arquivo e execute `ConsoleMode.exe`. A atualização deste pacote é manual.
-- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/SHA256SUMS.txt)
+- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
+- **[ZIP portátil x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Extraia todo o arquivo e execute `ConsoleMode.exe`. A atualização deste pacote é manual.
+- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
 
 Os três pacotes incluem os runtimes do .NET e do Windows App SDK. O atualizador consulta as [releases deste fork](https://github.com/SENTII1337/consolemode/releases). A [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/main) também está disponível.
 
@@ -47,7 +47,7 @@ Na primeira abertura interativa, um assistente de três etapas ajuda a escolher 
 
 **Polski** está disponível em todo o app e no instalador. O Windows em polonês ou a escolha desse idioma no instalador o seleciona automaticamente; também é possível escolher em **Sistema → App → Idioma**. O seletor oferece os sete idiomas compatíveis.
 
-## Jogar com o controle nesta versão em desenvolvimento
+## Jogar com o controle
 
 - Abra **Biblioteca** entre **Início** e **Sessão**. Veja os jogos instalados pelo Steam, adicione um EXE local ou importe um atalho `.url` do Steam ou Playnite. Use **X / □** ou **Ctrl+F** para buscar jogos e ajustes. Marque favoritos com **☰ / Options**.
 - **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para ver janelas e a engrenagem do cartão da biblioteca para editar o perfil do jogo.
@@ -57,7 +57,7 @@ O [guia de uso e recuperação](docs/GUIDE.pt-BR.md) explica o histórico local 
 
 ## Configurar uma Samsung Tizen
 
-> **Versão em desenvolvimento** · Samsung e Android TV guardam endereços de Wake-on-LAN separados. Se você já usa Android TV, deixe o controle da Samsung desmarcado no assistente para manter essa configuração.
+> Samsung e Android TV guardam endereços de Wake-on-LAN separados. Se você já usa Android TV, deixe o controle da Samsung desmarcado no assistente para manter essa configuração.
 
 1. Ligue a TV, conecte o PC por **HDMI** e mantenha os dois na mesma rede local. Na TV, ative **Ligar com dispositivo móvel** e **IP Remote** em **Configurações → Todas as configurações → Conexão → Rede → Configurações avançadas** (os nomes podem variar).
 2. Escolha a Samsung como **tela de jogo**. Em **Sistema → TV**, selecione **Samsung Tizen (rede)**.
@@ -88,9 +88,7 @@ Com a ação Home configurada para mostrar o menu e o atalho definido, fechar a 
 
 O instalador oferece duas opções separadas e desmarcadas: ocultar perguntas de acesso do firewall em redes privadas/públicas e desativar o UAC em todo o Windows. Somente escolhas explícitas pedem uma autorização de administrador para o conjunto. As opções não ficam memorizadas para reinstalação e atualizações silenciosas sempre as ignoram. Ocultar perguntas mantém o firewall e suas regras, sem conceder acesso à rede. Desativar o UAC reduz a proteção e exige reinicialização manual. O instalador nunca força uma reinicialização; desinstalar o Console Mode mantém esses ajustes do Windows como escolhidos.
 
-## RDR2 na TV e volta ao jogo
-
-Depois de confirmar a tela no Windows, o Console Mode ajusta automaticamente a resolução e a frequência no `system.xml` válido e existente do RDR2 antes de abrir o inicializador. Isso também vale para jogos iniciados depois pelo Big Picture. A qualidade gráfica, a API de renderização e o modo de janela são preservados. Se o arquivo faltar, estiver ilegível ou o jogo já estiver rodando, a sessão continua sem o ajuste.
+## Voltar ao jogo
 
 Segure **Create + △** ou **View/Select + Y** por **1 segundo** para abrir o painel compacto. Solte e repita para fechá-lo. **○ / B / Esc** volta um nível e, na raiz, devolve o foco à janela anterior do jogo se ainda existir. A sessão continua ativa.
 
@@ -102,7 +100,7 @@ Escolha **Voltar ao PC** no Console Mode ou clique com o botão direito no ícon
 
 ## Como funciona
 
-1. Abra o app e escolha a tela onde você joga. As outras desligam.
+1. Escolha a tela de jogo e o que fazer com as outras telas. O Windows aplica essas escolhas ao iniciar a sessão.
 2. Clique em **Jogar agora**, ou use o atalho de 1 clique na Área de Trabalho. Na primeira vez numa tela nova, a TV pergunta "Está vendo esta tela?" e desfaz tudo sozinha se ninguém responder.
 3. Use **Voltar ao PC** para restaurar telas, áudio e resolução. Fechar Big Picture ou Playnite iniciado diretamente também restaura; em sessões do Menu do Console Mode, volta ao menu na TV.
 
@@ -135,11 +133,19 @@ Após a atualização, desative **Menu da sessão fora do modo console** para us
 - Automação com os links `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) e uma [API de controle local](docs/GUIDE.pt-BR.md#api-de-controle-local)
 - Português, inglês, espanhol, alemão, francês, russo e polonês
 
+## Novidades da 1.7.4
+
+- Os **ajustes rápidos** abrem mais depressa porque as listas de modos de vídeo e saídas de áudio só são montadas ao abrir cada opção. As dicas acompanham o tipo de controle e a descrição da bateria acompanha o idioma.
+- Os **perfis de jogo** preservam limites personalizados de FPS. **Sem limite** suspende o limitador do RTSS durante o jogo e restaura o limite anterior ao sair.
+- As **configurações de tela e TV** preservam a escolha feita ao desconectar uma tela. Samsung e Android TV guardam endereços de ativação separados. Desconectar a unidade do Playnite portátil mantém o iniciador escolhido.
+- As **atualizações** mostram a versão disponível no canal escolhido. Os ajustes de inicialização e da Game Bar refletem o estado aceito pelo Windows.
+
+[Notas completas](CHANGELOG.md#174)
+
 ## Novidades da 1.7.3
 
 - Segure **Create + △** ou **View/Select + Y** por um segundo para abrir o painel compacto sobre o jogo. Perfis existentes sem atalho recebem uma oferta única.
 - Abra jogos pela **Biblioteca**, pesquise com **X / □** e salve preferências de tela, áudio e FPS para cada jogo.
-- Antes de abrir o Big Picture, o Console Mode ajusta a configuração de vídeo existente do RDR2 ao modo confirmado da tela. A restauração aguarda o fechamento do jogo e preserva alterações posteriores.
 - O diagnóstico separa a entrada nativa do DualSense da entrada XInput. As opções de ativação mostram quais dispositivos o Windows permite configurar.
 
 Veja o [histórico completo](CHANGELOG.md#173).

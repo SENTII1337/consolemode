@@ -6,7 +6,13 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 > **Desde a 1.7.0 o app só tem a interface Console.** Itens antigos deste roteiro que falam da interface Desktop, de "Ajustes" ou do "modo PC" valem para a aba **Sistema** (ou não se aplicam mais, como o botão "Modo desktop" e a opção Interface). O roteiro da interface única e do tour está em "Interface única e tour guiado", no fim.
 
-## Regressão dos ajustes da versão em desenvolvimento
+## Regressão dos ajustes da versão 1.7.4
+
+- [ ] Abra o painel com **Create + △** ou **View + Y**. Confira se a opção de vídeo aparece apenas para a tela ativa e se a lista mostra os modos atuais, inclusive taxas fracionárias. Feche o painel durante a leitura e abra novamente. A leitura anterior não deve alterar o novo painel.
+- [ ] Desconecte a TV ou o fone depois de abrir o painel e antes de abrir ou confirmar a lista. A opção indisponível não pode atuar sobre outro dispositivo. Reconecte e confira a lista atualizada.
+- [ ] Abra o menu fora da sessão e confirme que ele não oferece os controles de FPS. Durante a sessão, abra o menu completo, confira o contador e o limitador e use o tour com **Y / △**. Repita sem o utilitário de limite na cópia de teste. O contador continua disponível com o RTSS instalado.
+- [ ] Troque de um controle Xbox para um PlayStation durante o uso do menu e depois faça o caminho inverso. Confira **A / ✕** na dica do mouse e no tour. Repita com a seleção manual do tipo de controle. Troque o idioma e confira com o Narrador se a descrição da bateria muda imediatamente, com e sem carregamento.
+- [ ] Inicie uma sessão pela TV, volte ao jogo, abra e feche o painel várias vezes e restaure a mesa. Confira os atalhos, a resposta do controle, a entrada HDMI e a restauração das telas e do áudio.
 
 Use uma cópia portátil com dados de teste. Feche outras instâncias antes de abrir essa cópia. Anote os valores iniciais e restaure os ajustes do Windows ao terminar.
 

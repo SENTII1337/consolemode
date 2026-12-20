@@ -1,5 +1,51 @@
 # Performance verification
 
+## Console Mode 1.7.4 — quick settings
+
+Opening the panel used to build every resolution and audio row, then discard
+the rows after checking the length of each list. The quick check now stops at
+the first usable GDI mode and active audio endpoint. The picker still reads
+fresh device data and exact refresh rates. A session checks RTSS once per
+refresh on a worker thread. Preview skips this check. Launching the helper
+still verifies the file independently.
+
+On Windows x64, compare `82d3193` and `64a5d2c` in four pairs of fresh .NET
+8.0.428 Release processes. Alternate which build runs first. Use an isolated
+profile, a hidden WinUI host, a simulated session, the same primary screen,
+and read-only Windows display and audio queries. The picker returned 117 modes
+and four audio outputs on both builds. A stand-in executable represented an
+installed RTSS. The file check read the real verified helper without running it.
+
+For each process, warm up five times and time 40 runs of the quick check alone.
+Then warm up five openings and time 40 more, from creating the menu view until
+both its session values and quick options are ready. Dismiss the view and wait
+35 ms between openings, outside the timed interval. The table uses 160 samples
+per build and scenario. The 95th percentile uses the nearest rank.
+
+| Measurement | Before | 1.7.4 |
+| --- | ---: | ---: |
+| Quick check, median / 95th percentile | 35.88 / 52.30 ms | 6.22 / 8.64 ms |
+| Hidden menu, median / 95th percentile | 49.62 / 97.57 ms | 30.44 / 52.32 ms |
+| Unused picker rows across 160 openings | 19,360 | 0 |
+| Full DXGI mode scans across 160 openings | 160 | 0 |
+| Helper checks on the UI thread across 160 openings | 637 | 0 |
+| Helper checks on a worker across 160 openings | 0 | 160 |
+
+Across each batch of 40 openings, median process CPU time fell from 3.92 to
+2.65 seconds. After closing the host and waiting eight seconds, median private
+memory was 151.95 and 142.65 MiB respectively. Median working set was 208.45
+and 196.75 MiB. Median handle counts were 1,050 and 1,035. Sampling and garbage
+collection affect these figures. In particular, private memory grew by a
+median of 14.2 and 16.65 MiB during the opening loop itself.
+
+The harness used the same extra binding observer in each process. It also
+checked late reads after closing the menu, a missing display, missing audio
+restore data, an invalid or replaced helper, the counter without a limiter,
+and controller and battery hints in seven languages. All 26 checks passed in
+each new process. The measurements exclude shortcut detection, foreground
+activation, animation, actual TV switching and game frame time. See the
+[hardware checklist](TESTING.md) for the remaining checks.
+
 ## Scope
 
 This optimization reuses controller buffers, shares display mode enumeration within a refresh,

@@ -17,8 +17,10 @@ Jeśli za każdym razem korzystasz z tego samego launchera, możesz wybrać jego
 
 Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Console Mode lub ponów próbę uruchomienia sesji z zasobnika albo padem. Aplikacja sprawdzi pustą listę jeszcze raz i zachowa wybrany telewizor. Pełną listę nadal możesz odświeżyć w ustawieniach.
 
-### Ustawienia w wersji rozwojowej
+### Ustawienia pada, monitorów i telewizora
 
+- Szybkie ustawienia sprawdzają dostępność trybów obrazu i wyjść audio. Otwórz wybraną opcję, aby zobaczyć aktualną listę. Po odłączeniu TV lub słuchawek sprawdź urządzenie przed zatwierdzeniem.
+- W trakcie sesji menu sprawdza RTSS w tle. Licznik FPS działa bez `rtss-cli`. Do ustawienia limitu potrzebna jest zweryfikowana kopia tego narzędzia.
 - Aby korzystać z krótkiego naciśnięcia, przypisz do Home sam przycisk **PS / Xbox Guide**. Inne kombinacje wymagają przytrzymania. Po zmianie skrótu nadal możesz wyłączyć krótkie naciśnięcie, aby przywrócić skrót Game Bar.
 - Po usunięciu roli **Graj tutaj** wybierz ekran do grania przed startem. Odświeżenie listy zachowa role pozostałych ekranów. Jeśli brakuje dysku z przenośnym Playnite, podłącz go ponownie i odśwież ustawienia lub wybierz inny launcher.
 - W pełnoekranowym menu Console Mode możesz edytować skróty i zmienić język. Przed zmianą ról ekranów lub testem TV wróć na pulpit.
@@ -26,7 +28,7 @@ Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Cons
 
 ## Od biblioteki do uruchomionej gry
 
-Te funkcje są dostępne w wersji rozwojowej. W **System → Aplikacja → Strona startowa** wybierz **Start**, **Biblioteka** lub **Tylko ulubione**. Konfiguracja i odzyskiwanie mają pierwszeństwo. Domyślny launcher, start do zasobnika i skróty pada działają jak wcześniej.
+W **System → Aplikacja → Strona startowa** wybierz **Start**, **Biblioteka** lub **Tylko ulubione**. Konfiguracja i odzyskiwanie mają pierwszeństwo. Domyślny launcher, start do zasobnika i skróty pada działają jak wcześniej.
 
 Aby przejść do gier z zasobnika, w ustawieniu **Działanie przycisku Home** wybierz **Otwórz menu Console Mode** i użyj skrótu Home. Osobny skrót **Menu sesji** otwiera nakładkę. W niej przyciski naramienne przełączają ustawienia szybkie i pełne.
 
@@ -146,7 +148,7 @@ Po uruchomieniu w zasobniku Console Mode wczytuje ekran główny dopiero przy pi
 
 W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu. Jeśli instalacja się nie powiedzie, możesz otworzyć Guru3D. Po ręcznej instalacji wybierz **Sprawdź ponownie** lub wskaż podpisany plik `RTSS.exe`. Brak `rtss-cli` wyłącza limit, ale licznik FPS nadal działa.
 
-**Wersja rozwojowa** · Przed rozpoczęciem sesji wybierz **Sesja → Limit FPS → Własny**, wpisz dodatnią liczbę całkowitą i wybierz **Zapisz**. Anulowanie zachowuje poprzednią wartość. W profilu gry **Dziedzicz z sesji** stosuje limit sesji. Opcja **Bez limitu** wyłącza ogranicznik RTSS na czas gry.
+Przed rozpoczęciem sesji wybierz **Sesja → Limit FPS → Własny**, wpisz dodatnią liczbę całkowitą i wybierz **Zapisz**. Anulowanie zachowuje poprzednią wartość. W profilu gry **Dziedzicz z sesji** stosuje limit sesji. Opcja **Bez limitu** wyłącza ogranicznik RTSS na czas gry.
 
 Po pięciu minutach oczekiwania na WinGet ustawienia znów będą dostępne. Zakończ lub anuluj instalację i wybierz **Sprawdź ponownie**. Dopóki WinGet działa, sprawdzenie nie uruchomi drugiej instalacji ani nie zaproponuje kolejnego pobrania.
 

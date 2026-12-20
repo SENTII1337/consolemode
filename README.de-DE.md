@@ -20,10 +20,10 @@ Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmpr�
 
 Lade diesen Fork mit Samsung-Tizen-Integration herunter:
 
-- **[Installer-EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Setup-x64.exe)** — speichert Einstellungen unter `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.exe)** — entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE.
-- **[Portables ZIP-Archiv x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/ConsoleMode-Portable-x64.zip)** — Entpacke das gesamte Archiv und starte `ConsoleMode.exe`. Aktualisiere dieses Paket manuell.
-- [SHA-256-Prüfsummen](https://github.com/SENTII1337/consolemode/releases/download/v1.7.3/SHA256SUMS.txt)
+- **[Installer-EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — speichert Einstellungen unter `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE.
+- **[Portables ZIP-Archiv x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Entpacke das gesamte Archiv und starte `ConsoleMode.exe`. Aktualisiere dieses Paket manuell.
+- [SHA-256-Prüfsummen](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
 
 Alle drei Pakete enthalten die .NET- und Windows-App-SDK-Laufzeit. Der Updater prüft die [Releases dieses Forks](https://github.com/SENTII1337/consolemode/releases). Der [Quellcode](https://github.com/SENTII1337/consolemode/tree/main) und die [Build-Anleitung für Windows](docs/GUIDE.md#build-from-source-windows) (auf Englisch) sind ebenfalls verfügbar.
 
@@ -39,17 +39,20 @@ Beim ersten interaktiven Öffnen führt ein Assistent durch drei Schritte: Ferns
 
 App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl im Installer wählt es automatisch aus; manuell geht es unter **System → App → Sprache**. Insgesamt stehen sieben Sprachen bereit.
 
-## Mit dem Controller spielen in dieser Entwicklungsversion
+## Mit dem Controller spielen
 
 - Öffne die **Bibliothek** zwischen **Startseite** und **Sitzung**. Dort findest du installierte Steam-Spiele und kannst lokale EXE-Dateien oder `.url`-Verknüpfungen von Steam und Playnite hinzufügen. Mit **X / □** oder **Strg+F** suchst du Spiele und Einstellungen. Mit **☰ / Options** markierst du Favoriten.
 - **LB / RB**, **L1 / R1** oder **F2** wechseln zwischen Schnelleinstellungen und vollständigem Sitzungsmenü. Die Fenster findest du im vollständigen Menü. Über das Zahnrad der Bibliothekskachel bearbeitest du das Spielprofil.
+- Die Schnelleinstellungen prüfen, ob Anzeigemodi und Audioausgänge verfügbar sind. Die aktuelle Liste erscheint beim Öffnen der jeweiligen Option. Prüfe nach dem Trennen eines Fernsehers oder Headsets vor dem Bestätigen, welches Gerät ausgewählt ist.
+- Bei einem Wechsel zwischen Xbox und PlayStation passen sich die Tastenhinweise an. Die Beschreibung des Akkustands folgt der gewählten Sprache.
+- Bestätige ein eigenes FPS-Limit mit **Speichern**. **Keine Begrenzung** im Spielprofil setzt das RTSS-Limit bis zum Spielende aus.
 - Brich die Vorbereitung mit **B / ○** oder **Esc** ab. Mit **Strg+Alt+Umschalt+R** (falls verfügbar) oder **Konfiguration wiederherstellen** im Infobereich stellst du den Desktop wieder her.
 
 Die [Anleitung zur Bedienung und Wiederherstellung](docs/GUIDE.de-DE.md) erklärt den lokalen Spielverlauf, den Wechsel des Energiesparplans und den experimentellen Samsung-Standby. Alle drei Optionen sind standardmäßig aus.
 
 ## Samsung Tizen
 
-> **Entwicklungsversion** · Samsung und Android TV speichern getrennte Wake-on-LAN-Adressen. Wenn du bereits Android TV nutzt, lass die Samsung-Steuerung im Assistenten deaktiviert, um die Einrichtung beizubehalten.
+> Samsung und Android TV speichern getrennte Wake-on-LAN-Adressen. Wenn du bereits Android TV nutzt, lass die Samsung-Steuerung im Assistenten deaktiviert, um die Einrichtung beizubehalten.
 
 1. Schalte den Fernseher für die erste Einrichtung ein und verbinde PC und Fernseher mit demselben lokalen Netzwerk. Aktiviere am Fernseher **Mit Mobilgerät einschalten (Power On with Mobile)** und **IP Remote** unter Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen (Bezeichnungen können abweichen).
 2. Wähle den angeschlossenen Samsung als **Spielbildschirm** und unter **System → Fernseher** die Option **Samsung Tizen (Netzwerk)**.
@@ -62,7 +65,7 @@ Die Unterstützung hängt von den lokalen Funktionen des Modells und seiner Firm
 
 ## So funktioniert es
 
-1. Öffne die App und wähle den Bildschirm, auf dem du spielst. Die anderen gehen aus.
+1. Wähle den Spielbildschirm und lege fest, was mit den übrigen Bildschirmen geschehen soll. Windows übernimmt die Einstellungen beim Sitzungsstart.
 2. Drücke **Jetzt spielen** oder nutze die Desktop-Verknüpfung mit einem Klick. Beim ersten Mal auf einem neuen Bildschirm fragt der Fernseher „Kannst du diesen Bildschirm sehen?“ und setzt alles von selbst zurück, wenn niemand antwortet.
 3. **Zurück zum PC** stellt Bildschirme, Ton und Auflösung wieder her. Ein direkt gestartetes Big Picture oder Playnite stellt sie beim Schließen ebenfalls wieder her; eine Sitzung mit Console-Mode-Menü kehrt stattdessen zum TV-Menü zurück.
 
@@ -97,9 +100,7 @@ Wenn die Home-Aktion das Menü anzeigen soll und die Tastenkombination eingerich
 
 Der Installer bietet zwei getrennte, nicht vorausgewählte Optionen: Firewall-Zugriffsfragen in privaten/öffentlichen Netzwerken ausblenden und UAC in ganz Windows deaktivieren. Nur ausdrücklich gewählte Optionen benötigen gemeinsam eine Administratorbestätigung. Bei erneuter Installation werden sie nicht übernommen; stille Updates überspringen sie immer. Das Ausblenden der Fragen erhält Firewall und Regeln und gewährt keinen Netzwerkzugriff. UAC auszuschalten verringert den Schutz und erfordert einen manuellen Neustart. Der Installer erzwingt keinen Neustart; eine Deinstallation von Console Mode lässt diese Windows-Einstellungen bestehen.
 
-## RDR2 auf dem Fernseher und zurück zum Spiel
-
-Nach Bestätigung des Bildschirms durch Windows passt Console Mode vor dem Launcher-Start Auflösung und Bildwiederholrate in einer vorhandenen, gültigen `system.xml` von RDR2 automatisch an. Das gilt auch beim späteren Spielstart aus Big Picture. Grafikqualität, Renderer und Fenstermodus bleiben erhalten. Bei fehlender oder unlesbarer Datei oder laufendem Spiel startet die Sitzung ohne Anpassung.
+## Zurück zum Spiel
 
 Halte **Create + △** oder **View/Select + Y** **1 Sekunde** lang, um das kleine Menü zu öffnen. Lass los und wiederhole die Kombination zum Schließen. **○ / B / Esc** geht eine Ebene zurück und auf der obersten Ebene zum vorherigen Spielfenster, sofern es noch besteht. Die Sitzung läuft weiter.
 
