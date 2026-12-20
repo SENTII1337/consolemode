@@ -47,7 +47,7 @@ public partial class MainViewModel
     }
 
     /// <summary>From the start, also from System → App → Tutorial.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSessionSetup))]
     private void StartTour()
     {
         if (IsConsoleActive) return;

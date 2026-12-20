@@ -59,7 +59,10 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _hasMonitors;
-    [ObservableProperty] private bool _isConsoleActive;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenPickerCommand), nameof(OpenRolePanelCommand), nameof(RunSetupCommand),
+        nameof(StartTourCommand), nameof(DiscoverSamsungTvCommand), nameof(TestTvCommand))]
+    private bool _isConsoleActive;
     [ObservableProperty] private bool _isStarting;
     [ObservableProperty] private bool _isRestoring;
     [ObservableProperty] private bool _isStatusOpen;
@@ -92,6 +95,7 @@ public partial class MainViewModel : ObservableObject
     public bool IsNativeConsoleMenu => IsConsoleActive && Engine.State.NativeMenuSession;
     public bool ShowActiveSession => IsConsoleActive && !IsNativeConsoleMenu;
     public bool IsIdle => !IsConsoleActive || IsNativeConsoleMenu;
+    private bool CanEditSessionSetup => !IsConsoleActive;
     private bool CanPrepareDisplay => DisplayPreferences.CanPrepare(FocusRow?.Monitor, IsTvEnabled);
     public bool CanStart => HasMonitors && CanPrepareDisplay && CanDiscoverSamsungTv && !IsLoading && !IsStarting && !IsRestoring && !IsUpdating
         && (!IsConsoleActive || IsNativeConsoleMenu && Engine.State.FullscreenMode == ConsoleMenuSession.Mode

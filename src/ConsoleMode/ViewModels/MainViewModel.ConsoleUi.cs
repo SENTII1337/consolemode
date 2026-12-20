@@ -136,7 +136,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void OpenFullSettings()
     {
-        if (IsConsoleActive) return;
+        if (!IsIdle) return;
         IsRolePanelOpen = false;
         ConsoleTabIndex = SystemTabIndex;
     }
@@ -208,7 +208,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void OpenShortcutEditor(string slot)
     {
-        if (IsConsoleActive) return;
+        if (!IsIdle) return;
         var target = slot switch
         {
             "home" => ShortcutSlot.Home,
@@ -242,11 +242,13 @@ public partial class MainViewModel
     [ObservableProperty] private string _pickerTitle = "";
     private string _pickerKey = "";
 
+    private bool CanOpenPicker(string? key) => ConsoleMenuSession.CanOpenPicker(key, IsConsoleActive, IsNativeConsoleMenu);
+
     /// <summary>"launch", "audio", "mode", "fps", "hide", "language", "overlay"…: the row's key.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanOpenPicker))]
     private async Task OpenPickerAsync(string key)
     {
-        if (IsConsoleActive) return;
+        if (!CanOpenPicker(key)) return;
         if (key == "mode" && FocusRow is { Monitor.IsActive: true } row)
         {
             var tab = ConsoleTabIndex;
@@ -311,6 +313,7 @@ public partial class MainViewModel
     private async Task PickOptionAsync(PickerItem? item)
     {
         if (item is null || !IsPickerOpen || !PickerOptions.Any(row => ReferenceEquals(row, item))) return;
+        if (!CanOpenPicker(_pickerKey)) { IsPickerOpen = false; return; }
         switch (_pickerKey)
         {
             case "powerplan": SavePowerPlan(item.Value); break;
@@ -356,7 +359,7 @@ public partial class MainViewModel
     [RelayCommand]
     private void ClosePicker() => IsPickerOpen = false;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSessionSetup))]
     private void OpenRolePanel(MonitorRowViewModel? row)
     {
         if (row is null || IsConsoleActive) return;

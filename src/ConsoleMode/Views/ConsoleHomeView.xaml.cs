@@ -397,7 +397,12 @@ public sealed partial class ConsoleHomeView : UserControl
             if (LibraryPanel.Children.FirstOrDefault() is GameLibraryView library) library.FocusGame();
             return;
         }
-        if (ViewModel.IsSessionTab) { (FocusManager.FindFirstFocusableElement(ScreenCards) as Control)?.Focus(FocusState.Keyboard); return; }
+        if (ViewModel.IsSessionTab)
+        {
+            var first = FocusManager.FindFirstFocusableElement(ScreenCards) ?? FocusManager.FindFirstFocusableElement(SessionPanel);
+            (first as Control)?.Focus(FocusState.Keyboard);
+            return;
+        }
         if (ViewModel.CanResumeGame) { HomeResumeButton.Focus(FocusState.Keyboard); return; }
         if (ViewModel.IsNativeConsoleMenu) { (FocusManager.FindFirstFocusableElement(LaunchRow) as Control)?.Focus(FocusState.Keyboard); return; }
         if (ViewModel.CanStart) { PlayButton.Focus(FocusState.Keyboard); return; }

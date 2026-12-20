@@ -116,7 +116,7 @@ public partial class MainViewModel
             : LocalizationService.Get("TvSamsungDiscoveryMacMissing");
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSessionSetup))]
     private async Task DiscoverSamsungTvAsync(CancellationToken token = default)
     {
         if (!IsTvSamsung || !CanDiscoverSamsungTv || IsConsoleActive || IsRestoring) return;
@@ -225,7 +225,7 @@ public partial class MainViewModel
     };
 
     /// <summary>Turns the TV on and switches the input now; the first time, pairs with the TV.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSessionSetup))]
     private async Task TestTvAsync(CancellationToken token)
     {
         if (!CanRefresh || IsSetupWizardOpen) return;

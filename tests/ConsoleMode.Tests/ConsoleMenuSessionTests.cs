@@ -5,6 +5,33 @@ namespace ConsoleMode.Tests;
 
 public sealed class ConsoleMenuSessionTests
 {
+    [Theory]
+    [InlineData("language")]
+    [InlineData("controllerlayout")]
+    [InlineData("launch")]
+    [InlineData("introstyle")]
+    [InlineData("startpage")]
+    public void The_native_home_screen_keeps_its_own_preferences_accessible(string key)
+    {
+        Assert.True(ConsoleMenuSession.CanOpenPicker(key, active: true, native: true));
+        Assert.False(ConsoleMenuSession.CanOpenPicker(key, active: true, native: false));
+    }
+
+    [Theory]
+    [InlineData("mode")]
+    [InlineData("audio")]
+    [InlineData("tvprovider")]
+    [InlineData("samsungInput")]
+    [InlineData("fps")]
+    [InlineData("overlay")]
+    [InlineData("powerplan")]
+    public void Session_setup_is_only_editable_from_the_desktop(string key)
+    {
+        Assert.False(ConsoleMenuSession.CanOpenPicker(key, active: true, native: true));
+        Assert.False(ConsoleMenuSession.CanOpenPicker(key, active: true, native: false));
+        Assert.True(ConsoleMenuSession.CanOpenPicker(key, active: false, native: false));
+    }
+
     private static ConsoleRuntimeState Waiting() => new()
     {
         IsActive = true, NativeMenuSession = true, FullscreenMode = ConsoleMenuSession.Mode
