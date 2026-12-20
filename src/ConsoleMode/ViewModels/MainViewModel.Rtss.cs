@@ -59,8 +59,6 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(CanManageRtss));
         OnPropertyChanged(nameof(ShowRtssRefresh));
         OnPropertyChanged(nameof(HasRtssOverride));
-        OnPropertyChanged(nameof(IsFpsMenuAvailable));
-        OnPropertyChanged(nameof(IsFpsOverlayAvailable));
     }
 
     private Task<RtssStatus> ProbeRtssAsync()

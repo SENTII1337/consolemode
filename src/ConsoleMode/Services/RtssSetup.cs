@@ -1,5 +1,13 @@
 namespace ConsoleMode.Services;
 
+/// <summary>One read per menu refresh. These flags only control the rows.
+/// The service still verifies the helper immediately before executing it.</summary>
+internal readonly record struct SessionFpsOptions(bool Overlay, bool Limit)
+{
+    internal static SessionFpsOptions Read(bool preview, Func<bool> installed, Func<bool> verifiedCli) =>
+        preview || !installed() ? default : new(true, verifiedCli());
+}
+
 internal sealed record RtssStatus(string? Path, string? Version, bool Running, bool HasCli)
 {
     public bool Installed => Path is not null;

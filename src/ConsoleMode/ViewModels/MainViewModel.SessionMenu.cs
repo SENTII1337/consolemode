@@ -58,10 +58,19 @@ public partial class MainViewModel
     [ObservableProperty] private string _sessionFpsText = "";
     [ObservableProperty] private string _sessionOverlayText = "";
 
-    public bool IsFpsMenuAvailable => Engine.Rtss.IsReady && !IsSessionMenuPreview;
+    private SessionFpsOptions? _menuFps;
+    public bool IsFpsMenuAvailable => !IsSessionMenuPreview && _menuFps is { Limit: true };
     /// <summary>The FPS counter only needs RTSS itself (no rtss-cli); like the limit, it is a session thing.</summary>
-    public bool IsFpsOverlayAvailable => IsFullMenu && Engine.Rtss.IsInstalled && !IsSessionMenuPreview;
+    public bool IsFpsOverlayAvailable => !IsSessionMenuPreview && IsFullMenu && _menuFps is { Overlay: true };
     public bool IsSessionMenuLive => !IsSessionMenuPreview;
+
+    private void ApplyMenuFps(SessionFpsOptions options)
+    {
+        if (_menuFps == options) return;
+        _menuFps = options;
+        OnPropertyChanged(nameof(IsFpsMenuAvailable));
+        OnPropertyChanged(nameof(IsFpsOverlayAvailable));
+    }
 
     /// <summary>"Back to the PC" in a session; "Close menu" in the preview, where there is no desk to restore.</summary>
     public string BackToPcText => LocalizationService.Get(IsSessionMenuPreview ? "CloseMenu" : "BackToPc");
@@ -180,6 +189,7 @@ public partial class MainViewModel
         _menuChange?.Cancel();
         _sessionRead++;
         _sessionMenu = null;
+        _menuFps = null;
         _menuBounds = null;
         _menuMonitorId = "";
         IsSessionMenuOpen = false;
@@ -356,7 +366,8 @@ public partial class MainViewModel
         var displayId = _menuMonitorId;
         await _volumeWrites.Idle;
         if (read != _sessionRead || !IsCurrentMenu(menu)) return;
-        var (mode, hdr, audio, bounds) = await Task.Run(() =>
+        var preview = IsSessionMenuPreview;
+        var (mode, hdr, audio, bounds, fpsOptions) = await Task.Run(() =>
         {
             var screen = initial is not null ? initial.Display : displayId.Length > 0
                 ? GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId) : null;
@@ -365,7 +376,7 @@ public partial class MainViewModel
             var hdrOn = screen is { IsActive: true } ? Engine.Video.ReadHdrSetting(screen.Name, screen.DevicePath) : null;
             var rect = initial is not null ? initial.Bounds
                 : screen is null ? null : GameScreenReadiness.VerifiedBounds(screen, DisplayScreens.GetBounds);
-            return (modeText, hdrOn, Engine.Audio.ReadMenuVolume(), rect);
+            return (modeText, hdrOn, Engine.Audio.ReadMenuVolume(), rect, Engine.Rtss.ReadMenuOptions(preview));
         });
         if (read != _sessionRead || !IsCurrentMenu(menu)) return;
         if (displayId.Length > 0)
@@ -386,8 +397,7 @@ public partial class MainViewModel
         }
         SessionFpsText = state.FpsLimit > 0 ? $"{state.FpsLimit} FPS" : LocalizationService.Get("FpsNoLimit");
         SessionOverlayText = FpsOverlayShortName;
-        OnPropertyChanged(nameof(IsFpsMenuAvailable));
-        OnPropertyChanged(nameof(IsFpsOverlayAvailable));
+        ApplyMenuFps(fpsOptions);
         await LoadSessionGameAsync(read);
     }
 
@@ -453,7 +463,6 @@ public partial class MainViewModel
         if (!IsCurrentMenu(menu) || IsSessionMenuBusy || IsSessionPickerOpen || IsSessionTourOpen) return;
         SessionNotice = "";
         var displayId = _menuMonitorId;
-        var fps = Engine.State.FpsLimit;
         PickerItem[] options;
         string title;
         try
@@ -471,10 +480,25 @@ public partial class MainViewModel
                     options = await Task.Run(ReadAudioChoices);
                     break;
                 case "overlay" when IsFpsOverlayAvailable:
-                    title = LocalizationService.Get("FpsOverlayCard");
-                    options = PickerRows(OverlayPickerOptions());
-                    break;
                 case "fps" when IsFpsMenuAvailable:
+                    // RTSS or its helper may have disappeared while the menu was open.
+                    IsSessionMenuBusy = true;
+                    var read = _sessionRead;
+                    var latest = await Task.Run(() => Engine.Rtss.ReadMenuOptions(preview: false));
+                    if (!IsCurrentMenu(menu) || read != _sessionRead) return;
+                    ApplyMenuFps(latest);
+                    if (key == "overlay" ? !latest.Overlay : !latest.Limit)
+                    {
+                        SessionNotice = LocalizationService.Get("SessionOptionsUnavailable");
+                        return;
+                    }
+                    if (key == "overlay")
+                    {
+                        title = LocalizationService.Get("FpsOverlayCard");
+                        options = PickerRows(OverlayPickerOptions());
+                        break;
+                    }
+                    var fps = Engine.State.FpsLimit;
                     title = LocalizationService.Get("FpsCard");
                     options = FpsLimits.Choices(fps, ReadFpsLimit(), Engine.State.GameBaseline?.AppliedLimit)
                         .Select(f => new PickerItem(FpsLimits.Label(f), f.ToString(), fps == f)).ToArray();
