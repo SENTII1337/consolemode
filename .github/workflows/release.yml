@@ -224,8 +224,10 @@ jobs:
             "### Downloads"
             ""
             # Single quotes: in double-quoted pwsh strings the backtick is an escape and the Markdown code spans vanish.
-            '- **Installer:** `ConsoleMode-Setup-x64.exe` — installs the app and offers shortcuts and starting with Windows.'
-            '- **Portable:** `ConsoleMode-Portable-x64.exe` — a single executable; keeps its data in the `ConsoleMode_Data` folder next to the file.'
+            '- **Installer** — `ConsoleMode-Setup-x64.exe` installs the app for the current Windows user.'
+            '- **Portable EXE** — `ConsoleMode-Portable-x64.exe` keeps settings in `ConsoleMode_Data` beside the executable.'
+            '- **Portable ZIP** — extract all of `ConsoleMode-Portable-x64.zip` and run `ConsoleMode.exe`. Update this package manually.'
+            '- **Checksums** — `SHA256SUMS.txt` lists the SHA-256 digest of each package.'
           )
           if ($env:LEGACY) {
             $releaseNotes += @(
@@ -261,7 +263,7 @@ jobs:
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
 
-      - name: Build portable + installer
+      - name: Build portable EXE, portable ZIP and installer
         shell: pwsh
         run: .\build\Publish-ConsoleMode.ps1 -Runtime x64 -Target All -Version "${{ steps.version.outputs.version }}"
 
@@ -327,7 +329,7 @@ jobs:
         env:
           LEGACY: ${{ github.event.inputs.legacy }}
         run: |
-          $names = @("ConsoleMode-Portable-x64.exe", "ConsoleMode-Setup-x64.exe")
+          $names = @("ConsoleMode-Portable-x64.exe", "ConsoleMode-Portable-x64.zip", "ConsoleMode-Setup-x64.exe")
           if ($env:LEGACY) {
             $names += @("ConsoleModeLegacy-Portable-x64.exe", "ConsoleModeLegacy-Setup-x64.exe")
           }
@@ -346,6 +348,7 @@ jobs:
           path: |
             dist/ConsoleMode-Setup-x64.exe
             dist/ConsoleMode-Portable-x64.exe
+            dist/ConsoleMode-Portable-x64.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -367,6 +370,7 @@ jobs:
           files: |
             dist/ConsoleMode-Setup-x64.exe
             dist/ConsoleMode-Portable-x64.exe
+            dist/ConsoleMode-Portable-x64.zip
             dist/SHA256SUMS.txt
             ${{ steps.legacy.outputs.files }}
         env:

@@ -36,6 +36,28 @@ public sealed class UpdateSelectionTests
     }
 
     [Fact]
+    public void Stable_release_with_all_downloads_preserves_the_installed_package_type()
+    {
+        const string tag = "v1.7.4";
+        const string setup = "ConsoleMode-Setup-x64.exe", portable = "ConsoleMode-Portable-x64.exe";
+        var digest = "sha256:" + new string('b', 64);
+        var assets = new[] { "ConsoleMode-Portable-x64.zip", "SHA256SUMS.txt", portable, setup }
+            .Select(name => new { name, browser_download_url = $"https://github.com/{ReleaseAsset.AppRepository}/releases/download/{tag}/{name}", digest, size = 123 });
+        var feed = JsonSerializer.SerializeToElement(new[] { new { tag_name = tag, draft = false, prerelease = false, assets } });
+        foreach (var (kind, expected) in new[] { (AppPackage.Installed, setup), (AppPackage.Portable, portable),
+                     (AppPackage.PortableFolder, (string?)null) })
+        {
+            var update = UpdateService.SelectRelease(feed, "1.7.3", false, kind, Architecture.X64);
+            Assert.NotNull(update);
+            Assert.Equal("1.7.4", update.Version);
+            Assert.Equal(ReleaseAsset.AppPage(tag), update.PageUrl);
+            Assert.Equal(expected, update.AssetName);
+            Assert.Equal(expected is null ? null : digest, update.AssetDigest);
+            Assert.Null(UpdateService.SelectRelease(feed, "1.7.4", false, kind, Architecture.X64));
+        }
+    }
+
+    [Fact]
     public void Invalid_entries_and_metadata_do_not_hide_a_valid_update()
     {
         var result = Pick("1.7.2", false, null, 3, new { }, new { draft = false, tag_name = "v8.0.0" },
