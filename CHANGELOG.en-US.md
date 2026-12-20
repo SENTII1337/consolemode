@@ -4,6 +4,12 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+## [1.7.4]
+
+- Quick settings open faster. Controller hints and battery descriptions follow the selected layout and language.
+
+- Display modes and audio outputs load when you open their lists. The menu checks RTSS in the background during a session and skips the check in preview. The FPS counter still works with RTSS when the limiter helper is unavailable.
+
 - Updating a setting keeps the selected portable Playnite launcher even if its drive is missing. Removing **Play here** now keeps the screen unassigned and preserves the other display roles after a refresh.
 
 - Custom FPS opens an editor from both Session and System. Only a valid, confirmed number changes the limit. The live list includes custom values, and game profiles respect the availability of `rtss-cli`. An explicit **No limit** temporarily suspends an existing RTSS cap.
@@ -15,6 +21,12 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 - The native menu now opens shortcut and interface settings during a session. Unavailable setup actions appear disabled until you return to the desktop.
 
 - Update checks display the correct version, clear stale install actions and respect a change of beta preferences while the check is running.
+
+<!-- summary pl-PL: Szybkie ustawienia otwierają się szybciej. Poprawiliśmy podpowiedzi pada, limity FPS i zapisywanie ustawień ekranów oraz TV. -->
+<!-- summary de-DE: Die Schnelleinstellungen öffnen sich schneller. Tastenhinweise, FPS-Limits und gespeicherte TV-Einstellungen wurden verbessert. -->
+<!-- summary es-ES: Los ajustes rápidos se abren antes. Mejoran las indicaciones del mando, los límites de FPS y los ajustes de pantalla y TV. -->
+<!-- summary fr-FR: Les réglages rapides s’ouvrent plus vite. Les indications de la manette, les limites de FPS et les réglages TV ont été corrigés. -->
+<!-- summary ru-RU: Быстрые настройки открываются быстрее. Исправлены подсказки геймпада, ограничения FPS и сохранение настроек экранов и ТВ. -->
 
 ## [1.7.3]
 

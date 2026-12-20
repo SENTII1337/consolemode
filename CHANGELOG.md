@@ -4,6 +4,12 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+## [1.7.4]
+
+- Os ajustes rápidos abrem mais depressa. As dicas do controle e a descrição da bateria acompanham o tipo de controle e o idioma.
+
+- As listas de modos de vídeo e saídas de áudio são carregadas ao abrir cada opção. O menu verifica o RTSS em segundo plano durante a sessão e dispensa a consulta na prévia. O contador de FPS continua disponível com o RTSS mesmo sem o utilitário de limite.
+
 - Alterar um ajuste mantém o Playnite portátil selecionado mesmo com a unidade desconectada. Ao remover **Jogar aqui**, a tela de jogo fica sem atribuição e as demais mantêm suas funções após atualizar a lista.
 
 - O limite de FPS personalizado abre um editor em Sessão e Sistema. Só um número válido e confirmado altera o limite. O menu inclui os valores personalizados e os perfis de jogo respeitam a disponibilidade do `rtss-cli`. A escolha explícita **Sem limite** suspende temporariamente um limite já ativo no RTSS.
