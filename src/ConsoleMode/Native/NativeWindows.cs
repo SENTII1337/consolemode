@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using ConsoleMode.Services;
 
 namespace ConsoleMode.Native;
 
@@ -326,10 +327,8 @@ public static class NativeWindows
         return true;
     }
 
-    public static DisplayModeInfo[] EnumerateDisplayModes(string deviceName)
+    private static IEnumerable<(CachedDisplayMode Mode, int Bits)> ReadModes(string deviceName)
     {
-        var list = new List<DisplayModeInfo>();
-        var seen = new HashSet<(int Width, int Height, int Frequency)>();
         var i = 0;
         var size = (short)Marshal.SizeOf<DEVMODE>();
         var dm = new DEVMODE { dmSize = size };
@@ -338,15 +337,28 @@ public static class NativeWindows
             if (dm.dmPelsWidth >= 800 && dm.dmPelsHeight >= 600 &&
                 (dm.dmBitsPerPel is 32 or 24 or 16))
             {
-                if (seen.Add((dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency)))
-                    list.Add(new DisplayModeInfo
-                    {
-                        Width = dm.dmPelsWidth, Height = dm.dmPelsHeight,
-                        Frequency = dm.dmDisplayFrequency, BitsPerPel = dm.dmBitsPerPel
-                    });
+                yield return (new CachedDisplayMode(dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency), dm.dmBitsPerPel);
             }
             i++;
             dm = new DEVMODE { dmSize = size };
+        }
+    }
+
+    internal static bool HasDisplayMode(string deviceName) =>
+        ReadModes(deviceName).Any(entry => DisplayTimings.Usable(entry.Mode));
+
+    public static DisplayModeInfo[] EnumerateDisplayModes(string deviceName)
+    {
+        var list = new List<DisplayModeInfo>();
+        var seen = new HashSet<CachedDisplayMode>();
+        foreach (var (mode, bits) in ReadModes(deviceName))
+        {
+            if (seen.Add(mode))
+                list.Add(new DisplayModeInfo
+                {
+                    Width = mode.Width, Height = mode.Height,
+                    Frequency = mode.Frequency, BitsPerPel = bits
+                });
         }
 
         list.Sort((a, b) =>

@@ -19,6 +19,15 @@ public sealed class AudioService
     internal AudioInventory? ActiveSnapshot() =>
         ReadInventory(forceRefresh: true, includeAllRoles: false, activeOnly: true);
 
+    internal bool HasActiveOutput()
+    {
+        lock (_gate)
+        {
+            _inventory = null;
+            return CoreAudio.HasActiveOutput();
+        }
+    }
+
     private AudioInventory? ReadInventory(bool forceRefresh, bool includeAllRoles, bool activeOnly)
     {
         lock (_gate)

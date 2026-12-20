@@ -6,20 +6,27 @@ namespace ConsoleMode.Services;
 /// The driver may report e.g. 119 Hz after a successful 120 Hz request.</summary>
 internal static class GameDisplayMode
 {
-    /// <summary>A driver can renumber a display during enumeration. Publish only a
-    /// complete list from the same active device, with its latest mode selected.</summary>
+    internal static bool HasOptions(string id, Func<IReadOnlyList<MonitorInfo>> read,
+        Func<string, bool> probe) => ReadVerified(id, read, probe, false, out _);
+
     internal static T[] ReadOptions<T>(string id, Func<IReadOnlyList<MonitorInfo>> read,
-        Func<string, T[]> enumerate, out LayoutEntry? current)
+        Func<string, T[]> enumerate, out LayoutEntry? current) =>
+        ReadVerified(id, read, enumerate, [], out current);
+
+    /// <summary>A driver can renumber a display during enumeration. Both the quick
+    /// probe and the full picker may only return data from the same active device.</summary>
+    private static T ReadVerified<T>(string id, Func<IReadOnlyList<MonitorInfo>> read,
+        Func<string, T> enumerate, T unavailable, out LayoutEntry? current)
     {
         current = null;
         var target = GameScreenReadiness.Unique(read(), id);
-        if (target is not { IsActive: true, ActiveLayout: not null }) return [];
+        if (target is not { IsActive: true, ActiveLayout: not null }) return unavailable;
         var options = enumerate(target.Name);
         var after = GameScreenReadiness.Unique(read(), id);
         if (after is not { IsActive: true, ActiveLayout: not null }
             || !string.Equals(target.Name, after.Name, StringComparison.OrdinalIgnoreCase)
             || !string.Equals(target.StableId, after.StableId, StringComparison.OrdinalIgnoreCase)
-            || !string.Equals(target.DevicePath, after.DevicePath, StringComparison.OrdinalIgnoreCase)) return [];
+            || !string.Equals(target.DevicePath, after.DevicePath, StringComparison.OrdinalIgnoreCase)) return unavailable;
         current = after.ActiveLayout;
         return options;
     }

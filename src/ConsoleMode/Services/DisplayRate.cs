@@ -41,14 +41,17 @@ internal readonly record struct DriverTiming(int Width, int Height, DisplayRate 
 
 internal static class DisplayTimings
 {
+    // Every usable GDI mode contributes at least one choice. DXGI only refines
+    // those choices, so probing the row never needs to open a DXGI factory.
+    internal static bool Usable(CachedDisplayMode mode) => mode.Width > 0 && mode.Height > 0 && mode.Frequency > 0;
+
     // DXGI describes progressive driver timings. GDI supplies the legacy integer
     // and excludes dimensions Windows doesn't offer on this desktop.
     internal static SavedDisplayMode[] Merge(IEnumerable<CachedDisplayMode> gdi, IEnumerable<DriverTiming> precise)
     {
         var bySize = precise.Where(t => t.Rate.Valid).ToLookup(t => (t.Width, t.Height));
         var result = new List<SavedDisplayMode>();
-        foreach (var group in gdi.Where(m => m.Width > 0 && m.Height > 0 && m.Frequency > 0)
-                     .GroupBy(m => (m.Width, m.Height)))
+        foreach (var group in gdi.Where(Usable).GroupBy(m => (m.Width, m.Height)))
         {
             var (width, height) = group.Key;
             var rates = group.Select(m => m.Frequency).Distinct().OrderDescending().ToArray();
