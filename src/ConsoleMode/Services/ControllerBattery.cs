@@ -161,6 +161,9 @@ public static class ControllerBattery
     /// <summary>"65%", or "~65%" when approximate.</summary>
     public static string Format(BatteryReading reading) => $"{(reading.Approximate ? "~" : "")}{reading.Percent}%";
 
+    internal static string Label(BatteryReading? reading) => reading is null ? "" :
+        LocalizationService.Get(reading.Charging ? "ControllerBatteryCharging" : "ControllerBattery", Format(reading));
+
     /// <summary>For the diagnostics report (English on purpose): "battery 80%", "battery ~65%, charging".</summary>
     public static string Describe(BatteryReading reading) => $"battery {Format(reading)}{(reading.Charging ? ", charging" : "")}";
 

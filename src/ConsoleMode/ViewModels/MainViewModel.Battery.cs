@@ -17,7 +17,8 @@ public partial class MainViewModel
     [ObservableProperty] private bool _hasControllerBattery;
     [ObservableProperty] private string _controllerBatteryGlyph = "";
     [ObservableProperty] private string _controllerBatteryText = "";
-    [ObservableProperty] private string _controllerBatteryLabel = "";
+    private BatteryReading? _displayedBattery;
+    public string ControllerBatteryLabel => ControllerBattery.Label(_displayedBattery);
 
     private void StartBatteryPolling()
     {
@@ -80,11 +81,12 @@ public partial class MainViewModel
 
     private void ShowBattery(BatteryReading? reading)
     {
+        if (reading == _displayedBattery) return;
+        _displayedBattery = reading;
+        ControllerBatteryGlyph = reading is null ? "" : ControllerBattery.Glyph(reading.Percent, reading.Charging);
+        ControllerBatteryText = reading is null ? "" : ControllerBattery.Format(reading);
         HasControllerBattery = reading is not null;
-        if (reading is null) return;
-        ControllerBatteryGlyph = ControllerBattery.Glyph(reading.Percent, reading.Charging);
-        ControllerBatteryText = ControllerBattery.Format(reading);
-        ControllerBatteryLabel = LocalizationService.Get(reading.Charging ? "ControllerBatteryCharging" : "ControllerBattery", ControllerBatteryText);
+        OnPropertyChanged(nameof(ControllerBatteryLabel));
     }
 
     private void CheckLowBattery(IReadOnlyList<BatteryReading> readings)

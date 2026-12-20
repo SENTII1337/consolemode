@@ -50,6 +50,8 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(HintMenu));
         OnPropertyChanged(nameof(HintLb));
         OnPropertyChanged(nameof(HintRb));
+        OnPropertyChanged(nameof(ControllerMouseHint));
+        if (IsSessionTourOpen) OnPropertyChanged(nameof(SessionTourBody));
         NotifyShortcutTexts();
         RefreshConsoleTourTexts();
     }
@@ -120,6 +122,13 @@ public partial class MainViewModel
         NotifyShortcutTexts();
         OnPropertyChanged(nameof(QuickMenuLabel));
         OnPropertyChanged(nameof(SessionBackHint));
+        OnPropertyChanged(nameof(ControllerBatteryLabel));
+        OnPropertyChanged(nameof(ControllerMouseHint));
+        OnPropertyChanged(nameof(SwitcherTitle));
+        OnPropertyChanged(nameof(SwitcherEmptyText));
+        OnPropertyChanged(nameof(BackToPcText));
+        OnPropertyChanged(nameof(VolumeText));
+        if (IsSessionTourOpen) RefreshSessionTourTexts();
         if (IsShortcutEditorOpen) ShortcutEditorTitle = ShortcutName(_shortcutEditorSlot);
     }
 

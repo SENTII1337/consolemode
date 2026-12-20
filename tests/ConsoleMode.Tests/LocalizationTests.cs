@@ -9,6 +9,26 @@ namespace ConsoleMode.Tests;
 [Collection("App language")]
 public sealed class LocalizationTests
 {
+    [Theory]
+    [InlineData(true, true, "~65%", "ControllerBatteryCharging")]
+    [InlineData(false, false, "65%", "ControllerBattery")]
+    public void Battery_label_uses_the_current_language_without_polling_the_pad(
+        bool charging, bool approximate, string percent, string key)
+    {
+        var old = LocalizationService.Language;
+        var reading = new BatteryReading("test", "pad", 65, charging, approximate, "test");
+        try
+        {
+            foreach (var language in LocalizationService.SupportedLanguages)
+            {
+                LocalizationService.SetLanguage(language.Code);
+                Assert.Equal(LocalizationService.Get(key, percent), ControllerBattery.Label(reading));
+                Assert.Equal("", ControllerBattery.Label(null));
+            }
+        }
+        finally { LocalizationService.SetLanguage(old); }
+    }
+
     private static readonly Regex PlaceholderPattern = new(@"\{\d+\}", RegexOptions.Compiled);
 
     [Fact]

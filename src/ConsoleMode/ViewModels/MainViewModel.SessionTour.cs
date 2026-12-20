@@ -53,6 +53,11 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(IsSessionTourOpen));
         OnPropertyChanged(nameof(SessionTourStop));
         OnPropertyChanged(nameof(IsSessionTourInvite));
+        RefreshSessionTourTexts();
+    }
+
+    private void RefreshSessionTourTexts()
+    {
         OnPropertyChanged(nameof(SessionTourTitle));
         OnPropertyChanged(nameof(SessionTourBody));
         OnPropertyChanged(nameof(SessionTourProgress));
