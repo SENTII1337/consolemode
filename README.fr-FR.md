@@ -49,6 +49,8 @@ Le [guide d’utilisation et de récupération](docs/GUIDE.fr-FR.md) décrit l�
 
 ## Samsung Tizen
 
+> **Version en développement** · Samsung et Android TV conservent des adresses Wake-on-LAN distinctes. Si vous utilisez déjà Android TV, laissez la commande du téléviseur Samsung décochée dans l’assistant pour conserver votre configuration.
+
 1. Pour la première configuration, allumez la TV et connectez le PC et la TV au même réseau local. Activez **Allumer avec un appareil mobile (Power On with Mobile)** et **IP Remote** dans Paramètres → Tous les paramètres → Connexion → Réseau → Paramètres experts (les noms peuvent varier).
 2. Choisissez la Samsung connectée comme **écran de jeu**, puis **Samsung Tizen (réseau)** dans **Système → TV**.
 3. Lancez **Rechercher les TV Samsung** : l’IP et le MAC de la connexion active sont renseignés. Si plusieurs TV apparaissent, choisissez la vôtre ; les adresses peuvent aussi être saisies manuellement.

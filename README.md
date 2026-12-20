@@ -57,6 +57,8 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 
 ## Samsung Tizen setup
 
+> **Development build** · Samsung and Android TV keep separate Wake-on-LAN addresses. If you have already set up Android TV, leave Samsung control unchecked in the wizard to keep using Android TV.
+
 1. Turn the TV on, connect the PC by **HDMI**, and put both devices on the same local network. On the TV, enable **Power On with Mobile** and **IP Remote** in **Settings → All Settings → Connection → Network → Expert Settings** (names may vary).
 2. Select the Samsung as your **game display**. In **System → TV**, choose **Samsung Tizen (network)**.
 3. Press **Find Samsung TVs**. The app fills in the IP and active MAC address; choose your TV if several are found. Keep the saved addresses for later starts from standby.

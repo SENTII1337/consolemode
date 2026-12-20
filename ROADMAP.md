@@ -1,5 +1,35 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## 20.12.2026 — lokalny audyt ustawień po 1.7.3
+
+Gałąź `fix/audit-options-1.7.3` powstała z `1c2e974`. Zmiany dotyczą
+lokalnego kodu. Numer wydania pozostał bez zmian.
+
+- [x] Sprawdzanie aktualizacji używa jednego wyniku do opisu i przycisku.
+  Wycofanie zgody na bety w wydaniu stabilnym usuwa niepasujący wynik.
+- [x] Po odmowie zapisu w Windows przełączniki autostartu i Game Bar
+  pokazują poprzedni stan. Krótkie naciśnięcie dotyczy samego PS lub Guide.
+  Zmiana języka odświeża wartości przełączników.
+- [x] Edycja limitu FPS zapisuje liczbę po potwierdzeniu. Profil gry
+  uwzględnia dostępność CLI. Wyłączenie limitu w grze zachowuje wcześniejszy
+  limit globalny do odtworzenia.
+- [x] Zmiana innej opcji zachowuje wybór niedostępnego Playnite.
+  Ręczne usunięcie roli ekranu do grania pozostaje w mocy po odświeżeniu.
+- [x] Samsung i Android TV mają osobne adresy wybudzania. Niepełny wynik
+  wyszukiwania uzupełniamy zapisanymi danymi tylko po rozpoznaniu urządzenia.
+  Ustawienia rozróżniają ręczny wybór HDMI i wynik wykrywania.
+- [x] Natywne menu otwiera edytor skrótów i opcje interfejsu. Kontrolki
+  zmiany ról ekranów i testowania TV są nieaktywne podczas sesji.
+
+Weryfikacja obejmuje 2018 testów .NET 8 w konfiguracjach Debug i Release
+(1938 przed zmianami), kompilację Windows x64 i 61 prób na tymczasowej
+kopii WinUI z danymi syntetycznymi. W próbach zastąpiono zapis do rejestru,
+odpowiedzi serwera i decyzje w edytorze FPS. Sprawdzono m.in. 30 powiązań
+przełączników w siedmiu językach oraz ponowne wczytywanie konfiguracji.
+
+- [ ] Próby na sprzęcie i z rzeczywistymi usługami Windows pozostają
+  w [liście testów ręcznych](docs/TESTING.md#regressão-dos-ajustes-da-versão-em-desenvolvimento).
+
 ## 18.12.2026 — sesja na TV, menu pada i wybudzanie PC
 
 Gałąź `fix/tv-session-dualsense-and-wake` powstała z `9ac2e40`. Wersja kodu

@@ -59,6 +59,8 @@ Konfigurator otworzysz ponownie w **System → Aplikacja → Pierwsza konfigurac
 
 ## Konfiguracja Samsung Tizen
 
+> **Wersja rozwojowa** · Samsung i Android TV mają osobne adresy Wake-on-LAN. Jeśli korzystasz z Android TV, pozostaw opcję sterowania Samsungiem odznaczoną w kreatorze, aby zachować dotychczasową konfigurację.
+
 1. Na czas pierwszej konfiguracji **włącz telewizor pilotem**. Połącz komputer z TV przewodem **HDMI**, a oba urządzenia podłącz do tej samej sieci lokalnej.
 2. W ustawieniach sieci telewizora włącz **Włączanie za pomocą urządzenia mobilnego (Power On with Mobile)** oraz **IP Remote**. Zwykle znajdują się w ustawieniach zaawansowanych sieci; nazwy i położenie opcji zależą od modelu i oprogramowania TV.
 3. W Console Mode wybierz Samsunga jako **ekran do grania**. Przejdź do **System → Telewizor** i wybierz **Samsung Tizen (sieć)**.

@@ -4,6 +4,18 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Alterar um ajuste mantém o Playnite portátil selecionado mesmo com a unidade desconectada. Ao remover **Jogar aqui**, a tela de jogo fica sem atribuição e as demais mantêm suas funções após atualizar a lista.
+
+- O limite de FPS personalizado abre um editor em Sessão e Sistema. Só um número válido e confirmado altera o limite. O menu inclui os valores personalizados e os perfis de jogo respeitam a disponibilidade do `rtss-cli`. A escolha explícita **Sem limite** suspende temporariamente um limite já ativo no RTSS.
+
+- Samsung e Android TV guardam endereços de ativação separados. O assistente mantém o Android TV se o controle da Samsung ficar desmarcado. Uma nova busca preserva os dados conhecidos da mesma TV e informa falhas ao salvar. O resumo de HDMI indica a escolha manual.
+
+- O toque curto vale apenas para o botão PS / Xbox Guide sozinho. Se o Windows recusar uma alteração da Game Bar ou da inicialização, o botão mantém o estado anterior. Os valores ligado e desligado acompanham a troca de idioma.
+
+- Durante a sessão, o menu nativo permite abrir os ajustes de atalhos e da interface. As ações de configuração indisponíveis ficam desabilitadas até a volta ao PC.
+
+- A busca de atualizações mostra a versão correta, remove ações de instalação desatualizadas e respeita mudanças na opção de versões beta durante a consulta.
+
 ## [1.7.3]
 
 - O Início agora mostra **Jogar agora** ao lado de **…**. O início da sessão verifica a tela e o teste de conexão da TV continua disponível separadamente em Sistema.

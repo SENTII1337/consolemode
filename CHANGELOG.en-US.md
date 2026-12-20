@@ -4,6 +4,18 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Updating a setting keeps the selected portable Playnite launcher even if its drive is missing. Removing **Play here** now keeps the screen unassigned and preserves the other display roles after a refresh.
+
+- Custom FPS opens an editor from both Session and System. Only a valid, confirmed number changes the limit. The live list includes custom values, and game profiles respect the availability of `rtss-cli`. An explicit **No limit** temporarily suspends an existing RTSS cap.
+
+- Samsung and Android TV keep separate wake addresses. Setup preserves Android TV when Samsung control is left off. Rediscovery keeps known details of a verified TV and reports save failures. The HDMI summary identifies manual choices.
+
+- Short press applies only to PS / Xbox Guide alone. If Windows rejects a Game Bar or startup change, the switch keeps its previous state. On/off values refresh when the language changes.
+
+- The native menu now opens shortcut and interface settings during a session. Unavailable setup actions appear disabled until you return to the desktop.
+
+- Update checks display the correct version, clear stale install actions and respect a change of beta preferences while the check is running.
+
 ## [1.7.3]
 
 - Home now places **Play now** beside **…**. Starting a session checks the display and the TV connection test remains available separately in System.

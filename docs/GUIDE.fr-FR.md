@@ -14,6 +14,13 @@ Après la mise à jour, désactivez **Menu de session hors du mode console** pou
 
 Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez Console Mode au premier plan ou réessayez de lancer la session depuis la zone de notification ou avec la manette. L’application vérifie à nouveau la liste vide et conserve le téléviseur choisi. Vous pouvez aussi actualiser la liste complète dans les paramètres.
 
+### Réglages de la version en développement
+
+- Pour utiliser un appui court, affectez uniquement le bouton **PS / Xbox Guide** à l’accueil. Les autres combinaisons nécessitent un appui prolongé. Après avoir changé le raccourci, vous pouvez encore désactiver l’appui court pour rétablir le bouton de la Game Bar.
+- Si vous retirez **Jouer ici**, choisissez un écran de jeu avant de démarrer. L’actualisation conserve les rôles des autres écrans. Si le support de Playnite portable est absent, reconnectez-le et actualisez les réglages ou choisissez un autre lanceur.
+- Le menu plein écran de Console Mode permet de modifier les raccourcis et la langue. Revenez au bureau avant de changer le rôle des écrans ou de tester le téléviseur.
+- Samsung et Android TV conservent des adresses Wake-on-LAN distinctes. Si vous utilisez déjà Android TV, laissez la commande du téléviseur Samsung décochée dans l’assistant pour conserver votre configuration.
+
 ## De la bibliothèque au jeu
 
 Dans cette version en développement, choisissez **Accueil**, **Bibliothèque** ou **Favoris uniquement** dans **Système → Application → Page d’accueil**. La configuration initiale et la récupération ont priorité. Le lancement direct, le démarrage dans la zone de notification et les raccourcis conservent leur fonction.
@@ -206,6 +213,8 @@ Console Mode peut activer ou désactiver le paramètre Windows de fréquence d'a
 ### Limite de FPS (RTSS)
 
 Dans **Système → Options supplémentaires**, détectez RTSS ou confirmez son installation avec WinGet. En cas d’échec, vous pouvez ouvrir Guru3D. Après l’installation manuelle, choisissez **Vérifier à nouveau** ou indiquez le fichier signé `RTSS.exe`. Sans `rtss-cli`, le compteur fonctionne mais la limite de FPS est désactivée.
+
+**Version en développement** · Avant de démarrer, choisissez **Session → Limite de FPS → Personnalisé**, saisissez un entier positif et sélectionnez **Enregistrer**. Annuler conserve la valeur précédente. Dans le profil du jeu, **Valeur de la session** reprend la limite de la session. **Aucune limite** désactive le limiteur de RTSS pendant le jeu.
 
 Si WinGet prend plus de cinq minutes, les paramètres redeviennent disponibles. Terminez ou annulez l’installation, puis choisissez **Vérifier à nouveau**. Tant que WinGet est en cours d’exécution, la vérification ne lance pas de deuxième installation et ne propose pas de nouveau téléchargement.
 
