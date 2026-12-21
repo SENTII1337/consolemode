@@ -2,6 +2,8 @@
 
 Kontynuuj implementację i testy od zapisanego checkpointu. Nie rozpoczynaj planowania od nowa i nie traktuj kompilacji jako dowodu działania sprzętu.
 
+Aktualizacja: użytkownik zlecił publikację **pre-release 1.7.5-beta.1**. Bieżące przygotowania są na gałęzi `release/1.7.5-beta.1`; stan publikacji sprawdź na początku HANDOFF.md. Zlecenie obejmuje tag i GitHub Release, bez instalowania modułu logowania na hoście i bez wznowienia prób ręcznych.
+
 ## Zacznij tutaj
 
 1. Przeczytaj [AGENTS.md](AGENTS.md).

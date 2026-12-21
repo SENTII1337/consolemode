@@ -12,7 +12,7 @@ English · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-> Source builds add Windows-session isolation, per-user portable profiles and game-shortcut import. These changes are under test and are separate from the published downloads. See the [guide](docs/GUIDE.md).
+> The [new pre-release](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) includes Windows-session isolation, per-user portable profiles, game-shortcut import and the new PS / Guide gestures. Physical gesture and REDlauncher integration checks are still pending. The optional Windows sign-in component remains a VM experiment in the source; these packages do not install it.
 
 ## Home and controller shortcuts
 

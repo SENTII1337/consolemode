@@ -12,7 +12,7 @@ Mach deinen Windows-PC mit einem Klick zur **Spielkonsole**: Der Fernseher wird 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-> Der Quellcode-Build ergänzt getrennte Windows-Sitzungen, portable Benutzerprofile und den Import von Spielverknüpfungen. Diese Änderungen werden getestet und sind von den veröffentlichten Downloads getrennt. Siehe [Anleitung](docs/GUIDE.de-DE.md).
+> Die [neue Vorabversion](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) enthält getrennte Windows-Sitzungen, portable Benutzerprofile, Spielverknüpfungsimport und neue PS-/Guide-Gesten. Physische Tests der Gesten und REDlauncher-Integration stehen noch aus. Die optionale Windows-Anmeldekomponente bleibt ein VM-Experiment im Quellcode; diese Pakete installieren sie nicht.
 
 ## Startseite und Controller-Tastenkombinationen
 

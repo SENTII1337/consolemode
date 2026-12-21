@@ -10,7 +10,7 @@ Ten fork projektu [lippdev/consolemode](https://github.com/lippdev/consolemode) 
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-1428A0)](#konfiguracja-samsung-tizen)
 ![Licencja](https://img.shields.io/github/license/SENTII1337/consolemode)
 
-> Kompilacja ze źródeł dodaje izolację sesji Windows, profile portable dla poszczególnych użytkowników i import skrótów gier. Te zmiany są w trakcie testów i nie należą do opublikowanych plików. Zobacz [poradnik](docs/GUIDE.pl-PL.md).
+> [Nowe wydanie testowe](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) zawiera izolację sesji Windows, profile portable użytkowników, import skrótów i nowe gesty PS / Guide. Fizyczne próby gestów i integracji REDlaunchera pozostają otwarte. Opcjonalny moduł logowania Windows jest eksperymentem VM w źródłach; te paczki go nie instalują.
 
 ## Pobieranie i instalacja
 

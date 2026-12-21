@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+## [1.7.5-beta.1]
+
 - PS / Guide usa um toque para o Steam, dois para mostrar a janela do Console Mode e cinco segundos pressionado para sua sobreposição. No jogo, a sobreposição do Steam permanece com o Steam. O modo pode ser desativado nos ajustes do controle.
 
 - As sessões Steam Big Picture podem ativar o mouse pelo controle nos atalhos GOG compatíveis e no REDlauncher das edições Steam instaladas de Cyberpunk 2077 e The Witcher 3. A instalação padrão do REDlauncher por usuário é reconhecida; Steam e jogos mantêm seus controles. Uma opção permite desativar a função quando o Steam Input já fornece o mouse.
@@ -18,6 +20,13 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 - Atalhos de jogos podem ser importados com argumentos e pasta de trabalho. O mouse automático fica limitado ao iniciador escolhido e o acompanhamento do GOG identifica a imagem do jogo sem encerrar o Galaxy.
 
 - A busca de ajustes agora aparece acima das categorias na aba Sistema.
+
+### Testes e limitações
+
+- 2.153 testes passaram em Debug e Release no Windows; a compilação WinUI x64 terminou sem avisos ou erros.
+- Os novos gestos físicos PS / Guide e o cursor automático REDlauncher ainda precisam de testes em hardware. Um fluxo de jogo Steam bem-sucedido não comprova que o cursor veio do Console Mode em vez do Steam Input.
+- Senha e desbloqueio com PIN passaram em VM isolada com transporte de controle LAB. USB/Bluetooth nativos antes da entrada, Xbox, troca de contas e remoção ainda estão em teste. O componente de entrada está apenas no código e não faz parte destes pacotes.
+- Esta é uma prévia. Instalações estáveis só a recebem com versões de teste ativadas; a atualização do ZIP portátil é manual.
 
 ## [1.7.4]
 

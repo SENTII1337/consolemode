@@ -1,5 +1,12 @@
 # Console Mode — przekazanie prac
 
+## Przygotowanie publikacji pre-release — 1.7.5-beta.1
+
+- Użytkownik jawnie zlecił nowe wydanie pre-release. Gałąź wydania: `release/1.7.5-beta.1`, baza funkcjonalna `f662e13`. Jest zgoda na publikację tej wersji, utworzenie i push nowego tagu oraz plików GitHub Release. Nie dotyczy to instalacji modułu logowania na hoście ani wznowienia zakończonych prób ręcznych.
+- Potwierdzono repozytorium `SENTII1337/consolemode`; bieżące stabilne wydanie i main to 1.7.4 / `3fb7f60914eb9b24b1d409d5584813d07057ae06`. Tag `v1.7.5-beta.1` nie istniał. Autoryzację push sprawdzono bez zapisu przez `git push --dry-run`.
+- Zmieniono wersję projektu na 1.7.5-beta.1 (Assembly/FileVersion 1.7.5.0). Dotychczasowe Unreleased przeniesiono do tej wersji w obu changelogach. Siedem README ma jawny link do bety i zakres otwartych testów. Normalne paczki nie zawierają opcjonalnego modułu logowania.
+- Starsze cztery paczki z dist zachowano w `dist/before-1.7.5-beta.1`. Następne kroki: ponowne testy, lokalne paczki i weryfikacja, commit/push gałęzi i tagu, obserwacja workflow Release oraz kontrola flagi prerelease i opublikowanych plików. Nie aktualizować stabilnego main przez przypadek.
+
 ## Stan aktualny — 21.12.2026, po zakończeniu prób ręcznych
 
 ### Najnowszy zakończony etap kodu — trzy gesty PS / Guide

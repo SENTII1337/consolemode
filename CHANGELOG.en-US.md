@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+## [1.7.5-beta.1]
+
 - PS / Guide uses one tap for Steam, two taps to show the Console Mode window, and a five-second hold for its overlay. In-game Steam overlay control stays with Steam. The mode can be disabled in controller settings.
 
 - Steam Big Picture sessions can enable the controller mouse automatically for supported GOG shortcuts and the REDlauncher used by installed Steam editions of Cyberpunk 2077 and The Witcher 3. The standard per-user REDlauncher installation is recognized; Steam and game windows retain their controls. A separate setting disables the feature when Steam Input supplies the mouse.
@@ -18,6 +20,19 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 - Game shortcuts can be imported with their arguments and working folder. Automatic mouse control is limited to the selected launcher, and GOG tracking follows the game image while Galaxy stays open.
 
 - Settings search now appears above the categories on the System tab.
+
+### Test status and limitations
+
+- 2,153 tests passed in both Debug and Release on Windows; the WinUI x64 build completed without warnings or errors.
+- The new physical PS / Guide gestures and automatic REDlauncher pointer need further hardware checks. A successful Steam game flow alone does not establish that Console Mode, rather than Steam Input, supplied the pointer.
+- Password sign-in and PIN unlock passed isolated VM trials using a LAB controller transport. Native USB/Bluetooth before sign-in, Xbox, account switching and removal remain under test. The sign-in component is source-only and is not included in the installer or portable packages.
+- This is a pre-release. Stable installations receive it only with test versions enabled; the portable ZIP is updated manually.
+
+<!-- summary pl-PL: Nowe gesty PS: raz Steam, dwa razy okno Console Mode, przytrzymanie 5 sekund otwiera nakładkę. Poprawki sesji Windows i rozpoznawania launcherów. Wydanie testowe. -->
+<!-- summary de-DE: Neue PS-Gesten: einmal Steam, zweimal Console Mode, fünf Sekunden halten für das Overlay. Verbesserte Windows-Sitzungen und Launcher-Erkennung. Vorabversion. -->
+<!-- summary es-ES: Nuevos gestos PS: una pulsación Steam, dos Console Mode y cinco segundos para su superposición. Mejoras en sesiones Windows y detección de lanzadores. Versión de prueba. -->
+<!-- summary fr-FR: Nouveaux gestes PS : un appui Steam, deux Console Mode et cinq secondes pour sa superposition. Sessions Windows et détection des lanceurs améliorées. Préversion. -->
+<!-- summary ru-RU: Новые жесты PS: одно нажатие Steam, два — окно Console Mode, удержание пять секунд — его оверлей. Улучшены сеансы Windows и распознавание средств запуска. Тестовый выпуск. -->
 
 ## [1.7.4]
 

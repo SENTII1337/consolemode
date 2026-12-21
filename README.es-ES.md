@@ -12,7 +12,7 @@ Convierte tu PC con Windows en una **consola** con un clic: enfoca la TV, apaga 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-> La compilación del código añade aislamiento de sesiones Windows, perfiles portables por usuario e importación de accesos directos de juegos. Los cambios están en pruebas y se separan de las descargas publicadas. Consulta la [guía](docs/GUIDE.es-ES.md).
+> La [nueva versión de prueba](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) incluye aislamiento de sesiones Windows, perfiles portables por usuario, importación de accesos y nuevos gestos PS / Guide. Faltan las pruebas físicas de los gestos y la integración REDlauncher. El componente opcional de inicio Windows sigue como experimento en VM en el código; estos paquetes no lo instalan.
 
 ## Inicio y atajos del mando
 

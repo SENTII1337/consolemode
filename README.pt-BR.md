@@ -12,7 +12,7 @@ Este fork de [lippdev/consolemode](https://github.com/lippdev/consolemode), base
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-> A compilação do código adiciona isolamento de sessões Windows, perfis portáteis por usuário e importação de atalhos de jogos. As mudanças estão em teste e são separadas dos arquivos publicados. Consulte o [guia](docs/GUIDE.pt-BR.md).
+> A [nova prévia](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) inclui isolamento de sessões Windows, perfis portáteis por usuário, importação de atalhos e novos gestos PS / Guide. Os testes físicos dos gestos e da integração REDlauncher ainda estão pendentes. O componente opcional de entrada no Windows continua como experimento em VM no código; estes pacotes não o instalam.
 
 ## Início e atalhos do controle
 
