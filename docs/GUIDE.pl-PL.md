@@ -21,7 +21,7 @@ Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Cons
 
 - Szybkie ustawienia sprawdzają dostępność trybów obrazu i wyjść audio. Otwórz wybraną opcję, aby zobaczyć aktualną listę. Po odłączeniu TV lub słuchawek sprawdź urządzenie przed zatwierdzeniem.
 - W trakcie sesji menu sprawdza RTSS w tle. Licznik FPS działa bez `rtss-cli`. Do ustawienia limitu potrzebna jest zweryfikowana kopia tego narzędzia.
-- Aby korzystać z krótkiego naciśnięcia, przypisz do Home sam przycisk **PS / Xbox Guide**. Inne kombinacje wymagają przytrzymania. Po zmianie skrótu nadal możesz wyłączyć krótkie naciśnięcie, aby przywrócić skrót Game Bar.
+- Jeśli chcesz zmienić działanie przycisku Home, najpierw wyłącz **Gesty przycisku PS / Guide** w **System → Pad**. Aby korzystać z krótkiego naciśnięcia, przypisz do Home sam przycisk **PS / Xbox Guide**. Inne kombinacje wymagają przytrzymania. Po zmianie skrótu nadal możesz wyłączyć krótkie naciśnięcie, aby przywrócić skrót Game Bar.
 - Po usunięciu roli **Graj tutaj** wybierz ekran do grania przed startem. Odświeżenie listy zachowa role pozostałych ekranów. Jeśli brakuje dysku z przenośnym Playnite, podłącz go ponownie i odśwież ustawienia lub wybierz inny launcher.
 - W pełnoekranowym menu Console Mode możesz edytować skróty i zmienić język. Przed zmianą ról ekranów lub testem TV wróć na pulpit.
 - Samsung i Android TV mają osobne adresy Wake-on-LAN. Jeśli korzystasz z Android TV, pozostaw opcję sterowania Samsungiem odznaczoną w kreatorze, aby zachować dotychczasową konfigurację.
@@ -98,6 +98,8 @@ Przed zapisem aplikacja robi kopię. Przy powrocie na PC lub odzyskiwaniu po awa
 ## Pad i menu sesji
 
 W nowym profilu skrót menu działa tylko podczas sesji. Po aktualizacji, jeśli skrót nie był przypisany, aplikacja zaproponuje go jeden raz. Zachowa własne kombinacje i ostrzeże o konflikcie. Aktualne przypisania widać na karcie **Start**. Aby zmienić lub usunąć skrót, wybierz jego kartę albo otwórz **System → Pad**.
+
+**Gesty przycisku PS / Guide.** Jedno naciśnięcie otwiera Steam Big Picture na pulpicie albo nakładkę Steam w grze. Dwa naciśnięcia pokazują główne okno Console Mode. Przytrzymaj przycisk przez pięć sekund, aby otworzyć nakładkę Console Mode. Kombinacje przycisków zachowują swoje działania.
 
 Po aktualizacji wyłącz **Menu sesji poza trybem konsoli**, jeśli chcesz używać skrótu wyłącznie w sesji. Jeśli PS lub Xbox Guide jest przypisany do Home, wybierz **Działanie przycisku Home → Rozpocznij sesję konsoli**, aby przycisk rozpoczynał sesję z pulpitu i pozostawał wolny dla Steama podczas gry.
 
@@ -219,7 +221,7 @@ Jeśli pojedynczy EXE się nie uruchamia, skorzystaj z `dist\ConsoleMode-Portabl
 
 Wersja stabilna proponuje aktualizacje beta i RC tylko po włączeniu opcji **Otrzymuj wersje testowe (beta)**. Aktualizator sprawdza oznaczenie na GitHubie i dopisek w numerze wersji. Starsze instalacje z dopiskiem Samsung mogą przejść na nowszą wersję stabilną.
 
-## Pady, launchery i sesje Windows w kompilacji ze źródeł
+## Pady, launchery i sesje Windows
 
 W zakładce System zaimportuj istniejący skrót gry (.lnk). Console Mode zapisuje plik EXE, argumenty i folder roboczy. Skrót Galaxy zachowuje oryginalne polecenie. Dla każdej gry sprawdź chmurę i mody. Argument pomijający launcher nie jest dopisywany automatycznie.
 
@@ -227,13 +229,10 @@ Każda importowana gra ma przełącznik myszy w launcherze. Sterowanie jest ogra
 
 Podczas sesji konsolowej Steam Big Picture automatyczna mysz obsługuje również zainstalowane wersje Steam Cyberpunka 2077 i Wiedźmina 3 oraz wspierane skróty GOG/Galaxy dodane do Steama. Funkcję przełącza się w System → Pad. Odczytywane są wyłącznie aktywne konto Steam i uruchomiona gra. Wyłącz ją, jeśli Steam Input już steruje myszą.
 
-Kursorem steruje jeden pad Xbox albo PlayStation. Po otwarciu menu lub ponownym połączeniu pada zwolnij przyciski i drążki. W sesji Steam przycisk PS / Guide pozostaje dla Steama. Console Mode korzysta z osobno skonfigurowanego skrótu sesji.
+Kursorem steruje jeden pad Xbox albo PlayStation. Po otwarciu menu lub ponownym połączeniu pada zwolnij przyciski i drążki.
 
-Potok lokalny kompilacji ze źródeł ma nazwę `ConsoleMode.Control.<SID>.<SessionId>`. Podaj SID właściwego użytkownika Windows i identyfikator sesji aplikacji. Usługi muszą wskazać tę sesję jawnie. Polecenia zmieniające stan zwracają `session_inactive`, gdy sesja jest zablokowana lub odłączona. Dane wersji portable ze źródeł trafiają do `ConsoleMode_Data/users/<SID>`. Oryginały pozostają zachowane, a migracja importuje tylko pliki należące do tego użytkownika Windows.
+Potok lokalny ma nazwę `ConsoleMode.Control.<SID>.<SessionId>`. Podaj SID właściwego użytkownika Windows i identyfikator sesji aplikacji. Usługi muszą wskazać tę sesję jawnie. Polecenia zmieniające stan zwracają `session_inactive`, gdy sesja jest zablokowana lub odłączona. Dane wersji przenośnej trafiają do `ConsoleMode_Data/users/<SID>`. Oryginały pozostają zachowane, a migracja importuje tylko pliki należące do tego użytkownika Windows.
 
 Osobny, opcjonalny [moduł logowania padem](../tools/ConsoleMode.ControllerAccess/README.md) przeszedł próbę logowania hasłem i odblokowania PIN-em w izolowanej VM Windows. Gałka i przytrzymany krzyżak poruszają kursorem, A / ✕ klika, Menu / Options otwiera klawiaturę Windows, B / ○ wraca. Główna aplikacja nie instaluje modułu. Natywne USB/Bluetooth przed logowaniem i inne zestawy sprzętu nadal wymagają [prób ręcznych](TESTING.md).
 
-Jeżeli folder portable nie pozwala ustawić prywatnych uprawnień, kompilacja ze źródeł używa osobnego folderu danej kopii w `%LOCALAPPDATA%/ConsoleModePortable`. Aplikacja pokazuje rzeczywisty folder danych. Oryginały w folderze współdzielonym nie są usuwane.
-
-
-**Gesty przycisku PS / Guide.** Naciśnij raz: Steam Big Picture na pulpicie lub nakładka Steam w grze. Naciśnij dwa razy: główne okno Console Mode. Przytrzymaj 5 sekund: nakładka Console Mode. Kombinacje przycisków zachowują swoje działania.
+Jeżeli folder portable nie pozwala ustawić prywatnych uprawnień, Console Mode używa osobnego folderu danej kopii w `%LOCALAPPDATA%/ConsoleModePortable`. Aplikacja pokazuje rzeczywisty folder danych. Oryginały w folderze współdzielonym nie są usuwane.

@@ -4,10 +4,16 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
-- O rodapé de Sistema mostra os atalhos para buscar ajustes e voltar ao Início. O seletor do Playnite identifica o executável e a opção para limpar o caminho. (#4)
-- A aba Biblioteca e a grade de jogos foram removidas. As abas principais são Início, Sessão e Sistema. Abra os jogos pelo iniciador escolhido. As antigas opções de página inicial agora levam ao Início. Gerencie o histórico de partidas e edite ou exclua perfis em Sistema → Ao entrar no modo console. Os dados salvos são preservados. Ao fechar uma caixa de diálogo, o foco volta ao ajuste que você abriu. (#4)
-- O teclado na tela da busca nos ajustes agora substitui o texto selecionado e apaga o caractere anterior ao cursor, inclusive acentos combinados e emojis. (#4)
-- A seleção do controle e a entrada pelo controle reutilizam amostras preparadas sem alocações a cada consulta. As buscas repetidas de atalhos Steam reutilizam os dados analisados, inclusive quando não há entrada, e continuam verificando executáveis indisponíveis. (#3)
+## [1.7.5]
+
+- Os perfis e o histórico ficam em Sistema → Ao entrar no modo console. A aba Biblioteca foi removida. (#4)
+- As três abas são Início, Sessão e Sistema. Os dados salvos foram preservados. Abra os jogos pelo iniciador escolhido. As antigas opções de página inicial agora levam ao Início. Ao fechar uma caixa de diálogo, o foco volta ao ajuste que você abriu. (#4)
+- A busca fica acima das categorias. O teclado na tela substitui o texto selecionado e apaga o caractere anterior ao cursor, inclusive acentos combinados e emojis. O rodapé de Sistema e o seletor do executável do Playnite têm rótulos mais claros. (#4)
+- A leitura do controle reutiliza os buffers. Buscas repetidas de atalhos do Steam reaproveitam os dados sem alterações e continuam verificando executáveis indisponíveis. (#3)
+- Pressione PS / Guide uma vez para abrir o Steam Big Picture na área de trabalho ou a sobreposição do Steam no jogo. Pressione duas vezes para mostrar o Console Mode ou segure por cinco segundos para abrir a sobreposição dele. Você pode desativar os gestos nos ajustes do controle. (#2)
+- Importe atalhos de jogos com argumentos e pastas de trabalho. Em sessões Steam Big Picture, o mouse pelo controle pode ser ativado para atalhos GOG compatíveis e para o REDlauncher de Cyberpunk 2077 e The Witcher 3. Desative a opção se o Steam Input já controlar o cursor. Ainda faltam testes dos gestos com controles físicos e do foco do iniciador. (#2)
+- Bloquear o Windows ou trocar de usuário pausa os atalhos e o mouse pelo controle. Os perfis portáteis são separados por usuário do Windows e preservam os arquivos de recuperação de vídeo, a recuperação do cursor e o pareamento do Android TV. (#2)
+- O componente opcional de entrada no Windows é um experimento separado em máquina virtual. Os pacotes desta versão não o instalam. (#2)
 
 ## [1.7.5-beta.1]
 

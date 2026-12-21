@@ -10,6 +10,8 @@ Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmpr�
 
 In neuen Profilen gilt die Kombination nur während der Sitzung. Nach einem Update wird sie bei unbelegtem Menü einmal angeboten. Eigene Belegungen bleiben erhalten. Unter **System → Controller** kannst du sie ändern oder entfernen. Konflikte werden angezeigt. **Select + X / Create + □** öffnet standardmäßig die Aufgabenansicht.
 
+**Gesten der PS-/Guide-Taste.** Ein Druck öffnet Steam Big Picture auf dem Desktop oder das Steam-Overlay im Spiel. Zweimaliges Drücken zeigt das Hauptfenster von Console Mode. Halte die Taste fünf Sekunden lang gedrückt, um das Console-Mode-Overlay zu öffnen. Tastenkombinationen behalten ihre Aktionen.
+
 Deaktiviere nach dem Update **Sitzungsmenü außerhalb des Konsolenmodus**, wenn du das Kürzel nur in Sitzungen verwenden möchtest. Ist PS oder Xbox Guide als Home-Taste belegt, wähle **Aktion der Home-Taste → Konsolensitzung starten**. So startest du die Sitzung vom Desktop aus und die Taste bleibt beim Spielen für Steam frei.
 
 Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode in den Vordergrund oder starte die Sitzung erneut über den Infobereich oder den Controller. Die App prüft die leere Liste erneut und behält die Auswahl des Fernsehers bei. In den Einstellungen kannst du die gesamte Liste aktualisieren.
@@ -18,7 +20,7 @@ Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode
 
 - Die Schnelleinstellungen prüfen, ob Anzeigemodi und Audioausgänge verfügbar sind. Die aktuelle Liste erscheint beim Öffnen der jeweiligen Option. Prüfe nach dem Trennen eines Fernsehers oder Headsets vor dem Bestätigen, welches Gerät ausgewählt ist.
 - Während der Sitzung prüft das Menü RTSS im Hintergrund. Der FPS-Zähler funktioniert ohne `rtss-cli`. Für ein FPS-Limit ist eine geprüfte Kopie dieses Hilfsprogramms erforderlich.
-- Für einen kurzen Tastendruck weise Home nur die **PS- oder Xbox-Guide-Taste** zu. Andere Kombinationen musst du gedrückt halten. Auch nach einer Änderung kannst du den kurzen Tastendruck ausschalten und die Taste für die Game Bar wieder freigeben.
+- Um der Home-Taste eine andere Aktion zuzuweisen, deaktiviere zuerst **Gesten der PS-/Guide-Taste** unter **System → Controller**. Für einen kurzen Tastendruck weise Home nur die **PS- oder Xbox-Guide-Taste** zu. Andere Kombinationen musst du gedrückt halten. Auch nach einer Änderung kannst du den kurzen Tastendruck ausschalten und die Taste für die Game Bar wieder freigeben.
 - Wenn du **Hier spielen** entfernst, wähle vor dem Start einen Spielbildschirm aus. Beim Aktualisieren bleiben die Rollen der anderen Bildschirme erhalten. Fehlt das Laufwerk mit der portablen Playnite-Version, schließe es wieder an und aktualisiere die Einstellungen oder wähle einen anderen Launcher.
 - Im Vollbildmenü von Console Mode kannst du Tastenkombinationen und Sprache ändern. Kehre zum Desktop zurück, bevor du den Bildschirmen neue Rollen zuweist oder den Fernseher testest.
 - Samsung und Android TV speichern getrennte Wake-on-LAN-Adressen. Wenn du bereits Android TV nutzt, lass die Samsung-Steuerung im Assistenten deaktiviert, um die Einrichtung beizubehalten.
@@ -280,7 +282,7 @@ Beim Start im Infobereich lädt Console Mode die Startseite erst, wenn du das Ha
 
 Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisierung wird die Modusabfrage gemeinsam genutzt und der optionale Cache nur bei Änderungen geschrieben. Hintergrundbilder werden beim ersten Anzeigen des Hauptfensters geladen; die Aufweckfunktion wird beim Öffnen von System → Controller und nach dem Aktivieren geprüft. Abfrageintervalle und Bildschirmwiederherstellung bleiben erhalten. Die Controller-Auswahl verwendet vorbereitete Puffer ohne Zuweisungen bei jeder Abfrage. Wiederholte Suchen nutzen unveränderte Steam-Daten erneut und prüfen fehlende Spieldateien weiterhin.
 
-## Controller, Launcher und Windows-Sitzungen im Quellcode-Build
+## Controller, Launcher und Windows-Sitzungen
 
 Importiere unter System eine vorhandene Spielverknüpfung (.lnk). EXE, Argumente und Arbeitsordner werden gespeichert. Eine Galaxy-Verknüpfung behält ihren ursprünglichen Befehl. Prüfe Cloud-Spielstände und Mods je Spiel. Es werden keine Argumente zum Überspringen des Launchers automatisch ergänzt.
 
@@ -288,13 +290,10 @@ Der Schalter für die Controller-Maus gilt nur für den gewählten Launcher, RED
 
 In einer Konsolensitzung mit Steam Big Picture unterstützt die automatische Maus auch installierte Steam-Ausgaben von Cyberpunk 2077 und The Witcher 3 sowie unterstützte GOG/Galaxy-Verknüpfungen in Steam. Die Option befindet sich unter System → Controller. Nur das aktive Steam-Konto und das laufende Spiel werden gelesen. Deaktiviere sie, wenn Steam Input bereits die Maus steuert.
 
-Ein einzelner Xbox- oder PlayStation-Controller steuert den Zeiger. Lasse nach dem Öffnen des Menüs oder erneutem Verbinden alle Tasten und Sticks los. PS / Guide bleibt in Steam-Sitzungen bei Steam. Console Mode verwendet einen eigenen konfigurierbaren Sitzungskurzbefehl.
+Ein einzelner Xbox- oder PlayStation-Controller steuert den Zeiger. Lasse nach dem Öffnen des Menüs oder erneutem Verbinden alle Tasten und Sticks los.
 
-Die lokale Pipe im Quellcode-Build heißt `ConsoleMode.Control.<SID>.<SessionId>`. Verwende die Windows-SID des gewünschten Benutzers und die Sitzungs-ID der App. Dienste müssen die Sitzung ausdrücklich angeben. Ändernde Befehle liefern bei gesperrter oder getrennter Sitzung `session_inactive`. Portable Quelldatei-Builds speichern Daten in `ConsoleMode_Data/users/<SID>`. Originaldateien bleiben erhalten. Die Migration importiert nur Dateien des aktuellen Windows-Benutzers.
+Die lokale Pipe heißt `ConsoleMode.Control.<SID>.<SessionId>`. Verwende die Windows-SID des gewünschten Benutzers und die Sitzungs-ID der App. Dienste müssen die Sitzung ausdrücklich angeben. Ändernde Befehle liefern bei gesperrter oder getrennter Sitzung `session_inactive`. Portable Versionen speichern Daten in `ConsoleMode_Data/users/<SID>`. Originaldateien bleiben erhalten. Die Migration importiert nur Dateien des aktuellen Windows-Benutzers.
 
 Die separate optionale [Controller-Anmeldekomponente](../tools/ConsoleMode.ControllerAccess/README.md) hat Passwortanmeldung und PIN-Entsperrung in einer isolierten Windows-VM bestanden. Stick und gehaltenes Steuerkreuz bewegen den Zeiger, A / ✕ klickt, Menu / Options öffnet die Windows-Tastatur und B / ○ geht zurück. Die Haupt-App installiert sie nicht. Natives USB/Bluetooth vor der Anmeldung und andere Geräte benötigen weitere [manuelle Tests](TESTING.md).
 
-Kann der portable Ordner keinen privaten Zugriff erzwingen, verwendet der Quellcode-Build einen Ordner je Kopie unter `%LOCALAPPDATA%/ConsoleModePortable`. Die App zeigt den tatsächlichen Datenordner. Gemeinsame Originaldateien werden nicht gelöscht.
-
-
-**Gesten der PS-/Guide-Taste.** Einmal drücken: Steam Big Picture auf dem Desktop oder das Steam-Overlay im Spiel. Zweimal drücken: Hauptfenster von Console Mode. 5 Sekunden halten: Console-Mode-Overlay. Tastenkombinationen behalten ihre Aktionen.
+Kann der portable Ordner keinen privaten Zugriff erzwingen, verwendet Console Mode einen Ordner je Kopie unter `%LOCALAPPDATA%/ConsoleModePortable`. Die App zeigt den tatsächlichen Datenordner. Gemeinsame Originaldateien werden nicht gelöscht.

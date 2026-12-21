@@ -10,16 +10,16 @@ Ten fork projektu [lippdev/consolemode](https://github.com/lippdev/consolemode) 
 [![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen-1428A0)](#konfiguracja-samsung-tizen)
 ![Licencja](https://img.shields.io/github/license/SENTII1337/consolemode)
 
-> [Nowe wydanie testowe](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) zawiera izolację sesji Windows, profile portable użytkowników, import skrótów i nowe gesty PS / Guide. Fizyczne próby gestów i integracji REDlaunchera pozostają otwarte. Opcjonalny moduł logowania Windows jest eksperymentem VM w źródłach; te paczki go nie instalują.
+> Gry uruchamiaj przez wybrany launcher. Zapisane profile i historię gry znajdziesz w **System → Przy wchodzeniu w tryb konsoli**.
 
 ## Pobieranie i instalacja
 
-Pobierz [Console Mode 1.7.4](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.4) dla Windows x64. Instalator i przenośny EXE obsługują aktualizację z poziomu aplikacji.
+Pobierz [Console Mode 1.7.5](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5) dla Windows x64. Instalator i przenośny EXE obsługują aktualizację z poziomu aplikacji.
 
-- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
-- **[Przenośny ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Rozpakuj całe archiwum i uruchom `ConsoleMode.exe`. Tę wersję aktualizujesz ręcznie.
-- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
+- **[Instalator EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Setup-x64.exe)** — instaluje aplikację dla bieżącego użytkownika Windows. Ustawienia zapisuje w `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.exe)** — pojedynczy plik EXE. Przy pierwszym uruchomieniu wypakowuje dołączone składniki, a ustawienia zapisuje w folderze `ConsoleMode_Data` obok pliku EXE.
+- **[Przenośny ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.zip)** — Rozpakuj całe archiwum i uruchom `ConsoleMode.exe`. Tę wersję aktualizujesz ręcznie.
+- **[Sumy kontrolne SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/SHA256SUMS.txt)** — do sprawdzenia pobranych plików.
 
 Wszystkie trzy pakiety zawierają wymagane składniki .NET i Windows App SDK. Aktualizator sprawdza [wydania tego forka](https://github.com/SENTII1337/consolemode/releases). Dostępny jest też [kod źródłowy](https://github.com/SENTII1337/consolemode/tree/main).
 
@@ -28,6 +28,15 @@ Wszystkie trzy pakiety zawierają wymagane składniki .NET i Windows App SDK. Ak
 Wymagany jest **Windows 10 lub 11**. Jako launcher możesz wybrać [Steam Big Picture](https://store.steampowered.com/), [Playnite](https://playnite.link/), aplikację Xbox albo własny plik `.exe`. [RTSS](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html) jest opcjonalny i służy do ograniczania oraz wyświetlania FPS.
 
 W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez WinGet po potwierdzeniu.
+
+## Co nowego w 1.7.5
+
+- **Start, Sesja i System** to trzy główne karty. Wyszukiwarka jest nad kategoriami ustawień. Po usunięciu widoku Biblioteki zapisane profile i historia gry pozostają dostępne.
+- **PS / Guide** otwiera Steam po jednym naciśnięciu i główne okno Console Mode po dwóch. Przytrzymaj przycisk przez pięć sekund, aby otworzyć nakładkę Console Mode. W grze pojedyncze naciśnięcie obsługuje Steam.
+- **Obsługa pada** wykorzystuje ponownie bufory i dane skrótów Steam. Klawiatura ekranowa uwzględnia pozycję kursora i zaznaczenie tekstu.
+- **Konta Windows** mają osobne profile w wersji przenośnej. Po zablokowaniu komputera lub zmianie konta aplikacja wstrzymuje skróty i sterowanie myszą z pada.
+
+[Pełna lista zmian po angielsku](CHANGELOG.en-US.md#175)
 
 ## Co nowego w 1.7.4
 
@@ -108,11 +117,13 @@ Na karcie **Start** przycisk **Graj teraz** uruchamia sesję ze sprawdzeniem wyb
 
 W nowym profilu skrót menu działa tylko podczas sesji. Po aktualizacji, jeśli skrót nie był przypisany, aplikacja zaproponuje go jeden raz. Zachowa własne kombinacje i ostrzeże o konflikcie. Aktualne przypisania widać na karcie **Start**. Aby zmienić lub usunąć skrót, wybierz jego kartę albo otwórz **System → Pad**.
 
+**Gesty przycisku PS / Guide.** Jedno naciśnięcie otwiera Steam Big Picture na pulpicie albo nakładkę Steam w grze. Dwa naciśnięcia pokazują główne okno Console Mode. Przytrzymaj przycisk przez pięć sekund, aby otworzyć nakładkę Console Mode. Kombinacje przycisków zachowują swoje działania. Jeśli chcesz zmienić działanie przycisku Home, najpierw wyłącz **Gesty przycisku PS / Guide** w **System → Pad**.
+
 Po aktualizacji wyłącz **Menu sesji poza trybem konsoli**, jeśli chcesz używać skrótu wyłącznie w sesji. Jeśli PS lub Xbox Guide jest przypisany do Home, wybierz **Działanie przycisku Home → Rozpocznij sesję konsoli**, aby przycisk rozpoczynał sesję z pulpitu i pozostawał wolny dla Steama podczas gry.
 
 | Działanie | Obsługa |
 | --- | --- |
-| Otwieranie Console Mode | Przypisany skrót Home. Otwiera menu lub rozpoczyna sesję zgodnie z ustawieniem **Działanie przycisku Home**. |
+| Otwieranie Console Mode | Przy włączonych gestach naciśnij PS / Guide dwa razy, aby pokazać główne okno. Po wyłączeniu gestów możesz ustawić skrót Home do otwierania menu lub rozpoczynania sesji. |
 | Menu sesji | Domyślnie **Create + △** albo **View/Select + Y** przez sekundę. |
 | Widok zadań Windows | Domyślnie **Select + X**, czyli **Create + □** na PlayStation. Wybierz okno krzyżakiem lub drążkiem, zatwierdź **A / ✕**, a **B / ○** zamknij widok. |
 | Powrót na PC | Własny skrót, np. **Start + Select**, czyli **Options + Create**, przytrzymany przez sekundę. |
@@ -191,9 +202,8 @@ dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj
 
 [GNU Affero General Public License v3.0 only](LICENSE) · [Informacje o składnikach zewnętrznych](THIRD_PARTY_NOTICES.md) · [Zasady podpisywania kodu](docs/CODE_SIGNING.md)
 
-## Pady i logowanie w kompilacji ze źródeł
+## Pady i logowanie do Windows
 
-Kompilacja ze źródeł dodaje automatyczną mysz z pada w skrótach GOG i REDlauncherze wersji Steam Cyberpunka 2077 oraz Wiedźmina 3. Osobny opcjonalny moduł logowania przeszedł próby hasła i PIN-u w VM; natywny odczyt pada przed logowaniem pozostaje do sprawdzenia. Szczegóły są w [poradniku](docs/GUIDE.pl-PL.md) i [opisie modułu](tools/ConsoleMode.ControllerAccess/README.md).
+W sesji Steam Big Picture Console Mode może włączyć mysz z pada dla obsługiwanych skrótów GOG i REDlaunchera w wersjach Steam Cyberpunka 2077 i Wiedźmina 3. Do sprawdzenia na sprzęcie pozostają gesty PS / Guide i przejmowanie fokusu przez launcher.
 
-
-**Gesty przycisku PS / Guide.** Naciśnij raz: Steam Big Picture na pulpicie lub nakładka Steam w grze. Naciśnij dwa razy: główne okno Console Mode. Przytrzymaj 5 sekund: nakładka Console Mode. Kombinacje przycisków zachowują swoje działania.
+Opcjonalny moduł logowania do Windows jest dostępny osobno, poza tymi paczkami. Logowanie hasłem i odblokowanie PIN-em sprawdzono w maszynie wirtualnej. Połączenie z fizycznym padem przed logowaniem nadal wymaga testów. Szczegóły są w [poradniku](docs/GUIDE.pl-PL.md) i [opisie modułu](tools/ConsoleMode.ControllerAccess/README.md).

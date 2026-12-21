@@ -4,10 +4,16 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
-- The System footer shows the shortcuts for settings search and returning Home. Playnite settings now identify the executable picker and the action that clears its custom path. (#4)
-- Removed the Library tab and game grid. The main tabs are Home, Session and System. Games open in your chosen launcher. Older startup preferences now open Home. Manage play history and edit or delete saved profiles under System → When entering console mode. Saved data is preserved. Closing a dialog returns focus to the setting you opened. (#4)
-- The on-screen keyboard in settings search now replaces selected text and deletes the character before the cursor, including combined accents and emoji. (#4)
-- Controller ownership and sign-in input reuse warmed samples without per-poll allocations. Repeated Steam shortcut lookups reuse parsed metadata, including a missing entry, while unavailable game executables are still retried. (#3)
+## [1.7.5]
+
+- Find game profiles and play history under System → When entering console mode. The Library tab has been removed. (#4)
+- Home, Session and System are the three main tabs. Your saved game data is preserved. Open games through your launcher. Older startup preferences open Home. Closing a settings dialog returns focus to the setting you opened. (#4)
+- Settings search is above the categories. The on-screen keyboard replaces selected text and deletes the character before the cursor, including combined accents and emoji. The System footer and Playnite executable picker have clearer labels. (#4)
+- Controller polling reuses buffers. Repeated Steam shortcut lookups reuse unchanged data and still retry missing game executables. (#3)
+- Press PS / Guide once for Steam Big Picture on the desktop or Steam’s own overlay in a game. Press twice to show Console Mode or hold for five seconds for its overlay. You can turn gestures off in controller settings. (#2)
+- Import game shortcuts with their arguments and working folders. In Steam Big Picture sessions, controller mouse support can activate for supported GOG shortcuts and REDlauncher for Cyberpunk 2077 and The Witcher 3. Turn it off if Steam Input already controls the pointer. Physical gesture and launcher focus tests remain open. (#2)
+- Locking Windows or switching users pauses controller shortcuts and mouse input. Portable profiles are separated by Windows user and preserve display recovery files, cursor recovery and Android TV pairing. (#2)
+- The optional Windows sign-in component is a separate VM experiment. These packages do not install it. (#2)
 
 ## [1.7.5-beta.1]
 

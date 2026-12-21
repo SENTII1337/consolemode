@@ -35,6 +35,25 @@ public sealed class UpdateSelectionTests
         Assert.Equal("1.7.3", Pick("1.7.2", false, Release(tag), Release("v1.7.3"))!.Version);
     }
 
+    [Theory]
+    [InlineData("1.7.4", false)]
+    [InlineData("1.7.4", true)]
+    [InlineData("1.7.5-beta.1", false)]
+    [InlineData("1.7.5-beta.1", true)]
+    public void Stable_release_supersedes_its_beta_in_either_feed_order(string current, bool optIn)
+    {
+        var stable = Release("v1.7.5");
+        var beta = Release("v1.7.5-beta.1", true);
+        foreach (var feed in new[] { new[] { beta, stable }, new[] { stable, beta } })
+        {
+            var update = Pick(current, optIn, feed);
+            Assert.NotNull(update);
+            Assert.Equal("1.7.5", update.Version);
+            Assert.False(update.IsPrerelease);
+            Assert.Null(Pick("1.7.5", optIn, feed));
+        }
+    }
+
     [Fact]
     public void Stable_release_with_all_downloads_preserves_the_installed_package_type()
     {

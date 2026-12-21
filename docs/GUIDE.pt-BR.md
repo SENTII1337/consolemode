@@ -10,6 +10,8 @@ No **Início**, use **Jogar agora** para iniciar com as verificações de tela. 
 
 Em perfis novos, o atalho do painel só funciona na sessão. Após uma atualização, se o menu estiver sem atalho, o aplicativo oferece a combinação uma vez. Suas escolhas são mantidas. Defina ou remova atalhos em **Sistema → Controle**. O aplicativo avisa sobre conflitos. **Select + X / Create + □** abre a Visão de Tarefas por padrão.
 
+**Gestos do botão PS / Guide.** Um toque abre o Steam Big Picture na área de trabalho ou mantém a sobreposição do Steam no jogo. Dois toques mostram o Console Mode. Segure por 5 segundos para a sobreposição do Console Mode. As combinações mantêm suas ações.
+
 Após a atualização, desative **Menu da sessão fora do modo console** para usar o atalho só na sessão. Se PS ou Xbox Guide estiver atribuído a Home, escolha **Ação do botão Home → Iniciar sessão do console** para iniciar a sessão pela área de trabalho e deixar o botão livre para o Steam durante o jogo.
 
 Se o Windows não detectou telas enquanto o PC estava bloqueado, traga o Console Mode para a frente ou tente iniciar a sessão de novo pela bandeja ou pelo controle. O aplicativo consulta a lista vazia novamente e mantém a TV escolhida. Você ainda pode atualizar a lista completa nas configurações.
@@ -18,7 +20,7 @@ Se o Windows não detectou telas enquanto o PC estava bloqueado, traga o Console
 
 - Os ajustes rápidos verificam se há modos de vídeo e saídas de áudio disponíveis. Abra a opção para ver a lista atual. Se desconectar a TV ou o fone de ouvido, confira o dispositivo antes de confirmar.
 - O menu verifica o RTSS em segundo plano durante a sessão. O contador de FPS funciona sem o `rtss-cli`. Para limitar os FPS, é preciso ter uma cópia verificada dessa ferramenta.
-- Para usar o toque curto, atribua apenas o botão **PS / Xbox Guide** ao atalho Home. As outras combinações exigem que você segure os botões. Mesmo se mudar o atalho, você pode desligar o toque curto para restaurar o botão da Game Bar.
+- Para atribuir outra ação ao botão Home, primeiro desative **Gestos do botão PS / Guide** em **Sistema → Controle**. Para usar o toque curto, atribua apenas o botão **PS / Xbox Guide** ao atalho Home. As outras combinações exigem que você segure os botões. Mesmo se mudar o atalho, você pode desligar o toque curto para restaurar o botão da Game Bar.
 - Se remover a função **Jogar aqui**, escolha uma tela de jogo antes de iniciar. Atualizar a lista mantém a função das outras telas. Se a unidade do Playnite portátil estiver desconectada, reconecte-a e atualize os ajustes ou escolha outro inicializador.
 - No menu do Console Mode em tela cheia você pode editar os atalhos e mudar o idioma. Volte à área de trabalho antes de mudar a função das telas ou testar a TV.
 - Samsung e Android TV guardam endereços de Wake-on-LAN separados. Se você já usa Android TV, deixe o controle da Samsung desmarcado no assistente para manter essa configuração.
@@ -305,7 +307,7 @@ Quando o Console Mode inicia na bandeja, a tela Início só é carregada ao abri
 
 A leitura do controle reutiliza seus buffers. A atualização das telas compartilha a enumeração de modos e só grava o cache opcional quando há mudanças. O fundo é carregado ao mostrar a janela principal; a capacidade de despertar pelo controle é consultada ao abrir Sistema → Controle e após ativá-la. Os intervalos de leitura e a recuperação das telas são mantidos. A seleção do controle usa buffers preparados sem alocações a cada consulta. As buscas repetidas reutilizam os dados Steam inalterados e continuam verificando executáveis indisponíveis.
 
-## Controles, iniciadores e sessões Windows na compilação do código
+## Controles, iniciadores e sessões do Windows
 
 Na aba Sistema, importe um atalho de jogo existente (.lnk). O Console Mode salva o EXE, os argumentos e a pasta de trabalho. Um atalho do Galaxy mantém o comando original. Confira a nuvem e os mods de cada jogo. Nenhum argumento para pular o iniciador é acrescentado automaticamente.
 
@@ -313,13 +315,10 @@ Cada jogo importado tem uma opção de mouse no iniciador. A entrada fica limita
 
 Durante uma sessão de console com Steam Big Picture, o mouse automático também aceita as edições Steam instaladas de Cyberpunk 2077 e The Witcher 3 e atalhos GOG/Galaxy compatíveis adicionados ao Steam. A opção fica em Sistema → Controle. Apenas a conta Steam ativa e o jogo em execução são consultados. Desative se o Steam Input já controlar o mouse.
 
-Um único controle Xbox ou PlayStation comanda o cursor. Solte os botões e analógicos após abrir o menu ou reconectar o controle. Em sessões Steam, PS / Guide continua com o Steam. O Console Mode usa o próprio atalho de sessão configurável.
+Um único controle Xbox ou PlayStation comanda o cursor. Solte os botões e analógicos após abrir o menu ou reconectar o controle.
 
-O pipe local da compilação do código é `ConsoleMode.Control.<SID>.<SessionId>`. Use o SID do usuário pretendido e o identificador da sessão do aplicativo. Serviços precisam indicar essa sessão explicitamente. Comandos que alteram o estado retornam `session_inactive` quando a sessão está bloqueada ou desconectada. A versão portátil do código guarda dados em `ConsoleMode_Data/users/<SID>`. Os arquivos originais são preservados e a migração importa apenas arquivos pertencentes ao usuário Windows atual.
+O pipe local é `ConsoleMode.Control.<SID>.<SessionId>`. Use o SID do usuário pretendido e o identificador da sessão do aplicativo. Serviços precisam indicar essa sessão explicitamente. Comandos que alteram o estado retornam `session_inactive` quando a sessão está bloqueada ou desconectada. A versão portátil guarda dados em `ConsoleMode_Data/users/<SID>`. Os arquivos originais são preservados e a migração importa apenas arquivos pertencentes ao usuário Windows atual.
 
 O [componente opcional de entrada pelo controle](../tools/ConsoleMode.ControllerAccess/README.md) passou pelos testes de senha e desbloqueio com PIN em uma VM Windows isolada. O analógico e o direcional mantido pressionado movem o cursor, A / ✕ clica, Menu / Options abre o teclado do Windows e B / ○ volta. O aplicativo principal não o instala. USB/Bluetooth nativos antes da entrada e outros equipamentos ainda exigem o [roteiro manual](TESTING.md).
 
-Se a pasta portátil não permitir acesso privado, a compilação do código usa uma pasta por cópia em `%LOCALAPPDATA%/ConsoleModePortable`. O aplicativo mostra a pasta de dados real. Os arquivos compartilhados originais não são apagados.
-
-
-**Gestos do botão PS / Guide.** Um toque abre o Steam Big Picture na área de trabalho ou mantém a sobreposição do Steam no jogo. Dois toques mostram o Console Mode. Segure por 5 segundos para a sobreposição do Console Mode. As combinações mantêm suas ações.
+Se a pasta portátil não permitir acesso privado, o Console Mode usa uma pasta por cópia em `%LOCALAPPDATA%/ConsoleModePortable`. O aplicativo mostra a pasta de dados real. Os arquivos compartilhados originais não são apagados.

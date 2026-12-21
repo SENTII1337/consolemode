@@ -12,7 +12,7 @@ Mach deinen Windows-PC mit einem Klick zur **Spielkonsole**: Der Fernseher wird 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-> Die [neue Vorabversion](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) enthält getrennte Windows-Sitzungen, portable Benutzerprofile, Spielverknüpfungsimport und neue PS-/Guide-Gesten. Physische Tests der Gesten und REDlauncher-Integration stehen noch aus. Die optionale Windows-Anmeldekomponente bleibt ein VM-Experiment im Quellcode; diese Pakete installieren sie nicht.
+> Starte Spiele über deinen bevorzugten Launcher. Deine Profile und den Spielverlauf findest du unter **System → Beim Starten des Konsolenmodus**.
 
 ## Startseite und Controller-Tastenkombinationen
 
@@ -22,10 +22,10 @@ Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmpr�
 
 Lade diesen Fork mit Samsung-Tizen-Integration herunter:
 
-- **[Installer-EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — speichert Einstellungen unter `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE.
-- **[Portables ZIP-Archiv x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Entpacke das gesamte Archiv und starte `ConsoleMode.exe`. Aktualisiere dieses Paket manuell.
-- [SHA-256-Prüfsummen](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
+- **[Installer-EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Setup-x64.exe)** — speichert Einstellungen unter `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.exe)** — entpackt ihre Komponenten beim ersten Start lokal und speichert Einstellungen in `ConsoleMode_Data` neben der EXE.
+- **[Portables ZIP-Archiv x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.zip)** — Entpacke das gesamte Archiv und starte `ConsoleMode.exe`. Aktualisiere dieses Paket manuell.
+- [SHA-256-Prüfsummen](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/SHA256SUMS.txt)
 
 Alle drei Pakete enthalten die .NET- und Windows-App-SDK-Laufzeit. Der Updater prüft die [Releases dieses Forks](https://github.com/SENTII1337/consolemode/releases). Der [Quellcode](https://github.com/SENTII1337/consolemode/tree/main) und die [Build-Anleitung für Windows](docs/GUIDE.md#build-from-source-windows) (auf Englisch) sind ebenfalls verfügbar.
 
@@ -76,11 +76,13 @@ Lieber vom Sofa aus? Wenn die App im Infobereich läuft, halte deine Controller-
 
 In neuen Profilen gilt die Kombination nur während der Sitzung. Nach einem Update wird sie bei unbelegtem Menü einmal angeboten. Eigene Belegungen bleiben erhalten. Unter **System → Controller** kannst du sie ändern oder entfernen. Konflikte werden angezeigt. **Select + X / Create + □** öffnet standardmäßig die Aufgabenansicht.
 
+**Gesten der PS-/Guide-Taste.** Ein Druck öffnet Steam Big Picture auf dem Desktop oder das Steam-Overlay im Spiel. Zweimaliges Drücken zeigt das Hauptfenster von Console Mode. Halte die Taste fünf Sekunden lang gedrückt, um das Console-Mode-Overlay zu öffnen. Tastenkombinationen behalten ihre Aktionen. Um der Home-Taste eine andere Aktion zuzuweisen, deaktiviere zuerst **Gesten der PS-/Guide-Taste** unter **System → Controller**.
+
 Deaktiviere nach dem Update **Sitzungsmenü außerhalb des Konsolenmodus**, wenn du das Kürzel nur in Sitzungen verwenden möchtest. Ist PS oder Xbox Guide als Home-Taste belegt, wähle **Aktion der Home-Taste → Konsolensitzung starten**. So startest du die Sitzung vom Desktop aus und die Taste bleibt beim Spielen für Steam frei.
 
 | Controller-Tastenkombination | Funktion | Vorschlag |
 |---|---|---|
-| Deine Kombination zum **Öffnen** halten | Konsolenmodus aus dem Infobereich starten | **Home** (Xbox / PS) |
+| Deine Kombination zum **Öffnen** halten | Konsolenmodus aus dem Infobereich starten | **Home** (Xbox / PS) bei deaktivierten Gesten |
 | Deine Kombination für das **Menü** halten | Schnellmenü, Lautstärke und Rückkehr zum Spiel | **Select + Y** (Create + △) |
 | Deine Kombination für **Zurück zum PC** halten | Zurück zum PC | **Start + Select** (Options + Create) |
 
@@ -150,9 +152,8 @@ Beim Start im Infobereich lädt Console Mode die Startseite erst, wenn du das Ha
 
 Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisierung wird die Modusabfrage gemeinsam genutzt und der optionale Cache nur bei Änderungen geschrieben. Hintergrundbilder werden beim ersten Anzeigen des Hauptfensters geladen; die Aufweckfunktion wird beim Öffnen von System → Controller und nach dem Aktivieren geprüft. Abfrageintervalle und Bildschirmwiederherstellung bleiben erhalten. Die Controller-Auswahl verwendet vorbereitete Puffer ohne Zuweisungen bei jeder Abfrage. Wiederholte Suchen nutzen unveränderte Steam-Daten erneut und prüfen fehlende Spieldateien weiterhin.
 
-## Controller und Anmeldung in Quellcode-Builds
+## Controller und Windows-Anmeldung
 
-Quellcode-Builds ergänzen die automatische Controller-Maus für GOG-Verknüpfungen und REDlauncher der Steam-Ausgaben von Cyberpunk 2077 und The Witcher 3. Die optionale Anmeldekomponente hat Passwort- und PIN-Tests in einer VM bestanden; native Controller-Verbindungen vor der Anmeldung sind noch zu prüfen. Siehe [Anleitung](docs/GUIDE.de-DE.md) und [Komponentenhinweise](tools/ConsoleMode.ControllerAccess/README.md).
+In einer Steam-Big-Picture-Sitzung kann Console Mode die Controller-Maus für unterstützte GOG-Verknüpfungen und den REDlauncher der Steam-Versionen von Cyberpunk 2077 und The Witcher 3 aktivieren. Tests der PS-/Guide-Gesten mit physischen Controllern und des Fensterfokus beim Start stehen noch aus.
 
-
-**Gesten der PS-/Guide-Taste.** Einmal drücken: Steam Big Picture auf dem Desktop oder das Steam-Overlay im Spiel. Zweimal drücken: Hauptfenster von Console Mode. 5 Sekunden halten: Console-Mode-Overlay. Tastenkombinationen behalten ihre Aktionen.
+Die optionale Windows-Anmeldekomponente ist separat erhältlich. Die Anmeldung mit Kennwort und das Entsperren per PIN wurden in einer virtuellen Maschine geprüft. Die Verbindung mit physischen Controllern vor der Anmeldung muss noch getestet werden. Siehe [Anleitung](docs/GUIDE.de-DE.md) und [Komponentenhinweise](tools/ConsoleMode.ControllerAccess/README.md).

@@ -10,6 +10,8 @@ En **Inicio**, **Jugar ahora** inicia la sesión con las comprobaciones de panta
 
 En perfiles nuevos el atajo del panel solo funciona durante la sesión. Tras actualizar, si el menú no tiene atajo, se ofrece la combinación una vez. Se conservan las asignaciones existentes. Cambia o elimina atajos en **Sistema → Mando**. La aplicación avisa de conflictos. **Select + X / Create + □** abre por defecto la Vista de tareas.
 
+**Gestos del botón PS / Guide.** Una pulsación abre Steam Big Picture en el escritorio o mantiene la superposición de Steam en el juego. Dos pulsaciones muestran Console Mode. Mantén 5 segundos para su superposición. Las combinaciones conservan sus acciones.
+
 Tras actualizar, desactiva **Menú de la sesión fuera del modo consola** para usar el atajo solo en la sesión. Si has asignado PS o Xbox Guide a Home, selecciona **Acción del botón Home → Iniciar sesión de consola** para iniciar la sesión desde el escritorio y dejar el botón libre para Steam durante la partida.
 
 Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ventana de Console Mode o intenta iniciar la sesión otra vez desde la bandeja o con el mando. La aplicación vuelve a consultar la lista vacía y conserva el televisor elegido. También puedes actualizar la lista completa en los ajustes.
@@ -18,7 +20,7 @@ Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ve
 
 - Los ajustes rápidos comprueban si hay modos de pantalla y salidas de audio disponibles. Abre cada opción para ver la lista actual. Si desconectas la TV o los auriculares, revisa el dispositivo seleccionado antes de confirmar.
 - Durante la sesión, el menú comprueba RTSS en segundo plano. El contador de FPS funciona sin `rtss-cli`. Para fijar un límite se necesita una copia verificada de esta herramienta.
-- Para usar una pulsación corta, asigna solo el botón **PS / Xbox Guide** a Inicio. Las demás combinaciones requieren mantener pulsados los botones. Aunque cambies el atajo, puedes desactivar la pulsación corta para restablecer el botón de la Game Bar.
+- Para asignar otra acción al botón de inicio, desactiva primero **Gestos del botón PS / Guide** en **Sistema → Mando**. Para usar una pulsación corta, asigna solo el botón **PS / Xbox Guide** a Inicio. Las demás combinaciones requieren mantener pulsados los botones. Aunque cambies el atajo, puedes desactivar la pulsación corta para restablecer el botón de la Game Bar.
 - Si quitas **Jugar aquí**, elige una pantalla de juego antes de empezar. Al actualizar la lista se conservan las funciones de las demás pantallas. Si falta la unidad de Playnite portátil, vuelve a conectarla y actualiza los ajustes o elige otro lanzador.
 - En el menú de Console Mode a pantalla completa puedes editar los atajos y cambiar el idioma. Vuelve al escritorio antes de reasignar las pantallas o probar la TV.
 - Samsung y Android TV guardan direcciones de Wake-on-LAN distintas. Si ya usas Android TV, deja sin marcar el control de Samsung en el asistente para conservar tu configuración.
@@ -280,7 +282,7 @@ Si Console Mode se inicia en la bandeja del sistema, carga la pantalla de inicio
 
 La lectura del mando reutiliza sus búferes. La actualización de pantallas comparte la enumeración de modos y solo escribe la caché opcional cuando cambia. El fondo se carga al mostrar la ventana principal; la capacidad de despertar con el mando se consulta al abrir Sistema → Mando y después de activarla. Se mantienen los intervalos de lectura y la recuperación de pantallas. La selección del mando usa búferes preparados sin asignaciones por consulta. Las búsquedas repetidas reutilizan los datos Steam sin cambios y siguen comprobando ejecutables no disponibles.
 
-## Mandos, lanzadores y sesiones Windows en la compilación del código
+## Mandos, lanzadores y sesiones de Windows
 
 En Sistema, importa un acceso directo de juego existente (.lnk). Se guardan el EXE, los argumentos y la carpeta de trabajo. Un acceso de Galaxy conserva su comando original. Comprueba la nube y los mods de cada juego. No se añaden automáticamente argumentos para omitir el lanzador.
 
@@ -288,13 +290,10 @@ El interruptor del ratón con mando actúa solo en el lanzador elegido, REDlaunc
 
 Durante una sesión de consola con Steam Big Picture, el ratón automático también admite las ediciones Steam instaladas de Cyberpunk 2077 y The Witcher 3 y accesos GOG/Galaxy compatibles añadidos a Steam. La opción está en Sistema → Mando. Solo se consulta la cuenta Steam activa y el juego en ejecución. Desactívala si Steam Input ya controla el ratón.
 
-Un único mando Xbox o PlayStation controla el cursor. Suelta los botones y las palancas después de abrir el menú o reconectar el mando. PS / Guide permanece en Steam durante sus sesiones. Console Mode usa un atajo de sesión independiente y configurable.
+Un único mando Xbox o PlayStation controla el cursor. Suelta los botones y las palancas después de abrir el menú o reconectar el mando.
 
-La canalización local de la compilación del código se llama `ConsoleMode.Control.<SID>.<SessionId>`. Usa el SID del usuario Windows deseado y el identificador de sesión de la aplicación. Los servicios deben indicar esa sesión explícitamente. Las órdenes que cambian el estado devuelven `session_inactive` cuando la sesión está bloqueada o desconectada. La versión portable del código guarda datos en `ConsoleMode_Data/users/<SID>`. Los originales se conservan y la migración solo importa archivos del usuario Windows actual.
+La canalización local se llama `ConsoleMode.Control.<SID>.<SessionId>`. Usa el SID del usuario Windows deseado y el identificador de sesión de la aplicación. Los servicios deben indicar esa sesión explícitamente. Las órdenes que cambian el estado devuelven `session_inactive` cuando la sesión está bloqueada o desconectada. La versión portable guarda datos en `ConsoleMode_Data/users/<SID>`. Los originales se conservan y la migración solo importa archivos del usuario Windows actual.
 
 El [componente opcional de inicio con mando](../tools/ConsoleMode.ControllerAccess/README.md) superó las pruebas de contraseña y desbloqueo con PIN en una VM Windows aislada. La palanca y la cruceta mantenida mueven el cursor, A / ✕ hace clic, Menu / Options abre el teclado de Windows y B / ○ vuelve. La aplicación principal no lo instala. El USB/Bluetooth nativo antes del inicio y otros equipos requieren las [pruebas manuales](TESTING.md).
 
-Si la carpeta portable no permite proteger el acceso, la compilación del código usa una carpeta por copia en `%LOCALAPPDATA%/ConsoleModePortable`. La aplicación muestra la carpeta de datos real. Los originales compartidos no se eliminan.
-
-
-**Gestos del botón PS / Guide.** Una pulsación abre Steam Big Picture en el escritorio o mantiene la superposición de Steam en el juego. Dos pulsaciones muestran Console Mode. Mantén 5 segundos para su superposición. Las combinaciones conservan sus acciones.
+Si la carpeta portable no permite proteger el acceso, Console Mode usa una carpeta por copia en `%LOCALAPPDATA%/ConsoleModePortable`. La aplicación muestra la carpeta de datos real. Los originales compartidos no se eliminan.

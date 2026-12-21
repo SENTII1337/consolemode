@@ -12,7 +12,7 @@ Este fork de [lippdev/consolemode](https://github.com/lippdev/consolemode), base
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-> A [nova prévia](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) inclui isolamento de sessões Windows, perfis portáteis por usuário, importação de atalhos e novos gestos PS / Guide. Os testes físicos dos gestos e da integração REDlauncher ainda estão pendentes. O componente opcional de entrada no Windows continua como experimento em VM no código; estes pacotes não o instalam.
+> Abra os jogos pelo iniciador de sua preferência. Seus perfis e o histórico de partidas ficam em **Sistema → Ao entrar no modo console**.
 
 ## Início e atalhos do controle
 
@@ -20,12 +20,12 @@ No **Início**, use **Jogar agora** para iniciar com as verificações de tela. 
 
 ## Obter este fork
 
-**Release do fork: [1.7.4](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.4).** Escolha o pacote x64:
+**Release do fork: [1.7.5](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5).** Escolha o pacote x64:
 
-- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
-- **[ZIP portátil x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Extraia todo o arquivo e execute `ConsoleMode.exe`. A atualização deste pacote é manual.
-- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
+- **[Instalador EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Setup-x64.exe)** — instala para o usuário atual do Windows; os ajustes ficam em `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portátil](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.exe)** — um EXE; os componentes incluídos são extraídos localmente na primeira execução, e os ajustes ficam em `ConsoleMode_Data` ao lado do EXE.
+- **[ZIP portátil x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.zip)** — Extraia todo o arquivo e execute `ConsoleMode.exe`. A atualização deste pacote é manual.
+- [Somas de verificação SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/SHA256SUMS.txt)
 
 Os três pacotes incluem os runtimes do .NET e do Windows App SDK. O atualizador consulta as [releases deste fork](https://github.com/SENTII1337/consolemode/releases). A [branch com o código-fonte](https://github.com/SENTII1337/consolemode/tree/main) também está disponível.
 
@@ -111,11 +111,13 @@ Prefere o sofá? Com o app na bandeja, segure o seu atalho do controle e ele com
 
 Em perfis novos, o atalho do painel só funciona na sessão. Após uma atualização, se o menu estiver sem atalho, o aplicativo oferece a combinação uma vez. Suas escolhas são mantidas. Defina ou remova atalhos em **Sistema → Controle**. O aplicativo avisa sobre conflitos. **Select + X / Create + □** abre a Visão de Tarefas por padrão.
 
+**Gestos do botão PS / Guide.** Um toque abre o Steam Big Picture na área de trabalho ou mantém a sobreposição do Steam no jogo. Dois toques mostram o Console Mode. Segure por 5 segundos para a sobreposição do Console Mode. As combinações mantêm suas ações. Para atribuir outra ação ao botão Home, primeiro desative **Gestos do botão PS / Guide** em **Sistema → Controle**.
+
 Após a atualização, desative **Menu da sessão fora do modo console** para usar o atalho só na sessão. Se PS ou Xbox Guide estiver atribuído a Home, escolha **Ação do botão Home → Iniciar sessão do console** para iniciar a sessão pela área de trabalho e deixar o botão livre para o Steam durante o jogo.
 
 | Atalho no controle | Faz | Sugestão |
 |---|---|---|
-| Segurar o seu atalho de **abrir** | Entra no modo console a partir da bandeja | **Home** (Xbox / PS) |
+| Segurar o seu atalho de **abrir** | Entra no modo console a partir da bandeja | **Home** (Xbox / PS) com os gestos desativados |
 | Segurar o seu atalho do **menu** | Painel rápido, volume e volta ao jogo | **Select + Y** (Create + △) |
 | Segurar o seu atalho de **voltar ao PC** | Volta para o PC | **Start + Select** (Options + Create) |
 
@@ -135,6 +137,15 @@ Após a atualização, desative **Menu da sessão fora do modo console** para us
 - Devolve os **ícones da área de trabalho** e o **ponteiro do mouse** ao lugar, pode deixar o controle **acordar o PC** e restaura a mesa na próxima abertura se uma sessão for interrompida
 - Automação com os links `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) e uma [API de controle local](docs/GUIDE.pt-BR.md#api-de-controle-local)
 - Português, inglês, espanhol, alemão, francês, russo e polonês
+
+## Novidades da 1.7.5
+
+- **Início, Sessão e Sistema** são as três abas principais. A busca fica acima das categorias de ajustes. Os perfis de jogo e o histórico foram preservados após a remoção da Biblioteca.
+- **PS / Guide** abre o Steam com um toque e a janela principal do Console Mode com dois. Segure por cinco segundos para abrir a sobreposição do Console Mode. Durante o jogo, um toque continua com o Steam.
+- **A leitura do controle** reutiliza buffers e dados dos atalhos do Steam. O teclado na tela respeita a posição do cursor e a seleção de texto.
+- **As contas do Windows** têm perfis portáteis separados. Bloquear o computador ou trocar de usuário pausa os atalhos e o mouse pelo controle.
+
+[Notas completas](CHANGELOG.md#175)
 
 ## Novidades da 1.7.4
 
@@ -206,9 +217,8 @@ Quando o Console Mode inicia na bandeja, a tela Início só é carregada ao abri
 
 A leitura do controle reutiliza os buffers. A atualização das telas consulta os modos uma vez por monitor e só salva as listas alteradas. As imagens do Início são carregadas ao abrir a janela. A verificação do suporte ao despertar pelo controle ocorre ao abrir **Sistema → Controle** e após ativar a função. Os [testes de desempenho](docs/PERFORMANCE.md) cobrem leituras, alocações e o modo de baixo consumo de recursos. A seleção do controle usa buffers preparados sem alocações a cada consulta. As buscas repetidas reutilizam os dados Steam inalterados e continuam verificando executáveis indisponíveis.
 
-## Controles e entrada no Windows nas compilações do código
+## Controles e entrada no Windows
 
-As compilações do código adicionam mouse automático pelo controle em atalhos GOG e no REDlauncher das edições Steam de Cyberpunk 2077 e The Witcher 3. O componente opcional de entrada passou pelos testes de senha e PIN em VM; o transporte nativo do controle antes da entrada ainda precisa ser verificado. Consulte o [guia](docs/GUIDE.pt-BR.md) e as [notas do componente](tools/ConsoleMode.ControllerAccess/README.md).
+Em uma sessão do Steam Big Picture, o Console Mode pode ativar o mouse pelo controle para atalhos GOG compatíveis e para o REDlauncher das edições Steam de Cyberpunk 2077 e The Witcher 3. Ainda faltam testes dos gestos PS / Guide com controles físicos e do foco do iniciador.
 
-
-**Gestos do botão PS / Guide.** Um toque abre o Steam Big Picture na área de trabalho ou mantém a sobreposição do Steam no jogo. Dois toques mostram o Console Mode. Segure por 5 segundos para a sobreposição do Console Mode. As combinações mantêm suas ações.
+O componente opcional de entrada no Windows é separado dos pacotes acima. Os testes de senha e PIN passaram em uma máquina virtual. A conexão do controle físico antes da entrada ainda precisa ser verificada. Consulte o [guia](docs/GUIDE.pt-BR.md) e as [notas do componente](tools/ConsoleMode.ControllerAccess/README.md).

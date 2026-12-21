@@ -10,6 +10,8 @@ On **Home**, select **Play now** to start with the usual display checks. The **�
 
 New profiles use the panel shortcut only during a session. After an update, an unassigned menu gets a one-time offer. Existing assignments are kept. Set or remove shortcuts in **System → Controller**. Conflicts are shown. **Select + X / Create + □** opens Task View by default.
 
+**PS / Guide button gestures.** Press once for Steam Big Picture on the desktop or Steam’s own overlay in a game. Press twice to show Console Mode. Hold for 5 seconds for the Console Mode overlay. Button combinations keep their configured actions.
+
 After upgrading, turn off **Session menu outside console mode** to limit the shortcut to sessions. If PS or Xbox Guide is assigned to Home, choose **Home button action → Start console session** to start a session from the desktop and leave the button free for Steam during play.
 
 If Windows reported no displays while the PC was locked, bring Console Mode to the foreground or try starting a session again from the tray or a controller. The app rechecks an empty list on demand and keeps your saved TV selection. You can still refresh the full list in settings.
@@ -18,7 +20,7 @@ If Windows reported no displays while the PC was locked, bring Console Mode to t
 
 - The quick menu checks for available display modes and audio outputs. Open a row to see the current list. If you have disconnected the TV or headset, check the selected device before confirming.
 - The menu checks RTSS in the background during a session. The FPS counter works without `rtss-cli`. Setting a limit requires a verified copy of that tool.
-- To use a short press, assign just **PS / Xbox Guide** to Home. Other shortcuts require a hold. You can still turn short press off after changing the shortcut to restore the Game Bar button.
+- To assign the button a different Home action, first turn off **PS / Guide button gestures** in **System → Controller**. To use a short press, assign just **PS / Xbox Guide** to Home. Other shortcuts require a hold. You can still turn short press off after changing the shortcut to restore the Game Bar button.
 - If you remove **Play here**, select another game display before starting. Refreshing the list preserves the other display roles. If a portable Playnite drive is missing, reconnect it and refresh or select another launcher.
 - In the full-screen Console Mode menu you can edit shortcuts and change the language. Return to the desktop before changing display roles or testing the TV.
 - Samsung and Android TV keep separate Wake-on-LAN addresses. If you have already set up Android TV, leave Samsung control unchecked in the wizard to keep using Android TV.
@@ -305,7 +307,7 @@ When Console Mode starts in the system tray, it loads the Home interface the fir
 
 Controller input reuses its buffers. Display refreshes share mode enumeration and write the optional cache only when it changes. Background artwork loads when the main window is first shown; controller wake capability is checked when opening System → Controller, and after enabling it. These changes keep the existing input intervals and display recovery behavior. Controller selection uses warmed buffers without per-poll allocations. Repeated lookups reuse unchanged Steam shortcut data while still retrying unavailable game executables.
 
-## Controllers, launchers and Windows sessions in source builds
+## Controllers, launchers and Windows sessions
 
 On the System tab, import an existing game shortcut (.lnk). Console Mode saves its EXE, arguments and working folder. A Galaxy shortcut keeps its original command. Check cloud saves and mods for each game. No launcher-skip argument is added automatically.
 
@@ -313,13 +315,10 @@ Each imported game has a launcher-mouse switch. Input is limited to the selected
 
 During a Steam Big Picture console session, the automatic launcher mouse also supports the installed Steam editions of Cyberpunk 2077 and The Witcher 3, and supported GOG/Galaxy shortcuts added to Steam. System → Controller has a switch for this feature. Only the active Steam account and running game are read. Turn it off if Steam Input already controls the mouse.
 
-Xbox and PlayStation input uses one mouse owner. Release the controls after opening a menu or reconnecting a pad. PS / Guide remains with Steam in Steam sessions. Console Mode uses its separately configured session shortcut.
+One Xbox or PlayStation controller moves the pointer at a time. Release the buttons and sticks after opening a menu or reconnecting a controller.
 
-The local control pipe in source builds is `ConsoleMode.Control.<SID>.<SessionId>`. Use the intended user's Windows SID and the application's session ID. Services must target that session explicitly. Mutating commands return `session_inactive` while the session is locked or disconnected. Portable source builds store data in `ConsoleMode_Data/users/<SID>`. Original files are preserved, and migration imports only files owned by that Windows user.
+The local control pipe is `ConsoleMode.Control.<SID>.<SessionId>`. Use the intended user's Windows SID and the application's session ID. Services must target that session explicitly. Mutating commands return `session_inactive` while the session is locked or disconnected. Portable packages store data in `ConsoleMode_Data/users/<SID>`. Original files are preserved, and migration imports only files owned by that Windows user.
 
 The separate optional [controller sign-in component](../tools/ConsoleMode.ControllerAccess/README.md) has passed password sign-in and PIN unlock tests in an isolated Windows VM. The left stick and a held D-pad move the pointer, A / ✕ clicks, Menu / Options opens the Windows keyboard, and B / ○ goes back. The main app does not install it. Native USB/Bluetooth before sign-in and other hardware still require the [manual checklist](TESTING.md).
 
-If the portable folder cannot enforce private access, source builds use a per-copy folder under `%LOCALAPPDATA%/ConsoleModePortable`. The app shows the actual data folder. Original shared files are not deleted.
-
-
-**PS / Guide button gestures.** Press once for Steam Big Picture on the desktop or Steam’s own overlay in a game. Press twice to show Console Mode. Hold for 5 seconds for the Console Mode overlay. Button combinations keep their configured actions.
+If the portable folder cannot enforce private access, Console Mode uses a per-copy folder under `%LOCALAPPDATA%/ConsoleModePortable`. The app shows the actual data folder. Original shared files are not deleted.

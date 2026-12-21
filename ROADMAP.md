@@ -1,8 +1,13 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## 21.12.2026 — stabilne 1.7.5
+
+- [x] Przygotować [wydanie 1.7.5](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5) ze zmianami sesji, obsługi padów, wydajności i nawigacji z PR #2–#4. Zachować dane wcześniejszych profili.
+- [x] Sprawdzić wybór wersji stabilnej zamiast bety z tą samą wersją liczbową oraz instalator, przenośny EXE i ZIP. Pozostałe próby sprzętowe opisuje [lista testów](docs/TESTING.md).
+
 ## 21.12.2026 — nawigacja i ustawienia gier
 
-Roboczy [PR #4](https://github.com/SENTII1337/consolemode/pull/4) do gałęzi refaktoryzacji.
+Zmiany z [PR #4](https://github.com/SENTII1337/consolemode/pull/4) do gałęzi refaktoryzacji.
 
 - [x] Pozostawić Start, Sesję i System. Wycofać kartę Biblioteka, kafelki gier i wybór strony początkowej. Zachować zapisane dane i uruchamianie gier przez launchery.
 - [x] Udostępnić historię oraz edycję i usuwanie profili w System → Przy wchodzeniu w tryb konsoli. Uwzględnić oba ustawienia w wyszukiwaniu.

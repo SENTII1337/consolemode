@@ -1,5 +1,13 @@
 # Console Mode — przekazanie prac
 
+## Wydanie stabilne 1.7.5 — 21.12.2026
+
+- **Etap 1.** Użytkownik wybrał stabilne 1.7.5 dla wszystkich użytkowników. Gałąź `release/1.7.5` wychodzi z `fb64607` i zawiera zmiany z PR #2, #3 oraz #4. Przed pracami `main` i tag v1.7.4 wskazywały `3fb7f60`, ostatnią wersją testową była 1.7.5-beta.1. Sprawdzono cel aktualizatora i brak tagu v1.7.5. Moduł logowania pozostaje oddzielnym eksperymentem VM. Publikacja nie obejmuje instalacji na PC ani wznowienia prób sprzętowych.
+- **Etap 2.** Wersja produktu i wersja informacyjna to 1.7.5. Zaktualizowano oba dzienniki zmian, siedem README i siedem poradników. Usunięto sprzeczne informacje o PS / Guide i funkcjach dostępnych dotąd w becie. Zaliczone 2171 testów .NET, w tym 4 nowe przypadki wyboru stabilnego wydania, oraz 12 symulowanych testów instalatora. Kompilacja w oddzielnej kopii dała trzy pakiety x64 bez błędów i ostrzeżeń. Sprawdzono oba manifesty WinUI. Kontrola 33 plików Markdown i 260 odnośników nie wykazała błędów.
+- **Etap 3.** Dodano lokalny skill `consolemode-release`. Sprawdził wersję i architekturę x64, trzy sumy SHA-256, CRC 466 plików ZIP, integralność instalatora i zgodność zawartości aplikacji. Powtórzono kontrolę dla istniejącej bety z metadanymi GitHuba. Próby negatywne wykryły zmodyfikowany plik, powtórzoną sumę i katalog danych użytkownika w testowym ZIP. Wydanie stabilne ma zostać zweryfikowane ponownie na paczkach z CI.
+- **Etap 4.** Lokalny skill `consolemode-winui` działa w kopii tymczasowej z odłączonym odczytem pada i fikcyjnymi profilami. W pierwszej próbie 13 sprawdzeń zawiodło, ponieważ część testów uruchamiała się przed załadowaniem korzenia XAML. Po oczekiwaniu na `Loaded` w samym teście zaliczono 109/109 sprawdzeń bez zmian w kodzie aplikacji. W tym 21 wariantów położenia wyszukiwarki nad kategoriami oraz 21 wariantów układu profili i historii, w 7 językach. Oba nowe skille zweryfikowano i opisano w GEMINI.md.
+- **Etap 5.** Drugi pełny przebieg skilla WinUI potwierdził 109/109 sprawdzeń, kompilację bez ostrzeżeń oraz polski podgląd. Przygotowano opisy wydania w siedmiu językach. Pierwsze wpisy dzienników mieszczą się w limicie aktualizatora wynoszącym 140 znaków. Kontrola 38 dokumentów i 262 odnośników nie wykazała błędów. Przed tagowaniem wymagane jest sprawdzenie CI, zgodności gałęzi głównej i testów. Wynik publicznego wydania można potwierdzić na [stronie wydania](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5) i w workflow Release.
+
 ## Uproszczenie nawigacji i ustawień gier — 21.12.2026
 
 - Użytkownik potwierdził usunięcie karty Biblioteka oraz całego widoku gier. Historia i profile mają pozostać w ustawieniach. Gałąź `feat/simplify-navigation-and-game-settings` pochodzi z `55300ed`.

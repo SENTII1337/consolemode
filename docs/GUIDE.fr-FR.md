@@ -10,6 +10,8 @@ Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituel
 
 Pour les nouveaux profils, le raccourci du panneau fonctionne uniquement en session. Après une mise à jour, la combinaison est proposée une fois si le menu n’a pas de raccourci. Vos affectations sont conservées. Modifiez ou supprimez les raccourcis dans **Système → Manette**. Les conflits sont signalés. **Select + X / Create + □** ouvre par défaut la vue des tâches.
 
+**Gestes du bouton PS / Guide.** Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions.
+
 Après la mise à jour, désactivez **Menu de session hors du mode console** pour limiter le raccourci aux sessions. Si PS ou Xbox Guide est associé à Home, choisissez **Action du bouton Home → Démarrer une session console** pour lancer la session depuis le bureau et laisser la touche disponible pour Steam pendant la partie.
 
 Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez Console Mode au premier plan ou réessayez de lancer la session depuis la zone de notification ou avec la manette. L’application vérifie à nouveau la liste vide et conserve le téléviseur choisi. Vous pouvez aussi actualiser la liste complète dans les paramètres.
@@ -18,7 +20,7 @@ Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez C
 
 - Les réglages rapides vérifient la disponibilité des modes d’affichage et des sorties audio. Ouvrez chaque option pour afficher la liste à jour. Si vous débranchez le téléviseur ou le casque, vérifiez le périphérique choisi avant de confirmer.
 - En cours de session, le menu vérifie RTSS en arrière-plan. Le compteur de FPS fonctionne sans `rtss-cli`. Une copie vérifiée de cet outil est nécessaire pour limiter les FPS.
-- Pour utiliser un appui court, affectez uniquement le bouton **PS / Xbox Guide** à l’accueil. Les autres combinaisons nécessitent un appui prolongé. Après avoir changé le raccourci, vous pouvez encore désactiver l’appui court pour rétablir le bouton de la Game Bar.
+- Pour attribuer une autre action au bouton d’accueil, désactivez d’abord **Gestes du bouton PS / Guide** dans **Système → Manette**. Pour utiliser un appui court, affectez uniquement le bouton **PS / Xbox Guide** à l’accueil. Les autres combinaisons nécessitent un appui prolongé. Après avoir changé le raccourci, vous pouvez encore désactiver l’appui court pour rétablir le bouton de la Game Bar.
 - Si vous retirez **Jouer ici**, choisissez un écran de jeu avant de démarrer. L’actualisation conserve les rôles des autres écrans. Si le support de Playnite portable est absent, reconnectez-le et actualisez les réglages ou choisissez un autre lanceur.
 - Le menu plein écran de Console Mode permet de modifier les raccourcis et la langue. Revenez au bureau avant de changer le rôle des écrans ou de tester le téléviseur.
 - Samsung et Android TV conservent des adresses Wake-on-LAN distinctes. Si vous utilisez déjà Android TV, laissez la commande du téléviseur Samsung décochée dans l’assistant pour conserver votre configuration.
@@ -280,7 +282,7 @@ Si Console Mode démarre dans la zone de notification, l’écran d’accueil se
 
 La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés. La sélection de la manette utilise des tampons préparés sans allocation à chaque lecture. Les recherches répétées réutilisent les données Steam inchangées et continuent de vérifier les exécutables indisponibles.
 
-## Manettes, lanceurs et sessions Windows dans la compilation du code
+## Manettes, lanceurs et sessions Windows
 
 Dans Système, importez un raccourci de jeu existant (.lnk). Le fichier EXE, les arguments et le dossier de travail sont enregistrés. Un raccourci Galaxy conserve sa commande d’origine. Vérifiez le nuage et les mods pour chaque jeu. Aucun argument de contournement du lanceur n’est ajouté automatiquement.
 
@@ -288,13 +290,10 @@ Le contrôle de la souris à la manette agit uniquement dans le lanceur choisi, 
 
 Pendant une session console Steam Big Picture, la souris automatique prend aussi en charge les éditions Steam installées de Cyberpunk 2077 et The Witcher 3 et les raccourcis GOG/Galaxy compatibles ajoutés à Steam. L’option se trouve dans Système → Manette. Seuls le compte Steam actif et le jeu en cours sont lus. Désactivez-la si Steam Input contrôle déjà la souris.
 
-Une seule manette Xbox ou PlayStation commande le pointeur. Relâchez les touches et les sticks après l’ouverture du menu ou la reconnexion. PS / Guide reste associé à Steam pendant ses sessions. Console Mode utilise son propre raccourci de session configurable.
+Une seule manette Xbox ou PlayStation commande le pointeur. Relâchez les touches et les sticks après l’ouverture du menu ou la reconnexion.
 
-Le canal local de la compilation du code porte le nom `ConsoleMode.Control.<SID>.<SessionId>`. Utilisez le SID Windows de l’utilisateur voulu et l’identifiant de session de l’application. Les services doivent cibler cette session explicitement. Les commandes de modification renvoient `session_inactive` si la session est verrouillée ou déconnectée. Les données portables du code sont dans `ConsoleMode_Data/users/<SID>`. Les originaux sont préservés et la migration importe uniquement les fichiers appartenant à l’utilisateur Windows actuel.
+Le canal local porte le nom `ConsoleMode.Control.<SID>.<SessionId>`. Utilisez le SID Windows de l’utilisateur voulu et l’identifiant de session de l’application. Les services doivent cibler cette session explicitement. Les commandes de modification renvoient `session_inactive` si la session est verrouillée ou déconnectée. Les données de la version portable sont dans `ConsoleMode_Data/users/<SID>`. Les originaux sont préservés et la migration importe uniquement les fichiers appartenant à l’utilisateur Windows actuel.
 
 Le [composant facultatif de connexion à la manette](../tools/ConsoleMode.ControllerAccess/README.md) a réussi les tests de mot de passe et de déverrouillage par PIN dans une VM Windows isolée. Le stick et la croix maintenue déplacent le pointeur, A / ✕ clique, Menu / Options ouvre le clavier Windows et B / ○ revient. L’application principale ne l’installe pas. L’USB/Bluetooth natif avant connexion et les autres matériels nécessitent les [tests manuels](TESTING.md).
 
-Si le dossier portable ne permet pas de protéger l’accès, la compilation du code utilise un dossier par copie dans `%LOCALAPPDATA%/ConsoleModePortable`. L’application affiche le dossier de données réel. Les originaux partagés sont conservés.
-
-
-**Gestes du bouton PS / Guide.** Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions.
+Si le dossier portable ne permet pas de protéger l’accès, Console Mode utilise un dossier par copie dans `%LOCALAPPDATA%/ConsoleModePortable`. L’application affiche le dossier de données réel. Les originaux partagés sont conservés.

@@ -12,7 +12,7 @@ Transformez votre PC Windows en **console de jeu** en un clic : la TV passe au p
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
-> La [nouvelle préversion](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1) comprend l’isolation des sessions Windows, les profils portables par utilisateur, l’import de raccourcis et les nouveaux gestes PS / Guide. Les essais physiques des gestes et de l’intégration REDlauncher restent à effectuer. Le composant facultatif de connexion Windows reste une expérience VM dans le code ; ces paquets ne l’installent pas.
+> Ouvrez les jeux avec votre lanceur habituel. Retrouvez vos profils et votre historique de jeu dans **Système → À l'entrée en mode console**.
 
 ## Accueil et raccourcis de la manette
 
@@ -22,10 +22,10 @@ Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituel
 
 Téléchargez ce fork avec l’intégration Samsung Tizen :
 
-- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
-- **[ZIP portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Décompressez toute l’archive et lancez `ConsoleMode.exe`. La mise à jour de ce paquet est manuelle.
-- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
+- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
+- **[ZIP portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.zip)** — Décompressez toute l’archive et lancez `ConsoleMode.exe`. La mise à jour de ce paquet est manuelle.
+- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/SHA256SUMS.txt)
 
 Les trois paquets incluent les runtimes .NET et Windows App SDK. Le programme de mise à jour consulte les [releases de ce fork](https://github.com/SENTII1337/consolemode/releases). Le [code source](https://github.com/SENTII1337/consolemode/tree/main) et le [guide de compilation Windows](docs/GUIDE.md#build-from-source-windows) (en anglais) restent disponibles.
 
@@ -76,11 +76,13 @@ Plutôt canapé ? Avec l'application dans la zone de notification, maintenez vot
 
 Pour les nouveaux profils, le raccourci du panneau fonctionne uniquement en session. Après une mise à jour, la combinaison est proposée une fois si le menu n’a pas de raccourci. Vos affectations sont conservées. Modifiez ou supprimez les raccourcis dans **Système → Manette**. Les conflits sont signalés. **Select + X / Create + □** ouvre par défaut la vue des tâches.
 
+**Gestes du bouton PS / Guide.** Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions. Pour attribuer une autre action au bouton d’accueil, désactivez d’abord **Gestes du bouton PS / Guide** dans **Système → Manette**.
+
 Après la mise à jour, désactivez **Menu de session hors du mode console** pour limiter le raccourci aux sessions. Si PS ou Xbox Guide est associé à Home, choisissez **Action du bouton Home → Démarrer une session console** pour lancer la session depuis le bureau et laisser la touche disponible pour Steam pendant la partie.
 
 | Raccourci manette | Action | Suggestion |
 |---|---|---|
-| Maintenir le raccourci **d'ouverture** | Entrer en mode console depuis la zone de notification | **Home** (Xbox / PS) |
+| Maintenir le raccourci **d'ouverture** | Entrer en mode console depuis la zone de notification | **Home** (Xbox / PS) si les gestes sont désactivés |
 | Maintenir le raccourci **du menu** | Panneau rapide, volume et retour au jeu | **Select + Y** (Create + △) |
 | Maintenir le raccourci **de retour au PC** | Retour au PC | **Start + Select** (Options + Create) |
 
@@ -149,9 +151,8 @@ Si Console Mode démarre dans la zone de notification, l’écran d’accueil se
 
 La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés. La sélection de la manette utilise des tampons préparés sans allocation à chaque lecture. Les recherches répétées réutilisent les données Steam inchangées et continuent de vérifier les exécutables indisponibles.
 
-## Manettes et connexion dans les compilations du code
+## Manettes et connexion à Windows
 
-Les compilations du code ajoutent la souris automatique à la manette pour les raccourcis GOG et REDlauncher des éditions Steam de Cyberpunk 2077 et The Witcher 3. Le composant facultatif de connexion a réussi les tests de mot de passe et de PIN en VM ; le transport natif de la manette avant connexion reste à vérifier. Voir le [guide](docs/GUIDE.fr-FR.md) et les [notes du composant](tools/ConsoleMode.ControllerAccess/README.md).
+Pendant une session Steam Big Picture, Console Mode peut activer la souris à la manette pour les raccourcis GOG compatibles et le REDlauncher des éditions Steam de Cyberpunk 2077 et The Witcher 3. Les gestes PS / Guide sur manette physique et le passage du focus au lanceur restent à vérifier.
 
-
-**Gestes du bouton PS / Guide.** Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions.
+Le composant facultatif de connexion à Windows est fourni séparément. La connexion par mot de passe et le déverrouillage par code PIN ont été testés dans une machine virtuelle. La connexion des manettes physiques avant l’ouverture de session reste à vérifier. Voir le [guide](docs/GUIDE.fr-FR.md) et les [notes du composant](tools/ConsoleMode.ControllerAccess/README.md).
