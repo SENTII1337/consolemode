@@ -1,10 +1,52 @@
 using System.Security.AccessControl;
+using System.Runtime.InteropServices;
 using ConsoleMode.Native;
 
 namespace ConsoleMode.Tests;
 
 public sealed class WindowsSessionTests
 {
+    [Fact]
+    public void Window_notifications_ignore_other_sessions_and_stop_after_disposal()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var window = CreateWindowExW(0, "STATIC", "", 0x80000000, 0, 0, 1, 1, 0, 0, 0, 0);
+        Assert.NotEqual(0, window);
+        try
+        {
+            var available = WindowsSession.Refresh();
+            using var signals = new SessionSignals(window, () => { }, () => { }, _ => { });
+            SendMessageW(window, 0x2B1, 7, WindowsSession.Id + 1);
+            Assert.Equal(available, WindowsSession.IsInteractive);
+            SendMessageW(window, 0x2B1, 7, WindowsSession.Id);
+            Assert.False(WindowsSession.IsInteractive);
+            SendMessageW(window, 0x2B1, 8, WindowsSession.Id + 1);
+            Assert.False(WindowsSession.Refresh());
+            SendMessageW(window, 0x2B1, 8, WindowsSession.Id);
+            Assert.Equal(available, WindowsSession.IsInteractive);
+            signals.Dispose();
+            SendMessageW(window, 0x2B1, 7, WindowsSession.Id);
+            Assert.Equal(available, WindowsSession.IsInteractive);
+        }
+        finally { WindowsSession.Notify(8); Assert.True(DestroyWindow(window)); }
+    }
+
+    [Fact]
+    public void Failed_window_attachment_releases_the_fallback_timer_on_dispose()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var signals = new SessionSignals(0, () => { }, () => { }, _ => { });
+        var field = typeof(SessionSignals).GetField("_sessionFallback", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        var timer = Assert.IsType<System.Threading.Timer>(field.GetValue(signals));
+        try
+        {
+            signals.Dispose();
+            signals.Dispose();
+            Assert.False(timer.Change(Timeout.Infinite, Timeout.Infinite));
+        }
+        finally { signals.Dispose(); timer.Dispose(); }
+    }
+
     [Fact]
     public void Native_desktop_probe_is_read_only_and_returns_a_valid_current_identity()
     {
@@ -59,4 +101,13 @@ public sealed class WindowsSessionTests
         }
         finally { if (Directory.Exists(path)) Directory.Delete(path); }
     }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern nint CreateWindowExW(uint exStyle, string className, string title, uint style,
+        int x, int y, int width, int height, nint parent, nint menu, nint instance, nint param);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern nint SendMessageW(nint window, uint message, nuint wParam, nint lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyWindow(nint window);
 }

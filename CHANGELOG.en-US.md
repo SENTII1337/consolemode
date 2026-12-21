@@ -4,6 +4,7 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Closing a window also stops session polling when Windows session notifications could not be attached.
 - Controller mouse ownership now uses the pointer's radial dead zone and each scroll axis's dead zone, so small diagonal movement responds and right-stick drift cannot claim control prematurely.
 - Windows sessions isolate launcher processes, local commands and portable user data. Locking or switching accounts pauses controller shortcuts and mouse input.
 - Mouse gestures use one controller and report input rejected by Windows. Returning from a menu requires releasing the controls.

@@ -1674,6 +1674,7 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 ### Pausa do mouse pelo controle
 
+- [ ] Com o controle em repouso, inclinar levemente o analógico esquerdo na diagonal até o cursor começar a se mover. Confirmar que o controle assume o mouse mesmo com cada eixo abaixo de 0,18. Repetir com desvio do analógico direito abaixo de 0,3 em cada eixo, inclusive na diagonal. Esse desvio não deve assumir o mouse de outro controle.
 - [ ] Ativar o mouse pelo controle. Arrastar uma janela e abrir o menu sem soltar o botão. Confirmar que o arraste termina e que o cursor fica parado ao navegar no menu.
 - [ ] Fechar o menu mantendo A ou X pressionado. Soltar sem clicar na janela do jogo. Confirmar que um novo toque funciona e que o cursor não salta.
 - [ ] Abrir e fechar o menu rapidamente, depois encerrar uma sessão com o menu aberto. Confirmar que nenhum botão fica pressionado e que o mouse funciona na próxima sessão.

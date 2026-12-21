@@ -4,6 +4,7 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- Fechar uma janela também encerra a consulta de sessão quando não foi possível registrar os avisos do Windows.
 - A seleção do controle para o mouse usa a zona morta radial do cursor e a zona morta de cada eixo de rolagem. Movimentos diagonais leves respondem e o desvio do analógico direito não assume o controle antes da hora.
 - As sessões Windows separam processos, comandos locais e dados portáteis por usuário. Bloquear ou trocar de conta pausa os atalhos e o mouse pelo controle.
 - O cursor usa um único controle por gesto e informa quando o Windows recusa a entrada. O retorno do menu exige soltar os botões.

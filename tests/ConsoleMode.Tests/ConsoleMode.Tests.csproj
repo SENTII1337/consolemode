@@ -133,6 +133,7 @@
     <Compile Include="../../src/ConsoleMode/Services/ProcessCatalog.cs" Link="ProcessCatalog.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SessionIdentity.cs" Link="SessionIdentity.cs" />
     <Compile Include="../../src/ConsoleMode/Native/WindowsSession.cs" Link="WindowsSession.cs" />
+    <Compile Include="../../src/ConsoleMode/Native/SessionSignals.cs" Link="SessionSignals.cs" />
     <Compile Include="../../src/ConsoleMode/Native/PortableProfileDirectory.cs" Link="PortableProfileDirectory.cs" />
     <Compile Include="../../src/ConsoleMode/Services/LaunchRecipe.cs" Link="LaunchRecipe.cs" />
     <Compile Include="../../src/ConsoleMode/Services/LauncherPointerPolicy.cs" Link="LauncherPointerPolicy.cs" />

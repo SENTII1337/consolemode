@@ -1,10 +1,12 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using ConsoleMode.Services;
 
 namespace ConsoleMode.Native;
 
 /// <summary>Listen for device and power changes. Register the hotkey only during a session or recovery.
 /// No keyboard polling. A conflicting shortcut remains with its original owner.</summary>
+[SupportedOSPlatform("windows")]
 internal sealed class SessionSignals : IDisposable
 {
     private const int RestoreId = 0x434d;
@@ -74,10 +76,11 @@ internal sealed class SessionSignals : IDisposable
 
     public void Dispose()
     {
+        _sessionFallback?.Dispose();
+        _sessionFallback = null;
         if (!_attached) return;
         _attached = false;
         if (_sessionNotifications) WTSUnRegisterSessionNotification(_window);
-        _sessionFallback?.Dispose();
         if (ShortcutRegistered) UnregisterHotKey(_window, RestoreId);
         ShortcutRegistered = false;
         RemoveWindowSubclass(_window, _callback, RestoreId);

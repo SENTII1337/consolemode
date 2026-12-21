@@ -174,3 +174,16 @@ Skille consolemode-dev, consolemode-build i consolemode-audit zostały przeczyta
 - Diagnostyka pada jest tymczasowym programem w katalogu weryfikacji i tylko odczytuje HID. Nie wysyła wejścia. Nie uruchomiono eksperymentu `--lab --run`.
 
 Pozostają rzeczywista próba interfejsu w izolowanej kompilacji, ponowna kompilacja i kontrola paczek po poprawce. Testy USB w toku nie potwierdzają Xbox, Bluetooth, Steam/GOG ani logowania.
+
+### Etap QA 2 — zakończony, interfejs i odczyt fizycznego pada
+
+- Izolowana kompilacja rzeczywistego WinUI przeszła 156 sprawdzeń. We wszystkich siedmiu językach wyszukiwarka jest nad kategoriami, osiem kategorii ma poprawny fokus i zgodność z panelem, a wyszukiwanie obejmuje nowe ustawienia gry bez indeksowania argumentów.
+- Zweryfikowano dwukierunkowe powiązanie folderu roboczego po utracie fokusu, polecenie przełącznika kursora oraz zapis i ponowny odczyt syntetycznej recepty z dysku.
+- Pierwsza próba automatu odczytywała TextBox przed utratą fokusu. Poprawiono automat zgodnie z domyślną semantyką powiązania. Nie stwierdzono z tego powodu błędu produktu.
+- Użytkownik wykonał ruchy obiema gałkami i próby ✕, ○, □, △, L1 oraz R1. DualSense USB dał 29980 poprawnych raportów 0x01, deskryptor 64 bajty, bez błędów dekodowania. Bluetooth dał 75035 poprawnych raportów 0x31, deskryptor 78 bajtów, bez błędów dekodowania. Wszystkie cztery osie osiągnęły 0 i 255, wskazane przyciski zostały odczytane. Są też próbki neutralne. Nie zapisywano identyfikatorów urządzeń.
+- Logi fizycznego odczytu są w `controller-usb-actions.log` i `controller-bluetooth-actions.log` w katalogu weryfikacji. Wynik dotyczy konkretnego DualSense użytkownika, nie wszystkich padów.
+- Odtworzono dodatkowy błąd `SessionSignals.Dispose`. Nieudane podpięcie do okna pozostawiało timer awaryjny po Dispose. Timer jest teraz zwalniany niezależnie od wyniku podpięcia. Test potwierdzał błąd przed poprawką i przeszedł po niej.
+- Dodano test natywnego okna ukrytego. Syntetyczne komunikaty WTS kierowane wyłącznie do tego okna są ograniczane do bieżącej sesji i przestają działać po Dispose. Nie blokowano faktycznego konta ani nie przełączano użytkownika.
+- Po obu poprawkach pełne zestawy Release i Debug mają po 2081 zdanych testów, zero niepowodzeń i pominięć. Logi i TRX mają nazwy `release-final` i `debug-final`.
+
+Trwa końcowa próba rzeczywistego kursora w osobnym oknie oraz przebudowa paczek z poprawionym sprzątaniem timera. Pierwsze trzy paczki testowe z commitu `daaeed6` przeszły kontrolę integralności ZIP i porównanie 466 plików instalatora z paczką przenośną. Docelowe sumy trzeba ustalić po ponownej kompilacji.
