@@ -34,6 +34,10 @@ jobs:
         shell: pwsh
         run: dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj -c Release --nologo
 
+      - name: Build the sign-in input experiment
+        shell: pwsh
+        run: dotnet build tools/ConsoleMode.SignInProbe/ConsoleMode.SignInProbe.csproj -c Release --nologo
+
       - name: Build the app
         shell: pwsh
         # Same platform and packaging flags as build/Publish-ConsoleMode.ps1, without publishing.
