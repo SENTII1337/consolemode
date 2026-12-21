@@ -4,7 +4,7 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
-- Controller ownership and sign-in input reuse warmed samples without per-poll allocations. Repeated Steam shortcut lookups reuse parsed metadata, including a missing entry, while unavailable game executables are still retried.
+- Controller ownership and sign-in input reuse warmed samples without per-poll allocations. Repeated Steam shortcut lookups reuse parsed metadata, including a missing entry, while unavailable game executables are still retried. (#3)
 
 ## [1.7.5-beta.1]
 

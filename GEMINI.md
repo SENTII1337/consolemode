@@ -2,7 +2,7 @@
 
 Kontynuuj implementację i testy od zapisanego checkpointu. Nie rozpoczynaj planowania od nowa i nie traktuj kompilacji jako dowodu działania sprzętu.
 
-Najnowszy etap: refaktoryzacja na `perf/controller-polling-refactor`, baza `a01f910`. Usunięto alokacje w wyborze pada i projekcji logowania, dodano cache odczytu VDF z zachowaniem ponawiania dostępności EXE. Testy: **2164 Debug i 2164 Release**, WinUI i trzy kompilacje narzędzi bez ostrzeżeń/błędów. Pomiary funkcji i pełny stan są na początku HANDOFF.md oraz w docs/PERFORMANCE.md. Nowa refaktoryzacja nie została opublikowana jako wydanie i nie aktualizuje hostowej instalacji.
+Najnowszy etap: refaktoryzacja na `perf/controller-polling-refactor`, baza `a01f910`, kod w `35c3ea1`, roboczy [PR #3](https://github.com/SENTII1337/consolemode/pull/3) do gałęzi beta. Usunięto alokacje w wyborze pada i projekcji logowania, dodano cache odczytu VDF z zachowaniem ponawiania dostępności EXE. Testy: **2164 Debug i 2164 Release**, WinUI i trzy kompilacje narzędzi bez ostrzeżeń/błędów. Pomiary funkcji i pełny stan są na początku HANDOFF.md oraz w docs/PERFORMANCE.md. Nowa refaktoryzacja nie została opublikowana jako wydanie i nie aktualizuje hostowej instalacji.
 
 Aktualizacja: **pre-release 1.7.5-beta.1 został opublikowany i zweryfikowany**: https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1 . Tag wskazuje `3ae9b64a556221b2f7775cbc5801560b0fd632c0`; komplet czterech załączników i SHA-256 sprawdzono po pobraniu. Gałąź wydania to `release/1.7.5-beta.1`; stan i dowody są na początku HANDOFF.md. Nie publikuj tego tagu ponownie, nie instaluj modułu logowania na hoście i nie wznawiaj zakończonych prób ręcznych bez nowego zlecenia.
 

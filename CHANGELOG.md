@@ -4,7 +4,7 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
-- A seleção do controle e a entrada pelo controle reutilizam amostras preparadas sem alocações a cada consulta. As buscas repetidas de atalhos Steam reutilizam os dados analisados, inclusive quando não há entrada, e continuam verificando executáveis indisponíveis.
+- A seleção do controle e a entrada pelo controle reutilizam amostras preparadas sem alocações a cada consulta. As buscas repetidas de atalhos Steam reutilizam os dados analisados, inclusive quando não há entrada, e continuam verificando executáveis indisponíveis. (#3)
 
 ## [1.7.5-beta.1]
 

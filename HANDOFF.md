@@ -11,7 +11,8 @@
 - `ControllerPointerOwner` używa indeksów zamiast enumeratorów interfejsu. `ControllerAccessGesture` ponownie wykorzystuje bufor projekcji zamiast LINQ/ToArray i przechwytującego First. Zachowano wybór źródła, kolejność i neutralny start.
 - `SteamShortcutLookup` pamięta wynik odczytu niezmiennej kopii VDF i identyfikatora, także brak wpisu. Native reader czyści go po zmianie pliku. Rozwiązywanie ścieżki EXE pozostaje oddzielne i ponawiane po braku pliku; test potwierdza wykrycie EXE utworzonego później.
 - Izolowane procesy Release z identycznym wejściem: po trzy procesy przed/po, siedem prób na scenariusz, runtime .NET 8.0.34, TieredCompilation=0. Wyniki w `artifacts/perf-polling/summary.json`: wybór pada 80 → 0 B/odczyt; logowanie z dwoma padami 528 → 0 B; ponowne odczytanie brakującego wpisu w syntetycznym VDF z 20 skrótami 110272 → 0 B. Kontrola 20000 ramek ma identyczny digest `E8414C0CB7CF1402` we wszystkich sześciu procesach. To pomiar wybranych funkcji, bez HID/Win32, interfejsu i pomiaru FPS.
-- Pozostają końcowy zapis zmian i przegląd. Zmiany dotyczą tylko kodu; nie instalować nowych modułów, nie podmieniać hostowej kopii i nie publikować kolejnego wydania w ramach tej refaktoryzacji.
+- Kod i dokumentację zapisano w `35c3ea1` i wypchnięto na `perf/controller-polling-refactor`. Utworzono roboczy [PR #3](https://github.com/SENTII1337/consolemode/pull/3) do `release/1.7.5-beta.1`, aby przegląd obejmował tylko tę refaktoryzację. Przed wysłaniem pełne 2164 testy Release przeszły ponownie (`artifacts/perf-polling/pre-push-tests.log`).
+- Etap implementacji i lokalnej weryfikacji zakończony. Pozostają przegląd PR i przyszłe próby sprzętowe z checklisty. Nie instalować nowych modułów, nie podmieniać hostowej kopii i nie publikować kolejnego wydania w ramach tej refaktoryzacji.
 
 ## Opublikowano 1.7.5-beta.1 — 21.12.2026
 
