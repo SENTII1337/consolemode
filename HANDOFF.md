@@ -1,13 +1,13 @@
 # Console Mode — przekazanie prac
 
-Ostatnia aktualizacja została wykonana 21 grudnia 2026 r. po lokalnej weryfikacji kodu etapów 1 i 2 oraz przygotowaniu eksperymentu logowania. Dokument należy aktualizować po ukończeniu każdego etapu i po istotnej zmianie wyników.
+Ostatnia aktualizacja została wykonana 21 grudnia 2026 r. po rozszerzonej weryfikacji kodu, interfejsu, paczek i rzeczywistego DualSense przez USB oraz Bluetooth. Dokument należy aktualizować po ukończeniu każdego etapu i po istotnej zmianie wyników.
 
 ## Najważniejszy stan
 
-- Etapy izolacji sesji i uruchamiania gier mają lokalną implementację oraz testy automatyczne. Próby na dwóch kontach, padach i rzeczywistych grach pozostają do wykonania.
-- Pełny zestaw ma 2075 zdanych testów, zero błędów i zero pominiętych. Kompilacja WinUI Release x64 zakończyła się bez błędów i ostrzeżeń.
+- Etapy izolacji sesji i uruchamiania gier mają lokalną implementację oraz testy automatyczne. DualSense przeszedł odczyt USB i Bluetooth, a przez Bluetooth także rzeczywisty kursor, przewijanie i kliknięcia. Próby na dwóch kontach, Xbox i rzeczywistych grach pozostają do wykonania.
+- Pełne zestawy Debug i Release mają po 2081 zdanych testów, zero błędów i zero pominiętych. Kompilacja WinUI Release x64 zakończyła się bez błędów i ostrzeżeń. Interfejs przeszedł 156 sprawdzeń w siedmiu językach oraz próbę zapisu recepty gry.
 - Osobny prototyp wejścia do logowania kompiluje się w wersji zwykłej i z manifestem UIAccess. Uruchomiono tylko odczyt stanu bieżącego pulpitu.
-- Logowanie przed pulpitem, istniejący PIN i bezprzewodowe pady nie zostały potwierdzone. Nie zainstalowano składnika logowania ani nie zmieniono zaufania certyfikatów.
+- Logowanie przed pulpitem i istniejący PIN nie zostały potwierdzone. Próba Bluetooth dotyczy aktywnego pulpitu Windows. Nie zainstalowano składnika logowania ani nie zmieniono zaufania certyfikatów.
 - Zmiany pozostają lokalne. Nie opublikowano nowego wydania i nie aktualizowano działającej instalacji.
 - Najnowsza dodatkowa prośba użytkownika wymaga utrzymywania tego pliku po każdym ukończonym etapie.
 
@@ -122,7 +122,7 @@ Przydatne źródła są następujące.
 
 ## Wyniki i artefakty
 
-- Pełny zestaw Release ma 2075 zdanych testów. Stan odnosi się do bieżącego kodu po zmianach sesji i launcherów.
+- Pełne zestawy Debug i Release mają po 2081 zdanych testów. Wynik obejmuje dodatkowe poprawki stref martwych i sprzątania timera z etapów QA opisanych poniżej.
 - Kompilacja WinUI Release x64 ma zero błędów i zero ostrzeżeń.
 - Audyt opcji nie zgłosił problemów w swoim zakresie. Sprawdził siedem katalogów po 675 kluczy.
 - Usunięto ostrzeżenia CA1416 dla importera skrótów przez oznaczenie platformy Windows.
@@ -156,7 +156,7 @@ Skille consolemode-dev, consolemode-build i consolemode-audit zostały przeczyta
 
 ## Pozostałe zadania
 
-1. Przeprowadzić checklistę fizycznych ekranów, dwóch kont, padów, Steam i gier. Nie oznaczać jej jako wykonanej na podstawie kompilacji.
+1. Uzupełnić checklistę fizycznych ekranów, dwóch kont, Xbox, dwóch padów, Steam i gier. Odczyt DualSense USB/Bluetooth oraz kursor Bluetooth przeszły próby opisane poniżej. Nie oznaczać reszty jako wykonanej na podstawie kompilacji.
 2. Przygotować odtwarzalne środowisko oraz podpisane wdrożenie lab modułu AT. Potwierdzić hasło i istniejący PIN na natywnym ekranie Windows.
 3. Jeżeli badanie logowania napotka ograniczenia, przedstawić wyniki użytkownikowi przed zmianą zatwierdzonego zakresu.
 4. Nadal aktualizować HANDOFF.md po każdym ukończonym etapie. Nową publikację, numer wydania i instalację traktować zgodnie z osobnym zleceniem.
@@ -187,3 +187,25 @@ Pozostają rzeczywista próba interfejsu w izolowanej kompilacji, ponowna kompil
 - Po obu poprawkach pełne zestawy Release i Debug mają po 2081 zdanych testów, zero niepowodzeń i pominięć. Logi i TRX mają nazwy `release-final` i `debug-final`.
 
 Trwa końcowa próba rzeczywistego kursora w osobnym oknie oraz przebudowa paczek z poprawionym sprzątaniem timera. Pierwsze trzy paczki testowe z commitu `daaeed6` przeszły kontrolę integralności ZIP i porównanie 466 plików instalatora z paczką przenośną. Docelowe sumy trzeba ustalić po ponownej kompilacji.
+
+### Etap QA 3 — zakończony, rzeczywisty kursor i końcowe paczki
+
+- Końcowy kod produktu jest w commitach `daaeed6` i `c289d56`. Pierwszy dopasowuje strefy martwe, drugi sprząta timer i dodaje natywne regresje WTS. Nie zmieniano wersji publicznej.
+- Powtórzono 156 sprawdzeń WinUI oraz zapis i ponowny odczyt recepty na aktualnym kodzie. Tymczasowa aplikacja testowa pomija normalny start, protokół, mutex, tray i odzyskiwanie sesji. Używa wyłącznie profilu pod katalogiem Temp. Ostrzeżenia CS0649 w jej kompilacji dotyczą pól normalnego startu, pominiętego przez ten automat. Kompilacja niezmodyfikowanej aplikacji ma zero ostrzeżeń i błędów.
+- Fizyczny test produkcyjnego `ControllerMouse` przez Bluetooth zakończył się trzema kliknięciami, 853 zdarzeniami ruchu i 271 zdarzeniami przewijania. Windows nie odrzucił żadnego wejścia. Produkcyjny czytnik Sony miał jedno poprawnie dekodowane źródło.
+- Użytkownik potwierdził ruch wstecz od górnego brzegu oraz widoczne przewijanie prawą gałką. Pierwsze okno testowe samo blokowało powrót spoza swojego obszaru i nie wizualizowało przewijania. Poprawiono wyłącznie automat testowy, dodając ograniczenie kursora do okna na czas próby i widoczną przewijaną listę. Nie przypisywać tej usterki okna testowego kodowi produktu.
+- Po zakończeniu okno testowe i jego proces zostały zamknięte. Natywny odczyt potwierdził przywrócenie granic kursora do całego pulpitu. Nie odnotowano nieobsłużonych wyjątków w izolowanej aplikacji.
+- Zbudowano lokalne paczki x64 `1.7.4-test.1` z commitu `c289d56`. Zweryfikowano manifesty obu układów WinUI, architekturę AMD64, wersję plików, integralność ZIP i identyczność wszystkich 466 plików ZIP z publikacją oraz instalatorem. Instalator dodaje tylko znacznik instalacji.
+- Sprawdzono siedem języków instalatora, instalację bez żądania uprawnień administratora oraz domyślnie odznaczone zadania opcjonalne. Instalatora nie uruchamiano. To kontrola zawartości paczki, nie próba instalacji ani aktualizacji istniejącej kopii.
+- Wszystkie siedem osadzonych katalogów ma po 675 kluczy i jest identycznych ze źródłami. Osadzony `rtss-cli.exe` ma oczekiwany SHA-256. Audyt opcji zgłosił zero problemów. Sprawdzono 230 odsyłaczy względnych w 31 dokumentach bez brakujących plików. Żaden z siedmiu README nie zawiera wzmianki o RDR2.
+- Ponownie opublikowano do lokalnego katalogu wariant prototypu logowania z manifestem `uiAccess=true`, `asInvoker`. Ma status `NotSigned`. Nie uruchomiono go w trybie wysyłania wejścia i nie włączano go na pulpicie logowania.
+
+Kompaktowe dowody są w `artifacts/verification-session-controller`, w tym `ui-final.log`, `release-final.log`, `debug-final.log`, `build-final.log`, `package-verification-final.json`, `resources.log`, `docs-links.json` oraz logi prób USB i Bluetooth. Pełne TRX i pomocnicze automaty są w `C:/Users/z/AppData/Local/Temp/ConsoleMode-Verify-846345ad`. Paczki testowe są w podkatalogu `repo/dist` tego katalogu. Plik JSON zawiera pełne sumy SHA-256 wszystkich trzech paczek. Nie nadpisano głównego `dist` ani zainstalowanej aplikacji i nie publikowano na GitHubie.
+
+### Zakres nadal niezweryfikowany sprzętowo
+
+1. Rzeczywiste blokowanie, wylogowanie i przełączanie dwóch kont, zimny start, hasło i istniejący PIN na natywnym ekranie Windows. Prototyp wymaga izolowanego środowiska, podpisu i rejestracji AT. Nie ma gotowej VM ani podpisanego modułu do takiej próby.
+2. Pad Xbox przewodowo i bezprzewodowo, adapter Xbox oraz jednoczesne dwa pady i rozłączanie w trakcie przeciągania. Dostępny fizyczny pad był DualSense.
+3. Rzeczywista gra i nakładka Steam Input, Galaxy, Cyberpunk i Wiedźmin, w tym mody, synchronizacja chmury i wybór renderera. W rejestrze GOG tego komputera nie wykryto dwóch wskazanych gier. Nie wnioskować z tego o wszystkich możliwych instalacjach.
+4. Fizyczne przełączanie topologii ekranów, HDR, VRR, dźwięku, wybudzanie PC padem, TV oraz ustawienia RTSS. Testy logiki i atrapy nie zastępują tych prób.
+5. Faktyczna instalacja, aktualizacja oraz testy x86 i ARM64. W tej weryfikacji zbudowano i sprawdzono paczki x64.
