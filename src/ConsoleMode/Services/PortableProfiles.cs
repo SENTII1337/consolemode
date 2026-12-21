@@ -33,7 +33,9 @@ internal static class PortableProfiles
         // Never import another Windows user's profile or turn an imported journal into our recovery.
         string[] names = ["config.json", "library-history.json", "backup_monitores.cfg",
             "backup_monitores_meta.json", "backup_audio.txt", "backup_rtss_fps.json",
-            "session.json", "power-plan.json", "rdr2_video_backup.json", "monitor_modes_cache.json"];
+            "session.json", "power-plan.json", "rdr2_video_backup.json", "monitor_modes_cache.json",
+            "hdr_backup.json", "vrr_backup.json", "focus_mode_backup.json", "display-trial.json",
+            "cursor-hidden", "adbkey.pem"];
         foreach (var name in names)
         {
             var source = Path.Combine(root, name);

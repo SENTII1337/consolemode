@@ -4,6 +4,33 @@ namespace ConsoleMode.Tests;
 
 public sealed class PortableProfileTests
 {
+    [Theory]
+    [InlineData("hdr_backup.json")]
+    [InlineData("vrr_backup.json")]
+    [InlineData("focus_mode_backup.json")]
+    [InlineData("display-trial.json")]
+    [InlineData("cursor-hidden")]
+    [InlineData("adbkey.pem")]
+    public void Migration_keeps_owned_recovery_and_pairing_files(string name)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ConsoleMode-migrate-state-" + Guid.NewGuid().ToString("N"));
+        var target = PortableProfiles.DirectoryFor(root, "S-1-5-21-1");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var source = Path.Combine(root, name);
+            File.WriteAllText(source, "synthetic recovery or pairing data");
+            PortableProfiles.Migrate(root, target, _ => true);
+            Assert.True(File.Exists(Path.Combine(target, name)));
+            Assert.Equal(File.ReadAllText(source), File.ReadAllText(Path.Combine(target, name)));
+            File.Delete(Path.Combine(target, name));
+            PortableProfiles.Migrate(root, target, _ => true);
+            Assert.False(File.Exists(Path.Combine(target, name)));
+            Assert.True(File.Exists(source));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     [Fact]
     public void Shared_portable_has_distinct_user_profiles_and_preserves_legacy_files()
     {

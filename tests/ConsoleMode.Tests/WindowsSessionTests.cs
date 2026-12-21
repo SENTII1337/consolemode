@@ -1,11 +1,42 @@
 using System.Security.AccessControl;
 using System.Runtime.InteropServices;
 using ConsoleMode.Native;
+using ConsoleMode.Services;
 
 namespace ConsoleMode.Tests;
 
 public sealed class WindowsSessionTests
 {
+    [Fact]
+    public void Migrated_pairing_file_keeps_the_private_destination_permissions()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var root = Path.Combine(Path.GetTempPath(), "ConsoleMode-migrate-private-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var user = new System.Security.Principal.SecurityIdentifier(WindowsSession.UserSid);
+            var users = new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.BuiltinUsersSid, null);
+            var source = Path.Combine(root, "adbkey.pem");
+            File.WriteAllText(source, "synthetic pairing placeholder");
+            var security = new FileSecurity();
+            security.SetOwner(user);
+            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            security.AddAccessRule(new FileSystemAccessRule(user, FileSystemRights.FullControl, AccessControlType.Allow));
+            security.AddAccessRule(new FileSystemAccessRule(users, FileSystemRights.Read, AccessControlType.Allow));
+            new FileInfo(source).SetAccessControl(security);
+            var target = PortableProfiles.DirectoryFor(root, WindowsSession.UserSid);
+            PortableProfileDirectory.Ensure(target, WindowsSession.UserSid);
+            PortableProfiles.Migrate(root, target, _ => true);
+            var copy = new FileInfo(Path.Combine(target, "adbkey.pem"));
+            Assert.Equal("synthetic pairing placeholder", File.ReadAllText(copy.FullName));
+            var rules = copy.GetAccessControl().GetAccessRules(true, true, typeof(System.Security.Principal.SecurityIdentifier));
+            foreach (FileSystemAccessRule rule in rules)
+                Assert.False(rule.IdentityReference.Value == users.Value && rule.AccessControlType == AccessControlType.Allow);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     [Fact]
     public void Window_notifications_ignore_other_sessions_and_stop_after_disposal()
     {

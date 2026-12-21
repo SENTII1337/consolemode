@@ -89,7 +89,6 @@ public static class AppPaths
         ExeDir = ResolveExeDir();
         Package = AppPackaging.Detect(ExeDir);
         DataDir = ResolveDataDir(ExeDir, Package);
-        ToolsDir = Path.Combine(DataDir, "tools");
         if (IsInstalled) Directory.CreateDirectory(DataDir);
         else
         {
@@ -98,6 +97,7 @@ public static class AppPaths
                 path => Native.PortableProfileDirectory.Ensure(path, Native.WindowsSession.UserSid));
             PortableProfiles.Migrate(Path.Combine(ExeDir, "ConsoleMode_Data"), DataDir, OwnedPortableFile);
         }
+        ToolsDir = Path.Combine(DataDir, "tools");
         RtssCliPath = EmbeddedFiles.ResolveRtssCli(ToolsDir, ExeDir);
 
         ConfigPath = Path.Combine(DataDir, "config.json");
