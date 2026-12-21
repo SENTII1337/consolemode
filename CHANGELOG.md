@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- As abas principais são Início, Sessão e Sistema. Abra os jogos pelo iniciador escolhido. As antigas opções de página inicial agora levam ao Início. Gerencie o histórico de partidas e edite ou exclua perfis em Sistema → Ao entrar no modo console. Perfis, histórico, favoritos e atalhos já salvos são preservados.
+- O teclado na tela da busca nos ajustes agora substitui o texto selecionado e apaga o caractere anterior ao cursor, inclusive acentos combinados e emojis.
 - A seleção do controle e a entrada pelo controle reutilizam amostras preparadas sem alocações a cada consulta. As buscas repetidas de atalhos Steam reutilizam os dados analisados, inclusive quando não há entrada, e continuam verificando executáveis indisponíveis. (#3)
 
 ## [1.7.5-beta.1]

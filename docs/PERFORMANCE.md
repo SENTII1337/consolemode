@@ -529,6 +529,8 @@ do not measure physical TV switching, frame time or FPS.
 
 ## Controller library and session menu, 2026-12-16
 
+> Historical measurements. The December 21 navigation change retired the game grid and its artwork cache. To check the current interface, use the three main tabs, settings search, profile editor and history in [the test checklist](TESTING.md).
+
 The comparisons below are local Windows measurements. Builds used SDK 8.0.428,
 Release x64 and self-contained WinUI 3. Windows 11 Pro build 26300 ran on an
 i9-11900K with 16 logical processors, RTX 3060 and UHD 750. The initial layout

@@ -43,8 +43,9 @@ La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamen
 
 ## Jugar con mando
 
-- Abre **Biblioteca** entre **Inicio** y **Sesión**. Explora los juegos instalados de Steam, añade un EXE local o importa un acceso directo `.url` de Steam o Playnite. Pulsa **X / □** o **Ctrl+F** para buscar juegos y ajustes. Marca favoritos con **☰ / Options**.
-- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. Las ventanas están en el menú completo. Usa el engranaje de la ficha de la biblioteca para editar el perfil del juego.
+- Cambia entre **Inicio**, **Sesión** y **Sistema** con **LB / RB** o **L1 / R1**. Inicia el juego desde el lanzador elegido. En **Sistema**, pulsa **X / □** o **Ctrl+F** para buscar ajustes.
+- Edita o elimina los perfiles guardados en **Sistema → Al entrar en modo consola → Perfiles por juego**. Para activar o consultar el historial local, abre **Sistema → Al entrar en modo consola → Historial de juego**.
+- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. El menú completo permite cambiar de ventana.
 - Los ajustes rápidos comprueban si hay modos de pantalla y salidas de audio disponibles. Abre cada opción para ver la lista actual. Si desconectas la TV o los auriculares, revisa el dispositivo seleccionado antes de confirmar.
 - Las indicaciones de los botones se adaptan al cambiar entre Xbox y PlayStation. La descripción de la batería sigue el idioma que elijas.
 - Pulsa **Guardar** para confirmar un límite de FPS personalizado. **Sin límite** en el perfil del juego suspende el límite de RTSS hasta que cierres el juego.

@@ -1,5 +1,12 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## 21.12.2026 — nawigacja i ustawienia gier
+
+- [x] Pozostawić Start, Sesję i System. Wycofać kartę Biblioteka, kafelki gier i wybór strony początkowej. Zachować zapisane dane i uruchamianie gier przez launchery.
+- [x] Udostępnić historię oraz edycję i usuwanie profili w System → Przy wchodzeniu w tryb konsoli. Uwzględnić oba ustawienia w wyszukiwaniu.
+- [x] Poprawić zastępowanie zaznaczenia i cofanie tekstu w klawiaturze ekranowej wyszukiwarki. Sprawdzić tłumaczenia i zachowanie w izolowanej kopii WinUI.
+- [ ] Przy następnych próbach ręcznych sprawdzić fokus pada po zamknięciu okien oraz układ na TV przy różnych skalach. Lista w [docs/TESTING.md](docs/TESTING.md).
+
 ## Refaktoryzacja po 1.7.5-beta.1
 
 - [x] Usunąć alokacje z wyboru pada i próbkowania logowania oraz powtarzane parsowanie niezmienionego VDF. Pomiary wybranych funkcji, regresje i ograniczenia są w [PERFORMANCE.md](docs/PERFORMANCE.md).
@@ -100,6 +107,8 @@ pozostaje 1.7.3. Testy wykonano na lokalnej kompilacji przed wydaniem.
   odczyt po UAC oraz rzeczywiste wybudzenie komputera.
 
 ## 16.12.2026 — audyt i plan sesji sterowanych padem
+
+> Zapis historyczny. Od 21.12.2026 widok gier i import skrótów z Biblioteki są wycofane. Aktualny zakres opisano na początku tego pliku.
 
 Punkt odniesienia to czysty lokalny fork SENTII1337/consolemode, commit
 `84a2f3f`, gałąź robocza `feat/controller-library-and-safe-sessions`.

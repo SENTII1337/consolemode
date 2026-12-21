@@ -43,8 +43,9 @@ App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl
 
 ## Mit dem Controller spielen
 
-- Öffne die **Bibliothek** zwischen **Startseite** und **Sitzung**. Dort findest du installierte Steam-Spiele und kannst lokale EXE-Dateien oder `.url`-Verknüpfungen von Steam und Playnite hinzufügen. Mit **X / □** oder **Strg+F** suchst du Spiele und Einstellungen. Mit **☰ / Options** markierst du Favoriten.
-- **LB / RB**, **L1 / R1** oder **F2** wechseln zwischen Schnelleinstellungen und vollständigem Sitzungsmenü. Die Fenster findest du im vollständigen Menü. Über das Zahnrad der Bibliothekskachel bearbeitest du das Spielprofil.
+- Wechsle mit **LB / RB** oder **L1 / R1** zwischen **Startseite**, **Sitzung** und **System**. Starte dein Spiel im gewählten Launcher. Drücke unter **System** **X / □** oder **Strg+F**, um Einstellungen zu suchen.
+- Unter **System → Beim Starten des Konsolenmodus → Profile pro Spiel** kannst du gespeicherte Profile bearbeiten oder löschen. Unter **System → Beim Starten des Konsolenmodus → Spielverlauf** kannst du den lokalen Verlauf aktivieren oder ansehen.
+- **LB / RB**, **L1 / R1** oder **F2** wechseln zwischen Schnelleinstellungen und vollständigem Sitzungsmenü. Im vollständigen Menü kannst du zwischen Fenstern wechseln.
 - Die Schnelleinstellungen prüfen, ob Anzeigemodi und Audioausgänge verfügbar sind. Die aktuelle Liste erscheint beim Öffnen der jeweiligen Option. Prüfe nach dem Trennen eines Fernsehers oder Headsets vor dem Bestätigen, welches Gerät ausgewählt ist.
 - Bei einem Wechsel zwischen Xbox und PlayStation passen sich die Tastenhinweise an. Die Beschreibung des Akkustands folgt der gewählten Sprache.
 - Bestätige ein eigenes FPS-Limit mit **Speichern**. **Keine Begrenzung** im Spielprofil setzt das RTSS-Limit bis zum Spielende aus.

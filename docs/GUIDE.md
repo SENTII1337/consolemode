@@ -23,26 +23,23 @@ If Windows reported no displays while the PC was locked, bring Console Mode to t
 - In the full-screen Console Mode menu you can edit shortcuts and change the language. Return to the desktop before changing display roles or testing the TV.
 - Samsung and Android TV keep separate Wake-on-LAN addresses. If you have already set up Android TV, leave Samsung control unchecked in the wizard to keep using Android TV.
 
-## From the library to a running game
+## Launchers and settings
 
-Under **System → App → Opening page**, choose **Home**, **Library** or **Only favorites**. Setup and recovery take priority. Your direct launcher, tray startup and controller shortcuts keep their existing actions.
+Console Mode opens on **Home**. Existing shortcuts and the default launcher keep their actions. A result in **Search settings** moves focus to the setting and leaves its value unchanged.
 
-To browse from the tray, set **Home button action** to **Open Console Mode menu** and use your Home shortcut. The separate **Session menu** shortcut opens the overlay. There, the shoulder buttons switch between quick and full settings.
+To open the main window from the tray, set **Home button action** to **Open Console Mode menu** and use your Home shortcut. The separate **Session menu** shortcut opens the overlay. There, the shoulder buttons switch between quick and full settings.
 
-1. Open **Library** with a shoulder button. The app reads local Steam manifests and displays six games at a time. It keeps up to 12 decoded covers in memory. Refresh after moving or removing a game. Missing artwork doesn't prevent launch.
-2. Use **Add game (.exe, .url)** for a trusted executable or a Steam or [Playnite shortcut](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). The importer reads the game ID from the shortcut. It ignores icons and rejects custom commands. Playnite handles the request and its game status remains unknown.
-3. Press **X / □** or **Ctrl+F** to search with the on-screen keyboard. In **System**, choosing a search result moves focus to the setting. Use the star or **☰ / Options** on a game to mark a favorite. Sort by name, recent activity or favorites.
-4. Choose a tile with **A / ✕**. The first launch can ask you to confirm the picture. For Steam, wait for the running state. An unconfirmed launch may still be starting. Use the tray or session menu to return if the launcher stops responding.
+Switch between **Home**, **Session** and **System** with **LB / RB** or **L1 / R1**. Launch a game from your chosen launcher. In **System**, press **X / □** or **Ctrl+F** to search settings.
 
 ### Game settings and local history
 
-Use the gear on a Steam game or local program. Choose **Use session default** for each field you want to leave to the session. **Reset** clears the draft. Save to apply it to future launches. Depending on the target, you can select resolution, refresh rate, HDR, an audio output and an RTSS limit. A launcher that starts a different executable may offer only arguments. Launch arguments apply when starting that title from the library. They replace the program's usual arguments and are stored as plain text. Keep passwords and tokens out of them. [Steam games must support launch arguments](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+While the game is running, choose **Game profile** in the session menu and save the current settings. To edit the saved profile, open **System → When entering console mode → Per-game profiles** and select it. You can change the resolution, refresh rate, HDR, audio output and FPS limit. Select **Use session default** to clear an override. Choose **Save** for future sessions or confirm deletion to return to the session defaults.
 
-Under **Library → Play history**, enable recording and save. Recording starts off. It keeps up to 100 finished sessions on this PC and counts only confirmed intervals. System CPU and GPU averages appear when available from the RTSS overlay. Disabling recording keeps earlier entries. Delete one entry or clear all to remove them. Steam's own history is separate.
+Under **System → When entering console mode → Play history**, enable recording and save. Recording starts off. It keeps up to 100 finished sessions on this PC and counts only confirmed intervals. System CPU and GPU averages appear when available from the RTSS overlay. Disabling recording keeps earlier entries. Delete one entry or clear all to remove them. Steam's own history is separate.
 
 ### Quick settings and recovery
 
-- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu for windows and the gear on a library tile to edit a game profile.
+- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu to switch windows.
 - In the controller test, press a button to identify the active device and review shortcut conflicts. Some devices report neither battery nor connection type. After reconnecting, release the buttons before using a shortcut.
 - Under **System → Optional extras**, **Session power plan** temporarily selects an existing Windows plan. This experimental option is off by default. A later manual choice of plan or RTSS limit takes priority during recovery.
 - Cancel preparation with **B / ○** or **Esc**. For an emergency return use **Ctrl+Alt+Shift+R**. If Windows has reserved the shortcut, choose **Restore setup** from the tray. Reconnect missing displays and retry there. Under **System → Shortcut, help, and data** choose **Save diagnostics as a text file** to save a report with up to 50 log lines. Known credentials and Windows profile names in paths are masked. Review the report before sharing. It stays local.
@@ -133,7 +130,7 @@ Changing the main display can make Windows reshuffle the desktop icons. **Put de
 
 **Wake the PC with the controller** checks the devices Windows exposes when you open controller settings. Select one device and approve the Windows prompt. The app reads the setting again. Test from sleep and check `powercfg /lastwake`. An empty result is inconclusive. This is separate from TV Wake-on-LAN, hibernation and power-on.
 
-**Per-game profiles** give each Steam game its own resolution, HDR, FPS limit and audio output. With the game running, open the session menu and pick **Game profile → Save the current settings for…**: whatever the game screen uses at that moment is saved. Next time that game starts during a session, Console Mode applies it, and when the game closes the screen goes back to how it was. The game is detected from Steam, whether it was opened from Big Picture, Playnite or the Xbox app. The saved profiles are listed in System → When entering console mode → **Per-game profiles**, where you can delete them.
+**Per-game profiles** give each Steam game its own resolution, HDR, FPS limit and audio output. With the game running, open the session menu and pick **Game profile → Save the current settings for…**: whatever the game screen uses at that moment is saved. Next time that game starts during a session, Console Mode applies it, and when the game closes the screen goes back to how it was. The game is detected from Steam, whether it was opened from Big Picture, Playnite or the Xbox app. The saved profiles are listed in System → When entering console mode → **Per-game profiles**, where you can edit them or confirm deletion.
 
 For a game outside Steam, add its `.exe` or launcher as a **Custom app**. For example, add Epic Games Launcher and set **Process to watch** to the game's executable name, such as `Game.exe`. Launch that tile, start the game and save its profile from the session menu. The process must be unambiguous and accessible to Windows. The profile follows the executable's full path, so games sharing an executable share a profile and moving a game requires saving it again. A detected Steam game takes precedence. Closing the watched game returns you to the native menu or PC even if the launcher stays open.
 

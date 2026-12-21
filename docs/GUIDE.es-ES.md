@@ -23,26 +23,23 @@ Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ve
 - En el menú de Console Mode a pantalla completa puedes editar los atajos y cambiar el idioma. Vuelve al escritorio antes de reasignar las pantallas o probar la TV.
 - Samsung y Android TV guardan direcciones de Wake-on-LAN distintas. Si ya usas Android TV, deja sin marcar el control de Samsung en el asistente para conservar tu configuración.
 
-## De la biblioteca a la partida
+## Abrir juegos y buscar ajustes
 
-Elige **Inicio**, **Biblioteca** o **Solo favoritos** en **Sistema → Aplicación → Página de inicio**. La configuración inicial y la recuperación tienen prioridad. El inicio directo, la bandeja y los atajos conservan su función.
+Console Mode se abre en **Inicio**. El lanzador predeterminado y los atajos mantienen sus funciones. Al elegir un resultado en **Buscar en ajustes**, el foco pasa al ajuste sin cambiar su valor.
 
-Para acceder a los juegos desde la bandeja, elige **Abrir menú de Console Mode** en **Acción del botón Home** y usa el atajo Home. El atajo **Menú de la sesión** abre la superposición. Allí los botones superiores alternan entre los ajustes rápidos y el menú completo.
+Para abrir la ventana principal desde la bandeja, elige **Abrir menú de Console Mode** en **Acción del botón Home** y usa el atajo Home. El atajo **Menú de la sesión** abre la superposición. Allí los botones superiores alternan entre los ajustes rápidos y el menú completo.
 
-1. Abre **Biblioteca** con un botón superior del mando. Se leen los manifiestos locales de Steam y se muestran seis juegos por página. Se conservan hasta 12 carátulas en memoria. Actualiza la lista si mueves o desinstalas juegos. Puedes jugar sin carátula.
-2. Usa **Añadir juego (.exe, .url)** para añadir un programa de confianza o un acceso directo de Steam o [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). Se extrae el identificador, se ignora el icono y se rechazan comandos adicionales. Tras enviar la solicitud a Playnite, el estado del juego se desconoce.
-3. Pulsa **X / □** o **Ctrl+F** para buscar con el teclado en pantalla. En **Sistema** el resultado lleva al ajuste. Usa la estrella o **☰ / Options** para marcar favoritos. Ordena por nombre, actividad reciente o favoritos.
-4. Elige un juego con **A / ✕** y confirma la imagen si se solicita. Steam puede tardar en confirmar el inicio. Si el lanzador deja de responder, vuelve desde el menú de sesión o la bandeja.
+Cambia entre **Inicio**, **Sesión** y **Sistema** con **LB / RB** o **L1 / R1**. Inicia el juego desde el lanzador elegido. En **Sistema**, pulsa **X / □** o **Ctrl+F** para buscar ajustes.
 
 ### Perfiles e historial local
 
-En el engranaje de una ficha de Steam o de un programa local, configura resolución, frecuencia, HDR, salida de audio y límite de RTSS según estén disponibles. **Usar el valor de la sesión** conserva el valor de la sesión para ese campo. **Restablecer** borra el borrador. Guarda para aplicar los cambios en futuros inicios. Si el lanzador abre otro proceso, puede que solo admita argumentos. Los argumentos sustituyen a los habituales al iniciar desde la biblioteca. Se guardan en texto sin cifrar, así que evita contraseñas y claves. [El juego de Steam debe admitirlos](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+Con el juego en marcha, selecciona **Perfil del juego** en el menú de la sesión y guarda los ajustes actuales. Abre **Sistema → Al entrar en modo consola → Perfiles por juego** y elige el perfil para editar la resolución, la frecuencia de actualización, el HDR, la salida de audio y el límite de FPS. Con **Usar el valor de la sesión** puedes restablecer un campo. Pulsa **Guardar** para el próximo inicio o confirma la eliminación del perfil para volver a los ajustes de la sesión.
 
-El registro está desactivado por defecto. Actívalo y guarda en **Biblioteca → Historial de juego**. El PC guarda hasta 100 sesiones terminadas. Solo se cuentan intervalos confirmados. Las medias de CPU y GPU del sistema aparecen cuando la superposición de RTSS aporta muestras. Al desactivarlo se conservan los datos. Borra una entrada o todas sin afectar al historial de Steam.
+El registro está desactivado por defecto. Actívalo y guarda en **Sistema → Al entrar en modo consola → Historial de juego**. El PC guarda hasta 100 sesiones terminadas. Solo se cuentan intervalos confirmados. Las medias de CPU y GPU del sistema aparecen cuando la superposición de RTSS aporta muestras. Al desactivarlo se conservan los datos. Borra una entrada o todas sin afectar al historial de Steam.
 
 ### Ajustes rápidos y recuperación
 
-- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. Las ventanas están en el menú completo. Usa el engranaje de la ficha de la biblioteca para editar el perfil del juego.
+- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. El menú completo permite cambiar de ventana.
 - En la prueba del mando, pulsa un botón para identificar el dispositivo activo y comprueba los conflictos entre atajos. La batería y la conexión pueden ser desconocidas. Tras reconectar, suelta los botones antes de usar un atajo.
 - En **Sistema → Extras opcionales**, **Plan de energía de la sesión** usa temporalmente un plan existente. Esta función experimental está desactivada por defecto. La restauración respeta cambios manuales posteriores del plan o del límite en RTSS.
 - Cancela la preparación con **B / ○** o **Esc**. Usa **Ctrl+Alt+Mayús+R** en caso de emergencia. Si el atajo está ocupado, elige **Restaurar pantallas** en la bandeja. Reconecta las pantallas y vuelve a intentarlo. En **Sistema → Acceso directo, ayuda y datos**, selecciona **Guardar diagnóstico en un archivo de texto**. El informe local incluye hasta 50 líneas de registro y oculta credenciales reconocidas y nombres de perfil en las rutas. Revísalo antes de compartirlo.
@@ -125,7 +122,7 @@ Cambiar la pantalla principal puede hacer que Windows reordene los iconos del es
 
 **Despertar el PC con el mando** consulta los dispositivos que ofrece Windows al abrir los ajustes del mando. Elige uno y acepta la solicitud de Windows. La aplicación vuelve a leer el estado. Prueba la suspensión y consulta `powercfg /lastwake`. Un resultado vacío no es concluyente. Esta función es independiente de Wake-on-LAN del televisor, la hibernación y el encendido del PC.
 
-Los **perfiles por juego** dan a cada juego de Steam su propia resolución, HDR, límite de FPS y salida de audio. Con el juego en marcha, abre el menú de la sesión y elige **Perfil del juego → Guardar los ajustes actuales para…**: se guarda lo que usa la pantalla de juego en ese momento. La próxima vez que ese juego se abra durante una sesión, Console Mode aplica el perfil y, cuando el juego se cierra, la pantalla vuelve a estar como antes. El juego se detecta a través de Steam, tanto si se abre desde Big Picture como desde Playnite o la aplicación Xbox. Los perfiles guardados aparecen en Sistema → Al entrar en modo consola → **Perfiles por juego**, donde puedes borrarlos.
+Los **perfiles por juego** dan a cada juego de Steam su propia resolución, HDR, límite de FPS y salida de audio. Con el juego en marcha, abre el menú de la sesión y elige **Perfil del juego → Guardar los ajustes actuales para…**: se guarda lo que usa la pantalla de juego en ese momento. La próxima vez que ese juego se abra durante una sesión, Console Mode aplica el perfil y, cuando el juego se cierra, la pantalla vuelve a estar como antes. El juego se detecta a través de Steam, tanto si se abre desde Big Picture como desde Playnite o la aplicación Xbox. Los perfiles guardados aparecen en Sistema → Al entrar en modo consola → **Perfiles por juego**, donde puedes editarlos o confirmar su eliminación.
 
 Para un juego fuera de Steam, añade el `.exe` o el lanzador como **Aplicación personalizada**. Por ejemplo, añade Epic Games Launcher e indica en **Proceso que vigilar** el nombre del ejecutable del juego, como `Juego.exe`. Abre esa ficha, inicia el juego y guarda el perfil desde el menú de sesión. Windows debe poder identificar un único proceso y acceder a él. El perfil sigue la ruta completa del ejecutable. Los juegos que lo comparten usan el mismo perfil. Si cambias el juego de carpeta, vuelve a guardar el perfil. Un juego detectado por Steam tiene prioridad. Cerrar el juego te devuelve al menú nativo o al PC aunque el lanzador siga abierto.
 

@@ -41,7 +41,7 @@ W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez
 ## Co nowego w 1.7.3
 
 - Przytrzymaj **Create + △** lub **View/Select + Y** przez sekundę, aby otworzyć mały panel nad grą. Jeśli dotąd nie przypisano skrótu menu, aplikacja zaproponuje go jeden raz.
-- Uruchamiaj gry z **Biblioteki**, wyszukuj je przyciskiem **X / □** i zapisuj dla każdej z nich ustawienia ekranu, dźwięku oraz limitu FPS.
+- W menu sesji zapisz ustawienia obrazu, dźwięku i limit FPS dla uruchomionej gry. Profile i lokalną historię znajdziesz na karcie **System**.
 - Diagnostyka pada rozróżnia natywne raporty DualSense i sygnały XInput. Ustawienia wybudzania wskazują, które urządzenia można skonfigurować w Windows.
 
 ## Co nowego w 1.7.2
@@ -61,8 +61,9 @@ Konfigurator otworzysz ponownie w **System → Aplikacja → Pierwsza konfigurac
 
 ## Granie padem
 
-- Na karcie **Biblioteka**, między **Start** i **Sesja**, znajdziesz zainstalowane gry Steam. Możesz też dodać lokalny plik EXE lub skrót `.url` ze Steam albo Playnite. **X / □** lub **Ctrl+F** otwiera wyszukiwanie gier i ustawień. **☰ / Options** dodaje grę do ulubionych lub ją stamtąd usuwa.
-- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna, a pod ikoną koła zębatego na kafelku biblioteki zmienisz profil gry.
+- Przyciskami **LB / RB** lub **L1 / R1** przechodzisz między kartami **Start**, **Sesja** i **System**. Grę uruchom w wybranym launcherze. Na karcie **System** naciśnij **X / □** lub **Ctrl+F**, aby wyszukać ustawienie.
+- Zapisane profile możesz edytować i usuwać w **System → Przy wchodzeniu w tryb konsoli → Profile gier**. Aby włączyć lub przejrzeć lokalną historię, otwórz **System → Przy wchodzeniu w tryb konsoli → Historia gry**.
+- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna.
 - Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Pulpit przywrócisz skrótem **Ctrl+Alt+Shift+R**, jeśli jest dostępny, albo opcją **Przywróć konfigurację** w zasobniku.
 
 [Poradnik obsługi i odzyskiwania](docs/GUIDE.pl-PL.md) opisuje również lokalną historię gry, zmianę planu zasilania oraz eksperymentalne czuwanie Samsunga. Wszystkie trzy funkcje są domyślnie wyłączone.

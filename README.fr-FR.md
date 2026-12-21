@@ -43,8 +43,9 @@ L’application et l’installateur proposent **Polski**. Un Windows polonais ou
 
 ## Jouer à la manette
 
-- Ouvrez **Bibliothèque** entre **Accueil** et **Session**. Parcourez les jeux Steam installés, ajoutez un EXE local ou importez un raccourci `.url` Steam ou Playnite. Utilisez **X / □** ou **Ctrl+F** pour chercher un jeu ou un réglage. Marquez les favoris avec **☰ / Options**.
-- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Les fenêtres sont dans le menu complet. La roue dentée sur la vignette du jeu permet de modifier son profil.
+- Passez de **Accueil** à **Session** puis à **Système** avec **LB / RB** ou **L1 / R1**. Démarrez votre jeu dans le lanceur choisi. Dans **Système**, appuyez sur **X / □** ou **Ctrl+F** pour rechercher un réglage.
+- Modifiez ou supprimez les profils enregistrés dans **Système → À l'entrée en mode console → Profils par jeu**. Pour activer ou consulter l’historique local, ouvrez **Système → À l'entrée en mode console → Historique de jeu**.
+- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Le menu complet permet de changer de fenêtre.
 - Les réglages rapides vérifient la disponibilité des modes d’affichage et des sorties audio. Ouvrez chaque option pour afficher la liste à jour. Si vous débranchez le téléviseur ou le casque, vérifiez le périphérique choisi avant de confirmer.
 - Les indications des touches s’adaptent au passage d’une manette Xbox à une manette PlayStation et inversement. La description de la batterie suit la langue choisie.
 - Confirmez votre limite de FPS avec **Enregistrer**. Dans le profil du jeu, **Aucune limite** suspend la limite de RTSS jusqu’à la fermeture du jeu.

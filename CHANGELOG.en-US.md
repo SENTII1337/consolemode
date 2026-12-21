@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The main tabs are Home, Session and System. Games open in your chosen launcher. Older startup preferences now open Home. Manage play history and edit or delete saved profiles under System → When entering console mode. Existing profiles, history, favorites and shortcuts are preserved.
+- The on-screen keyboard in settings search now replaces selected text and deletes the character before the cursor, including combined accents and emoji.
 - Controller ownership and sign-in input reuse warmed samples without per-poll allocations. Repeated Steam shortcut lookups reuse parsed metadata, including a missing entry, while unavailable game executables are still retried. (#3)
 
 ## [1.7.5-beta.1]
