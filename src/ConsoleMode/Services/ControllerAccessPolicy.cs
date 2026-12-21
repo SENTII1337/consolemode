@@ -8,17 +8,11 @@ internal readonly record struct AccessAction(double X, double Y, bool Click, boo
 /// <summary>Sign-in uses complete clicks and key taps, never drag or double-tap right-click gestures.</summary>
 internal sealed class ControllerAccessGesture
 {
-    internal const long RepeatDelayMs = 420;
-    internal const long RepeatIntervalMs = 130;
-
     private readonly ControllerPointerOwner _owner = new();
-    private bool _click, _keyboard, _back, _up, _down, _left, _right;
-    private long _nextUp, _nextDown, _nextLeft, _nextRight;
+    private bool _click, _keyboard, _back;
     private string? _source;
 
-    internal AccessAction Update(IReadOnlyList<AccessPad> pads) => Update(pads, 0);
-
-    internal AccessAction Update(IReadOnlyList<AccessPad> pads, long nowMs)
+    internal AccessAction Update(IReadOnlyList<AccessPad> pads)
     {
         var selected = _owner.Select(pads.Select(p => p.Pointer with
             { A = p.Pointer.A || p.Keyboard || p.Back || p.Up || p.Down || p.Left || p.Right }).ToArray());
@@ -30,10 +24,7 @@ internal sealed class ControllerAccessGesture
             pad.Pointer.A && !_click,
             pad.Keyboard && !_keyboard,
             pad.Back && !_back,
-            Direction(pad.Up, ref _up, ref _nextUp, nowMs),
-            Direction(pad.Down, ref _down, ref _nextDown, nowMs),
-            Direction(pad.Left, ref _left, ref _nextLeft, nowMs),
-            Direction(pad.Right, ref _right, ref _nextRight, nowMs));
+            pad.Up, pad.Down, pad.Left, pad.Right);
         (_click, _keyboard, _back) = (pad.Pointer.A, pad.Keyboard, pad.Back);
         return result;
     }
@@ -41,22 +32,24 @@ internal sealed class ControllerAccessGesture
     private void Reset()
     {
         _source = null;
-        _click = _keyboard = _back = _up = _down = _left = _right = false;
-        _nextUp = _nextDown = _nextLeft = _nextRight = 0;
-    }
-
-    private static bool Direction(bool pressed, ref bool held, ref long nextRepeat, long nowMs)
-    {
-        if (!pressed) { held = false; nextRepeat = 0; return false; }
-        if (!held) { held = true; nextRepeat = nowMs + RepeatDelayMs; return true; }
-        if (nowMs >= nextRepeat) { nextRepeat = nowMs + RepeatIntervalMs; return true; }
-        return false;
+        _click = _keyboard = _back = false;
     }
 }
 
 internal static class ControllerAccessPolicy
 {
     internal readonly record struct Rectangle(int X, int Y, int Width, int Height);
+
+    // Native OSK has no gamepad selection grid. A held D-pad moves the pointer
+    // continuously through the same time-based motion as the stick, with no key-repeat gaps.
+    internal static (double X, double Y) PointerAxes(AccessAction action)
+    {
+        var dx = (action.Right ? 1 : 0) - (action.Left ? 1 : 0);
+        var dy = (action.Up ? 1 : 0) - (action.Down ? 1 : 0);
+        var magnitude = Math.Sqrt(dx * dx + dy * dy);
+        if (magnitude > 0) return (.8 * dx / magnitude, .8 * dy / magnitude);
+        return (action.Left || action.Right ? 0 : action.X, action.Up || action.Down ? 0 : action.Y);
+    }
 
     internal static Rectangle FitKeyboard(Rectangle keyboard, Rectangle screen)
     {

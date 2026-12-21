@@ -38,6 +38,8 @@ internal static partial class Program
             return 0;
         }
         if (!args.SequenceEqual(["--accessibility"])) return 2;
+        using var single = AcquireSingleInstance();
+        if (single is null) return 0;
         // The normal-desktop instance remains passive so Windows can manage the AT desktop transition.
         if (Desktop == "Default")
         {
@@ -92,14 +94,15 @@ internal static partial class Program
                 AddLabInput(pads);
                 labCursor.Tick(MaySend());
 #endif
-                var action = gesture.Update(pads, Environment.TickCount64);
+                var action = gesture.Update(pads);
                 if (Environment.TickCount64 >= nextKeyboardFit)
                 {
                     nextKeyboardFit = Environment.TickCount64 + 750;
                     FitKeyboard();
                 }
                 var now = clock.Elapsed;
-                var motion = pointer.Step(action.X, action.Y, Math.Min((now - last).TotalSeconds, .05), GetSystemMetrics(1));
+                var axes = ControllerAccessPolicy.PointerAxes(action);
+                var motion = pointer.Step(axes.X, axes.Y, Math.Min((now - last).TotalSeconds, .05), GetSystemMetrics(1));
                 last = now;
                 if (MaySend())
                 {
@@ -107,10 +110,6 @@ internal static partial class Program
                     // A complete click is one native batch. Desktop switches cannot leave a held drag behind.
                     if (action.Click && !Send([Mouse(2), Mouse(4)])) rejected++;
                     if (action.Back && !Send([Key(0x1B, 0), Key(0x1B, 2)])) rejected++;
-                    if (action.Up && !Send([Key(0x26, 1), Key(0x26, 3)])) rejected++;
-                    if (action.Down && !Send([Key(0x28, 1), Key(0x28, 3)])) rejected++;
-                    if (action.Left && !Send([Key(0x25, 1), Key(0x25, 3)])) rejected++;
-                    if (action.Right && !Send([Key(0x27, 1), Key(0x27, 3)])) rejected++;
                     if (action.Keyboard && Environment.TickCount64 >= nextKeyboard)
                     {
                         nextKeyboard = Environment.TickCount64 + 750;
@@ -190,7 +189,23 @@ internal static partial class Program
 
     private static bool Send(Input[] inputs) => MaySend() && SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>()) == inputs.Length;
     private static Input Mouse(uint flags, int x = 0, int y = 0) => new() { Data = new() { Mouse = new() { X = x, Y = y, Flags = flags } } };
-    private static Input Key(ushort key, uint flags) => new() { Type = 1, Data = new() { Keyboard = new() { Key = key, Flags = flags } } };
+    private static Input Key(ushort key, uint flags) => new()
+        { Type = 1, Data = new() { Keyboard = new() { Key = key, Scan = (ushort)MapVirtualKey(key, 0), Flags = flags } } };
+
+    private static Mutex? AcquireSingleInstance()
+    {
+        try
+        {
+            var name = $"Local\\ConsoleMode.ControllerAccess.{Session}.{Desktop}.{(SystemAccount ? "S" : "U")}";
+            var mutex = new Mutex(true, name, out var created);
+            if (!created) { mutex.Dispose(); return null; }
+            return mutex;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or WaitHandleCannotBeOpenedException)
+        {
+            return null;
+        }
+    }
 
     private static void Status(int pads, int rejected, string? error = null)
     {
@@ -202,7 +217,7 @@ internal static partial class Program
             File.WriteAllText(Path.Combine(folder, $"state-{Session}-Winlogon.json"), JsonSerializer.Serialize(new
                 { Schema = 1, Session, Desktop, SystemAccount, Controllers = pads, InputEligible = MaySend(), Rejected = rejected, Error = error, UpdatedUtc = DateTime.UtcNow
 #if CONTROLLER_ACCESS_LAB
-                    , LabPackets = _labPackets, LabMotionFrames = _labMotionFrames
+                    , LabPackets = _labPackets, LabMotionFrames = _labMotionFrames, LabDpadFrames = _labDpadFrames
 #endif
                 }));
         }
@@ -241,6 +256,7 @@ internal static partial class Program
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern bool QueryFullProcessImageName(nint handle, uint flags, StringBuilder image, ref int length);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern nint FindWindow(string className, string? title);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint window);
+    [DllImport("user32.dll", EntryPoint = "MapVirtualKeyW")] private static extern uint MapVirtualKey(uint code, uint mapType);
     [DllImport("user32.dll")] private static extern uint SendInput(uint count, Input[] input, int size);
     [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")] private static extern nint GetThreadDesktop(uint thread);

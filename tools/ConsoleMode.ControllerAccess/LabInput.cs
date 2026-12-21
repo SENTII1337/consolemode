@@ -6,7 +6,7 @@ namespace ConsoleMode.ControllerAccess;
 
 internal static partial class Program
 {
-    private static long _labPackets, _labMotionFrames;
+    private static long _labPackets, _labMotionFrames, _labDpadFrames;
     private static void AddLabInput(List<AccessPad> pads)
     {
         if (pads.Count != 0) return;
@@ -26,11 +26,13 @@ internal static partial class Program
             }
             bool Flag(string key) => data.TryGetProperty(key, out var property) && property.GetBoolean();
             var x = Axis("X"); var y = Axis("Y");
+            var up = Flag("Up"); var down = Flag("Down"); var left = Flag("Left"); var right = Flag("Right");
             _labPackets++;
             if (Math.Abs(x) > .18 || Math.Abs(y) > .18) _labMotionFrames++;
+            if (up || down || left || right) _labDpadFrames++;
             pads.Add(new(new("isolated-lab-controller", x, y, 0, 0, data.GetProperty("A").GetBoolean()),
                 data.GetProperty("Menu").GetBoolean(), data.GetProperty("B").GetBoolean(),
-                Flag("Up"), Flag("Down"), Flag("Left"), Flag("Right")));
+                up, down, left, right));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or InvalidOperationException) { }
     }

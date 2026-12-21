@@ -84,22 +84,19 @@ public sealed class ControllerAccessTests
     }
 
     [Fact]
-    public void Dpad_arrows_repeat_on_hold_require_release_on_connect_and_cancel_on_disconnect()
+    public void Dpad_motion_continues_on_hold_requires_neutral_on_connect_and_cancels_on_disconnect()
     {
         var gesture = new ControllerAccessGesture();
         var neutral = Pad();
         var down = new AccessPad(new("sony", 0, 0, 0, 0, false), false, false, Down: true);
-        Assert.False(gesture.Update([down], 0).Down);
-        Assert.False(gesture.Update([neutral], 20).Down);
-        Assert.True(gesture.Update([down], 40).Down);
-        Assert.False(gesture.Update([down], 40 + ControllerAccessGesture.RepeatDelayMs - 1).Down);
-        Assert.True(gesture.Update([down], 40 + ControllerAccessGesture.RepeatDelayMs).Down);
-        Assert.False(gesture.Update([down], 40 + ControllerAccessGesture.RepeatDelayMs + ControllerAccessGesture.RepeatIntervalMs - 1).Down);
-        Assert.True(gesture.Update([down], 40 + ControllerAccessGesture.RepeatDelayMs + ControllerAccessGesture.RepeatIntervalMs).Down);
+        Assert.False(gesture.Update([down]).Down);
+        Assert.False(gesture.Update([neutral]).Down);
+        for (var frame = 0; frame < 120; frame++) Assert.True(gesture.Update([down]).Down);
+        Assert.False(gesture.Update([neutral]).Down);
         var otherDown = new AccessPad(new("xinput", 0, 0, 0, 0, false), false, false, Down: true);
-        Assert.False(gesture.Update([otherDown], 1000).Down);
-        Assert.False(gesture.Update([Pad(source: "xinput")], 1020).Down);
-        Assert.True(gesture.Update([otherDown], 1040).Down);
+        Assert.False(gesture.Update([otherDown]).Down);
+        Assert.False(gesture.Update([Pad(source: "xinput")]).Down);
+        Assert.True(gesture.Update([otherDown]).Down);
     }
 
     [Theory]
@@ -124,5 +121,26 @@ public sealed class ControllerAccessTests
         bluetooth[3] = 0;   // left stick pushed hard up
         bluetooth[9] = hat;
         Assert.Equal(expected, ControllerMapping.SonyDpad(bluetooth, dualSense: true, bluetooth.Length));
+    }
+
+    [Fact]
+    public void Dpad_motion_is_continuous_time_based_and_has_equal_diagonal_speed()
+    {
+        var action = new AccessAction(0, 0, false, false, false, Up: true, Right: true);
+        var diagonal = ControllerAccessPolicy.PointerAxes(action);
+        Assert.Equal(.8, Math.Sqrt(diagonal.X * diagonal.X + diagonal.Y * diagonal.Y), 8);
+        Assert.Equal((0, 0), ControllerAccessPolicy.PointerAxes(default));
+        Assert.Equal((0, 0), ControllerAccessPolicy.PointerAxes(action with { Down = true, Left = true }));
+        Assert.Equal((.25, -.4), ControllerAccessPolicy.PointerAxes(action with { Up = false, Right = false, X = .25, Y = -.4 }));
+        var axes = ControllerAccessPolicy.PointerAxes(action with { Right = false });
+        var motion = new PointerMotion();
+        var distance = 0;
+        for (var frame = 0; frame < 60; frame++)
+        {
+            var delta = motion.Step(axes.X, axes.Y, 1.0 / 60, 768);
+            Assert.True(delta.Dy < 0); // Every frame moves, rather than waiting for key repeat.
+            distance -= delta.Dy;
+        }
+        Assert.InRange(distance, 450, 520);
     }
 }
