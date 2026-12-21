@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using ConsoleMode.Models;
 
 namespace ConsoleMode.Services;
@@ -14,7 +16,12 @@ internal sealed record LibraryGame(string Key, string Name, int AppId = 0, strin
     internal static LibraryGame? Custom(CustomAppEntry app, string name)
     {
         var key = GameKey.Program(CustomApp.CleanPath(app.Path));
-        return key.IsProgram ? new($"app:{app.Id}:{key.ExecutableId}", name, CustomId: app.Id) : null;
+        if (!key.IsProgram) return null;
+        // Multiple games may use the same GalaxyClient.exe. Keep their library history separate.
+        var identity = string.IsNullOrEmpty(app.Name) && string.IsNullOrEmpty(app.WorkingDirectory)
+            ? key.ExecutableId : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+                CustomApp.CleanPath(app.Path).ToUpperInvariant() + "\0" + app.Arguments + "\0" + app.WorkingDirectory)));
+        return new($"app:{app.Id}:{identity}", name, CustomId: app.Id);
     }
 }
 

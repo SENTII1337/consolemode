@@ -666,5 +666,12 @@
   "HomeButtonGuideRequired": "Ein kurzer Druck funktioniert, wenn Home nur der PS- oder Xbox-Taste zugewiesen ist. Diese Einstellung ändert die Tastenkombination für die Game Bar in Windows.",
   "FocusModeDescription": "Nicht stören in Windows aktivieren, sobald der Spielbildschirm bereit ist, und beim Zurückkehren zum PC den vorherigen Benachrichtigungszustand wiederherstellen.",
   "FocusModeUnavailable": "Der Ruhemodus für Windows-Benachrichtigungen ist auf diesem PC nicht verfügbar. Die TV-Sitzung kann fortgesetzt werden.",
-  "FocusModeRestoreFailed": "Der vorherige Zustand der Windows-Benachrichtigungen konnte nicht wiederhergestellt werden. Prüfe die Benachrichtigungseinstellungen von Windows."
+  "FocusModeRestoreFailed": "Der vorherige Zustand der Windows-Benachrichtigungen konnte nicht wiederhergestellt werden. Prüfe die Benachrichtigungseinstellungen von Windows.",
+  "ControllerMouseBlocked": "Windows konnte keine Controller-Eingaben an dieses Fenster senden. Die Maussteuerung wurde angehalten. Schließe eine mögliche Administratorabfrage und versuche es erneut.",
+  "GameWorkingDirectory": "Arbeitsordner des Spiels",
+  "GameLauncherMouse": "Controller-Maus in Launcher-Fenstern verwenden",
+  "GameShortcutImport": "Spielverknüpfung importieren",
+  "GameShortcutImportHelp": "Wähle eine vorhandene Spielverknüpfung (.lnk). Startbefehl und Arbeitsordner werden gespeichert. Galaxy bleibt für seine eigenen Spieldienste zuständig.",
+  "GameShortcutImportFailed": "Die Verknüpfung konnte nicht importiert werden. Wähle eine vorhandene Verknüpfung zu einer installierten EXE-Datei.",
+  "GameLaunchRecipeInvalid": "Prüfe die ausführbare Spieldatei, die Argumente und den Arbeitsordner."
 }

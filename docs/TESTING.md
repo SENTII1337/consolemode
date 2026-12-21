@@ -6,6 +6,21 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 > **Desde a 1.7.0 o app só tem a interface Console.** Itens antigos deste roteiro que falam da interface Desktop, de "Ajustes" ou do "modo PC" valem para a aba **Sistema** (ou não se aplicam mais, como o botão "Modo desktop" e a opção Interface). O roteiro da interface única e do tour está em "Interface única e tour guiado", no fim.
 
+## Sessões Windows, atalhos GOG e mouse pelo controle
+
+- [ ] Entre em duas contas Windows e mantenha Steam aberto nas duas. Confirme que cada instância reconhece somente os processos de sua sessão.
+- [ ] Bloqueie a conta durante uma partida e durante a preparação do TV. A conta inativa não deve enviar comandos, mudar o áudio nem restaurar telas. Volte e confira o estado e os arquivos de recuperação.
+- [ ] Troque de conta enquanto uma restauração está em andamento. Etapas seguintes devem ser interrompidas, com o diário preservado quando a restauração estiver incompleta.
+- [ ] Use uma cópia portátil compartilhada. Confira pastas distintas em ConsoleMode_Data/users, nenhuma importação do diário do outro usuário e preservação dos arquivos originais.
+- [ ] Confira o pipe específico do usuário e da sessão. status pode consultar o estado. start, stop e show devem retornar session_inactive enquanto a sessão estiver bloqueada.
+- [ ] Conecte Xbox e DualSense. Mova um pad e pressione a confirmação no outro. O segundo pad não deve clicar. Desconecte o pad durante um clique e durante um arrasto. Nenhum clique deve ser concluído por outro pad.
+- [ ] Abra e feche o menu segurando o atalho. Solte os controles antes de navegar. Confira PS / Guide, Create + △ e o equivalente Xbox com Steam Input ligado e desligado, na tela inteira exclusiva e sem bordas.
+- [ ] Importe um atalho de jogo existente e confira o nome, argumentos e pasta de trabalho. Recuse ou simule uma falha de gravação. Nenhum registro parcial deve ser mantido.
+- [ ] Inicie Cyberpunk 2077 e The Witcher 3 com Galaxy aberto e fechado. Confira o processo real, os modos de renderização disponíveis, a sincronização na nuvem, os mods e a volta à biblioteca. Não marque configurações não testadas.
+- [ ] Com o mouse automático ligado, use o iniciador, passe para o jogo e abra outra janela. A entrada deve parar imediatamente quando o HWND autorizado perde o foco. Confira também Alt+Tab e o menu Steam.
+- [ ] Abra um aplicativo de teste elevado. Se o Windows recusar SendInput, a opção deve pausar e mostrar uma mensagem localizada. Não mude UAC para realizar a prova.
+- [ ] Registre separadamente USB, Bluetooth e adaptador Xbox, com versão do Windows, pad e configuração de Steam Input. A compilação e os testes de lógica não substituem esta lista.
+
 ## Busca nos ajustes
 
 - [ ] Em Sistema, use ↑ na primeira categoria para chegar à busca. Cancele e confira se o foco volta à busca. Abra um resultado com o controle ou teclado e pressione ← para voltar à categoria correta.

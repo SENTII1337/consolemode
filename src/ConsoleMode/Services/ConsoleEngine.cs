@@ -51,6 +51,7 @@ public sealed partial class ConsoleEngine
 
     private bool OnUi(Action action, bool cleanup = false)
     {
+        if (!WindowsSession.IsInteractive) return false;
         if (UiInvoker is not null) return UiInvoker(action, cleanup);
         action();
         return true;
@@ -71,6 +72,7 @@ public sealed partial class ConsoleEngine
     /// </param>
     public void Start(AppConfig config, Func<ScreenRect?, bool>? confirmScreen = null, CancellationToken token = default)
     {
+        if (!WindowsSession.Refresh()) throw new OperationCanceledException();
         if (State.IsActive) throw new InvalidOperationException(LocalizationService.Get("AlreadyConsoleActive"));
         _session.MoveTo(SessionPhase.Preparing);
         try
@@ -341,6 +343,7 @@ public sealed partial class ConsoleEngine
 
     public string Tick(CancellationToken token = default)
     {
+        if (!WindowsSession.IsInteractive) return "running";
         if (!State.IsActive) return "inactive";
         if (State.ShouldExit) return "exit";
 
@@ -463,6 +466,7 @@ public sealed partial class ConsoleEngine
 
     private bool Restore(bool automatic)
     {
+        if (!WindowsSession.Refresh()) return false;
         _session.MoveTo(SessionPhase.Restoring);
         var finished = false;
         try
@@ -485,7 +489,7 @@ public sealed partial class ConsoleEngine
         State.RestoreInProgress = true;
         Recovery.BeginRestore();
         RestoreHadErrors = false;
-        var steps = new RestoreSteps(AppLog.Write);
+        var steps = new RestoreSteps(AppLog.Write, WindowsSession.Refresh);
         AppLog.Write("Stop-ConsoleMode: iniciando restauração");
         try
         {
@@ -724,7 +728,7 @@ public sealed partial class ConsoleEngine
     private bool RecoverInterruptedSession(bool automatic)
     {
         if (State.IsActive || State.RestoreInProgress) return false;
-        var steps = new RestoreSteps(AppLog.Write);
+        var steps = new RestoreSteps(AppLog.Write, WindowsSession.Refresh);
         SessionJournal? journal = null;
         steps.Run("diário", () => journal = Recovery.Prepare(automatic));
         if (journal is null)
@@ -899,6 +903,11 @@ public sealed partial class ConsoleEngine
         if (!running && !CustomApp.HasTimedOut(State.HasAppeared, State.LaunchTime, now) && FollowHandOff()) return false;
         if (running)
         {
+            if (_customWatch?.Current is { } ownedGame)
+            {
+                name = CustomApp.NormalizeProcessName(ownedGame.Image);
+                State.CustomAppWatchName = name;
+            }
             State.CustomAppGoneSince = null;
             if (!State.HasAppeared) AppLog.Write($"Loop: processo {name} apareceu");
             State.HasAppeared = true;

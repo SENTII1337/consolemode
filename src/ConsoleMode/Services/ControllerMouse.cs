@@ -27,6 +27,10 @@ public sealed class ControllerMouse : IDisposable
     private Thread? _thread;
     private static bool _xinputMissing;
 
+    public event Action? InputRejected;
+    public Func<bool>? CanSend { get; set; }
+    private bool _inputFailed;
+
     public bool IsRunning => _sampler is not null;
 
     /// <summary>The pad stops driving the mouse (an ongoing drag is released) until this is false again.</summary>
@@ -46,6 +50,7 @@ public sealed class ControllerMouse : IDisposable
     public void Start(int screenHeight)
     {
         if (_sampler is not null) return;
+        _inputFailed = false;
         var sampler = new ControllerMouseSampler(_paused);
         var thread = new Thread(() => Run(screenHeight, sampler)) { IsBackground = true, Name = "ControllerMouse" };
         SonyHidReader.Acquire();
@@ -78,10 +83,12 @@ public sealed class ControllerMouse : IDisposable
         var pointer = new PointerMotion();
         var wheelY = new WheelMotion();
         var wheelX = new WheelMotion();
-        var gesture = new ClickGesture();
+        var gesture = new ControllerPointerGesture();
         var clock = Stopwatch.StartNew();
         var last = clock.Elapsed;
         var leftDown = false;
+        var owner = new ControllerPointerOwner();
+        var samples = new List<ControllerPointerSample>(8);
         try
         {
             while (true)
@@ -92,6 +99,7 @@ public sealed class ControllerMouse : IDisposable
                 {
                     if (gesture.Reset()) Send(MouseLeftUp);
                     leftDown = false;
+                    owner.Reset();
                     pointer.Reset();
                     wheelX.Reset();
                     wheelY.Reset();
@@ -103,8 +111,29 @@ public sealed class ControllerMouse : IDisposable
                 var seconds = Math.Min((now - last).TotalSeconds, 0.05);
                 last = now;
 
-                var pad = Read();
+                if (!ConsoleMode.Native.WindowsSession.IsInteractive || CanSend?.Invoke() == false)
+                {
+                    if (gesture.Reset()) Send(MouseLeftUp);
+                    leftDown = false;
+                    owner.Reset();
+                    pointer.Reset();
+                    wheelX.Reset();
+                    wheelY.Reset();
+                    continue;
+                }
+                samples.Clear();
+                Read(samples);
+                var pad = owner.Select(samples);
                 if (!sampler.CanApplySample) continue;
+                if (pad.Source is null)
+                {
+                    if (gesture.Reset()) Send(MouseLeftUp);
+                    leftDown = false;
+                    pointer.Reset();
+                    wheelX.Reset();
+                    wheelY.Reset();
+                    continue;
+                }
                 var (dx, dy) = pointer.Step(pad.LeftX, pad.LeftY, seconds, screenHeight);
                 if (dx != 0 || dy != 0) Send(MouseMove, dx, dy);
                 var notchesY = wheelY.Step(pad.RightY, seconds);
@@ -112,7 +141,7 @@ public sealed class ControllerMouse : IDisposable
                 var notchesX = wheelX.Step(pad.RightX, seconds);
                 if (notchesX != 0) Send(MouseHWheel, data: notchesX * WheelDelta);
 
-                switch (gesture.Update(pad.A, now))
+                switch (gesture.Update(pad, now))
                 {
                     case ClickEvent.LeftClick:
                         Send(MouseLeftDown);
@@ -144,58 +173,47 @@ public sealed class ControllerMouse : IDisposable
         }
     }
 
-    private readonly record struct PadSample(double LeftX, double LeftY, double RightX, double RightY, bool A);
+    private static readonly string[] XInputSources = ["xinput:0", "xinput:1", "xinput:2", "xinput:3"];
 
-    /// <summary>Every pad at once: the stick pushed furthest wins, A counts on any pad.</summary>
-    private static PadSample Read()
+    private static void Read(List<ControllerPointerSample> samples)
     {
-        double lx = 0, ly = 0, rx = 0, ry = 0;
-        var a = false;
-
-        void Take(double x, double y, ref double bestX, ref double bestY)
+        // Prefer native Sony input if it and a Steam Input mirror become active together.
+        SonyHidReader.AddMouseSamples(samples);
+        if (_xinputMissing) return;
+        try
         {
-            if (x * x + y * y > bestX * bestX + bestY * bestY) { bestX = x; bestY = y; }
-        }
-
-        if (!_xinputMissing)
-        {
-            try
+            for (uint i = 0; i < 4; i++)
             {
-                for (uint i = 0; i < 4; i++)
-                {
-                    if (XInputGetState(i, out var state) != 0) continue;
-                    var g = state.Gamepad;
-                    Take(ControllerMouseMath.FromXInput(g.sThumbLX), ControllerMouseMath.FromXInput(g.sThumbLY), ref lx, ref ly);
-                    Take(ControllerMouseMath.FromXInput(g.sThumbRX), ControllerMouseMath.FromXInput(g.sThumbRY), ref rx, ref ry);
-                    a |= (g.wButtons & XInputA) != 0;
-                }
-            }
-            catch (DllNotFoundException)
-            {
-                _xinputMissing = true;
+                if (XInputGetState(i, out var state) != 0) continue;
+                var g = state.Gamepad;
+                samples.Add(new ControllerPointerSample(XInputSources[i],
+                    ControllerMouseMath.FromXInput(g.sThumbLX), ControllerMouseMath.FromXInput(g.sThumbLY),
+                    ControllerMouseMath.FromXInput(g.sThumbRX), ControllerMouseMath.FromXInput(g.sThumbRY),
+                    (g.wButtons & XInputA) != 0));
             }
         }
-
-        var sony = SonyHidReader.ReadMouseSample();
-        Take(sony.LeftX, sony.LeftY, ref lx, ref ly);
-        Take(sony.RightX, sony.RightY, ref rx, ref ry);
-        a |= sony.A;
-        return new PadSample(lx, ly, rx, ry, a);
+        catch (DllNotFoundException) { _xinputMissing = true; }
     }
 
     [ThreadStatic] private static Input[]? _sendBuffer;
     private static readonly int InputSize = Marshal.SizeOf<Input>();
 
-    private static void Send(uint flags, int dx = 0, int dy = 0, int data = 0)
+    private void Send(uint flags, int dx = 0, int dy = 0, int data = 0)
     {
+        // Recheck the foreground HWND immediately before sending, not just at the last UI refresh.
+        if (flags != MouseLeftUp && flags != MouseRightUp
+            && (!ConsoleMode.Native.WindowsSession.IsInteractive || CanSend?.Invoke() == false)) return;
         var buffer = _sendBuffer ??= new Input[1];
         buffer[0] = new Input
         {
             Type = 0,   // INPUT_MOUSE
             Mouse = new MouseInput { Dx = dx, Dy = dy, MouseData = unchecked((uint)data), Flags = flags }
         };
-        // Fails silently against a window running as administrator (UIPI): nothing to do from here.
-        _ = SendInput(1, buffer, InputSize);
+        if (SendInput(1, buffer, InputSize) == 1 || _inputFailed) return;
+        _inputFailed = true;
+        Paused = true;
+        AppLog.Write("Mouse pelo controle: Windows recusou a entrada; controle pausado");
+        InputRejected?.Invoke();
     }
 
     [StructLayout(LayoutKind.Sequential)]

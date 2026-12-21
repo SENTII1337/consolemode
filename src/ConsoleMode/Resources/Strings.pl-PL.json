@@ -666,5 +666,12 @@
   "HomeButtonGuideRequired": "Krótkie naciśnięcie działa, gdy do Home przypisano sam przycisk PS lub Xbox. Ta opcja zmienia skrót Game Bar w Windows.",
   "FocusModeDescription": "Włącz tryb Nie przeszkadzać w Windows po przygotowaniu ekranu do grania i przywróć poprzedni stan powiadomień po powrocie na PC.",
   "FocusModeUnavailable": "Wyciszanie powiadomień Windows jest niedostępne na tym PC. Sesja na telewizorze może być kontynuowana.",
-  "FocusModeRestoreFailed": "Nie można przywrócić poprzedniego stanu powiadomień Windows. Sprawdź ustawienia powiadomień Windows."
+  "FocusModeRestoreFailed": "Nie można przywrócić poprzedniego stanu powiadomień Windows. Sprawdź ustawienia powiadomień Windows.",
+  "ControllerMouseBlocked": "Windows nie mógł wysłać sterowania do tego okna. Mysz z pada została wstrzymana. Zamknij ewentualny monit administratora i spróbuj ponownie.",
+  "GameWorkingDirectory": "Folder roboczy gry",
+  "GameLauncherMouse": "Steruj myszą z pada w oknach launchera",
+  "GameShortcutImport": "Importuj skrót gry",
+  "GameShortcutImportHelp": "Wybierz istniejący skrót gry (.lnk). Zapiszemy jego polecenie uruchomienia i folder roboczy. Galaxy nadal obsługuje własne usługi gry.",
+  "GameShortcutImportFailed": "Nie udało się zaimportować skrótu. Wybierz istniejący skrót uruchamiający zainstalowany plik EXE.",
+  "GameLaunchRecipeInvalid": "Sprawdź plik wykonywalny gry, argumenty i folder roboczy."
 }

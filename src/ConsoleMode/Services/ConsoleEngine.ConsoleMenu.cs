@@ -19,6 +19,8 @@ public sealed partial class ConsoleEngine
                 throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
             config.FullscreenMode = CustomApp.Mode;
             config.CustomAppPath = app.Path;
+            config.CustomAppWorkingDirectory = app.WorkingDirectory;
+            config.CustomAppLauncherMouse = app.LauncherMouse;
             var profile = GameProfiles.Find(config.GameProfiles, GameKey.Program(CustomApp.CleanPath(app.Path)));
             config.CustomAppArguments = GameLaunchOptions.Arguments(profile?.LaunchArguments) ?? app.Arguments;
             config.CustomAppWatchProcess = app.WatchProcess;
@@ -42,6 +44,7 @@ public sealed partial class ConsoleEngine
     public void LaunchFromConsoleMenu(AppConfig config, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
+        if (!WindowsSession.Refresh()) throw new OperationCanceledException();
         if (!ConsoleMenuSession.CanLaunch(State) || LibraryBusy)
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         if (!ConsoleMenuSession.IsExternalLauncher(config.FullscreenMode))
@@ -87,8 +90,15 @@ public sealed partial class ConsoleEngine
         return "menu";
     }
 
+    internal bool LauncherMouseEnabled { get; private set; }
+    internal string LauncherExecutable { get; private set; } = "";
+    internal string LauncherDirectory { get; private set; } = "";
     private void StartLauncher(AppConfig config)
     {
+        LauncherMouseEnabled = config.CustomAppLauncherMouse && config.FullscreenMode == CustomApp.Mode;
+        LauncherExecutable = config.CustomAppPath;
+        LauncherDirectory = string.IsNullOrWhiteSpace(config.CustomAppWorkingDirectory)
+            ? Path.GetDirectoryName(config.CustomAppPath) ?? "" : config.CustomAppWorkingDirectory;
         // Both entry points just obtained a verified primary and its bounds from
         // RequireGameScreen. A second lookup by GDI number could target another TV.
         switch (config.FullscreenMode)
@@ -105,13 +115,15 @@ public sealed partial class ConsoleEngine
             case CustomApp.Mode:
                 State.CustomAppWatchName = CustomApp.WatchedProcess(config.CustomAppPath, config.CustomAppWatchProcess);
                 AppLog.Write("evento=aplicativo_personalizado acao=iniciar");
+                var images = string.IsNullOrWhiteSpace(config.CustomAppWatchProcess)
+                    ? GogLaunchMetadata.Discover(config.CustomAppPath, config.CustomAppArguments, LauncherDirectory) : [];
                 var started = DateTime.UtcNow.ToFileTimeUtc();
-                State.CustomAppLaunchPid = Launch.StartCustomApp(config.CustomAppPath, config.CustomAppArguments);
+                State.CustomAppLaunchPid = Launch.StartCustomApp(config.CustomAppPath, config.CustomAppArguments, config.CustomAppWorkingDirectory);
                 ReleaseCustomWatch();
                 _customWatch = new CustomProcessWatch(started, ProcessCatalog.Ids, ProcessLifetime.Open, ProcessTree.Snapshot,
-                    CustomApp.CleanPath(config.CustomAppPath));
+                    CustomApp.CleanPath(config.CustomAppPath), images);
                 // A process named by hand is what counts; otherwise the app follows a launcher's hand-off by itself.
-                State.CustomAppFollowChildren = CustomApp.NormalizeProcessName(config.CustomAppWatchProcess).Length == 0;
+                State.CustomAppFollowChildren = images.Length == 0 && CustomApp.NormalizeProcessName(config.CustomAppWatchProcess).Length == 0;
                 State.CustomAppHandedOff = false;
                 break;
         }

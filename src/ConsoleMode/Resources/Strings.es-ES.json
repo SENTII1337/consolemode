@@ -666,5 +666,12 @@
   "HomeButtonGuideRequired": "La pulsación breve funciona si asignas a Inicio solo el botón PS o Xbox. Esta opción cambia el acceso directo a la Game Bar de Windows.",
   "FocusModeDescription": "Activar No molestar de Windows cuando la pantalla de juego esté lista y restaurar el estado anterior de las notificaciones al volver al PC.",
   "FocusModeUnavailable": "El modo silencioso de notificaciones de Windows no está disponible en este PC. La sesión en el televisor puede continuar.",
-  "FocusModeRestoreFailed": "No se pudo restaurar el estado anterior de las notificaciones de Windows. Revisa la configuración de notificaciones de Windows."
+  "FocusModeRestoreFailed": "No se pudo restaurar el estado anterior de las notificaciones de Windows. Revisa la configuración de notificaciones de Windows.",
+  "ControllerMouseBlocked": "Windows no pudo enviar las acciones del mando a esta ventana. Se ha pausado el control del ratón. Cierra cualquier solicitud de administrador e inténtalo de nuevo.",
+  "GameWorkingDirectory": "Carpeta de trabajo del juego",
+  "GameLauncherMouse": "Usar el ratón con mando en las ventanas del lanzador",
+  "GameShortcutImport": "Importar acceso directo de un juego",
+  "GameShortcutImportHelp": "Elige un acceso directo de juego existente (.lnk). Se guardarán su comando de inicio y carpeta de trabajo. Galaxy seguirá gestionando sus propios servicios del juego.",
+  "GameShortcutImportFailed": "No se pudo importar el acceso directo. Elige uno existente que abra un archivo EXE instalado.",
+  "GameLaunchRecipeInvalid": "Comprueba el ejecutable del juego, los argumentos y la carpeta de trabajo."
 }

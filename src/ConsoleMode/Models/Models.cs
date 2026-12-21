@@ -31,6 +31,8 @@ public sealed class AppConfig
     /// watch instead of it (for launcher stubs that hand off to another process). Always the custom app
     /// selected in CustomApps (kept here for the engine and for older versions reading this file).</summary>
     public string CustomAppPath { get; set; } = "";
+    public string CustomAppWorkingDirectory { get; set; } = "";
+    public bool CustomAppLauncherMouse { get; set; }
     public string CustomAppArguments { get; set; } = "";
     public string CustomAppWatchProcess { get; set; } = "";
 
@@ -587,6 +589,9 @@ public sealed class CustomAppEntry
     public string Id { get; set; } = "";
     public string Path { get; set; } = "";
     public string Arguments { get; set; } = "";
+    public string WorkingDirectory { get; set; } = "";
+    public string Name { get; set; } = "";
+    public bool LauncherMouse { get; set; }
     public string WatchProcess { get; set; } = "";
 }
 

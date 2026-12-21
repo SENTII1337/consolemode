@@ -63,7 +63,7 @@ public sealed class SetupWizardTests
         var config = new AppConfig
         {
             MonitorModes = new() { ["tv"] = new() { Frequency = 60 }, ["desk"] = new() { Frequency = 144 } },
-            CustomApps = [new() { Id = "2", Path = "launcher.exe", Arguments = "--fullscreen", WatchProcess = "game" }],
+            CustomApps = [new() { Id = "2", Path = "launcher.exe", Arguments = "--fullscreen", WatchProcess = "game", WorkingDirectory = "game-folder", LauncherMouse = true }],
             HideMonitors = ["desk"]
         };
         SetupWizard.Configure(config, "tv", new() { UseCurrent = true }, CustomApp.EntryMode("2"), false, ["tv", "desk"], new());
@@ -75,5 +75,7 @@ public sealed class SetupWizardTests
         Assert.Equal("launcher.exe", config.CustomAppPath);
         Assert.Equal("--fullscreen", config.CustomAppArguments);
         Assert.Equal("game", config.CustomAppWatchProcess);
+        Assert.Equal("game-folder", config.CustomAppWorkingDirectory);
+        Assert.True(config.CustomAppLauncherMouse);
     }
 }

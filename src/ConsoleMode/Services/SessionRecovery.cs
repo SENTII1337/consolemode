@@ -73,14 +73,19 @@ internal sealed class SessionRecovery(string journalPath, params string[] snapsh
 
 /// <summary>Independent cleanup steps must still run after one backend fails.
 /// TV standby or input switching is safe only once the desktop has been verified.</summary>
-internal sealed class RestoreSteps(Action<string> log)
+internal sealed class RestoreSteps(Action<string> log, Func<bool>? mayApply = null)
 {
     public bool HadError { get; private set; }
     public bool ScreensRestored { get; private set; }
 
     public bool Run(string label, Action action)
     {
-        try { action(); return true; }
+        try
+        {
+            if (mayApply?.Invoke() == false) throw new OperationCanceledException("Sessão do Windows inativa");
+            action();
+            return true;
+        }
         catch (Exception ex)
         {
             HadError = true;

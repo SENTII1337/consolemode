@@ -218,4 +218,33 @@ public sealed class CustomProcessWatchTests
             if (!helper.HasExited) helper.Kill();
         }
     }
+
+    [Fact]
+    public void Galaxy_can_stay_open_while_the_exact_game_image_owns_the_session()
+    {
+        var game = new Instance(77, 300, @"C:\Games\Cyberpunk\bin\x64\Cyberpunk2077.exe");
+        var galaxy = new Instance(12, 50, @"C:\GOG\GalaxyClient.exe");
+        using var watch = new CustomProcessWatch(100,
+            name => name == "Cyberpunk2077" ? [77] : [12],
+            id => id == 77 ? game : galaxy, () => [],
+            galaxy.Image, [game.Image]);
+        Assert.True(watch.Observe("GalaxyClient", 12));
+        Assert.Same(game, watch.Current);
+        Assert.NotNull(watch.Profile(false, true));
+        game.IsRunning = false;
+        Assert.False(watch.Observe("GalaxyClient", 12));
+        Assert.Null(watch.Current);
+        Assert.True(galaxy.IsRunning);
+    }
+
+    [Fact]
+    public void A_same_name_game_in_another_folder_does_not_replace_the_expected_image()
+    {
+        var other = new Instance(77, 300, @"D:\Other\witcher3.exe");
+        using var watch = new CustomProcessWatch(100, _ => [77], _ => other, () => [],
+            @"C:\GOG\GalaxyClient.exe", [@"C:\Games\Witcher\bin\x64\witcher3.exe"]);
+        Assert.False(watch.Observe("GalaxyClient", 12));
+        Assert.Null(watch.Current);
+        Assert.Equal(1, other.Disposals);
+    }
 }

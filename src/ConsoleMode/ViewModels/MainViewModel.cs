@@ -55,7 +55,18 @@ public partial class MainViewModel : ObservableObject
         : LocalizationService.Get("EmergencyKeyUnavailable", LocalizationService.Get("RestoreSetup"));
     private List<AudioDevice> _availableAudioDevices = [];
 
-    public MainViewModel() => LocalizationService.LanguageChanged += OnLanguageChanged;
+    public MainViewModel()
+    {
+        LocalizationService.LanguageChanged += OnLanguageChanged;
+        _controllerMouse.InputRejected += () => _dispatcher.TryEnqueue(() =>
+        {
+            _automaticPointerBlocked = true;
+            IsControllerMouseOn = false;
+            UpdateSessionPointer();
+            SessionNotice = LocalizationService.Get("ControllerMouseBlocked");
+            SetStatus(SessionNotice, InfoBarSeverity.Warning);
+        });
+    }
 
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _hasMonitors;
@@ -212,6 +223,7 @@ public partial class MainViewModel : ObservableObject
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        OnPropertyChanged(nameof(CustomAppLauncherMouseText));
         if (IsSessionMenuOpen)
         {
             RefreshSessionController();
@@ -302,7 +314,7 @@ public partial class MainViewModel : ObservableObject
                 LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchPlaynite"), Value = "playnite" });
             LaunchOptions.Add(new ComboOption { Text = LocalizationService.Get("LaunchXbox"), Value = "xboxMode" });
             foreach (var app in _customApps)
-                LaunchOptions.Add(new ComboOption { Text = DetailsFor(app.Path).Name, Value = CustomApp.EntryMode(app.Id) });
+                LaunchOptions.Add(new ComboOption { Text = CustomAppTitle(app), Value = CustomApp.EntryMode(app.Id) });
             SelectedLaunch = LaunchOptions.FirstOrDefault(x => x.Value == value) ?? LaunchOptions[0];
             RebuildLaunchTiles();
         }
@@ -1056,6 +1068,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public Task RestoreNowAsync()
     {
+        if (!Native.WindowsSession.Refresh()) return Task.CompletedTask;
         // A profile may be waiting for confirmation inside the currently locked tick.
         // Interrupt that wait before queueing the restore behind it.
         if (_loopCts is { } loop) _ = loop.CancelAsync();
@@ -1074,7 +1087,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             await Task.Run(() => Engine.Stop());
-            restored = true;
+            restored = !Engine.State.IsActive;
         }
         catch (Exception ex)
         {
@@ -1143,6 +1156,7 @@ public partial class MainViewModel : ObservableObject
                     });
                     return;
                 }
+                _dispatcher.TryEnqueue(() => { if (_loopCts == cts) RefreshLauncherPointer(); });
                 if (result is "library" or "menu" || !appeared && Engine.State.HasAppeared && _libraryCustomName is not null)
                     _dispatcher.TryEnqueue(() => { if (_loopCts == cts) UpdateLibraryPlayback(result); });
                 if (result is "running" or "menu" or "library" && (previousGame != Engine.State.RunningGame
@@ -1225,6 +1239,8 @@ public partial class MainViewModel : ObservableObject
             RtssPath = _rtssPath,
             PlaynitePath = PlaynitePath,
             CustomAppPath = CustomApp.CleanPath(CustomAppPath),
+            CustomAppWorkingDirectory = CustomAppWorkingDirectory.Trim(),
+            CustomAppLauncherMouse = CustomAppLauncherMouse,
             CustomAppArguments = CustomAppArguments.Trim(),
             CustomAppWatchProcess = CustomAppWatchProcess.Trim(),
             AudioDeviceId = auto ? "" : audioId,

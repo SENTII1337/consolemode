@@ -4,6 +4,10 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- As sessões Windows separam processos, comandos locais e dados portáteis por usuário. Bloquear ou trocar de conta pausa os atalhos e o mouse pelo controle.
+- O cursor usa um único controle por gesto e informa quando o Windows recusa a entrada. O retorno do menu exige soltar os botões.
+- Atalhos de jogos podem ser importados com argumentos e pasta de trabalho. O mouse automático fica limitado ao iniciador escolhido e o acompanhamento do GOG identifica a imagem do jogo sem encerrar o Galaxy.
+
 - A busca de ajustes agora aparece acima das categorias na aba Sistema.
 
 ## [1.7.4]

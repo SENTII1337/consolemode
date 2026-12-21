@@ -4,6 +4,10 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Windows sessions isolate launcher processes, local commands and portable user data. Locking or switching accounts pauses controller shortcuts and mouse input.
+- Mouse gestures use one controller and report input rejected by Windows. Returning from a menu requires releasing the controls.
+- Game shortcuts can be imported with their arguments and working folder. Automatic mouse control is limited to the selected launcher, and GOG tracking follows the game image while Galaxy stays open.
+
 - Settings search now appears above the categories on the System tab.
 
 ## [1.7.4]

@@ -186,7 +186,7 @@ public partial class MainViewModel
         if (!IsLibraryTab || !IsMainWindowActive) return;
         if (reset) _libraryPage = 0;
         var preferences = _loadedConfig.Library;
-        var custom = _customApps.Select(app => LibraryGame.Custom(app, DetailsFor(app.Path).Name));
+        var custom = _customApps.Select(app => LibraryGame.Custom(app, CustomAppTitle(app)));
         var shortcuts = preferences.Shortcuts.Select(GameLibrary.Shortcut);
         _visibleGames = GameLibrary.View(_installedGames.Concat(shortcuts.OfType<LibraryGame>())
             .Concat(custom.OfType<LibraryGame>()), preferences, LibraryQuery, _onlyFavorites, _recentGames);

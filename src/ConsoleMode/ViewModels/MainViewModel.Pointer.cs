@@ -11,6 +11,35 @@ namespace ConsoleMode.ViewModels;
 public partial class MainViewModel
 {
     private readonly ControllerMouse _controllerMouse = new();
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _launcherPointerTimer;
+    private nint _automaticPointerWindow;
+    private bool _automaticPointerBlocked;
+
+    private void RefreshLauncherPointer()
+    {
+        _automaticPointerWindow = !_automaticPointerBlocked && Engine.LauncherMouseEnabled && IsConsoleActive
+            ? Native.LauncherPointerTarget.Read(Engine.LauncherExecutable, Engine.LauncherDirectory) : 0;
+        UpdateSessionPointer();
+    }
+
+    private void WatchLauncherPointer()
+    {
+        if (IsConsoleActive && Engine.LauncherMouseEnabled && Native.WindowsSession.IsInteractive && !_automaticPointerBlocked)
+        {
+            if (_launcherPointerTimer is null)
+            {
+                _launcherPointerTimer = _dispatcher.CreateTimer();
+                _launcherPointerTimer.Interval = TimeSpan.FromMilliseconds(250);
+                _launcherPointerTimer.Tick += (_, _) => RefreshLauncherPointer();
+            }
+            if (!_launcherPointerTimer.IsRunning) _launcherPointerTimer.Start();
+        }
+        else
+        {
+            _launcherPointerTimer?.Stop();
+            _automaticPointerWindow = 0;
+        }
+    }
 
     /// <summary>Session menu: the pointer is hidden until this is turned off or a session starts or ends. Never saved.</summary>
     [ObservableProperty] private bool _isCursorHidden;
@@ -44,6 +73,8 @@ public partial class MainViewModel
     /// <summary>A session started or ended: what the menu turned on for the pointer goes back to off.</summary>
     private void ResetSessionPointer()
     {
+        _automaticPointerBlocked = false;
+        _automaticPointerWindow = 0;
         IsControllerMouseOn = false;
         IsCursorHidden = false;
         UpdateSessionPointer();
@@ -78,13 +109,34 @@ public partial class MainViewModel
     private void ToggleControllerMouse() => IsControllerMouseOn = !IsControllerMouseOn;
 
     /// <summary>Brings the pointer and the controller mouse in line with the menu and the choices.</summary>
+    internal void OnWindowsSessionChanged(bool interactive)
+    {
+        CancelPendingMenu();
+        if (!interactive)
+        {
+            _operations.Suspend();
+            if (_menuChange is { } change) _ = change.CancelAsync();
+            CloseSessionMenu();
+        }
+        if (interactive && IsConsoleActive)
+        {
+            Engine.Monitors.ClearCache();
+            OnDisplayChanged();
+        }
+        UpdateSessionPointer();
+    }
+
     private void UpdateSessionPointer()
     {
-        CursorHider.SetHidden(IsCursorHidden);
+        WatchLauncherPointer();
+        CursorHider.SetHidden(Native.WindowsSession.IsInteractive && IsCursorHidden && _automaticPointerWindow == 0);
 
         // While the menu, the main window or Task View (from the shortcut) is up the pad drives it, not the mouse.
-        _controllerMouse.Paused = IsSessionMenuOpen || IsMainWindowActive || IsTaskViewOpen;
-        if (IsControllerMouseOn)
+        _controllerMouse.Paused = !Native.WindowsSession.IsInteractive || IsSessionMenuOpen || IsMainWindowActive || IsTaskViewOpen;
+        _controllerMouse.CanSend = () => Native.WindowsSession.IsInteractive
+            && (IsControllerMouseOn || _automaticPointerWindow != 0
+                && Native.NativeWindows.GetForegroundWindow() == _automaticPointerWindow);
+        if (IsControllerMouseOn || _automaticPointerWindow != 0)
             _controllerMouse.Start(SessionBounds?.Height ?? 1080);
         else
             _controllerMouse.Stop();

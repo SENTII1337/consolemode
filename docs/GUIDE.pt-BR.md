@@ -143,7 +143,7 @@ O perfil só restaura as opções que cobre e cujo valor original estava dispon�
 
 Depois da configuração inicial, `consolemode://menu` abre a prévia na área de trabalho mesmo com o app fechado. A configuração inicial ou um aviso de recuperação tem prioridade. O menu da sessão também fica na bandeja. Se os pedidos de iniciar e parar chegarem durante o carregamento, o de parar prevalece.
 
-Os links `consolemode://` não dão resposta. Ferramentas que precisam de uma — um agente de controle remoto rodando como serviço do Windows, um plugin de Stream Deck que mostra se o modo console está ligado — podem usar o named pipe `\\.\pipe\ConsoleMode.Control` com o app aberto: envie uma linha JSON e receba outra.
+Os links `consolemode://` não dão resposta. Ferramentas que precisam de uma — um agente de controle remoto rodando como serviço do Windows, um plugin de Stream Deck que mostra se o modo console está ligado — podem usar o named pipe `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` com o app aberto: envie uma linha JSON e receba outra.
 
 ```
 → {"cmd":"status"}          // ou "start", "stop", "show"
@@ -305,3 +305,17 @@ A implementação antiga em PowerShell + WPF (1.2 e anteriores) fica na branch [
 Quando o Console Mode inicia na bandeja, a tela Início só é carregada ao abrir a janela principal pela primeira vez. Você pode usar o menu da sessão sem carregar a tela Início.
 
 A leitura do controle reutiliza seus buffers. A atualização das telas compartilha a enumeração de modos e só grava o cache opcional quando há mudanças. O fundo é carregado ao mostrar a janela principal; a capacidade de despertar pelo controle é consultada ao abrir Sistema → Controle e após ativá-la. Os intervalos de leitura e a recuperação das telas são mantidos.
+
+## Controles, iniciadores e sessões Windows na compilação do código
+
+Na aba Sistema, importe um atalho de jogo existente (.lnk). O Console Mode salva o EXE, os argumentos e a pasta de trabalho. Um atalho do Galaxy mantém o comando original. Confira a nuvem e os mods de cada jogo. Nenhum argumento para pular o iniciador é acrescentado automaticamente.
+
+Cada jogo importado tem uma opção de mouse no iniciador. Ela permite comandos do controle apenas no iniciador escolhido ou em um REDlauncher reconhecido na pasta do jogo. A entrada é pausada quando o jogo ou outra janela recebe o foco. O menu da sessão mantém o controle manual do mouse.
+
+Um único controle Xbox ou PlayStation comanda o cursor. Solte os botões e analógicos após abrir o menu ou reconectar o controle. Em sessões Steam, PS / Guide continua com o Steam. O Console Mode usa o próprio atalho de sessão configurável.
+
+O pipe local da compilação do código é `ConsoleMode.Control.<SID>.<SessionId>`. Use o SID do usuário pretendido e o identificador da sessão do aplicativo. Serviços precisam indicar essa sessão explicitamente. Comandos que alteram o estado retornam `session_inactive` quando a sessão está bloqueada ou desconectada. A versão portátil do código guarda dados em `ConsoleMode_Data/users/<SID>`. Os arquivos originais são preservados e a migração importa apenas arquivos pertencentes ao usuário Windows atual.
+
+A entrada por senha e PIN Hello existente é uma investigação separada. O aplicativo principal não instala nem ativa componentes de entrada do Windows. As combinações de hardware e jogos ainda exigem o [roteiro manual](TESTING.md).
+
+Se a pasta portátil não permitir acesso privado, a compilação do código usa uma pasta por cópia em `%LOCALAPPDATA%/ConsoleModePortable`. O aplicativo mostra a pasta de dados real. Os arquivos compartilhados originais não são apagados.

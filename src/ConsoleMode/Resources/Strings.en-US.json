@@ -666,5 +666,12 @@
   "HomeButtonGuideRequired": "Short press works when Home is assigned to the PS or Xbox button alone. This setting changes the Game Bar shortcut in Windows.",
   "FocusModeDescription": "Turn on Windows Do Not Disturb after the game display is ready, then restore the previous notification state when returning to the PC.",
   "FocusModeUnavailable": "Windows notification quiet mode is unavailable on this PC. The TV session can continue.",
-  "FocusModeRestoreFailed": "Could not restore the previous Windows notification state. Check the Windows notification settings."
+  "FocusModeRestoreFailed": "Could not restore the previous Windows notification state. Check the Windows notification settings.",
+  "ControllerMouseBlocked": "Windows could not send controller input to this window. Mouse control has been paused. Close any administrator prompt and try again.",
+  "GameWorkingDirectory": "Game working folder",
+  "GameLauncherMouse": "Use controller mouse in launcher windows",
+  "GameShortcutImport": "Import a game shortcut",
+  "GameShortcutImportHelp": "Choose an existing game shortcut (.lnk). Its launch command and working folder are saved. Galaxy remains responsible for its own game services.",
+  "GameShortcutImportFailed": "The shortcut could not be imported. Choose an existing shortcut that starts an installed EXE.",
+  "GameLaunchRecipeInvalid": "Check the game executable, arguments and working folder."
 }

@@ -12,6 +12,8 @@ Transformez votre PC Windows en **console de jeu** en un clic : la TV passe au p
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+> La compilation du code ajoute l’isolation des sessions Windows, des profils portables par utilisateur et l’import de raccourcis de jeux. Ces changements sont en cours de test et distincts des téléchargements publiés. Consultez le [guide](docs/GUIDE.fr-FR.md).
+
 ## Accueil et raccourcis de la manette
 
 Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituelles de l’écran. **…** ouvre les réglages de session. Le test de connexion du téléviseur dans **Système → TV** ne s’exécute qu’à votre demande. Sélectionnez une carte pour modifier le raccourci affiché.

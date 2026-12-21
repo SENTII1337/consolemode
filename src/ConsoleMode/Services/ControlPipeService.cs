@@ -8,7 +8,7 @@ namespace ConsoleMode.Services;
 /// polling the UI and rereading settings until a state change happens to be visible.</summary>
 public sealed class ControlPipeService : IDisposable
 {
-    public const string PipeName = "ConsoleMode.Control";
+    public static string PipeName => "ConsoleMode.Control." + Native.WindowsSession.Suffix;
     private readonly MainViewModel _vm;
     private readonly Func<Task> _requestStart;
     private readonly Action _requestShow;
@@ -29,6 +29,9 @@ public sealed class ControlPipeService : IDisposable
     {
         if (cmd is ControlProtocol.Start or ControlProtocol.Stop or ControlProtocol.Show)
             AppLog.Write($"Controle: {cmd}");
+        if (cmd != ControlProtocol.Status && !Native.WindowsSession.Refresh())
+            return ControlProtocol.Reply(false, "session_inactive", _vm.IsConsoleActive, _vm.IsRestoring,
+                _vm.SavedFullscreenMode, UpdateService.CurrentVersion, _vm.RestorePending);
         switch (cmd)
         {
             case ControlProtocol.Start:

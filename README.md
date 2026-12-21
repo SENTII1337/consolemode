@@ -12,6 +12,8 @@ English · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+> Source builds add Windows-session isolation, per-user portable profiles and game-shortcut import. These changes are under test and are separate from the published downloads. See the [guide](docs/GUIDE.md).
+
 ## Home and controller shortcuts
 
 On **Home**, select **Play now** to start with the usual display checks. The **…** button opens session settings. Test the TV connection separately under **System → TV**. Opening the app does not run that test. Select a shortcut card to edit the assignment shown.

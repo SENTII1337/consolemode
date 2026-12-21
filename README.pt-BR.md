@@ -12,6 +12,8 @@ Este fork de [lippdev/consolemode](https://github.com/lippdev/consolemode), base
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+> A compilação do código adiciona isolamento de sessões Windows, perfis portáteis por usuário e importação de atalhos de jogos. As mudanças estão em teste e são separadas dos arquivos publicados. Consulte o [guia](docs/GUIDE.pt-BR.md).
+
 ## Início e atalhos do controle
 
 No **Início**, use **Jogar agora** para iniciar com as verificações de tela. **…** abre os ajustes da sessão. O teste de conexão da TV fica em **Sistema → TV** e só roda quando você o solicita. Selecione um cartão de atalho para editar a combinação exibida.

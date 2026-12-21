@@ -72,6 +72,7 @@ public sealed class ControllerHoldWatcher : IDisposable
     private void Poll(DispatcherQueueTimer sender, object args)
     {
         if (_disposed || !_running) return;
+        if (!ConsoleMode.Native.WindowsSession.IsInteractive) { _holds.Reset(); return; }
         _holds.BeginSample(ReadButtonsWithGuide);
         SonyHidReader.AddShortcutStates(_holds);
         if (_readingHome) HidHomeButtonReader.AddShortcutStates(_holds);

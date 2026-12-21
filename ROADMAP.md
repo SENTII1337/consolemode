@@ -1,5 +1,15 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## Sesje Windows i uruchamianie gier padem
+
+- [x] Uzgodnić plan etapów logowania, sesji oraz współpracy ze Steam i GOG.
+- [x] Dodać izolację procesów i poleceń sesji oraz wybór jednego pada sterującego kursorem.
+- [x] Dodać import skrótów gier i identyfikację procesów GOG bez zmiany polecenia startu.
+- [x] Zakończyć odbiór automatyczny i dokumentację etapów sesji oraz launcherów. Przeszło 2075 testów i kompilacja WinUI Release x64.
+- [ ] Przeprowadzić rzeczywiste próby dwóch kont Windows, padów USB i połączeń bezprzewodowych oraz gier.
+- [ ] Sprawdzić eksperymentalny moduł dostępności na pulpicie logowania i wykonalność istniejącego PIN-u Hello.
+- Szczegółowy stan prac i wyniki są w [HANDOFF.md](HANDOFF.md).
+
 ## Po wydaniu 1.7.4
 
 - [x] Przenieść wyszukiwanie nad kategorie ustawień i zachować powrót do wybranej kategorii.

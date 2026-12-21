@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json.Serialization;
 
 namespace ConsoleMode.Services;
@@ -80,7 +82,7 @@ public static class AppPaths
     private static string ResolveDataDir(string exeDir, AppPackage package) =>
         package == AppPackage.Installed
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ConsoleMode")
-            : Path.Combine(exeDir, "ConsoleMode_Data");
+            : PortableProfiles.DirectoryFor(Path.Combine(exeDir, "ConsoleMode_Data"), Native.WindowsSession.UserSid);
 
     public static void Initialize()
     {
@@ -88,7 +90,14 @@ public static class AppPaths
         Package = AppPackaging.Detect(ExeDir);
         DataDir = ResolveDataDir(ExeDir, Package);
         ToolsDir = Path.Combine(DataDir, "tools");
-        Directory.CreateDirectory(DataDir);
+        if (IsInstalled) Directory.CreateDirectory(DataDir);
+        else
+        {
+            DataDir = PortableProfiles.Prepare(Path.Combine(ExeDir, "ConsoleMode_Data"), Native.WindowsSession.UserSid,
+                PortableProfiles.Fallback(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ExeDir),
+                path => Native.PortableProfileDirectory.Ensure(path, Native.WindowsSession.UserSid));
+            PortableProfiles.Migrate(Path.Combine(ExeDir, "ConsoleMode_Data"), DataDir, OwnedPortableFile);
+        }
         RtssCliPath = EmbeddedFiles.ResolveRtssCli(ToolsDir, ExeDir);
 
         ConfigPath = Path.Combine(DataDir, "config.json");
@@ -115,6 +124,16 @@ public static class AppPaths
 
     public static bool HasRtssCli => EmbeddedFiles.IsVerifiedCli(RtssCliPath);
 
+    private static bool OwnedPortableFile(string path)
+    {
+        try
+        {
+            var owner = new FileInfo(path).GetAccessControl(AccessControlSections.Owner).GetOwner(typeof(SecurityIdentifier));
+            return owner?.Value == Native.WindowsSession.UserSid;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SystemException) { return false; }
+    }
+
     private static string FirstExisting(params string[] paths)
     {
         foreach (var p in paths)
@@ -127,7 +146,7 @@ public static class AppPaths
     private static void MigrateLegacy(string exeDir, string name, string dest)
     {
         var src = Path.Combine(exeDir, name);
-        if (File.Exists(src) && !File.Exists(dest))
+        if (File.Exists(src) && !File.Exists(dest) && OwnedPortableFile(src))
         {
             try { File.Move(src, dest); } catch { /* ignore */ }
         }

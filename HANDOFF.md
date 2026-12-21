@@ -1,0 +1,160 @@
+# Console Mode — przekazanie prac
+
+Ostatnia aktualizacja została wykonana 21 grudnia 2026 r. po lokalnej weryfikacji kodu etapów 1 i 2 oraz przygotowaniu eksperymentu logowania. Dokument należy aktualizować po ukończeniu każdego etapu i po istotnej zmianie wyników.
+
+## Najważniejszy stan
+
+- Etapy izolacji sesji i uruchamiania gier mają lokalną implementację oraz testy automatyczne. Próby na dwóch kontach, padach i rzeczywistych grach pozostają do wykonania.
+- Pełny zestaw ma 2075 zdane testy, zero błędów i zero pominiętych. Kompilacja WinUI Release x64 zakończyła się bez błędów i ostrzeżeń.
+- Osobny prototyp wejścia do logowania kompiluje się w wersji zwykłej i z manifestem UIAccess. Uruchomiono tylko odczyt stanu bieżącego pulpitu.
+- Logowanie przed pulpitem, istniejący PIN i bezprzewodowe pady nie zostały potwierdzone. Nie zainstalowano składnika logowania ani nie zmieniono zaufania certyfikatów.
+- Zmiany pozostają lokalne. Nie opublikowano nowego wydania i nie aktualizowano działającej instalacji.
+- Najnowsza dodatkowa prośba użytkownika wymaga utrzymywania tego pliku po każdym ukończonym etapie.
+
+## Repozytorium i wersje
+
+Właściwe repozytorium znajduje się w `C:/Users/z/Desktop/consolemode-main/artifacts/fork-prep/consolemode`. Katalog `C:/Users/z/Desktop/consolemode-main` zawiera starszą kopię. Nie przenosić do niej bieżących zmian.
+
+Aktywna gałąź to `feat/session-controller-launch`. Została utworzona z `bb83bcf`, zawierającego lokalną zmianę położenia wyszukiwarki ustawień. Zachować tę zmianę przy dalszej pracy.
+
+Publiczne `v1.7.4` odpowiada commitowi `3fb7f60914eb9b24b1d409d5584813d07057ae06` i nie zawiera obecnej implementacji. Numer aplikacji w źródłach nadal wynosi 1.7.4. Obecne zatwierdzenie dotyczy implementacji i testów. Publikacja następnego wydania i podmiana instalacji nie zostały zlecone w tym planie.
+
+Przed rozpoczęciem dalszej pracy sprawdzić `git status --short --branch` i `git log -3 --oneline`. Nie resetować gałęzi do opublikowanego wydania.
+
+## Zlecenie i decyzje
+
+Użytkownik zatwierdził realizację [planu logowania i grania samym padem](https://chatgpt.com/space/page_2525cd6e26c481918889caeecaa6ad67) etapami oraz przeprowadzenie testów. Status zakończenia planowania nie oznacza ukończenia wszystkich funkcji.
+
+- Pad ma wystarczyć od uruchomienia Windows, włącznie z wyborem konta i uwierzytelnieniem.
+- Wymagane są hasło oraz istniejący PIN Windows Hello. PIN nie wymaga kamery. Rozpoznawanie twarzy nie jest celem.
+- Konto rodzica zachowuje wymagane uwierzytelnianie. Nie wybrano automatycznego logowania na konto do grania.
+- Zakres obejmuje Xbox i PlayStation, USB oraz połączenia bezprzewodowe. Pierwsze urządzenia testowe to Xbox i DualSense. Bluetooth i adapter Xbox wymagają oddzielnych prób.
+- Steam prowadzi bibliotekę, znajomych i funkcje gry. Console Mode odpowiada za ekran, dźwięk, FPS, powrót do gry i odtworzenie pulpitu.
+- PS / Guide w sesji Steam pozostaje dla Steama. Console Mode używa osobnej kombinacji sesyjnej. Wcześniejszy wybór to Create + △, propozycja włączenia po aktualizacji i działanie domyślne tylko w sesji. Zachować własne przypisania i świadome wyłączenia.
+- Gry mają startować automatycznie tam, gdzie dana konfiguracja jest sprawdzona. Dodatkowe okna obsługuje awaryjny kursor z pada.
+- Metodę startu zapamiętujemy osobno dla gry. Należy zweryfikować chmurę Galaxy, mody i wybór DX11/DX12.
+- Sesje Windows oraz Steam/GOG mogą być wdrażane niezależnie od logowania. Ograniczenia hasła lub PIN-u trzeba przedstawić użytkownikowi przed zmianą zakresu tej części.
+
+## Prace ukończone wcześniej
+
+Wydanie 1.7.4 zostało opublikowane przed tym planem. README i poradniki zaktualizowano w siedmiu językach, a wzmianki o RDR2 usunięto z README. Wyniki wcześniejszej optymalizacji opisuje `docs/PERFORMANCE.md`.
+
+Lokalny commit `bb83bcf` przenosi wyszukiwanie na górę lewego panelu ustawień. Wybór kategorii odbywa się po Tag, więc zmiana kolejności nie przesuwa wyników wyszukiwania i fokusu. Przeszło wtedy 2043 testów i kompilacja WinUI Release x64.
+
+## Etap 1 — lokalna implementacja i testy zakończone
+
+### Zmiany
+
+- `SessionIdentity.cs` zapewnia adresowanie użytkownik + sesja oraz filtrowanie procesów z natychmiastowym zwalnianiem odrzuconych obiektów.
+- `ProcessCatalog.cs`, `Native/ProcessLifetime.cs`, `Native/ProcessTree.cs` i `GameResumeService.cs` ograniczają procesy oraz okna do właściwej sesji.
+- `Native/WindowsSession.cs` sprawdza sesję konsoli i aktywny pulpit. `SessionSignals.cs` rejestruje WTS. Zablokowany lub odłączony stan nie jest kasowany przez niepowiązane powiadomienie. Awaryjne odświeżanie działa, jeżeli rejestracja WTS się nie powiedzie.
+- `App.xaml.cs` wiąże instancję i sygnały z użytkownikiem i sesją. Skróty, automatyczny start i polecenia są wstrzymywane na nieaktywnym koncie.
+- Adres pipe to `ConsoleMode.Control.<SID>.<SessionId>`. Polecenia sterujące zwracają standardową odpowiedź `ok:false` z `session_inactive`. Odczyt statusu pozostaje dostępny uprawnionemu klientowi.
+- `SessionOperations.Suspend()` przerywa przygotowywanie. Przywracanie sprawdza dostępność aktywnej sesji przed kolejnymi krokami przez `RestoreSteps`. Nieudane kroki zachowują informację o niepełnej operacji.
+- Dane portable trafiają do `ConsoleMode_Data/users/<SID>`. Prywatne uprawnienia obejmują właściciela, SYSTEM i administratorów. Gdy nie da się ustawić ochrony, używana jest osobna lokalna ścieżka w `%LOCALAPPDATA%/ConsoleModePortable`.
+- Migracja portable kopiuje tylko wybrane pliki starszej wersji należące do bieżącego użytkownika Windows. Oryginały pozostają nienaruszone, a istniejący profil nie jest nadpisywany.
+- `ControllerPointerOwner.cs` wybiera jeden pad, bez łączenia drążków i kliknięć innych źródeł. `ControllerPointerGesture` zachowuje pierwszy świadomy klik i anuluje oczekujący po rozłączeniu.
+- `ControllerMouse.cs` używa oddzielnych próbek Sony i XInput. Reaguje na odmowę SendInput. `SonyHidReader.cs` udostępnia próbki per urządzenie.
+
+### Wykryte i poprawione problemy
+
+Pierwotnie Steam był wyszukiwany bez SessionId. Nazwy kanałów mogły kolidować między kontami. Portable współdzielił profil i dziennik. Mysz łączyła przyciski i drążki różnych padów. Przy rozłączeniu próbka domyślna mogła zakończyć kliknięcie w innym oknie. Dodatkowy test ujawnił też potrzebę prawidłowego uzbrojenia pierwszego kliknięcia po neutralnym stanie.
+
+W czasie wdrożenia poprawiono anulowanie kroków przywracania po utracie aktywnej sesji oraz brak prywatnych ACL na przenośnych nośnikach. Logika ma testy, ale całe przełączanie kont i fizyczne odtworzenie ekranów wymagają prób ręcznych.
+
+## Etap 2 — lokalna implementacja i testy zakończone
+
+### Zmiany
+
+- `LaunchRecipe.cs` przechowuje i sprawdza EXE, argumenty i folder roboczy. Błędy konfiguracji startu mają lokalizowany komunikat.
+- `Native/LaunchShortcut.cs` odczytuje .lnk przez IShellLink i IPersistFile, bez wykonania ani Resolve.
+- Import skrótu w zakładce System zapisuje nazwę gry, pełne polecenie i folder roboczy. Nieudany zapis wycofuje nowy wpis.
+- Dodano przełącznik kursora w launcherach i edycję folderu roboczego dla własnej aplikacji.
+- `GogLaunchMetadata.cs` wykorzystuje lokalne goggame-*.info i istniejące obrazy Cyberpunka oraz Wiedźmina do identyfikacji gry. Nie zmienia polecenia Galaxy, renderera ani parametrów modów.
+- `CustomProcessWatch` potrafi śledzić obraz gry, gdy Galaxy nadal działa. Ten sam plik EXE z innego folderu nie zastępuje oczekiwanej gry.
+- Importowane gry uruchamiane przez ten sam Galaxy mają odrębne identyfikatory historii. Zachowano dotychczasową tożsamość zwykłych wpisów, aby nie resetować ich historii.
+- `LauncherPointerPolicy` i `Native/LauncherPointerTarget` ograniczają automatyczne wejście do właściwego launchera i jego folderu. Przed wysłaniem wejścia sprawdzany jest również pierwszy plan.
+- Siedem nowych tekstów dodano do każdego z siedmiu katalogów. Aktualna liczba kluczy wynosi 675.
+- Oba changelogi, ROADMAP, siedem README i siedem poradników opisują zmiany. Wyraźnie oznaczono zachowanie kompilacji ze źródeł względem opublikowanych plików.
+- `docs/TESTING.md` ma portugalską checklistę kont, padów, Steam Input, GOG i odzyskiwania.
+
+### Wykonane próby
+
+Test odczytał rzeczywisty, syntetyczny skrót Windows. Jego cel był celowo nieuruchamialnym plikiem i nie został wykonany. Sprawdzono zachowanie argumentów i folderu.
+
+Testy obejmują migrację i ochronę danych, awaryjne użycie LocalAppData, śledzenie gry przy otwartym Galaxy, inny plik gry o tej samej nazwie, rozdzielenie historii, ograniczenie kursora do launchera oraz anulowanie kliknięcia po utracie źródła.
+
+Nadal nie wykonano prób prawdziwego Galaxy, Cyberpunka, Wiedźmina ani nakładki Steam. Rozpoznawanie GameOverlayUI nie wykrywa pewnie każdej nakładki renderowanej w grze. Nie deklarować uniwersalnego przechwytywania wejścia ani działania wszystkich konfiguracji gier.
+
+## Etap 3 — eksperyment przygotowany, działanie logowania niepotwierdzone
+
+Źródła i instrukcje są w `tools/ConsoleMode.SignInProbe`. Prototyp jest osobny od aplikacji i instalatora.
+
+Rozważano V2 Credential Provider dla hasła. Drugą drogą do zbadania jest osobny moduł technologii asystującej, pozwalający obsługiwać systemowy wybór konta i klawiaturę ekranową bez zbierania hasła lub PIN-u przez Console Mode. Sam uiAccess nie zapewnia dostępu do Winlogon. Kierunek AT wymaga podpisu, poprawnej rejestracji, chronionej lokalizacji i odtwarzalnych testów.
+
+### Co rzeczywiście wykonano
+
+- Zbudowano zwykły projekt .NET 8 dla Windows i opublikowano samodzielny wariant x64 z manifestem uiAccess=true.
+- Zwykła wersja ma bezpieczny tryb `--inspect`, który nie wysyła wejścia. Uruchomiono wyłącznie ten tryb.
+- Wynik obejmował sesję 1, pulpit Default, aktywną konsolę i uiAccess=false.
+- Wykryto zero slotów XInput i zero kolekcji Sony. Nie było podłączonego pada do sprawdzenia tej ścieżki.
+- Tryb wysyłania wejścia wymaga jawnych flag `--lab --run`, ma ograniczony czas i kończy pracę po zmianie pulpitu lub sesji. Nie uruchomiono go na komputerze użytkownika.
+- Program nie odczytuje pól, treści okien, haseł ani PIN-ów. Nie zawiera rejestracji AT, instalacji certyfikatów i zmiany zasad kont.
+- Wariant uiAccess jest niepodpisany i nie stanowi gotowego składnika logowania.
+
+### Konkretne warunki pozostające do spełnienia
+
+Host ma Hyper-V, ale Get-VM zwróciło zero maszyn. Windows Sandbox jest wyłączony. Nie wskazano obrazu Windows do izolowanej instalacji testowej. Nie utworzono VM, nie rejestrowano danych osobowych w Evaluation Center i nie zmieniano funkcji hosta.
+
+Przed próbą na pulpicie logowania potrzebne są odtwarzalne środowisko Windows, podpis zaufany wewnątrz tego środowiska, zasoby MUI i właściwa rejestracja osobnego modułu AT. Potrzebne są także rzeczywiste pady. Wynik Hyper-V Enhanced Session przez RDP nie potwierdzi lokalnego Bluetooth ani całej ścieżki Hello.
+
+Następny etap musi sprawdzić zimny start, wybór między dwoma kontami, systemowe hasło i istniejący PIN, błędne dane, blokady kont, rozłączenie pada, restart i usunięcie modułu. Zachować działające systemowe metody logowania. Nie wyłączać Hello, UAC, BitLocker ani providerów w celu przejścia testu.
+
+Przydatne źródła są następujące.
+
+- [Credential Providers](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-providers-in-windows).
+- [Rejestracja technologii asystujących](https://learn.microsoft.com/en-us/windows/win32/winauto/ease-of-access---assistive-technology-registration).
+- [Bezpieczeństwo AT](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-securityoverview).
+- [SendSAS](https://learn.microsoft.com/en-us/windows/win32/api/sas/nf-sas-sendsas).
+- [Windows 11 Enterprise Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise).
+
+## Wyniki i artefakty
+
+- Pełny zestaw Release ma 2075 zdane testy. Stan odnosi się do bieżącego kodu po zmianach sesji i launcherów.
+- Kompilacja WinUI Release x64 ma zero błędów i zero ostrzeżeń.
+- Audyt opcji nie zgłosił problemów w swoim zakresie. Sprawdził siedem katalogów po 675 kluczy.
+- Usunięto ostrzeżenia CA1416 dla importera skrótów przez oznaczenie platformy Windows.
+- Przywrócono zakończenia niezmienionych wierszy w plikach mających wcześniej mieszane LF i CRLF. Unikać ponownego masowego normalizowania przy zapisie i dodawaniu do indeksu.
+- Logi są w `artifacts/session-tests.log`, `session-build.log`, `session-audit.log` i `native-session-tests.log`.
+- Wynik odczytu diagnostycznego jest w `artifacts/signin-probe-inspect.json`.
+- Eksperymentalna paczka UIAccess jest w `artifacts/signin-probe-secure`. Nie została podpisana, zarejestrowana ani uruchomiona na bezpiecznym pulpicie.
+- CI otrzymało krok kompilacji eksperymentu. Nie uruchamiano zdalnego CI dla tej gałęzi.
+- Nie wykonano instalacji ani podmiany aplikacji na komputerze.
+- Zweryfikowano 216 odsyłaczy względnych w 16 dokumentach. Nie znaleziono brakujących plików.
+- Odczytano manifesty z obu plików EXE prototypu. Wariant zwykły ma uiAccess=false, a eksperymentalny uiAccess=true. Oba są niepodpisane.
+- Nie utworzono PR, więc changelogi nie zawierają wymyślonego numeru PR.
+
+## Jak odtworzyć sprawdzenia
+
+Polecenia uruchamiać we właściwym repozytorium. SDK jest dostępne lokalnie.
+
+```powershell
+$env:DOTNET_ROOT = Join-Path $env:LOCALAPPDATA 'ConsoleModeBuildTools/dotnet-8.0.428'
+$env:PATH = "$env:DOTNET_ROOT;$env:PATH"
+dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj -c Release --nologo
+dotnet build src/ConsoleMode/ConsoleMode.csproj -c Release -r win-x64 --nologo -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+dotnet build tools/ConsoleMode.SignInProbe/ConsoleMode.SignInProbe.csproj -c Release --nologo
+dotnet tools/ConsoleMode.SignInProbe/bin/Release/net8.0-windows/ConsoleMode.SignInProbe.dll --inspect
+python "$HOME/.codex/skills/consolemode-audit/scripts/check_options.py" --root .
+git -c core.autocrlf=false diff --check
+git status --short --branch
+```
+
+Skille consolemode-dev, consolemode-build i consolemode-audit zostały przeczytane. Nie ma potrzeby tworzyć następnego skilla do tej pracy.
+
+## Pozostałe zadania
+
+1. Przeprowadzić checklistę fizycznych ekranów, dwóch kont, padów, Steam i gier. Nie oznaczać jej jako wykonanej na podstawie kompilacji.
+2. Przygotować odtwarzalne środowisko oraz podpisane wdrożenie lab modułu AT. Potwierdzić hasło i istniejący PIN na natywnym ekranie Windows.
+3. Jeżeli badanie logowania napotka ograniczenia, przedstawić wyniki użytkownikowi przed zmianą zatwierdzonego zakresu.
+4. Nadal aktualizować HANDOFF.md po każdym ukończonym etapie. Nową publikację, numer wydania i instalację traktować zgodnie z osobnym zleceniem.

@@ -135,7 +135,7 @@ Le profil restaure seulement les réglages qu’il contient et dont la valeur in
 
 Après la configuration initiale, `consolemode://menu` ouvre l’aperçu sur le bureau même si l’application est fermée. La configuration et les avertissements de récupération sont prioritaires. Le menu de session est aussi accessible dans la zone de notification. Si le démarrage et l’arrêt sont demandés pendant le chargement, l’arrêt est prioritaire.
 
-Les liens `consolemode://` s'envoient sans attendre de réponse. Les outils qui ont besoin d'une réponse (un agent de contrôle à distance qui tourne comme service Windows, un plugin Stream Deck qui indique si le mode console est actif) peuvent utiliser le canal nommé `\\.\pipe\ConsoleMode.Control` tant que l'application tourne : envoyez une ligne JSON, recevez-en une en retour.
+Les liens `consolemode://` s'envoient sans attendre de réponse. Les outils qui ont besoin d'une réponse (un agent de contrôle à distance qui tourne comme service Windows, un plugin Stream Deck qui indique si le mode console est actif) peuvent utiliser le canal nommé `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` tant que l'application tourne : envoyez une ligne JSON, recevez-en une en retour.
 
 ```
 → {"cmd":"status"}          // or "start", "stop", "show"
@@ -280,3 +280,17 @@ Les versions stables ne proposent les bêtas et les versions candidates que si v
 Si Console Mode démarre dans la zone de notification, l’écran d’accueil se charge à la première ouverture de la fenêtre principale. Le menu de session reste accessible sans charger l’accueil.
 
 La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés.
+
+## Manettes, lanceurs et sessions Windows dans la compilation du code
+
+Dans Système, importez un raccourci de jeu existant (.lnk). Le fichier EXE, les arguments et le dossier de travail sont enregistrés. Un raccourci Galaxy conserve sa commande d’origine. Vérifiez le nuage et les mods pour chaque jeu. Aucun argument de contournement du lanceur n’est ajouté automatiquement.
+
+Le contrôle de la souris à la manette agit uniquement dans le lanceur choisi ou un REDlauncher reconnu du dossier du jeu. L’entrée est suspendue lorsque le jeu ou une autre fenêtre prend le focus. Le contrôle manuel reste disponible dans le menu de session.
+
+Une seule manette Xbox ou PlayStation commande le pointeur. Relâchez les touches et les sticks après l’ouverture du menu ou la reconnexion. PS / Guide reste associé à Steam pendant ses sessions. Console Mode utilise son propre raccourci de session configurable.
+
+Le canal local de la compilation du code porte le nom `ConsoleMode.Control.<SID>.<SessionId>`. Utilisez le SID Windows de l’utilisateur voulu et l’identifiant de session de l’application. Les services doivent cibler cette session explicitement. Les commandes de modification renvoient `session_inactive` si la session est verrouillée ou déconnectée. Les données portables du code sont dans `ConsoleMode_Data/users/<SID>`. Les originaux sont préservés et la migration importe uniquement les fichiers appartenant à l’utilisateur Windows actuel.
+
+La connexion par mot de passe et PIN Hello existant fait l’objet d’une étude séparée. L’application principale n’installe ni n’active de composant de connexion. Les combinaisons de matériel et de jeux nécessitent les [tests manuels](TESTING.md).
+
+Si le dossier portable ne permet pas de protéger l’accès, la compilation du code utilise un dossier par copie dans `%LOCALAPPDATA%/ConsoleModePortable`. L’application affiche le dossier de données réel. Les originaux partagés sont conservés.

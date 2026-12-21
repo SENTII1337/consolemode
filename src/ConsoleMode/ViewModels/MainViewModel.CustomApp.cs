@@ -13,6 +13,11 @@ public partial class MainViewModel
 {
     [ObservableProperty] private string _customAppPath = "";
     [ObservableProperty] private string _customAppArguments = "";
+    [ObservableProperty] private string _customAppWorkingDirectory = "";
+    [ObservableProperty] private bool _customAppLauncherMouse;
+
+    public string CustomAppLauncherMouseText => OnOff(CustomAppLauncherMouse);
+    private string CustomAppTitle(CustomAppEntry app) => string.IsNullOrWhiteSpace(app.Name) ? DetailsFor(app.Path).Name : app.Name;
     [ObservableProperty] private string _customAppWatchProcess = "";
 
     private List<CustomAppEntry> _customApps = [];
@@ -27,7 +32,7 @@ public partial class MainViewModel
 
     /// <summary>The exe's description or file name, shown in summaries.</summary>
     public string CustomAppName => DetailsFor(CustomAppPath) is { Issue: CustomApp.Problem.None } details
-        ? details.Name
+        ? SelectedCustomApp is { } app ? CustomAppTitle(app) : details.Name
         : LocalizationService.Get("LaunchCustomApp");
 
     public string CustomAppPathText => CustomApp.ProblemText(CustomAppPath, DetailsFor(CustomAppPath).Issue)
@@ -67,6 +72,8 @@ public partial class MainViewModel
         {
             CustomAppPath = app?.Path ?? "";
             CustomAppArguments = app?.Arguments ?? "";
+            CustomAppWorkingDirectory = app?.WorkingDirectory ?? "";
+            CustomAppLauncherMouse = app?.LauncherMouse ?? false;
             CustomAppWatchProcess = app?.WatchProcess ?? "";
         }
         finally
@@ -94,6 +101,63 @@ public partial class MainViewModel
         // Its tile takes the new exe's name and icon.
         RebuildLaunchOptions();
         SettingChanged();
+    }
+
+    partial void OnCustomAppWorkingDirectoryChanged(string value)
+    {
+        if (_showingCustomApp || SelectedCustomApp is not { } app) return;
+        app.WorkingDirectory = value;
+        SaveQuietly();
+    }
+
+    partial void OnCustomAppLauncherMouseChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CustomAppLauncherMouseText));
+        if (_showingCustomApp || SelectedCustomApp is not { } app) return;
+        app.LauncherMouse = value;
+        SaveQuietly();
+    }
+
+    [RelayCommand]
+    private void ToggleCustomAppLauncherMouse() => CustomAppLauncherMouse = !CustomAppLauncherMouse;
+
+    [RelayCommand]
+    private async Task ImportGameShortcutAsync()
+    {
+        if (!CanRefresh || App.MainWindowInstance is not { } window) return;
+        try
+        {
+            var picker = new FileOpenPicker();
+            picker.FileTypeFilter.Add(".lnk");
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(window));
+            if (await picker.PickSingleFileAsync() is not { } file || !CanRefresh) return;
+            var recipe = Native.LaunchShortcut.Read(file.Path);
+            var app = new CustomAppEntry
+            {
+                Id = CustomApp.NextId(_customApps.Select(a => a.Id)),
+                Name = Path.GetFileNameWithoutExtension(file.Path),
+                Path = recipe.Executable, Arguments = recipe.Arguments,
+                WorkingDirectory = recipe.WorkingDirectory, LauncherMouse = true
+            };
+            var previous = SelectedLaunch?.Value;
+            var previousId = _customAppId;
+            _customApps.Add(app);
+            RebuildLaunchOptions(CustomApp.EntryMode(app.Id));
+            if (!TrySave(BuildConfig()))
+            {
+                _customApps.Remove(app);
+                _customAppId = previousId;
+                RebuildLaunchOptions(previous);
+                ShowSelectedCustomApp();
+                return;
+            }
+            UpdateSummary();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"Atalho de jogo: importação falhou ({ex.GetType().Name})");
+            SetStatus(LocalizationService.Get("GameShortcutImportFailed"), InfoBarSeverity.Warning);
+        }
     }
 
     partial void OnCustomAppArgumentsChanged(string value)
@@ -210,5 +274,5 @@ public partial class MainViewModel
 
     /// <summary>The custom apps as saved: copies, so later edits don't change a config already handed to the engine.</summary>
     private List<CustomAppEntry> CustomAppsToSave() =>
-        _customApps.Select(a => new CustomAppEntry { Id = a.Id, Path = CustomApp.CleanPath(a.Path), Arguments = a.Arguments.Trim(), WatchProcess = a.WatchProcess.Trim() }).ToList();
+        _customApps.Select(a => new CustomAppEntry { Id = a.Id, Path = CustomApp.CleanPath(a.Path), Arguments = a.Arguments.Trim(), WorkingDirectory = a.WorkingDirectory.Trim(), Name = a.Name, LauncherMouse = a.LauncherMouse, WatchProcess = a.WatchProcess.Trim() }).ToList();
 }

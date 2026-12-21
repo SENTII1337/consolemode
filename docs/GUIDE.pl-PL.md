@@ -192,7 +192,7 @@ Przy powrocie do wbudowanego menu Console Mode aplikacja sprawdza aktualne poło
 
 Odnośniki `consolemode://start`, `consolemode://stop` i `consolemode://menu` odpowiednio rozpoczynają sesję, kończą ją lub otwierają menu sesji. Nie zwracają wyniku operacji.
 
-Gdy potrzebujesz odpowiedzi, działająca aplikacja udostępnia lokalny potok nazwany `\\.\pipe\ConsoleMode.Control` dla bieżącego użytkownika i LocalSystem. Wyślij jeden wiersz JSON w UTF-8 z polem `cmd`. Poniższe zapytanie odczytuje stan.
+Gdy potrzebujesz odpowiedzi, działająca aplikacja udostępnia lokalny potok nazwany `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` dla bieżącego użytkownika i LocalSystem. Wyślij jeden wiersz JSON w UTF-8 z polem `cmd`. Poniższe zapytanie odczytuje stan.
 
 ```json
 {"cmd":"status"}
@@ -219,3 +219,17 @@ Do przygotowania instalatora potrzebny jest także Inno Setup. [Instrukcja budow
 Jeśli pojedynczy EXE się nie uruchamia, skorzystaj z `dist\ConsoleMode-Portable-x64.zip`. Polecenie `.\build\Publish-ConsoleMode.ps1 -Target PortableZip` tworzy sam ZIP bez Inno Setup. Rozpakuj całe archiwum i uruchom `ConsoleMode.exe` z folderu z numerem wersji. Aktualizator otwiera stronę wydań tego forka. Aby zaktualizować aplikację ręcznie, zakończ sesję, zamknij aplikację i rozpakuj nowy pakiet do osobnego folderu. Przed pierwszym uruchomieniem skopiuj tam `ConsoleMode_Data`. Zachowaj poprzedni folder do czasu sprawdzenia ustawień.
 
 Wersja stabilna proponuje aktualizacje beta i RC tylko po włączeniu opcji **Otrzymuj wersje testowe (beta)**. Aktualizator sprawdza oznaczenie na GitHubie i dopisek w numerze wersji. Starsze instalacje z dopiskiem Samsung mogą przejść na nowszą wersję stabilną.
+
+## Pady, launchery i sesje Windows w kompilacji ze źródeł
+
+W zakładce System zaimportuj istniejący skrót gry (.lnk). Console Mode zapisuje plik EXE, argumenty i folder roboczy. Skrót Galaxy zachowuje oryginalne polecenie. Dla każdej gry sprawdź chmurę i mody. Argument pomijający launcher nie jest dopisywany automatycznie.
+
+Każda importowana gra ma przełącznik myszy w launcherze. Włącza on kursor z pada tylko dla wybranego launchera albo rozpoznanego REDlaunchera w folderze gry. Sterowanie jest wstrzymywane po przejściu do gry lub innego okna. Menu sesji nadal udostępnia ręczne sterowanie myszą.
+
+Kursorem steruje jeden pad Xbox albo PlayStation. Po otwarciu menu lub ponownym połączeniu pada zwolnij przyciski i drążki. W sesji Steam przycisk PS / Guide pozostaje dla Steama. Console Mode korzysta z osobno skonfigurowanego skrótu sesji.
+
+Potok lokalny kompilacji ze źródeł ma nazwę `ConsoleMode.Control.<SID>.<SessionId>`. Podaj SID właściwego użytkownika Windows i identyfikator sesji aplikacji. Usługi muszą wskazać tę sesję jawnie. Polecenia zmieniające stan zwracają `session_inactive`, gdy sesja jest zablokowana lub odłączona. Dane wersji portable ze źródeł trafiają do `ConsoleMode_Data/users/<SID>`. Oryginały pozostają zachowane, a migracja importuje tylko pliki należące do tego użytkownika Windows.
+
+Logowanie hasłem i istniejącym PIN-em Hello jest osobnym badaniem wykonalności. Główna aplikacja nie instaluje ani nie aktywuje składnika logowania. Zestawy sprzętu i gier wymagają jeszcze [prób ręcznych](TESTING.md).
+
+Jeżeli folder portable nie pozwala ustawić prywatnych uprawnień, kompilacja ze źródeł używa osobnego folderu danej kopii w `%LOCALAPPDATA%/ConsoleModePortable`. Aplikacja pokazuje rzeczywisty folder danych. Oryginały w folderze współdzielonym nie są usuwane.

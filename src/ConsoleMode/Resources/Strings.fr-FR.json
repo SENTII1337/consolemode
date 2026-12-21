@@ -666,5 +666,12 @@
   "HomeButtonGuideRequired": "L’appui bref fonctionne si seul le bouton PS ou Xbox est affecté à l’accueil. Cette option modifie le raccourci de la Game Bar de Windows.",
   "FocusModeDescription": "Activer Ne pas déranger de Windows lorsque l’écran de jeu est prêt, puis rétablir l’état précédent des notifications au retour au PC.",
   "FocusModeUnavailable": "Le mode silencieux des notifications Windows n’est pas disponible sur ce PC. La session sur le téléviseur peut continuer.",
-  "FocusModeRestoreFailed": "Impossible de rétablir l’état précédent des notifications Windows. Vérifiez les paramètres de notifications de Windows."
+  "FocusModeRestoreFailed": "Impossible de rétablir l’état précédent des notifications Windows. Vérifiez les paramètres de notifications de Windows.",
+  "ControllerMouseBlocked": "Windows n’a pas pu transmettre les commandes de la manette à cette fenêtre. Le contrôle de la souris est suspendu. Fermez toute demande administrateur et réessayez.",
+  "GameWorkingDirectory": "Dossier de travail du jeu",
+  "GameLauncherMouse": "Utiliser la souris à la manette dans les lanceurs",
+  "GameShortcutImport": "Importer un raccourci de jeu",
+  "GameShortcutImportHelp": "Choisissez un raccourci de jeu existant (.lnk). Sa commande de lancement et son dossier de travail seront enregistrés. Galaxy reste responsable de ses propres services de jeu.",
+  "GameShortcutImportFailed": "Impossible d’importer le raccourci. Choisissez un raccourci existant qui ouvre un fichier EXE installé.",
+  "GameLaunchRecipeInvalid": "Vérifiez l’exécutable du jeu, les arguments et le dossier de travail."
 }

@@ -12,6 +12,8 @@ Convierte tu PC con Windows en una **consola** con un clic: enfoca la TV, apaga 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+> La compilación del código añade aislamiento de sesiones Windows, perfiles portables por usuario e importación de accesos directos de juegos. Los cambios están en pruebas y se separan de las descargas publicadas. Consulta la [guía](docs/GUIDE.es-ES.md).
+
 ## Inicio y atajos del mando
 
 En **Inicio**, **Jugar ahora** inicia la sesión con las comprobaciones de pantalla habituales. **…** abre los ajustes de la sesión. La prueba de conexión del televisor en **Sistema → TV** solo se ejecuta cuando la solicitas. Elige una tarjeta para editar el atajo que muestra.

@@ -143,7 +143,7 @@ A profile only restores settings it covers and for which the original value was 
 
 Once setup is complete, `consolemode://menu` can open the desktop preview directly even when the app is closed. Setup or a recovery warning takes priority. The tray also has a session menu command. If both start and stop arrive while loading, stop wins.
 
-`consolemode://` links fire and forget. Tools that need an answer — a remote-control agent running as a Windows service, a Stream Deck plugin showing whether console mode is on — can use the named pipe `\\.\pipe\ConsoleMode.Control` while the app is running: send one JSON line, get one back.
+`consolemode://` links fire and forget. Tools that need an answer — a remote-control agent running as a Windows service, a Stream Deck plugin showing whether console mode is on — can use the named pipe `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` while the app is running: send one JSON line, get one back.
 
 ```
 → {"cmd":"status"}          // or "start", "stop", "show"
@@ -305,3 +305,17 @@ The previous PowerShell + WPF implementation (1.2 and earlier) lives on the [`le
 When Console Mode starts in the system tray, it loads the Home interface the first time you open the main window. You can use the session menu without loading Home.
 
 Controller input reuses its buffers. Display refreshes share mode enumeration and write the optional cache only when it changes. Background artwork loads when the main window is first shown; controller wake capability is checked when opening System → Controller, and after enabling it. These changes keep the existing input intervals and display recovery behavior.
+
+## Controllers, launchers and Windows sessions in source builds
+
+On the System tab, import an existing game shortcut (.lnk). Console Mode saves its EXE, arguments and working folder. A Galaxy shortcut keeps its original command. Check cloud saves and mods for each game. No launcher-skip argument is added automatically.
+
+Each imported game has a launcher-mouse switch. It enables controller mouse input only for the selected launcher or a recognized REDlauncher in that game's folder. Input pauses when the game or another window takes focus. The session menu still provides manual mouse control.
+
+Xbox and PlayStation input uses one mouse owner. Release the controls after opening a menu or reconnecting a pad. PS / Guide remains with Steam in Steam sessions. Console Mode uses its separately configured session shortcut.
+
+The local control pipe in source builds is `ConsoleMode.Control.<SID>.<SessionId>`. Use the intended user's Windows SID and the application's session ID. Services must target that session explicitly. Mutating commands return `session_inactive` while the session is locked or disconnected. Portable source builds store data in `ConsoleMode_Data/users/<SID>`. Original files are preserved, and migration imports only files owned by that Windows user.
+
+Password and existing Hello PIN control are a separate feasibility experiment. The main app does not install or activate a sign-in component. Hardware and game combinations still require the [manual checklist](TESTING.md).
+
+If the portable folder cannot enforce private access, source builds use a per-copy folder under `%LOCALAPPDATA%/ConsoleModePortable`. The app shows the actual data folder. Original shared files are not deleted.

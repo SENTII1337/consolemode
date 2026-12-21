@@ -666,5 +666,12 @@
   "HomeButtonGuideRequired": "O toque curto funciona se o atalho Home usar apenas o botão PS ou Xbox. Esta opção altera o atalho da Game Bar no Windows.",
   "FocusModeDescription": "Ativar Não incomodar do Windows depois que a tela de jogo estiver pronta e restaurar o estado anterior das notificações ao voltar ao PC.",
   "FocusModeUnavailable": "O modo silencioso de notificações do Windows não está disponível neste PC. A sessão na TV pode continuar.",
-  "FocusModeRestoreFailed": "Não foi possível restaurar o estado anterior das notificações do Windows. Confira os ajustes de notificações do Windows."
+  "FocusModeRestoreFailed": "Não foi possível restaurar o estado anterior das notificações do Windows. Confira os ajustes de notificações do Windows.",
+  "ControllerMouseBlocked": "O Windows não conseguiu enviar comandos do controle a esta janela. O mouse pelo controle foi pausado. Feche uma eventual solicitação de administrador e tente novamente.",
+  "GameWorkingDirectory": "Pasta de trabalho do jogo",
+  "GameLauncherMouse": "Usar o mouse pelo controle nas janelas do iniciador",
+  "GameShortcutImport": "Importar atalho de jogo",
+  "GameShortcutImportHelp": "Escolha um atalho de jogo existente (.lnk). O comando de abertura e a pasta de trabalho serão salvos. O Galaxy continua responsável pelos próprios serviços do jogo.",
+  "GameShortcutImportFailed": "Não foi possível importar o atalho. Escolha um atalho existente que abra um EXE instalado.",
+  "GameLaunchRecipeInvalid": "Confira o executável do jogo, os argumentos e a pasta de trabalho."
 }

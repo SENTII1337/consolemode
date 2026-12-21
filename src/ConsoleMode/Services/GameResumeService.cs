@@ -50,6 +50,7 @@ public sealed class GameResumeService
 
     public bool TryResume()
     {
+        if (!Native.WindowsSession.Refresh()) return false;
         if (ResolveTarget() is not { } target) return false;
         WindowSwitcher.Activate(target.Handle);
         // Full-screen games can replace the HWND during activation itself.
@@ -88,7 +89,7 @@ public sealed class GameResumeService
             NativeWindows.GetWindowThreadProcessId(handle, out var pid);
             if (pid == 0 || pid == Environment.ProcessId) return null;
             using var process = Process.GetProcessById((int)pid);
-            if (process.HasExited) return null;
+            if (process.HasExited || process.SessionId != ProcessCatalog.SessionId) return null;
             return new(handle, pid, process.StartTime.ToUniversalTime().Ticks, process.ProcessName);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)

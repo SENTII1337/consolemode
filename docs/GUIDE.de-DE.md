@@ -135,7 +135,7 @@ Ein Profil stellt nur die darin festgelegten Einstellungen wieder her, deren urs
 
 Nach der Ersteinrichtung öffnet `consolemode://menu` die Vorschau auf dem Desktop auch bei geschlossener App. Einrichtung und Wiederherstellungshinweise haben Vorrang. Das Sitzungsmenü ist auch im Infobereich verfügbar. Treffen beim Laden Start und Stopp ein, hat Stopp Vorrang.
 
-`consolemode://`-Links werden abgeschickt, ohne auf eine Antwort zu warten. Werkzeuge, die eine Antwort brauchen, etwa ein Fernsteuerungs-Agent, der als Windows-Dienst läuft, oder ein Stream-Deck-Plugin, das anzeigt, ob der Konsolenmodus aktiv ist, können die Named Pipe `\\.\pipe\ConsoleMode.Control` nutzen, solange die App läuft: Eine JSON-Zeile senden, eine zurückbekommen.
+`consolemode://`-Links werden abgeschickt, ohne auf eine Antwort zu warten. Werkzeuge, die eine Antwort brauchen, etwa ein Fernsteuerungs-Agent, der als Windows-Dienst läuft, oder ein Stream-Deck-Plugin, das anzeigt, ob der Konsolenmodus aktiv ist, können die Named Pipe `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` nutzen, solange die App läuft: Eine JSON-Zeile senden, eine zurückbekommen.
 
 ```
 → {"cmd":"status"}          // or "start", "stop", "show"
@@ -280,3 +280,17 @@ Stabile Versionen bieten Betas und Release Candidates nur an, wenn du Testversio
 Beim Start im Infobereich lädt Console Mode die Startseite erst, wenn du das Hauptfenster zum ersten Mal öffnest. Das Sitzungsmenü lässt sich unabhängig davon nutzen.
 
 Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisierung wird die Modusabfrage gemeinsam genutzt und der optionale Cache nur bei Änderungen geschrieben. Hintergrundbilder werden beim ersten Anzeigen des Hauptfensters geladen; die Aufweckfunktion wird beim Öffnen von System → Controller und nach dem Aktivieren geprüft. Abfrageintervalle und Bildschirmwiederherstellung bleiben erhalten.
+
+## Controller, Launcher und Windows-Sitzungen im Quellcode-Build
+
+Importiere unter System eine vorhandene Spielverknüpfung (.lnk). EXE, Argumente und Arbeitsordner werden gespeichert. Eine Galaxy-Verknüpfung behält ihren ursprünglichen Befehl. Prüfe Cloud-Spielstände und Mods je Spiel. Es werden keine Argumente zum Überspringen des Launchers automatisch ergänzt.
+
+Der Schalter für die Controller-Maus gilt nur für den gewählten Launcher oder einen erkannten REDlauncher im Spielordner. Sobald das Spiel oder ein anderes Fenster den Fokus erhält, pausiert die Eingabe. Die manuelle Maussteuerung bleibt im Sitzungsmenü verfügbar.
+
+Ein einzelner Xbox- oder PlayStation-Controller steuert den Zeiger. Lasse nach dem Öffnen des Menüs oder erneutem Verbinden alle Tasten und Sticks los. PS / Guide bleibt in Steam-Sitzungen bei Steam. Console Mode verwendet einen eigenen konfigurierbaren Sitzungskurzbefehl.
+
+Die lokale Pipe im Quellcode-Build heißt `ConsoleMode.Control.<SID>.<SessionId>`. Verwende die Windows-SID des gewünschten Benutzers und die Sitzungs-ID der App. Dienste müssen die Sitzung ausdrücklich angeben. Ändernde Befehle liefern bei gesperrter oder getrennter Sitzung `session_inactive`. Portable Quelldatei-Builds speichern Daten in `ConsoleMode_Data/users/<SID>`. Originaldateien bleiben erhalten. Die Migration importiert nur Dateien des aktuellen Windows-Benutzers.
+
+Die Anmeldung mit Passwort und vorhandenem Hello-PIN wird separat untersucht. Die Haupt-App installiert oder aktiviert keine Anmeldekomponente. Hardware- und Spielkombinationen erfordern weiterhin die [manuellen Tests](TESTING.md).
+
+Kann der portable Ordner keinen privaten Zugriff erzwingen, verwendet der Quellcode-Build einen Ordner je Kopie unter `%LOCALAPPDATA%/ConsoleModePortable`. Die App zeigt den tatsächlichen Datenordner. Gemeinsame Originaldateien werden nicht gelöscht.

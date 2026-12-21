@@ -12,6 +12,8 @@ Mach deinen Windows-PC mit einem Klick zur **Spielkonsole**: Der Fernseher wird 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+> Der Quellcode-Build ergänzt getrennte Windows-Sitzungen, portable Benutzerprofile und den Import von Spielverknüpfungen. Diese Änderungen werden getestet und sind von den veröffentlichten Downloads getrennt. Siehe [Anleitung](docs/GUIDE.de-DE.md).
+
 ## Startseite und Controller-Tastenkombinationen
 
 Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmprüfungen. **…** öffnet die Sitzungseinstellungen. Den Verbindungstest unter **System → Fernseher** startest du bei Bedarf selbst. Wähle eine Karte aus, um die angezeigte Tastenkombination zu bearbeiten.

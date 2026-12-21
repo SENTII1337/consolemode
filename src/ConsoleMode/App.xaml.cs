@@ -8,8 +8,8 @@ namespace ConsoleMode;
 
 public partial class App : Application
 {
-    private const string InstanceMutexName = @"Local\ConsoleMode.Instance";
-    private const string SignalPrefix = @"Local\ConsoleMode.";
+    private static string InstanceMutexName => @"Local\ConsoleMode.Instance." + Native.WindowsSession.Suffix;
+    private static string SignalPrefix => @"Local\ConsoleMode." + Native.WindowsSession.Suffix + ".";
 
     private MainWindow? _window;
     private TrayService? _tray;
@@ -55,7 +55,7 @@ public partial class App : Application
             }
 
             AppPaths.Initialize();
-            CursorHider.RecoverAfterCrash();
+            if (Native.WindowsSession.Refresh()) CursorHider.RecoverAfterCrash();
             var initial = ConfigService.Read();
             LocalizationService.SetLanguage(LocalizationService.ResolveInitial(
                 initial.Settings.AppLanguage, StartupService.ReadInstallerLanguage(), CultureInfo.CurrentUICulture.Name));
@@ -138,7 +138,7 @@ public partial class App : Application
 
     private void HandleActivation(ActivationAction action)
     {
-        if (_signals is null || ViewModel is null) return;
+        if (_signals is null || ViewModel is null || !Native.WindowsSession.Refresh()) return;
         switch (action)
         {
             case ActivationAction.Menu:
@@ -160,7 +160,7 @@ public partial class App : Application
     /// <summary>Shortcut, protocol or Home button: enter console mode, or show why it couldn't.</summary>
     private async Task HandleStartRequestAsync()
     {
-        if (ViewModel is null) return;
+        if (ViewModel is null || !Native.WindowsSession.Refresh()) return;
         if (ViewModel.IsConsoleActive || !await ViewModel.TryAutoStartAsync())
             _tray?.ShowWindow();
     }
@@ -178,7 +178,7 @@ public partial class App : Application
         _window.ControllerResumed += _shortcuts.OnResume;
         _shortcuts.Held += slot =>
         {
-            if (ViewModel is null) return;
+            if (ViewModel is null || !Native.WindowsSession.Refresh()) return;
             switch (slot)
             {
                 case ShortcutSlot.Home:
@@ -202,12 +202,13 @@ public partial class App : Application
             }
         };
         ViewModel.PropertyChanged += OnViewModelChangedForGuide;
+        Native.WindowsSession.Changed += OnWindowsSessionChanged;
         RefreshGuideWatch();
 
         // Issue #29: a pad connecting while we're in the tray means "I'm on the couch".
         _connect = new ControllerConnectWatcher(_window.DispatcherQueue)
         {
-            CanTrigger = () => ViewModel.AutoStartOnController && !ViewModel.IsConsoleActive && !_window.AppWindow.IsVisible
+            CanTrigger = () => Native.WindowsSession.Refresh() && ViewModel.AutoStartOnController && !ViewModel.IsConsoleActive && !_window.AppWindow.IsVisible
         };
         _connect.PresenceChanged += () => ViewModel?.OnControllerPresenceChanged();
         _connect.Connected += () =>
@@ -217,8 +218,20 @@ public partial class App : Application
         };
     }
 
+    private void OnWindowsSessionChanged(bool interactive)
+    {
+        _window?.DispatcherQueue.TryEnqueue(() =>
+        {
+            ViewModel?.OnWindowsSessionChanged(Native.WindowsSession.IsInteractive);
+            _shortcuts?.OnResume();
+            _connect?.QuietFor(ControllerConnectPolicy.RestoreGrace);
+            RefreshGuideWatch();
+        });
+    }
+
     private void DisposeWatchers()
     {
+        Native.WindowsSession.Changed -= OnWindowsSessionChanged;
         ViewModel?.CancelPendingMenu();
         if (ViewModel is not null) ViewModel.PropertyChanged -= OnViewModelChangedForGuide;
         if (_window is not null && _shortcuts is not null) _window.ControllerResumed -= _shortcuts.OnResume;
@@ -248,7 +261,7 @@ public partial class App : Application
         var home = ViewModel.GetShortcut(ShortcutSlot.Home);
         var task = ViewModel.GetShortcut(ShortcutSlot.TaskView);
         var active = ViewModel.IsConsoleActive;
-        var idle = !ViewModel.IsCapturingShortcut && !(ViewModel.IsControllerTestOpen && ViewModel.IsMainWindowActive);
+        var idle = Native.WindowsSession.IsInteractive && !ViewModel.IsCapturingShortcut && !(ViewModel.IsControllerTestOpen && ViewModel.IsMainWindowActive);
         var watchHome = ControllerHomeAction.ShouldWatch(
             ViewModel.HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start,
             home != 0, !idle, active);

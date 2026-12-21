@@ -136,6 +136,12 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string PlayHistoryTitle => LocalizationService.Get(nameof(PlayHistoryTitle));
     public string StartPageTitle => LocalizationService.Get(nameof(StartPageTitle));
     public string StartPageHelp => LocalizationService.Get(nameof(StartPageHelp));
+    public string ControllerMouseBlocked => LocalizationService.Get(nameof(ControllerMouseBlocked));
+    public string GameWorkingDirectory => LocalizationService.Get(nameof(GameWorkingDirectory));
+    public string GameLauncherMouse => LocalizationService.Get(nameof(GameLauncherMouse));
+    public string GameShortcutImport => LocalizationService.Get(nameof(GameShortcutImport));
+    public string GameShortcutImportHelp => LocalizationService.Get(nameof(GameShortcutImportHelp));
+    public string GameShortcutImportFailed => LocalizationService.Get(nameof(GameShortcutImportFailed));
     public string FindSetting => LocalizationService.Get(nameof(FindSetting));
     public string PowerPlanTitle => LocalizationService.Get(nameof(PowerPlanTitle));
     public string PowerPlanHelp => LocalizationService.Get(nameof(PowerPlanHelp));

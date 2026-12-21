@@ -33,7 +33,8 @@ internal sealed class ProcessLifetime : IWatchedProcess
         try
         {
             var (image, created) = Read(handle);
-            if (image is null || created == 0) return null;
+            if (image is null || created == 0 || !ProcessIdToSessionId((uint)id, out var session)
+                || session != ProcessCatalog.SessionId || WaitForSingleObject(handle, 0) != WaitTimeout) return null;
             var instance = new ProcessLifetime(handle, id, created, image);
             handle = null; // ownership transferred
             return instance;
@@ -57,6 +58,9 @@ internal sealed class ProcessLifetime : IWatchedProcess
         var exe = QueryFullProcessImageName(handle, 0, path, ref size) ? path.ToString() : null;
         return (exe, GetProcessTimes(handle, out var created, out _, out _, out _) ? created : 0);
     }
+
+    [DllImport("kernel32.dll")]
+    private static extern bool ProcessIdToSessionId(uint process, out uint session);
 
     [DllImport("kernel32.dll")] private static extern SafeProcessHandle OpenProcess(uint access, bool inherit, uint pid);
     [DllImport("kernel32.dll")] private static extern uint WaitForSingleObject(SafeProcessHandle process, uint milliseconds);
