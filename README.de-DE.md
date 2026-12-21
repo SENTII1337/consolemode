@@ -148,3 +148,7 @@ Was in jeder Version neu ist, steht im [CHANGELOG.en-US.md](CHANGELOG.en-US.md) 
 Beim Start im Infobereich lädt Console Mode die Startseite erst, wenn du das Hauptfenster zum ersten Mal öffnest. Das Sitzungsmenü lässt sich unabhängig davon nutzen.
 
 Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisierung wird die Modusabfrage gemeinsam genutzt und der optionale Cache nur bei Änderungen geschrieben. Hintergrundbilder werden beim ersten Anzeigen des Hauptfensters geladen; die Aufweckfunktion wird beim Öffnen von System → Controller und nach dem Aktivieren geprüft. Abfrageintervalle und Bildschirmwiederherstellung bleiben erhalten.
+
+## Controller und Anmeldung in Quellcode-Builds
+
+Quellcode-Builds ergänzen die automatische Controller-Maus für GOG-Verknüpfungen und REDlauncher der Steam-Ausgaben von Cyberpunk 2077 und The Witcher 3. Die optionale Anmeldekomponente hat Passwort- und PIN-Tests in einer VM bestanden; native Controller-Verbindungen vor der Anmeldung sind noch zu prüfen. Siehe [Anleitung](docs/GUIDE.de-DE.md) und [Komponentenhinweise](tools/ConsoleMode.ControllerAccess/README.md).

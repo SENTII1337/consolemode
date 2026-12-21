@@ -1726,3 +1726,14 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Repetir tentando iniciar pelo controle ou pela bandeja. Abrir a janela ao mesmo tempo e verificar uma única consulta, sem iniciar a sessão duas vezes.
 - [ ] Com a TV salva desligada e sem controle remoto da TV, confirmar que o programa não escolhe o monitor do PC no lugar dela. Repetir com uma configuração recuperada da cópia de segurança e conferir se o aviso de revisão continua impedindo o início automático.
 - [ ] Durante o bloqueio e o desbloqueio do Windows, verificar se uma janela iniciada na bandeja continua oculta até o usuário pedir para abri-la.
+
+
+### Componente opcional de entrada e launchers Steam
+
+- [x] Na VM isolada, iniciar o LAB assinado pelo registro de acessibilidade após boot e entrar com senha usando o controle e o teclado nativo. O transporte foi o transporte de teste Hyper-V, sem envio de entrada no host.
+- [x] Na mesma VM, o usuário confirmou bloqueio seguido de desbloqueio com PIN, teclado contido na tela e movimento contínuo do direcional, inclusive retorno da borda e diagonais.
+- [ ] Repetir com outro usuário Windows e alternar contas; conferir uma única instância por conta, sessão e desktop. Testar reconexão com botão mantido e remoção do componente, preservando outras tecnologias assistivas.
+- [ ] Em outra instalação de teste autorizada, verificar USB e Bluetooth nativos antes da entrada, Xbox e PlayStation. O transporte LAB não prova esses transportes. Não instalar no PC principal durante esta etapa.
+- [ ] Iniciar Cyberpunk 2077 e The Witcher 3 da biblioteca Steam no Big Picture. Confirmar mouse automático no REDlauncher, na instalação padrão por usuário e na pasta do jogo; ao entrar no jogo ou trocar de janela, o mouse automático deve parar.
+- [ ] Repetir com atalho Galaxy/GOG adicionado ao Steam, incluindo encaminhamento para Galaxy já aberto. Conferir nuvem, mods, escolha de renderizador, retorno ao Big Picture e encerramento da sessão.
+- [ ] Desativar a opção de mouse automático durante a leitura de metadados; não deve reaparecer um perfil antigo. Se Steam Input já controlar o mouse, desligar a opção e conferir ausência de movimento duplicado. Testar PS / Guide do Steam e o atalho separado do Console Mode.

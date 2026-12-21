@@ -4,6 +4,9 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- As sessões Steam Big Picture podem ativar o mouse pelo controle nos atalhos GOG compatíveis e no REDlauncher das edições Steam instaladas de Cyberpunk 2077 e The Witcher 3. A instalação padrão do REDlauncher por usuário é reconhecida; Steam e jogos mantêm seus controles. Uma opção permite desativar a função quando o Steam Input já fornece o mouse.
+- Um componente opcional de acessibilidade permite usar a seleção nativa de contas e o teclado do Windows, com movimento contínuo pelo direcional. Senha e desbloqueio com PIN passaram por testes em VM isolada; os transportes nativos do controle antes da entrada continuam em teste. O instalador principal não instala esse componente.
+
 - A migração do perfil portátil preserva as cópias de HDR, VRR, modo de foco e teste de vídeo, o marcador de recuperação do cursor e o pareamento do Android TV. O auxiliar do RTSS acompanha a pasta de dados alternativa escolhida.
 - O acompanhamento do GOG e o mouse automático do iniciador usam a mesma pasta de trabalho normalizada da execução do jogo, inclusive com caminhos relativos.
 - Fechar uma janela também encerra a consulta de sessão quando não foi possível registrar os avisos do Windows.

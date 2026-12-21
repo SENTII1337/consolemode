@@ -204,3 +204,7 @@ Licença [GNU Affero General Public License v3.0 only](LICENSE) · [Avisos de te
 Quando o Console Mode inicia na bandeja, a tela Início só é carregada ao abrir a janela principal pela primeira vez. Você pode usar o menu da sessão sem carregar a tela Início.
 
 A leitura do controle reutiliza os buffers. A atualização das telas consulta os modos uma vez por monitor e só salva as listas alteradas. As imagens do Início são carregadas ao abrir a janela. A verificação do suporte ao despertar pelo controle ocorre ao abrir **Sistema → Controle** e após ativar a função. Os [testes de desempenho](docs/PERFORMANCE.md) cobrem leituras, alocações e o modo de baixo consumo de recursos.
+
+## Controles e entrada no Windows nas compilações do código
+
+As compilações do código adicionam mouse automático pelo controle em atalhos GOG e no REDlauncher das edições Steam de Cyberpunk 2077 e The Witcher 3. O componente opcional de entrada passou pelos testes de senha e PIN em VM; o transporte nativo do controle antes da entrada ainda precisa ser verificado. Consulte o [guia](docs/GUIDE.pt-BR.md) e as [notas do componente](tools/ConsoleMode.ControllerAccess/README.md).

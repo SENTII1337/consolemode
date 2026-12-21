@@ -285,14 +285,14 @@ Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisi
 
 Importiere unter System eine vorhandene Spielverknüpfung (.lnk). EXE, Argumente und Arbeitsordner werden gespeichert. Eine Galaxy-Verknüpfung behält ihren ursprünglichen Befehl. Prüfe Cloud-Spielstände und Mods je Spiel. Es werden keine Argumente zum Überspringen des Launchers automatisch ergänzt.
 
-Der Schalter für die Controller-Maus gilt nur für den gewählten Launcher oder einen erkannten REDlauncher im Spielordner. Sobald das Spiel oder ein anderes Fenster den Fokus erhält, pausiert die Eingabe. Die manuelle Maussteuerung bleibt im Sitzungsmenü verfügbar.
+Der Schalter für die Controller-Maus gilt nur für den gewählten Launcher, REDlauncher im Spielordner oder die standardmäßige CDPR-Installation des Benutzers. Sobald das Spiel oder ein anderes Fenster den Fokus erhält, pausiert die Eingabe. Die manuelle Maus bleibt im Sitzungsmenü verfügbar.
 
-Die automatische Launcher-Maus setzt voraus, dass das Spiel über seinen Eintrag in Console Mode gestartet wird. Ein Start innerhalb von Steam Big Picture aktiviert diesen Modus nicht automatisch. Verwende dafür die manuelle Maussteuerung im Sitzungsmenü.
+In einer Konsolensitzung mit Steam Big Picture unterstützt die automatische Maus auch installierte Steam-Ausgaben von Cyberpunk 2077 und The Witcher 3 sowie unterstützte GOG/Galaxy-Verknüpfungen in Steam. Die Option befindet sich unter System → Controller. Nur das aktive Steam-Konto und das laufende Spiel werden gelesen. Deaktiviere sie, wenn Steam Input bereits die Maus steuert.
 
 Ein einzelner Xbox- oder PlayStation-Controller steuert den Zeiger. Lasse nach dem Öffnen des Menüs oder erneutem Verbinden alle Tasten und Sticks los. PS / Guide bleibt in Steam-Sitzungen bei Steam. Console Mode verwendet einen eigenen konfigurierbaren Sitzungskurzbefehl.
 
 Die lokale Pipe im Quellcode-Build heißt `ConsoleMode.Control.<SID>.<SessionId>`. Verwende die Windows-SID des gewünschten Benutzers und die Sitzungs-ID der App. Dienste müssen die Sitzung ausdrücklich angeben. Ändernde Befehle liefern bei gesperrter oder getrennter Sitzung `session_inactive`. Portable Quelldatei-Builds speichern Daten in `ConsoleMode_Data/users/<SID>`. Originaldateien bleiben erhalten. Die Migration importiert nur Dateien des aktuellen Windows-Benutzers.
 
-Die Anmeldung mit Passwort und vorhandenem Hello-PIN wird separat untersucht. Die Haupt-App installiert oder aktiviert keine Anmeldekomponente. Hardware- und Spielkombinationen erfordern weiterhin die [manuellen Tests](TESTING.md).
+Die separate optionale [Controller-Anmeldekomponente](../tools/ConsoleMode.ControllerAccess/README.md) hat Passwortanmeldung und PIN-Entsperrung in einer isolierten Windows-VM bestanden. Stick und gehaltenes Steuerkreuz bewegen den Zeiger, A / ✕ klickt, Menu / Options öffnet die Windows-Tastatur und B / ○ geht zurück. Die Haupt-App installiert sie nicht. Natives USB/Bluetooth vor der Anmeldung und andere Geräte benötigen weitere [manuelle Tests](TESTING.md).
 
 Kann der portable Ordner keinen privaten Zugriff erzwingen, verwendet der Quellcode-Build einen Ordner je Kopie unter `%LOCALAPPDATA%/ConsoleModePortable`. Die App zeigt den tatsächlichen Datenordner. Gemeinsame Originaldateien werden nicht gelöscht.

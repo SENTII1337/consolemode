@@ -1,5 +1,48 @@
 # Console Mode — przekazanie prac
 
+## Stan aktualny — 21.12.2026, po zakończeniu prób ręcznych
+
+**Nowe zlecenie w toku:** PS raz ma otwierać Steam Big Picture na pulpicie i zachować nakładkę Steam podczas gry; PS dwa razy ma pokazywać główne okno Console Mode (użytkownik wybrał okno, nie start sesji); przytrzymanie PS przez 5 s ma otwierać nakładkę Console Mode. Nie wznawiać zakończonych prób ręcznych. Poprzednie poprawki kodu zapisano jako `032a8ce` (krzyżak) i `05438ae` (Steam/CDPR).
+
+**Użytkownik zakończył na teraz próby ręczne. Wszystkie mostki i LauncherProbe zatrzymane. VM ConsoleMode-SignIn-c04ed440 ma stan Saved. Nie wznawiać prób wymagających użytkownika bez nowego zlecenia.**
+
+### Zakończone zmiany i potwierdzone wyniki
+
+- W VM użytkownik potwierdził hasło, działanie pada po blokadzie, odblokowanie testowym PIN-em, mieszczącą się klawiaturę oraz płynny, szybszy ruch przytrzymanym krzyżakiem. Moduł jest osobnym AT, a uwierzytelnia natywny Windows. Testowy transport LAB nie dowodzi natywnego USB/Bluetooth przed logowaniem.
+- Właściwy LAB w VM: `8C51BD6A9BF8F3FB7397`; staging `C:/CM-Lab/payload-resume`; bieżące źródła artefaktów `artifacts/resume/controller-access-lab`. Zastane poprawki mutexu i licznika krzyżaka zostały zachowane. Po kolejnych bootach widziano pojedynczy proces modułu; pełne przełączanie kont i usunięcie pozostają do próby.
+- Dodano rozpoznawanie wspólnej instalacji REDlaunchera użytkownika i zainstalowanych wersji Steam Cyberpunka 2077 / Wiedźmina 3 (1091500/292030), oprócz skrótów GOG/Galaxy aktywnego konta Steam. Metadane, folder i rzeczywisty obraz gry są weryfikowane bez zmiany poleceń startu czy konfiguracji Steam. Cztery dodatnie regresje wspólnego REDlaunchera nie przechodziły przed poprawką.
+- **Końcowe Debug i Release: po 2134/2134, zero błędów i pominięć**, po zmianie siedmiu tekstów pomocy. Logi `artifacts/resume-release-final.log` i `resume-debug-final.log`. WinUI x64: zero ostrzeżeń/błędów, `resume-winui-final.log`.
+- Oba warianty modułu zbudowane. Normalny DLL nie zawiera LabCursor, AddLabInput, RunLabProof, Windows Forms ani LabBridge; `artifacts/resume-production-separation.json`. Manifesty obu EXE sprawdzone: `asInvoker`, `uiAccess=true`.
+- Audyt ustawień: zero problemów, siedem katalogów po 677 kluczy (`resume-audit.log`). Zaktualizowano siedem README i poradników, oba changelogi, ROADMAP, TESTING i GEMINI. Kontrola 258 odsyłaczy w 33 dokumentach: zero braków (`resume-docs.json`). Siedem README pozostaje bez wzmianki RDR2. Zachowano zakończenia niezmienionych linii.
+- Host nadal ma EXE `1.7.4+3fb7f60914eb9b24b1d409d5584813d07057ae06`. Nie podmieniono go, nie publikowano wydania, nie instalowano modułu logowania ani zaufania certyfikatowi na hoście.
+
+### Otwarty odbiór Steam / GOG — nie przedstawiać jako zakończony
+
+- Na hoście jest Cyberpunk **Steam**, nie potwierdzono zainstalowanej gry GOG. Czytnik produkcyjnego DLL rozpoznał rzeczywistą instalację w drugiej bibliotece i aktywny profil gry.
+- Użytkownik potwierdził, że launcher działa padem, a gra zachowuje zwykłe sterowanie. **Jednak oba pomiary automatycznego kursora mają `LauncherFrames=0`** (`resume-launcher-live.log`, `resume-launcher-diagnostic.log`). To nie potwierdza włączania myszy Console Mode; sterowanie mógł zapewnić Steam Input. Nie dopisywać pozytywnego odbioru na podstawie samej deklaracji przepływu.
+- W drugim odczycie widziano `steamwebhelper`, później niesklasyfikowane okno. Dodatkowy diagnostyczny automat pokazujący nazwę procesu uruchomiono, ale użytkownik zakończył dalsze próby (`resume-launcher-focus.log` ma `ProfileFrames=0`). Nie odtworzono ostatecznie przyczyny. Nie rozszerzać polityki na dowolne procesy ani nie dodawać wymuszania fokusu bez dowodu.
+- Izolowany `artifacts/resume/launcher-probe` używa rzeczywistego DLL produkcji i metod SteamLauncherPointerReader, LauncherPointerTarget oraz ControllerMouse. Nie uruchamia ConsoleEngine, nie przełącza ekranów, nie zapisuje ustawień Steam/hosta. Ma limit sześciu minut i plik `stop` w katalogu EXE; przed ponownym uruchomieniem usunąć tylko ten plik. Odczyty logują stan, kategorie/nazwy procesów i agregaty, bez pól okien czy surowych przycisków.
+- Następna interaktywna próba: faktyczny REDlauncher z fokusem (ew. Alt+Tab), przez chwilę bez naciskania Graj, odczyt procesu/ścieżki i decyzji produkcyjnej polityki. Potem przejście do gry, powrót do Steam i osobny scenariusz GOG/Galaxy z chmurą/modami. Pozostają również Xbox, natywne USB/Bluetooth przed logowaniem oraz drugie konto i odinstalowanie modułu w osobnym środowisku testowym.
+
+## Historia wznowienia — 21.12.2026 (poniższe opisy nie są bieżącym punktem wznowienia)
+
+### Zakończony etap interaktywnego logowania w VM
+
+- Użytkownik potwierdził: krzyżak porusza kursorem, zalogowanie na CMPlayer; następnie **pad działa po blokadzie i PIN odblokowuje**. To rzeczywista próba użytkownika w konsoli VM, z wejściem transportowanym mostkiem LAB. Nie jest dowodem natywnego USB/Bluetooth przed logowaniem.
+- Na prośbę użytkownika zastąpiono kroki i opóźnienie powtarzania krzyżaka **ciągłym ruchem** przez `PointerMotion` w każdej klatce. Prędkość wynosi około 0,63 wysokości ekranu/s, przekątna ma taką samą prędkość jak kierunek prosty. Puszczenie zatrzymuje ruch, neutralny start i jeden właściciel są zachowane.
+- Użytkownik odebrał płynność i szybkość jako poprawne. Najnowszy podpisany LAB w VM to **`8C51BD6A9BF8F3FB7397`**. `artifacts/resume-dpad.log`: 20 testów modułu zaliczonych. VM zapisano po zakończeniu mostka.
+- Wyjaśniono, że Cyberpunk na hoście jest **wersją Steam**, z dodatkowym REDlauncherem. Odczyt samego `shortcuts.vdf` nie obejmował takiego startu. Dodano `SteamLauncherProfiles` dla lokalnych, zainstalowanych gier Steam 1091500/292030, z kontrolą manifestu, faktycznego obrazu gry i ograniczonym wyszukiwaniem w bibliotekach. Cztery nowe testy przeszły (`artifacts/resume-native-steam.log`). Rzeczywista próba jest kolejnym etapem.
+
+- Repozytorium pozostaje na `feat/session-controller-launch`, commit bazowy `7b8ea18`. Zachowano zastane zmiany `Program.cs`, `LabInput.cs` i tego pliku. Zainstalowana aplikacja hosta i zaufanie certyfikatów hosta pozostają bez zmian.
+- Pierwszy pełny zestaw Release po wznowieniu: **2123/2123**, log `artifacts/resume-release-tests.log`. Wariant LAB z zastanymi poprawkami mutexu, scan-code i licznika krzyżaka wdrożono wyłącznie w VM jako `28AB8D183F50003B886B`; po czystym restarcie działał jako SYSTEM na Winlogon.
+- Użytkownik potwierdził ruch gałką i dopasowanie klawiatury, zgłosił brak działania krzyżaka. Licznik LAB wykazał `LabDpadFrames=46`, `Rejected=0`: przyciski docierały, ale emulowane strzałki nie zapewniały nawigacji po natywnym OSK.
+- Zmieniono krzyżak na małe kroki kursora (8–48 px, zależnie od wysokości ekranu), z istniejącym opóźnieniem i powtarzaniem oraz neutralnym startem. Nie odczytuje pól, tekstu ani układu klawiatury. Cztery nowe testy obejmują skalę, brak kierunku i znoszenie przeciwnych kierunków.
+- Przebudowany i podpisany wewnątrz VM LAB `6B7338564BF6C7A9BFD3` uruchomił się automatycznie po czystym restarcie: SYSTEM, Winlogon, `InputEligible=true`, bez błędów. Ręczna próba nowego krzyżaka i logowania trwa. Mostek ma limit 10 minut; przed zakończeniem zatrzymać jego proces i zapisać/wyłączyć VM.
+- Odtworzono błąd wspólnego REDlaunchera poza folderem gry: cztery dodatnie przypadki regresji nie przechodziły. Polityka dopuszcza teraz dokładny `%LOCALAPPDATA%/Programs/CD Projekt Red/REDlauncher/REDlauncher.exe`, tylko dla wybranej recepty Galaxy/CDPR; nadal odrzuca pliki o tej samej nazwie w innym miejscu, inne gry i pliki gry. Łącznie 29 testów wybranych przeszło (`artifacts/resume-focused.log`).
+- Aktualne pliki LAB są w `artifacts/resume/controller-access-lab`; gość ma staging `C:/CM-Lab/payload-resume`. Instalator zweryfikowano SHA-256 przed uruchomieniem w VM. Powtórne wdrożenie skopiowało wyłącznie dwa zmienione pliki.
+- Automatyzacja podglądu okna (`@oai/sky`/node_repl) nie startuje: `CreateProcessWithLogonW failed: 3`, również po resecie. VMConnect działa; użytkownik wykonuje próby fizycznie. Nie próbować automatycznie wpisywać danych logowania.
+- Pozostają: odbiór nowego krzyżaka, blokada/odblokowanie, testowy PIN i drugie konto; sprawdzenie pasywnych instancji; prawdziwy GOG/Steam (zapytano o dostępną grę); pełne testy obu konfiguracji, oba warianty modułu, WinUI, audyt i aktualizacja dokumentacji. Starsze sekcje poniżej opisują historię, a nie aktualny punkt wznowienia.
+
 Instrukcja przejęcia pracy przez Gemini jest w [GEMINI.md](GEMINI.md), wraz z listą siedmiu lokalnych skilli i ich ścieżkami. Zewnętrzny folder startowy ma również GEMINI.md przekierowujący do właściwego repozytorium. Dodanie instrukcji nie zmienia stanu implementacji ani wyników testów.
 
 ## CHECKPOINT PRZED LIMITEM — 21.12.2026
@@ -22,8 +65,11 @@ Instrukcja przejęcia pracy przez Gemini jest w [GEMINI.md](GEMINI.md), wraz z l
   - `Program.cs` wysyła atomowe pary `KEYEVENTF_EXTENDEDKEY` dla `VK_UP`/`VK_DOWN`/`VK_LEFT`/`VK_RIGHT` (wyłącznie `SYSTEM` na `Winlogon`).
   - `LabInput.cs` i `LabBridge/Program.cs` przekazują opcjonalne flagi D-pad (tylko LAB); `LabCursor.cs` odświeża `TopMost`, żeby żółty kursor nie chował się za `osk.exe` (tylko LAB).
   - Dodano testy regresji w `ControllerAccessTests.cs` (`19/19` zaliczonych). Przebudowano `LabBridge`, oba warianty `ConsoleMode.ControllerAccess` (`LAB` i normalny) oraz `ConsoleMode.SignInProbe` bez ostrzeżeń i błędów.
-  - Wdrożono i podpisano wewnątrz VM (`Valid`) nową wersję LAB **`C827F47DE480DF8B987D`**. Sesja `cmplayer` (`console 1`) pozostała aktywna. Uruchomiono zaktualizowany mostek `Relay-Pad.ps1` dla `VMConnect PID 11496`.
-  - Następny krok użytkownika: wyłączyć `View → Enhanced session` w VMConnect (żeby wrócić do lokalnej konsoli `cmplayer`), opcjonalnie ustawić wyższą rozdzielczość w systemowych ustawieniach ekranu wewnątrz VM, skonfigurować testowy PIN dla `CMPlayer`, zablokować (`Win+L`) i sprawdzić D-pad, dopasowanie OSK, kursor nad OSK oraz odblokowanie PIN-em.
+  - Wdrożono i podpisano wewnątrz VM (`Valid`) nową wersję LAB **`C827F47DE480DF8B987D`**. Sesja `cmplayer` (`console 1`) pozostała aktywna.
+  - Podczas próby blokady (`Win+L` o `16:36:08` UTC, bez wcześniejszego restartu po podmianie `StartExe`) moduł nie uruchomił się (`AtBroker` nie działał, brak `state-1-Winlogon.json` dla nowej wersji; `HKLM` i wszystkie gałęzie `HKU` miały poprawną `Configuration=ConsoleModeControllerAccess`). Zanotowano też `state-2-Winlogon.json` z `DesktopNotActive` w sesji RDP 2.
+  - Wzmocniono `Relay-Pad.ps1` przed przejściowym `IOException` (`File.Replace` / `Remove-Item`), wykonano czysty restart VM (`Restart-Computer -Force`, boot `16:38:48` UTC) i potwierdzono automatyczny start **`C827F47DE480DF8B987D`** jako `SYSTEM` w sesji 1 na `Winlogon` (`PID 4708`, `InputEligible=true`, `Rejected=0`, `Error=null`).
+  - **Potwierdzone drugie logowanie hasłem po czystym boocie (`C827F47DE480DF8B987D`)**: użytkownik potwierdził działanie („dziala ale nie sprawdzalem d-pad”), `LabPackets=643`, `LabMotionFrames=107`, `Rejected=0`, `quser`: `cmplayer console 1 Active 21/12/2026 16:40` UTC. (Do sprawdzenia w kolejnym kroku: D-pad, testowy PIN, blokada `Win+L` oraz dlaczego na `Default` pojawiły się dwa procesy pasywne `ConsoleMode.ControllerAccess`.)
+  - Następny krok użytkownika: w `Settings → Accounts → Sign-in options` na `CMPlayer` ustawić testowy PIN, zablokować (`Win+L`) i sprawdzić **D-pad**, dopasowanie OSK, kursor nad OSK oraz odblokowanie PIN-em.
 - Uwaga do kolejnego etapu GOG/Steam: na hoście istnieje `%LOCALAPPDATA%\Programs\CD Projekt Red\REDlauncher\REDlauncher.exe`, a `LauncherPointerPolicy.IsOwnedImage` akceptuje obecnie `REDlauncher.exe` tylko w folderze gry.
 
 Użytkownik poprosił teraz o zapis postępu. Zlecenie dokończenia logowania padem i automatycznego GOG w Steam Big Picture NADAL TRWA. Nie oznaczać go jako zakończonego.

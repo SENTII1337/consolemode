@@ -285,14 +285,14 @@ La lecture de la manette réutilise ses tampons. Le rafraîchissement des écran
 
 Dans Système, importez un raccourci de jeu existant (.lnk). Le fichier EXE, les arguments et le dossier de travail sont enregistrés. Un raccourci Galaxy conserve sa commande d’origine. Vérifiez le nuage et les mods pour chaque jeu. Aucun argument de contournement du lanceur n’est ajouté automatiquement.
 
-Le contrôle de la souris à la manette agit uniquement dans le lanceur choisi ou un REDlauncher reconnu du dossier du jeu. L’entrée est suspendue lorsque le jeu ou une autre fenêtre prend le focus. Le contrôle manuel reste disponible dans le menu de session.
+Le contrôle de la souris à la manette agit uniquement dans le lanceur choisi, REDlauncher du dossier du jeu ou l’installation CDPR standard de l’utilisateur. L’entrée est suspendue lorsque le jeu ou une autre fenêtre prend le focus. Le contrôle manuel reste disponible dans le menu de session.
 
-La souris automatique du lanceur nécessite de démarrer le jeu depuis sa configuration dans Console Mode. Un lancement depuis Steam Big Picture n’active pas ce mode automatiquement. Dans ce cas, utilisez le contrôle manuel de la souris dans le menu de session.
+Pendant une session console Steam Big Picture, la souris automatique prend aussi en charge les éditions Steam installées de Cyberpunk 2077 et The Witcher 3 et les raccourcis GOG/Galaxy compatibles ajoutés à Steam. L’option se trouve dans Système → Manette. Seuls le compte Steam actif et le jeu en cours sont lus. Désactivez-la si Steam Input contrôle déjà la souris.
 
 Une seule manette Xbox ou PlayStation commande le pointeur. Relâchez les touches et les sticks après l’ouverture du menu ou la reconnexion. PS / Guide reste associé à Steam pendant ses sessions. Console Mode utilise son propre raccourci de session configurable.
 
 Le canal local de la compilation du code porte le nom `ConsoleMode.Control.<SID>.<SessionId>`. Utilisez le SID Windows de l’utilisateur voulu et l’identifiant de session de l’application. Les services doivent cibler cette session explicitement. Les commandes de modification renvoient `session_inactive` si la session est verrouillée ou déconnectée. Les données portables du code sont dans `ConsoleMode_Data/users/<SID>`. Les originaux sont préservés et la migration importe uniquement les fichiers appartenant à l’utilisateur Windows actuel.
 
-La connexion par mot de passe et PIN Hello existant fait l’objet d’une étude séparée. L’application principale n’installe ni n’active de composant de connexion. Les combinaisons de matériel et de jeux nécessitent les [tests manuels](TESTING.md).
+Le [composant facultatif de connexion à la manette](../tools/ConsoleMode.ControllerAccess/README.md) a réussi les tests de mot de passe et de déverrouillage par PIN dans une VM Windows isolée. Le stick et la croix maintenue déplacent le pointeur, A / ✕ clique, Menu / Options ouvre le clavier Windows et B / ○ revient. L’application principale ne l’installe pas. L’USB/Bluetooth natif avant connexion et les autres matériels nécessitent les [tests manuels](TESTING.md).
 
 Si le dossier portable ne permet pas de protéger l’accès, la compilation du code utilise un dossier par copie dans `%LOCALAPPDATA%/ConsoleModePortable`. L’application affiche le dossier de données réel. Les originaux partagés sont conservés.

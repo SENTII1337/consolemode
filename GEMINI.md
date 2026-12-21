@@ -12,7 +12,7 @@ Właściwe repozytorium jest w:
 
     C:\Users\z\Desktop\consolemode-main\artifacts\fork-prep\consolemode
 
-Gałąź to feat/session-controller-launch. Checkpoint implementacji to 2ced269. Późniejsze commity mogą zawierać aktualizacje instrukcji.
+Gałąź to feat/session-controller-launch. Starszy checkpoint implementacji to 2ced269, a obsługa krzyżaka została dodana w 7b8ea18. Aktualny punkt wznowienia jest na początku HANDOFF.md; sprawdź nowsze commity i niezapisane zmiany.
 
 Zewnętrzny folder C:\Users\z\Desktop\consolemode-main zawiera starszą kopię aplikacji. Pracuj w powyższym repozytorium.
 
@@ -40,21 +40,21 @@ Hasło i istniejący PIN sprawdza Windows. Moduł Console Mode pozwala obsłuży
 
 ## Stan przy przekazaniu
 
-- Pełny zestaw Release ma 2116 zaliczonych testów. Najnowszy Debug pozostaje do uruchomienia.
-- Moduł w VM uruchamiał się po restarcie jako SYSTEM na Winlogon. Próba systemowa potwierdziła ruch kursora i otwarcie OSK.
-- Użytkownik potwierdził kliknięcie, Options i ruch gałką przy klawiaturze.
-- Klawiatura wychodziła poza ekran. Poprawka FitKeyboard jest w kodzie, ale nie została jeszcze wdrożona do VM.
-- Nie potwierdzono jeszcze wejścia na pulpit hasłem ani odblokowania PIN-em.
-- Integracja Steam/GOG jest zaimplementowana, lecz pełny scenariusz z grą nie został odebrany.
+- Pełne zestawy Debug i Release mają po 2134 zaliczone testy. WinUI x64 buduje się bez ostrzeżeń i błędów; końcowe wyniki po aktualizacji tłumaczeń sprawdź w HANDOFF.md.
+- Użytkownik potwierdził logowanie hasłem w VM oraz działanie pada po blokadzie i odblokowanie testowym PIN-em. Klawiatura mieści się na ekranie. Są to próby przez mostek LAB, bez dowodu natywnego USB/Bluetooth przed logowaniem.
+- Na prośbę użytkownika krzyżak porusza kursorem płynnie przez cały czas przytrzymania, bez opóźnienia powtarzania. Użytkownik potwierdził właściwą prędkość. Najnowszy podpisany LAB w VM: 8C51BD6A9BF8F3FB7397. VM zapisano, a mostek zatrzymano.
+- Oba warianty modułu się kompilują. W normalnej kompilacji potwierdzono brak LabCursor, AddLabInput, RunLabProof i odwołań Windows Forms. Oba manifesty mają uiAccess=true, asInvoker.
+- Cyberpunk użytkownika jest wersją Steam, a nie skrótem GOG. Dodano SteamLauncherProfiles dla gier 1091500/292030 i dokładnego wspólnego REDlaunchera użytkownika. Cztery regresje polityki REDlaunchera nie przechodziły przed poprawką; nowe przypadki przeszły. Czytnik rozpoznał rzeczywistą instalację i aktywny profil gry.
+- Użytkownik potwierdził sterowanie launcherem i grą, lecz oba odczyty miały LauncherFrames=0. Nie przypisuj działania Console Mode bez potwierdzenia, ponieważ mysz może zapewniać Steam Input. Użytkownik **zakończył na teraz próby ręczne**. Wszystkie automaty zatrzymano, VM jest Saved. Szczegóły dalszej diagnozy są na początku HANDOFF.md.
 
 ## Następne działania
 
-1. Wznów zapisaną VM ConsoleMode-SignIn-c04ed440. Szczegóły dostępu i ścieżki są w HANDOFF.md.
-2. Przebuduj wariant LAB modułu, podpisz EXE i DLL istniejącym wydawcą testowym wewnątrz VM oraz wdróż poprawkę dopasowania klawiatury.
-3. Uruchom testowy mostek pada. Zweryfikuj aktualny PID okna VMConnect. Sprawdź z użytkownikiem wybór konta, hasło, testowy PIN oraz blokadę/odblokowanie.
-4. Dokończ odbiór GOG/REDlauncher ze Steam Big Picture, przechodzenie do gry i powrót. Odtworzone błędy naprawiaj z odpowiednimi regresjami.
-5. Uruchom pełne testy Debug/Release, kompilacje obu wariantów modułu, WinUI oraz audyt opcji. Zweryfikuj, że normalna kompilacja nie zawiera kodu LAB.
-6. Zaktualizuj oba changelogi, ROADMAP i odpowiednie sekcje dokumentacji wszystkich siedmiu języków zgodnie z faktycznym wynikiem.
+1. Przeczytaj najnowszy etap HANDOFF.md i końcowy wynik próby Steam. Próby ręczne zostały zakończone przez użytkownika; nie wymagaj kolejnych bez nowego zlecenia. Nie powtarzaj już zaliczonych prób logowania bez powodu.
+2. Sprawdź wynik diagnostyki w artifacts/resume-launcher-diagnostic.log i rozstrzygnij, czy automatyczna mysz faktycznie włącza się w REDlauncherze. Izolowany LauncherProbe używa rzeczywistego DLL produkcji, nie uruchamia silnika sesji i nie zmienia konfiguracji hosta. Jego źródła są w artifacts/resume/launcher-probe; ma limit sześciu minut oraz plik stop w katalogu EXE.
+3. Dokończ rzeczywisty cykl Steam Big Picture → REDlauncher → gra i powrót; osobny GOG/Galaxy pozostaje do testu. Zachowuj polecenia chmury i modów. Naprawiaj odtworzone błędy z regresjami.
+4. Pozostałe próby modułu logowania to drugie konto, rozłączanie, usunięcie i natywne transporty przed logowaniem w osobnej autoryzowanej instalacji testowej. Hasło/PIN w VM były już odebrane; host nadal poza zgodą.
+5. Po zmianach uruchom wymagane testy, odpowiednie kompilacje i audyt. Korzystaj z ostatnich wyników, jeśli kod się nie zmienił.
+6. Siedem README, poradników i tekstów pomocy oraz oba changelogi i ROADMAP są aktualizowane w tym etapie. Sprawdź zgodność z ostatecznym wynikiem i odsyłacze.
 7. Po każdym ukończonym etapie aktualizuj HANDOFF.md i zapisuj tematyczne commity po angielsku w formacie Conventional Commits.
 
 ## Obowiązujące ograniczenia

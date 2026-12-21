@@ -285,14 +285,14 @@ La lectura del mando reutiliza sus búferes. La actualización de pantallas comp
 
 En Sistema, importa un acceso directo de juego existente (.lnk). Se guardan el EXE, los argumentos y la carpeta de trabajo. Un acceso de Galaxy conserva su comando original. Comprueba la nube y los mods de cada juego. No se añaden automáticamente argumentos para omitir el lanzador.
 
-El interruptor del ratón con mando actúa solo en el lanzador elegido o un REDlauncher reconocido de la carpeta del juego. La entrada se pausa cuando el juego u otra ventana recibe el foco. El menú de sesión conserva el control manual del ratón.
+El interruptor del ratón con mando actúa solo en el lanzador elegido, REDlauncher en la carpeta del juego o la instalación estándar de CDPR del usuario. La entrada se pausa cuando el juego u otra ventana recibe el foco. El menú de sesión conserva el ratón manual.
 
-El ratón automático del lanzador requiere iniciar el juego mediante su configuración en Console Mode. Iniciarlo desde Steam Big Picture no activa este modo automáticamente. En ese caso, usa el control manual del ratón en el menú de sesión.
+Durante una sesión de consola con Steam Big Picture, el ratón automático también admite las ediciones Steam instaladas de Cyberpunk 2077 y The Witcher 3 y accesos GOG/Galaxy compatibles añadidos a Steam. La opción está en Sistema → Mando. Solo se consulta la cuenta Steam activa y el juego en ejecución. Desactívala si Steam Input ya controla el ratón.
 
 Un único mando Xbox o PlayStation controla el cursor. Suelta los botones y las palancas después de abrir el menú o reconectar el mando. PS / Guide permanece en Steam durante sus sesiones. Console Mode usa un atajo de sesión independiente y configurable.
 
 La canalización local de la compilación del código se llama `ConsoleMode.Control.<SID>.<SessionId>`. Usa el SID del usuario Windows deseado y el identificador de sesión de la aplicación. Los servicios deben indicar esa sesión explícitamente. Las órdenes que cambian el estado devuelven `session_inactive` cuando la sesión está bloqueada o desconectada. La versión portable del código guarda datos en `ConsoleMode_Data/users/<SID>`. Los originales se conservan y la migración solo importa archivos del usuario Windows actual.
 
-El inicio con contraseña y PIN Hello existente es una investigación separada. La aplicación principal no instala ni activa componentes de inicio de sesión. Las combinaciones de hardware y juegos requieren las [pruebas manuales](TESTING.md).
+El [componente opcional de inicio con mando](../tools/ConsoleMode.ControllerAccess/README.md) superó las pruebas de contraseña y desbloqueo con PIN en una VM Windows aislada. La palanca y la cruceta mantenida mueven el cursor, A / ✕ hace clic, Menu / Options abre el teclado de Windows y B / ○ vuelve. La aplicación principal no lo instala. El USB/Bluetooth nativo antes del inicio y otros equipos requieren las [pruebas manuales](TESTING.md).
 
 Si la carpeta portable no permite proteger el acceso, la compilación del código usa una carpeta por copia en `%LOCALAPPDATA%/ConsoleModePortable`. La aplicación muestra la carpeta de datos real. Los originales compartidos no se eliminan.

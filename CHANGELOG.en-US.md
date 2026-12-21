@@ -4,6 +4,9 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Steam Big Picture sessions can enable the controller mouse automatically for supported GOG shortcuts and the REDlauncher used by installed Steam editions of Cyberpunk 2077 and The Witcher 3. The standard per-user REDlauncher installation is recognized; Steam and game windows retain their controls. A separate setting disables the feature when Steam Input supplies the mouse.
+- An optional sign-in accessibility component supports native Windows account selection and the system keyboard, with continuous D-pad pointer movement. Password sign-in and PIN unlock passed isolated VM trials; native pre-sign-in controller transports remain under test. The main installer does not install this component.
+
 - Portable profile migration preserves HDR, VRR, focus mode and display trial recovery files, the cursor recovery marker and Android TV pairing. The RTSS helper follows the selected fallback data folder.
 - GOG tracking and automatic launcher mouse control now use the same normalized working directory as the game launch, including relative folders.
 - Closing a window also stops session polling when Windows session notifications could not be attached.

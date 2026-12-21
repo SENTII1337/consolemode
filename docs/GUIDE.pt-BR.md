@@ -310,14 +310,14 @@ A leitura do controle reutiliza seus buffers. A atualização das telas comparti
 
 Na aba Sistema, importe um atalho de jogo existente (.lnk). O Console Mode salva o EXE, os argumentos e a pasta de trabalho. Um atalho do Galaxy mantém o comando original. Confira a nuvem e os mods de cada jogo. Nenhum argumento para pular o iniciador é acrescentado automaticamente.
 
-Cada jogo importado tem uma opção de mouse no iniciador. Ela permite comandos do controle apenas no iniciador escolhido ou em um REDlauncher reconhecido na pasta do jogo. A entrada é pausada quando o jogo ou outra janela recebe o foco. O menu da sessão mantém o controle manual do mouse.
+Cada jogo importado tem uma opção de mouse no iniciador. A entrada fica limitada ao iniciador escolhido, ao REDlauncher na pasta do jogo ou à instalação padrão da CDPR por usuário. Ela pausa quando o jogo ou outra janela recebe o foco. O menu da sessão mantém o mouse manual.
 
-O mouse automático do iniciador exige abrir o jogo pela receita do Console Mode. Iniciar o jogo dentro do Steam Big Picture não ativa esse modo automaticamente. Nesse caminho, use o controle manual do mouse no menu da sessão.
+Durante uma sessão de console com Steam Big Picture, o mouse automático também aceita as edições Steam instaladas de Cyberpunk 2077 e The Witcher 3 e atalhos GOG/Galaxy compatíveis adicionados ao Steam. A opção fica em Sistema → Controle. Apenas a conta Steam ativa e o jogo em execução são consultados. Desative se o Steam Input já controlar o mouse.
 
 Um único controle Xbox ou PlayStation comanda o cursor. Solte os botões e analógicos após abrir o menu ou reconectar o controle. Em sessões Steam, PS / Guide continua com o Steam. O Console Mode usa o próprio atalho de sessão configurável.
 
 O pipe local da compilação do código é `ConsoleMode.Control.<SID>.<SessionId>`. Use o SID do usuário pretendido e o identificador da sessão do aplicativo. Serviços precisam indicar essa sessão explicitamente. Comandos que alteram o estado retornam `session_inactive` quando a sessão está bloqueada ou desconectada. A versão portátil do código guarda dados em `ConsoleMode_Data/users/<SID>`. Os arquivos originais são preservados e a migração importa apenas arquivos pertencentes ao usuário Windows atual.
 
-A entrada por senha e PIN Hello existente é uma investigação separada. O aplicativo principal não instala nem ativa componentes de entrada do Windows. As combinações de hardware e jogos ainda exigem o [roteiro manual](TESTING.md).
+O [componente opcional de entrada pelo controle](../tools/ConsoleMode.ControllerAccess/README.md) passou pelos testes de senha e desbloqueio com PIN em uma VM Windows isolada. O analógico e o direcional mantido pressionado movem o cursor, A / ✕ clica, Menu / Options abre o teclado do Windows e B / ○ volta. O aplicativo principal não o instala. USB/Bluetooth nativos antes da entrada e outros equipamentos ainda exigem o [roteiro manual](TESTING.md).
 
 Se a pasta portátil não permitir acesso privado, a compilação do código usa uma pasta por cópia em `%LOCALAPPDATA%/ConsoleModePortable`. O aplicativo mostra a pasta de dados real. Os arquivos compartilhados originais não são apagados.

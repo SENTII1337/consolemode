@@ -1,5 +1,7 @@
 # Controller input experiment for Windows sign-in
 
+This document records the earlier probe. Current signed VM tests and the optional registered component are described in [ControllerAccess](../ConsoleMode.ControllerAccess/README.md). Historical limitations below describe this probe, rather than the latest project status.
+
 This is a lab tool for testing an alternative pointing device. It is separate from the Console Mode application and installer. It does not implement a Credential Provider, collect credentials, read window text, change account policies or register itself with Windows.
 
 The purpose of the experiment is to determine whether a properly registered and trusted assistive input component can let a user operate Windows account selection and the system on-screen keyboard with a controller. The native Windows interface remains responsible for passwords and an existing Hello PIN.

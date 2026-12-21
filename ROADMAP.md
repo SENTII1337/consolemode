@@ -7,9 +7,11 @@
 - [x] Dodać import skrótów gier i identyfikację procesów GOG bez zmiany polecenia startu.
 - [x] Przeprowadzić odbiór automatyczny i przegląd etapów sesji oraz launcherów. Po dodatkowych poprawkach migracji i folderów roboczych przeszło po 2088 testów Debug i Release oraz kompilacja WinUI Release x64 bez ostrzeżeń.
 - [x] Sprawdzić odczyt DualSense przez USB i Bluetooth oraz rzeczywisty kursor, kliknięcia i przewijanie przez Bluetooth.
-- [ ] Zintegrować automatyczny kursor GOG/REDlauncher z uruchamianiem gry wewnątrz Steam Big Picture. Obecna implementacja wymaga uruchomienia własnej recepty Console Mode.
+- [x] Zintegrować politykę automatycznego kursora GOG/REDlauncher ze Steam Big Picture: skróty GOG/Galaxy aktywnego konta oraz zainstalowane wersje Steam Cyberpunka 2077 i Wiedźmina 3, w tym wspólna instalacja REDlaunchera użytkownika.
+- [ ] Odebrać rzeczywisty cykl Steam Big Picture → REDlauncher → gra i powrót oraz osobny cykl GOG/Galaxy.
 - [ ] Przeprowadzić rzeczywiste próby dwóch kont Windows, padów Xbox, dwóch padów naraz oraz gier.
-- [ ] Sprawdzić eksperymentalny moduł dostępności na pulpicie logowania i wykonalność istniejącego PIN-u Hello.
+- [x] Sprawdzić podpisany moduł dostępności na pulpicie logowania w VM: użytkownik potwierdził hasło, blokadę/odblokowanie PIN-em, dopasowanie klawiatury i płynny krzyżak. Mostek LAB nie potwierdza natywnego USB/Bluetooth przed logowaniem.
+- [ ] Zweryfikować natywne transporty pada przed logowaniem w osobnym środowisku testowym oraz drugie konto, rozłączanie i usunięcie modułu. Instalacja hosta pozostaje poza zgodą użytkownika.
 - Szczegółowy stan prac i wyniki są w [HANDOFF.md](HANDOFF.md).
 
 ## Po wydaniu 1.7.4

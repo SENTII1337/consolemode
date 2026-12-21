@@ -224,14 +224,14 @@ Wersja stabilna proponuje aktualizacje beta i RC tylko po włączeniu opcji **Ot
 
 W zakładce System zaimportuj istniejący skrót gry (.lnk). Console Mode zapisuje plik EXE, argumenty i folder roboczy. Skrót Galaxy zachowuje oryginalne polecenie. Dla każdej gry sprawdź chmurę i mody. Argument pomijający launcher nie jest dopisywany automatycznie.
 
-Każda importowana gra ma przełącznik myszy w launcherze. Włącza on kursor z pada tylko dla wybranego launchera albo rozpoznanego REDlaunchera w folderze gry. Sterowanie jest wstrzymywane po przejściu do gry lub innego okna. Menu sesji nadal udostępnia ręczne sterowanie myszą.
+Każda importowana gra ma przełącznik myszy w launcherze. Sterowanie jest ograniczone do wybranego launchera, REDlaunchera w folderze gry lub jego standardowej instalacji CDPR dla użytkownika. Zatrzymuje się po przejściu do gry lub innego okna. Menu sesji nadal udostępnia ręczną mysz.
 
-Automatyczny kursor w launcherze wymaga uruchomienia gry przez jej receptę w Console Mode. Start gry wewnątrz Steam Big Picture nie włącza go automatycznie. W tym przypadku użyj ręcznego sterowania myszą w menu sesji.
+Podczas sesji konsolowej Steam Big Picture automatyczna mysz obsługuje również zainstalowane wersje Steam Cyberpunka 2077 i Wiedźmina 3 oraz wspierane skróty GOG/Galaxy dodane do Steama. Funkcję przełącza się w System → Pad. Odczytywane są wyłącznie aktywne konto Steam i uruchomiona gra. Wyłącz ją, jeśli Steam Input już steruje myszą.
 
 Kursorem steruje jeden pad Xbox albo PlayStation. Po otwarciu menu lub ponownym połączeniu pada zwolnij przyciski i drążki. W sesji Steam przycisk PS / Guide pozostaje dla Steama. Console Mode korzysta z osobno skonfigurowanego skrótu sesji.
 
 Potok lokalny kompilacji ze źródeł ma nazwę `ConsoleMode.Control.<SID>.<SessionId>`. Podaj SID właściwego użytkownika Windows i identyfikator sesji aplikacji. Usługi muszą wskazać tę sesję jawnie. Polecenia zmieniające stan zwracają `session_inactive`, gdy sesja jest zablokowana lub odłączona. Dane wersji portable ze źródeł trafiają do `ConsoleMode_Data/users/<SID>`. Oryginały pozostają zachowane, a migracja importuje tylko pliki należące do tego użytkownika Windows.
 
-Logowanie hasłem i istniejącym PIN-em Hello jest osobnym badaniem wykonalności. Główna aplikacja nie instaluje ani nie aktywuje składnika logowania. Zestawy sprzętu i gier wymagają jeszcze [prób ręcznych](TESTING.md).
+Osobny, opcjonalny [moduł logowania padem](../tools/ConsoleMode.ControllerAccess/README.md) przeszedł próbę logowania hasłem i odblokowania PIN-em w izolowanej VM Windows. Gałka i przytrzymany krzyżak poruszają kursorem, A / ✕ klika, Menu / Options otwiera klawiaturę Windows, B / ○ wraca. Główna aplikacja nie instaluje modułu. Natywne USB/Bluetooth przed logowaniem i inne zestawy sprzętu nadal wymagają [prób ręcznych](TESTING.md).
 
 Jeżeli folder portable nie pozwala ustawić prywatnych uprawnień, kompilacja ze źródeł używa osobnego folderu danej kopii w `%LOCALAPPDATA%/ConsoleModePortable`. Aplikacja pokazuje rzeczywisty folder danych. Oryginały w folderze współdzielonym nie są usuwane.

@@ -189,3 +189,7 @@ dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj
 - [Instrukcja tłumaczenia aplikacji](docs/TRANSLATING.md).
 
 [GNU Affero General Public License v3.0 only](LICENSE) · [Informacje o składnikach zewnętrznych](THIRD_PARTY_NOTICES.md) · [Zasady podpisywania kodu](docs/CODE_SIGNING.md)
+
+## Pady i logowanie w kompilacji ze źródeł
+
+Kompilacja ze źródeł dodaje automatyczną mysz z pada w skrótach GOG i REDlauncherze wersji Steam Cyberpunka 2077 oraz Wiedźmina 3. Osobny opcjonalny moduł logowania przeszedł próby hasła i PIN-u w VM; natywny odczyt pada przed logowaniem pozostaje do sprawdzenia. Szczegóły są w [poradniku](docs/GUIDE.pl-PL.md) i [opisie modułu](tools/ConsoleMode.ControllerAccess/README.md).

@@ -204,3 +204,7 @@ See the [full changelog](CHANGELOG.en-US.md).
 When Console Mode starts in the system tray, it loads the Home interface the first time you open the main window. You can use the session menu without loading Home.
 
 Controller input reuses its buffers. Display refreshes enumerate supported modes once per monitor and only save changed lists. Home artwork loads when the window opens. Controller wake support is checked when you open **System → Controller** and after you enable it. [Performance checks](docs/PERFORMANCE.md) cover sampling, allocations and the optional low resource mode.
+
+## Controllers and sign-in in source builds
+
+Source builds add automatic controller mouse support for GOG shortcuts and the REDlauncher used by Steam editions of Cyberpunk 2077 and The Witcher 3. The separate optional sign-in component has passed password and PIN tests in a VM; native controller transport before sign-in remains to be verified. See the [guide](docs/GUIDE.md) and [component notes](tools/ConsoleMode.ControllerAccess/README.md).

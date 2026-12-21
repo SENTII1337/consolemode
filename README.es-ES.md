@@ -147,3 +147,7 @@ Las novedades de cada versión están en el [CHANGELOG.en-US.md](CHANGELOG.en-US
 Si Console Mode se inicia en la bandeja del sistema, carga la pantalla de inicio la primera vez que abres la ventana principal. Puedes usar el menú de sesión sin cargar la pantalla de inicio.
 
 La lectura del mando reutiliza sus búferes. La actualización de pantallas comparte la enumeración de modos y solo escribe la caché opcional cuando cambia. El fondo se carga al mostrar la ventana principal; la capacidad de despertar con el mando se consulta al abrir Sistema → Mando y después de activarla. Se mantienen los intervalos de lectura y la recuperación de pantallas.
+
+## Mandos e inicio de sesión en compilaciones del código
+
+Las compilaciones del código añaden ratón automático con mando para accesos GOG y REDlauncher de las ediciones Steam de Cyberpunk 2077 y The Witcher 3. El componente opcional de inicio superó pruebas de contraseña y PIN en VM; falta verificar el transporte nativo del mando antes del inicio. Consulta la [guía](docs/GUIDE.es-ES.md) y las [notas del componente](tools/ConsoleMode.ControllerAccess/README.md).
