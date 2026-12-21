@@ -2,7 +2,7 @@
 
 Kontynuuj implementację i testy od zapisanego checkpointu. Nie rozpoczynaj planowania od nowa i nie traktuj kompilacji jako dowodu działania sprzętu.
 
-Aktualny etap z 21.12.2026 na gałęzi `feat/simplify-navigation-and-game-settings` bazuje na `55300ed`. Użytkownik usunął z zakresu kartę Biblioteka i widok gier. Zachowaj Start, Sesję i System oraz historię i profile w System → Przy wchodzeniu w tryb konsoli. Nie przywracaj dawnego widoku na podstawie historycznych planów. Sprawdź najnowszy wpis w [HANDOFF.md](HANDOFF.md) i checklistę w [docs/TESTING.md](docs/TESTING.md).
+Aktualny etap z 21.12.2026 obejmuje roboczy [PR #4](https://github.com/SENTII1337/consolemode/pull/4) na gałęzi `feat/simplify-navigation-and-game-settings` i bazuje na `55300ed`. Użytkownik usunął z zakresu kartę Biblioteka i widok gier. Zachowaj Start, Sesję i System oraz historię i profile w System → Przy wchodzeniu w tryb konsoli. Nie przywracaj dawnego widoku na podstawie historycznych planów. Sprawdź najnowszy wpis w [HANDOFF.md](HANDOFF.md) i checklistę w [docs/TESTING.md](docs/TESTING.md).
 
 Poprzednim etapem była refaktoryzacja na `perf/controller-polling-refactor`, baza `a01f910`, kod w `35c3ea1`, roboczy [PR #3](https://github.com/SENTII1337/consolemode/pull/3) do gałęzi beta. Usunięto alokacje w wyborze pada i projekcji logowania, dodano cache odczytu VDF z zachowaniem ponawiania dostępności EXE. Testy: **2164 Debug i 2164 Release**, WinUI i trzy kompilacje narzędzi bez ostrzeżeń/błędów. Pomiary funkcji i pełny stan są na początku HANDOFF.md oraz w docs/PERFORMANCE.md. Nowa refaktoryzacja nie została opublikowana jako wydanie i nie aktualizuje hostowej instalacji.
 

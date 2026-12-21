@@ -2,6 +2,8 @@
 
 ## 21.12.2026 — nawigacja i ustawienia gier
 
+Roboczy [PR #4](https://github.com/SENTII1337/consolemode/pull/4) do gałęzi refaktoryzacji.
+
 - [x] Pozostawić Start, Sesję i System. Wycofać kartę Biblioteka, kafelki gier i wybór strony początkowej. Zachować zapisane dane i uruchamianie gier przez launchery.
 - [x] Udostępnić historię oraz edycję i usuwanie profili w System → Przy wchodzeniu w tryb konsoli. Uwzględnić oba ustawienia w wyszukiwaniu.
 - [x] Poprawić zastępowanie zaznaczenia i cofanie tekstu w klawiaturze ekranowej wyszukiwarki. Sprawdzić tłumaczenia i zachowanie w izolowanej kopii WinUI.
