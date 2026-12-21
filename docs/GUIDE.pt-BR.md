@@ -321,3 +321,6 @@ O pipe local da compilação do código é `ConsoleMode.Control.<SID>.<SessionId
 O [componente opcional de entrada pelo controle](../tools/ConsoleMode.ControllerAccess/README.md) passou pelos testes de senha e desbloqueio com PIN em uma VM Windows isolada. O analógico e o direcional mantido pressionado movem o cursor, A / ✕ clica, Menu / Options abre o teclado do Windows e B / ○ volta. O aplicativo principal não o instala. USB/Bluetooth nativos antes da entrada e outros equipamentos ainda exigem o [roteiro manual](TESTING.md).
 
 Se a pasta portátil não permitir acesso privado, a compilação do código usa uma pasta por cópia em `%LOCALAPPDATA%/ConsoleModePortable`. O aplicativo mostra a pasta de dados real. Os arquivos compartilhados originais não são apagados.
+
+
+**Gestos do botão PS / Guide.** Um toque abre o Steam Big Picture na área de trabalho ou mantém a sobreposição do Steam no jogo. Dois toques mostram o Console Mode. Segure por 5 segundos para a sobreposição do Console Mode. As combinações mantêm suas ações.

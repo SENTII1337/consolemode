@@ -2,6 +2,8 @@
 
 ## Sesje Windows i uruchamianie gier padem
 
+- [x] Dodać uzgodniony podział PS / Guide: raz Steam (jego nakładka w grze), dwa razy główne okno Console Mode, przytrzymanie 5 s nakładka Console Mode. Nie wznawiać zakończonych prób ręcznych bez nowego zlecenia.
+
 - [x] Uzgodnić plan etapów logowania, sesji oraz współpracy ze Steam i GOG.
 - [x] Dodać izolację procesów i poleceń sesji oraz wybór jednego pada sterującego kursorem.
 - [x] Dodać import skrótów gier i identyfikację procesów GOG bez zmiany polecenia startu.

@@ -675,5 +675,7 @@
   "GameShortcutImportFailed": "The shortcut could not be imported. Choose an existing shortcut that starts an installed EXE.",
   "GameLaunchRecipeInvalid": "Check the game executable, arguments and working folder.",
   "SteamLauncherMouse": "Automatic mouse in Steam launchers",
-  "SteamLauncherMouseHelp": "Use the controller mouse in GOG shortcuts and the REDlauncher for Cyberpunk 2077 or The Witcher 3 during a console session. Steam and game windows keep their own controls. Turn this off if Steam Input already controls the mouse."
+  "SteamLauncherMouseHelp": "Use the controller mouse in GOG shortcuts and the REDlauncher for Cyberpunk 2077 or The Witcher 3 during a console session. Steam and game windows keep their own controls. Turn this off if Steam Input already controls the mouse.",
+  "GuideButtonGestures": "PS / Guide button gestures",
+  "GuideButtonGesturesHelp": "Press once for Steam Big Picture on the desktop or Steam’s own overlay in a game. Press twice to show Console Mode. Hold for 5 seconds for the Console Mode overlay. Button combinations keep their configured actions."
 }

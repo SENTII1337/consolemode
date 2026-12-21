@@ -138,6 +138,7 @@
     <Compile Include="../../src/ConsoleMode/Services/LaunchRecipe.cs" Link="LaunchRecipe.cs" />
     <Compile Include="../../src/ConsoleMode/Services/LauncherPointerPolicy.cs" Link="LauncherPointerPolicy.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SteamLauncherProfiles.cs" Link="SteamLauncherProfiles.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/GuideButtonGesture.cs" Link="GuideButtonGesture.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GogLaunchMetadata.cs" Link="GogLaunchMetadata.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SteamShortcuts.cs" Link="SteamShortcuts.cs" />
     <Compile Include="../../src/ConsoleMode/Services/LauncherPointerSession.cs" Link="LauncherPointerSession.cs" />

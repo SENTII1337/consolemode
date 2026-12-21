@@ -15,10 +15,24 @@ public partial class MainViewModel
     private ControllerShortcuts.Issue[] _shortcutIssues = [];
     private int _shortcutCaptures;
 
+    [ObservableProperty] private bool _guideButtonGestures = true;
+    public bool CanChangeHomeAction => !GuideButtonGestures || GetShortcut(ShortcutSlot.Home) != ControllerShortcuts.Guide;
+    partial void OnGuideButtonGesturesChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanChangeHomeAction));
+        OnPropertyChanged(nameof(HomeShortcutActionText));
+        OnPropertyChanged(nameof(CanToggleShortPress));
+        OnPropertyChanged(ShortcutsProperty);
+        RefreshHomeButtonHint();
+        SaveQuietly();
+    }
+    [RelayCommand]
+    private void ToggleGuideButtonGestures() => GuideButtonGestures = !GuideButtonGestures;
+
     [ObservableProperty] private bool _homeShortcutShowsMenu;
 
     public string HomeShortcutActionText => LocalizationService.Get(
-        HomeShortcutShowsMenu ? "HomeShortcutActionShow" : "HomeShortcutActionStart");
+        HomeShortcutShowsMenu || !CanChangeHomeAction ? "HomeShortcutActionShow" : "HomeShortcutActionStart");
 
     partial void OnHomeShortcutShowsMenuChanged(bool value)
     {
@@ -28,7 +42,10 @@ public partial class MainViewModel
     }
 
     [RelayCommand]
-    private void ToggleHomeShortcutAction() => HomeShortcutShowsMenu = !HomeShortcutShowsMenu;
+    private void ToggleHomeShortcutAction()
+    {
+        if (CanChangeHomeAction) HomeShortcutShowsMenu = !HomeShortcutShowsMenu;
+    }
 
     public ushort GetShortcut(ShortcutSlot slot) => _shortcuts[(int)slot];
 
@@ -195,6 +212,7 @@ public partial class MainViewModel
 
     private void NotifyShortcutTexts()
     {
+        OnPropertyChanged(nameof(CanChangeHomeAction));
         OnPropertyChanged(nameof(CanToggleShortPress));
         OnPropertyChanged(nameof(HomeShortcutSet));
         OnPropertyChanged(nameof(MenuShortcutSet));

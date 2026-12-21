@@ -524,6 +524,7 @@ public partial class MainViewModel : ObservableObject
             LoadShortcuts(config);
             HomeShortcutShowsMenu = ControllerHomeAction.ShowsMenu(config.HomeShortcutAction);
             HomeButtonShortPress = config.HomeButtonShortPress;
+            GuideButtonGestures = config.GuideButtonGestures;
             AutoStartOnController = config.AutoStartOnController;
             InterfaceSounds = config.InterfaceSounds;
             IntroAnimation = config.IntroAnimation;
@@ -1109,7 +1110,7 @@ public partial class MainViewModel : ObservableObject
             SetStatus(LocalizationService.Get("RestoreSuccess"), InfoBarSeverity.Success);
     }
 
-    public bool TryCloseToTray() => IsStarting || IsRestoring || ControllerHomeAction.KeepInTray(
+    public bool TryCloseToTray() => GuideButtonGestures || IsStarting || IsRestoring || ControllerHomeAction.KeepInTray(
         HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start, HomeShortcutSet, IsConsoleActive);
 
     private void StartLoop()
@@ -1272,6 +1273,7 @@ public partial class MainViewModel : ObservableObject
             TaskViewPlayStation = TaskViewPlayStation,
             ShortcutsOnboardingDone = _loadedConfig.ShortcutsOnboardingDone,
             HomeButtonShortPress = HomeButtonShortPress,
+            GuideButtonGestures = GuideButtonGestures,
             AutoStartOnController = AutoStartOnController,
             InterfaceSounds = InterfaceSounds,
             IntroAnimation = IntroAnimation,

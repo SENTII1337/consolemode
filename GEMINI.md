@@ -40,6 +40,8 @@ Hasło i istniejący PIN sprawdza Windows. Moduł Console Mode pozwala obsłuży
 
 ## Stan przy przekazaniu
 
+- Najnowsze zlecenie gestów PS / Guide jest zaimplementowane: jeden tap dla Steam (jego nakładka w grze), dwuklik pokazuje główne okno Console Mode, przytrzymanie 5 s otwiera jego nakładkę. `GuideButtonGestures` domyślnie true, z przełącznikiem w System → Pad; szczegóły i ograniczenia są na początku HANDOFF.md. Testy po tym etapie: **2153 Debug i 2153 Release**, WinUI bez ostrzeżeń/błędów, 679 kluczy w siedmiu katalogach. Nie wznawiano zakończonych prób ręcznych i nie podmieniano hostowego EXE.
+
 - Pełne zestawy Debug i Release mają po 2134 zaliczone testy. WinUI x64 buduje się bez ostrzeżeń i błędów; końcowe wyniki po aktualizacji tłumaczeń sprawdź w HANDOFF.md.
 - Użytkownik potwierdził logowanie hasłem w VM oraz działanie pada po blokadzie i odblokowanie testowym PIN-em. Klawiatura mieści się na ekranie. Są to próby przez mostek LAB, bez dowodu natywnego USB/Bluetooth przed logowaniem.
 - Na prośbę użytkownika krzyżak porusza kursorem płynnie przez cały czas przytrzymania, bez opóźnienia powtarzania. Użytkownik potwierdził właściwą prędkość. Najnowszy podpisany LAB w VM: 8C51BD6A9BF8F3FB7397. VM zapisano, a mostek zatrzymano.

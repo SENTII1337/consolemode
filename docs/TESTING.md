@@ -1737,3 +1737,12 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Iniciar Cyberpunk 2077 e The Witcher 3 da biblioteca Steam no Big Picture. Confirmar mouse automático no REDlauncher, na instalação padrão por usuário e na pasta do jogo; ao entrar no jogo ou trocar de janela, o mouse automático deve parar.
 - [ ] Repetir com atalho Galaxy/GOG adicionado ao Steam, incluindo encaminhamento para Galaxy já aberto. Conferir nuvem, mods, escolha de renderizador, retorno ao Big Picture e encerramento da sessão.
 - [ ] Desativar a opção de mouse automático durante a leitura de metadados; não deve reaparecer um perfil antigo. Se Steam Input já controlar o mouse, desligar a opção e conferir ausência de movimento duplicado. Testar PS / Guide do Steam e o atalho separado do Console Mode.
+
+
+### Gestos PS / Guide
+
+- [ ] Com a nova compilação na bandeja, dar um toque no PS/Guide na área de trabalho: abrir Big Picture. No jogo Steam, conferir a sobreposição normal do Steam sem mudar para Big Picture.
+- [ ] Dar dois toques rápidos: mostrar a janela principal do Console Mode sem iniciar sessão, trocar telas ou abrir sua sobreposição. Conferir com Steam Input ativo. O Steam continua recebendo o botão físico.
+- [ ] Segurar PS/Guide por menos de 5 segundos: não abrir a sobreposição do Console Mode. Segurar 5 segundos: abrir uma vez; continuar segurando e soltar sem novas ações. Repetir fora da sessão e dentro dela.
+- [ ] Desconectar durante o gesto, reconectar com PS mantido, bloquear/desbloquear Windows e abrir a captura de atalho. Só um novo gesto após soltar pode funcionar. Repetir com dois controles e espelho XInput.
+- [ ] Desligar o modo de gestos, conferir os atalhos antigos e reiniciar a compilação com perfil de teste. A preferência deve persistir. Repetir Sony USB/Bluetooth e Xbox quando disponíveis.

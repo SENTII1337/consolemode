@@ -675,5 +675,7 @@
   "GameShortcutImportFailed": "No se pudo importar el acceso directo. Elige uno existente que abra un archivo EXE instalado.",
   "GameLaunchRecipeInvalid": "Comprueba el ejecutable del juego, los argumentos y la carpeta de trabajo.",
   "SteamLauncherMouse": "Ratón automático en lanzadores de Steam",
-  "SteamLauncherMouseHelp": "Usa el ratón con mando en accesos GOG y en REDlauncher de Cyberpunk 2077 o The Witcher 3 durante una sesión de consola. Steam y los juegos conservan sus controles. Desactívalo si Steam Input ya controla el ratón."
+  "SteamLauncherMouseHelp": "Usa el ratón con mando en accesos GOG y en REDlauncher de Cyberpunk 2077 o The Witcher 3 durante una sesión de consola. Steam y los juegos conservan sus controles. Desactívalo si Steam Input ya controla el ratón.",
+  "GuideButtonGestures": "Gestos del botón PS / Guide",
+  "GuideButtonGesturesHelp": "Una pulsación abre Steam Big Picture en el escritorio o mantiene la superposición de Steam en el juego. Dos pulsaciones muestran Console Mode. Mantén 5 segundos para su superposición. Las combinaciones conservan sus acciones."
 }

@@ -151,3 +151,6 @@ La lectura del mando reutiliza sus búferes. La actualización de pantallas comp
 ## Mandos e inicio de sesión en compilaciones del código
 
 Las compilaciones del código añaden ratón automático con mando para accesos GOG y REDlauncher de las ediciones Steam de Cyberpunk 2077 y The Witcher 3. El componente opcional de inicio superó pruebas de contraseña y PIN en VM; falta verificar el transporte nativo del mando antes del inicio. Consulta la [guía](docs/GUIDE.es-ES.md) y las [notas del componente](tools/ConsoleMode.ControllerAccess/README.md).
+
+
+**Gestos del botón PS / Guide.** Una pulsación abre Steam Big Picture en el escritorio o mantiene la superposición de Steam en el juego. Dos pulsaciones muestran Console Mode. Mantén 5 segundos para su superposición. Las combinaciones conservan sus acciones.

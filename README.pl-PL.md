@@ -193,3 +193,6 @@ dotnet test tests/ConsoleMode.Tests/ConsoleMode.Tests.csproj
 ## Pady i logowanie w kompilacji ze źródeł
 
 Kompilacja ze źródeł dodaje automatyczną mysz z pada w skrótach GOG i REDlauncherze wersji Steam Cyberpunka 2077 oraz Wiedźmina 3. Osobny opcjonalny moduł logowania przeszedł próby hasła i PIN-u w VM; natywny odczyt pada przed logowaniem pozostaje do sprawdzenia. Szczegóły są w [poradniku](docs/GUIDE.pl-PL.md) i [opisie modułu](tools/ConsoleMode.ControllerAccess/README.md).
+
+
+**Gesty przycisku PS / Guide.** Naciśnij raz: Steam Big Picture na pulpicie lub nakładka Steam w grze. Naciśnij dwa razy: główne okno Console Mode. Przytrzymaj 5 sekund: nakładka Console Mode. Kombinacje przycisków zachowują swoje działania.

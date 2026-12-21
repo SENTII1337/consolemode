@@ -208,3 +208,6 @@ A leitura do controle reutiliza os buffers. A atualização das telas consulta o
 ## Controles e entrada no Windows nas compilações do código
 
 As compilações do código adicionam mouse automático pelo controle em atalhos GOG e no REDlauncher das edições Steam de Cyberpunk 2077 e The Witcher 3. O componente opcional de entrada passou pelos testes de senha e PIN em VM; o transporte nativo do controle antes da entrada ainda precisa ser verificado. Consulte o [guia](docs/GUIDE.pt-BR.md) e as [notas do componente](tools/ConsoleMode.ControllerAccess/README.md).
+
+
+**Gestos do botão PS / Guide.** Um toque abre o Steam Big Picture na área de trabalho ou mantém a sobreposição do Steam no jogo. Dois toques mostram o Console Mode. Segure por 5 segundos para a sobreposição do Console Mode. As combinações mantêm suas ações.

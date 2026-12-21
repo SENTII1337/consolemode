@@ -788,7 +788,15 @@
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.HomeShortcutText, Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.ToggleGuideButtonGesturesCommand}"
+                                                AutomationProperties.HelpText="{x:Bind ViewModel.Texts.GuideButtonGesturesHelp, Mode=OneWay}">
+                                            <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.GuideButtonGestures, Mode=OneWay}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.GuideButtonGestures), Mode=OneWay}"/>
+                                            </Grid>
+                                        </Button>
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.ToggleHomeShortcutActionCommand}"
+                                                IsEnabled="{x:Bind ViewModel.CanChangeHomeAction, Mode=OneWay}"
                                                 AutomationProperties.HelpText="{x:Bind ViewModel.Texts.HomeShortcutActionDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.HomeShortcutActionCard, Mode=OneWay}"/>

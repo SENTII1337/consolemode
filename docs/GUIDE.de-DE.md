@@ -296,3 +296,6 @@ Die lokale Pipe im Quellcode-Build heißt `ConsoleMode.Control.<SID>.<SessionId>
 Die separate optionale [Controller-Anmeldekomponente](../tools/ConsoleMode.ControllerAccess/README.md) hat Passwortanmeldung und PIN-Entsperrung in einer isolierten Windows-VM bestanden. Stick und gehaltenes Steuerkreuz bewegen den Zeiger, A / ✕ klickt, Menu / Options öffnet die Windows-Tastatur und B / ○ geht zurück. Die Haupt-App installiert sie nicht. Natives USB/Bluetooth vor der Anmeldung und andere Geräte benötigen weitere [manuelle Tests](TESTING.md).
 
 Kann der portable Ordner keinen privaten Zugriff erzwingen, verwendet der Quellcode-Build einen Ordner je Kopie unter `%LOCALAPPDATA%/ConsoleModePortable`. Die App zeigt den tatsächlichen Datenordner. Gemeinsame Originaldateien werden nicht gelöscht.
+
+
+**Gesten der PS-/Guide-Taste.** Einmal drücken: Steam Big Picture auf dem Desktop oder das Steam-Overlay im Spiel. Zweimal drücken: Hauptfenster von Console Mode. 5 Sekunden halten: Console-Mode-Overlay. Tastenkombinationen behalten ihre Aktionen.

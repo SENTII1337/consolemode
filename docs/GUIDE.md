@@ -321,3 +321,6 @@ The local control pipe in source builds is `ConsoleMode.Control.<SID>.<SessionId
 The separate optional [controller sign-in component](../tools/ConsoleMode.ControllerAccess/README.md) has passed password sign-in and PIN unlock tests in an isolated Windows VM. The left stick and a held D-pad move the pointer, A / ✕ clicks, Menu / Options opens the Windows keyboard, and B / ○ goes back. The main app does not install it. Native USB/Bluetooth before sign-in and other hardware still require the [manual checklist](TESTING.md).
 
 If the portable folder cannot enforce private access, source builds use a per-copy folder under `%LOCALAPPDATA%/ConsoleModePortable`. The app shows the actual data folder. Original shared files are not deleted.
+
+
+**PS / Guide button gestures.** Press once for Steam Big Picture on the desktop or Steam’s own overlay in a game. Press twice to show Console Mode. Hold for 5 seconds for the Console Mode overlay. Button combinations keep their configured actions.

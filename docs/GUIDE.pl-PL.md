@@ -235,3 +235,6 @@ Potok lokalny kompilacji ze źródeł ma nazwę `ConsoleMode.Control.<SID>.<Sess
 Osobny, opcjonalny [moduł logowania padem](../tools/ConsoleMode.ControllerAccess/README.md) przeszedł próbę logowania hasłem i odblokowania PIN-em w izolowanej VM Windows. Gałka i przytrzymany krzyżak poruszają kursorem, A / ✕ klika, Menu / Options otwiera klawiaturę Windows, B / ○ wraca. Główna aplikacja nie instaluje modułu. Natywne USB/Bluetooth przed logowaniem i inne zestawy sprzętu nadal wymagają [prób ręcznych](TESTING.md).
 
 Jeżeli folder portable nie pozwala ustawić prywatnych uprawnień, kompilacja ze źródeł używa osobnego folderu danej kopii w `%LOCALAPPDATA%/ConsoleModePortable`. Aplikacja pokazuje rzeczywisty folder danych. Oryginały w folderze współdzielonym nie są usuwane.
+
+
+**Gesty przycisku PS / Guide.** Naciśnij raz: Steam Big Picture na pulpicie lub nakładka Steam w grze. Naciśnij dwa razy: główne okno Console Mode. Przytrzymaj 5 sekund: nakładka Console Mode. Kombinacje przycisków zachowują swoje działania.

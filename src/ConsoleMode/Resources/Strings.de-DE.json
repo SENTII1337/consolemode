@@ -675,5 +675,7 @@
   "GameShortcutImportFailed": "Die Verknüpfung konnte nicht importiert werden. Wähle eine vorhandene Verknüpfung zu einer installierten EXE-Datei.",
   "GameLaunchRecipeInvalid": "Prüfe die ausführbare Spieldatei, die Argumente und den Arbeitsordner.",
   "SteamLauncherMouse": "Automatische Maus in Steam-Launchern",
-  "SteamLauncherMouseHelp": "Steuere die Maus in GOG-Verknüpfungen und im REDlauncher von Cyberpunk 2077 oder The Witcher 3 während einer Konsolensitzung mit dem Controller. Steam und Spiele behalten ihre Steuerung. Deaktiviere dies, wenn Steam Input bereits die Maus steuert."
+  "SteamLauncherMouseHelp": "Steuere die Maus in GOG-Verknüpfungen und im REDlauncher von Cyberpunk 2077 oder The Witcher 3 während einer Konsolensitzung mit dem Controller. Steam und Spiele behalten ihre Steuerung. Deaktiviere dies, wenn Steam Input bereits die Maus steuert.",
+  "GuideButtonGestures": "Gesten der PS-/Guide-Taste",
+  "GuideButtonGesturesHelp": "Einmal drücken: Steam Big Picture auf dem Desktop oder das Steam-Overlay im Spiel. Zweimal drücken: Hauptfenster von Console Mode. 5 Sekunden halten: Console-Mode-Overlay. Tastenkombinationen behalten ihre Aktionen."
 }

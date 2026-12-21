@@ -675,5 +675,7 @@
   "GameShortcutImportFailed": "Nie udało się zaimportować skrótu. Wybierz istniejący skrót uruchamiający zainstalowany plik EXE.",
   "GameLaunchRecipeInvalid": "Sprawdź plik wykonywalny gry, argumenty i folder roboczy.",
   "SteamLauncherMouse": "Automatyczna mysz w launcherach Steam",
-  "SteamLauncherMouseHelp": "Steruj myszą padem w skrótach GOG i REDlauncherze Cyberpunka 2077 lub Wiedźmina 3 podczas sesji konsolowej. Okna Steam i gier zachowują własne sterowanie. Wyłącz, jeśli Steam Input już steruje myszą."
+  "SteamLauncherMouseHelp": "Steruj myszą padem w skrótach GOG i REDlauncherze Cyberpunka 2077 lub Wiedźmina 3 podczas sesji konsolowej. Okna Steam i gier zachowują własne sterowanie. Wyłącz, jeśli Steam Input już steruje myszą.",
+  "GuideButtonGestures": "Gesty przycisku PS / Guide",
+  "GuideButtonGesturesHelp": "Naciśnij raz: Steam Big Picture na pulpicie lub nakładka Steam w grze. Naciśnij dwa razy: główne okno Console Mode. Przytrzymaj 5 sekund: nakładka Console Mode. Kombinacje przycisków zachowują swoje działania."
 }

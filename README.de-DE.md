@@ -152,3 +152,6 @@ Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisi
 ## Controller und Anmeldung in Quellcode-Builds
 
 Quellcode-Builds ergänzen die automatische Controller-Maus für GOG-Verknüpfungen und REDlauncher der Steam-Ausgaben von Cyberpunk 2077 und The Witcher 3. Die optionale Anmeldekomponente hat Passwort- und PIN-Tests in einer VM bestanden; native Controller-Verbindungen vor der Anmeldung sind noch zu prüfen. Siehe [Anleitung](docs/GUIDE.de-DE.md) und [Komponentenhinweise](tools/ConsoleMode.ControllerAccess/README.md).
+
+
+**Gesten der PS-/Guide-Taste.** Einmal drücken: Steam Big Picture auf dem Desktop oder das Steam-Overlay im Spiel. Zweimal drücken: Hauptfenster von Console Mode. 5 Sekunden halten: Console-Mode-Overlay. Tastenkombinationen behalten ihre Aktionen.

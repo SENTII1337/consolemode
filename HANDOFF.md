@@ -2,7 +2,14 @@
 
 ## Stan aktualny — 21.12.2026, po zakończeniu prób ręcznych
 
-**Nowe zlecenie w toku:** PS raz ma otwierać Steam Big Picture na pulpicie i zachować nakładkę Steam podczas gry; PS dwa razy ma pokazywać główne okno Console Mode (użytkownik wybrał okno, nie start sesji); przytrzymanie PS przez 5 s ma otwierać nakładkę Console Mode. Nie wznawiać zakończonych prób ręcznych. Poprzednie poprawki kodu zapisano jako `032a8ce` (krzyżak) i `05438ae` (Steam/CDPR).
+### Najnowszy zakończony etap kodu — trzy gesty PS / Guide
+
+- Użytkownik doprecyzował: PS raz → Steam Big Picture na pulpicie, normalna nakładka Steam w grze; PS dwa razy → **główne okno Console Mode, bez startu sesji i zmiany ekranów**; PS przytrzymany **5 sekund** → nakładka Console Mode.
+- Dodano czysty `GuideButtonGesture` i integrację z istniejącym próbkowaniem Sony/XInput/HID. Okno dwukliku ma 350 ms od pierwszego puszczenia, każde krótkie naciśnięcie mniej niż 700 ms. Przytrzymanie otwiera nakładkę raz po 5000 ms, bez późniejszego pojedynczego kliknięcia. Jeden pad kończy cały gest; rozłączenie, wznowienie, blokada, przechwytywanie skrótu i zmiana ustawienia zerują stan. Zmiana czasu wstecz odrzuca gest.
+- `GuideButtonGestures` jest domyślnie włączone, ma trwały przełącznik w System → Pad. Nadpisuje dawne skróty z samym Guide; kombinacje pozostają dostępne. Wyłączenie przywraca dawne przypisania. Aplikacja pozostaje w zasobniku po zamknięciu okna, żeby rozpoznawać gesty. Globalny odczyt ma 20 ms w tym trybie i wraca do 100 ms po wyłączeniu; korzysta z istniejących buforów.
+- Pojedynczy gest otwiera Big Picture tylko bez rozpoznanej gry i przy bezpiecznie znanym stanie Steam. W grze i przy nieznanym stanie działający Steam zachowuje swoją nakładkę. Nie blokuje się fizycznego Guide, nie zmienia konfiguracji Steam, Game Bar ani sterowników; Steam może niezależnie widzieć pierwszy fizyczny PS także podczas dwukliku.
+- **Pełne testy Debug i Release: po 2153/2153**, zero błędów i pominięć (`artifacts/guide-release.log`, `guide-debug.log`); WinUI x64 bez ostrzeżeń/błędów (`guide-winui-build.log`). Nowych regresji gestów jest 19, w tym odczyt XInput bez jakichkolwiek dawnych przypisań. Siedem katalogów ma po **679** kluczy; audyt opcji bez problemów (`guide-audit.log`).
+- Opisy są w siedmiu README/poradnikach oraz obu changelogach. Nowych gestów nie testowano fizycznie, ponieważ użytkownik zakończył próby ręczne; nie oznaczać ich jako odebranych sprzętowo. Nie podmieniono zainstalowanego EXE hosta. Poprzednie poprawki: `032a8ce` (krzyżak), `05438ae` (Steam/CDPR), dokumentacja/VM: `12983f0`.
 
 **Użytkownik zakończył na teraz próby ręczne. Wszystkie mostki i LauncherProbe zatrzymane. VM ConsoleMode-SignIn-c04ed440 ma stan Saved. Nie wznawiać prób wymagających użytkownika bez nowego zlecenia.**
 

@@ -155,6 +155,8 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string LaunchConsoleMenu => LocalizationService.Get(nameof(LaunchConsoleMenu));
     public string ConsoleMenuLaunch => LocalizationService.Get(nameof(ConsoleMenuLaunch));
     public string HomeShortcutActionCard => LocalizationService.Get(nameof(HomeShortcutActionCard));
+    public string GuideButtonGestures => LocalizationService.Get(nameof(GuideButtonGestures));
+    public string GuideButtonGesturesHelp => LocalizationService.Get(nameof(GuideButtonGesturesHelp));
     public string HomeShortcutActionDescription => LocalizationService.Get(nameof(HomeShortcutActionDescription));
     public string HomeShortcutActionShow => LocalizationService.Get(nameof(HomeShortcutActionShow));
     public string HomeShortcutActionStart => LocalizationService.Get(nameof(HomeShortcutActionStart));

@@ -675,5 +675,7 @@
   "GameShortcutImportFailed": "Não foi possível importar o atalho. Escolha um atalho existente que abra um EXE instalado.",
   "GameLaunchRecipeInvalid": "Confira o executável do jogo, os argumentos e a pasta de trabalho.",
   "SteamLauncherMouse": "Mouse automático nos iniciadores do Steam",
-  "SteamLauncherMouseHelp": "Use o mouse pelo controle em atalhos GOG e no REDlauncher de Cyberpunk 2077 ou The Witcher 3 durante uma sessão de console. Steam e jogos mantêm seus controles. Desative se o Steam Input já controlar o mouse."
+  "SteamLauncherMouseHelp": "Use o mouse pelo controle em atalhos GOG e no REDlauncher de Cyberpunk 2077 ou The Witcher 3 durante uma sessão de console. Steam e jogos mantêm seus controles. Desative se o Steam Input já controlar o mouse.",
+  "GuideButtonGestures": "Gestos do botão PS / Guide",
+  "GuideButtonGesturesHelp": "Um toque abre o Steam Big Picture na área de trabalho ou mantém a sobreposição do Steam no jogo. Dois toques mostram o Console Mode. Segure por 5 segundos para a sobreposição do Console Mode. As combinações mantêm suas ações."
 }

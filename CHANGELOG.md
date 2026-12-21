@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- PS / Guide usa um toque para o Steam, dois para mostrar a janela do Console Mode e cinco segundos pressionado para sua sobreposição. No jogo, a sobreposição do Steam permanece com o Steam. O modo pode ser desativado nos ajustes do controle.
+
 - As sessões Steam Big Picture podem ativar o mouse pelo controle nos atalhos GOG compatíveis e no REDlauncher das edições Steam instaladas de Cyberpunk 2077 e The Witcher 3. A instalação padrão do REDlauncher por usuário é reconhecida; Steam e jogos mantêm seus controles. Uma opção permite desativar a função quando o Steam Input já fornece o mouse.
 - Um componente opcional de acessibilidade permite usar a seleção nativa de contas e o teclado do Windows, com movimento contínuo pelo direcional. Senha e desbloqueio com PIN passaram por testes em VM isolada; os transportes nativos do controle antes da entrada continuam em teste. O instalador principal não instala esse componente.
 

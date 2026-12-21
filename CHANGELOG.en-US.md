@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- PS / Guide uses one tap for Steam, two taps to show the Console Mode window, and a five-second hold for its overlay. In-game Steam overlay control stays with Steam. The mode can be disabled in controller settings.
+
 - Steam Big Picture sessions can enable the controller mouse automatically for supported GOG shortcuts and the REDlauncher used by installed Steam editions of Cyberpunk 2077 and The Witcher 3. The standard per-user REDlauncher installation is recognized; Steam and game windows retain their controls. A separate setting disables the feature when Steam Input supplies the mouse.
 - An optional sign-in accessibility component supports native Windows account selection and the system keyboard, with continuous D-pad pointer movement. Password sign-in and PIN unlock passed isolated VM trials; native pre-sign-in controller transports remain under test. The main installer does not install this component.
 

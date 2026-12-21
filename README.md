@@ -208,3 +208,6 @@ Controller input reuses its buffers. Display refreshes enumerate supported modes
 ## Controllers and sign-in in source builds
 
 Source builds add automatic controller mouse support for GOG shortcuts and the REDlauncher used by Steam editions of Cyberpunk 2077 and The Witcher 3. The separate optional sign-in component has passed password and PIN tests in a VM; native controller transport before sign-in remains to be verified. See the [guide](docs/GUIDE.md) and [component notes](tools/ConsoleMode.ControllerAccess/README.md).
+
+
+**PS / Guide button gestures.** Press once for Steam Big Picture on the desktop or Steam’s own overlay in a game. Press twice to show Console Mode. Hold for 5 seconds for the Console Mode overlay. Button combinations keep their configured actions.

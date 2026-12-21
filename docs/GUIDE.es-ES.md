@@ -296,3 +296,6 @@ La canalización local de la compilación del código se llama `ConsoleMode.Cont
 El [componente opcional de inicio con mando](../tools/ConsoleMode.ControllerAccess/README.md) superó las pruebas de contraseña y desbloqueo con PIN en una VM Windows aislada. La palanca y la cruceta mantenida mueven el cursor, A / ✕ hace clic, Menu / Options abre el teclado de Windows y B / ○ vuelve. La aplicación principal no lo instala. El USB/Bluetooth nativo antes del inicio y otros equipos requieren las [pruebas manuales](TESTING.md).
 
 Si la carpeta portable no permite proteger el acceso, la compilación del código usa una carpeta por copia en `%LOCALAPPDATA%/ConsoleModePortable`. La aplicación muestra la carpeta de datos real. Los originales compartidos no se eliminan.
+
+
+**Gestos del botón PS / Guide.** Una pulsación abre Steam Big Picture en el escritorio o mantiene la superposición de Steam en el juego. Dos pulsaciones muestran Console Mode. Mantén 5 segundos para su superposición. Las combinaciones conservan sus acciones.

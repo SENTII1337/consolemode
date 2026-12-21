@@ -114,6 +114,8 @@ public sealed class AppConfig
 
     /// <summary>A short press of the Guide button is enough (Game Bar's own shortcut is turned off).</summary>
     public bool HomeButtonShortPress { get; set; }
+    /// <summary>Guide: one tap for Steam, two taps for this window, five seconds for the session overlay.</summary>
+    public bool GuideButtonGestures { get; set; } = true;
 
     /// <summary>
     /// Going back to the PC closes Steam's client window to the tray, unless a game is running.

@@ -675,5 +675,7 @@
   "GameShortcutImportFailed": "Impossible d’importer le raccourci. Choisissez un raccourci existant qui ouvre un fichier EXE installé.",
   "GameLaunchRecipeInvalid": "Vérifiez l’exécutable du jeu, les arguments et le dossier de travail.",
   "SteamLauncherMouse": "Souris automatique dans les lanceurs Steam",
-  "SteamLauncherMouseHelp": "Utilisez la souris à la manette dans les raccourcis GOG et REDlauncher de Cyberpunk 2077 ou The Witcher 3 pendant une session console. Steam et les jeux conservent leurs commandes. Désactivez cette option si Steam Input contrôle déjà la souris."
+  "SteamLauncherMouseHelp": "Utilisez la souris à la manette dans les raccourcis GOG et REDlauncher de Cyberpunk 2077 ou The Witcher 3 pendant une session console. Steam et les jeux conservent leurs commandes. Désactivez cette option si Steam Input contrôle déjà la souris.",
+  "GuideButtonGestures": "Gestes du bouton PS / Guide",
+  "GuideButtonGesturesHelp": "Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions."
 }

@@ -675,5 +675,7 @@
   "GameShortcutImportFailed": "Не удалось импортировать ярлык. Выберите существующий ярлык, запускающий установленный EXE-файл.",
   "GameLaunchRecipeInvalid": "Проверьте исполняемый файл игры, аргументы и рабочую папку.",
   "SteamLauncherMouse": "Автоматическая мышь в средствах запуска Steam",
-  "SteamLauncherMouseHelp": "Управляйте мышью с геймпада в ярлыках GOG и REDlauncher игр Cyberpunk 2077 или The Witcher 3 во время консольного сеанса. Steam и игры сохраняют своё управление. Отключите параметр, если мышью уже управляет Steam Input."
+  "SteamLauncherMouseHelp": "Управляйте мышью с геймпада в ярлыках GOG и REDlauncher игр Cyberpunk 2077 или The Witcher 3 во время консольного сеанса. Steam и игры сохраняют своё управление. Отключите параметр, если мышью уже управляет Steam Input.",
+  "GuideButtonGestures": "Жесты кнопки PS / Guide",
+  "GuideButtonGesturesHelp": "Одно нажатие открывает Steam Big Picture на рабочем столе или сохраняет оверлей Steam в игре. Два нажатия показывают окно Console Mode. Удержание 5 секунд открывает его оверлей. Комбинации кнопок сохраняют свои действия."
 }

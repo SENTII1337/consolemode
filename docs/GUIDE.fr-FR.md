@@ -296,3 +296,6 @@ Le canal local de la compilation du code porte le nom `ConsoleMode.Control.<SID>
 Le [composant facultatif de connexion à la manette](../tools/ConsoleMode.ControllerAccess/README.md) a réussi les tests de mot de passe et de déverrouillage par PIN dans une VM Windows isolée. Le stick et la croix maintenue déplacent le pointeur, A / ✕ clique, Menu / Options ouvre le clavier Windows et B / ○ revient. L’application principale ne l’installe pas. L’USB/Bluetooth natif avant connexion et les autres matériels nécessitent les [tests manuels](TESTING.md).
 
 Si le dossier portable ne permet pas de protéger l’accès, la compilation du code utilise un dossier par copie dans `%LOCALAPPDATA%/ConsoleModePortable`. L’application affiche le dossier de données réel. Les originaux partagés sont conservés.
+
+
+**Gestes du bouton PS / Guide.** Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions.

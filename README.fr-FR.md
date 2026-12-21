@@ -151,3 +151,6 @@ La lecture de la manette réutilise ses tampons. Le rafraîchissement des écran
 ## Manettes et connexion dans les compilations du code
 
 Les compilations du code ajoutent la souris automatique à la manette pour les raccourcis GOG et REDlauncher des éditions Steam de Cyberpunk 2077 et The Witcher 3. Le composant facultatif de connexion a réussi les tests de mot de passe et de PIN en VM ; le transport natif de la manette avant connexion reste à vérifier. Voir le [guide](docs/GUIDE.fr-FR.md) et les [notes du composant](tools/ConsoleMode.ControllerAccess/README.md).
+
+
+**Gestes du bouton PS / Guide.** Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions.
