@@ -2,6 +2,13 @@
 
 ## Przygotowanie publikacji pre-release — 1.7.5-beta.1
 
+### Kontrola paczek zakończona, uruchamiana publikacja
+
+- PR roboczy [#2](https://github.com/SENTII1337/consolemode/pull/2) zawiera komplet zmian; oba changelogi odsyłają do rzeczywistego PR. CI `50859754844` i CodeQL `50859755139` dla przygotowania `55f55b7` zakończyły się sukcesem.
+- Ponownie zaliczono 2153 testy Release i Debug, 12 testów instalatora z atrapami oraz audyt opcji bez problemów. Lokalne paczki x64 zbudowano z `c1f32dd` jako 1.7.5-beta.1. Sprawdzono oba osadzone manifesty WinUI, wersje plików 1.7.5.0 i siedem osadzonych katalogów po 679 kluczy zgodnych ze źródłami.
+- Integralność ZIP i zgodność wszystkich **466 plików** z publikacją i rozpakowanym instalatorem potwierdzona. Instalator dodaje tylko `ConsoleMode.installed`; paczki nie zawierają profilu użytkownika ani komponentu logowania. Logi i sumy są w `artifacts/beta-package-verification.json`, `beta-embedded-resources.json`, `beta-publish.log` i `dist/SHA256SUMS.txt`.
+- Tag v1.7.5-beta.1 ma uruchomić istniejący workflow Release. Kolejny krok: potwierdzić jego powodzenie, flagę prerelease=true, cztery załączniki oraz zgodność opublikowanych sum. Paczki GitHub Actions będą budowane z tagu i mogą mieć inne hashe niż lokalna kontrola. Instalacja hosta i próby ręczne nie są częścią tego etapu.
+
 - Użytkownik jawnie zlecił nowe wydanie pre-release. Gałąź wydania: `release/1.7.5-beta.1`, baza funkcjonalna `f662e13`. Jest zgoda na publikację tej wersji, utworzenie i push nowego tagu oraz plików GitHub Release. Nie dotyczy to instalacji modułu logowania na hoście ani wznowienia zakończonych prób ręcznych.
 - Potwierdzono repozytorium `SENTII1337/consolemode`; bieżące stabilne wydanie i main to 1.7.4 / `3fb7f60914eb9b24b1d409d5584813d07057ae06`. Tag `v1.7.5-beta.1` nie istniał. Autoryzację push sprawdzono bez zapisu przez `git push --dry-run`.
 - Zmieniono wersję projektu na 1.7.5-beta.1 (Assembly/FileVersion 1.7.5.0). Dotychczasowe Unreleased przeniesiono do tej wersji w obu changelogach. Siedem README ma jawny link do bety i zakres otwartych testów. Normalne paczki nie zawierają opcjonalnego modułu logowania.
