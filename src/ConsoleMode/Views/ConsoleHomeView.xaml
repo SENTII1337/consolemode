@@ -178,11 +178,6 @@
                         <Grid><TextBlock Text="{x:Bind ViewModel.Texts.TabHome, Mode=OneWay}"/>
                             <Border Style="{StaticResource TabUnderline}" Visibility="{x:Bind ViewModel.IsHomeTab, Mode=OneWay}"/></Grid>
                     </Button>
-                    <Button Style="{StaticResource ConsoleTab}" Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="3"
-                            Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.ConsoleTabIndex, 3), Mode=OneWay}">
-                        <Grid><TextBlock Text="{x:Bind ViewModel.Texts.LibraryTab, Mode=OneWay}"/>
-                            <Border Style="{StaticResource TabUnderline}" Visibility="{x:Bind ViewModel.IsLibraryTab, Mode=OneWay}"/></Grid>
-                    </Button>
                     <Button Style="{StaticResource ConsoleTab}" Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="1"
                             Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.ConsoleTabIndex, 1), Mode=OneWay}">
                         <Grid><TextBlock Text="{x:Bind ViewModel.Texts.TabSession, Mode=OneWay}"/>
@@ -260,7 +255,6 @@
 
             <!-- Pages: one per tab -->
             <Grid Grid.Row="2">
-                <Grid x:Name="LibraryPanel" Visibility="{x:Bind ViewModel.IsLibraryTab, Mode=OneWay}"/>
                 <!-- Home: the launchers in a row over the game art, then what will open and one button to play it -->
                 <Grid x:Name="HomePanel" Visibility="{x:Bind ViewModel.IsHomeTab, Mode=OneWay}" RowSpacing="0">
                     <Grid.RowDefinitions>
@@ -765,11 +759,18 @@
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.ParkPointer), Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
-                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="profiles"
-                                                IsEnabled="{x:Bind ViewModel.HasGameProfiles, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.GameProfilesDescription, Mode=OneWay}">
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenGameProfilesCommand}"
+                                                AutomationProperties.HelpText="{x:Bind ViewModel.Texts.GameProfilesDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.GameProfilesCard, Mode=OneWay}"/>
                                                 <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.GameProfilesCountText, Mode=OneWay}"/>
+                                            </Grid>
+                                        </Button>
+                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenHistoryCommand}"
+                                                AutomationProperties.HelpText="{x:Bind ViewModel.PlayHistoryHelp, Mode=OneWay}">
+                                            <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.PlayHistoryTitle, Mode=OneWay}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.OnOff(ViewModel.HistoryEnabled), Mode=OneWay}"/>
                                             </Grid>
                                         </Button>
                                     </StackPanel>
@@ -1129,12 +1130,6 @@
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.RunSetupCommand}">
                                             <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.SetupTitle, Mode=OneWay}"/>
                                         </Button>
-                                        <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="startpage" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.StartPageHelp, Mode=OneWay}">
-                                            <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.StartPageTitle, Mode=OneWay}"/>
-                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.StartPageText, Mode=OneWay}"/>
-                                            </Grid>
-                                        </Button>
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="startup" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.StartupDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.StartupCard, Mode=OneWay}"/>
@@ -1312,13 +1307,15 @@
                         <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold" VerticalAlignment="Center"/></Border>
                         <TextBlock Text="{x:Bind ViewModel.Texts.Back, Mode=OneWay}" VerticalAlignment="Center" FontSize="16"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintMenu, Mode=OneWay}" FontWeight="Bold" VerticalAlignment="Center"/></Border>
-                        <TextBlock Text="{x:Bind ViewModel.Texts.StartNow, Mode=OneWay}" VerticalAlignment="Center" FontSize="16"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8"
+                                Visibility="{x:Bind ViewModel.ActionHintVisibility(ViewModel.IsSystemTab, ViewModel.IsUpdateOpen, ViewModel.CanStart), Mode=OneWay}">
+                        <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.PageHint(ViewModel.IsSystemTab, ViewModel.HintOption, ViewModel.HintMenu), Mode=OneWay}" FontWeight="Bold" VerticalAlignment="Center"/></Border>
+                        <TextBlock Text="{x:Bind ViewModel.PageHint(ViewModel.IsSystemTab, ViewModel.Texts.FindSetting, ViewModel.StartButtonText), Mode=OneWay}" VerticalAlignment="Center" FontSize="16"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8"
+                                Visibility="{x:Bind ViewModel.ToggleHintVisibility(ViewModel.IsUpdateOpen), Mode=OneWay}">
                         <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintAlt, Mode=OneWay}" FontWeight="Bold" VerticalAlignment="Center"/></Border>
-                        <TextBlock Text="{x:Bind ViewModel.Texts.Settings, Mode=OneWay}" VerticalAlignment="Center" FontSize="16"/>
+                        <TextBlock Text="{x:Bind ViewModel.PageHint(ViewModel.IsSystemTab, ViewModel.Texts.TabHome, ViewModel.Texts.Settings), Mode=OneWay}" VerticalAlignment="Center" FontSize="16"/>
                     </StackPanel>
             </controls:WrapPanel>
         </Grid>

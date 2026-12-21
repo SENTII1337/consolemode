@@ -23,26 +23,25 @@ Se o Windows não detectou telas enquanto o PC estava bloqueado, traga o Console
 - No menu do Console Mode em tela cheia você pode editar os atalhos e mudar o idioma. Volte à área de trabalho antes de mudar a função das telas ou testar a TV.
 - Samsung e Android TV guardam endereços de Wake-on-LAN separados. Se você já usa Android TV, deixe o controle da Samsung desmarcado no assistente para manter essa configuração.
 
-## Da biblioteca ao jogo em execução
+## Iniciadores e ajustes
 
-Em **Sistema → App → Página inicial**, escolha **Início**, **Biblioteca** ou **Só favoritos**. A configuração inicial e a recuperação têm prioridade. A abertura direta do iniciador, o início na bandeja e os atalhos continuam funcionando como antes.
+O Console Mode abre em **Início**. O iniciador padrão e os atalhos mantêm suas funções. Em **Buscar nos ajustes**, escolher um resultado leva o foco ao ajuste sem alterar o valor.
 
-Para acessar os jogos a partir da bandeja, defina **Ação do botão Home** como **Abrir menu do Console Mode** e use o atalho Home. O atalho **Menu da sessão** abre a sobreposição. Nela, os botões de ombro alternam entre os ajustes rápidos e o menu completo.
+Para abrir a janela principal pela bandeja, defina **Ação do botão Home** como **Abrir menu do Console Mode** e use o atalho Home. O atalho **Menu da sessão** abre a sobreposição. Nela, os botões de ombro alternam entre os ajustes rápidos e o menu completo.
 
-1. Abra **Biblioteca** com um botão de ombro. O app lê os manifestos locais do Steam, mostra seis jogos por página e mantém até 12 capas na memória. Atualize a lista depois de mover ou remover um jogo. Mesmo sem capa, você pode jogar.
-2. Use **Adicionar jogo (.exe, .url)** para incluir um programa confiável ou um atalho do Steam ou [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). O app lê o identificador do jogo, ignora o ícone e recusa comandos extras. Após enviar o pedido ao Playnite, o estado do jogo fica desconhecido.
-3. Use **X / □** ou **Ctrl+F** para pesquisar com o teclado na tela. Em **Sistema**, escolher um resultado leva o foco ao ajuste. Marque favoritos com a estrela ou **☰ / Options**. Ordene por nome, atividade recente ou favoritos.
-4. Escolha um jogo com **A / ✕**. Na primeira vez pode ser preciso confirmar a imagem. No Steam, aguarde a confirmação de que o jogo está em execução. Se ela não chegar, o jogo ainda pode estar abrindo. Se o iniciador travar, volte pelo menu da sessão ou pela bandeja.
+Use **LB / RB** ou **L1 / R1** para alternar entre **Início**, **Sessão** e **Sistema**. Abra o jogo pelo iniciador escolhido. Em **Sistema**, pressione **X / □** ou **Ctrl+F** para buscar ajustes.
+
+Em **Sistema**, pressione **Y / △** para voltar ao **Início**. Em **Executável do Playnite**, selecione `Playnite.FullscreenApp.exe`. Use **Limpar caminho personalizado do Playnite** para restaurar a detecção automática.
 
 ### Perfil e histórico local
 
-Na engrenagem de um jogo do Steam ou programa local, escolha **Usar o padrão da sessão** para cada campo que deve seguir a sessão. **Redefinir** limpa o formulário. Salve para valer nos próximos inícios. Conforme o jogo e o equipamento, ajuste resolução, frequência, HDR, saída de áudio e limite do RTSS. Se o iniciador abrir outro processo, talvez só os argumentos estejam disponíveis. Os argumentos só valem ao abrir pela biblioteca e substituem os habituais do programa. Ficam em texto simples, portanto evite senhas e códigos de acesso. [O jogo do Steam precisa aceitar argumentos](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+Com o jogo aberto, escolha **Perfil do jogo** no menu da sessão e salve os ajustes atuais. Abra **Sistema → Ao entrar no modo console → Perfis por jogo** e selecione o perfil para editar a resolução, a taxa de atualização, o HDR, a saída de áudio e o limite de FPS. Selecione **Usar o padrão da sessão** para remover um ajuste específico. Use **Salvar** para as próximas sessões ou confirme a exclusão para voltar aos padrões da sessão.
 
-Em **Biblioteca → Histórico de partidas**, ative a gravação e salve. Ela vem desligada. O app guarda até 100 sessões concluídas neste PC, conta apenas intervalos confirmados e mostra médias de CPU e GPU do sistema quando a sobreposição do RTSS fornece amostras. Desligar a gravação mantém as entradas antigas. Apague uma ou todas sem afetar o histórico do Steam.
+Em **Sistema → Ao entrar no modo console → Histórico de partidas**, ative a gravação e salve. Ela vem desligada. O app guarda até 100 sessões concluídas neste PC, conta apenas intervalos confirmados e mostra médias de CPU e GPU do sistema quando a sobreposição do RTSS fornece amostras. Desligar a gravação mantém as entradas antigas. Apague uma ou todas sem afetar o histórico do Steam.
 
 ### Ajustes rápidos e recuperação
 
-- **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para ver janelas e a engrenagem do cartão da biblioteca para editar o perfil do jogo.
+- **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para alternar entre janelas.
 - No teste do controle, aperte um botão para identificar o controle ativo e confira conflitos de atalhos. Nem todo controle informa a bateria ou o tipo de conexão. Depois de reconectar, solte os botões antes de usar um atalho.
 - Em **Sistema → Extras opcionais**, **Plano de energia da sessão** seleciona temporariamente um plano existente do Windows. É experimental e vem desligado. A restauração respeita ajustes manuais posteriores do plano e do limite do RTSS.
 - Cancele a preparação com **B / ○** ou **Esc**. Para voltar em uma emergência, use **Ctrl+Alt+Shift+R**. Se o atalho estiver ocupado, escolha **Restaurar setup** na bandeja. Reconecte telas ausentes e tente de novo. Em **Sistema → Atalho, ajuda e dados**, escolha **Salvar diagnóstico em arquivo de texto**. O relatório local inclui até 50 linhas do registro e oculta credenciais conhecidas e nomes de perfis do Windows nos caminhos. Revise antes de compartilhar.
@@ -133,7 +132,7 @@ Trocar a tela principal pode fazer o Windows embaralhar os ícones da área de t
 
 **Acordar o PC pelo controle** consulta os dispositivos oferecidos pelo Windows ao abrir os ajustes do controle. Escolha um dispositivo e autorize no Windows. O aplicativo lê o estado novamente. Teste após suspender o PC e confira `powercfg /lastwake`. Uma resposta vazia é inconclusiva. Essa função é independente do Wake-on-LAN da TV, da hibernação e da inicialização do PC desligado.
 
-**Perfis por jogo** dão a cada jogo da Steam sua própria resolução, HDR, limite de FPS e saída de áudio. Com o jogo rodando, abra o menu da sessão e escolha **Perfil do jogo → Salvar os ajustes atuais para…**: o que a tela de jogo usa naquele momento fica salvo. Da próxima vez que esse jogo abrir durante uma sessão, o Console Mode aplica o perfil e, quando o jogo fecha, a tela volta a ser como era. O jogo é detectado pela Steam, seja ele aberto pelo Big Picture, pelo Playnite ou pelo app Xbox. Os perfis salvos ficam em Sistema → Ao entrar no modo console → **Perfis por jogo**, onde dá para apagá-los.
+**Perfis por jogo** dão a cada jogo da Steam sua própria resolução, HDR, limite de FPS e saída de áudio. Com o jogo rodando, abra o menu da sessão e escolha **Perfil do jogo → Salvar os ajustes atuais para…**: o que a tela de jogo usa naquele momento fica salvo. Da próxima vez que esse jogo abrir durante uma sessão, o Console Mode aplica o perfil e, quando o jogo fecha, a tela volta a ser como era. O jogo é detectado pela Steam, seja ele aberto pelo Big Picture, pelo Playnite ou pelo app Xbox. Os perfis salvos ficam em Sistema → Ao entrar no modo console → **Perfis por jogo**, onde é possível editá-los ou confirmar a exclusão.
 
 Para um jogo fora da Steam, adicione o `.exe` ou launcher como **Aplicativo personalizado**. Por exemplo, adicione o Epic Games Launcher e informe em **Processo a acompanhar** o nome do executável do jogo, como `Jogo.exe`. Abra esse bloco, inicie o jogo e salve o perfil pelo menu da sessão. O processo precisa ser identificado sem ambiguidade e estar acessível no Windows. O perfil acompanha o caminho completo do executável. Jogos que usam o mesmo executável compartilham um perfil. Se mudar o jogo de pasta, salve o perfil de novo. Um jogo detectado pela Steam tem prioridade. Fechar o jogo acompanhado volta ao menu nativo ou ao PC mesmo com o launcher aberto.
 

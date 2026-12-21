@@ -189,13 +189,6 @@ public sealed class AppConfig
     public string SetupKey =>
         $"{FocusMonitor}|{(MonitorModes.TryGetValue(FocusMonitor, out var mode) ? mode.Key : "current")}"
         + (HdrEnable ? "|hdr" : "") + (VrrEnable ? "|vrr" : "");
-
-    internal AppConfig ForLauncher(string mode)
-    {
-        var copy = (AppConfig)MemberwiseClone();
-        copy.FullscreenMode = mode;
-        return copy;
-    }
 }
 
 public sealed record SamsungTvOptions(int WakeAttempts = 1, int ConfirmationSeconds = 0,
@@ -268,7 +261,7 @@ public sealed class GameProfile
     /// <summary>SHA-256 of a watched executable's normalized path. Absent for Steam games.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ExecutableId { get; set; }
-    /// <summary>Local library launches only. Null keeps the launcher's existing defaults.</summary>
+    /// <summary>Retained for older configurations. Home uses the selected launcher’s own arguments.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LaunchArguments { get; set; }
     public string Name { get; set; } = "";

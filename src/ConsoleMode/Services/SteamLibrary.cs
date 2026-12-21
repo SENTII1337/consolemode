@@ -3,22 +3,23 @@ using System.Text;
 
 namespace ConsoleMode.Services;
 
+internal sealed record SteamInstallation(int AppId, string Name, string InstallFolder);
+
 /// <summary>On-demand, read-only snapshot. An app manifest is metadata, never
 /// a source of executable paths, command-line options or shell commands.</summary>
 internal static class SteamLibrary
 {
-    internal const int MaxCoverBytes = 4 * 1024 * 1024;
     private const int MaxManifests = 16_384;
     private const int MaxLibraries = 64;
 
-    internal static List<LibraryGame> Read(string? root, CancellationToken token)
+    internal static List<SteamInstallation> Read(string? root, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (!SteamMetadata.Local(root)) return [];
         var index = SteamMetadata.ReadLibraryIndex(root);
         var libraries = GameProfiles.ParseLibraryPaths(index).Prepend(root)
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxLibraries);
-        var games = new Dictionary<int, LibraryGame>();
+        var games = new Dictionary<int, SteamInstallation>();
         var inspected = 0;
         foreach (var library in libraries)
         {
@@ -45,10 +46,7 @@ internal static class SteamLibrary
         return [.. games.Values];
     }
 
-    internal static bool Installed(LibraryGame game) => game.Manifest is null ||
-        SteamMetadata.Local(game.Manifest) && ReadGame(game.Manifest, game.AppId) is not null;
-
-    internal static LibraryGame? FindInstalled(string? root, int id)
+    internal static SteamInstallation? FindInstalled(string? root, int id)
     {
         if (id <= 0 || !SteamMetadata.Local(root)) return null;
         foreach (var library in GameProfiles.ParseLibraryPaths(SteamMetadata.ReadLibraryIndex(root)).Prepend(root)
@@ -64,7 +62,7 @@ internal static class SteamLibrary
         return null;
     }
 
-    private static LibraryGame? ReadGame(string file, int id)
+    private static SteamInstallation? ReadGame(string file, int id)
     {
         if (SteamMetadata.ReadFile(file, SteamMetadata.MaxManifestBytes) is not { } text
             || Fields(text) is not { } fields
@@ -77,9 +75,7 @@ internal static class SteamLibrary
             || SteamMetadata.DisplayName(folder) != folder || folder.EndsWith('.')
             || folder.IndexOfAny(['/', '\\', ':']) >= 0
             || !Directory.Exists(Path.Combine(Path.GetDirectoryName(file)!, "common", folder))) return null;
-        long.TryParse(fields.GetValueOrDefault("LastPlayed"), NumberStyles.None, CultureInfo.InvariantCulture, out var played);
-        return new($"steam:{id}", name, id, file, LastPlayed: played <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() ? played : 0,
-            InstallFolder: Path.Combine(Path.GetDirectoryName(file)!, "common", folder));
+        return new(id, name, Path.Combine(Path.GetDirectoryName(file)!, "common", folder));
     }
 
     // Only top-level AppState scalar fields count. VDF sub-objects may also
@@ -138,36 +134,5 @@ internal static class SteamLibrary
         }
         Space();
         return i == text.Length ? fields : null;
-    }
-
-    // Reuse Steam's local cache. No new files or requests. Only ask about
-    // visible covers, including Steam's older flat cache layout.
-    internal static string? Cover(string? root, int id)
-    {
-        if (id <= 0 || !SteamMetadata.Local(root)) return null;
-        try
-        {
-            var preferred = SteamArt.CoverPath(root, id);
-            var flat = Path.Combine(root, "appcache", "librarycache", $"{id}_{SteamArt.CoverFile}");
-            if (Usable(preferred)) return preferred;
-            if (Usable(flat)) return flat;
-            var folder = Path.GetDirectoryName(preferred)!;
-            var capsule = Path.Combine(folder, "library_capsule.jpg");
-            if (Usable(capsule)) return capsule;
-            foreach (var directory in Directory.EnumerateDirectories(folder).Take(16))
-            {
-                if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0) continue;
-                var candidate = Path.Combine(directory, SteamArt.CoverFile);
-                if (Usable(candidate)) return candidate;
-                capsule = Path.Combine(directory, "library_capsule.jpg");
-                if (Usable(capsule)) return capsule;
-            }
-            var header = Path.Combine(folder, "header.jpg");
-            if (Usable(header)) return header;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
-        return null;
-
-        static bool Usable(string file) => new FileInfo(file) is { Exists: true, Length: > 0 and <= MaxCoverBytes };
     }
 }

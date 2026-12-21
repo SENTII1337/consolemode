@@ -5,47 +5,12 @@ namespace ConsoleMode.Services;
 
 public sealed partial class ConsoleEngine
 {
-    internal LibraryPlayback? Playback { get; private set; }
-    internal bool LibraryBusy => Playback?.Phase is GamePhase.Launching or GamePhase.Running;
-
-    internal void LaunchLibraryGame(LibraryGame game, AppConfig config, CancellationToken token)
-    {
-        if (!ConsoleMenuSession.CanLaunch(State) || LibraryBusy)
-            throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
-        if (game.CustomId is { } id)
-        {
-            var app = config.CustomApps.FirstOrDefault(entry => entry.Id == id);
-            if (app is null || LibraryGame.Custom(app, game.Name)?.Key != game.Key)
-                throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
-            config.FullscreenMode = CustomApp.Mode;
-            config.CustomAppPath = app.Path;
-            config.CustomAppWorkingDirectory = app.WorkingDirectory;
-            config.CustomAppLauncherMouse = app.LauncherMouse;
-            var profile = GameProfiles.Find(config.GameProfiles, GameKey.Program(CustomApp.CleanPath(app.Path)));
-            config.CustomAppArguments = GameLaunchOptions.Arguments(profile?.LaunchArguments) ?? app.Arguments;
-            config.CustomAppWatchProcess = app.WatchProcess;
-            LaunchFromConsoleMenu(config, token);
-            _libraryProgram = true;
-            return;
-        }
-
-        RequireGameScreen(State.FocusMonitorId ?? State.FocusMonitor ?? config.FocusMonitor, token: token);
-        if (!SteamLibrary.Installed(game) || GameLaunchOptions.Target(game,
-                GameProfiles.Find(config.GameProfiles, game.AppId)) is not { } target)
-            throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
-        token.ThrowIfCancellationRequested();
-        ProcessRunner.StartDetached(target);
-        // A Playnite protocol hand-off alone cannot identify the game's process.
-        Playback = game.AppId > 0 ? new LibraryPlayback(game, Environment.TickCount64, () => ProcessCatalog.IsRunning("steam")) : null;
-        AppLog.Write($"evento=biblioteca acao=enviar destino={(game.AppId > 0 ? "steam" : "playnite")}");
-    }
-
     /// <summary>Starts a launcher within the existing TV session without taking another desktop backup.</summary>
     public void LaunchFromConsoleMenu(AppConfig config, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
         if (!WindowsSession.Refresh()) throw new OperationCanceledException();
-        if (!ConsoleMenuSession.CanLaunch(State) || LibraryBusy)
+        if (!ConsoleMenuSession.CanLaunch(State))
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         if (!ConsoleMenuSession.IsExternalLauncher(config.FullscreenMode))
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuLauncherInvalid"));

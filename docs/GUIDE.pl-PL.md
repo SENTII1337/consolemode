@@ -26,26 +26,25 @@ Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Cons
 - W pełnoekranowym menu Console Mode możesz edytować skróty i zmienić język. Przed zmianą ról ekranów lub testem TV wróć na pulpit.
 - Samsung i Android TV mają osobne adresy Wake-on-LAN. Jeśli korzystasz z Android TV, pozostaw opcję sterowania Samsungiem odznaczoną w kreatorze, aby zachować dotychczasową konfigurację.
 
-## Od biblioteki do uruchomionej gry
+## Uruchamianie gier i wyszukiwanie ustawień
 
-W **System → Aplikacja → Strona startowa** wybierz **Start**, **Biblioteka** lub **Tylko ulubione**. Konfiguracja i odzyskiwanie mają pierwszeństwo. Domyślny launcher, start do zasobnika i skróty pada działają jak wcześniej.
+Console Mode otwiera kartę **Start**. Domyślny launcher i przypisane skróty zachowują swoje działanie. Wybranie wyniku w **Szukaj w ustawieniach** przenosi zaznaczenie do ustawienia bez zmiany jego wartości.
 
-Aby przejść do gier z zasobnika, w ustawieniu **Działanie przycisku Home** wybierz **Otwórz menu Console Mode** i użyj skrótu Home. Osobny skrót **Menu sesji** otwiera nakładkę. W niej przyciski naramienne przełączają ustawienia szybkie i pełne.
+Aby otworzyć okno główne z zasobnika, w ustawieniu **Działanie przycisku Home** wybierz **Otwórz menu Console Mode** i użyj skrótu Home. Osobny skrót **Menu sesji** otwiera nakładkę. W niej przyciski naramienne przełączają ustawienia szybkie i pełne.
 
-1. Otwórz kartę **Biblioteka** przyciskiem naramiennym. Aplikacja czyta lokalne manifesty Steam, wyświetla sześć gier na stronie i przechowuje w pamięci do 12 okładek. Po przeniesieniu lub usunięciu gry odśwież listę. Brak okładki nie blokuje uruchomienia.
-2. Wybierz **Dodaj grę (.exe, .url)**, aby dodać zaufany program lub skrót Steam albo [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). Import odczytuje identyfikator gry, pomija ikonę i odrzuca dodatkowe polecenia. Po przekazaniu żądania do Playnite stan gry pozostaje nieznany.
-3. Naciśnij **X / □** lub **Ctrl+F**, aby wyszukać grę klawiaturą ekranową. Na karcie **System** wybór wyniku przeniesie fokus do ustawienia. Gwiazdka i **☰ / Options** zmieniają oznaczenie ulubionej gry. Możesz sortować według nazwy, ostatniej aktywności lub ulubionych.
-4. Wybierz grę przyciskiem **A / ✕**. Przy pierwszym uruchomieniu może pojawić się prośba o potwierdzenie obrazu. W przypadku Steam zaczekaj na informację o działaniu gry. Brak potwierdzenia może oznaczać, że gra wciąż się uruchamia. Gdy launcher przestanie odpowiadać, skorzystaj z menu sesji lub zasobnika.
+Przyciskami **LB / RB** lub **L1 / R1** przechodzisz między kartami **Start**, **Sesja** i **System**. Grę uruchom w wybranym launcherze. Na karcie **System** naciśnij **X / □** lub **Ctrl+F**, aby wyszukać ustawienie.
+
+Na karcie **System** przycisk **Y / △** wraca do karty **Start**. W opcji **Plik EXE Playnite** wskaż plik `Playnite.FullscreenApp.exe`. **Wyczyść własną ścieżkę Playnite** przywraca automatyczne wykrywanie.
 
 ### Ustawienia gry i historia lokalna
 
-Wybierz koło zębate na kafelku gry Steam lub programu. Opcja **Dziedzicz z sesji** pozostawia wybrane pole pod kontrolą ustawień sesji. **Resetuj** czyści formularz. Zapisz zmiany, aby zastosować je przy kolejnych uruchomieniach. Zależnie od sprzętu i gry ustawisz rozdzielczość, odświeżanie, HDR, wyjście dźwięku i limit RTSS. Gdy launcher uruchamia inny proces, mogą być dostępne tylko argumenty. Obowiązują przy uruchamianiu z biblioteki i zastępują standardowe argumenty programu. Są zapisywane jawnym tekstem, więc pomiń hasła i tokeny. [Gra Steam musi obsługiwać argumenty](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+Podczas gry wybierz **Profil gry** w menu sesji i zapisz bieżące ustawienia. Aby je zmienić, otwórz **System → Przy wchodzeniu w tryb konsoli → Profile gier** i wybierz profil. Możesz edytować rozdzielczość, odświeżanie, HDR, wyjście dźwięku i limit FPS. Opcja **Dziedzicz z sesji** przywraca ustawienie sesji dla wybranego pola. Wybierz **Zapisz**, aby użyć zmian przy następnym uruchomieniu gry. Usunięcie profilu wymaga potwierdzenia.
 
-W **Biblioteka → Historia gry** włącz zapis i zatwierdź. Domyślnie jest wyłączony. Na komputerze zostaje do 100 zakończonych sesji. Czas obejmuje tylko okresy potwierdzonego działania gry. Średnie obciążenie CPU i GPU całego komputera pojawia się, gdy nakładka RTSS dostarczy pomiary. Wyłączenie zapisu zachowuje wcześniejsze wpisy. Możesz usunąć jeden wpis lub wyczyścić całość. Historia Steam pozostanie bez zmian.
+W **System → Przy wchodzeniu w tryb konsoli → Historia gry** włącz zapis i zatwierdź. Domyślnie jest wyłączony. Na komputerze zostaje do 100 zakończonych sesji. Czas obejmuje tylko okresy potwierdzonego działania gry. Średnie obciążenie CPU i GPU całego komputera pojawia się, gdy nakładka RTSS dostarczy pomiary. Wyłączenie zapisu zachowuje wcześniejsze wpisy. Możesz usunąć jeden wpis lub wyczyścić całość. Historia Steam pozostanie bez zmian.
 
 ### Szybkie ustawienia i odzyskiwanie
 
-- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna, a pod ikoną koła zębatego na kafelku biblioteki zmienisz profil gry.
+- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna.
 - W teście pada naciśnij przycisk, aby rozpoznać aktywne urządzenie. Sprawdź konflikty skrótów. Niektóre pady nie zgłaszają baterii ani rodzaju połączenia. Po ponownym podłączeniu puść przyciski przed użyciem skrótu.
 - W **System → Dodatkowe opcje** znajdziesz **Plan zasilania sesji**. Ta eksperymentalna opcja jest domyślnie wyłączona i pozwala tymczasowo wybrać istniejący plan Windows. Późniejszy ręczny wybór planu lub limitu w RTSS ma pierwszeństwo przy przywracaniu.
 - Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Awaryjny powrót uruchamia **Ctrl+Alt+Shift+R**. Jeśli skrót jest zajęty, wybierz **Przywróć konfigurację** w zasobniku. Podłącz brakujące ekrany i w razie potrzeby ponów próbę. W **System → Skrót, pomoc i dane** wybierz **Zapisz diagnostykę w pliku tekstowym**. Raport zawiera do 50 ostatnich wierszy dziennika. Aplikacja maskuje rozpoznane sekrety i nazwy profili Windows w ścieżkach. Raport pozostaje na komputerze. Przejrzyj go przed udostępnieniem.
@@ -128,7 +127,7 @@ Przy podwójnych ruchach w Widoku zadań sprawdź, czy inne narzędzie nie emulu
 
 ## Profile gier
 
-**Steam** zgłasza aktywną grę również wtedy, gdy uruchomiono ją przez inny launcher. Przy przenośnej instalacji **Playnite** wskaż **Folder Playnite** zawierający `Playnite.FullscreenApp.exe`.
+**Steam** zgłasza aktywną grę również wtedy, gdy uruchomiono ją przez inny launcher.
 
 Dla gry spoza Steam możesz wskazać konkretny proces. Przykład z Epic Games Launcher wygląda następująco.
 
@@ -136,7 +135,7 @@ Dla gry spoza Steam możesz wskazać konkretny proces. Przykład z Epic Games La
 2. W ustawieniach tego kafelka wpisz nazwę procesu samej gry, np. `Gra.exe`, w polu **Obserwowany proces**. Sprawdź nazwę w Menedżerze zadań Windows.
 3. Uruchom ten kafelek i grę. W menu sesji wybierz rozdzielczość, HDR, wyjście dźwięku i ewentualnie limit FPS.
 4. Wybierz **Profil gry**. Sprawdź nazwę wykrytej gry i użyj **Zapisz bieżące ustawienia dla…**. Po ponownym uruchomieniu tej gry w sesji aplikacja zastosuje profil.
-5. Aby usunąć profil, otwórz **System → Przy wchodzeniu w tryb konsoli → Profile gier** i wybierz go z listy.
+5. Aby zmienić lub usunąć profil, wybierz go w **System → Przy wchodzeniu w tryb konsoli → Profile gier**. Zapisz zmiany albo wybierz **Usuń** i potwierdź.
 
 Wykryta gra Steam ma pierwszeństwo. Do dopasowania innej gry potrzebny jest jednoznaczny proces z dostępną ścieżką. Aplikacja zapisuje skrót tej ścieżki. Gry korzystające z tego samego pliku współdzielą profil, a po przeniesieniu gry trzeba zapisać go ponownie. Biblioteka Epic nie jest importowana.
 

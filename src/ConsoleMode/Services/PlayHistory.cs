@@ -19,9 +19,6 @@ internal sealed record PlayRecord(string Key, string Name, long StartedUtc, long
     internal static string? SafeTitle(string? title) => SteamMetadata.DisplayName(title) is { Length: <= 180 } name
         && !name.Contains('\\') && !name.Contains(":/", StringComparison.Ordinal)
         && !name.StartsWith('/') ? name : null;
-
-    internal static Dictionary<string, long> Recent(IEnumerable<PlayRecord> entries) =>
-        entries.GroupBy(entry => entry.Key).ToDictionary(group => group.Key, group => group.Max(entry => entry.StartedUtc));
 }
 
 /// <summary>Count only intervals bracketed by two positive, adjacent observations.

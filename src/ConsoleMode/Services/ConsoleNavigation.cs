@@ -27,5 +27,6 @@ internal readonly record struct ConsoleNavigation(
 
     internal bool CanSwitchTabs => Layer is ConsoleLayer.Page or ConsoleLayer.Settings;
     internal bool CanUseMenuShortcut => Layer == ConsoleLayer.Page && !Update && !Settings;
+    internal bool CanShowActionHint(bool canStart) => Layer == ConsoleLayer.Settings || canStart && CanUseMenuShortcut;
     internal bool CanToggleSettings => CanSwitchTabs && !Update;
 }

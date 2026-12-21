@@ -18,7 +18,6 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
-    <Compile Include="../../src/ConsoleMode/Services/LibraryArtCache.cs" Link="LibraryArtCache.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PowerPlanSession.cs" Link="PowerPlanSession.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ConsoleSearch.cs" Link="ConsoleSearch.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PlayHistory.cs" Link="PlayHistory.cs" />

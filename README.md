@@ -51,8 +51,9 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 
 ## Playing with a controller
 
-- Open **Library** between **Home** and **Session**. Browse installed Steam games, add a local EXE or import a Steam or Playnite `.url`. Use **X / □** or **Ctrl+F** to search games and settings. Mark favorites with **☰ / Options**.
-- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu for windows and the gear on a library tile to edit a game profile.
+- Switch between **Home**, **Session** and **System** with **LB / RB** or **L1 / R1**. Launch a game from your chosen launcher. In **System**, press **X / □** or **Ctrl+F** to search settings.
+- Edit or delete saved profiles under **System → When entering console mode → Per-game profiles**. To enable or review local play history, open **System → When entering console mode → Play history**.
+- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu to switch windows.
 - Cancel preparation with **B / ○** or **Esc**. To restore the desktop, press **Ctrl+Alt+Shift+R** if available or choose **Restore setup** in the tray.
 
 [Controller guide and recovery](docs/GUIDE.md) covers optional local play history, power plans and experimental Samsung standby. All three are off by default.
@@ -147,7 +148,7 @@ After upgrading, turn off **Session menu outside console mode** to limit the sho
 ## What's new in 1.7.3
 
 - Hold **Create + △** or **View/Select + Y** for one second to open a compact panel over the game. Existing profiles without a shortcut get a one-time offer.
-- Launch games from **Library**, search with **X / □** and save display, audio and FPS preferences for each game.
+- Save display, audio and FPS settings for the running game from the session menu. Manage profiles and local history in **System**.
 - Controller diagnostics distinguish native DualSense input from XInput. Wake settings show which devices Windows can configure.
 
 See the [full changelog](CHANGELOG.en-US.md#173).

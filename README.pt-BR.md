@@ -51,8 +51,9 @@ Na primeira abertura interativa, um assistente de três etapas ajuda a escolher 
 
 ## Jogar com o controle
 
-- Abra **Biblioteca** entre **Início** e **Sessão**. Veja os jogos instalados pelo Steam, adicione um EXE local ou importe um atalho `.url` do Steam ou Playnite. Use **X / □** ou **Ctrl+F** para buscar jogos e ajustes. Marque favoritos com **☰ / Options**.
-- **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para ver janelas e a engrenagem do cartão da biblioteca para editar o perfil do jogo.
+- Use **LB / RB** ou **L1 / R1** para alternar entre **Início**, **Sessão** e **Sistema**. Abra o jogo pelo iniciador escolhido. Em **Sistema**, pressione **X / □** ou **Ctrl+F** para buscar ajustes.
+- Edite ou exclua perfis salvos em **Sistema → Ao entrar no modo console → Perfis por jogo**. Para ativar ou consultar o histórico local, abra **Sistema → Ao entrar no modo console → Histórico de partidas**.
+- **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para alternar entre janelas.
 - Para cancelar a preparação, use **B / ○** ou **Esc**. Para recuperar a mesa, use **Ctrl+Alt+Shift+R** quando disponível ou escolha **Restaurar setup** na bandeja.
 
 O [guia de uso e recuperação](docs/GUIDE.pt-BR.md) explica o histórico local de partidas, a troca do plano de energia e o repouso experimental da Samsung. Os três vêm desativados.
@@ -147,7 +148,7 @@ Após a atualização, desative **Menu da sessão fora do modo console** para us
 ## Novidades da 1.7.3
 
 - Segure **Create + △** ou **View/Select + Y** por um segundo para abrir o painel compacto sobre o jogo. Perfis existentes sem atalho recebem uma oferta única.
-- Abra jogos pela **Biblioteca**, pesquise com **X / □** e salve preferências de tela, áudio e FPS para cada jogo.
+- Salve as opções de tela, áudio e FPS do jogo aberto pelo menu da sessão. Gerencie os perfis e o histórico local em **Sistema**.
 - O diagnóstico separa a entrada nativa do DualSense da entrada XInput. As opções de ativação mostram quais dispositivos o Windows permite configurar.
 
 Veja o [histórico completo](CHANGELOG.md#173).

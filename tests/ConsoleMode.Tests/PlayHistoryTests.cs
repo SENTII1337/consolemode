@@ -64,11 +64,8 @@ public sealed class PlayHistoryTests : IDisposable
         Assert.Null(entries[0].GpuPercent);
         Assert.Null(entries[1].CpuPercent);
         Assert.DoesNotContain("person", File.ReadAllText(_file));
-        var old = new LibraryGame("steam:42", "A", 42, LastPlayed: 1_700_000_001);
-        var tile = new LibraryGame($"app:reused:{Program.ExecutableId}", "Z", CustomId: "reused");
-        var recent = GameLibrary.View([old, tile], new() { Sort = "recent" }, null, false, PlayRecord.Recent(entries));
-        Assert.Same(tile, recent[0]);
-        Assert.Equal("steam:42", recent[1].HistoryKey);
+        Assert.Equal("steam:42", entries[1].Key);
+        Assert.True(entries[0].StartedUtc >= entries[1].StartedUtc);
     }
 
     [Fact]

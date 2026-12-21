@@ -110,7 +110,7 @@ public partial class MainViewModel : ObservableObject
     private bool CanPrepareDisplay => DisplayPreferences.CanPrepare(FocusRow?.Monitor, IsTvEnabled);
     public bool CanStart => HasMonitors && CanPrepareDisplay && CanDiscoverSamsungTv && !IsLoading && !IsStarting && !IsRestoring && !IsUpdating
         && (!IsConsoleActive || IsNativeConsoleMenu && Engine.State.FullscreenMode == ConsoleMenuSession.Mode
-            && !Engine.LibraryBusy && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
+            && SelectedLaunch?.Value != ConsoleMenuSession.Mode);
     public bool ShowTiles => HasMonitors && IsIdle;
     public bool ShowEmpty => !HasMonitors && !IsLoading && !IsConsoleActive;
     public string StartButtonText => LocalizationService.Get(IsStarting ? "StartEntering" : IsNativeConsoleMenu ? "ConsoleMenuLaunch" : "StartNow");
@@ -180,7 +180,6 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowTiles));
         OnPropertyChanged(nameof(ShowEmpty));
         OnPropertyChanged(nameof(StartButtonText));
-        OnPropertyChanged(nameof(CanLaunchLibraryGame));
     }
 
     /// <param name="interactive">False for --start: no tour while the window stays hidden.</param>
@@ -249,10 +248,9 @@ public partial class MainViewModel : ObservableObject
         RefreshHomeButtonHint();
         RefreshControllerWakeText();
         RefreshGameProfileTexts();
-        OnPropertyChanged(nameof(StartPageText));
+        OnPropertyChanged(nameof(PlayHistoryHelp));
         NotifyPowerPlan();
         OnPropertyChanged(nameof(EmergencyHint));
-        if (IsLibraryTab) FilterLibrary(reset: false);
         RefreshConsoleTexts();
     }
 
@@ -484,11 +482,7 @@ public partial class MainViewModel : ObservableObject
             Apply(data);
             _settingsLoaded = true;
         }
-        finally
-        {
-            IsLoading = false;
-            if (IsLibraryTab && IsMainWindowActive) _ = RefreshLibraryAsync();
-        }
+        finally { IsLoading = false; }
     }
 
     private void Apply(LoadResult data)
@@ -497,7 +491,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             _currentConfig = data.Read;
-            OnPropertyChanged(nameof(StartPageText));
+            OnPropertyChanged(nameof(HistoryEnabled));
             NotifyPowerPlan();
             var config = _loadedConfig;
             if (!string.IsNullOrWhiteSpace(config.AppLanguage)) LocalizationService.SetLanguage(config.AppLanguage);
@@ -812,11 +806,11 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public Task StartAsync() => _operations.StartAsync(token => StartCoreAsync(interactive: true, token));
 
-    private async Task StartCoreAsync(bool interactive, CancellationToken token, bool forLibrary = false)
+    private async Task StartCoreAsync(bool interactive, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (IsUpdating || IsLoading || ActiveDialog is not null) return;
-        if (_playnite.MissingForLaunch(SelectedLaunch?.Value, forLibrary))
+        if (_playnite.MissingForLaunch(SelectedLaunch?.Value))
         {
             SetStatus(PlaynitePathText, InfoBarSeverity.Warning);
             return;
@@ -852,9 +846,8 @@ public partial class MainViewModel : ObservableObject
             return;
         }
         if (!TrySave(config)) return;
-        var sessionConfig = forLibrary ? config.ForLauncher(ConsoleMenuSession.Mode) : config;
         var previousTvConnection = SamsungConnection();
-        if (sessionConfig.FullscreenMode == ConsoleMenuSession.Mode) App.MainWindowInstance?.CaptureDesktopPlacement();
+        if (config.FullscreenMode == ConsoleMenuSession.Mode) App.MainWindowInstance?.CaptureDesktopPlacement();
         IsStarting = true;
         IsStatusOpen = false;
 
@@ -865,16 +858,15 @@ public partial class MainViewModel : ObservableObject
         var rolledBack = false;
         try
         {
-            await Task.Run(() => Engine.Start(sessionConfig, confirm, token), token);
+            await Task.Run(() => Engine.Start(config, confirm, token), token);
             token.ThrowIfCancellationRequested();
             _currentConfig = _currentConfig with { WarningKey = null };
             Engine.State.SessionStartedAt = DateTime.Now;
             IsConsoleActive = true;
-            ActiveDescText = DescribeActive(sessionConfig);
+            ActiveDescText = DescribeActive(config);
             if (IsNativeConsoleMenu)
             {
-                if (forLibrary) ConsoleTabIndex = LibraryTabIndex;
-                else SelectStartPage(nativeSession: true);
+                SelectStartPage();
                 App.MainWindowInstance?.ShowConsoleMenuOnTv(Engine.State.FocusMonitorRect);
             }
             StartLoop();
@@ -1082,8 +1074,6 @@ public partial class MainViewModel : ObservableObject
     {
         var restored = false;
         StopLoop();
-        LibraryLaunchText = "";
-        _libraryCustomName = null;
         IsRestoring = true;
         if (IsSessionMenuOpen) CloseSessionMenu();
         try
@@ -1130,7 +1120,6 @@ public partial class MainViewModel : ObservableObject
                 string? result;
                 var previousGame = Engine.State.RunningGame;
                 var previousOutput = Engine.State.AudioDeviceId;
-                var appeared = Engine.State.HasAppeared;
                 try { result = _operations.TryTick(() => token.IsCancellationRequested ? "inactive" : Engine.Tick(token)); }
                 catch (Exception ex)
                 {
@@ -1159,9 +1148,9 @@ public partial class MainViewModel : ObservableObject
                     return;
                 }
                 _dispatcher.TryEnqueue(() => { if (_loopCts == cts) RefreshLauncherPointer(); });
-                if (result is "library" or "menu" || !appeared && Engine.State.HasAppeared && _libraryCustomName is not null)
-                    _dispatcher.TryEnqueue(() => { if (_loopCts == cts) UpdateLibraryPlayback(result); });
-                if (result is "running" or "menu" or "library" && (previousGame != Engine.State.RunningGame
+                if (result == "menu")
+                    _dispatcher.TryEnqueue(async () => { if (_loopCts == cts) await ReopenConsoleMenuAsync(); });
+                if (result is "running" or "menu" && (previousGame != Engine.State.RunningGame
                     || previousOutput != Engine.State.AudioDeviceId))
                     _dispatcher.TryEnqueue(() => { if (_loopCts == cts) RefreshChangedSession(); });
             }

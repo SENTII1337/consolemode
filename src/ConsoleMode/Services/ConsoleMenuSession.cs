@@ -10,7 +10,7 @@ public static class ConsoleMenuSession
     // The full-screen native Home remains visible in a session. Live picture, sound and
     // limiter changes belong to the session panel, not to the next session's setup.
     internal static bool CanOpenPicker(string? key, bool active, bool native) =>
-        !active || native && key is "launch" or "language" or "controllerlayout" or "introstyle" or "startpage";
+        !active || native && key is "launch" or "language" or "controllerlayout" or "introstyle" or "profiles";
 
     // A launcher that died before creating a window has no window-exit hook.
     // Allow slow updates and hand-offs, then require two absent process samples.
