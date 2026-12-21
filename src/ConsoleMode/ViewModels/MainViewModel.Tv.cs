@@ -94,7 +94,6 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(CanRequestSamsungStandby));
         OnPropertyChanged(nameof(CanCancelTv));
         OnPropertyChanged(nameof(CanStart));
-        OnPropertyChanged(nameof(CanLaunchLibraryGame));
     }
 
     partial void OnSelectedDiscoveredSamsungTvChanged(SamsungDiscoveredTv? value)

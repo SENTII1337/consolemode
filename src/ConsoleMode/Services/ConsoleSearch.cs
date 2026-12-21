@@ -15,15 +15,6 @@ internal sealed class ConsoleSearch(string? input)
     private static string Fold(string value) => value.Replace('ł', 'l').Replace('Ł', 'L')
         .Replace("ß", "ss", StringComparison.OrdinalIgnoreCase);
 
-    internal bool Matches(string name)
-    {
-        if (_terms.Length == 0) return true;
-        var text = Fold(name);
-        foreach (var term in _terms)
-            if (Compare.IndexOf(text, term, Options) < 0) return false;
-        return true;
-    }
-
     private int Score(SearchEntry item)
     {
         var title = Fold(item.Title);
@@ -46,10 +37,24 @@ internal sealed class ConsoleSearch(string? input)
         .Select(item => (item, score: Score(item))).Where(row => row.score >= 0)
         .OrderByDescending(row => row.score).ThenBy(row => row.item.Index).Select(row => row.item).ToArray();
 
-    internal static string Backspace(string value)
+    // TextBox selections use UTF-16 offsets. Keep a combined accent or emoji
+    // together even when the selection ends inside a text element.
+    internal static (string Text, int Caret) Edit(string value, int start, int count, string? key, int limit)
     {
-        if (value.Length == 0) return "";
-        return value[..StringInfo.ParseCombiningCharacters(value)[^1]];
+        start = Math.Clamp(start, 0, value.Length);
+        count = Math.Clamp(count, 0, value.Length - start);
+        int end = start + count;
+        if (key is null || start < value.Length)
+        {
+            var boundaries = StringInfo.ParseCombiningCharacters(value);
+            end = boundaries.FirstOrDefault(offset => offset >= end, value.Length);
+            if (count > 0) start = boundaries.LastOrDefault(offset => offset <= start);
+            else if (key is null) start = boundaries.LastOrDefault(offset => offset < start);
+            else start = end;
+        }
+        key ??= "";
+        if (value.Length - (end - start) + key.Length > limit) return (value, start);
+        return (string.Concat(value.AsSpan(0, start), key, value.AsSpan(end)), start + key.Length);
     }
 
     internal static IReadOnlyList<string> Alphabet(bool cyrillic) => cyrillic

@@ -5,7 +5,7 @@ namespace ConsoleMode.Tests;
 public class GameWindowRulesTests
 {
     private static readonly string Root = Path.GetFullPath("Steam/steamapps/common/Test");
-    private static readonly LibraryGame Game = new("steam:80", "Test", 80, InstallFolder: Root);
+    private static readonly SteamInstallation Game = new(80, "Test", Root);
     private static readonly SwitchWindow First = new(7, "Title", "Game", Path.Combine(Root, "bin", "game.exe"),
         201, 202, 1111, "GameWindow");
 

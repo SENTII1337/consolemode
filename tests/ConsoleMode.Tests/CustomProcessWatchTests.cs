@@ -59,15 +59,14 @@ public sealed class CustomProcessWatchTests
     }
 
     [Fact]
-    public void Direct_library_launch_can_track_only_the_exact_launch_image()
+    public void Launch_image_alone_never_selects_a_profile_without_a_game_or_explicit_watch()
     {
         using var same = new CustomProcessWatch(100, _ => [42], _ => new Instance(), () => [], @"c:\GAMES\demo.EXE");
         using var other = new CustomProcessWatch(100, _ => [42], _ => new Instance(), () => [], @"D:\Demo.exe");
         Assert.True(same.Observe("Demo", null));
         Assert.True(other.Observe("Demo", null));
-        Assert.NotNull(same.Profile(false, fromLibrary: true));
         Assert.Null(same.Profile(false));
-        Assert.Null(other.Profile(false, fromLibrary: true));
+        Assert.Null(other.Profile(false));
     }
 
     [Fact]
@@ -230,7 +229,7 @@ public sealed class CustomProcessWatchTests
             galaxy.Image, [game.Image]);
         Assert.True(watch.Observe("GalaxyClient", 12));
         Assert.Same(game, watch.Current);
-        Assert.NotNull(watch.Profile(false, true));
+        Assert.Equal(GameKey.Program(game.Image), watch.Profile(false));
         game.IsRunning = false;
         Assert.False(watch.Observe("GalaxyClient", 12));
         Assert.Null(watch.Current);

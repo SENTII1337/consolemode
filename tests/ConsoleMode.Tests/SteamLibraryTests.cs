@@ -42,17 +42,17 @@ public sealed class SteamLibraryTests : IDisposable
         Index(old, _root, old);
         var file = Install(old, 42, "First");
         var game = Assert.Single(SteamLibrary.Read(_root, default));
-        Assert.Equal("steam:42", game.Key);
-        Assert.Equal(1725032222L, game.LastPlayed);
-        Assert.Null(SteamLibrary.Cover(_root, 42));
-        Assert.True(SteamLibrary.Installed(game));
+        Assert.Equal(42, game.AppId);
+        Assert.Equal(game, SteamLibrary.FindInstalled(_root, 42));
         File.Delete(file);
         Install(moved, 42, "Updated");
-        Assert.False(SteamLibrary.Installed(game));
+        Assert.Null(SteamLibrary.FindInstalled(_root, 42));
         Assert.Empty(SteamLibrary.Read(_root, default));
         Index(old, moved);
         var updated = Assert.Single(SteamLibrary.Read(_root, default));
-        Assert.Equal(game.Key, updated.Key);
+        Assert.Equal(game.AppId, updated.AppId);
+        Assert.NotEqual(game.InstallFolder, updated.InstallFolder);
+        Assert.Equal(updated, SteamLibrary.FindInstalled(_root, 42));
         Assert.Equal("Updated", updated.Name);
         Directory.Delete(Path.Combine(moved, "steamapps", "common", "game42"));
         Assert.Empty(SteamLibrary.Read(_root, default));
@@ -79,53 +79,30 @@ public sealed class SteamLibraryTests : IDisposable
     }
 
     [Fact]
-    public void Both_common_cover_layouts_are_bounded_and_do_not_need_a_network_request()
-    {
-        var path = SteamArt.CoverPath(_root, 17);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, "example");
-        Assert.Equal(path, SteamLibrary.Cover(_root, 17));
-        File.Delete(path);
-        var legacy = Path.Combine(_root, "appcache", "librarycache", "17_library_600x900.jpg");
-        File.WriteAllText(legacy, "cover");
-        Assert.Equal(legacy, SteamLibrary.Cover(_root, 17));
-        using var file = File.OpenWrite(legacy);
-        file.SetLength(SteamLibrary.MaxCoverBytes + 1);
-        file.Close();
-        Assert.Null(SteamLibrary.Cover(_root, 17));
-        var hash = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(path)!, new string('a', 40)));
-        var capsule = Path.Combine(hash.FullName, "library_capsule.jpg");
-        File.WriteAllText(capsule, "modern");
-        Assert.Equal(capsule, SteamLibrary.Cover(_root, 17));
-    }
-
-    [Fact]
-    public void Metadata_and_cover_lookups_never_fall_back_to_the_working_directory()
+    public void Metadata_lookups_never_fall_back_to_the_working_directory()
     {
         var relative = "cm-library-" + Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(relative);
         try
         {
-            var file = Install(relative, 42, "Wrong copy");
-            var cache = Directory.CreateDirectory(Path.Combine(relative, "appcache", "librarycache"));
-            File.WriteAllText(Path.Combine(cache.FullName, "42_" + SteamArt.CoverFile), "cover");
+            Install(relative, 42, "Wrong copy");
             File.WriteAllText(Path.Combine(relative, "steamapps", "libraryfolders.vdf"), "index");
             Assert.Null(SteamMetadata.FindName(relative, 42));
             Assert.Null(SteamMetadata.ReadLibraryIndex(relative));
-            Assert.Null(SteamLibrary.Cover(relative, 42));
-            Assert.False(SteamLibrary.Installed(new("steam:42", "Wrong copy", 42, file)));
+            Assert.Null(SteamLibrary.FindInstalled(relative, 42));
+            Assert.Empty(SteamLibrary.Read(relative, default));
         }
         finally { Directory.Delete(relative, recursive: true); }
     }
 
     [Fact]
-    public void A_damaged_folder_or_timestamp_never_implies_a_different_game_or_negative_play_time()
+    public void An_invalid_install_folder_is_rejected_and_an_unrelated_timestamp_is_ignored()
     {
         File.WriteAllText(Install(_root, 4, "Misleading"), Manifest(4, "Misleading").Replace("game4", "game4 "));
         File.WriteAllText(Install(_root, 5, "Other"), Manifest(5, "Other").Replace("1725032222", "-1"));
         var item = Assert.Single(SteamLibrary.Read(_root, default));
         Assert.Equal(5, item.AppId);
-        Assert.Equal(0, item.LastPlayed);
+        Assert.Equal(item, SteamLibrary.FindInstalled(_root, 5));
     }
 
     [Fact]

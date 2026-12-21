@@ -17,21 +17,23 @@ internal sealed class GameProfileDialog : ContentDialog
     private readonly Choice<bool?> _hdr = new("HdrCard");
     private readonly Choice<int?> _fps = new("FpsCard");
     private readonly Choice<AudioDevice?> _audio = new("AudioOutputCard");
-    private readonly TextBox _arguments = new();
+    private readonly string? _legacyArguments;
     private readonly IReadOnlyList<SavedDisplayMode> _modes;
     private readonly (int Width, int Height) _inherited;
 
-    internal GameProfileDialog(GameKey id, string name, GameProfile? saved,
+    internal GameProfileDialog(SavedProfileChoice choice,
         IReadOnlyList<SavedDisplayMode> modes, (int, int) inherited, bool hdrAvailable,
-        IEnumerable<int> caps, IEnumerable<AudioDevice> outputs, bool directImage)
+        IEnumerable<int> caps, IEnumerable<AudioDevice> outputs)
     {
-        _id = id;
-        _name = name;
+        var saved = choice.Saved;
+        _id = choice.Key;
+        _name = saved.Name;
+        _legacyArguments = saved.LaunchArguments;
         _modes = modes;
         _inherited = inherited;
-        Title = LocalizationService.Get("ProfileEdit", name);
+        Title = LocalizationService.Get("ProfileEdit", choice.DisplayName);
         PrimaryButtonText = LocalizationService.Get("ProfileSave");
-        SecondaryButtonText = LocalizationService.Get("ProfileReset");
+        SecondaryButtonText = LocalizationService.Get("GameProfileDelete");
         CloseButtonText = LocalizationService.Get("Cancel");
         RequestedTheme = ElementTheme.Dark;
         var body = new StackPanel { Spacing = 12 };
@@ -40,7 +42,7 @@ internal sealed class GameProfileDialog : ContentDialog
             Content = body, MaxHeight = 490, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, IsTabStop = false
         };
-        var original = saved?.Mode;
+        var original = saved.Mode;
         var savedSize = (original?.Width ?? 0, original?.Height ?? 0);
         foreach (var size in modes.Select(m => (m.Width, m.Height)).Distinct())
             _resolution.Add(size, $"{size.Width} × {size.Height}", size == savedSize);
@@ -49,44 +51,32 @@ internal sealed class GameProfileDialog : ContentDialog
         _resolution.Control.SelectionChanged += (_, _) => FillRates(null);
         FillRates(original);
 
-        if (hdrAvailable || saved?.Hdr.HasValue == true)
+        if (hdrAvailable || saved.Hdr.HasValue)
         {
-            if (hdrAvailable || saved?.Hdr == true) _hdr.Add(true, LocalizationService.Get("GameProfileHdrOn"), saved?.Hdr == true);
-            if (hdrAvailable || saved?.Hdr == false) _hdr.Add(false, LocalizationService.Get("GameProfileHdrOff"), saved?.Hdr == false);
+            if (hdrAvailable || saved.Hdr == true) _hdr.Add(true, LocalizationService.Get("GameProfileHdrOn"), saved.Hdr == true);
+            if (hdrAvailable || saved.Hdr == false) _hdr.Add(false, LocalizationService.Get("GameProfileHdrOff"), saved.Hdr == false);
         }
         foreach (var cap in caps)
-            _fps.Add(cap, FpsLimits.Label(cap), cap == saved?.FpsLimit);
+            _fps.Add(cap, FpsLimits.Label(cap), cap == saved.FpsLimit);
         foreach (var output in outputs.Where(d => d.IsActive && !string.IsNullOrWhiteSpace(d.FriendlyId)))
-            _audio.Add(output, output.Name, output.FriendlyId == saved?.AudioDeviceId);
-        if (!string.IsNullOrWhiteSpace(saved?.AudioDeviceId) && _audio.Value is null)
+            _audio.Add(output, output.Name, output.FriendlyId == saved.AudioDeviceId);
+        if (!string.IsNullOrWhiteSpace(saved.AudioDeviceId) && _audio.Value is null)
         {
             var old = new AudioDevice { FriendlyId = saved.AudioDeviceId, Name = saved.AudioDeviceName ?? saved.AudioDeviceId };
             _audio.Add(old, old.Name + LocalizationService.Get("SavedModeSuffix"), true);
         }
 
-        if (!directImage)
-            body.Children.Add(new TextBlock { Text = LocalizationService.Get("ProfileWatchNote"), TextWrapping = TextWrapping.Wrap });
         foreach (var control in new[] { _resolution.Control, _rate.Control, _hdr.Control, _audio.Control, _fps.Control })
-        {
-            if (!directImage) control.Visibility = Visibility.Collapsed;
             body.Children.Add(control);
-        }
-        _arguments.Header = LocalizationService.Get("CustomAppArgumentsCard");
-        _arguments.MaxLength = GameLaunchOptions.MaxArguments;
-        _arguments.Text = saved?.LaunchArguments ?? "";
-        _arguments.PlaceholderText = LocalizationService.Get("ProfileInherit");
-        AutomationProperties.SetName(_arguments, LocalizationService.Get("CustomAppArgumentsCard"));
-        body.Children.Add(_arguments);
-        body.Children.Add(new TextBlock { Text = LocalizationService.Get("ProfileArgsHelp"), TextWrapping = TextWrapping.Wrap });
-        SecondaryButtonClick += (_, args) =>
+        var reset = new Button { Content = LocalizationService.Get("ProfileReset") };
+        body.Children.Add(reset);
+        reset.Click += (_, _) =>
         {
-            args.Cancel = true;
             _resolution.Reset();
             _rate.Reset();
             _hdr.Reset();
             _audio.Reset();
             _fps.Reset();
-            _arguments.Text = "";
         };
     }
 
@@ -106,7 +96,7 @@ internal sealed class GameProfileDialog : ContentDialog
         var (width, height) = _resolution.Value;
         var mode = new SavedDisplayMode { Width = width, Height = height, Frequency = _rate.Value?.Frequency ?? 0, ExactRate = _rate.Value?.ExactRate };
         return GameLaunchOptions.Create(_id, _name, mode, _hdr.Value, _fps.Value,
-            _audio.Value?.FriendlyId, _audio.Value?.Name, _arguments.Text);
+            _audio.Value?.FriendlyId, _audio.Value?.Name, _legacyArguments);
     }
 
     private sealed class Choice<T>

@@ -127,14 +127,12 @@ public sealed class LaunchRecipeTests
     }
 
     [Fact]
-    public void Two_games_using_Galaxy_have_separate_history_identifiers()
+    public void History_distinguishes_the_actual_games_launched_by_the_same_client()
     {
-        var first = new ConsoleMode.Models.CustomAppEntry { Id = "1", Name = "First", Path = @"C:\GOG\GalaxyClient.exe", Arguments = "/gameId=1" };
-        var second = new ConsoleMode.Models.CustomAppEntry { Id = "2", Name = "Second", Path = first.Path, Arguments = "/gameId=2" };
-        var game1 = LibraryGame.Custom(first, "First")!;
-        var game2 = LibraryGame.Custom(second, "Second")!;
-        Assert.NotEqual(game1.HistoryKey, game2.HistoryKey);
-        Assert.Equal(game1.HistoryKey, LibraryGame.Custom(first, "Renamed")!.HistoryKey);
+        var first = GameKey.Program(@"C:\GOG\Game1\Game.exe");
+        var second = GameKey.Program(@"C:\GOG\Game2\Game.exe");
+        Assert.NotEqual(PlayRecord.Id(first), PlayRecord.Id(second));
+        Assert.Equal(PlayRecord.Id(first), PlayRecord.Id(GameKey.Program(@"c:\gog\game1\GAME.EXE")));
     }
 
     [Fact]

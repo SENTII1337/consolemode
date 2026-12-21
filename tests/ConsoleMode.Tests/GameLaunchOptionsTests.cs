@@ -44,16 +44,14 @@ public class GameLaunchOptionsTests
     }
 
     [Fact]
-    public void Arguments_are_local_to_the_selected_game_not_taken_from_an_imported_link()
+    public void Editing_display_settings_retains_legacy_arguments_without_putting_them_in_the_summary()
     {
-        var game = new LibraryGame("steam:42", "Game", 42);
-        var profile = new GameProfile { SteamAppId = 42, LaunchArguments = "-lang pl \"A/B\"?x=1#% " };
-        Assert.Equal("steam://run/42//-lang%20pl%20%22A%2FB%22%3Fx%3D1%23%25/", GameLaunchOptions.Target(game, profile));
-        Assert.Null(GameLibrary.Import("[InternetShortcut]\nURL=steam://run/42//-option/", "Game"));
-        profile.SteamAppId = 41;
-        Assert.Equal("steam://run/42", GameLaunchOptions.Target(game, profile));
-        var playnite = new LibraryGame("p", "Other", PlayniteId: Guid.NewGuid());
-        Assert.Equal(playnite.LaunchUri, GameLaunchOptions.Target(playnite, profile));
+        var profile = new GameProfile { SteamAppId = 42, Hdr = true, FpsLimit = 60, LaunchArguments = "-lang pl" };
+        var updated = GameLaunchOptions.Inherit(profile, "hdr")!;
+        Assert.Equal("-lang pl", updated.LaunchArguments);
+        Assert.Null(updated.Hdr);
+        Assert.Equal(60, updated.FpsLimit);
+        Assert.DoesNotContain("-lang", GameProfiles.Summary(updated, "on", "off", "free", "default"));
     }
 
     [Fact]

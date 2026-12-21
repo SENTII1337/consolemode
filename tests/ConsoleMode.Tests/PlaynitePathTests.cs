@@ -21,8 +21,7 @@ public class PlaynitePathTests : IDisposable
     {
         var location = new PlayniteLocation(executable, false);
         Assert.Equal(listed, location.ShowLauncher(selected));
-        Assert.Equal(needsPath, location.MissingForLaunch(selected, forLibrary: false));
-        Assert.False(location.MissingForLaunch(selected, forLibrary: true));
+        Assert.Equal(needsPath, location.MissingForLaunch(selected));
     }
 
     [Fact]

@@ -120,13 +120,6 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
 {
     public string StartCancelKey => LocalizationService.Get(nameof(StartCancelKey));
     public string SaveDiagnostics => LocalizationService.Get(nameof(SaveDiagnostics));
-    public string LibraryTab => LocalizationService.Get(nameof(LibraryTab));
-    public string LibrarySearch => LocalizationService.Get(nameof(LibrarySearch));
-    public string LibraryRefresh => LocalizationService.Get(nameof(LibraryRefresh));
-    public string LibraryPrevious => LocalizationService.Get(nameof(LibraryPrevious));
-    public string LibraryNext => LocalizationService.Get(nameof(LibraryNext));
-    public string LibraryEmptyText => LocalizationService.Get(nameof(LibraryEmptyText));
-    public string LibraryAdd => LocalizationService.Get(nameof(LibraryAdd));
     public string Cancel => LocalizationService.Get(nameof(Cancel));
     public string TvSamsungAttempts => LocalizationService.Get(nameof(TvSamsungAttempts));
     public string TvSamsungWait => LocalizationService.Get(nameof(TvSamsungWait));
@@ -134,8 +127,6 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string TvSamsungStandby => LocalizationService.Get(nameof(TvSamsungStandby));
     public string TvSamsungStandbyHelp => LocalizationService.Get(nameof(TvSamsungStandbyHelp));
     public string PlayHistoryTitle => LocalizationService.Get(nameof(PlayHistoryTitle));
-    public string StartPageTitle => LocalizationService.Get(nameof(StartPageTitle));
-    public string StartPageHelp => LocalizationService.Get(nameof(StartPageHelp));
     public string ControllerMouseBlocked => LocalizationService.Get(nameof(ControllerMouseBlocked));
     public string GameWorkingDirectory => LocalizationService.Get(nameof(GameWorkingDirectory));
     public string GameLauncherMouse => LocalizationService.Get(nameof(GameLauncherMouse));
