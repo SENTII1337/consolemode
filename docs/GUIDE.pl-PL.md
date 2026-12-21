@@ -34,6 +34,8 @@ Aby otworzyć okno główne z zasobnika, w ustawieniu **Działanie przycisku Hom
 
 Przyciskami **LB / RB** lub **L1 / R1** przechodzisz między kartami **Start**, **Sesja** i **System**. Grę uruchom w wybranym launcherze. Na karcie **System** naciśnij **X / □** lub **Ctrl+F**, aby wyszukać ustawienie.
 
+Na karcie **System** przycisk **Y / △** wraca do karty **Start**. W opcji **Plik EXE Playnite** wskaż plik `Playnite.FullscreenApp.exe`. **Wyczyść własną ścieżkę Playnite** przywraca automatyczne wykrywanie.
+
 ### Ustawienia gry i historia lokalna
 
 Podczas gry wybierz **Profil gry** w menu sesji i zapisz bieżące ustawienia. Aby je zmienić, otwórz **System → Przy wchodzeniu w tryb konsoli → Profile gier** i wybierz profil. Możesz edytować rozdzielczość, odświeżanie, HDR, wyjście dźwięku i limit FPS. Opcja **Dziedzicz z sesji** przywraca ustawienie sesji dla wybranego pola. Wybierz **Zapisz**, aby użyć zmian przy następnym uruchomieniu gry. Usunięcie profilu wymaga potwierdzenia.
@@ -125,7 +127,7 @@ Przy podwójnych ruchach w Widoku zadań sprawdź, czy inne narzędzie nie emulu
 
 ## Profile gier
 
-**Steam** zgłasza aktywną grę również wtedy, gdy uruchomiono ją przez inny launcher. Przy przenośnej instalacji **Playnite** wskaż **Folder Playnite** zawierający `Playnite.FullscreenApp.exe`.
+**Steam** zgłasza aktywną grę również wtedy, gdy uruchomiono ją przez inny launcher.
 
 Dla gry spoza Steam możesz wskazać konkretny proces. Przykład z Epic Games Launcher wygląda następująco.
 

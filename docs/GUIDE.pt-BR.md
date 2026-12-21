@@ -31,6 +31,8 @@ Para abrir a janela principal pela bandeja, defina **Ação do botão Home** com
 
 Use **LB / RB** ou **L1 / R1** para alternar entre **Início**, **Sessão** e **Sistema**. Abra o jogo pelo iniciador escolhido. Em **Sistema**, pressione **X / □** ou **Ctrl+F** para buscar ajustes.
 
+Em **Sistema**, pressione **Y / △** para voltar ao **Início**. Em **Executável do Playnite**, selecione `Playnite.FullscreenApp.exe`. Use **Limpar caminho personalizado do Playnite** para restaurar a detecção automática.
+
 ### Perfil e histórico local
 
 Com o jogo aberto, escolha **Perfil do jogo** no menu da sessão e salve os ajustes atuais. Abra **Sistema → Ao entrar no modo console → Perfis por jogo** e selecione o perfil para editar a resolução, a taxa de atualização, o HDR, a saída de áudio e o limite de FPS. Selecione **Usar o padrão da sessão** para remover um ajuste específico. Use **Salvar** para as próximas sessões ou confirme a exclusão para voltar aos padrões da sessão.

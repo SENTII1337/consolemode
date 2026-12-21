@@ -31,6 +31,8 @@ Um das Hauptfenster über den Infobereich zu öffnen, wähle unter **Aktion der 
 
 Wechsle mit **LB / RB** oder **L1 / R1** zwischen **Startseite**, **Sitzung** und **System**. Starte dein Spiel im gewählten Launcher. Drücke unter **System** **X / □** oder **Strg+F**, um Einstellungen zu suchen.
 
+Drücke unter **System** **Y / △**, um zur **Startseite** zurückzukehren. Wähle unter **Playnite-Programmdatei** die Datei `Playnite.FullscreenApp.exe` aus. **Playnite-Pfad zurücksetzen** stellt die automatische Erkennung wieder her.
+
 ### Profile und lokaler Spielverlauf
 
 Wähle im laufenden Spiel im Sitzungsmenü **Spielprofil** und speichere die aktuellen Einstellungen. Wähle das Profil unter **System → Beim Starten des Konsolenmodus → Profile pro Spiel**, um Auflösung, Bildwiederholrate, HDR, Audioausgabe und FPS-Limit zu bearbeiten. Mit **Sitzungswert übernehmen** setzt du ein einzelnes Feld zurück. Wähle **Speichern** für den nächsten Spielstart oder bestätige das Löschen, um wieder die Sitzungseinstellungen zu verwenden.

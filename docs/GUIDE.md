@@ -31,6 +31,8 @@ To open the main window from the tray, set **Home button action** to **Open Cons
 
 Switch between **Home**, **Session** and **System** with **LB / RB** or **L1 / R1**. Launch a game from your chosen launcher. In **System**, press **X / □** or **Ctrl+F** to search settings.
 
+In **System**, press **Y / △** to return to **Home**. Under **Playnite executable**, select `Playnite.FullscreenApp.exe`. **Clear custom Playnite path** restores automatic detection.
+
 ### Game settings and local history
 
 While the game is running, choose **Game profile** in the session menu and save the current settings. To edit the saved profile, open **System → When entering console mode → Per-game profiles** and select it. You can change the resolution, refresh rate, HDR, audio output and FPS limit. Select **Use session default** to clear an override. Choose **Save** for future sessions or confirm deletion to return to the session defaults.

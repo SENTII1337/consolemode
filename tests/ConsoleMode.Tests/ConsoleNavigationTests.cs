@@ -18,6 +18,7 @@ public sealed class ConsoleNavigationTests
         Assert.False(busy.CanSwitchTabs);
         Assert.False(busy.CanToggleSettings);
         Assert.False(busy.CanUseMenuShortcut);
+        Assert.False(busy.CanShowActionHint(canStart: true));
         Assert.Equal(ConsoleLayer.Intro, (busy with { Intro = true }).Layer);
         Assert.Equal(ConsoleLayer.Dialog, (busy with { Dialog = true }).Layer);
         Assert.Equal(current.Layer, (busy with { Transition = false }).Layer);
@@ -65,6 +66,7 @@ public sealed class ConsoleNavigationTests
             Assert.Equal(panel.Layer, nav.Layer);
             Assert.False(nav.CanSwitchTabs);
             Assert.False(nav.CanUseMenuShortcut);
+            Assert.False(nav.CanShowActionHint(canStart: true));
             Assert.False(nav.CanToggleSettings);
         }
     }
@@ -80,6 +82,8 @@ public sealed class ConsoleNavigationTests
         Assert.Equal(settings && !update ? ConsoleLayer.Settings : ConsoleLayer.Page, nav.Layer);
         Assert.True(nav.CanSwitchTabs);
         Assert.Equal(!settings && !update, nav.CanUseMenuShortcut);
+        Assert.Equal(!update, nav.CanShowActionHint(canStart: true));
+        Assert.Equal(settings && !update, nav.CanShowActionHint(canStart: false));
         Assert.Equal(!update, nav.CanToggleSettings);
     }
 }

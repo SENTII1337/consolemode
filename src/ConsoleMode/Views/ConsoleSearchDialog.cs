@@ -46,7 +46,7 @@ internal sealed class ConsoleSearchDialog : ContentDialog
         var erase = Key("⌫");
         AutomationProperties.SetName(erase, LocalizationService.Get("SearchErase"));
         erase.Click += (_, _) => Backspace();
-        var clear = Key(LocalizationService.Get("PlaynitePathClear"));
+        var clear = Key(LocalizationService.Get("SearchClear"));
         clear.Click += (_, _) => _input.Text = "";
         AutomationProperties.SetName(_alphabet, LocalizationService.Get("SearchAlphabet"));
         _alphabet.Click += (_, _) => { _cyrillic = !_cyrillic; BuildKeys(); };

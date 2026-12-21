@@ -64,6 +64,8 @@ Use uma cópia portátil com dados de teste. Feche outras instâncias antes de a
 
 ## Navegação principal e lançadores
 
+- [ ] Em Sistema, conferir se o rodapé mostra X ou Quadrado para buscar ajustes e Y ou Triângulo para voltar ao Início. A dica de jogar deve sumir. Abrir o aviso de atualização e conferir que não aparecem atalhos bloqueados. Voltar ao Início e conferir o atalho para jogar quando disponível.
+- [ ] Procurar Playnite em Sistema. Conferir os nomes de seleção do executável e de limpeza do caminho. Cancelar o seletor, selecionar um arquivo válido e limpar o caminho. A tecla de apagar toda a consulta da busca só limpa o texto.
 - [ ] No monitor e na TV, conferir a ordem Início → Sessão → Sistema com LB/RB, L1/R1, Page Up/Page Down e mouse. Nas pontas, verificar que o foco não cai em uma aba vazia.
 - [ ] Abrir o menu principal pela bandeja e pelo controle. No tutorial e nos sete idiomas, conferir que não aparecem a aba Biblioteca, a grade de jogos, a pesquisa de jogos ou a escolha de página inicial.
 - [ ] Em 1080p e 4K, com escala de 100%, 150% e 200%, conferir nomes longos, foco visível, rolagem e retorno aos itens Perfis por jogo e Histórico de partidas após fechar os diálogos.

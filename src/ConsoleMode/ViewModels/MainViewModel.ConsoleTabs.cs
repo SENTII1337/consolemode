@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Services;
+using Microsoft.UI.Xaml;
 
 namespace ConsoleMode.ViewModels;
 
@@ -24,6 +25,15 @@ public partial class MainViewModel
     public string HintLb => IsPlayStationHints ? "L1" : "LB";
     public string HintRb => IsPlayStationHints ? "R1" : "RB";
 
+    public string PageHint(bool settings, string inSettings, string onPage) => settings ? inSettings : onPage;
+
+    public Visibility ActionHintVisibility(bool settings, bool update, bool canStart) =>
+        new ConsoleNavigation(Settings: settings, Update: update).CanShowActionHint(canStart)
+            ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility ToggleHintVisibility(bool update) =>
+        new ConsoleNavigation(Update: update).CanToggleSettings ? Visibility.Visible : Visibility.Collapsed;
+
     /// <summary>The System tab's category on the left; only its options show on the right.</summary>
     [ObservableProperty] private int _systemCategory;
 
@@ -44,8 +54,8 @@ public partial class MainViewModel
     }
 
     /// <summary>x:Bind helper: the options of one System category show only while it is the chosen one.</summary>
-    public Microsoft.UI.Xaml.Visibility CategoryVisibility(int current, int category) =>
-        current == category ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
+    public Visibility CategoryVisibility(int current, int category) =>
+        current == category ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>x:Bind helper: the accent bar shows only next to the chosen System category (it fades, so it's an opacity).</summary>
     public double IndicatorOpacity(int current, int category) => current == category ? 1.0 : 0.0;

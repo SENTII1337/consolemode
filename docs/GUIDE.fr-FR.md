@@ -31,6 +31,8 @@ Pour ouvrir la fenêtre principale depuis la zone de notification, choisissez **
 
 Passez de **Accueil** à **Session** puis à **Système** avec **LB / RB** ou **L1 / R1**. Démarrez votre jeu dans le lanceur choisi. Dans **Système**, appuyez sur **X / □** ou **Ctrl+F** pour rechercher un réglage.
 
+Dans **Système**, appuyez sur **Y / △** pour revenir à l’onglet **Accueil**. Dans **Exécutable de Playnite**, sélectionnez `Playnite.FullscreenApp.exe`. Utilisez **Effacer le chemin personnalisé de Playnite** pour rétablir la détection automatique.
+
 ### Profils et historique local
 
 Pendant le jeu, sélectionnez **Profil du jeu** dans le menu de session et enregistrez les réglages actuels. Ouvrez **Système → À l'entrée en mode console → Profils par jeu** et choisissez le profil pour modifier la résolution, la fréquence de rafraîchissement, le HDR, la sortie audio et la limite de FPS. Utilisez **Valeur de la session** pour rétablir la valeur d’un champ. Cliquez sur **Enregistrer** pour le prochain lancement ou confirmez la suppression pour revenir aux réglages de la session.
