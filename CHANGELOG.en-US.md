@@ -6,20 +6,20 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [1.7.5-beta.1]
 
-- PS / Guide uses one tap for Steam, two taps to show the Console Mode window, and a five-second hold for its overlay. In-game Steam overlay control stays with Steam. The mode can be disabled in controller settings.
+- PS / Guide uses one tap for Steam, two taps to show the Console Mode window, and a five-second hold for its overlay. In-game Steam overlay control stays with Steam. The mode can be disabled in controller settings. (#2)
 
-- Steam Big Picture sessions can enable the controller mouse automatically for supported GOG shortcuts and the REDlauncher used by installed Steam editions of Cyberpunk 2077 and The Witcher 3. The standard per-user REDlauncher installation is recognized; Steam and game windows retain their controls. A separate setting disables the feature when Steam Input supplies the mouse.
-- An optional sign-in accessibility component supports native Windows account selection and the system keyboard, with continuous D-pad pointer movement. Password sign-in and PIN unlock passed isolated VM trials; native pre-sign-in controller transports remain under test. The main installer does not install this component.
+- Steam Big Picture sessions can enable the controller mouse automatically for supported GOG shortcuts and the REDlauncher used by installed Steam editions of Cyberpunk 2077 and The Witcher 3. The standard per-user REDlauncher installation is recognized; Steam and game windows retain their controls. A separate setting disables the feature when Steam Input supplies the mouse. (#2)
+- An optional sign-in accessibility component supports native Windows account selection and the system keyboard, with continuous D-pad pointer movement. Password sign-in and PIN unlock passed isolated VM trials; native pre-sign-in controller transports remain under test. The main installer does not install this component. (#2)
 
-- Portable profile migration preserves HDR, VRR, focus mode and display trial recovery files, the cursor recovery marker and Android TV pairing. The RTSS helper follows the selected fallback data folder.
-- GOG tracking and automatic launcher mouse control now use the same normalized working directory as the game launch, including relative folders.
-- Closing a window also stops session polling when Windows session notifications could not be attached.
-- Controller mouse ownership now uses the pointer's radial dead zone and each scroll axis's dead zone, so small diagonal movement responds and right-stick drift cannot claim control prematurely.
-- Windows sessions isolate launcher processes, local commands and portable user data. Locking or switching accounts pauses controller shortcuts and mouse input.
-- Mouse gestures use one controller and report input rejected by Windows. Returning from a menu requires releasing the controls.
-- Game shortcuts can be imported with their arguments and working folder. Automatic mouse control is limited to the selected launcher, and GOG tracking follows the game image while Galaxy stays open.
+- Portable profile migration preserves HDR, VRR, focus mode and display trial recovery files, the cursor recovery marker and Android TV pairing. The RTSS helper follows the selected fallback data folder. (#2)
+- GOG tracking and automatic launcher mouse control now use the same normalized working directory as the game launch, including relative folders. (#2)
+- Closing a window also stops session polling when Windows session notifications could not be attached. (#2)
+- Controller mouse ownership now uses the pointer's radial dead zone and each scroll axis's dead zone, so small diagonal movement responds and right-stick drift cannot claim control prematurely. (#2)
+- Windows sessions isolate launcher processes, local commands and portable user data. Locking or switching accounts pauses controller shortcuts and mouse input. (#2)
+- Mouse gestures use one controller and report input rejected by Windows. Returning from a menu requires releasing the controls. (#2)
+- Game shortcuts can be imported with their arguments and working folder. Automatic mouse control is limited to the selected launcher, and GOG tracking follows the game image while Galaxy stays open. (#2)
 
-- Settings search now appears above the categories on the System tab.
+- Settings search now appears above the categories on the System tab. (#2)
 
 ### Test status and limitations
 

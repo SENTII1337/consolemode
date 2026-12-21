@@ -6,20 +6,20 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [1.7.5-beta.1]
 
-- PS / Guide usa um toque para o Steam, dois para mostrar a janela do Console Mode e cinco segundos pressionado para sua sobreposição. No jogo, a sobreposição do Steam permanece com o Steam. O modo pode ser desativado nos ajustes do controle.
+- PS / Guide usa um toque para o Steam, dois para mostrar a janela do Console Mode e cinco segundos pressionado para sua sobreposição. No jogo, a sobreposição do Steam permanece com o Steam. O modo pode ser desativado nos ajustes do controle. (#2)
 
-- As sessões Steam Big Picture podem ativar o mouse pelo controle nos atalhos GOG compatíveis e no REDlauncher das edições Steam instaladas de Cyberpunk 2077 e The Witcher 3. A instalação padrão do REDlauncher por usuário é reconhecida; Steam e jogos mantêm seus controles. Uma opção permite desativar a função quando o Steam Input já fornece o mouse.
-- Um componente opcional de acessibilidade permite usar a seleção nativa de contas e o teclado do Windows, com movimento contínuo pelo direcional. Senha e desbloqueio com PIN passaram por testes em VM isolada; os transportes nativos do controle antes da entrada continuam em teste. O instalador principal não instala esse componente.
+- As sessões Steam Big Picture podem ativar o mouse pelo controle nos atalhos GOG compatíveis e no REDlauncher das edições Steam instaladas de Cyberpunk 2077 e The Witcher 3. A instalação padrão do REDlauncher por usuário é reconhecida; Steam e jogos mantêm seus controles. Uma opção permite desativar a função quando o Steam Input já fornece o mouse. (#2)
+- Um componente opcional de acessibilidade permite usar a seleção nativa de contas e o teclado do Windows, com movimento contínuo pelo direcional. Senha e desbloqueio com PIN passaram por testes em VM isolada; os transportes nativos do controle antes da entrada continuam em teste. O instalador principal não instala esse componente. (#2)
 
-- A migração do perfil portátil preserva as cópias de HDR, VRR, modo de foco e teste de vídeo, o marcador de recuperação do cursor e o pareamento do Android TV. O auxiliar do RTSS acompanha a pasta de dados alternativa escolhida.
-- O acompanhamento do GOG e o mouse automático do iniciador usam a mesma pasta de trabalho normalizada da execução do jogo, inclusive com caminhos relativos.
-- Fechar uma janela também encerra a consulta de sessão quando não foi possível registrar os avisos do Windows.
-- A seleção do controle para o mouse usa a zona morta radial do cursor e a zona morta de cada eixo de rolagem. Movimentos diagonais leves respondem e o desvio do analógico direito não assume o controle antes da hora.
-- As sessões Windows separam processos, comandos locais e dados portáteis por usuário. Bloquear ou trocar de conta pausa os atalhos e o mouse pelo controle.
-- O cursor usa um único controle por gesto e informa quando o Windows recusa a entrada. O retorno do menu exige soltar os botões.
-- Atalhos de jogos podem ser importados com argumentos e pasta de trabalho. O mouse automático fica limitado ao iniciador escolhido e o acompanhamento do GOG identifica a imagem do jogo sem encerrar o Galaxy.
+- A migração do perfil portátil preserva as cópias de HDR, VRR, modo de foco e teste de vídeo, o marcador de recuperação do cursor e o pareamento do Android TV. O auxiliar do RTSS acompanha a pasta de dados alternativa escolhida. (#2)
+- O acompanhamento do GOG e o mouse automático do iniciador usam a mesma pasta de trabalho normalizada da execução do jogo, inclusive com caminhos relativos. (#2)
+- Fechar uma janela também encerra a consulta de sessão quando não foi possível registrar os avisos do Windows. (#2)
+- A seleção do controle para o mouse usa a zona morta radial do cursor e a zona morta de cada eixo de rolagem. Movimentos diagonais leves respondem e o desvio do analógico direito não assume o controle antes da hora. (#2)
+- As sessões Windows separam processos, comandos locais e dados portáteis por usuário. Bloquear ou trocar de conta pausa os atalhos e o mouse pelo controle. (#2)
+- O cursor usa um único controle por gesto e informa quando o Windows recusa a entrada. O retorno do menu exige soltar os botões. (#2)
+- Atalhos de jogos podem ser importados com argumentos e pasta de trabalho. O mouse automático fica limitado ao iniciador escolhido e o acompanhamento do GOG identifica a imagem do jogo sem encerrar o Galaxy. (#2)
 
-- A busca de ajustes agora aparece acima das categorias na aba Sistema.
+- A busca de ajustes agora aparece acima das categorias na aba Sistema. (#2)
 
 ### Testes e limitações
 
