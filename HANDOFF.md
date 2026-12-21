@@ -5,7 +5,7 @@ Ostatnia aktualizacja została wykonana 21 grudnia 2026 r. po lokalnej weryfikac
 ## Najważniejszy stan
 
 - Etapy izolacji sesji i uruchamiania gier mają lokalną implementację oraz testy automatyczne. Próby na dwóch kontach, padach i rzeczywistych grach pozostają do wykonania.
-- Pełny zestaw ma 2075 zdane testy, zero błędów i zero pominiętych. Kompilacja WinUI Release x64 zakończyła się bez błędów i ostrzeżeń.
+- Pełny zestaw ma 2075 zdanych testów, zero błędów i zero pominiętych. Kompilacja WinUI Release x64 zakończyła się bez błędów i ostrzeżeń.
 - Osobny prototyp wejścia do logowania kompiluje się w wersji zwykłej i z manifestem UIAccess. Uruchomiono tylko odczyt stanu bieżącego pulpitu.
 - Logowanie przed pulpitem, istniejący PIN i bezprzewodowe pady nie zostały potwierdzone. Nie zainstalowano składnika logowania ani nie zmieniono zaufania certyfikatów.
 - Zmiany pozostają lokalne. Nie opublikowano nowego wydania i nie aktualizowano działającej instalacji.
@@ -16,6 +16,8 @@ Ostatnia aktualizacja została wykonana 21 grudnia 2026 r. po lokalnej weryfikac
 Właściwe repozytorium znajduje się w `C:/Users/z/Desktop/consolemode-main/artifacts/fork-prep/consolemode`. Katalog `C:/Users/z/Desktop/consolemode-main` zawiera starszą kopię. Nie przenosić do niej bieżących zmian.
 
 Aktywna gałąź to `feat/session-controller-launch`. Została utworzona z `bb83bcf`, zawierającego lokalną zmianę położenia wyszukiwarki ustawień. Zachować tę zmianę przy dalszej pracy.
+
+Lokalne checkpointy obejmują 5b68305 dla sesji i uruchamiania gier oraz 8ba2c5e dla eksperymentu logowania. Po ich utworzeniu ponownie zbudowano aplikację i oba warianty prototypu.
 
 Publiczne `v1.7.4` odpowiada commitowi `3fb7f60914eb9b24b1d409d5584813d07057ae06` i nie zawiera obecnej implementacji. Numer aplikacji w źródłach nadal wynosi 1.7.4. Obecne zatwierdzenie dotyczy implementacji i testów. Publikacja następnego wydania i podmiana instalacji nie zostały zlecone w tym planie.
 
@@ -120,7 +122,7 @@ Przydatne źródła są następujące.
 
 ## Wyniki i artefakty
 
-- Pełny zestaw Release ma 2075 zdane testy. Stan odnosi się do bieżącego kodu po zmianach sesji i launcherów.
+- Pełny zestaw Release ma 2075 zdanych testów. Stan odnosi się do bieżącego kodu po zmianach sesji i launcherów.
 - Kompilacja WinUI Release x64 ma zero błędów i zero ostrzeżeń.
 - Audyt opcji nie zgłosił problemów w swoim zakresie. Sprawdził siedem katalogów po 675 kluczy.
 - Usunięto ostrzeżenia CA1416 dla importera skrótów przez oznaczenie platformy Windows.
