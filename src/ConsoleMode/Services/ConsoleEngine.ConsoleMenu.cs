@@ -70,6 +70,7 @@ public sealed partial class ConsoleEngine
     public void ReturnToConsoleMenu()
     {
         if (!State.IsActive || !State.NativeMenuSession) return;
+        ResetLauncherPointer();
         OnUi(NativeWindows.StopBigPictureExitWatch, cleanup: true);
         NativeWindows.ConsumeBigPictureExitRequest();
         if (!ConsoleMenuSession.TryReturnToMenu(State)) return;
@@ -90,19 +91,16 @@ public sealed partial class ConsoleEngine
         return "menu";
     }
 
-    internal bool LauncherMouseEnabled { get; private set; }
-    internal string LauncherExecutable { get; private set; } = "";
-    internal string LauncherDirectory { get; private set; } = "";
     private void StartLauncher(AppConfig config)
     {
-        LauncherMouseEnabled = false;
-        LauncherExecutable = "";
-        LauncherDirectory = "";
+        ResetLauncherPointer();
+        SetSteamLauncherMouse(config.SteamLauncherMouse);
         // Both entry points just obtained a verified primary and its bounds from
         // RequireGameScreen. A second lookup by GDI number could target another TV.
         switch (config.FullscreenMode)
         {
             case "bigPicture":
+                _launcherPointer.BeginSteam(config.SteamLauncherMouse);
                 Launch.StartBigPicture();
                 break;
             case "xboxMode":
@@ -113,9 +111,8 @@ public sealed partial class ConsoleEngine
                 break;
             case CustomApp.Mode:
                 var recipe = LaunchService.PrepareCustomApp(config.CustomAppPath, config.CustomAppArguments, config.CustomAppWorkingDirectory);
-                LauncherMouseEnabled = config.CustomAppLauncherMouse;
-                LauncherExecutable = recipe.Executable;
-                LauncherDirectory = recipe.WorkingDirectory;
+                if (config.CustomAppLauncherMouse)
+                    _launcherPointer.Direct(new(recipe.Executable, GogLaunchMetadata.PointerDirectory(recipe.Arguments, recipe.WorkingDirectory)));
                 State.CustomAppWatchName = CustomApp.WatchedProcess(recipe.Executable, config.CustomAppWatchProcess);
                 AppLog.Write("evento=aplicativo_personalizado acao=iniciar");
                 var images = string.IsNullOrWhiteSpace(config.CustomAppWatchProcess)

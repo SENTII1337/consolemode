@@ -347,6 +347,8 @@ public sealed partial class ConsoleEngine
         if (!State.IsActive) return "inactive";
         if (State.ShouldExit) return "exit";
 
+        RefreshSteamLauncherPointer();
+
         _placementChecked = false;
         var mode = State.FullscreenMode;
         if (mode == ConsoleMenuSession.Mode)
@@ -467,6 +469,7 @@ public sealed partial class ConsoleEngine
     private bool Restore(bool automatic)
     {
         if (!WindowsSession.Refresh()) return false;
+        ResetLauncherPointer();
         _session.MoveTo(SessionPhase.Restoring);
         var finished = false;
         try

@@ -17,8 +17,9 @@ public partial class MainViewModel
 
     private void RefreshLauncherPointer()
     {
-        _automaticPointerWindow = !_automaticPointerBlocked && Engine.LauncherMouseEnabled && IsConsoleActive
-            ? Native.LauncherPointerTarget.Read(Engine.LauncherExecutable, Engine.LauncherDirectory) : 0;
+        var profile = Engine.LauncherPointer;
+        _automaticPointerWindow = !_automaticPointerBlocked && profile is not null && IsConsoleActive
+            ? Native.LauncherPointerTarget.Read(profile.Executable, profile.Directory) : 0;
         UpdateSessionPointer();
     }
 
@@ -107,6 +108,18 @@ public partial class MainViewModel
 
     [RelayCommand]
     private void ToggleControllerMouse() => IsControllerMouseOn = !IsControllerMouseOn;
+
+    [ObservableProperty] private bool _steamLauncherMouse = true;
+
+    partial void OnSteamLauncherMouseChanged(bool value)
+    {
+        Engine.SetSteamLauncherMouse(value);
+        UpdateSessionPointer();
+        SaveQuietly();
+    }
+
+    [RelayCommand]
+    private void ToggleSteamLauncherMouse() => SteamLauncherMouse = !SteamLauncherMouse;
 
     /// <summary>Brings the pointer and the controller mouse in line with the menu and the choices.</summary>
     internal void OnWindowsSessionChanged(bool interactive)

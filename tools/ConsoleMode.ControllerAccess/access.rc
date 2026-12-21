@@ -1,0 +1,45 @@
+#pragma code_page(65001)
+LANGUAGE 0, 0
+1 24 "access.manifest"
+LANGUAGE 9, 1
+STRINGTABLE
+BEGIN
+100 "Console Mode controller sign-in"
+101 "Use a controller with Windows account selection and the system on-screen keyboard."
+END
+LANGUAGE 22, 1
+STRINGTABLE
+BEGIN
+100 "Entrada com controle do Console Mode"
+101 "Use um controle para escolher a conta Windows e operar o teclado virtual do sistema."
+END
+LANGUAGE 21, 1
+STRINGTABLE
+BEGIN
+100 "Logowanie padem Console Mode"
+101 "Obsługuj padem wybór konta Windows i systemową klawiaturę ekranową."
+END
+LANGUAGE 7, 1
+STRINGTABLE
+BEGIN
+100 "Controller-Anmeldung mit Console Mode"
+101 "Bediene die Windows-Kontoauswahl und die Bildschirmtastatur mit einem Controller."
+END
+LANGUAGE 10, 3
+STRINGTABLE
+BEGIN
+100 "Inicio con mando de Console Mode"
+101 "Usa un mando para elegir la cuenta de Windows y manejar el teclado en pantalla del sistema."
+END
+LANGUAGE 12, 1
+STRINGTABLE
+BEGIN
+100 "Connexion à la manette Console Mode"
+101 "Utilisez une manette pour choisir le compte Windows et utiliser le clavier visuel du système."
+END
+LANGUAGE 25, 1
+STRINGTABLE
+BEGIN
+100 "Вход с геймпадом Console Mode"
+101 "Выбирайте учётную запись Windows и используйте системную экранную клавиатуру с геймпада."
+END

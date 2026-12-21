@@ -673,5 +673,7 @@
   "GameShortcutImport": "Spielverknüpfung importieren",
   "GameShortcutImportHelp": "Wähle eine vorhandene Spielverknüpfung (.lnk). Startbefehl und Arbeitsordner werden gespeichert. Galaxy bleibt für seine eigenen Spieldienste zuständig.",
   "GameShortcutImportFailed": "Die Verknüpfung konnte nicht importiert werden. Wähle eine vorhandene Verknüpfung zu einer installierten EXE-Datei.",
-  "GameLaunchRecipeInvalid": "Prüfe die ausführbare Spieldatei, die Argumente und den Arbeitsordner."
+  "GameLaunchRecipeInvalid": "Prüfe die ausführbare Spieldatei, die Argumente und den Arbeitsordner.",
+  "SteamLauncherMouse": "Automatische Maus in Steam-Launchern",
+  "SteamLauncherMouseHelp": "Steuere den Mauszeiger beim ausgewählten GOG- oder REDlauncher-Eintrag während einer Konsolensitzung mit dem Controller. Steam und Spiele behalten ihre Steuerung. Deaktiviere dies, wenn Steam Input bereits die Maus steuert."
 }

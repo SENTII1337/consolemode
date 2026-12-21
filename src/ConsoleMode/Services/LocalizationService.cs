@@ -388,4 +388,6 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string StartNow => LocalizationService.Get(nameof(StartNow));
     public string ToggleOn => LocalizationService.Get(nameof(ToggleOn));
     public string ToggleOff => LocalizationService.Get(nameof(ToggleOff));
+    public string SteamLauncherMouse => LocalizationService.Get(nameof(SteamLauncherMouse));
+    public string SteamLauncherMouseHelp => LocalizationService.Get(nameof(SteamLauncherMouseHelp));
 }

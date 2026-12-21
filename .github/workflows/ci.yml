@@ -44,3 +44,7 @@ jobs:
         run: >-
           dotnet build src/ConsoleMode/ConsoleMode.csproj -c Release -r win-x64 --nologo
           -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+
+      - name: Build the optional controller sign-in component
+        shell: pwsh
+        run: ./tools/ConsoleMode.ControllerAccess/Build.ps1 -OutputDirectory artifacts/controller-access-ci

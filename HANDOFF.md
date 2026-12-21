@@ -1,5 +1,78 @@
 # Console Mode — przekazanie prac
 
+## CHECKPOINT PRZED LIMITEM — 21.12.2026
+
+Użytkownik poprosił teraz o zapis postępu. Zlecenie dokończenia logowania padem i automatycznego GOG w Steam Big Picture NADAL TRWA. Nie oznaczać go jako zakończonego.
+
+### Obowiązujące decyzje
+
+- **Użytkownik wybrał wyłącznie testy modułu logowania w VM. Nie ma zgody na instalację ani zaufanie certyfikatowi na hoście. Nie wykonywać tych czynności.**
+- Zainstalowana aplikacja hosta pozostaje publiczną 1.7.4. Nie publikowano i nie podmieniano EXE.
+- Do przygotowania artefaktu utworzono niezaufany certyfikat deweloperski w Cert:\CurrentUser\My z nieeksportowalnym kluczem. Odcisk publiczny to 1B403A9A2F42F28C9902156F28901C34F1754C3C. Nie dodano go do Root/TrustedPublisher hosta. Nie eksportować klucza.
+- Wszystkie zaufane certyfikaty testowe, instalacje AT i fikcyjne konta dotyczą tylko osobnej VM.
+
+### Ścieżki i stan środowiska
+
+- Repozytorium C:/Users/z/Desktop/consolemode-main/artifacts/fork-prep/consolemode, gałąź feat/session-controller-launch, baza tego etapu 15e690e.
+- VM ConsoleMode-SignIn-c04ed440 została teraz zapisana poleceniem Save-VM. **Stan Saved**, bez zajmowania RAM. Wznowienie przez Start-VM -Name ConsoleMode-SignIn-c04ed440.
+- Katalog VM C:/Users/z/AppData/Local/ConsoleModeBuildTools/labs/SignIn-c04ed440. Dynamiczny VHDX 90 GiB, Windows 11 Pro 26300, Secure Boot, vTPM, 4 vCPU, dynamiczny RAM 3–8 GiB, Default Switch.
+- Źródłowy ISO od użytkownika C:/Users/z/Desktop/chatgpt-win11/Windows11_Client_x64_en-gb_26300_9457.iso jest nadal zamontowany jako F tylko do odczytu. Nie zmieniano partycji fizycznych hosta.
+- Fikcyjne konta to CMAdmin i CMPlayer. PowerShell Direct działa z admin.credential.xml w katalogu VM. Nie ujawniać i nie przenosić poświadczeń do repozytorium. **player.credential.xml jest nieaktualny**, bo zmieniono hasło fikcyjnego konta do ręcznej próby i podano je użytkownikowi w rozmowie.
+- Bieżące artefakty C:/Users/z/AppData/Local/Temp/ConsoleMode-Completion-c04ed440. Nie mylić z poprzednimi ConsoleMode-Verify-*.
+- Folder controller-access ma starszą normalną kompilację, podpisaną niezaufanym wydawcą hosta. Folder controller-access-lab ma najnowszy LAB z poprawką rozmiaru OSK, ale ostatnia poprawka **nie została jeszcze wdrożona do VM**.
+- Zarejestrowany folder modułu w VM należy odczytać z StartExe w HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Accessibility\ATs\ConsoleModeControllerAccess. Instalator wylicza katalog wersji z hashy, nie zgadywać nazwy.
+- VMConnect pozostaje otwarty. Ostatni PID 21352 nie musi być aktualny po wznowieniu. Sky zwracał jeden tytuł zawierający nazwę VM i aplikację process:C:\Windows\System32\vmconnect.exe.
+- **LabBridge i relay są zatrzymane**. Skrypt wznowienia Relay-Pad.ps1 jest w katalogu VM, a pliki mostka w katalogu prób /bridge.
+
+### Co jest w kodzie
+
+- SteamShortcuts czyta ograniczony binarny shortcuts.vdf aktywnego konta i wybranego skrótu. Rozumie DWORD ze znakiem, odrzuca błędne/niejednoznaczne wpisy, pliki powyżej 2 MiB i UNC. GOG/Galaxy/REDlauncher oraz wskazane gry są rozpoznawane bez dowolnego launcher.exe.
+- SteamLauncherPointerReader czyta metadane w tle. SteamLauncherLease zachowuje profil przez maksymalnie 90 sekund przekazania Galaxy; zmiana konta, inna gra lub nieznany stan kasują dopasowanie.
+- LauncherPointerSession publikuje cały profil pod krótką blokadą i odrzuca spóźniony wynik po wyłączeniu, zmianie launchera i przywracaniu. Odczyt plików nie blokuje UI.
+- Dodano SteamLauncherMouse, domyślnie true tylko jako funkcję sesji konsolowej, osobny przycisk w ustawieniach pada i dwie frazy we wszystkich siedmiu katalogach. Teraz po 677 kluczy.
+- tools/ConsoleMode.ControllerAccess to osobny moduł UIAccess z natywnymi zasobami siedmiu języków. Nie jest Credential Providerem. Nie czyta pól logowania i nie przechowuje haseł/PIN-ów. Native Windows i jego OSK wykonują uwierzytelnienie.
+- Normalny wariant jest pasywny na Default. Wejście wysyła wyłącznie SYSTEM na aktywnym Winlogon do chronionego LogonUI, LockApp lub OSK. A/✕ to pełne kliknięcie jednym pakietem, Menu/Options otwiera OSK, B/○ to Escape. Po podłączeniu wymagany neutralny stan.
+- Build.ps1 kompiluje RC i moduł, opcjonalnie podpisuje. Install.ps1 wymaga administratora i zaufanych podpisów EXE/DLL, chroni Program Files i instaluje wersjonowane foldery. Zachowuje inne aplikacje dostępności.
+- Zimny start działa po dopisaniu nazwy AT do Configuration w HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Accessibility. Sam wpis w .DEFAULT nie wystarczał. HKCU jest obsługiwany osobno, a HKLM Run konfiguruje kolejne konta przy ich zwykłym logowaniu.
+- Zdrowie modułu jest zapisywane pod chronionym folderem wersji, w podfolderze state. **Nie wracać do zapisu SYSTEM do niezweryfikowanego ProgramData.**
+- LabInput, LabProof, LabCursor i UseWindowsForms są objęte symbolem CONTROLLER_ACCESS_LAB. Nie włączać go w produkcji. Zwykła kompilacja nie ma wejścia z pliku ani testowego znacznika kursora.
+
+### Potwierdzone wyniki i problemy
+
+- WinUI x64 po zmianach silnika kompiluje się z zerem błędów i ostrzeżeń. Log artifacts/steam-integration-build.log.
+- Wcześniejszy pełny zestaw miał 2100 zaliczeń. Późniejsze 27 wybranych testów przeszło, log artifacts/completion-focused.log. **Końcowy pełny zestaw Release w tym checkpoincie ma 2116 zaliczeń, zero błędów i pominięć**, log artifacts/completion-checkpoint-tests.log. Obejmuje ostatnią straż FitKeyboard dla zerowego prostokąta. Debug na najnowszym kodzie jest jeszcze do uruchomienia.
+- W VM Windows po restarcie sam uruchomił podpisany moduł jako SYSTEM w sesji 1 na Winlogon, z InputEligible=true.
+- Wariant LAB --lab-proof, uruchomiony przez ten sam manager AT po boot, potwierdził MoveAccepted=true, CursorChanged=true, SystemKeyboardVisible=true, bez błędu klawiatury.
+- Hyper-V nie przekazuje Sony HID bezpośrednio. Mostek LAB czyta fizycznego pada na hoście i przekazuje stan przez PowerShell Direct do chronionego pliku w VM. To **testowy transport, nie dowód natywnego HID/Bluetooth przed logowaniem**.
+- Hostowa część mostka nie wysyła wejścia na hoście. Działa tylko przy aktywnym oknie wybranej VM. Pakiety nie są logowane, wygasają po 600 ms, a plik jest usuwany po zakończeniu. W Relay-Pad.ps1 File.Replace musi dostać [NullString]::Value, nie $null.
+- Użytkownik początkowo zgłosił brak ruchu, potem doprecyzował: „OPTIONS DZIALA, galka tez dziala wtedy ale klawiatura wychodzi poza i nie moge nic zrobic jesli poza jest”. Dotarcie kliknięcia, Options i ruch przy OSK są potwierdzone. **Nie potwierdzono zalogowania hasłem ani PIN-em.**
+- Hyper-V może maskować kursor gościa kursorem hosta. Dlatego tylko LAB dostał nieaktywny, przepuszczający kliknięcia żółty znacznik kursora i liczniki LabPackets/LabMotionFrames w health JSON.
+- Rzeczywisty, tylko odczytowy wywołany produkcyjny reader Steam na hoście nie zgłosił wyjątku. Nie było wybranego wspieranego launchera. To nie jest pełna próba GOG.
+
+### Dokładny punkt wznowienia
+
+1. Najnowszy kod dodaje ControllerAccessPolicy.FitKeyboard i okresowe ograniczanie pozycji/rozmiaru natywnego OSK do obszaru roboczego monitora. Test obejmuje zmianę rozdzielczości, ujemne współrzędne i zerowy prostokąt. LAB skompilował się, lecz po ostatniej drobnej straży dla zera należy przebudować i dopiero wdrożyć.
+2. Wznowić VM. Przebudować Build.ps1 -Lab do controller-access-lab. Skopiować jego zawartość do C:/CM-Lab/payload-lab oraz aktualny instalator do C:/CM-Lab/Install.ps1 w VM.
+3. W VM podpisać EXE/DLL istniejącym certyfikatem CN=Console Mode isolated VM test publisher z Cert:\LocalMachine\My i sprawdzić Valid. Uruchomić instalator i zrestartować wyłącznie VM. StartParams dla próby interaktywnej to --accessibility.
+4. W świeżym gościu pliki skryptów mają Restricted. Nie zmieniać polityk hosta i nie wyłączać zabezpieczeń. Wcześniej wykonano przeglądnięty skrypt instalatora jako ScriptBlock przez PowerShell Direct po porównaniu SHA-256 z repozytorium. Import TrustedPublisher gościa był odrzucany, ale Root gościa i podpisy EXE/DLL działają.
+5. Po boot odczytać health JSON z folderu StartExe/state i sprawdzić SYSTEM, Winlogon, InputEligible. Następnie wznowić Relay-Pad.ps1. Zweryfikować nowy PID i filtr tytułu VMConnect, bo bridge wymaga --window-pid. Relay ma limit 10 minut.
+6. Powtórzyć z użytkownikiem próbę zmieszczonej klawiatury. Hasło/PIN dotyczy tylko fikcyjnego konta. Następnie odebrać wejście na pulpit hasłem, przygotować testowy PIN przez natywne ustawienia Windows i sprawdzić blokadę/odblokowanie padem. Oba scenariusze są nadal NIEODEBRANE.
+7. Dokończyć odbiór GOG/Steam w izolowanym scenariuszu, najlepiej z rzeczywistym skrótem. Automatyczna polityka jest zaimplementowana, pełna gra i obsługa okien launchera nie przeszły próby.
+8. Uaktualnić siedem poradników/README, oba changelogi i ROADMAP zgodnie z rzeczywistym wynikiem. Poprzednie opisy nadal mówią o braku integracji Steam. Uruchomić audyt opcji, pełne testy Debug/Release, kompilację obu wariantów modułu oraz kontrolę, że produkcja nie ma kodu LAB.
+9. Zatrzymać relay i zapisać/wyłączyć VM przed końcem kolejnego etapu. Nie instalować na hoście i nie publikować bez nowego zlecenia.
+
+## Trwające dokończenie logowania i GOG ze Steam Big Picture
+
+Użytkownik zlecił dokończenie obu funkcji i pełne próby. Prace są w toku, poniższe wcześniejsze podsumowania nie oznaczają odbioru tej nowej implementacji.
+
+- Dodano ograniczony parser `shortcuts.vdf`, odczyt wyłącznie aktywnego konta i skrótu Steam oraz współdzielony profil automatycznej myszy. Silnik odczytuje metadane w tle. Kursor nadal wymaga dokładnego dopasowania ścieżki launchera i pierwszego planu. W ustawieniach pada jest osobny przełącznik, domyślnie włączony tylko dla sesji konsolowej. Dodano dwie frazy do siedmiu katalogów, teraz po 677 kluczy.
+- Pierwszych 12 testów skrótów Steam przeszło, w tym ucięte pliki, duplikaty, identyfikatory DWORD ze znakiem i odrzucanie nieznanych programów. Pełny zestaw ma na tym etapie 2100 zaliczeń. WinUI x64 buduje się bez ostrzeżeń. Próba prawdziwego Steam/GOG nadal jest do wykonania.
+- Użytkownik wskazał obraz `C:/Users/z/Desktop/chatgpt-win11/Windows11_Client_x64_en-gb_26300_9457.iso`. Zamontowano go jako F. Zbudowano osobny VHDX z edycją Pro bez zmiany dysków systemowych hosta. Maszyna `ConsoleMode-SignIn-c04ed440` działa, ma Secure Boot, wirtualny TPM i dwa fikcyjne konta lokalne. Host ma 32 GB RAM, maszyna korzysta dynamicznie z 3–8 GB.
+- Pliki VM, dziennik instalacji i zaszyfrowane poświadczenia wyłącznie fikcyjnych kont są w `C:/Users/z/AppData/Local/ConsoleModeBuildTools/labs/SignIn-c04ed440`. Nie kopiować haseł ani plików poświadczeń do repozytorium i raportów. Obrazu źródłowego nie zmieniano.
+- Powstaje oddzielny `tools/ConsoleMode.ControllerAccess`, z manifestem UIAccess i natywnymi zasobami siedmiu języków. A / ✕ ma wysyłać pełne kliknięcie, Options / Menu uruchamiać systemowe OSK, B / ○ wracać. Program nie czyta pól logowania ani nie zapisuje przycisków, haseł czy PIN-ów. Na normalnym pulpicie pozostaje pasywny.
+- Pierwsza kompilacja modułu powstała. Zweryfikowano manifest. Tylko w VM utworzono testowego wydawcę, podpisano moduł, zaufano certyfikatowi i zainstalowano pliki pod Program Files z prywatnymi uprawnieniami zapisu. Podpisy mają status Valid. Rejestracja i start przed logowaniem są obecnie sprawdzane po restartach VM. Konfiguracja logowania, magazyny certyfikatów i konta na hoście pozostają nietknięte.
+- Używać `C:/Users/z/AppData/Local/Temp/ConsoleMode-Completion-c04ed440` jako bieżącego katalogu roboczego prób. Nie mylić z poprzednimi `ConsoleMode-Verify-*`. Żadna nowa paczka nie została opublikowana ani zainstalowana na hoście.
+
 Ostatnia aktualizacja została wykonana 21 grudnia 2026 r. po rozszerzonej weryfikacji kodu, interfejsu, paczek i rzeczywistego DualSense przez USB oraz Bluetooth. Dokument należy aktualizować po ukończeniu każdego etapu i po istotnej zmianie wyników.
 
 ## Najważniejszy stan

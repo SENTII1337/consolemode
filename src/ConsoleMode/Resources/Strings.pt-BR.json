@@ -673,5 +673,7 @@
   "GameShortcutImport": "Importar atalho de jogo",
   "GameShortcutImportHelp": "Escolha um atalho de jogo existente (.lnk). O comando de abertura e a pasta de trabalho serão salvos. O Galaxy continua responsável pelos próprios serviços do jogo.",
   "GameShortcutImportFailed": "Não foi possível importar o atalho. Escolha um atalho existente que abra um EXE instalado.",
-  "GameLaunchRecipeInvalid": "Confira o executável do jogo, os argumentos e a pasta de trabalho."
+  "GameLaunchRecipeInvalid": "Confira o executável do jogo, os argumentos e a pasta de trabalho.",
+  "SteamLauncherMouse": "Mouse automático nos iniciadores do Steam",
+  "SteamLauncherMouseHelp": "Use o mouse pelo controle no atalho GOG ou REDlauncher selecionado durante uma sessão de console. Steam e jogos mantêm seus controles. Desative se o Steam Input já controlar o mouse."
 }

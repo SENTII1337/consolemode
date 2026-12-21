@@ -518,6 +518,7 @@ public partial class MainViewModel : ObservableObject
             VrrEnable = config.VrrEnable;
             LowResourceMode = config.LowResourceMode;
             FocusModeEnabled = config.FocusModeEnabled;
+            SteamLauncherMouse = config.SteamLauncherMouse;
             CheckUpdates = config.CheckUpdates;
             BetaUpdates = config.BetaUpdates;
             LoadShortcuts(config);
@@ -1254,6 +1255,7 @@ public partial class MainViewModel : ObservableObject
             LowResourceMode = LowResourceMode,
             SessionPowerPlan = _loadedConfig.SessionPowerPlan,
             FocusModeEnabled = FocusModeEnabled,
+            SteamLauncherMouse = SteamLauncherMouse,
             ConsoleTourDone = _loadedConfig.ConsoleTourDone,
             SetupWizardDone = _loadedConfig.SetupWizardDone,
             SessionMenuTourDone = _loadedConfig.SessionMenuTourDone,

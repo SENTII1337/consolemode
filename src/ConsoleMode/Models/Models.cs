@@ -33,6 +33,7 @@ public sealed class AppConfig
     public string CustomAppPath { get; set; } = "";
     public string CustomAppWorkingDirectory { get; set; } = "";
     public bool CustomAppLauncherMouse { get; set; }
+    public bool SteamLauncherMouse { get; set; } = true;
     public string CustomAppArguments { get; set; } = "";
     public string CustomAppWatchProcess { get; set; } = "";
 

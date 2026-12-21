@@ -673,5 +673,7 @@
   "GameShortcutImport": "Importuj skrót gry",
   "GameShortcutImportHelp": "Wybierz istniejący skrót gry (.lnk). Zapiszemy jego polecenie uruchomienia i folder roboczy. Galaxy nadal obsługuje własne usługi gry.",
   "GameShortcutImportFailed": "Nie udało się zaimportować skrótu. Wybierz istniejący skrót uruchamiający zainstalowany plik EXE.",
-  "GameLaunchRecipeInvalid": "Sprawdź plik wykonywalny gry, argumenty i folder roboczy."
+  "GameLaunchRecipeInvalid": "Sprawdź plik wykonywalny gry, argumenty i folder roboczy.",
+  "SteamLauncherMouse": "Automatyczna mysz w launcherach Steam",
+  "SteamLauncherMouseHelp": "Steruj myszą padem w wybranym skrócie GOG lub REDlauncher podczas sesji konsolowej. Okna Steam i gier zachowują własne sterowanie. Wyłącz, jeśli Steam Input już steruje myszą."
 }

@@ -673,5 +673,7 @@
   "GameShortcutImport": "Import a game shortcut",
   "GameShortcutImportHelp": "Choose an existing game shortcut (.lnk). Its launch command and working folder are saved. Galaxy remains responsible for its own game services.",
   "GameShortcutImportFailed": "The shortcut could not be imported. Choose an existing shortcut that starts an installed EXE.",
-  "GameLaunchRecipeInvalid": "Check the game executable, arguments and working folder."
+  "GameLaunchRecipeInvalid": "Check the game executable, arguments and working folder.",
+  "SteamLauncherMouse": "Automatic mouse in Steam launchers",
+  "SteamLauncherMouseHelp": "Use the controller mouse for the selected GOG or REDlauncher shortcut during a console session. Steam and game windows keep their own controls. Turn this off if Steam Input already controls the mouse."
 }

@@ -138,9 +138,12 @@
     <Compile Include="../../src/ConsoleMode/Services/LaunchRecipe.cs" Link="LaunchRecipe.cs" />
     <Compile Include="../../src/ConsoleMode/Services/LauncherPointerPolicy.cs" Link="LauncherPointerPolicy.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GogLaunchMetadata.cs" Link="GogLaunchMetadata.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/SteamShortcuts.cs" Link="SteamShortcuts.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/LauncherPointerSession.cs" Link="LauncherPointerSession.cs" />
     <Compile Include="../../src/ConsoleMode/Native/LaunchShortcut.cs" Link="LaunchShortcut.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PortableProfiles.cs" Link="PortableProfiles.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerPointerOwner.cs" Link="ControllerPointerOwner.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/ControllerAccessPolicy.cs" Link="ControllerAccessPolicy.cs" />
     <Compile Include="../../src/ConsoleMode/Services/PackageLogo.cs" Link="PackageLogo.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameProfiles.cs" Link="GameProfiles.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameKey.cs" Link="GameKey.cs" />

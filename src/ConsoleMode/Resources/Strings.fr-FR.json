@@ -673,5 +673,7 @@
   "GameShortcutImport": "Importer un raccourci de jeu",
   "GameShortcutImportHelp": "Choisissez un raccourci de jeu existant (.lnk). Sa commande de lancement et son dossier de travail seront enregistrés. Galaxy reste responsable de ses propres services de jeu.",
   "GameShortcutImportFailed": "Impossible d’importer le raccourci. Choisissez un raccourci existant qui ouvre un fichier EXE installé.",
-  "GameLaunchRecipeInvalid": "Vérifiez l’exécutable du jeu, les arguments et le dossier de travail."
+  "GameLaunchRecipeInvalid": "Vérifiez l’exécutable du jeu, les arguments et le dossier de travail.",
+  "SteamLauncherMouse": "Souris automatique dans les lanceurs Steam",
+  "SteamLauncherMouseHelp": "Utilisez la souris à la manette pour le raccourci GOG ou REDlauncher sélectionné pendant une session console. Steam et les jeux conservent leurs commandes. Désactivez cette option si Steam Input contrôle déjà la souris."
 }

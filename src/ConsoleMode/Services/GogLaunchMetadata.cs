@@ -6,6 +6,16 @@ namespace ConsoleMode.Services;
 /// <summary>Identify installed game images for a Galaxy hand-off. Never rewrites launch commands or skips mods.</summary>
 internal static class GogLaunchMetadata
 {
+    internal static string PointerDirectory(string? arguments, string directory)
+    {
+        var match = Regex.Match(arguments ?? "", "(?:^|\\s)/path(?:=|\\s+)(?:\"([^\"]+)\"|(\\S+))",
+            RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(100));
+        if (!match.Success) return directory;
+        var path = match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
+        var full = Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(directory, path));
+        return SteamMetadata.Local(full) && System.IO.Directory.Exists(full) ? full : directory;
+    }
+
     internal static string[] Discover(string executable, string? arguments, string directory)
     {
         if (!LauncherPointerPolicy.IsLauncher(CustomApp.NormalizeProcessName(executable))) return [];
