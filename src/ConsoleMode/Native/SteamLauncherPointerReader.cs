@@ -13,6 +13,10 @@ internal sealed class SteamLauncherPointerReader
     private readonly SteamLauncherLease _lease = new();
     private uint _parsedId;
     private LauncherPointerProfile? _profile;
+    private string? _nativeRoot;
+    private uint _nativeId;
+    private long _nextNativeRead;
+    private LauncherPointerProfile? _nativeProfile;
 
     internal LauncherPointerProfile? Read()
     {
@@ -31,8 +35,18 @@ internal sealed class SteamLauncherPointerReader
                 || !string.Equals(process.Image, steam, StringComparison.OrdinalIgnoreCase))
                 return _lease.Select(null, 0, null, Environment.TickCount64);
             if (appId == 0) return _lease.Select(0, account.Value, null, Environment.TickCount64);
-            var file = Path.Combine(Path.GetDirectoryName(steam)!, "userdata", account.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), "config", "shortcuts.vdf");
+            var root = Path.GetDirectoryName(steam)!;
             var now = Environment.TickCount64;
+            if (SteamLauncherProfiles.Supported(appId.Value))
+            {
+                if (_nativeRoot != root || _nativeId != appId || now >= _nextNativeRead)
+                {
+                    _nativeRoot = root; _nativeId = appId.Value; _nextNativeRead = now + 2000;
+                    _nativeProfile = SteamLauncherProfiles.ReadNative(root, appId.Value);
+                }
+                return _lease.Select(appId, account.Value, _nativeProfile, now);
+            }
+            var file = Path.Combine(Path.GetDirectoryName(steam)!, "userdata", account.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), "config", "shortcuts.vdf");
             if (_file != file || now >= _nextRead)
             {
                 _nextRead = now + 2000;

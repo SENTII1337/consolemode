@@ -675,5 +675,5 @@
   "GameShortcutImportFailed": "Não foi possível importar o atalho. Escolha um atalho existente que abra um EXE instalado.",
   "GameLaunchRecipeInvalid": "Confira o executável do jogo, os argumentos e a pasta de trabalho.",
   "SteamLauncherMouse": "Mouse automático nos iniciadores do Steam",
-  "SteamLauncherMouseHelp": "Use o mouse pelo controle no atalho GOG ou REDlauncher selecionado durante uma sessão de console. Steam e jogos mantêm seus controles. Desative se o Steam Input já controlar o mouse."
+  "SteamLauncherMouseHelp": "Use o mouse pelo controle em atalhos GOG e no REDlauncher de Cyberpunk 2077 ou The Witcher 3 durante uma sessão de console. Steam e jogos mantêm seus controles. Desative se o Steam Input já controlar o mouse."
 }

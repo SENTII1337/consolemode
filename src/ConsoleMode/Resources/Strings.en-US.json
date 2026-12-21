@@ -675,5 +675,5 @@
   "GameShortcutImportFailed": "The shortcut could not be imported. Choose an existing shortcut that starts an installed EXE.",
   "GameLaunchRecipeInvalid": "Check the game executable, arguments and working folder.",
   "SteamLauncherMouse": "Automatic mouse in Steam launchers",
-  "SteamLauncherMouseHelp": "Use the controller mouse for the selected GOG or REDlauncher shortcut during a console session. Steam and game windows keep their own controls. Turn this off if Steam Input already controls the mouse."
+  "SteamLauncherMouseHelp": "Use the controller mouse in GOG shortcuts and the REDlauncher for Cyberpunk 2077 or The Witcher 3 during a console session. Steam and game windows keep their own controls. Turn this off if Steam Input already controls the mouse."
 }

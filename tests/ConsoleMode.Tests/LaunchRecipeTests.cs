@@ -73,6 +73,24 @@ public sealed class LaunchRecipeTests
     public void Automatic_pointer_is_limited_to_the_selected_launcher(string image, string launcher, string directory, bool expected) =>
         Assert.Equal(expected, LauncherPointerPolicy.IsOwnedImage(image, launcher, directory));
 
+    [Theory]
+    [InlineData("GalaxyClient.exe", true)]
+    [InlineData("Cyberpunk2077.exe", true)]
+    [InlineData("witcher3.exe", true)]
+    [InlineData("REDprelauncher.exe", true)]
+    [InlineData("unrelated.exe", false)]
+    [InlineData("launcher.exe", false)]
+    public void Shared_REDlauncher_matches_only_the_known_installation_for_a_supported_game(string selected, bool expected)
+    {
+        const string shared = @"C:\Users\Lab\AppData\Local\Programs\CD Projekt Red\REDlauncher\REDlauncher.exe";
+        var executable = @"C:\Games\Example\" + selected;
+        Assert.Equal(expected, LauncherPointerPolicy.IsOwnedImage(shared, executable, @"C:\Games\Example", shared));
+        Assert.False(LauncherPointerPolicy.IsOwnedImage(@"C:\Other\REDlauncher.exe", executable, @"C:\Games\Example", shared));
+        Assert.False(LauncherPointerPolicy.IsOwnedImage(shared + ".exe", executable, @"C:\Games\Example", shared));
+        Assert.False(LauncherPointerPolicy.IsOwnedImage(shared, executable, @"C:\Games\Example"));
+        Assert.False(LauncherPointerPolicy.IsOwnedImage(@"C:\Games\Example\bin\x64\Cyberpunk2077.exe", executable, @"C:\Games\Example", shared));
+    }
+
     [Fact]
     public void Galaxy_handoff_uses_installed_game_images_and_does_not_change_the_launch_command()
     {

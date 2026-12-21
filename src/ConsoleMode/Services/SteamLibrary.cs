@@ -48,6 +48,22 @@ internal static class SteamLibrary
     internal static bool Installed(LibraryGame game) => game.Manifest is null ||
         SteamMetadata.Local(game.Manifest) && ReadGame(game.Manifest, game.AppId) is not null;
 
+    internal static LibraryGame? FindInstalled(string? root, int id)
+    {
+        if (id <= 0 || !SteamMetadata.Local(root)) return null;
+        foreach (var library in GameProfiles.ParseLibraryPaths(SteamMetadata.ReadLibraryIndex(root)).Prepend(root)
+                     .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxLibraries))
+        {
+            if (!SteamMetadata.Local(library)) continue;
+            try
+            {
+                if (ReadGame(Path.Combine(library, "steamapps", $"appmanifest_{id}.acf"), id) is { } game) return game;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
+        }
+        return null;
+    }
+
     private static LibraryGame? ReadGame(string file, int id)
     {
         if (SteamMetadata.ReadFile(file, SteamMetadata.MaxManifestBytes) is not { } text
