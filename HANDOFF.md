@@ -1,5 +1,7 @@
 # Console Mode — przekazanie prac
 
+Instrukcja przejęcia pracy przez Gemini jest w [GEMINI.md](GEMINI.md), wraz z listą siedmiu lokalnych skilli i ich ścieżkami. Zewnętrzny folder startowy ma również GEMINI.md przekierowujący do właściwego repozytorium. Dodanie instrukcji nie zmienia stanu implementacji ani wyników testów.
+
 ## CHECKPOINT PRZED LIMITEM — 21.12.2026
 
 Użytkownik poprosił teraz o zapis postępu. Zlecenie dokończenia logowania padem i automatycznego GOG w Steam Big Picture NADAL TRWA. Nie oznaczać go jako zakończonego.
