@@ -1739,7 +1739,13 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Desativar a opção de mouse automático durante a leitura de metadados; não deve reaparecer um perfil antigo. Se Steam Input já controlar o mouse, desligar a opção e conferir ausência de movimento duplicado. Testar PS / Guide do Steam e o atalho separado do Console Mode.
 
 
-### Gestos PS / Guide
+### Refatoração de amostras e atalhos
+
+- [ ] Na próxima rodada autorizada, repetir o mouse com um e dois controles: primeiro clique após repouso, troca de dono, reconexão com botão mantido, arraste e abertura/fechamento do menu. Conferir que os gestos e intervalos continuam iguais.
+- [ ] Em VM autorizada, conferir senha/PIN, movimento contínuo do direcional e troca do controle após reconstruir o módulo. O benchmark de amostras não substitui USB/Bluetooth nativos antes da entrada.
+- [ ] Em perfil de teste, usar um jogo Steam sem atalho correspondente e vários atalhos GOG. Alternar jogos e conta ativa; atualizar um atalho pelo Steam e confirmar nova leitura. Conferir um executável de teste indisponível que reaparece sem alterar o VDF.
+
+### Gestos PS / Guide — verificação física
 
 - [ ] Com a nova compilação na bandeja, dar um toque no PS/Guide na área de trabalho: abrir Big Picture. No jogo Steam, conferir a sobreposição normal do Steam sem mudar para Big Picture.
 - [ ] Dar dois toques rápidos: mostrar a janela principal do Console Mode sem iniciar sessão, trocar telas ou abrir sua sobreposição. Conferir com Steam Input ativo. O Steam continua recebendo o botão físico.

@@ -56,7 +56,7 @@ public sealed class SteamShortcutsTests
         Assert.False(state.Enabled);
     }
 
-    private static byte[] File(int entries = 1)
+    private static byte[] File(int entries = 1, string executable = "\"C:\\GOG\\GalaxyClient.exe\"", string directory = "\"C:\\Games\\Test\"")
     {
         using var buffer = new MemoryStream();
         using var writer = new BinaryWriter(buffer, Encoding.UTF8, leaveOpen: true);
@@ -67,8 +67,8 @@ public sealed class SteamShortcutsTests
         {
             writer.Write((byte)0); Name(index.ToString());
             writer.Write((byte)2); Name("appid"); writer.Write(AppId);
-            Text("appname", "Gra żółw"); Text("exe", "\"C:\\GOG\\GalaxyClient.exe\"");
-            Text("StartDir", "\"C:\\Games\\Test\""); Text("LaunchOptions", "/command=runGame /gameId=1");
+            Text("appname", "Gra żółw"); Text("exe", executable);
+            Text("StartDir", directory); Text("LaunchOptions", "/command=runGame /gameId=1");
             writer.Write((byte)0); Name("tags"); Text("0", "Controller"); writer.Write((byte)8);
             writer.Write((byte)8);
         }
@@ -143,5 +143,58 @@ public sealed class SteamShortcutsTests
     public void Network_shortcuts_are_rejected_without_accessing_the_network()
     {
         Assert.Null(SteamShortcuts.Pointer(new(AppId, @"\\invalid\share\GalaxyClient.exe", "", "")));
+    }
+
+    [Fact]
+    public void Lookup_reuses_a_parsed_shortcut_until_the_snapshot_or_identifier_changes()
+    {
+        var lookup = new SteamShortcutLookup();
+        var bytes = File();
+        var first = lookup.Find(bytes, AppId);
+        Assert.NotNull(first);
+        Assert.Same(first, lookup.Find(bytes, AppId));
+        Assert.Null(lookup.Find(bytes, 1234));
+        Assert.NotNull(lookup.Find(bytes, AppId));
+        Assert.NotSame(first, lookup.Find(bytes.ToArray(), AppId));
+        var previous = lookup.Find(bytes, AppId);
+        lookup.Reset();
+        Assert.NotSame(previous, lookup.Find(bytes, AppId));
+        Assert.Null(lookup.Find(null, AppId));
+        Assert.Null(lookup.Find(bytes[..^1], AppId));
+        Assert.NotNull(lookup.Find(bytes, AppId));
+    }
+
+    [Fact]
+    public void Repeated_missing_shortcut_lookups_do_not_reparse_or_allocate()
+    {
+        var lookup = new SteamShortcutLookup();
+        var bytes = File();
+        for (var i = 0; i < 1000; i++) lookup.Find(bytes, 1234);
+        var found = 0;
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 10_000; i++) if (lookup.Find(bytes, 1234) is not null) found++;
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(0, found);
+        Assert.Equal(0, allocated);
+    }
+
+    [Fact]
+    public void A_cached_shortcut_still_resolves_an_executable_that_appears_later()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "ConsoleMode-pointer-retry-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var executable = Path.Combine(directory, "GalaxyClient.exe");
+            var bytes = File(executable: executable, directory: directory);
+            var lookup = new SteamShortcutLookup();
+            var shortcut = lookup.Find(bytes, AppId);
+            Assert.NotNull(shortcut);
+            Assert.Null(SteamShortcuts.Pointer(shortcut));
+            System.IO.File.WriteAllText(executable, "synthetic executable; never launched");
+            Assert.Same(shortcut, lookup.Find(bytes, AppId));
+            Assert.NotNull(SteamShortcuts.Pointer(lookup.Find(bytes, AppId)));
+        }
+        finally { Directory.Delete(directory, true); }
     }
 }

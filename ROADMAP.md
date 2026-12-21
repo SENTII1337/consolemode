@@ -1,5 +1,10 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## Refaktoryzacja po 1.7.5-beta.1
+
+- [x] Usunąć alokacje z wyboru pada i próbkowania logowania oraz powtarzane parsowanie niezmienionego VDF. Pomiary wybranych funkcji, regresje i ograniczenia są w [PERFORMANCE.md](docs/PERFORMANCE.md).
+- [ ] Odebrać zmiany na sprzęcie przy kolejnym zleceniu prób ręcznych. Dotychczasowe próby zakończono na życzenie użytkownika.
+
 ## 21.12.2026 — pre-release 1.7.5-beta.1
 
 - [x] Opublikować nowe poprawki jako pre-release: [wydanie](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1), instalator x64, portable EXE/ZIP i SHA256SUMS.

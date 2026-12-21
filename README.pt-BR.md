@@ -203,7 +203,7 @@ Licença [GNU Affero General Public License v3.0 only](LICENSE) · [Avisos de te
 
 Quando o Console Mode inicia na bandeja, a tela Início só é carregada ao abrir a janela principal pela primeira vez. Você pode usar o menu da sessão sem carregar a tela Início.
 
-A leitura do controle reutiliza os buffers. A atualização das telas consulta os modos uma vez por monitor e só salva as listas alteradas. As imagens do Início são carregadas ao abrir a janela. A verificação do suporte ao despertar pelo controle ocorre ao abrir **Sistema → Controle** e após ativar a função. Os [testes de desempenho](docs/PERFORMANCE.md) cobrem leituras, alocações e o modo de baixo consumo de recursos.
+A leitura do controle reutiliza os buffers. A atualização das telas consulta os modos uma vez por monitor e só salva as listas alteradas. As imagens do Início são carregadas ao abrir a janela. A verificação do suporte ao despertar pelo controle ocorre ao abrir **Sistema → Controle** e após ativar a função. Os [testes de desempenho](docs/PERFORMANCE.md) cobrem leituras, alocações e o modo de baixo consumo de recursos. A seleção do controle usa buffers preparados sem alocações a cada consulta. As buscas repetidas reutilizam os dados Steam inalterados e continuam verificando executáveis indisponíveis.
 
 ## Controles e entrada no Windows nas compilações do código
 
