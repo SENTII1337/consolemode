@@ -2,7 +2,7 @@
 
 Kontynuuj implementację i testy od zapisanego checkpointu. Nie rozpoczynaj planowania od nowa i nie traktuj kompilacji jako dowodu działania sprzętu.
 
-Aktualizacja: użytkownik zlecił publikację **pre-release 1.7.5-beta.1**. Bieżące przygotowania są na gałęzi `release/1.7.5-beta.1`; stan publikacji sprawdź na początku HANDOFF.md. Zlecenie obejmuje tag i GitHub Release, bez instalowania modułu logowania na hoście i bez wznowienia prób ręcznych.
+Aktualizacja: **pre-release 1.7.5-beta.1 został opublikowany i zweryfikowany**: https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1 . Tag wskazuje `3ae9b64a556221b2f7775cbc5801560b0fd632c0`; komplet czterech załączników i SHA-256 sprawdzono po pobraniu. Bieżąca gałąź to `release/1.7.5-beta.1`; stan i dowody są na początku HANDOFF.md. Nie publikuj tego tagu ponownie, nie instaluj modułu logowania na hoście i nie wznawiaj zakończonych prób ręcznych bez nowego zlecenia.
 
 ## Zacznij tutaj
 
@@ -14,7 +14,7 @@ Właściwe repozytorium jest w:
 
     C:\Users\z\Desktop\consolemode-main\artifacts\fork-prep\consolemode
 
-Gałąź to feat/session-controller-launch. Starszy checkpoint implementacji to 2ced269, a obsługa krzyżaka została dodana w 7b8ea18. Aktualny punkt wznowienia jest na początku HANDOFF.md; sprawdź nowsze commity i niezapisane zmiany.
+Gałąź wydania to release/1.7.5-beta.1; wcześniejsza gałąź funkcjonalna to feat/session-controller-launch. Starszy checkpoint implementacji to 2ced269, a obsługa krzyżaka została dodana w 7b8ea18. Aktualny punkt wznowienia jest na początku HANDOFF.md; sprawdź nowsze commity i niezapisane zmiany.
 
 Zewnętrzny folder C:\Users\z\Desktop\consolemode-main zawiera starszą kopię aplikacji. Pracuj w powyższym repozytorium.
 

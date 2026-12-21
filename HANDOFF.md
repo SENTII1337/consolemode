@@ -1,5 +1,14 @@
 # Console Mode — przekazanie prac
 
+## Opublikowano 1.7.5-beta.1 — 21.12.2026
+
+- **Zlecenie publikacji wykonane.** Publiczne wydanie [Console Mode 1.7.5-beta.1](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1), ID `491605863`, ma `prerelease=true`, `draft=false`. Tag wskazuje **`3ae9b64a556221b2f7775cbc5801560b0fd632c0`**. Gałąź wydania: `release/1.7.5-beta.1`; PR [#2](https://github.com/SENTII1337/consolemode/pull/2) pozostaje roboczy. Stabilny main i `/releases/latest` nadal odpowiadają 1.7.4.
+- Oficjalny workflow [Release 50860656417](https://github.com/SENTII1337/consolemode/actions/runs/50860656417) zbudował i opublikował komplet: `ConsoleMode-Setup-x64.exe`, `ConsoleMode-Portable-x64.exe`, `ConsoleMode-Portable-x64.zip`, `SHA256SUMS.txt`. Testy i oba kroki pakowania zakończyły się sukcesem; zadania Legacy i WinGet zostały prawidłowo pominięte.
+- **Wszystkie cztery załączniki pobrano i zweryfikowano**: rozmiary i SHA-256 zgadzają się z metadanymi GitHub oraz opublikowanym SHA256SUMS. EXE wskazują wersję 1.7.5-beta.1 i commit tagu; siedem katalogów zasobów ma po 679 kluczy zgodnych ze źródłami. Dowody: `artifacts/beta-published-verification.json`, pobrane pliki `artifacts/beta-published`.
+- Algorytm aktualizatora skompilowany z plików produkcyjnych w projekcie testowym sprawdzono na rzeczywistym feedzie wydania: stabilna 1.7.4 bez zgody na bety nie widzi aktualizacji; z włączonymi testami wybiera 1.7.5-beta.1 i instalator; bieżąca beta nie proponuje samej siebie (`artifacts/beta-updater-verification.json`). To kontrola wyboru metadanych, bez uruchamiania aktualizacji hosta. Bezpośrednie wywołanie z DLL WinUI w PowerShell wymaga bootstrapu aplikacji, więc kontrola używa czystego zestawu testowego, a nie uruchamia aplikacji.
+- Lokalne testy: **2153 Release i 2153 Debug**, 12 testów instalatora z atrapami; CI i CodeQL przygotowania zakończone sukcesem. Audyt opcji bez problemów. W wydaniu są jawnie wymienione otwarte próby fizycznych gestów PS, REDlaunchera i natywnych transportów logowania.
+- Nie uruchomiono instalatora i nie podmieniono EXE hosta. Moduł logowania nie jest częścią paczek i nie został zainstalowany na hoście; VM pozostaje Saved. Użytkownik zakończył próby ręczne — nie wznawiać ich bez nowego zlecenia. Nie publikować ponownie tego tagu ani nie zastępować załączników lokalnymi plikami: oficjalne pliki powstały w GitHub Actions i mają własne sumy, inne niż wcześniejsza lokalna kontrola.
+
 ## Przygotowanie publikacji pre-release — 1.7.5-beta.1
 
 ### Kontrola paczek zakończona, uruchamiana publikacja

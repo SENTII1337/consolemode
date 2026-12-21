@@ -1,5 +1,10 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## 21.12.2026 — pre-release 1.7.5-beta.1
+
+- [x] Opublikować nowe poprawki jako pre-release: [wydanie](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1), instalator x64, portable EXE/ZIP i SHA256SUMS.
+- [x] Zweryfikować cztery pobrane załączniki, wersję, commit, zasoby i wybór kanału beta przez aktualizator. Stan końcowy i otwarte próby są w HANDOFF.md.
+
 ## Sesje Windows i uruchamianie gier padem
 
 - [x] Dodać uzgodniony podział PS / Guide: raz Steam (jego nakładka w grze), dwa razy główne okno Console Mode, przytrzymanie 5 s nakładka Console Mode. Nie wznawiać zakończonych prób ręcznych bez nowego zlecenia.
