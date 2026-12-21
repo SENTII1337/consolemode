@@ -143,4 +143,30 @@ public sealed class LaunchRecipeTests
         Assert.Equal(ClickEvent.None, gesture.Update(owner.Select([]), TimeSpan.FromMilliseconds(100)));
         Assert.Equal(ClickEvent.None, gesture.Update(owner.Select([pad]), TimeSpan.FromMilliseconds(400)));
     }
+
+    [Fact]
+    public void Diagonal_motion_activates_the_same_radial_dead_zone_as_the_pointer()
+    {
+        var owner = new ControllerPointerOwner();
+        ControllerPointerSample pad = new("sony", 0, 0, 0, 0, false);
+        owner.Select([pad]);
+        var diagonal = pad with { LeftX = 0.15, LeftY = 0.15 };
+        Assert.NotEqual((0, 0), new PointerMotion().Step(diagonal.LeftX, diagonal.LeftY, 1, 1080));
+        Assert.Equal(diagonal, owner.Select([diagonal]));
+    }
+
+    [Theory]
+    [InlineData(0.25, 0)]
+    [InlineData(0, 0.25)]
+    [InlineData(0.25, 0.25)]
+    public void Right_stick_noise_below_the_scroll_dead_zone_does_not_claim_the_mouse(double x, double y)
+    {
+        var owner = new ControllerPointerOwner();
+        ControllerPointerSample resting = new("sony", 0, 0, 0, 0, false);
+        owner.Select([resting]);
+        var drift = resting with { RightX = x, RightY = y };
+        Assert.Equal(0, new WheelMotion().Step(drift.RightX, 1));
+        Assert.Equal(0, new WheelMotion().Step(drift.RightY, 1));
+        Assert.Null(owner.Select([drift]).Source);
+    }
 }

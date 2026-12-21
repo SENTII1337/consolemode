@@ -160,3 +160,17 @@ Skille consolemode-dev, consolemode-build i consolemode-audit zostały przeczyta
 2. Przygotować odtwarzalne środowisko oraz podpisane wdrożenie lab modułu AT. Potwierdzić hasło i istniejący PIN na natywnym ekranie Windows.
 3. Jeżeli badanie logowania napotka ograniczenia, przedstawić wyniki użytkownikowi przed zmianą zatwierdzonego zakresu.
 4. Nadal aktualizować HANDOFF.md po każdym ukończonym etapie. Nową publikację, numer wydania i instalację traktować zgodnie z osobnym zleceniem.
+
+## Dodatkowa weryfikacja na zlecenie „Teraz wszystko przetestuj”
+
+### Etap QA 1 — zakończony, testy i strefy martwe
+
+- Wyjściowy commit `0b18cac` przeszedł 2075 testów Release. Dwanaście prób `Test-OptionalWindowsSettings.ps1` przeszło z atrapami zapisu systemowego. Audyt opcji nie zgłosił problemów, siedem katalogów ma po 675 kluczy.
+- Odtworzono błąd wyboru źródła myszy. Niewielki ruch lewej gałki po skosie był już akceptowany przez kursor, lecz nie wybierał pada. Dryf prawej gałki pomiędzy 0,18 a 0,3 mógł niepotrzebnie wybierać źródło.
+- Dopasowano wybór do radialnej strefy kursora oraz niezależnych osi przewijania. Cztery przypadki regresji obejmują lewą przekątną i dryf prawej gałki w osi X, Y i po skosie. Sprawdzono czerwony wynik przed poprawką.
+- Po poprawce pełny zestaw Release ma 2079 zdanych testów, zero niepowodzeń i pominięć.
+- Logi oraz TRX bieżącej weryfikacji są w `C:/Users/z/AppData/Local/Temp/ConsoleMode-Verify-846345ad`. Izolowana kopia Git znajduje się w podkatalogu `repo`. Nie nadpisano opublikowanych plików w głównym `dist`.
+- Po podłączeniu przez użytkownika wykryto DualSense USB, raport 0x01 i deskryptor 64 bajty. Pierwszy odczyt dał 11231 poprawnych raportów bez błędu dekodowania. Nie było w nim naciśnięć ani wychyleń. Włączono dłuższy pomiar i poproszono o próbę przycisków oraz gałek.
+- Diagnostyka pada jest tymczasowym programem w katalogu weryfikacji i tylko odczytuje HID. Nie wysyła wejścia. Nie uruchomiono eksperymentu `--lab --run`.
+
+Pozostają rzeczywista próba interfejsu w izolowanej kompilacji, ponowna kompilacja i kontrola paczek po poprawce. Testy USB w toku nie potwierdzają Xbox, Bluetooth, Steam/GOG ani logowania.

@@ -4,6 +4,7 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Controller mouse ownership now uses the pointer's radial dead zone and each scroll axis's dead zone, so small diagonal movement responds and right-stick drift cannot claim control prematurely.
 - Windows sessions isolate launcher processes, local commands and portable user data. Locking or switching accounts pauses controller shortcuts and mouse input.
 - Mouse gestures use one controller and report input rejected by Windows. Returning from a menu requires releasing the controls.
 - Game shortcuts can be imported with their arguments and working folder. Automatic mouse control is limited to the selected launcher, and GOG tracking follows the game image while Galaxy stays open.

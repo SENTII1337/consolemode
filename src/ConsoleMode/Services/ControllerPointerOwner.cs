@@ -3,8 +3,10 @@ namespace ConsoleMode.Services;
 internal readonly record struct ControllerPointerSample(string Source, double LeftX, double LeftY,
     double RightX, double RightY, bool A)
 {
-    internal bool Neutral => !A && Math.Abs(LeftX) < 0.18 && Math.Abs(LeftY) < 0.18
-        && Math.Abs(RightX) < 0.18 && Math.Abs(RightY) < 0.18;
+    internal bool Neutral => !A
+        && LeftX * LeftX + LeftY * LeftY <= ControllerMouseMath.MoveDeadZone * ControllerMouseMath.MoveDeadZone
+        && Math.Abs(RightX) <= ControllerMouseMath.ScrollDeadZone
+        && Math.Abs(RightY) <= ControllerMouseMath.ScrollDeadZone;
 }
 
 /// <summary>One connected source owns an entire mouse gesture. Mirrored or other pads never add clicks.</summary>
