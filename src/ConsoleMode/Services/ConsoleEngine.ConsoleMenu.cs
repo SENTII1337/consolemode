@@ -95,10 +95,9 @@ public sealed partial class ConsoleEngine
     internal string LauncherDirectory { get; private set; } = "";
     private void StartLauncher(AppConfig config)
     {
-        LauncherMouseEnabled = config.CustomAppLauncherMouse && config.FullscreenMode == CustomApp.Mode;
-        LauncherExecutable = config.CustomAppPath;
-        LauncherDirectory = string.IsNullOrWhiteSpace(config.CustomAppWorkingDirectory)
-            ? Path.GetDirectoryName(config.CustomAppPath) ?? "" : config.CustomAppWorkingDirectory;
+        LauncherMouseEnabled = false;
+        LauncherExecutable = "";
+        LauncherDirectory = "";
         // Both entry points just obtained a verified primary and its bounds from
         // RequireGameScreen. A second lookup by GDI number could target another TV.
         switch (config.FullscreenMode)
@@ -113,15 +112,19 @@ public sealed partial class ConsoleEngine
                 Launch.StartPlaynite();
                 break;
             case CustomApp.Mode:
-                State.CustomAppWatchName = CustomApp.WatchedProcess(config.CustomAppPath, config.CustomAppWatchProcess);
+                var recipe = LaunchService.PrepareCustomApp(config.CustomAppPath, config.CustomAppArguments, config.CustomAppWorkingDirectory);
+                LauncherMouseEnabled = config.CustomAppLauncherMouse;
+                LauncherExecutable = recipe.Executable;
+                LauncherDirectory = recipe.WorkingDirectory;
+                State.CustomAppWatchName = CustomApp.WatchedProcess(recipe.Executable, config.CustomAppWatchProcess);
                 AppLog.Write("evento=aplicativo_personalizado acao=iniciar");
                 var images = string.IsNullOrWhiteSpace(config.CustomAppWatchProcess)
-                    ? GogLaunchMetadata.Discover(config.CustomAppPath, config.CustomAppArguments, LauncherDirectory) : [];
+                    ? GogLaunchMetadata.Discover(recipe.Executable, recipe.Arguments, recipe.WorkingDirectory) : [];
                 var started = DateTime.UtcNow.ToFileTimeUtc();
-                State.CustomAppLaunchPid = Launch.StartCustomApp(config.CustomAppPath, config.CustomAppArguments, config.CustomAppWorkingDirectory);
+                State.CustomAppLaunchPid = Launch.StartCustomApp(recipe);
                 ReleaseCustomWatch();
                 _customWatch = new CustomProcessWatch(started, ProcessCatalog.Ids, ProcessLifetime.Open, ProcessTree.Snapshot,
-                    CustomApp.CleanPath(config.CustomAppPath), images);
+                    recipe.Executable, images);
                 // A process named by hand is what counts; otherwise the app follows a launcher's hand-off by itself.
                 State.CustomAppFollowChildren = images.Length == 0 && CustomApp.NormalizeProcessName(config.CustomAppWatchProcess).Length == 0;
                 State.CustomAppHandedOff = false;

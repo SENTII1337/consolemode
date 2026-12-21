@@ -25,12 +25,18 @@ public sealed class LaunchService
     /// <summary>"customApp": starts the exe from its own folder (emulators look for their files there).</summary>
     /// <returns>The started process's id, to follow a hand-off from it; null if Windows didn't say.</returns>
     public int? StartCustomApp(string exePath, string? arguments, string? workingDirectory = null)
+        => StartCustomApp(PrepareCustomApp(exePath, arguments, workingDirectory));
+
+    internal static LaunchRecipe PrepareCustomApp(string exePath, string? arguments, string? workingDirectory)
     {
         var exe = CustomApp.CleanPath(exePath);
-        LaunchRecipe recipe;
-        try { recipe = LaunchRecipe.Create(exe, arguments, workingDirectory); }
+        try { return LaunchRecipe.Create(exe, arguments, workingDirectory); }
         catch (Exception ex) when (ex is InvalidDataException or ArgumentException or NotSupportedException)
         { throw new InvalidOperationException(LocalizationService.Get("GameLaunchRecipeInvalid"), ex); }
+    }
+
+    internal int? StartCustomApp(LaunchRecipe recipe)
+    {
         using var process = Process.Start(recipe.StartInfo());
         try { return process?.Id; }
         catch (InvalidOperationException) { return null; }
