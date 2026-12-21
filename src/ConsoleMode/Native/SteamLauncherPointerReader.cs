@@ -10,6 +10,7 @@ internal sealed class SteamLauncherPointerReader
     private DateTime _written;
     private long _nextRead;
     private byte[]? _bytes;
+    private readonly SteamShortcutLookup _shortcuts = new();
     private readonly SteamLauncherLease _lease = new();
     private uint _parsedId;
     private LauncherPointerProfile? _profile;
@@ -56,6 +57,7 @@ internal sealed class SteamLauncherPointerReader
                     _profile = null;
                     _parsedId = 0;
                     _bytes = null;
+                    _shortcuts.Reset();
                     _file = file;
                     _written = written;
                     using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -70,7 +72,7 @@ internal sealed class SteamLauncherPointerReader
             if (_parsedId != appId || _profile is null)
             {
                 _parsedId = appId.Value;
-                _profile = _bytes is null ? null : SteamShortcuts.Pointer(SteamShortcuts.Find(_bytes, appId.Value));
+                _profile = SteamShortcuts.Pointer(_shortcuts.Find(_bytes, appId.Value));
             }
             return _lease.Select(appId, account.Value, _profile, now);
         }

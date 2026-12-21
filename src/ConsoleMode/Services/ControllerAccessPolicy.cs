@@ -9,16 +9,29 @@ internal readonly record struct AccessAction(double X, double Y, bool Click, boo
 internal sealed class ControllerAccessGesture
 {
     private readonly ControllerPointerOwner _owner = new();
+    private readonly List<ControllerPointerSample> _pointers = new(8);
     private bool _click, _keyboard, _back;
     private string? _source;
 
     internal AccessAction Update(IReadOnlyList<AccessPad> pads)
     {
-        var selected = _owner.Select(pads.Select(p => p.Pointer with
-            { A = p.Pointer.A || p.Keyboard || p.Back || p.Up || p.Down || p.Left || p.Right }).ToArray());
+        _pointers.Clear();
+        for (var i = 0; i < pads.Count; i++)
+        {
+            var pad = pads[i];
+            _pointers.Add(pad.Pointer with
+                { A = pad.Pointer.A || pad.Keyboard || pad.Back || pad.Up || pad.Down || pad.Left || pad.Right });
+        }
+        var selected = _owner.Select(_pointers);
         if (selected.Source is null) { Reset(); return default; }
-        var pad = pads.First(p => p.Pointer.Source == selected.Source);
-        if (_source != selected.Source) { Reset(); _source = selected.Source; }
+        for (var i = 0; i < pads.Count; i++)
+            if (pads[i].Pointer.Source == selected.Source) return Read(pads[i], selected.Source);
+        throw new InvalidOperationException(); // The selected source came from the same immutable sample.
+    }
+
+    private AccessAction Read(AccessPad pad, string source)
+    {
+        if (_source != source) { Reset(); _source = source; }
         var result = new AccessAction(
             pad.Pointer.LeftX, pad.Pointer.LeftY,
             pad.Pointer.A && !_click,

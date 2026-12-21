@@ -21,17 +21,22 @@ internal sealed class ControllerPointerOwner
     {
         if (!_ready)
         {
-            if (pads.Count > 0 && pads.All(p => p.Neutral)) _ready = true;
+            if (pads.Count == 0) return default;
+            for (var i = 0; i < pads.Count; i++)
+                if (!pads[i].Neutral) return default;
+            _ready = true;
             return default;
         }
         if (_source is not null)
         {
-            foreach (var pad in pads) if (pad.Source == _source) return pad;
+            for (var i = 0; i < pads.Count; i++)
+                if (pads[i].Source == _source) return pads[i];
             Reset(); // Reconnection cannot finish another pad's held click.
             return default;
         }
-        foreach (var pad in pads)
+        for (var i = 0; i < pads.Count; i++)
         {
+            var pad = pads[i];
             if (pad.Neutral) continue;
             _source = pad.Source;
             return pad;

@@ -1,5 +1,47 @@
 # Performance verification
 
+## Controller polling and Steam shortcuts — unreleased
+
+Controller ownership indexes the existing sample list instead of boxing an interface
+enumerator on each poll. The sign-in reader reuses a projection buffer instead of a
+LINQ iterator, array and predicate closure per frame. Steam lookup caches a parsed
+shortcut or a missing ID for an immutable VDF snapshot. Executable availability is
+resolved separately: a missing EXE can still appear later. File changes reset the lookup.
+
+Compare baseline `a01f910` and the refactored functions on Windows x64, .NET SDK
+8.0.428, runtime 8.0.34, Release, with tiered compilation disabled in both variants.
+Three pairs of fresh processes alternate which variant runs first. Each process
+warms each scenario, then measures seven batches: 100,000 calls for pointer ownership,
+50,000 for sign-in gestures and 1,000 for a binary VDF with 20 synthetic shortcuts.
+This gives 21 samples per variant and scenario. Input lists and initial buffer
+growth precede timing; collections run before each batch, outside the timed interval.
+
+| Operation, two controller samples | Managed B/call before → after | Median ns/call before → after | Observed ns range before / after |
+| --- | ---: | ---: | --- |
+| Neutral pointer ownership | 80 → 0 | 76.26 → 36.58 | 68.45–93.63 / 35.78–37.34 |
+| Owned pointer movement | 80 → 0 | 57.69 → 24.68 | 54.02–88.46 / 23.71–29.35 |
+| Sign-in gesture | 528 → 0 | 175.78 → 107.71 | 170.91–229.77 / 104.30–115.60 |
+
+A repeated lookup for a missing ID in the 20-entry VDF used 110,272 managed bytes
+per call before, and zero after warming the lookup. The parser's median time was
+31.80 µs; the cached lookup alone measured 2.5 ns. A present entry used 110,320 bytes
+before and zero when cached. These figures exclude file checks, registry access,
+process validation and path resolution. The previous native reader already cached
+a successfully resolved profile; the change saves repeated parsing while the
+selected ID is missing or its executable remains unavailable.
+
+All six processes produced the same digest (`E8414C0CB7CF1402`) for a seeded trace of
+20,000 frames with four sources, reconnects, neutral states, motion and button
+combinations. Eleven new regression cases cover allocations, snapshot and ID changes,
+reset and a missing executable appearing later. Allocation guards require a zero-byte
+steady window across repeated batches to exclude one-time test-host or tiered-JIT
+initialization. All 21 standalone batches per scenario reported zero bytes after.
+
+The [measurement summary](benchmarks/controller-polling.json) records the ranges.
+These are function measurements, separate from the installed application. Native
+HID, Windows input, UI, whole-process CPU/memory and game FPS were not measured.
+Polling intervals and gesture timing are unchanged by this refactor.
+
 ## Console Mode 1.7.4 — quick settings
 
 Opening the panel used to build every resolution and audio row, then discard
@@ -49,8 +91,9 @@ activation, animation, actual TV switching and game frame time. See the
 ## Scope
 
 This optimization reuses controller buffers, shares display mode enumeration within a refresh,
-and defers optional startup work. The navigation (30 ms), shortcut hold (100 ms) and controller
-mouse (8 ms) intervals are unchanged. Display recovery and launcher readiness still run before
+and defers optional startup work. The navigation (30 ms), legacy shortcut hold (100 ms), Guide
+gesture (20 ms) and controller mouse (8 ms) intervals are unchanged by the performance refactors.
+Display recovery and launcher readiness still run before
 starting a session.
 
 ## Deterministic checks

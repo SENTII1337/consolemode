@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Controller ownership and sign-in input reuse warmed samples without per-poll allocations. Repeated Steam shortcut lookups reuse parsed metadata, including a missing entry, while unavailable game executables are still retried. (#3)
+
 ## [1.7.5-beta.1]
 
 - PS / Guide uses one tap for Steam, two taps to show the Console Mode window, and a five-second hold for its overlay. In-game Steam overlay control stays with Steam. The mode can be disabled in controller settings. (#2)

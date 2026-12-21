@@ -1,5 +1,19 @@
 # Console Mode — przekazanie prac
 
+## Refaktoryzacja wydajności — kod i weryfikacja zakończone, 21.12.2026
+
+- Pełne zestawy po refaktoryzacji mają **2164/2164 w Release i Debug**. WinUI x64, oba warianty modułu ControllerAccess i SignInProbe zbudowane bez ostrzeżeń/błędów. Logi: `artifacts/perf-polling/release-tests.log`, `debug-tests.log`, `winui-build.log`, `access-build.log`, `access-lab-build.log`, `probe-build.log`.
+- Pierwszy pełny przebieg wykazał jednorazowe 5408 B w jednym pomiarze testu, przy zerowych wynikach osobnych benchmarków i prób wybranych. Guard alokacji sprawdza teraz trzy okna i wymaga zerowego okna po rozgrzaniu; nadal wykrywa alokację przy każdym odczycie. Pierwszy log zachowano w `release-tests-first.log`. Nie uznano tego zdarzenia za błąd produktu ani nie przypisano go do zmiany urządzenia.
+- Raport z metodą i ograniczeniami jest w `docs/PERFORMANCE.md`, dane w `docs/benchmarks/controller-polling.json`. Zaktualizowano odpowiadające opisy w siedmiu parach README/poradników. Nowych prób sprzętowych nie wykonywano.
+
+- Nowe zlecenie dotyczy optymalizacji kodu. Gałąź `perf/controller-polling-refactor`, baza `a01f910`; opublikowany tag i załączniki beta nie są zmieniane. Nadal obowiązuje zakończenie prób ręcznych i testowanie logowania tylko w VM.
+- Odtworzono 11 regresji alokacji/buforowania przed refaktoryzacją. Po zmianach wybrany zestaw ma 47/47 zaliczeń (`artifacts/perf-polling/regressions-before.log`, `regressions-after.log`).
+- `ControllerPointerOwner` używa indeksów zamiast enumeratorów interfejsu. `ControllerAccessGesture` ponownie wykorzystuje bufor projekcji zamiast LINQ/ToArray i przechwytującego First. Zachowano wybór źródła, kolejność i neutralny start.
+- `SteamShortcutLookup` pamięta wynik odczytu niezmiennej kopii VDF i identyfikatora, także brak wpisu. Native reader czyści go po zmianie pliku. Rozwiązywanie ścieżki EXE pozostaje oddzielne i ponawiane po braku pliku; test potwierdza wykrycie EXE utworzonego później.
+- Izolowane procesy Release z identycznym wejściem: po trzy procesy przed/po, siedem prób na scenariusz, runtime .NET 8.0.34, TieredCompilation=0. Wyniki w `artifacts/perf-polling/summary.json`: wybór pada 80 → 0 B/odczyt; logowanie z dwoma padami 528 → 0 B; ponowne odczytanie brakującego wpisu w syntetycznym VDF z 20 skrótami 110272 → 0 B. Kontrola 20000 ramek ma identyczny digest `E8414C0CB7CF1402` we wszystkich sześciu procesach. To pomiar wybranych funkcji, bez HID/Win32, interfejsu i pomiaru FPS.
+- Kod i dokumentację zapisano w `35c3ea1` i wypchnięto na `perf/controller-polling-refactor`. Utworzono roboczy [PR #3](https://github.com/SENTII1337/consolemode/pull/3) do `release/1.7.5-beta.1`, aby przegląd obejmował tylko tę refaktoryzację. Przed wysłaniem pełne 2164 testy Release przeszły ponownie (`artifacts/perf-polling/pre-push-tests.log`).
+- Etap implementacji i lokalnej weryfikacji zakończony. Pozostają przegląd PR i przyszłe próby sprzętowe z checklisty. Nie instalować nowych modułów, nie podmieniać hostowej kopii i nie publikować kolejnego wydania w ramach tej refaktoryzacji.
+
 ## Opublikowano 1.7.5-beta.1 — 21.12.2026
 
 - **Zlecenie publikacji wykonane.** Publiczne wydanie [Console Mode 1.7.5-beta.1](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1), ID `491605863`, ma `prerelease=true`, `draft=false`. Tag wskazuje **`3ae9b64a556221b2f7775cbc5801560b0fd632c0`**. Gałąź wydania: `release/1.7.5-beta.1`; PR [#2](https://github.com/SENTII1337/consolemode/pull/2) pozostaje roboczy. Stabilny main i `/releases/latest` nadal odpowiadają 1.7.4.

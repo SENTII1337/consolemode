@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A seleção do controle e a entrada pelo controle reutilizam amostras preparadas sem alocações a cada consulta. As buscas repetidas de atalhos Steam reutilizam os dados analisados, inclusive quando não há entrada, e continuam verificando executáveis indisponíveis. (#3)
+
 ## [1.7.5-beta.1]
 
 - PS / Guide usa um toque para o Steam, dois para mostrar a janela do Console Mode e cinco segundos pressionado para sua sobreposição. No jogo, a sobreposição do Steam permanece com o Steam. O modo pode ser desativado nos ajustes do controle. (#2)

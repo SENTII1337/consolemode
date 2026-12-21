@@ -160,7 +160,7 @@ Tylko wybrane opcje wymagają zatwierdzenia uprawnień administratora. Instalato
 
 Po uruchomieniu w zasobniku Console Mode wczytuje ekran główny dopiero przy pierwszym otwarciu okna. Z menu sesji możesz korzystać bez wczytywania ekranu głównego.
 
-Aplikacja ponownie wykorzystuje bufory odczytu pada. Przy odświeżaniu ekranów odczytuje listę trybów raz na monitor i zapisuje tylko zmienione listy. Grafiki ekranu głównego wczytuje po otwarciu okna. Możliwość wybudzania PC padem sprawdza po wejściu w **System → Pad** oraz po włączeniu tej funkcji. [Opis pomiarów wydajności](docs/PERFORMANCE.md) obejmuje częstotliwość odczytów, alokacje pamięci i tryb oszczędzania zasobów.
+Aplikacja ponownie wykorzystuje bufory odczytu pada. Przy odświeżaniu ekranów odczytuje listę trybów raz na monitor i zapisuje tylko zmienione listy. Grafiki ekranu głównego wczytuje po otwarciu okna. Możliwość wybudzania PC padem sprawdza po wejściu w **System → Pad** oraz po włączeniu tej funkcji. [Opis pomiarów wydajności](docs/PERFORMANCE.md) obejmuje częstotliwość odczytów, alokacje pamięci i tryb oszczędzania zasobów. Po rozgrzaniu buforów wybór pada nie tworzy obiektów przy każdym odczycie. Kolejne wyszukiwania korzystają z przetworzonych danych skrótów Steam, a niedostępny plik gry jest nadal sprawdzany.
 
 Metodę pomiarów, wyniki i ograniczenia opisuje [raport wydajności po angielsku](docs/PERFORMANCE.md). Testy fizycznego TV, pada i przełączania HDMI są zebrane w [checkliście po portugalsku](docs/TESTING.md).
 

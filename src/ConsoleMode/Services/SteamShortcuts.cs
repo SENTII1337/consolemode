@@ -5,6 +5,27 @@ namespace ConsoleMode.Services;
 internal sealed record SteamShortcut(uint AppId, string Executable, string Arguments, string Directory);
 internal sealed record LauncherPointerProfile(string Executable, string Directory);
 
+internal sealed class SteamShortcutLookup
+{
+    private byte[]? _snapshot;
+    private uint _appId;
+    private SteamShortcut? _shortcut;
+    private bool _cached;
+
+    // Snapshots are immutable. Cache missing IDs too, but leave executable availability to Pointer.
+    internal SteamShortcut? Find(byte[]? snapshot, uint appId)
+    {
+        if (_cached && _appId == appId && ReferenceEquals(_snapshot, snapshot)) return _shortcut;
+        _cached = true; _appId = appId; _snapshot = snapshot;
+        return _shortcut = snapshot is null ? null : SteamShortcuts.Find(snapshot, appId);
+    }
+
+    internal void Reset()
+    {
+        _cached = false; _snapshot = null; _shortcut = null;
+    }
+}
+
 /// <summary>Galaxy can forward to an existing process before Steam records the game hand-off.</summary>
 internal sealed class SteamLauncherLease
 {

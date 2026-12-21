@@ -304,7 +304,7 @@ The previous PowerShell + WPF implementation (1.2 and earlier) lives on the [`le
 
 When Console Mode starts in the system tray, it loads the Home interface the first time you open the main window. You can use the session menu without loading Home.
 
-Controller input reuses its buffers. Display refreshes share mode enumeration and write the optional cache only when it changes. Background artwork loads when the main window is first shown; controller wake capability is checked when opening System → Controller, and after enabling it. These changes keep the existing input intervals and display recovery behavior.
+Controller input reuses its buffers. Display refreshes share mode enumeration and write the optional cache only when it changes. Background artwork loads when the main window is first shown; controller wake capability is checked when opening System → Controller, and after enabling it. These changes keep the existing input intervals and display recovery behavior. Controller selection uses warmed buffers without per-poll allocations. Repeated lookups reuse unchanged Steam shortcut data while still retrying unavailable game executables.
 
 ## Controllers, launchers and Windows sessions in source builds
 
