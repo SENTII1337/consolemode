@@ -12,7 +12,6 @@ public sealed partial class ConsoleEngine
     public AudioService Audio { get; } = new();
     private AudioWatch? _audioWatch;
     private CustomProcessWatch? _customWatch;
-    private bool _libraryProgram;
     public RtssService Rtss { get; } = new();
     internal PlayHistory History { get; } = new(Path.Combine(AppPaths.DataDir, "library-history.json"),
         ex => AppLog.Write($"evento=historico falha={ex.GetType().Name}"));
@@ -51,6 +50,7 @@ public sealed partial class ConsoleEngine
 
     private bool OnUi(Action action, bool cleanup = false)
     {
+        if (!WindowsSession.IsInteractive) return false;
         if (UiInvoker is not null) return UiInvoker(action, cleanup);
         action();
         return true;
@@ -71,6 +71,7 @@ public sealed partial class ConsoleEngine
     /// </param>
     public void Start(AppConfig config, Func<ScreenRect?, bool>? confirmScreen = null, CancellationToken token = default)
     {
+        if (!WindowsSession.Refresh()) throw new OperationCanceledException();
         if (State.IsActive) throw new InvalidOperationException(LocalizationService.Get("AlreadyConsoleActive"));
         _session.MoveTo(SessionPhase.Preparing);
         try
@@ -341,25 +342,18 @@ public sealed partial class ConsoleEngine
 
     public string Tick(CancellationToken token = default)
     {
+        if (!WindowsSession.IsInteractive) return "running";
         if (!State.IsActive) return "inactive";
         if (State.ShouldExit) return "exit";
+
+        RefreshSteamLauncherPointer();
 
         _placementChecked = false;
         var mode = State.FullscreenMode;
         if (mode == ConsoleMenuSession.Mode)
         {
             TickAudio();
-            var current = TickGameProfile(token);
-            if (LibraryBusy && Playback is { } launch)
-            {
-                var previous = launch.Phase;
-                var now = launch.Observe(current?.SteamAppId, Environment.TickCount64);
-                if (previous != now)
-                {
-                    AppLog.Write($"evento=biblioteca fase={now}");
-                    return "library";
-                }
-            }
+            TickGameProfile(token);
             return "running";
         }
         if (mode == "xboxMode")
@@ -447,7 +441,6 @@ public sealed partial class ConsoleEngine
 
     public int PollDelayMs()
     {
-        if (Playback?.Phase == GamePhase.Launching) return 1500;
         if (State.FullscreenMode is ConsoleMenuSession.Mode or "xboxMode") return 5000;
         if (State.FullscreenMode == CustomApp.Mode && State.CustomAppTimeoutLogged && !State.HasAppeared) return 5000;
         if (!State.HasAppeared) return 1500;
@@ -463,6 +456,8 @@ public sealed partial class ConsoleEngine
 
     private bool Restore(bool automatic)
     {
+        if (!WindowsSession.Refresh()) return false;
+        ResetLauncherPointer();
         _session.MoveTo(SessionPhase.Restoring);
         var finished = false;
         try
@@ -485,7 +480,7 @@ public sealed partial class ConsoleEngine
         State.RestoreInProgress = true;
         Recovery.BeginRestore();
         RestoreHadErrors = false;
-        var steps = new RestoreSteps(AppLog.Write);
+        var steps = new RestoreSteps(AppLog.Write, WindowsSession.Refresh);
         AppLog.Write("Stop-ConsoleMode: iniciando restauração");
         try
         {
@@ -557,7 +552,6 @@ public sealed partial class ConsoleEngine
             State.RestoreInProgress = false;
             State.IsActive = false;
             State.NativeMenuSession = false;
-            Playback = null;
             State.ShouldExit = false;
             State.Tv = null;
             State.SteamMoved = false;
@@ -724,7 +718,7 @@ public sealed partial class ConsoleEngine
     private bool RecoverInterruptedSession(bool automatic)
     {
         if (State.IsActive || State.RestoreInProgress) return false;
-        var steps = new RestoreSteps(AppLog.Write);
+        var steps = new RestoreSteps(AppLog.Write, WindowsSession.Refresh);
         SessionJournal? journal = null;
         steps.Run("diário", () => journal = Recovery.Prepare(automatic));
         if (journal is null)
@@ -899,6 +893,11 @@ public sealed partial class ConsoleEngine
         if (!running && !CustomApp.HasTimedOut(State.HasAppeared, State.LaunchTime, now) && FollowHandOff()) return false;
         if (running)
         {
+            if (_customWatch?.Current is { } ownedGame)
+            {
+                name = CustomApp.NormalizeProcessName(ownedGame.Image);
+                State.CustomAppWatchName = name;
+            }
             State.CustomAppGoneSince = null;
             if (!State.HasAppeared) AppLog.Write($"Loop: processo {name} apareceu");
             State.HasAppeared = true;
@@ -982,7 +981,6 @@ public sealed partial class ConsoleEngine
     {
         _customWatch?.Dispose();
         _customWatch = null;
-        _libraryProgram = false;
     }
 
     private void TickAudio()

@@ -12,18 +12,20 @@ English · [Português (Brasil)](README.pt-BR.md) · [Español](README.es-ES.md)
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+> Use your usual launcher to open games. Your profiles and play history are now in **System → When entering console mode**.
+
 ## Home and controller shortcuts
 
 On **Home**, select **Play now** to start with the usual display checks. The **…** button opens session settings. Test the TV connection separately under **System → TV**. Opening the app does not run that test. Select a shortcut card to edit the assignment shown.
 
 ## Get this fork
 
-**Fork release: [1.7.4](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.4).** Download the x64 package you prefer:
+**Fork release: [1.7.5](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5).** Download the x64 package you prefer:
 
-- **[Installer EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — installs for the current Windows user; settings stay in `%LOCALAPPDATA%\ConsoleMode`.
-- **[Portable EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — one EXE; bundled components extract locally on first start, and settings stay in `ConsoleMode_Data` beside the EXE.
-- **[Portable ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Extract the entire folder and run `ConsoleMode.exe`. Update this package manually.
-- [SHA-256 checksums](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
+- **[Installer EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Setup-x64.exe)** — installs for the current Windows user; settings stay in `%LOCALAPPDATA%\ConsoleMode`.
+- **[Portable EXE](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.exe)** — one EXE; bundled components extract locally on first start, and settings stay in `ConsoleMode_Data` beside the EXE.
+- **[Portable ZIP x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.zip)** — Extract the entire folder and run `ConsoleMode.exe`. Update this package manually.
+- [SHA-256 checksums](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/SHA256SUMS.txt)
 
 All three packages include the .NET and Windows App SDK runtime components. The built-in updater checks [this fork's releases](https://github.com/SENTII1337/consolemode/releases). The [source branch](https://github.com/SENTII1337/consolemode/tree/main) is also available.
 
@@ -49,8 +51,9 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 
 ## Playing with a controller
 
-- Open **Library** between **Home** and **Session**. Browse installed Steam games, add a local EXE or import a Steam or Playnite `.url`. Use **X / □** or **Ctrl+F** to search games and settings. Mark favorites with **☰ / Options**.
-- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu for windows and the gear on a library tile to edit a game profile.
+- Switch between **Home**, **Session** and **System** with **LB / RB** or **L1 / R1**. Launch a game from your chosen launcher. In **System**, press **X / □** or **Ctrl+F** to search settings.
+- Edit or delete saved profiles under **System → When entering console mode → Per-game profiles**. To enable or review local play history, open **System → When entering console mode → Play history**.
+- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu to switch windows.
 - Cancel preparation with **B / ○** or **Esc**. To restore the desktop, press **Ctrl+Alt+Shift+R** if available or choose **Restore setup** in the tray.
 
 [Controller guide and recovery](docs/GUIDE.md) covers optional local play history, power plans and experimental Samsung standby. All three are off by default.
@@ -108,11 +111,13 @@ Prefer the couch? With the app in the tray, hold your controller shortcut and it
 
 New profiles use the panel shortcut only during a session. After an update, an unassigned menu gets a one-time offer. Existing assignments are kept. Set or remove shortcuts in **System → Controller**. Conflicts are shown. **Select + X / Create + □** opens Task View by default.
 
+**PS / Guide button gestures.** Press once for Steam Big Picture on the desktop or Steam’s own overlay in a game. Press twice to show Console Mode. Hold for 5 seconds for the Console Mode overlay. Button combinations keep their configured actions. To assign the button a different Home action, first turn off **PS / Guide button gestures** in **System → Controller**.
+
 After upgrading, turn off **Session menu outside console mode** to limit the shortcut to sessions. If PS or Xbox Guide is assigned to Home, choose **Home button action → Start console session** to start a session from the desktop and leave the button free for Steam during play.
 
 | Controller shortcut | Does | Suggested |
 |---|---|---|
-| Hold your **open** shortcut | Enter console mode from the tray | **Home** (Xbox / PS) |
+| Hold your **open** shortcut | Enter console mode from the tray | **Home** (Xbox / PS) with gestures turned off |
 | Hold your **menu** shortcut | Quick panel, volume and return to the game | **Select + Y** (Create + △) |
 | Hold your **back to the PC** shortcut | Back to the PC | **Start + Select** (Options + Create) |
 
@@ -133,6 +138,15 @@ After upgrading, turn off **Session menu outside console mode** to limit the sho
 - Automation with `consolemode://start` / `stop` / `menu` links (Stream Deck, scripts) and a [local control API](docs/GUIDE.md#local-control-api)
 - English, Portuguese, Spanish, German, French, Russian and Polish
 
+## What's new in 1.7.5
+
+- **Home, Session and System** replace the previous four tabs. Search is above the settings categories. Removing the Library view keeps your game profiles and play history intact.
+- **PS / Guide** opens Steam with one press and the main Console Mode window with two. Hold for five seconds to open the Console Mode overlay. A single press in a game stays with Steam.
+- **Controller input** reuses buffers and Steam shortcut data. The on-screen keyboard now respects the cursor position and selection.
+- **Windows sessions** keep portable profiles separate. Controller shortcuts and mouse input pause when you lock Windows or switch accounts.
+
+[Full release notes](CHANGELOG.en-US.md#175)
+
 ## What's new in 1.7.4
 
 - **Quick settings** open faster. Console Mode loads the list of display modes or audio outputs when you select a row. Button hints follow the controller layout, and battery descriptions follow your language.
@@ -145,7 +159,7 @@ After upgrading, turn off **Session menu outside console mode** to limit the sho
 ## What's new in 1.7.3
 
 - Hold **Create + △** or **View/Select + Y** for one second to open a compact panel over the game. Existing profiles without a shortcut get a one-time offer.
-- Launch games from **Library**, search with **X / □** and save display, audio and FPS preferences for each game.
+- Save display, audio and FPS settings for the running game from the session menu. Manage profiles and local history in **System**.
 - Controller diagnostics distinguish native DualSense input from XInput. Wake settings show which devices Windows can configure.
 
 See the [full changelog](CHANGELOG.en-US.md#173).
@@ -201,4 +215,10 @@ See the [full changelog](CHANGELOG.en-US.md).
 
 When Console Mode starts in the system tray, it loads the Home interface the first time you open the main window. You can use the session menu without loading Home.
 
-Controller input reuses its buffers. Display refreshes enumerate supported modes once per monitor and only save changed lists. Home artwork loads when the window opens. Controller wake support is checked when you open **System → Controller** and after you enable it. [Performance checks](docs/PERFORMANCE.md) cover sampling, allocations and the optional low resource mode.
+Controller input reuses its buffers. Display refreshes enumerate supported modes once per monitor and only save changed lists. Home artwork loads when the window opens. Controller wake support is checked when you open **System → Controller** and after you enable it. [Performance checks](docs/PERFORMANCE.md) cover sampling, allocations and the optional low resource mode. Controller selection uses warmed buffers without per-poll allocations. Repeated lookups reuse unchanged Steam shortcut data while still retrying unavailable game executables.
+
+## Controllers and Windows sign-in
+
+In a Steam Big Picture session, Console Mode can turn on the controller mouse for supported GOG shortcuts and REDlauncher in the Steam editions of Cyberpunk 2077 and The Witcher 3. Testing of physical PS / Guide gestures and launcher focus is still in progress.
+
+The optional Windows sign-in component is separate from the downloads above. Password and PIN checks passed in a VM. Physical controller connections before sign-in still need testing. See the [guide](docs/GUIDE.md) and [component notes](tools/ConsoleMode.ControllerAccess/README.md).

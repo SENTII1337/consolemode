@@ -4,6 +4,41 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+## [1.7.5]
+
+- Os perfis e o histórico ficam em Sistema → Ao entrar no modo console. A aba Biblioteca foi removida. (#4)
+- As três abas são Início, Sessão e Sistema. Os dados salvos foram preservados. Abra os jogos pelo iniciador escolhido. As antigas opções de página inicial agora levam ao Início. Ao fechar uma caixa de diálogo, o foco volta ao ajuste que você abriu. (#4)
+- A busca fica acima das categorias. O teclado na tela substitui o texto selecionado e apaga o caractere anterior ao cursor, inclusive acentos combinados e emojis. O rodapé de Sistema e o seletor do executável do Playnite têm rótulos mais claros. (#4)
+- A leitura do controle reutiliza os buffers. Buscas repetidas de atalhos do Steam reaproveitam os dados sem alterações e continuam verificando executáveis indisponíveis. (#3)
+- Pressione PS / Guide uma vez para abrir o Steam Big Picture na área de trabalho ou a sobreposição do Steam no jogo. Pressione duas vezes para mostrar o Console Mode ou segure por cinco segundos para abrir a sobreposição dele. Você pode desativar os gestos nos ajustes do controle. (#2)
+- Importe atalhos de jogos com argumentos e pastas de trabalho. Em sessões Steam Big Picture, o mouse pelo controle pode ser ativado para atalhos GOG compatíveis e para o REDlauncher de Cyberpunk 2077 e The Witcher 3. Desative a opção se o Steam Input já controlar o cursor. Ainda faltam testes dos gestos com controles físicos e do foco do iniciador. (#2)
+- Bloquear o Windows ou trocar de usuário pausa os atalhos e o mouse pelo controle. Os perfis portáteis são separados por usuário do Windows e preservam os arquivos de recuperação de vídeo, a recuperação do cursor e o pareamento do Android TV. (#2)
+- O componente opcional de entrada no Windows é um experimento separado em máquina virtual. Os pacotes desta versão não o instalam. (#2)
+
+## [1.7.5-beta.1]
+
+- PS / Guide usa um toque para o Steam, dois para mostrar a janela do Console Mode e cinco segundos pressionado para sua sobreposição. No jogo, a sobreposição do Steam permanece com o Steam. O modo pode ser desativado nos ajustes do controle. (#2)
+
+- As sessões Steam Big Picture podem ativar o mouse pelo controle nos atalhos GOG compatíveis e no REDlauncher das edições Steam instaladas de Cyberpunk 2077 e The Witcher 3. A instalação padrão do REDlauncher por usuário é reconhecida; Steam e jogos mantêm seus controles. Uma opção permite desativar a função quando o Steam Input já fornece o mouse. (#2)
+- Um componente opcional de acessibilidade permite usar a seleção nativa de contas e o teclado do Windows, com movimento contínuo pelo direcional. Senha e desbloqueio com PIN passaram por testes em VM isolada; os transportes nativos do controle antes da entrada continuam em teste. O instalador principal não instala esse componente. (#2)
+
+- A migração do perfil portátil preserva as cópias de HDR, VRR, modo de foco e teste de vídeo, o marcador de recuperação do cursor e o pareamento do Android TV. O auxiliar do RTSS acompanha a pasta de dados alternativa escolhida. (#2)
+- O acompanhamento do GOG e o mouse automático do iniciador usam a mesma pasta de trabalho normalizada da execução do jogo, inclusive com caminhos relativos. (#2)
+- Fechar uma janela também encerra a consulta de sessão quando não foi possível registrar os avisos do Windows. (#2)
+- A seleção do controle para o mouse usa a zona morta radial do cursor e a zona morta de cada eixo de rolagem. Movimentos diagonais leves respondem e o desvio do analógico direito não assume o controle antes da hora. (#2)
+- As sessões Windows separam processos, comandos locais e dados portáteis por usuário. Bloquear ou trocar de conta pausa os atalhos e o mouse pelo controle. (#2)
+- O cursor usa um único controle por gesto e informa quando o Windows recusa a entrada. O retorno do menu exige soltar os botões. (#2)
+- Atalhos de jogos podem ser importados com argumentos e pasta de trabalho. O mouse automático fica limitado ao iniciador escolhido e o acompanhamento do GOG identifica a imagem do jogo sem encerrar o Galaxy. (#2)
+
+- A busca de ajustes agora aparece acima das categorias na aba Sistema. (#2)
+
+### Testes e limitações
+
+- 2.153 testes passaram em Debug e Release no Windows; a compilação WinUI x64 terminou sem avisos ou erros.
+- Os novos gestos físicos PS / Guide e o cursor automático REDlauncher ainda precisam de testes em hardware. Um fluxo de jogo Steam bem-sucedido não comprova que o cursor veio do Console Mode em vez do Steam Input.
+- Senha e desbloqueio com PIN passaram em VM isolada com transporte de controle LAB. USB/Bluetooth nativos antes da entrada, Xbox, troca de contas e remoção ainda estão em teste. O componente de entrada está apenas no código e não faz parte destes pacotes.
+- Esta é uma prévia. Instalações estáveis só a recebem com versões de teste ativadas; a atualização do ZIP portátil é manual.
+
 ## [1.7.4]
 
 - Os ajustes rápidos abrem mais depressa. As dicas do controle e a descrição da bateria acompanham o tipo de controle e o idioma. (#1)

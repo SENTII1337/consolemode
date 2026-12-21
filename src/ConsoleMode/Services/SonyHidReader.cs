@@ -54,6 +54,18 @@ public static class SonyHidReader
         lock (Gate) sample.AddHid(Buttons);
     }
 
+    internal static void AddMouseSamples(List<ControllerPointerSample> samples)
+    {
+        lock (Gate)
+        {
+            foreach (var (source, stick) in Sticks)
+                samples.Add(new ControllerPointerSample(source,
+                    ControllerMouseMath.FromHidByte(stick.LeftX, false), ControllerMouseMath.FromHidByte(stick.LeftY, true),
+                    ControllerMouseMath.FromHidByte(stick.RightX, false), ControllerMouseMath.FromHidByte(stick.RightY, true),
+                    Buttons.TryGetValue(source, out var held) && (held & 0x1000) != 0));
+        }
+    }
+
     /// <summary>Mouse sample under one lock, without copying the per-device collections.</summary>
     public static (double LeftX, double LeftY, double RightX, double RightY, bool A) ReadMouseSample()
     {

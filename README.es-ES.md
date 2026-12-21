@@ -12,6 +12,8 @@ Convierte tu PC con Windows en una **consola** con un clic: enfoca la TV, apaga 
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+> Abre los juegos con tu lanzador habitual. Encontrarás los perfiles y el historial de partidas en **Sistema → Al entrar en modo consola**.
+
 ## Inicio y atajos del mando
 
 En **Inicio**, **Jugar ahora** inicia la sesión con las comprobaciones de pantalla habituales. **…** abre los ajustes de la sesión. La prueba de conexión del televisor en **Sistema → TV** solo se ejecuta cuando la solicitas. Elige una tarjeta para editar el atajo que muestra.
@@ -20,10 +22,10 @@ En **Inicio**, **Jugar ahora** inicia la sesión con las comprobaciones de panta
 
 Descarga este fork con integración Samsung Tizen:
 
-- **[Instalador EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — guarda la configuración en `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — extrae sus componentes localmente en el primer inicio y guarda la configuración en `ConsoleMode_Data` junto al EXE.
-- **[ZIP portátil x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Extrae todo el archivo y ejecuta `ConsoleMode.exe`. Este paquete se actualiza manualmente.
-- [Sumas de comprobación SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
+- **[Instalador EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Setup-x64.exe)** — guarda la configuración en `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.exe)** — extrae sus componentes localmente en el primer inicio y guarda la configuración en `ConsoleMode_Data` junto al EXE.
+- **[ZIP portátil x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.zip)** — Extrae todo el archivo y ejecuta `ConsoleMode.exe`. Este paquete se actualiza manualmente.
+- [Sumas de comprobación SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/SHA256SUMS.txt)
 
 Los tres paquetes incluyen los runtimes de .NET y Windows App SDK. El actualizador consulta las [releases de este fork](https://github.com/SENTII1337/consolemode/releases). También están disponibles el [código fuente](https://github.com/SENTII1337/consolemode/tree/main) y la [guía de compilación en Windows](docs/GUIDE.md#build-from-source-windows) (en inglés).
 
@@ -41,8 +43,9 @@ La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamen
 
 ## Jugar con mando
 
-- Abre **Biblioteca** entre **Inicio** y **Sesión**. Explora los juegos instalados de Steam, añade un EXE local o importa un acceso directo `.url` de Steam o Playnite. Pulsa **X / □** o **Ctrl+F** para buscar juegos y ajustes. Marca favoritos con **☰ / Options**.
-- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. Las ventanas están en el menú completo. Usa el engranaje de la ficha de la biblioteca para editar el perfil del juego.
+- Cambia entre **Inicio**, **Sesión** y **Sistema** con **LB / RB** o **L1 / R1**. Inicia el juego desde el lanzador elegido. En **Sistema**, pulsa **X / □** o **Ctrl+F** para buscar ajustes.
+- Edita o elimina los perfiles guardados en **Sistema → Al entrar en modo consola → Perfiles por juego**. Para activar o consultar el historial local, abre **Sistema → Al entrar en modo consola → Historial de juego**.
+- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. El menú completo permite cambiar de ventana.
 - Los ajustes rápidos comprueban si hay modos de pantalla y salidas de audio disponibles. Abre cada opción para ver la lista actual. Si desconectas la TV o los auriculares, revisa el dispositivo seleccionado antes de confirmar.
 - Las indicaciones de los botones se adaptan al cambiar entre Xbox y PlayStation. La descripción de la batería sigue el idioma que elijas.
 - Pulsa **Guardar** para confirmar un límite de FPS personalizado. **Sin límite** en el perfil del juego suspende el límite de RTSS hasta que cierres el juego.
@@ -73,11 +76,13 @@ La compatibilidad depende de las funciones locales que ofrezcan el modelo y su f
 
 En perfiles nuevos el atajo del panel solo funciona durante la sesión. Tras actualizar, si el menú no tiene atajo, se ofrece la combinación una vez. Se conservan las asignaciones existentes. Cambia o elimina atajos en **Sistema → Mando**. La aplicación avisa de conflictos. **Select + X / Create + □** abre por defecto la Vista de tareas.
 
+**Gestos del botón PS / Guide.** Una pulsación abre Steam Big Picture en el escritorio o mantiene la superposición de Steam en el juego. Dos pulsaciones muestran Console Mode. Mantén 5 segundos para su superposición. Las combinaciones conservan sus acciones. Para asignar otra acción al botón de inicio, desactiva primero **Gestos del botón PS / Guide** en **Sistema → Mando**.
+
 Tras actualizar, desactiva **Menú de la sesión fuera del modo consola** para usar el atajo solo en la sesión. Si has asignado PS o Xbox Guide a Home, selecciona **Acción del botón Home → Iniciar sesión de consola** para iniciar la sesión desde el escritorio y dejar el botón libre para Steam durante la partida.
 
 | Atajo del mando | Qué hace | Sugerido |
 |---|---|---|
-| Mantén tu atajo para **abrir** | Entra en el modo consola desde la bandeja | **Home** (Xbox / PS) |
+| Mantén tu atajo para **abrir** | Entra en el modo consola desde la bandeja | **Home** (Xbox / PS) con los gestos desactivados |
 | Mantén tu atajo del **menú** | Panel rápido, volumen y vuelta al juego | **Select + Y** (Create + △) |
 | Mantén tu atajo para **volver al PC** | Volver al PC | **Start + Select** (Options + Create) |
 
@@ -144,4 +149,10 @@ Las novedades de cada versión están en el [CHANGELOG.en-US.md](CHANGELOG.en-US
 
 Si Console Mode se inicia en la bandeja del sistema, carga la pantalla de inicio la primera vez que abres la ventana principal. Puedes usar el menú de sesión sin cargar la pantalla de inicio.
 
-La lectura del mando reutiliza sus búferes. La actualización de pantallas comparte la enumeración de modos y solo escribe la caché opcional cuando cambia. El fondo se carga al mostrar la ventana principal; la capacidad de despertar con el mando se consulta al abrir Sistema → Mando y después de activarla. Se mantienen los intervalos de lectura y la recuperación de pantallas.
+La lectura del mando reutiliza sus búferes. La actualización de pantallas comparte la enumeración de modos y solo escribe la caché opcional cuando cambia. El fondo se carga al mostrar la ventana principal; la capacidad de despertar con el mando se consulta al abrir Sistema → Mando y después de activarla. Se mantienen los intervalos de lectura y la recuperación de pantallas. La selección del mando usa búferes preparados sin asignaciones por consulta. Las búsquedas repetidas reutilizan los datos Steam sin cambios y siguen comprobando ejecutables no disponibles.
+
+## Mandos e inicio de sesión en Windows
+
+En una sesión de Steam Big Picture, Console Mode puede activar el ratón con mando para los accesos directos de GOG compatibles y el REDlauncher de las ediciones de Steam de Cyberpunk 2077 y The Witcher 3. Quedan pendientes las pruebas de los gestos PS / Guide con mandos físicos y del foco del lanzador.
+
+El componente opcional de inicio de sesión en Windows se ofrece por separado. La contraseña y el PIN se probaron en una máquina virtual. Falta comprobar la conexión de mandos físicos antes de iniciar sesión. Consulta la [guía](docs/GUIDE.es-ES.md) y las [notas del componente](tools/ConsoleMode.ControllerAccess/README.md).

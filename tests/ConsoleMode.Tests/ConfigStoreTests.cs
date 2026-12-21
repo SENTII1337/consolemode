@@ -306,4 +306,20 @@ public sealed class ConfigStoreTests : IDisposable
         File.WriteAllText(PathName, "broken");
         Assert.Equal(0, Open().Read(2).Settings.MenuShortcut);
     }
+
+    [Fact]
+    public void Null_launch_recipe_fields_are_normalized_before_display_and_save()
+    {
+        File.WriteAllText(PathName, """
+            {"version":2,"customAppWorkingDirectory":null,"customApps":[
+              {"id":"1","path":"game.exe","name":null,"workingDirectory":null,"arguments":null}
+            ]}
+            """);
+        var config = Open().Read(2).Settings;
+        var game = Assert.Single(config.CustomApps);
+        Assert.Equal("", config.CustomAppWorkingDirectory);
+        Assert.Equal("", game.Name);
+        Assert.Equal("", game.WorkingDirectory);
+        Assert.Equal("", game.Arguments);
+    }
 }

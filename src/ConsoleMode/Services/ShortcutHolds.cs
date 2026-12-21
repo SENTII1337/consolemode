@@ -51,11 +51,11 @@ internal sealed class ShortcutHolds
         }
     }
 
-    public void BeginSample(Func<uint, ushort?> readSlot)
+    public void BeginSample(Func<uint, ushort?> readSlot, bool readUnbound = false)
     {
         (_previous, _devices) = (_devices, _previous);
         _devices.Clear();
-        if (!Enabled) return;
+        if (!Enabled && !readUnbound) return;
         for (uint i = 0; i < Slots.Length; i++)
             if (readSlot(i) is { } buttons) Add(Slots[i], buttons);
     }
@@ -63,6 +63,12 @@ internal sealed class ShortcutHolds
     public void AddHid(Dictionary<string, ushort> devices)
     {
         foreach (var (path, buttons) in devices) Add(path, buttons);
+    }
+
+    internal void CopyGuideSamples(List<GuideButtonSample> destination)
+    {
+        destination.Clear();
+        foreach (var sample in _devices) destination.Add(new(sample.Device, sample.Buttons));
     }
 
     // A reconnected pad may report a held Guide button or an entire chord.

@@ -11,7 +11,7 @@ internal interface IWatchedProcess : IDisposable
 /// <summary>One instance per custom launch. A healthy process needs no name or tree scans.
 /// A named process may appear late. Tree searches are only for automatic hand-offs.</summary>
 internal sealed class CustomProcessWatch(long started, Func<string, int[]> find, Func<int, IWatchedProcess?> open,
-    Func<List<(int Pid, int ParentPid, string Name)>> snapshot, string? launchImage = null) : IDisposable
+    Func<List<(int Pid, int ParentPid, string Name)>> snapshot, string? launchImage = null, IReadOnlyList<string>? gameImages = null) : IDisposable
 {
     private static readonly int[] ScanAfterMs = [0, 2_000, 6_000, 15_000, 30_000, 60_000];
     private long? _firstMiss;
@@ -22,12 +22,11 @@ internal sealed class CustomProcessWatch(long started, Func<string, int[]> find,
     private GameKey? _profile;
     internal IWatchedProcess? Current { get; private set; }
 
-    internal GameKey? Profile(bool explicitlyNamed, bool fromLibrary = false)
+    internal GameKey? Profile(bool explicitlyNamed)
     {
         if (Current is not { IsRunning: true } process) return null;
-        // A direct library launch authorizes its own verified image, never a helper
-        // or a child with the same filename. Explicit watch rules stay unchanged.
-        if (!explicitlyNamed && !(fromLibrary && string.Equals(process.Image, launchImage, StringComparison.OrdinalIgnoreCase)))
+        // A launcher or a child alone cannot identify the game.
+        if (!explicitlyNamed && gameImages?.Contains(process.Image, StringComparer.OrdinalIgnoreCase) != true)
             return null;
         return _profile ??= GameKey.Program(process.Image);
     }
@@ -36,6 +35,7 @@ internal sealed class CustomProcessWatch(long started, Func<string, int[]> find,
     {
         if (Current?.IsRunning == true) return true;
         ReleaseCurrent();
+        if (gameImages is { Count: > 0 }) return ObserveGameImages();
         var ids = find(name);
         if (ids.Length == 0) return false;
         int? id = preferred is { } pid && ids.Contains(pid) ? pid : ids.Length == 1 ? ids[0] : null;
@@ -57,6 +57,33 @@ internal sealed class CustomProcessWatch(long started, Func<string, int[]> find,
         Current = candidate;
         _image = candidate.Image;
         return true;
+    }
+
+    private bool ObserveGameImages()
+    {
+        var seen = new HashSet<int>();
+        var candidates = new List<IWatchedProcess>();
+        try
+        {
+            foreach (var image in gameImages!)
+                foreach (var id in find(CustomApp.NormalizeProcessName(image)))
+                {
+                    if (!seen.Add(id)) continue;
+                    var candidate = open(id);
+                    if (candidate is null) continue;
+                    if (candidate.Id != id || !candidate.IsRunning || candidate.Created <= 0
+                        || !gameImages.Contains(candidate.Image, StringComparer.OrdinalIgnoreCase)
+                        || _image is not null && !string.Equals(_image, candidate.Image, StringComparison.OrdinalIgnoreCase))
+                    { candidate.Dispose(); continue; }
+                    candidates.Add(candidate);
+                }
+            if (candidates.Count != 1) return candidates.Count > 0;
+            Current = candidates[0];
+            _image = Current.Image;
+            candidates.Clear();
+            return true;
+        }
+        finally { foreach (var candidate in candidates) candidate.Dispose(); }
     }
 
     internal string? Follow(int parentId, string originalName, long now)

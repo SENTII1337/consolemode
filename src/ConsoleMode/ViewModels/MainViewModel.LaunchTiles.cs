@@ -146,7 +146,7 @@ public partial class MainViewModel
                     if (!_logoJobs.IsCurrent(request)) return;
                     _customDetails[group.Key] = details;
                     foreach (var tile in group)
-                        if (CustomApp.IsEntryMode(tile.Option.Value)) tile.UpdateName(details.Name);
+                        if (CustomApp.EntryId(tile.Option.Value) is { } id && _customApps.FirstOrDefault(a => a.Id == id) is { } app) tile.UpdateName(CustomAppTitle(app));
                     if (string.Equals(CustomApp.CleanPath(CustomAppPath), group.Key, StringComparison.OrdinalIgnoreCase))
                     {
                         OnPropertyChanged(nameof(CustomAppName));

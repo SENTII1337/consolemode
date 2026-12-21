@@ -1,31 +1,21 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ConsoleMode.Models;
 using ConsoleMode.Native;
 using ConsoleMode.Views;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using ConsoleMode.Services;
 
 namespace ConsoleMode.ViewModels;
 
-/// <summary>A saved per-game profile, as the settings list shows it.</summary>
-public sealed record GameProfileItem(string Name, string Summary, string DeleteText)
-{
-    internal GameKey Key { get; init; } = GameKey.None;
-    internal string Value => Key.PickerValue;
-}
-
-// Per-game profiles (issue #69): saved from the session menu while a game runs (its
-// current resolution, HDR, FPS limit and audio), listed and deleted in the settings.
+// A settings edit changes future launches. It never replaces a running game's undo data.
 public partial class MainViewModel
 {
     private List<GameProfile> _gameProfiles = [];
-
-    public ObservableCollection<GameProfileItem> GameProfileItems { get; } = [];
+    private readonly List<PickerItem> _profileRows = [];
 
     [ObservableProperty] private string _gameProfilesCountText = "";
-    [ObservableProperty] private bool _hasGameProfiles;
 
     /// <summary>The session menu row: the running game and whether it has a profile.</summary>
     [ObservableProperty] private string _sessionProfileText = "";
@@ -41,29 +31,23 @@ public partial class MainViewModel
 
     private void RefreshGameProfileTexts()
     {
-        GameProfileItems.Clear();
-        var duplicateNames = _gameProfiles.GroupBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Where(group => group.Skip(1).Any()).Select(group => group.Key).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
-        foreach (var profile in _gameProfiles)
+        _profileRows.Clear();
+        var choices = GameProfiles.SettingsChoices(_gameProfiles,
+            id => LocalizationService.Get("SteamGameId", id), LocalizationService.Get("GameProfileRow"));
+        foreach (var choice in choices)
         {
-            var key = GameKey.From(profile);
-            if (key == GameKey.None) continue;
-            var summary = GameProfileSummary(profile);
-            var label = duplicateNames.Contains(profile.Name)
-                ? LocalizationService.Get("GameProfileWithSettings", profile.Name, summary) : profile.Name;
-            GameProfileItems.Add(new GameProfileItem(label, summary,
-                LocalizationService.Get("GameProfileDelete")) { Key = key });
+            var label = LocalizationService.Get("GameProfileWithSettings", choice.DisplayName, GameProfileSummary(choice.Saved));
+            _profileRows.Add(new PickerItem(label, choice.Key.PickerValue, false) { ProfileChoice = choice });
         }
-        HasGameProfiles = GameProfileItems.Count > 0;
-        GameProfilesCountText = HasGameProfiles
-            ? LocalizationService.Get("GameProfilesCount", GameProfileItems.Count)
+        GameProfilesCountText = _profileRows.Count > 0
+            ? LocalizationService.Get("GameProfilesCount", _profileRows.Count)
             : LocalizationService.Get("GameProfilesEmpty");
         RefreshSessionProfileText();
     }
 
     private static string GameProfileSummary(GameProfile profile) => GameProfiles.Summary(profile,
         LocalizationService.Get("GameProfileHdrOn"), LocalizationService.Get("GameProfileHdrOff"),
-        LocalizationService.Get("FpsNoLimit"), LocalizationService.Get("GameProfileNothing"), LocalizationService.Get("CustomAppArgumentsCard"));
+        LocalizationService.Get("FpsNoLimit"), LocalizationService.Get("GameProfileNothing"));
 
     private void ClearSessionGame()
     {
@@ -111,55 +95,97 @@ public partial class MainViewModel
             : LocalizationService.Get(GameProfiles.Find(_gameProfiles, _sessionGameId) is null ? "GameProfileNone" : "GameProfileActive", _sessionGameName);
     }
 
-    private async Task EditLibraryProfileAsync(LibraryTile tile)
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task OpenGameProfilesAsync() => RunGameSettingsAsync(ShowGameProfilesAsync);
+
+    private async Task ShowGameProfilesAsync()
     {
-        if (!CurrentTile(tile) || !tile.CanEdit || !CanLaunchLibraryGame || ActiveDialog is not null
-            || IsSetupWizardOpen || App.MainWindowInstance?.Content?.XamlRoot is not { } root) return;
-        var game = tile.Game;
-        var id = GameKey.Steam(game.AppId);
-        var directImage = true;
-        if (game.CustomId is { } appId)
+        if (!CanOpenPicker("profiles")) return;
+        if (_profileRows.Count == 0)
         {
-            var app = _customApps.FirstOrDefault(entry => entry.Id == appId);
-            if (app is null || LibraryGame.Custom(app, game.Name)?.Key != game.Key) return;
-            id = GameKey.Program(CustomApp.CleanPath(app.Path));
-            var watch = CustomApp.NormalizeProcessName(app.WatchProcess);
-            directImage = watch.Length == 0 || watch.Equals(Path.GetFileNameWithoutExtension(app.Path),
-                StringComparison.OrdinalIgnoreCase);
+            if (App.MainWindowInstance?.Content?.XamlRoot is not { } root) return;
+            await ShowDialogAsync(new ContentDialog
+            {
+                XamlRoot = root,
+                RequestedTheme = ElementTheme.Dark,
+                Title = LocalizationService.Get("GameProfilesEmpty"),
+                Content = LocalizationService.Get("GameProfilesDescription"),
+                CloseButtonText = LocalizationService.Get("Back")
+            });
+            return;
         }
-        if (id == GameKey.None) return;
+        _pickerKey = "profiles";
+        PickerTitle = LocalizationService.Get("GameProfilesPickerTitle");
+        PickerOptions.Clear();
+        foreach (var row in _profileRows) PickerOptions.Add(row);
+        IsPickerOpen = true;
+    }
+
+    private async Task EditGameProfileAsync(PickerItem item)
+    {
+        if (item.ProfileChoice is not { } choice || App.MainWindowInstance?.Content?.XamlRoot is not { } root) return;
+        var (id, saved, displayName) = choice;
         var displayId = RequestedMenuDisplayId;
-        var oldProfiles = _gameProfiles;
+        var profiles = _gameProfiles;
+        bool Current() => GameSettingsAvailable && displayId == RequestedMenuDisplayId && profiles == _gameProfiles
+            && _profileRows.Any(row => ReferenceEquals(row, item)) && ReferenceEquals(saved, GameProfiles.Find(profiles, id));
+        if (!Current()) return;
         try
         {
             var (modes, current, hdr, outputs) = await Task.Run(() =>
             {
-                var options = GameDisplayMode.ReadOptions(displayId, Engine.Monitors.CurrentLayout,
-                    DxgiDisplayModes.Supported, out var actual);
-                var monitor = actual is not null ? GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId) : null;
-                var available = monitor is { IsActive: true } && Engine.Video.ReadHdrSetting(monitor.Name, monitor.DevicePath).HasValue;
+                SavedDisplayMode[] options = [];
+                LayoutEntry? actual = null;
+                var available = false;
+                try
+                {
+                    options = GameDisplayMode.ReadOptions(displayId, Engine.Monitors.CurrentLayout,
+                        DxgiDisplayModes.Supported, out actual);
+                    var monitor = actual is not null ? GameScreenReadiness.Unique(Engine.Monitors.CurrentLayout(), displayId) : null;
+                    available = monitor is { IsActive: true } && Engine.Video.ReadHdrSetting(monitor.Name, monitor.DevicePath).HasValue;
+                }
+                catch (Exception ex)
+                {
+                    // A disappearing display must not block editing the other settings or deleting a profile.
+                    AppLog.Write($"Perfil por jogo: tela indisponível ({ex.GetType().Name})");
+                }
                 return (options, actual, available, Engine.Audio.GetDevices(forceRefresh: true));
             });
-            if (!CurrentTile(tile) || !CanLaunchLibraryGame || displayId != RequestedMenuDisplayId
-                || ActiveDialog is not null || _gameProfiles != oldProfiles) return;
+            if (!Current()) return;
             var inherited = !IsConsoleActive && FocusRow?.SelectedMode is { Width: > 0, Height: > 0 } selected
                 ? (selected.Width, selected.Height) : (current?.Width ?? 0, current?.Height ?? 0);
-            var saved = GameProfiles.Find(oldProfiles, id);
-            var caps = FpsLimits.Profile(Engine.Rtss.IsReady, ReadFpsLimit(), saved?.FpsLimit);
-            var editor = new GameProfileDialog(id, game.Name, saved, modes,
-                inherited, hdr, caps, outputs, directImage) { XamlRoot = root };
-            if (await ShowDialogAsync(editor) != ContentDialogResult.Primary) return;
-            var profile = editor.Profile();
+            var caps = FpsLimits.Profile(Engine.Rtss.IsReady, ReadFpsLimit(), saved.FpsLimit);
+            var editor = new GameProfileDialog(choice, modes, inherited, hdr, caps, outputs) { XamlRoot = root };
+            var answer = await ShowDialogAsync(editor);
+            if (answer == ContentDialogResult.None || !Current()) return;
+            var profile = answer == ContentDialogResult.Primary ? editor.Profile() : null;
+            if (profile is null)
+            {
+                var confirm = new ContentDialog
+                {
+                    XamlRoot = root,
+                    RequestedTheme = ElementTheme.Dark,
+                    Title = LocalizationService.Get("GameProfileDelete"),
+                    Content = LocalizationService.Get("GameProfileDeleteConfirm", displayName),
+                    PrimaryButtonText = LocalizationService.Get("GameProfileDelete"),
+                    CloseButtonText = LocalizationService.Get("Cancel"),
+                    DefaultButton = ContentDialogButton.Close
+                };
+                if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary || !Current()) return;
+            }
+            var handled = false;
             await _operations.RunAsync(() =>
             {
-                if (_gameProfiles != oldProfiles || !CanLaunchLibraryGame || displayId != RequestedMenuDisplayId)
-                    SetStatus(LocalizationService.Get("SessionProfileChanged"), InfoBarSeverity.Warning);
-                else if (SaveGameProfiles(profile is null ? GameProfiles.Remove(oldProfiles, id)
-                    : GameProfiles.Upsert(oldProfiles, profile)))
-                    SetStatus(LocalizationService.Get(profile is null ? "ProfileResetDone" : "ProfileSaved", game.Name),
+                if (!Current()) return Task.CompletedTask;
+                handled = true;
+                var updated = profile is null ? GameProfiles.Remove(profiles, id) : GameProfiles.Upsert(profiles, profile);
+                if (SaveGameProfiles(updated))
+                    SetStatus(LocalizationService.Get(profile is null ? "ProfileResetDone" : "ProfileSaved", displayName),
                         InfoBarSeverity.Success);
                 return Task.CompletedTask;
             });
+            if (!handled && GameSettingsAvailable)
+                SetStatus(LocalizationService.Get("SessionProfileChanged"), InfoBarSeverity.Warning);
         }
         catch (Exception ex)
         {
@@ -177,7 +203,6 @@ public partial class MainViewModel
         if (saved.Hdr.HasValue) yield return (Default("HdrCard"), "hdr", false);
         if (saved.FpsLimit.HasValue) yield return (Default("FpsCard"), "fps", false);
         if (saved.AudioDeviceId is not null) yield return (Default("AudioOutputCard"), "audio", false);
-        if (saved.LaunchArguments is not null) yield return (Default("CustomAppArgumentsCard"), "args", false);
         yield return (LocalizationService.Get("GameProfileRemove", _sessionGameName), "remove", false);
     }
 
@@ -185,7 +210,7 @@ public partial class MainViewModel
     private async Task PickSessionProfileAsync(string action, GameKey id, string name)
     {
         var menu = _sessionMenu;
-        if (id == GameKey.None || action is not ("save" or "remove" or "mode" or "hdr" or "audio" or "fps" or "args")) return;
+        if (id == GameKey.None || action is not ("save" or "remove" or "mode" or "hdr" or "audio" or "fps")) return;
         var tracked = Engine.State.RunningGame;
         if (action != "save")
         {
@@ -255,11 +280,4 @@ public partial class MainViewModel
         if (SaveGameProfiles(GameProfiles.Remove(_gameProfiles, id)))
             AppLog.Write("Perfil por jogo: perfil apagado");
     }
-
-    [RelayCommand]
-    private Task RemoveGameProfileAsync(GameProfileItem? item) => _operations.RunAsync(() =>
-    {
-        if (item is not null && GameProfileItems.Any(row => ReferenceEquals(row, item))) DeleteProfile(item.Key);
-        return Task.CompletedTask;
-    });
 }

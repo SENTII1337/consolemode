@@ -10,6 +10,8 @@ En **Inicio**, **Jugar ahora** inicia la sesión con las comprobaciones de panta
 
 En perfiles nuevos el atajo del panel solo funciona durante la sesión. Tras actualizar, si el menú no tiene atajo, se ofrece la combinación una vez. Se conservan las asignaciones existentes. Cambia o elimina atajos en **Sistema → Mando**. La aplicación avisa de conflictos. **Select + X / Create + □** abre por defecto la Vista de tareas.
 
+**Gestos del botón PS / Guide.** Una pulsación abre Steam Big Picture en el escritorio o mantiene la superposición de Steam en el juego. Dos pulsaciones muestran Console Mode. Mantén 5 segundos para su superposición. Las combinaciones conservan sus acciones.
+
 Tras actualizar, desactiva **Menú de la sesión fuera del modo consola** para usar el atajo solo en la sesión. Si has asignado PS o Xbox Guide a Home, selecciona **Acción del botón Home → Iniciar sesión de consola** para iniciar la sesión desde el escritorio y dejar el botón libre para Steam durante la partida.
 
 Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ventana de Console Mode o intenta iniciar la sesión otra vez desde la bandeja o con el mando. La aplicación vuelve a consultar la lista vacía y conserva el televisor elegido. También puedes actualizar la lista completa en los ajustes.
@@ -18,31 +20,30 @@ Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ve
 
 - Los ajustes rápidos comprueban si hay modos de pantalla y salidas de audio disponibles. Abre cada opción para ver la lista actual. Si desconectas la TV o los auriculares, revisa el dispositivo seleccionado antes de confirmar.
 - Durante la sesión, el menú comprueba RTSS en segundo plano. El contador de FPS funciona sin `rtss-cli`. Para fijar un límite se necesita una copia verificada de esta herramienta.
-- Para usar una pulsación corta, asigna solo el botón **PS / Xbox Guide** a Inicio. Las demás combinaciones requieren mantener pulsados los botones. Aunque cambies el atajo, puedes desactivar la pulsación corta para restablecer el botón de la Game Bar.
+- Para asignar otra acción al botón de inicio, desactiva primero **Gestos del botón PS / Guide** en **Sistema → Mando**. Para usar una pulsación corta, asigna solo el botón **PS / Xbox Guide** a Inicio. Las demás combinaciones requieren mantener pulsados los botones. Aunque cambies el atajo, puedes desactivar la pulsación corta para restablecer el botón de la Game Bar.
 - Si quitas **Jugar aquí**, elige una pantalla de juego antes de empezar. Al actualizar la lista se conservan las funciones de las demás pantallas. Si falta la unidad de Playnite portátil, vuelve a conectarla y actualiza los ajustes o elige otro lanzador.
 - En el menú de Console Mode a pantalla completa puedes editar los atajos y cambiar el idioma. Vuelve al escritorio antes de reasignar las pantallas o probar la TV.
 - Samsung y Android TV guardan direcciones de Wake-on-LAN distintas. Si ya usas Android TV, deja sin marcar el control de Samsung en el asistente para conservar tu configuración.
 
-## De la biblioteca a la partida
+## Abrir juegos y buscar ajustes
 
-Elige **Inicio**, **Biblioteca** o **Solo favoritos** en **Sistema → Aplicación → Página de inicio**. La configuración inicial y la recuperación tienen prioridad. El inicio directo, la bandeja y los atajos conservan su función.
+Console Mode se abre en **Inicio**. El lanzador predeterminado y los atajos mantienen sus funciones. Al elegir un resultado en **Buscar en ajustes**, el foco pasa al ajuste sin cambiar su valor.
 
-Para acceder a los juegos desde la bandeja, elige **Abrir menú de Console Mode** en **Acción del botón Home** y usa el atajo Home. El atajo **Menú de la sesión** abre la superposición. Allí los botones superiores alternan entre los ajustes rápidos y el menú completo.
+Para abrir la ventana principal desde la bandeja, elige **Abrir menú de Console Mode** en **Acción del botón Home** y usa el atajo Home. El atajo **Menú de la sesión** abre la superposición. Allí los botones superiores alternan entre los ajustes rápidos y el menú completo.
 
-1. Abre **Biblioteca** con un botón superior del mando. Se leen los manifiestos locales de Steam y se muestran seis juegos por página. Se conservan hasta 12 carátulas en memoria. Actualiza la lista si mueves o desinstalas juegos. Puedes jugar sin carátula.
-2. Usa **Añadir juego (.exe, .url)** para añadir un programa de confianza o un acceso directo de Steam o [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). Se extrae el identificador, se ignora el icono y se rechazan comandos adicionales. Tras enviar la solicitud a Playnite, el estado del juego se desconoce.
-3. Pulsa **X / □** o **Ctrl+F** para buscar con el teclado en pantalla. En **Sistema** el resultado lleva al ajuste. Usa la estrella o **☰ / Options** para marcar favoritos. Ordena por nombre, actividad reciente o favoritos.
-4. Elige un juego con **A / ✕** y confirma la imagen si se solicita. Steam puede tardar en confirmar el inicio. Si el lanzador deja de responder, vuelve desde el menú de sesión o la bandeja.
+Cambia entre **Inicio**, **Sesión** y **Sistema** con **LB / RB** o **L1 / R1**. Inicia el juego desde el lanzador elegido. En **Sistema**, pulsa **X / □** o **Ctrl+F** para buscar ajustes.
+
+En **Sistema**, pulsa **Y / △** para volver a **Inicio**. En **Ejecutable de Playnite**, selecciona `Playnite.FullscreenApp.exe`. Usa **Borrar la ruta personalizada de Playnite** para restaurar la detección automática.
 
 ### Perfiles e historial local
 
-En el engranaje de una ficha de Steam o de un programa local, configura resolución, frecuencia, HDR, salida de audio y límite de RTSS según estén disponibles. **Usar el valor de la sesión** conserva el valor de la sesión para ese campo. **Restablecer** borra el borrador. Guarda para aplicar los cambios en futuros inicios. Si el lanzador abre otro proceso, puede que solo admita argumentos. Los argumentos sustituyen a los habituales al iniciar desde la biblioteca. Se guardan en texto sin cifrar, así que evita contraseñas y claves. [El juego de Steam debe admitirlos](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+Con el juego en marcha, selecciona **Perfil del juego** en el menú de la sesión y guarda los ajustes actuales. Abre **Sistema → Al entrar en modo consola → Perfiles por juego** y elige el perfil para editar la resolución, la frecuencia de actualización, el HDR, la salida de audio y el límite de FPS. Con **Usar el valor de la sesión** puedes restablecer un campo. Pulsa **Guardar** para el próximo inicio o confirma la eliminación del perfil para volver a los ajustes de la sesión.
 
-El registro está desactivado por defecto. Actívalo y guarda en **Biblioteca → Historial de juego**. El PC guarda hasta 100 sesiones terminadas. Solo se cuentan intervalos confirmados. Las medias de CPU y GPU del sistema aparecen cuando la superposición de RTSS aporta muestras. Al desactivarlo se conservan los datos. Borra una entrada o todas sin afectar al historial de Steam.
+El registro está desactivado por defecto. Actívalo y guarda en **Sistema → Al entrar en modo consola → Historial de juego**. El PC guarda hasta 100 sesiones terminadas. Solo se cuentan intervalos confirmados. Las medias de CPU y GPU del sistema aparecen cuando la superposición de RTSS aporta muestras. Al desactivarlo se conservan los datos. Borra una entrada o todas sin afectar al historial de Steam.
 
 ### Ajustes rápidos y recuperación
 
-- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. Las ventanas están en el menú completo. Usa el engranaje de la ficha de la biblioteca para editar el perfil del juego.
+- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. El menú completo permite cambiar de ventana.
 - En la prueba del mando, pulsa un botón para identificar el dispositivo activo y comprueba los conflictos entre atajos. La batería y la conexión pueden ser desconocidas. Tras reconectar, suelta los botones antes de usar un atajo.
 - En **Sistema → Extras opcionales**, **Plan de energía de la sesión** usa temporalmente un plan existente. Esta función experimental está desactivada por defecto. La restauración respeta cambios manuales posteriores del plan o del límite en RTSS.
 - Cancela la preparación con **B / ○** o **Esc**. Usa **Ctrl+Alt+Mayús+R** en caso de emergencia. Si el atajo está ocupado, elige **Restaurar pantallas** en la bandeja. Reconecta las pantallas y vuelve a intentarlo. En **Sistema → Acceso directo, ayuda y datos**, selecciona **Guardar diagnóstico en un archivo de texto**. El informe local incluye hasta 50 líneas de registro y oculta credenciales reconocidas y nombres de perfil en las rutas. Revísalo antes de compartirlo.
@@ -125,7 +126,7 @@ Cambiar la pantalla principal puede hacer que Windows reordene los iconos del es
 
 **Despertar el PC con el mando** consulta los dispositivos que ofrece Windows al abrir los ajustes del mando. Elige uno y acepta la solicitud de Windows. La aplicación vuelve a leer el estado. Prueba la suspensión y consulta `powercfg /lastwake`. Un resultado vacío no es concluyente. Esta función es independiente de Wake-on-LAN del televisor, la hibernación y el encendido del PC.
 
-Los **perfiles por juego** dan a cada juego de Steam su propia resolución, HDR, límite de FPS y salida de audio. Con el juego en marcha, abre el menú de la sesión y elige **Perfil del juego → Guardar los ajustes actuales para…**: se guarda lo que usa la pantalla de juego en ese momento. La próxima vez que ese juego se abra durante una sesión, Console Mode aplica el perfil y, cuando el juego se cierra, la pantalla vuelve a estar como antes. El juego se detecta a través de Steam, tanto si se abre desde Big Picture como desde Playnite o la aplicación Xbox. Los perfiles guardados aparecen en Sistema → Al entrar en modo consola → **Perfiles por juego**, donde puedes borrarlos.
+Los **perfiles por juego** dan a cada juego de Steam su propia resolución, HDR, límite de FPS y salida de audio. Con el juego en marcha, abre el menú de la sesión y elige **Perfil del juego → Guardar los ajustes actuales para…**: se guarda lo que usa la pantalla de juego en ese momento. La próxima vez que ese juego se abra durante una sesión, Console Mode aplica el perfil y, cuando el juego se cierra, la pantalla vuelve a estar como antes. El juego se detecta a través de Steam, tanto si se abre desde Big Picture como desde Playnite o la aplicación Xbox. Los perfiles guardados aparecen en Sistema → Al entrar en modo consola → **Perfiles por juego**, donde puedes editarlos o confirmar su eliminación.
 
 Para un juego fuera de Steam, añade el `.exe` o el lanzador como **Aplicación personalizada**. Por ejemplo, añade Epic Games Launcher e indica en **Proceso que vigilar** el nombre del ejecutable del juego, como `Juego.exe`. Abre esa ficha, inicia el juego y guarda el perfil desde el menú de sesión. Windows debe poder identificar un único proceso y acceder a él. El perfil sigue la ruta completa del ejecutable. Los juegos que lo comparten usan el mismo perfil. Si cambias el juego de carpeta, vuelve a guardar el perfil. Un juego detectado por Steam tiene prioridad. Cerrar el juego te devuelve al menú nativo o al PC aunque el lanzador siga abierto.
 
@@ -135,7 +136,7 @@ El perfil solo restaura las opciones que incluye y cuyo valor original estaba di
 
 Tras la configuración inicial, `consolemode://menu` abre la vista previa en el escritorio aunque la aplicación esté cerrada. La configuración inicial y los avisos de recuperación tienen prioridad. El menú de sesión también está disponible en la bandeja del sistema. Si durante la carga se pide iniciar y detener, prevalece detener.
 
-Los enlaces `consolemode://` se lanzan sin esperar respuesta. Las herramientas que necesitan una respuesta (un agente de control remoto que funciona como servicio de Windows, un plugin de Stream Deck que muestra si el modo consola está activo) pueden usar la canalización con nombre (named pipe) `\\.\pipe\ConsoleMode.Control` mientras la aplicación está abierta: envía una línea JSON y recibe otra.
+Los enlaces `consolemode://` se lanzan sin esperar respuesta. Las herramientas que necesitan una respuesta (un agente de control remoto que funciona como servicio de Windows, un plugin de Stream Deck que muestra si el modo consola está activo) pueden usar la canalización con nombre (named pipe) `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` mientras la aplicación está abierta: envía una línea JSON y recibe otra.
 
 ```
 → {"cmd":"status"}          // or "start", "stop", "show"
@@ -279,4 +280,20 @@ Las versiones estables solo ofrecen betas y versiones candidatas si activas las 
 
 Si Console Mode se inicia en la bandeja del sistema, carga la pantalla de inicio la primera vez que abres la ventana principal. Puedes usar el menú de sesión sin cargar la pantalla de inicio.
 
-La lectura del mando reutiliza sus búferes. La actualización de pantallas comparte la enumeración de modos y solo escribe la caché opcional cuando cambia. El fondo se carga al mostrar la ventana principal; la capacidad de despertar con el mando se consulta al abrir Sistema → Mando y después de activarla. Se mantienen los intervalos de lectura y la recuperación de pantallas.
+La lectura del mando reutiliza sus búferes. La actualización de pantallas comparte la enumeración de modos y solo escribe la caché opcional cuando cambia. El fondo se carga al mostrar la ventana principal; la capacidad de despertar con el mando se consulta al abrir Sistema → Mando y después de activarla. Se mantienen los intervalos de lectura y la recuperación de pantallas. La selección del mando usa búferes preparados sin asignaciones por consulta. Las búsquedas repetidas reutilizan los datos Steam sin cambios y siguen comprobando ejecutables no disponibles.
+
+## Mandos, lanzadores y sesiones de Windows
+
+En Sistema, importa un acceso directo de juego existente (.lnk). Se guardan el EXE, los argumentos y la carpeta de trabajo. Un acceso de Galaxy conserva su comando original. Comprueba la nube y los mods de cada juego. No se añaden automáticamente argumentos para omitir el lanzador.
+
+El interruptor del ratón con mando actúa solo en el lanzador elegido, REDlauncher en la carpeta del juego o la instalación estándar de CDPR del usuario. La entrada se pausa cuando el juego u otra ventana recibe el foco. El menú de sesión conserva el ratón manual.
+
+Durante una sesión de consola con Steam Big Picture, el ratón automático también admite las ediciones Steam instaladas de Cyberpunk 2077 y The Witcher 3 y accesos GOG/Galaxy compatibles añadidos a Steam. La opción está en Sistema → Mando. Solo se consulta la cuenta Steam activa y el juego en ejecución. Desactívala si Steam Input ya controla el ratón.
+
+Un único mando Xbox o PlayStation controla el cursor. Suelta los botones y las palancas después de abrir el menú o reconectar el mando.
+
+La canalización local se llama `ConsoleMode.Control.<SID>.<SessionId>`. Usa el SID del usuario Windows deseado y el identificador de sesión de la aplicación. Los servicios deben indicar esa sesión explícitamente. Las órdenes que cambian el estado devuelven `session_inactive` cuando la sesión está bloqueada o desconectada. La versión portable guarda datos en `ConsoleMode_Data/users/<SID>`. Los originales se conservan y la migración solo importa archivos del usuario Windows actual.
+
+El [componente opcional de inicio con mando](../tools/ConsoleMode.ControllerAccess/README.md) superó las pruebas de contraseña y desbloqueo con PIN en una VM Windows aislada. La palanca y la cruceta mantenida mueven el cursor, A / ✕ hace clic, Menu / Options abre el teclado de Windows y B / ○ vuelve. La aplicación principal no lo instala. El USB/Bluetooth nativo antes del inicio y otros equipos requieren las [pruebas manuales](TESTING.md).
+
+Si la carpeta portable no permite proteger el acceso, Console Mode usa una carpeta por copia en `%LOCALAPPDATA%/ConsoleModePortable`. La aplicación muestra la carpeta de datos real. Los originales compartidos no se eliminan.

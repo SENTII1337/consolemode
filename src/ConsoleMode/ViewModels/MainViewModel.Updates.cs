@@ -112,7 +112,7 @@ public partial class MainViewModel
     partial void OnHideDesktopIconsChanged(bool value) => SaveQuietly();
     partial void OnParkPointerChanged(bool value) => SaveQuietly();
 
-    public bool CanToggleShortPress => ControllerHomeAction.CanToggleShortPress(
+    public bool CanToggleShortPress => !GuideButtonGestures && ControllerHomeAction.CanToggleShortPress(
         GetShortcut(ShortcutSlot.Home), HomeButtonShortPress);
 
     private void ToggleHomeShortPress()
@@ -137,7 +137,8 @@ public partial class MainViewModel
     /// <summary>Steam's desktop client also grabs the Guide button; only the user can change that.</summary>
     private void RefreshHomeButtonHint()
     {
-        HomeButtonHint = GetShortcut(ShortcutSlot.Home) != ControllerShortcuts.Guide
+        HomeButtonHint = GuideButtonGestures ? LocalizationService.Get("GuideButtonGesturesHelp")
+            : GetShortcut(ShortcutSlot.Home) != ControllerShortcuts.Guide
             ? LocalizationService.Get("HomeButtonGuideRequired")
             : HomeButtonShortPress && GameBarService.IsSteamRunning()
             ? LocalizationService.Get("HomeButtonSteamHint")

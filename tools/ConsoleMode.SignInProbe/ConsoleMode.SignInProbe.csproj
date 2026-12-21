@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>desktop.manifest</ApplicationManifest>
+    <ApplicationManifest Condition="'$(SecureDesktopProbe)' == 'true'">secure.manifest</ApplicationManifest>
+    <OutputType Condition="'$(SecureDesktopProbe)' == 'true'">WinExe</OutputType>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/ConsoleMode/Services/ControllerMapping.cs" Link="ControllerMapping.cs"/>
+    <Compile Include="../../src/ConsoleMode/Services/ControllerMouseMath.cs" Link="ControllerMouseMath.cs"/>
+    <Compile Include="../../src/ConsoleMode/Services/ControllerPointerOwner.cs" Link="ControllerPointerOwner.cs"/>
+    <Compile Include="../../src/ConsoleMode/Native/HidDevices.cs" Link="HidDevices.cs"/>
+    <Compile Include="../../src/ConsoleMode/Native/HidInventory.cs" Link="HidInventory.cs"/>
+    <Compile Include="../../src/ConsoleMode/Native/HidButtonState.cs" Link="HidButtonState.cs"/>
+  </ItemGroup>
+</Project>

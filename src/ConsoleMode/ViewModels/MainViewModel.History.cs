@@ -9,17 +9,39 @@ namespace ConsoleMode.ViewModels;
 
 public partial class MainViewModel
 {
-    [RelayCommand]
-    private async Task OpenHistoryAsync()
+    public bool HistoryEnabled => _loadedConfig.Library.HistoryEnabled;
+    public string PlayHistoryHelp => LocalizationService.Get("PlayHistoryDescription", PlayHistory.Limit);
+
+    private async Task SaveHistorySettingAsync(bool recording)
+    {
+        if (recording == HistoryEnabled) return;
+        var handled = false;
+        await _operations.RunAsync(async () =>
+        {
+            if (!GameSettingsAvailable) return;
+            handled = true;
+            var config = BuildConfig();
+            config.Library = GameLibrary.Normalize(_loadedConfig.Library);
+            config.Library.HistoryEnabled = recording;
+            if (!TrySave(config)) return;
+            OnPropertyChanged(nameof(HistoryEnabled));
+            if (IsConsoleActive) await Task.Run(() => Engine.History.Configure(recording));
+        });
+        if (!handled && GameSettingsAvailable)
+            SetStatus(LocalizationService.Get("PlayHistoryFailure"), InfoBarSeverity.Error);
+    }
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task OpenHistoryAsync() => RunGameSettingsAsync(ShowHistoryAsync);
+
+    private async Task ShowHistoryAsync()
     {
         if (App.MainWindowInstance?.Content?.XamlRoot is not { } root) return;
-        bool Available() => IsLibraryTab && ActiveDialog is null && !IsSetupWizardOpen && !IsLoading
-            && !IsStarting && !IsRestoring && !IsUpdating;
-        var recording = _loadedConfig.Library.HistoryEnabled;
+        var recording = HistoryEnabled;
         var page = 0;
         try
         {
-            while (Available())
+            while (GameSettingsAvailable)
             {
                 PlayRecord[] entries = [];
                 var unavailable = Engine.History.WriteFailed;
@@ -29,21 +51,15 @@ public partial class MainViewModel
                     unavailable = true;
                     AppLog.Write($"evento=historico leitura={ex.GetType().Name}");
                 }
-                if (!Available()) return;
+                if (!GameSettingsAvailable) return;
                 var dialog = new PlayHistoryDialog(recording, entries, unavailable, page) { XamlRoot = root };
                 var answer = await ShowDialogAsync(dialog);
-                if (!Available()) return;
+                if (!GameSettingsAvailable) return;
                 recording = dialog.Recording;
                 page = dialog.Page;
                 if (answer == ContentDialogResult.Primary)
                 {
-                    var preferences = GameLibrary.Normalize(_loadedConfig.Library);
-                    preferences.HistoryEnabled = recording;
-                    if (SaveLibrary(preferences))
-                    {
-                        if (IsConsoleActive) await _operations.RunAsync(() => Task.Run(() => Engine.History.Configure(recording)));
-                        await RefreshLibraryAsync();
-                    }
+                    await SaveHistorySettingAsync(recording);
                     return;
                 }
                 var entry = dialog.Deletion;
@@ -62,12 +78,12 @@ public partial class MainViewModel
                     DefaultButton = ContentDialogButton.Close
                 };
                 if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary) continue;
+                if (!GameSettingsAvailable) return;
                 await Task.Run(() =>
                 {
                     if (entry is null) Engine.History.Clear();
                     else Engine.History.Delete(entry);
                 });
-                await RefreshLibraryAsync();
             }
         }
         catch (Exception ex)

@@ -1,5 +1,49 @@
 # Console Mode — plan prac nad forkiem Samsung
 
+## 21.12.2026 — stabilne 1.7.5
+
+- [x] Przygotować [wydanie 1.7.5](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5) ze zmianami sesji, obsługi padów, wydajności i nawigacji z PR #2–#4. Zachować dane wcześniejszych profili.
+- [x] Sprawdzić wybór wersji stabilnej zamiast bety z tą samą wersją liczbową oraz instalator, przenośny EXE i ZIP. Pozostałe próby sprzętowe opisuje [lista testów](docs/TESTING.md).
+
+## 21.12.2026 — nawigacja i ustawienia gier
+
+Zmiany z [PR #4](https://github.com/SENTII1337/consolemode/pull/4) do gałęzi refaktoryzacji.
+
+- [x] Pozostawić Start, Sesję i System. Wycofać kartę Biblioteka, kafelki gier i wybór strony początkowej. Zachować zapisane dane i uruchamianie gier przez launchery.
+- [x] Udostępnić historię oraz edycję i usuwanie profili w System → Przy wchodzeniu w tryb konsoli. Uwzględnić oba ustawienia w wyszukiwaniu.
+- [x] Poprawić zastępowanie zaznaczenia i cofanie tekstu w klawiaturze ekranowej wyszukiwarki. Sprawdzić tłumaczenia i zachowanie w izolowanej kopii WinUI.
+- [ ] Przy następnych próbach ręcznych sprawdzić fokus pada po zamknięciu okien oraz układ na TV przy różnych skalach. Lista w [docs/TESTING.md](docs/TESTING.md).
+
+## Refaktoryzacja po 1.7.5-beta.1
+
+- [x] Usunąć alokacje z wyboru pada i próbkowania logowania oraz powtarzane parsowanie niezmienionego VDF. Pomiary wybranych funkcji, regresje i ograniczenia są w [PERFORMANCE.md](docs/PERFORMANCE.md).
+- [ ] Odebrać zmiany na sprzęcie przy kolejnym zleceniu prób ręcznych. Dotychczasowe próby zakończono na życzenie użytkownika.
+
+## 21.12.2026 — pre-release 1.7.5-beta.1
+
+- [x] Opublikować nowe poprawki jako pre-release: [wydanie](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5-beta.1), instalator x64, portable EXE/ZIP i SHA256SUMS.
+- [x] Zweryfikować cztery pobrane załączniki, wersję, commit, zasoby i wybór kanału beta przez aktualizator. Stan końcowy i otwarte próby są w HANDOFF.md.
+
+## Sesje Windows i uruchamianie gier padem
+
+- [x] Dodać uzgodniony podział PS / Guide: raz Steam (jego nakładka w grze), dwa razy główne okno Console Mode, przytrzymanie 5 s nakładka Console Mode. Nie wznawiać zakończonych prób ręcznych bez nowego zlecenia.
+
+- [x] Uzgodnić plan etapów logowania, sesji oraz współpracy ze Steam i GOG.
+- [x] Dodać izolację procesów i poleceń sesji oraz wybór jednego pada sterującego kursorem.
+- [x] Dodać import skrótów gier i identyfikację procesów GOG bez zmiany polecenia startu.
+- [x] Przeprowadzić odbiór automatyczny i przegląd etapów sesji oraz launcherów. Po dodatkowych poprawkach migracji i folderów roboczych przeszło po 2088 testów Debug i Release oraz kompilacja WinUI Release x64 bez ostrzeżeń.
+- [x] Sprawdzić odczyt DualSense przez USB i Bluetooth oraz rzeczywisty kursor, kliknięcia i przewijanie przez Bluetooth.
+- [x] Zintegrować politykę automatycznego kursora GOG/REDlauncher ze Steam Big Picture: skróty GOG/Galaxy aktywnego konta oraz zainstalowane wersje Steam Cyberpunka 2077 i Wiedźmina 3, w tym wspólna instalacja REDlaunchera użytkownika.
+- [ ] Odebrać rzeczywisty cykl Steam Big Picture → REDlauncher → gra i powrót oraz osobny cykl GOG/Galaxy.
+- [ ] Przeprowadzić rzeczywiste próby dwóch kont Windows, padów Xbox, dwóch padów naraz oraz gier.
+- [x] Sprawdzić podpisany moduł dostępności na pulpicie logowania w VM: użytkownik potwierdził hasło, blokadę/odblokowanie PIN-em, dopasowanie klawiatury i płynny krzyżak. Mostek LAB nie potwierdza natywnego USB/Bluetooth przed logowaniem.
+- [ ] Zweryfikować natywne transporty pada przed logowaniem w osobnym środowisku testowym oraz drugie konto, rozłączanie i usunięcie modułu. Instalacja hosta pozostaje poza zgodą użytkownika.
+- Szczegółowy stan prac i wyniki są w [HANDOFF.md](HANDOFF.md).
+
+## Po wydaniu 1.7.4
+
+- [x] Przenieść wyszukiwanie nad kategorie ustawień i zachować powrót do wybranej kategorii.
+
 ## 20.12.2026 — wydanie 1.7.4
 
 - [x] Uwzględnić poprawki z audytu ustawień i dodać testy regresji dla menu i aktualizatora.
@@ -70,6 +114,8 @@ pozostaje 1.7.3. Testy wykonano na lokalnej kompilacji przed wydaniem.
   odczyt po UAC oraz rzeczywiste wybudzenie komputera.
 
 ## 16.12.2026 — audyt i plan sesji sterowanych padem
+
+> Zapis historyczny. Od 21.12.2026 widok gier i import skrótów z Biblioteki są wycofane. Aktualny zakres opisano na początku tego pliku.
 
 Punkt odniesienia to czysty lokalny fork SENTII1337/consolemode, commit
 `84a2f3f`, gałąź robocza `feat/controller-library-and-safe-sessions`.

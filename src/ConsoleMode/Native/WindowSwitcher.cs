@@ -67,7 +67,7 @@ public static class WindowSwitcher
     /// <summary>Brings a window to the front (restoring it if minimized), without leaving it topmost.</summary>
     public static bool Activate(nint hwnd)
     {
-        if (hwnd == 0 || !IsWindow(hwnd)) return false;
+        if (!WindowsSession.Refresh() || hwnd == 0 || !IsWindow(hwnd)) return false;
         if (IsIconic(hwnd)) ShowWindow(hwnd, SwRestore);
         var ourThread = GetCurrentThreadId();
         var current = GetForegroundWindow();
@@ -86,7 +86,7 @@ public static class WindowSwitcher
 
     /// <summary>Asks the window to close (the same as its X button: it may still ask to save).</summary>
     public static bool RequestClose(SwitchWindow saved) =>
-        saved.Matches(Read(saved.Handle), closing: true) && PostMessage(saved.Handle, WmClose, 0, 0);
+        WindowsSession.Refresh() && saved.Matches(Read(saved.Handle), closing: true) && PostMessage(saved.Handle, WmClose, 0, 0);
 
 
     private delegate bool EnumProc(nint hwnd, nint lParam);

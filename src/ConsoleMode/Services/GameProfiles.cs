@@ -5,6 +5,8 @@ namespace ConsoleMode.Services;
 
 public enum GameChange { None, Started, Ended, Switched }
 
+internal sealed record SavedProfileChoice(GameKey Key, GameProfile Saved, string DisplayName);
+
 [Flags]
 internal enum ProfileFields { None = 0, Mode = 1, Hdr = 2, Fps = 4, Audio = 8 }
 
@@ -65,6 +67,30 @@ public static partial class GameProfiles
     internal static GameProfile? Find(IEnumerable<GameProfile>? profiles, GameKey game) =>
         game == GameKey.None ? null : profiles?.FirstOrDefault(p => GameKey.From(p) == game);
 
+    // Use the same first matching record as Find. Put a distinguishing label
+    // first so it survives truncation on a TV. Never display executable hashes.
+    internal static SavedProfileChoice[] SettingsChoices(IEnumerable<GameProfile> profiles,
+        Func<int, string> steamName, string unnamed)
+    {
+        if (profiles is ICollection<GameProfile> { Count: 0 }) return [];
+        var choices = profiles.Select(p => new SavedProfileChoice(GameKey.From(p), p, p.Name.Trim()))
+            .Where(item => item.Key != GameKey.None).DistinctBy(item => item.Key).ToArray();
+        var groups = choices.Select((choice, index) => (choice, index))
+            .GroupBy(item => item.choice.DisplayName, StringComparer.CurrentCultureIgnoreCase);
+        foreach (var group in groups)
+        {
+            if (group.Key.Length > 0 && !group.Skip(1).Any()) continue;
+            var ordinal = 0;
+            foreach (var (choice, index) in group.OrderBy(item => item.choice.Key.ExecutableId, StringComparer.Ordinal))
+            {
+                var prefix = choice.Key.IsProgram ? $"#{++ordinal}" : steamName(choice.Key.SteamAppId);
+                var title = choice.DisplayName.Length > 0 ? choice.DisplayName : choice.Key.IsProgram ? unnamed : "";
+                choices[index] = choice with { DisplayName = title.Length > 0 ? $"{prefix} · {title}" : prefix };
+            }
+        }
+        return choices;
+    }
+
     /// <summary>The list with this game's profile added or replaced, sorted by name.</summary>
     public static List<GameProfile> Upsert(IEnumerable<GameProfile>? profiles, GameProfile profile)
     {
@@ -120,7 +146,7 @@ public static partial class GameProfiles
     }
 
     /// <summary>"3840 × 2160 @ 120 Hz · HDR on · 60 FPS · LG TV": only what the profile changes.</summary>
-    public static string Summary(GameProfile profile, string hdrOn, string hdrOff, string noLimit, string nothing, string? arguments = null)
+    public static string Summary(GameProfile profile, string hdrOn, string hdrOff, string noLimit, string nothing)
     {
         var parts = new List<string>();
         if (profile.Mode is { Width: > 0, Height: > 0 } mode)
@@ -129,7 +155,6 @@ public static partial class GameProfiles
         if (profile.Hdr is { } hdr) parts.Add(hdr ? hdrOn : hdrOff);
         if (profile.FpsLimit is { } fps) parts.Add(fps > 0 ? $"{fps} FPS" : noLimit);
         if (!string.IsNullOrWhiteSpace(profile.AudioDeviceName)) parts.Add(profile.AudioDeviceName!);
-        if (arguments is not null && !string.IsNullOrWhiteSpace(profile.LaunchArguments)) parts.Add(arguments);
         return parts.Count == 0 ? nothing : string.Join("  ·  ", parts);
     }
 

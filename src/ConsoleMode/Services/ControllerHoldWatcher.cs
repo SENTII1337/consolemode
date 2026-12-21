@@ -12,11 +12,15 @@ public sealed class ControllerHoldWatcher : IDisposable
     private static bool _unavailable;
     private readonly DispatcherQueueTimer _timer;
     private readonly ShortcutHolds _holds = new();
+    private readonly GuideButtonGesture _guide = new();
+    private readonly List<GuideButtonSample> _guideSamples = new(8);
+    private bool _guideEnabled;
     private bool _readingHome;
     private bool _running;
     private bool _disposed;
 
     public event Action<ShortcutSlot>? Held;
+    public event Action<GuideButtonAction>? GuideGesture;
 
     public ControllerHoldWatcher(DispatcherQueue dispatcher)
     {
@@ -29,6 +33,15 @@ public sealed class ControllerHoldWatcher : IDisposable
     {
         ConsoleMode.Native.HidDevices.Inventory.Invalidate();
         _holds.Reset();
+        _guide.Reset();
+    }
+
+    public void ConfigureGuideGestures(bool enabled)
+    {
+        if (_guideEnabled == enabled) return;
+        _guideEnabled = enabled;
+        _guide.Reset();
+        _timer.Interval = TimeSpan.FromMilliseconds(enabled ? 20 : 100);
     }
 
     public void Configure(ShortcutSlot slot, ushort mask, TimeSpan duration) =>
@@ -38,14 +51,16 @@ public sealed class ControllerHoldWatcher : IDisposable
     public void Refresh()
     {
         if (_disposed) return;
-        if (_readingHome != _holds.NeedsHomeReader)
+        var needsHome = _guideEnabled || _holds.NeedsHomeReader;
+        if (_readingHome != needsHome)
         {
-            _readingHome = _holds.NeedsHomeReader;
+            _readingHome = needsHome;
             if (_readingHome) HidHomeButtonReader.Acquire();
             else HidHomeButtonReader.Release();
         }
-        if (_running == _holds.Enabled) return;
-        _running = _holds.Enabled;
+        var enabled = _guideEnabled || _holds.Enabled;
+        if (_running == enabled) return;
+        _running = enabled;
         if (_running)
         {
             SonyHidReader.Acquire();
@@ -67,15 +82,23 @@ public sealed class ControllerHoldWatcher : IDisposable
         if (_readingHome) HidHomeButtonReader.Release();
         if (_running) SonyHidReader.Release();
         Held = null;
+        GuideGesture = null;
     }
 
     private void Poll(DispatcherQueueTimer sender, object args)
     {
         if (_disposed || !_running) return;
-        _holds.BeginSample(ReadButtonsWithGuide);
+        if (!ConsoleMode.Native.WindowsSession.IsInteractive) { _holds.Reset(); _guide.Reset(); return; }
+        _holds.BeginSample(ReadButtonsWithGuide, _guideEnabled);
         SonyHidReader.AddShortcutStates(_holds);
         if (_readingHome) HidHomeButtonReader.AddShortcutStates(_holds);
         var now = Environment.TickCount64;
+        if (_guideEnabled)
+        {
+            _holds.CopyGuideSamples(_guideSamples);
+            var action = _guide.Update(_guideSamples, now);
+            if (action != GuideButtonAction.None) GuideGesture?.Invoke(action);
+        }
         foreach (var slot in ControllerShortcuts.Slots)
             if (_holds.Fired(slot, now)) Held?.Invoke(slot);
     }

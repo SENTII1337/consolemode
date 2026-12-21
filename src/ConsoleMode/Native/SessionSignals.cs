@@ -1,10 +1,12 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using ConsoleMode.Services;
 
 namespace ConsoleMode.Native;
 
 /// <summary>Listen for device and power changes. Register the hotkey only during a session or recovery.
 /// No keyboard polling. A conflicting shortcut remains with its original owner.</summary>
+[SupportedOSPlatform("windows")]
 internal sealed class SessionSignals : IDisposable
 {
     private const int RestoreId = 0x434d;
@@ -15,6 +17,8 @@ internal sealed class SessionSignals : IDisposable
     private readonly Action _displayChanged;
     private readonly Action<bool> _devicesChanged;
     private bool _attached;
+    private bool _sessionNotifications;
+    private System.Threading.Timer? _sessionFallback;
 
     internal bool ShortcutRegistered { get; private set; }
 
@@ -26,6 +30,13 @@ internal sealed class SessionSignals : IDisposable
         _devicesChanged = devicesChanged;
         _callback = ProcessMessage;
         _attached = SetWindowSubclass(window, _callback, RestoreId, 0);
+        _sessionNotifications = _attached && WTSRegisterSessionNotification(window, 0);
+        if (!_sessionNotifications)
+        {
+            AppLog.Write("Sessão: avisos de bloqueio indisponíveis");
+            _sessionFallback = new System.Threading.Timer(_ => WindowsSession.Refresh(), null, 1000, 1000);
+        }
+        WindowsSession.Refresh();
     }
 
     internal void WatchRestore(bool enable)
@@ -46,15 +57,18 @@ internal sealed class SessionSignals : IDisposable
     {
         try
         {
-            if (ShortcutRegistered && message == HotKey && wParam == RestoreId)
+            if (_attached && message == 0x2B1 && (int)lParam == WindowsSession.Id)
+                WindowsSession.Notify((uint)wParam); // WM_WTSSESSION_CHANGE
+            if (message == PowerBroadcast || message == 0x1C) WindowsSession.Refresh();
+            if (ShortcutRegistered && message == HotKey && wParam == RestoreId && WindowsSession.Refresh())
             {
                 _restore();
                 return 0;
             }
             var resume = message == PowerBroadcast && wParam is 7 or 18;
-            if (_attached && (resume || message == 0x219 && wParam is 7 or 0x8000 or 0x8004))
+            if (WindowsSession.IsInteractive && _attached && (resume || message == 0x219 && wParam is 7 or 0x8000 or 0x8004))
                 _devicesChanged(resume); // WM_DEVICECHANGE
-            if (_attached && (message == DisplayChange || resume)) _displayChanged();
+            if (WindowsSession.IsInteractive && _attached && (message == DisplayChange || resume)) _displayChanged();
         }
         catch (Exception ex) { AppLog.Write($"Sessão: falha ao receber evento ({ex.GetType().Name})"); }
         return DefSubclassProc(hwnd, message, wParam, lParam);
@@ -62,12 +76,18 @@ internal sealed class SessionSignals : IDisposable
 
     public void Dispose()
     {
+        _sessionFallback?.Dispose();
+        _sessionFallback = null;
         if (!_attached) return;
         _attached = false;
+        if (_sessionNotifications) WTSUnRegisterSessionNotification(_window);
         if (ShortcutRegistered) UnregisterHotKey(_window, RestoreId);
         ShortcutRegistered = false;
         RemoveWindowSubclass(_window, _callback, RestoreId);
     }
+
+    [DllImport("wtsapi32.dll")] private static extern bool WTSRegisterSessionNotification(nint window, uint flags);
+    [DllImport("wtsapi32.dll")] private static extern bool WTSUnRegisterSessionNotification(nint window);
 
     private delegate nint WindowCallback(nint hwnd, uint msg, nuint wParam, nint lParam, nuint id, nuint data);
     [DllImport("comctl32.dll")]

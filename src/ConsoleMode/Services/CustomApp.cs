@@ -35,7 +35,7 @@ public static class CustomApp
     {
         var list = (config.CustomApps ?? []).Where(e => CleanPath(e.Path).Length > 0 && e.Id.Length > 0).ToList();
         if (list.Count == 0 && CleanPath(config.CustomAppPath).Length > 0)
-            list.Add(new CustomAppEntry { Id = "1", Path = CleanPath(config.CustomAppPath), Arguments = config.CustomAppArguments ?? "", WatchProcess = config.CustomAppWatchProcess ?? "" });
+            list.Add(new CustomAppEntry { Id = "1", Path = CleanPath(config.CustomAppPath), WorkingDirectory = config.CustomAppWorkingDirectory ?? "", LauncherMouse = config.CustomAppLauncherMouse, Arguments = config.CustomAppArguments ?? "", WatchProcess = config.CustomAppWatchProcess ?? "" });
         return list;
     }
 

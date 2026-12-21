@@ -1,0 +1,90 @@
+{
+  "Baseline": "a01f910",
+  "Runtime": "8.0.34",
+  "ProcessesPerVariant": 3,
+  "SamplesPerScenario": 21,
+  "TraceFrames": 20000,
+  "TraceDigest": "E8414C0CB7CF1402",
+  "TraceMatches": true,
+  "Scenarios": [
+    {
+      "Name": "pointer-neutral",
+      "before": {
+        "MedianNs": 76.258,
+        "MinNs": 68.448,
+        "MaxNs": 93.626,
+        "BytesPerCall": 80
+      },
+      "after": {
+        "MedianNs": 36.578,
+        "MinNs": 35.783,
+        "MaxNs": 37.343,
+        "BytesPerCall": 0
+      }
+    },
+    {
+      "Name": "pointer-owned",
+      "before": {
+        "MedianNs": 57.688,
+        "MinNs": 54.022,
+        "MaxNs": 88.456,
+        "BytesPerCall": 80
+      },
+      "after": {
+        "MedianNs": 24.682,
+        "MinNs": 23.706,
+        "MaxNs": 29.352,
+        "BytesPerCall": 0
+      }
+    },
+    {
+      "Name": "signin-owned",
+      "before": {
+        "MedianNs": 175.78,
+        "MinNs": 170.912,
+        "MaxNs": 229.768,
+        "BytesPerCall": 528
+      },
+      "after": {
+        "MedianNs": 107.712,
+        "MinNs": 104.298,
+        "MaxNs": 115.6,
+        "BytesPerCall": 0
+      }
+    },
+    {
+      "Name": "steam-lookup-missing",
+      "before": {
+        "MedianNs": 31803.6,
+        "MinNs": 31332.3,
+        "MaxNs": 38991.6,
+        "BytesPerCall": 110272
+      },
+      "after": {
+        "MedianNs": 2.5,
+        "MinNs": 2.4,
+        "MaxNs": 3.7,
+        "BytesPerCall": 0
+      }
+    },
+    {
+      "Name": "steam-lookup-present",
+      "before": {
+        "MedianNs": 32413.5,
+        "MinNs": 30454.2,
+        "MaxNs": 37631.5,
+        "BytesPerCall": 110320
+      },
+      "after": {
+        "MedianNs": 2.6,
+        "MinNs": 2.5,
+        "MaxNs": 8.6,
+        "BytesPerCall": 0
+      }
+    }
+  ],
+  "MeasurementScope": "Pure function calls; excludes HID, Win32, UI, process CPU/RAM and FPS",
+  "InputShortcutCount": 20,
+  "Sdk": "8.0.428",
+  "TieredCompilation": false
+}

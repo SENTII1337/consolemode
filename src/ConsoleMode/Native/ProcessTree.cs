@@ -35,6 +35,9 @@ public static class ProcessTree
     private static extern bool Process32NextW(nint snapshot, ref ProcessEntry32 entry);
 
     [DllImport("kernel32.dll")]
+    private static extern bool ProcessIdToSessionId(uint process, out uint session);
+
+    [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(nint handle);
 
     /// <summary>(id, parent id, exe name) of every process; empty if the snapshot can't be taken.</summary>
@@ -47,7 +50,11 @@ public static class ProcessTree
         {
             var entry = new ProcessEntry32 { dwSize = (uint)Marshal.SizeOf<ProcessEntry32>() };
             if (!Process32FirstW(snapshot, ref entry)) return list;
-            do list.Add(((int)entry.th32ProcessID, (int)entry.th32ParentProcessID, entry.szExeFile ?? ""));
+            do
+            {
+                if (ProcessIdToSessionId(entry.th32ProcessID, out var session) && session == Services.ProcessCatalog.SessionId)
+                    list.Add(((int)entry.th32ProcessID, (int)entry.th32ParentProcessID, entry.szExeFile ?? ""));
+            }
             while (Process32NextW(snapshot, ref entry));
         }
         finally

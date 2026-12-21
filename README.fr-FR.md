@@ -12,6 +12,8 @@ Transformez votre PC Windows en **console de jeu** en un clic : la TV passe au p
 
 https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
+> Ouvrez les jeux avec votre lanceur habituel. Retrouvez vos profils et votre historique de jeu dans **Système → À l'entrée en mode console**.
+
 ## Accueil et raccourcis de la manette
 
 Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituelles de l’écran. **…** ouvre les réglages de session. Le test de connexion du téléviseur dans **Système → TV** ne s’exécute qu’à votre demande. Sélectionnez une carte pour modifier le raccourci affiché.
@@ -20,10 +22,10 @@ Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituel
 
 Téléchargez ce fork avec l’intégration Samsung Tizen :
 
-- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
-- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
-- **[ZIP portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/ConsoleMode-Portable-x64.zip)** — Décompressez toute l’archive et lancez `ConsoleMode.exe`. La mise à jour de ce paquet est manuelle.
-- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.4/SHA256SUMS.txt)
+- **[Installateur EXE x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Setup-x64.exe)** — conserve les paramètres dans `%LOCALAPPDATA%\ConsoleMode`.
+- **[EXE portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.exe)** — extrait ses composants localement au premier lancement et conserve les paramètres dans `ConsoleMode_Data` à côté de l’EXE.
+- **[ZIP portable x64](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/ConsoleMode-Portable-x64.zip)** — Décompressez toute l’archive et lancez `ConsoleMode.exe`. La mise à jour de ce paquet est manuelle.
+- [Sommes de contrôle SHA-256](https://github.com/SENTII1337/consolemode/releases/download/v1.7.5/SHA256SUMS.txt)
 
 Les trois paquets incluent les runtimes .NET et Windows App SDK. Le programme de mise à jour consulte les [releases de ce fork](https://github.com/SENTII1337/consolemode/releases). Le [code source](https://github.com/SENTII1337/consolemode/tree/main) et le [guide de compilation Windows](docs/GUIDE.md#build-from-source-windows) (en anglais) restent disponibles.
 
@@ -41,8 +43,9 @@ L’application et l’installateur proposent **Polski**. Un Windows polonais ou
 
 ## Jouer à la manette
 
-- Ouvrez **Bibliothèque** entre **Accueil** et **Session**. Parcourez les jeux Steam installés, ajoutez un EXE local ou importez un raccourci `.url` Steam ou Playnite. Utilisez **X / □** ou **Ctrl+F** pour chercher un jeu ou un réglage. Marquez les favoris avec **☰ / Options**.
-- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Les fenêtres sont dans le menu complet. La roue dentée sur la vignette du jeu permet de modifier son profil.
+- Passez de **Accueil** à **Session** puis à **Système** avec **LB / RB** ou **L1 / R1**. Démarrez votre jeu dans le lanceur choisi. Dans **Système**, appuyez sur **X / □** ou **Ctrl+F** pour rechercher un réglage.
+- Modifiez ou supprimez les profils enregistrés dans **Système → À l'entrée en mode console → Profils par jeu**. Pour activer ou consulter l’historique local, ouvrez **Système → À l'entrée en mode console → Historique de jeu**.
+- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Le menu complet permet de changer de fenêtre.
 - Les réglages rapides vérifient la disponibilité des modes d’affichage et des sorties audio. Ouvrez chaque option pour afficher la liste à jour. Si vous débranchez le téléviseur ou le casque, vérifiez le périphérique choisi avant de confirmer.
 - Les indications des touches s’adaptent au passage d’une manette Xbox à une manette PlayStation et inversement. La description de la batterie suit la langue choisie.
 - Confirmez votre limite de FPS avec **Enregistrer**. Dans le profil du jeu, **Aucune limite** suspend la limite de RTSS jusqu’à la fermeture du jeu.
@@ -73,11 +76,13 @@ Plutôt canapé ? Avec l'application dans la zone de notification, maintenez vot
 
 Pour les nouveaux profils, le raccourci du panneau fonctionne uniquement en session. Après une mise à jour, la combinaison est proposée une fois si le menu n’a pas de raccourci. Vos affectations sont conservées. Modifiez ou supprimez les raccourcis dans **Système → Manette**. Les conflits sont signalés. **Select + X / Create + □** ouvre par défaut la vue des tâches.
 
+**Gestes du bouton PS / Guide.** Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions. Pour attribuer une autre action au bouton d’accueil, désactivez d’abord **Gestes du bouton PS / Guide** dans **Système → Manette**.
+
 Après la mise à jour, désactivez **Menu de session hors du mode console** pour limiter le raccourci aux sessions. Si PS ou Xbox Guide est associé à Home, choisissez **Action du bouton Home → Démarrer une session console** pour lancer la session depuis le bureau et laisser la touche disponible pour Steam pendant la partie.
 
 | Raccourci manette | Action | Suggestion |
 |---|---|---|
-| Maintenir le raccourci **d'ouverture** | Entrer en mode console depuis la zone de notification | **Home** (Xbox / PS) |
+| Maintenir le raccourci **d'ouverture** | Entrer en mode console depuis la zone de notification | **Home** (Xbox / PS) si les gestes sont désactivés |
 | Maintenir le raccourci **du menu** | Panneau rapide, volume et retour au jeu | **Select + Y** (Create + △) |
 | Maintenir le raccourci **de retour au PC** | Retour au PC | **Start + Select** (Options + Create) |
 
@@ -144,4 +149,10 @@ Les nouveautés de chaque version sont dans le [CHANGELOG.en-US.md](CHANGELOG.en
 
 Si Console Mode démarre dans la zone de notification, l’écran d’accueil se charge à la première ouverture de la fenêtre principale. Le menu de session reste accessible sans charger l’accueil.
 
-La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés.
+La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés. La sélection de la manette utilise des tampons préparés sans allocation à chaque lecture. Les recherches répétées réutilisent les données Steam inchangées et continuent de vérifier les exécutables indisponibles.
+
+## Manettes et connexion à Windows
+
+Pendant une session Steam Big Picture, Console Mode peut activer la souris à la manette pour les raccourcis GOG compatibles et le REDlauncher des éditions Steam de Cyberpunk 2077 et The Witcher 3. Les gestes PS / Guide sur manette physique et le passage du focus au lanceur restent à vérifier.
+
+Le composant facultatif de connexion à Windows est fourni séparément. La connexion par mot de passe et le déverrouillage par code PIN ont été testés dans une machine virtuelle. La connexion des manettes physiques avant l’ouverture de session reste à vérifier. Voir le [guide](docs/GUIDE.fr-FR.md) et les [notes du composant](tools/ConsoleMode.ControllerAccess/README.md).

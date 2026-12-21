@@ -7,8 +7,7 @@ using Windows.System;
 
 namespace ConsoleMode.Views;
 
-/// <summary>One input surface for games and settings. Choosing a setting only
-/// moves focus. The selected control gets its own, separate confirmation.</summary>
+/// <summary>Choosing a search result moves focus to the setting without activating it.</summary>
 internal sealed class ConsoleSearchDialog : ContentDialog
 {
     private const int PageSize = 3;
@@ -19,26 +18,22 @@ internal sealed class ConsoleSearchDialog : ContentDialog
     private readonly Button _alphabet = Key("ABC");
     private readonly Button _previous = Key("‹");
     private readonly Button _next = Key("›");
-    private readonly IReadOnlyList<SearchEntry>? _options;
+    private readonly IReadOnlyList<SearchEntry> _options;
     private SearchEntry[] _matches = [];
     private bool _cyrillic = LocalizationService.Language == LocalizationService.RussianRussia;
     private int _page;
 
     internal int Selected { get; private set; } = -1;
-    internal string Query => _input.Text.Trim();
-    internal bool Submitted { get; private set; }
 
-    internal ConsoleSearchDialog(string text, IReadOnlyList<SearchEntry>? settings = null)
+    internal ConsoleSearchDialog(IReadOnlyList<SearchEntry> settings)
     {
         _options = settings;
         RequestedTheme = ElementTheme.Dark;
-        var title = LocalizationService.Get(settings is null ? "LibrarySearch" : "FindSetting");
+        var title = LocalizationService.Get("FindSetting");
         Title = title;
         CloseButtonText = LocalizationService.Get("Cancel");
-        if (settings is null) PrimaryButtonText = LocalizationService.Get("SearchApply");
         _input.PlaceholderText = title;
         AutomationProperties.SetName(_input, title);
-        _input.Text = text;
         var body = new StackPanel { Spacing = 10, Children = { _input, _keyboard } };
         Content = new ScrollViewer
         {
@@ -51,31 +46,27 @@ internal sealed class ConsoleSearchDialog : ContentDialog
         var erase = Key("⌫");
         AutomationProperties.SetName(erase, LocalizationService.Get("SearchErase"));
         erase.Click += (_, _) => Backspace();
-        var clear = Key(LocalizationService.Get("PlaynitePathClear"));
+        var clear = Key(LocalizationService.Get("SearchClear"));
         clear.Click += (_, _) => _input.Text = "";
         AutomationProperties.SetName(_alphabet, LocalizationService.Get("SearchAlphabet"));
         _alphabet.Click += (_, _) => { _cyrillic = !_cyrillic; BuildKeys(); };
         body.Children.Add(Row([(_alphabet, 1.1), (space, 2.4), (erase, 1.1), (clear, 2.0)]));
-        if (settings is not null)
-        {
-            AutomationProperties.SetName(_previous, LocalizationService.Get("Back"));
-            AutomationProperties.SetName(_next, LocalizationService.Get("Next"));
-            _previous.Click += (_, _) => Render(_page - 1);
-            _next.Click += (_, _) => Render(_page + 1);
-            body.Children.Add(Row([(_previous, 1), (_count, 5), (_next, 1)]));
-            _count.HorizontalAlignment = HorizontalAlignment.Center;
-            AutomationProperties.SetLiveSetting(_count, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
-            body.Children.Add(_results);
-            _input.TextChanged += (_, _) => Refresh();
-            Refresh();
-        }
+        AutomationProperties.SetName(_previous, LocalizationService.Get("Back"));
+        AutomationProperties.SetName(_next, LocalizationService.Get("Next"));
+        _previous.Click += (_, _) => Render(_page - 1);
+        _next.Click += (_, _) => Render(_page + 1);
+        body.Children.Add(Row([(_previous, 1), (_count, 5), (_next, 1)]));
+        _count.HorizontalAlignment = HorizontalAlignment.Center;
+        AutomationProperties.SetLiveSetting(_count, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        body.Children.Add(_results);
+        _input.TextChanged += (_, _) => Refresh();
+        Refresh();
         Opened += (_, _) => { _input.Focus(FocusState.Keyboard); _input.SelectAll(); };
         _input.KeyDown += (_, e) =>
         {
             if (e.Key != VirtualKey.Enter) return;
             e.Handled = true;
-            if (settings is null) { Submitted = true; Hide(); }
-            else if (_matches.Length > 0) Select(_matches[_page * PageSize]);
+            if (_matches.Length > 0) Select(_matches[_page * PageSize]);
         };
     }
 
@@ -126,22 +117,19 @@ internal sealed class ConsoleSearchDialog : ContentDialog
         _alphabet.Content = _cyrillic ? "ABC" : "АБВ";
     }
 
-    private void Append(string letter)
-    {
-        if (_input.Text.Length + letter.Length > _input.MaxLength) return;
-        _input.Text += letter;
-        _input.SelectionStart = _input.Text.Length;
-    }
+    private void Append(string letter) => Edit(letter);
+    private void Backspace() => Edit(null);
 
-    private void Backspace()
+    private void Edit(string? key)
     {
-        _input.Text = ConsoleSearch.Backspace(_input.Text);
-        _input.SelectionStart = _input.Text.Length;
+        var (text, caret) = ConsoleSearch.Edit(_input.Text, _input.SelectionStart, _input.SelectionLength, key, _input.MaxLength);
+        if (text != _input.Text) _input.Text = text;
+        _input.Select(caret, 0);
     }
 
     private void Refresh()
     {
-        _matches = new ConsoleSearch(Query).Results(_options!);
+        _matches = new ConsoleSearch(_input.Text).Results(_options);
         Render(0);
     }
 

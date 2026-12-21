@@ -29,6 +29,8 @@ public static class SetupWizard
             var app = config.CustomApps.First(a => a.Id == appId);
             config.CustomAppId = app.Id;
             config.CustomAppPath = app.Path;
+            config.CustomAppWorkingDirectory = app.WorkingDirectory;
+            config.CustomAppLauncherMouse = app.LauncherMouse;
             config.CustomAppArguments = app.Arguments;
             config.CustomAppWatchProcess = app.WatchProcess;
         }

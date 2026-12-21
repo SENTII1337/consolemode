@@ -21,8 +21,7 @@ public sealed partial class ConsoleHomeView
         Root.KeyboardAccelerators.Add(find);
     }
 
-    private bool CanSearch => Navigation.Layer == ConsoleLayer.Settings
-        || Navigation.Layer == ConsoleLayer.Page && ViewModel.IsLibraryTab && !ViewModel.IsUpdateOpen;
+    private bool CanSearch => Navigation.Layer == ConsoleLayer.Settings;
 
     private void OnFindSetting(object sender, RoutedEventArgs args) => SearchPage();
 
@@ -31,13 +30,8 @@ public sealed partial class ConsoleHomeView
         if (!CanSearch || XamlRoot is not { } root) return;
         try
         {
-            if (ViewModel.IsLibraryTab)
-            {
-                if (LibraryPanel.Children.FirstOrDefault() is GameLibraryView library) await library.SearchAsync();
-                return;
-            }
             var options = SearchableSettings();
-            var dialog = new ConsoleSearchDialog("", options.Select(option => option.Label).ToArray()) { XamlRoot = root };
+            var dialog = new ConsoleSearchDialog(options.Select(option => option.Label).ToArray()) { XamlRoot = root };
             await ViewModel.ShowDialogAsync(dialog);
             if (Navigation.Layer != ConsoleLayer.Settings || !_windowActive) return;
             if (dialog.Selected < 0 || dialog.Selected >= options.Count)

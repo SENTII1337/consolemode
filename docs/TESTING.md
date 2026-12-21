@@ -6,6 +6,25 @@ Como testar em build de desenvolvimento: `dotnet build src/ConsoleMode -c Debug 
 
 > **Desde a 1.7.0 o app só tem a interface Console.** Itens antigos deste roteiro que falam da interface Desktop, de "Ajustes" ou do "modo PC" valem para a aba **Sistema** (ou não se aplicam mais, como o botão "Modo desktop" e a opção Interface). O roteiro da interface única e do tour está em "Interface única e tour guiado", no fim.
 
+## Sessões Windows, atalhos GOG e mouse pelo controle
+
+- [ ] Entre em duas contas Windows e mantenha Steam aberto nas duas. Confirme que cada instância reconhece somente os processos de sua sessão.
+- [ ] Bloqueie a conta durante uma partida e durante a preparação do TV. A conta inativa não deve enviar comandos, mudar o áudio nem restaurar telas. Volte e confira o estado e os arquivos de recuperação.
+- [ ] Troque de conta enquanto uma restauração está em andamento. Etapas seguintes devem ser interrompidas, com o diário preservado quando a restauração estiver incompleta.
+- [ ] Use uma cópia portátil compartilhada. Confira pastas distintas em ConsoleMode_Data/users, nenhuma importação do diário do outro usuário e preservação dos arquivos originais.
+- [ ] Confira o pipe específico do usuário e da sessão. status pode consultar o estado. start, stop e show devem retornar session_inactive enquanto a sessão estiver bloqueada.
+- [ ] Conecte Xbox e DualSense. Mova um pad e pressione a confirmação no outro. O segundo pad não deve clicar. Desconecte o pad durante um clique e durante um arrasto. Nenhum clique deve ser concluído por outro pad.
+- [ ] Abra e feche o menu segurando o atalho. Solte os controles antes de navegar. Confira PS / Guide, Create + △ e o equivalente Xbox com Steam Input ligado e desligado, na tela inteira exclusiva e sem bordas.
+- [ ] Importe um atalho de jogo existente e confira o nome, argumentos e pasta de trabalho. Recuse ou simule uma falha de gravação. Nenhum registro parcial deve ser mantido.
+- [ ] Inicie Cyberpunk 2077 e The Witcher 3 com Galaxy aberto e fechado. Confira o processo real, os modos de renderização disponíveis, a sincronização na nuvem, os mods e a volta à biblioteca. Não marque configurações não testadas.
+- [ ] Com o mouse automático ligado, use o iniciador, passe para o jogo e abra outra janela. A entrada deve parar imediatamente quando o HWND autorizado perde o foco. Confira também Alt+Tab e o menu Steam.
+- [ ] Abra um aplicativo de teste elevado. Se o Windows recusar SendInput, a opção deve pausar e mostrar uma mensagem localizada. Não mude UAC para realizar a prova.
+- [ ] Registre separadamente USB, Bluetooth e adaptador Xbox, com versão do Windows, pad e configuração de Steam Input. A compilação e os testes de lógica não substituem esta lista.
+
+## Busca nos ajustes
+
+- [ ] Em Sistema, use ↑ na primeira categoria para chegar à busca. Cancele e confira se o foco volta à busca. Abra um resultado com o controle ou teclado e pressione ← para voltar à categoria correta.
+
 ## Regressão dos ajustes da versão 1.7.4
 
 - [ ] Abra o painel com **Create + △** ou **View + Y**. Confira se a opção de vídeo aparece apenas para a tela ativa e se a lista mostra os modos atuais, inclusive taxas fracionárias. Feche o painel durante a leitura e abra novamente. A leitura anterior não deve alterar o novo painel.
@@ -43,19 +62,15 @@ Use uma cópia portátil com dados de teste. Feche outras instâncias antes de a
 - [ ] Desconectar o HDMI durante a sessão. A troca automática do Windows não deve ser interpretada como escolha manual. Verificar os padrões originais e a cópia pendente se faltar uma saída.
 - [ ] Em Sistema, copiar e salvar dois relatórios após eventos diferentes. Cancelar o seletor e conferir o log e o TXT com dados de teste. Verificar a ausência de tokens e do nome de usuário em caminhos do perfil. Incluir nomes fictícios com apóstrofo e registros antigos de aplicativos personalizados, atalhos, arquivos da área de trabalho e pastas do OneDrive empresarial.
 
-## Biblioteca de jogos
+## Navegação principal e lançadores
 
-- [ ] Use uma biblioteca local e uma unidade removível com jogos. Remova a unidade e atualize. Nomes e capas dos jogos locais devem continuar disponíveis. Confira que entradas de rede ou caminhos relativos no índice de teste não acionam buscas automáticas.
-
-- [ ] Alternar duas páginas 24 vezes e depois avançar depressa enquanto as capas carregam. Conferir memória e IDs corretos. Trocar uma imagem local em uma biblioteca de teste e atualizar a lista. Sair da aba ou minimizar deve liberar o cache de até 12 capas.
-
-- [ ] Em Ação do botão Home, escolher Abrir menu do Console Mode. Com o app na bandeja, abrir o menu principal pelo atalho Home do controle. Navegar com LB/RB para Biblioteca, pesquisar pelo título, limpar com B/Esc, usar favoritos, mudar a ordem e avançar e voltar páginas. Verificar controle Xbox e DualSense. O botão de opções sobre um jogo alterna o favorito.
-- [ ] Abrir em 1080p e 4K e escalas de 100%, 150% e 200%. Conferir os sete idiomas, títulos extensos e foco após atualizar ou remover um atalho. Repetir sem Steam, sem capas e com imagem ilegível.
-- [ ] Mover e desinstalar um jogo do Steam, atualizar a lista e iniciar durante uma atualização do cliente. Conferir se um mesmo ID não se repete. Tentar abrir um bloco antigo após desinstalar o jogo.
-- [ ] Adicionar um EXE e importar atalhos .url criados por Steam e Playnite. Conferir rejeição de endereços externos e argumentos. Remover o atalho importado sem alterar o arquivo original. Verificar que o envio ao Playnite não é contado como jogo em execução.
-- [ ] Abrir uma partida na Biblioteca com um iniciador padrão diferente. Verificar confirmação de imagem, jogo em execução, retorno ao menu da TV ao sair do Steam e restauração manual. Após reiniciar o app o iniciador padrão, atalhos e perfis devem continuar iguais.
-- [ ] Repetir com jogo já aberto, falha na abertura e com aplicativo personalizado que troca de processo. O foco não deve saltar para um jogo diferente nem disparar duas vezes ao segurar A.
-- [ ] Após confirmar o jogo, simular 90 s sem dados do Steam. Conferir o estado não confirmado e a possibilidade de usar a biblioteca. Iniciar outro título durante a volta ao menu. O novo jogo deve manter o foco.
+- [ ] Em Sistema, conferir se o rodapé mostra X ou Quadrado para buscar ajustes e Y ou Triângulo para voltar ao Início. A dica de jogar deve sumir. Abrir o aviso de atualização e conferir que não aparecem atalhos bloqueados. Voltar ao Início e conferir o atalho para jogar quando disponível.
+- [ ] Procurar Playnite em Sistema. Conferir os nomes de seleção do executável e de limpeza do caminho. Cancelar o seletor, selecionar um arquivo válido e limpar o caminho. A tecla de apagar toda a consulta da busca só limpa o texto.
+- [ ] No monitor e na TV, conferir a ordem Início → Sessão → Sistema com LB/RB, L1/R1, Page Up/Page Down e mouse. Nas pontas, verificar que o foco não cai em uma aba vazia.
+- [ ] Abrir o menu principal pela bandeja e pelo controle. No tutorial e nos sete idiomas, conferir que não aparecem a aba Biblioteca, a grade de jogos, a pesquisa de jogos ou a escolha de página inicial.
+- [ ] Em 1080p e 4K, com escala de 100%, 150% e 200%, conferir nomes longos, foco visível, rolagem e retorno aos itens Perfis por jogo e Histórico de partidas após fechar os diálogos.
+- [ ] Abrir um jogo pelo Big Picture e um pelo Playnite, retornar ao menu nativo e depois à mesa. Verificar os atalhos dos iniciadores, a janela do jogo no alternador e a restauração do monitor e do áudio.
+- [ ] Com jogos em duas unidades, desconectar uma delas. Testar a identificação de um jogo da outra unidade e conferir a troca de janelas sem abrir um jogo novo.
 
 ## Ajustes rápidos e janelas de jogos
 
@@ -82,11 +97,16 @@ Use uma cópia portátil com dados de teste. Feche outras instâncias antes de a
 - [ ] Teste outro HDMI selecionado no controle remoto, token recusado, certificado diferente, outro aparelho no IP antigo, TV não identificada, restauração parcial e PC sem outra tela ativa. A TV deve permanecer ligada em todos esses casos.
 - [ ] Interrompa a preparação antes da confirmação de vídeo e reinicie o aplicativo com o diário pendente. Nenhum desses caminhos deve emitir uma ordem de repouso. Verifique que a opção do Android continua independente.
 
-## Perfis pela biblioteca
+## Sistema → Ao entrar no modo console → Perfis por jogo
+
+- [ ] Sem perfis, procurar o item e abrir as instruções com A ou ✕. Durante uma partida, salvar as opções em Perfil do jogo no menu da sessão. Voltar à lista e conferir o perfil.
+- [ ] Com dois jogos de mesmo nome, editar o segundo e abrir o primeiro. Conferir os dados após reiniciar. Iniciar a exclusão, cancelar e depois confirmar. Somente o perfil escolhido deve ser removido.
+- [ ] Usar o direcional e A ou ✕ em cada lista suspensa. B ou ○ deve fechar a lista antes de fechar o editor. Testar também o teclado e o mouse.
+- [ ] Durante a leitura dos dispositivos, mudar de tela ou recarregar a configuração. Confirmar que uma resposta atrasada não edita outro perfil. Simular falha ao salvar em uma cópia e conferir que o perfil anterior continua visível.
 
 - [ ] Abra um perfil antigo sem argumentos. Troque só a frequência, salve, reinicie e confirme que os demais campos e o programa de abertura padrão foram preservados.
 - [ ] Compare herdar, HDR desligado e FPS sem limite. Com o dispositivo de áudio salvo desconectado, edite outra opção e confirme que a saída continua salva. Teste Redefinir seguido de Cancelar e depois de Salvar.
-- [ ] Verifique um argumento inofensivo reconhecido pelo jogo Steam e por um executável local. Confira os argumentos originais fora da biblioteca, o atalho Playnite inalterado e a ausência dos argumentos nos registros e no relatório.
+- [ ] Em uma cópia antiga, conferir que editar o perfil mantém os argumentos salvos e não os envia ao iniciador. Verificar separadamente os argumentos configurados para o aplicativo personalizado no Início.
 - [ ] Abra um programa de mesmo nome em outra pasta. Nem ele nem um processo auxiliar devem receber o perfil da imagem original. Use também um iniciador com processo observado explícito e configure o jogo pelo menu da sessão.
 - [ ] Com o jogo aberto, salve os valores atuais pelo menu e remova apenas uma substituição. Confira os argumentos preservados, o retorno à configuração anterior ao sair do jogo e a sincronização e restauração do RDR2.
 
@@ -109,7 +129,9 @@ Use uma cópia portátil com dados de teste. Feche outras instâncias antes de a
 ## Histórico local de partidas
 
 - [ ] Abrir uma configuração antiga sem histórico e jogar uma partida. Confirmar que não foi criado `library-history.json`.
-- [ ] Na Biblioteca, abrir Histórico de partidas, marcar a opção e salvar. Alternar entre um jogo Steam e um programa monitorado pelo executável correto. Encerrar a sessão. Conferir ordem, data, duração e ordenação por recentes.
+- [ ] Em Sistema → Ao entrar no modo console → Histórico de partidas, marcar a opção e cancelar. Reabrir, ativar e salvar. Alternar entre um jogo Steam e um programa monitorado. Encerrar a sessão. Conferir ordem, data e duração.
+- [ ] No menu da TV, desativar a gravação, voltar à mesa e reiniciar. Conferir o estado no botão e a preservação das partidas anteriores. Com mais de quatro registros, excluir o último da segunda página e conferir o retorno à página disponível.
+- [ ] Simular falha de gravação em uma cópia. O estado mostrado, o gravador da sessão e a preferência no disco devem manter o valor anterior.
 - [ ] Suspender o PC, perder a leitura do Steam ou iniciar por um atalho Playnite sem identificar o processo. Não contabilizar o intervalo sem confirmação.
 - [ ] Com o contador do RTSS em modo detalhado, verificar as médias de CPU/GPU do PC somente se houver amostras. Repetir com o contador desligado. O histórico não deve iniciar o RTSS nem criar outro monitor de hardware.
 - [ ] Excluir um registro e depois todos, testando cancelar em cada confirmação. Apagar durante uma partida e conferir que o trecho anterior não reaparece. Desativar a coleta e verificar que o histórico existente é mantido.
@@ -129,19 +151,20 @@ Use uma cópia portátil com dados de teste. Feche outras instâncias antes de a
 - [ ] Abrir uma cópia da configuração com atalhos repetidos, um acorde que inclui outro e um botão simples inválido. Conferir qual atalho ficou ativo e o motivo de cada descarte. Editar e repetir o teste.
 - [ ] Copiar o diagnóstico em cada idioma e conferir que nenhum caminho pessoal ou identificador interno de dispositivo foi incluído.
 
-## Página inicial e biblioteca
+## Início após a atualização
 
-- [ ] Em uma cópia com a configuração anterior, verificar que o padrão continua sendo Início. Escolher Biblioteca e depois favoritos. Reiniciar e abrir também pelo ícone da bandeja.
-- [ ] Abrir o menu do Console Mode na TV com Biblioteca como página inicial e voltar de uma partida. Conferir a página e o filtro. Em favoritos sem jogos, usar Mostrar todos.
-- [ ] Confirmar que os atalhos para iniciar e restaurar ainda agem diretamente. A bandeja continua sem carregar a biblioteca até o menu abrir.
+- [ ] Usar cópias com `startPage` igual a `library`, `favorites` e `home`. Abrir o app e voltar de uma partida no menu da TV. Todas devem chegar a Início.
+- [ ] Alterar outro ajuste e reiniciar. Conferir o iniciador padrão, os perfis, o histórico, os favoritos e os atalhos salvos na configuração antiga. A nova interface não deve exibir uma grade de jogos.
+- [ ] Conferir que os atalhos de iniciar e restaurar ainda agem diretamente e que o início na bandeja continua adiado até a abertura da janela.
 - [ ] Simular recuperação pendente e configuração corrompida em uma cópia separada. A advertência deve continuar visível na página inicial.
 
 ## Busca sem teclado físico
 
-- [ ] Em Sistema e Biblioteca, abrir a pesquisa com X ou Quadrado, pelo botão e com Ctrl+F. Usar setas, A, B, Esc, teclado físico e o teclado na tela.
+- [ ] Em Sistema, abrir a pesquisa com X ou Quadrado, pelo botão e com Ctrl+F. Usar setas, A, B, Esc, teclado físico e o teclado na tela.
 - [ ] Procurar “resolucao”, “dzwiek” em polonês e uma opção em russo. Conferir alternância de alfabetos, espaço, apagar e paginação. Repetir em todos os idiomas com 1080p e 4K.
 - [ ] Selecionar um resultado de Sistema fora da categoria atual. Verificar rolagem até o controle e conferir que nenhuma ação ocorre até o próximo toque.
-- [ ] Cancelar uma pesquisa de jogos, mantendo o texto anterior. Confirmar outra e voltar à primeira página filtrada. Testar com um nome comprido e quando não houver resultados.
+- [ ] Posicionar o cursor no meio do texto, substituir a seleção e apagar o caractere anterior. Testar acentos combinados, emojis e um campo no limite de 120 caracteres. Cancelar e conferir o foco no botão de busca acima das categorias.
+- [ ] Procurar Perfis por jogo e Histórico de partidas nos sete idiomas, no monitor e no menu da TV. A busca deve localizar os itens mesmo com o histórico desativado e sem perfis.
 - [ ] Checar que o atalho não age atrás de uma confirmação, tutorial ou captura de atalho.
 
 ## Interrupção na preparação
@@ -1655,6 +1678,7 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 ### Pausa do mouse pelo controle
 
+- [ ] Com o controle em repouso, inclinar levemente o analógico esquerdo na diagonal até o cursor começar a se mover. Confirmar que o controle assume o mouse mesmo com cada eixo abaixo de 0,18. Repetir com desvio do analógico direito abaixo de 0,3 em cada eixo, inclusive na diagonal. Esse desvio não deve assumir o mouse de outro controle.
 - [ ] Ativar o mouse pelo controle. Arrastar uma janela e abrir o menu sem soltar o botão. Confirmar que o arraste termina e que o cursor fica parado ao navegar no menu.
 - [ ] Fechar o menu mantendo A ou X pressionado. Soltar sem clicar na janela do jogo. Confirmar que um novo toque funciona e que o cursor não salta.
 - [ ] Abrir e fechar o menu rapidamente, depois encerrar uma sessão com o menu aberto. Confirmar que nenhum botão fica pressionado e que o mouse funciona na próxima sessão.
@@ -1691,6 +1715,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 ### Pacote portátil em pasta
 
+- [ ] Em cópias de teste, migrar um perfil antigo com recuperação pendente de HDR, VRR, modo de foco, teste de vídeo e cursor. Confirmar a preservação das cópias e do pareamento Android TV do usuário atual. Depois de concluir a recuperação, reiniciar e conferir que os arquivos antigos não reaparecem no novo perfil.
+- [ ] Em mídia sem ACLs privadas ou com a pasta portátil sem permissão de escrita, confirmar o uso dos dados locais do usuário e a disponibilidade do auxiliar RTSS nessa mesma pasta. Conferir que arquivos de outro usuário não são importados.
+- [ ] Usar um iniciador personalizado com pasta de trabalho `.` ou uma subpasta relativa, além de um caminho absoluto. Confirmar que o processo do GOG e o REDlauncher autorizado são reconhecidos no mesmo local usado para executar o jogo.
 - [ ] No Windows com o SDK .NET 8, executar `.\build\Publish-ConsoleMode.ps1 -Target PortableZip` sem o Inno Setup. Conferir se o ZIP inclui uma única pasta com a versão e contém `ConsoleMode.exe`, `ConsoleMode.dll` e as bibliotecas. Confirmar a ausência de `ConsoleMode.installed` e `ConsoleMode_Data`.
 - [ ] Em uma conta de teste, extrair todo o ZIP, abrir o aplicativo e mudar o idioma. Fechar, reabrir e conferir a configuração em `ConsoleMode_Data` junto ao EXE. Verificar se os dados de uma instalação anterior continuam intactos.
 - [ ] Simular uma nova versão com instalador e EXE portátil. A ação de download do ZIP deve abrir a página do fork sem trocar o EXE. Testar também a atualização normal do instalador e do EXE único em ambientes separados.
@@ -1703,3 +1730,29 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Repetir tentando iniciar pelo controle ou pela bandeja. Abrir a janela ao mesmo tempo e verificar uma única consulta, sem iniciar a sessão duas vezes.
 - [ ] Com a TV salva desligada e sem controle remoto da TV, confirmar que o programa não escolhe o monitor do PC no lugar dela. Repetir com uma configuração recuperada da cópia de segurança e conferir se o aviso de revisão continua impedindo o início automático.
 - [ ] Durante o bloqueio e o desbloqueio do Windows, verificar se uma janela iniciada na bandeja continua oculta até o usuário pedir para abri-la.
+
+
+### Componente opcional de entrada e launchers Steam
+
+- [x] Na VM isolada, iniciar o LAB assinado pelo registro de acessibilidade após boot e entrar com senha usando o controle e o teclado nativo. O transporte foi o transporte de teste Hyper-V, sem envio de entrada no host.
+- [x] Na mesma VM, o usuário confirmou bloqueio seguido de desbloqueio com PIN, teclado contido na tela e movimento contínuo do direcional, inclusive retorno da borda e diagonais.
+- [ ] Repetir com outro usuário Windows e alternar contas; conferir uma única instância por conta, sessão e desktop. Testar reconexão com botão mantido e remoção do componente, preservando outras tecnologias assistivas.
+- [ ] Em outra instalação de teste autorizada, verificar USB e Bluetooth nativos antes da entrada, Xbox e PlayStation. O transporte LAB não prova esses transportes. Não instalar no PC principal durante esta etapa.
+- [ ] Iniciar Cyberpunk 2077 e The Witcher 3 da biblioteca Steam no Big Picture. Confirmar mouse automático no REDlauncher, na instalação padrão por usuário e na pasta do jogo; ao entrar no jogo ou trocar de janela, o mouse automático deve parar.
+- [ ] Repetir com atalho Galaxy/GOG adicionado ao Steam, incluindo encaminhamento para Galaxy já aberto. Conferir nuvem, mods, escolha de renderizador, retorno ao Big Picture e encerramento da sessão.
+- [ ] Desativar a opção de mouse automático durante a leitura de metadados; não deve reaparecer um perfil antigo. Se Steam Input já controlar o mouse, desligar a opção e conferir ausência de movimento duplicado. Testar PS / Guide do Steam e o atalho separado do Console Mode.
+
+
+### Refatoração de amostras e atalhos
+
+- [ ] Na próxima rodada autorizada, repetir o mouse com um e dois controles: primeiro clique após repouso, troca de dono, reconexão com botão mantido, arraste e abertura/fechamento do menu. Conferir que os gestos e intervalos continuam iguais.
+- [ ] Em VM autorizada, conferir senha/PIN, movimento contínuo do direcional e troca do controle após reconstruir o módulo. O benchmark de amostras não substitui USB/Bluetooth nativos antes da entrada.
+- [ ] Em perfil de teste, usar um jogo Steam sem atalho correspondente e vários atalhos GOG. Alternar jogos e conta ativa; atualizar um atalho pelo Steam e confirmar nova leitura. Conferir um executável de teste indisponível que reaparece sem alterar o VDF.
+
+### Gestos PS / Guide — verificação física
+
+- [ ] Com a nova compilação na bandeja, dar um toque no PS/Guide na área de trabalho: abrir Big Picture. No jogo Steam, conferir a sobreposição normal do Steam sem mudar para Big Picture.
+- [ ] Dar dois toques rápidos: mostrar a janela principal do Console Mode sem iniciar sessão, trocar telas ou abrir sua sobreposição. Conferir com Steam Input ativo. O Steam continua recebendo o botão físico.
+- [ ] Segurar PS/Guide por menos de 5 segundos: não abrir a sobreposição do Console Mode. Segurar 5 segundos: abrir uma vez; continuar segurando e soltar sem novas ações. Repetir fora da sessão e dentro dela.
+- [ ] Desconectar durante o gesto, reconectar com PS mantido, bloquear/desbloquear Windows e abrir a captura de atalho. Só um novo gesto após soltar pode funcionar. Repetir com dois controles e espelho XInput.
+- [ ] Desligar o modo de gestos, conferir os atalhos antigos e reiniciar a compilação com perfil de teste. A preferência deve persistir. Repetir Sony USB/Bluetooth e Xbox quando disponíveis.

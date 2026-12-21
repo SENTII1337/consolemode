@@ -8,8 +8,8 @@ namespace ConsoleMode;
 
 public partial class App : Application
 {
-    private const string InstanceMutexName = @"Local\ConsoleMode.Instance";
-    private const string SignalPrefix = @"Local\ConsoleMode.";
+    private static string InstanceMutexName => @"Local\ConsoleMode.Instance." + Native.WindowsSession.Suffix;
+    private static string SignalPrefix => @"Local\ConsoleMode." + Native.WindowsSession.Suffix + ".";
 
     private MainWindow? _window;
     private TrayService? _tray;
@@ -55,7 +55,7 @@ public partial class App : Application
             }
 
             AppPaths.Initialize();
-            CursorHider.RecoverAfterCrash();
+            if (Native.WindowsSession.Refresh()) CursorHider.RecoverAfterCrash();
             var initial = ConfigService.Read();
             LocalizationService.SetLanguage(LocalizationService.ResolveInitial(
                 initial.Settings.AppLanguage, StartupService.ReadInstallerLanguage(), CultureInfo.CurrentUICulture.Name));
@@ -138,7 +138,7 @@ public partial class App : Application
 
     private void HandleActivation(ActivationAction action)
     {
-        if (_signals is null || ViewModel is null) return;
+        if (_signals is null || ViewModel is null || !Native.WindowsSession.Refresh()) return;
         switch (action)
         {
             case ActivationAction.Menu:
@@ -160,15 +160,15 @@ public partial class App : Application
     /// <summary>Shortcut, protocol or Home button: enter console mode, or show why it couldn't.</summary>
     private async Task HandleStartRequestAsync()
     {
-        if (ViewModel is null) return;
+        if (ViewModel is null || !Native.WindowsSession.Refresh()) return;
         if (ViewModel.IsConsoleActive || !await ViewModel.TryAutoStartAsync())
             _tray?.ShowWindow();
     }
 
     /// <summary>
     /// Use the saved bindings, including the first-run session-only menu.
-    /// Home: open the main menu or enter console mode, according to its action setting
-    /// (a hold, or a press once Game Bar's shortcut is off). Menu: the Session menu, in a session
+    /// Guide gestures: one tap for Steam, two for this window, five seconds for the overlay.
+    /// Other Home bindings keep their saved action and duration. Menu: the Session menu, in a session
     /// and (unless turned off) outside one. Exit, in a session: back to the PC.
     /// </summary>
     private void WatchGuideButton()
@@ -176,9 +176,32 @@ public partial class App : Application
         if (_window is null || ViewModel is null) return;
         _shortcuts = new ControllerHoldWatcher(_window.DispatcherQueue);
         _window.ControllerResumed += _shortcuts.OnResume;
+        _shortcuts.GuideGesture += action =>
+        {
+            if (ViewModel is null || !ViewModel.GuideButtonGestures || ViewModel.IsCapturingShortcut
+                || !Native.WindowsSession.Refresh()) return;
+            switch (action)
+            {
+                case GuideButtonAction.ShowConsoleMode:
+                    ViewModel.LaunchedByController = true;
+                    _tray?.ShowWindow();
+                    break;
+                case GuideButtonAction.ConsoleOverlay:
+                    _ = ViewModel.ToggleSessionMenuAsync(fromShortcut: true);
+                    break;
+                case GuideButtonAction.Steam:
+                    if (ViewModel.Engine.State.RunningGame == GameKey.None
+                        && GuideButtonGesture.OpenBigPicture(SteamSession.IsRunning(), SteamSession.RunningAppId()))
+                    {
+                        try { new LaunchService().StartBigPicture(); }
+                        catch (Exception ex) { AppLog.Write($"Controle: falha ao abrir Big Picture ({ex.GetType().Name})"); }
+                    }
+                    break;
+            }
+        };
         _shortcuts.Held += slot =>
         {
-            if (ViewModel is null) return;
+            if (ViewModel is null || !Native.WindowsSession.Refresh()) return;
             switch (slot)
             {
                 case ShortcutSlot.Home:
@@ -202,12 +225,13 @@ public partial class App : Application
             }
         };
         ViewModel.PropertyChanged += OnViewModelChangedForGuide;
+        Native.WindowsSession.Changed += OnWindowsSessionChanged;
         RefreshGuideWatch();
 
         // Issue #29: a pad connecting while we're in the tray means "I'm on the couch".
         _connect = new ControllerConnectWatcher(_window.DispatcherQueue)
         {
-            CanTrigger = () => ViewModel.AutoStartOnController && !ViewModel.IsConsoleActive && !_window.AppWindow.IsVisible
+            CanTrigger = () => Native.WindowsSession.Refresh() && ViewModel.AutoStartOnController && !ViewModel.IsConsoleActive && !_window.AppWindow.IsVisible
         };
         _connect.PresenceChanged += () => ViewModel?.OnControllerPresenceChanged();
         _connect.Connected += () =>
@@ -217,8 +241,20 @@ public partial class App : Application
         };
     }
 
+    private void OnWindowsSessionChanged(bool interactive)
+    {
+        _window?.DispatcherQueue.TryEnqueue(() =>
+        {
+            ViewModel?.OnWindowsSessionChanged(Native.WindowsSession.IsInteractive);
+            _shortcuts?.OnResume();
+            _connect?.QuietFor(ControllerConnectPolicy.RestoreGrace);
+            RefreshGuideWatch();
+        });
+    }
+
     private void DisposeWatchers()
     {
+        Native.WindowsSession.Changed -= OnWindowsSessionChanged;
         ViewModel?.CancelPendingMenu();
         if (ViewModel is not null) ViewModel.PropertyChanged -= OnViewModelChangedForGuide;
         if (_window is not null && _shortcuts is not null) _window.ControllerResumed -= _shortcuts.OnResume;
@@ -234,6 +270,7 @@ public partial class App : Application
     private void OnViewModelChangedForGuide(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is MainViewModel.ShortcutsProperty or nameof(MainViewModel.HomeButtonShortPress)
+            or nameof(MainViewModel.GuideButtonGestures)
             or nameof(MainViewModel.IsConsoleActive) or nameof(MainViewModel.MenuOutsideSession)
             or nameof(MainViewModel.CanEmergencyRestore) or nameof(MainViewModel.IsControllerTestOpen)
             || ViewModel?.IsControllerTestOpen == true && e.PropertyName == nameof(MainViewModel.IsMainWindowActive))
@@ -248,19 +285,22 @@ public partial class App : Application
         var home = ViewModel.GetShortcut(ShortcutSlot.Home);
         var task = ViewModel.GetShortcut(ShortcutSlot.TaskView);
         var active = ViewModel.IsConsoleActive;
-        var idle = !ViewModel.IsCapturingShortcut && !(ViewModel.IsControllerTestOpen && ViewModel.IsMainWindowActive);
+        var idle = Native.WindowsSession.IsInteractive && !ViewModel.IsCapturingShortcut && !(ViewModel.IsControllerTestOpen && ViewModel.IsMainWindowActive);
         var watchHome = ControllerHomeAction.ShouldWatch(
             ViewModel.HomeShortcutShowsMenu ? ControllerHomeAction.Show : ControllerHomeAction.Start,
             home != 0, !idle, active);
+        var guideGestures = ViewModel.GuideButtonGestures;
+        _shortcuts.ConfigureGuideGestures(idle && guideGestures);
+        ushort Binding(ushort mask) => guideGestures && mask == ControllerShortcuts.Guide ? (ushort)0 : mask;
         if (ShortcutDiagnostics.Enabled)
             AppLog.Write($"Controle: contexto sessão={active}, livre={idle}, Home={watchHome}, menu fora={ViewModel.MenuOutsideSession}, máscara=0x{ViewModel.GetShortcut(ShortcutSlot.Menu):X4}");
-        _shortcuts.Configure(ShortcutSlot.Home, watchHome ? home : (ushort)0,
+        _shortcuts.Configure(ShortcutSlot.Home, watchHome ? Binding(home) : (ushort)0,
             ControllerHomeAction.ShortPressActive(home, ViewModel.HomeButtonShortPress) ? TimeSpan.Zero : ControllerHoldWatcher.LongHold);
         _shortcuts.Configure(ShortcutSlot.Menu, idle && (active || ViewModel.MenuOutsideSession)
-            ? ViewModel.GetShortcut(ShortcutSlot.Menu) : (ushort)0, TimeSpan.FromSeconds(ControllerShortcuts.MenuHoldSeconds));
+            ? Binding(ViewModel.GetShortcut(ShortcutSlot.Menu)) : (ushort)0, TimeSpan.FromSeconds(ControllerShortcuts.MenuHoldSeconds));
         _shortcuts.Configure(ShortcutSlot.Exit, idle && ViewModel.CanEmergencyRestore
-            ? ViewModel.GetShortcut(ShortcutSlot.Exit) : (ushort)0, ControllerHoldWatcher.LongHold);
-        _shortcuts.Configure(ShortcutSlot.TaskView, idle ? task : (ushort)0,
+            ? Binding(ViewModel.GetShortcut(ShortcutSlot.Exit)) : (ushort)0, ControllerHoldWatcher.LongHold);
+        _shortcuts.Configure(ShortcutSlot.TaskView, idle ? Binding(task) : (ushort)0,
             TimeSpan.FromMilliseconds(task == ControllerShortcuts.Guide ? 600 : 250));
         _shortcuts.Refresh();
     }

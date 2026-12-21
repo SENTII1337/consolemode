@@ -4,6 +4,47 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+## [1.7.5]
+
+- Find game profiles and play history under System → When entering console mode. The Library tab has been removed. (#4)
+- Home, Session and System are the three main tabs. Your saved game data is preserved. Open games through your launcher. Older startup preferences open Home. Closing a settings dialog returns focus to the setting you opened. (#4)
+- Settings search is above the categories. The on-screen keyboard replaces selected text and deletes the character before the cursor, including combined accents and emoji. The System footer and Playnite executable picker have clearer labels. (#4)
+- Controller polling reuses buffers. Repeated Steam shortcut lookups reuse unchanged data and still retry missing game executables. (#3)
+- Press PS / Guide once for Steam Big Picture on the desktop or Steam’s own overlay in a game. Press twice to show Console Mode or hold for five seconds for its overlay. You can turn gestures off in controller settings. (#2)
+- Import game shortcuts with their arguments and working folders. In Steam Big Picture sessions, controller mouse support can activate for supported GOG shortcuts and REDlauncher for Cyberpunk 2077 and The Witcher 3. Turn it off if Steam Input already controls the pointer. Physical gesture and launcher focus tests remain open. (#2)
+- Locking Windows or switching users pauses controller shortcuts and mouse input. Portable profiles are separated by Windows user and preserve display recovery files, cursor recovery and Android TV pairing. (#2)
+- The optional Windows sign-in component is a separate VM experiment. These packages do not install it. (#2)
+
+## [1.7.5-beta.1]
+
+- PS / Guide uses one tap for Steam, two taps to show the Console Mode window, and a five-second hold for its overlay. In-game Steam overlay control stays with Steam. The mode can be disabled in controller settings. (#2)
+
+- Steam Big Picture sessions can enable the controller mouse automatically for supported GOG shortcuts and the REDlauncher used by installed Steam editions of Cyberpunk 2077 and The Witcher 3. The standard per-user REDlauncher installation is recognized; Steam and game windows retain their controls. A separate setting disables the feature when Steam Input supplies the mouse. (#2)
+- An optional sign-in accessibility component supports native Windows account selection and the system keyboard, with continuous D-pad pointer movement. Password sign-in and PIN unlock passed isolated VM trials; native pre-sign-in controller transports remain under test. The main installer does not install this component. (#2)
+
+- Portable profile migration preserves HDR, VRR, focus mode and display trial recovery files, the cursor recovery marker and Android TV pairing. The RTSS helper follows the selected fallback data folder. (#2)
+- GOG tracking and automatic launcher mouse control now use the same normalized working directory as the game launch, including relative folders. (#2)
+- Closing a window also stops session polling when Windows session notifications could not be attached. (#2)
+- Controller mouse ownership now uses the pointer's radial dead zone and each scroll axis's dead zone, so small diagonal movement responds and right-stick drift cannot claim control prematurely. (#2)
+- Windows sessions isolate launcher processes, local commands and portable user data. Locking or switching accounts pauses controller shortcuts and mouse input. (#2)
+- Mouse gestures use one controller and report input rejected by Windows. Returning from a menu requires releasing the controls. (#2)
+- Game shortcuts can be imported with their arguments and working folder. Automatic mouse control is limited to the selected launcher, and GOG tracking follows the game image while Galaxy stays open. (#2)
+
+- Settings search now appears above the categories on the System tab. (#2)
+
+### Test status and limitations
+
+- 2,153 tests passed in both Debug and Release on Windows; the WinUI x64 build completed without warnings or errors.
+- The new physical PS / Guide gestures and automatic REDlauncher pointer need further hardware checks. A successful Steam game flow alone does not establish that Console Mode, rather than Steam Input, supplied the pointer.
+- Password sign-in and PIN unlock passed isolated VM trials using a LAB controller transport. Native USB/Bluetooth before sign-in, Xbox, account switching and removal remain under test. The sign-in component is source-only and is not included in the installer or portable packages.
+- This is a pre-release. Stable installations receive it only with test versions enabled; the portable ZIP is updated manually.
+
+<!-- summary pl-PL: Nowe gesty PS: raz Steam, dwa razy okno Console Mode, przytrzymanie 5 sekund otwiera nakładkę. Poprawki sesji Windows i rozpoznawania launcherów. Wydanie testowe. -->
+<!-- summary de-DE: Neue PS-Gesten: einmal Steam, zweimal Console Mode, fünf Sekunden halten für das Overlay. Verbesserte Windows-Sitzungen und Launcher-Erkennung. Vorabversion. -->
+<!-- summary es-ES: Nuevos gestos PS: una pulsación Steam, dos Console Mode y cinco segundos para su superposición. Mejoras en sesiones Windows y detección de lanzadores. Versión de prueba. -->
+<!-- summary fr-FR: Nouveaux gestes PS : un appui Steam, deux Console Mode et cinq secondes pour sa superposition. Sessions Windows et détection des lanceurs améliorées. Préversion. -->
+<!-- summary ru-RU: Новые жесты PS: одно нажатие Steam, два — окно Console Mode, удержание пять секунд — его оверлей. Улучшены сеансы Windows и распознавание средств запуска. Тестовый выпуск. -->
+
 ## [1.7.4]
 
 - Quick settings open faster. Controller hints and battery descriptions follow the selected layout and language. (#1)

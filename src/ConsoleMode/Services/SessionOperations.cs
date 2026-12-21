@@ -71,6 +71,11 @@ internal sealed class SessionOperations
         }
     }
 
+    public void Suspend()
+    {
+        lock (_requests) if (_start is { } start) _ = start.CancelAsync();
+    }
+
     public Task RestoreAsync(Func<Task> restore)
     {
         lock (_requests)

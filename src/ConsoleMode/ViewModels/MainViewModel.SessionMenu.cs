@@ -83,10 +83,10 @@ public partial class MainViewModel
     private string RequestedMenuDisplayId => (IsConsoleActive ? Engine.State.FocusMonitorId : FocusRow?.Monitor.StableId) ?? "";
     private ScreenRect? SessionBounds => IsSessionMenuOpen ? _menuBounds : IsConsoleActive
         ? Engine.State.FocusMonitorRect : PreviewMonitor is { } preview ? DisplayScreens.GetBounds(preview.Name) : null;
-    private bool CanOpenSessionMenu => !_confirmingDisplay && !_operations.Busy && !IsUpdating && !IsLoading && !IsStarting && !IsRestoring
+    private bool CanOpenSessionMenu => WindowsSession.IsInteractive && !_confirmingDisplay && !_operations.Busy && !IsUpdating && !IsLoading && !IsStarting && !IsRestoring
         && !IsSetupWizardOpen && ActiveDialog is null && !IsSessionMenuBusy && !IsSessionMenuOpen;
     private bool IsCurrentMenu(SessionMenuView? menu) =>
-        menu is { IsClosing: false } && menu == _sessionMenu && IsSessionMenuOpen
+        WindowsSession.IsInteractive && menu is { IsClosing: false } && menu == _sessionMenu && IsSessionMenuOpen
         && !IsStarting && !IsRestoring && !IsUpdating && IsSessionMenuPreview != Engine.State.IsActive;
 
     partial void OnMenuOutsideSessionChanged(bool value)
@@ -115,6 +115,7 @@ public partial class MainViewModel
 
     internal async Task ToggleSessionMenuAsync(bool fromShortcut = false)
     {
+        if (!WindowsSession.Refresh()) return;
         if (_confirmingDisplay)
         {
             if (ShortcutDiagnostics.Enabled) AppLog.Write("Menu da sessão: confirmação de tela em andamento");

@@ -154,10 +154,13 @@ internal sealed class ConfigStore(string path, JsonSerializerOptions options, Ac
         config.HideMonitors.RemoveAll(string.IsNullOrWhiteSpace);
         config.Library = GameLibrary.Normalize(config.Library);
         config.SessionPowerPlan = PowerPlanSession.Normalize(config.SessionPowerPlan);
+        config.CustomAppWorkingDirectory ??= "";
         config.CustomApps ??= [];
         config.CustomApps.RemoveAll(app => app is null || string.IsNullOrWhiteSpace(app.Id));
         foreach (var app in config.CustomApps)
         {
+            app.Name ??= "";
+            app.WorkingDirectory ??= "";
             app.Arguments ??= "";
             app.WatchProcess ??= "";
         }

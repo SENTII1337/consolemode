@@ -5,7 +5,7 @@ namespace ConsoleMode.Services;
 internal static class GameWindowRules
 {
     internal static List<SwitchWindow> Select(IEnumerable<SwitchWindow> windows,
-        IEnumerable<LibraryGame> installed, IEnumerable<string> customApps, GameKey current)
+        IEnumerable<SteamInstallation> installed, IEnumerable<string> customApps, GameKey current)
     {
         var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var app in customApps)

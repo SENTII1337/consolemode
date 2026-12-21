@@ -280,8 +280,6 @@ public partial class MainViewModel
             "powerplan" when CanChoosePowerPlan => (LocalizationService.Get("PowerPlanTitle"),
                 _powerPlans.Select(plan => (plan.Name, plan.Id.ToString("D"))).Prepend((LocalizationService.Get("DisplayNoChange"), "")),
                 _loadedConfig.SessionPowerPlan ?? ""),
-            "startpage" => (LocalizationService.Get("StartPageTitle"),
-                new[] { "home", "library", "favorites" }.Select(page => (PageTitle(page), page)), _loadedConfig.Library.StartPage),
             "launch" => (LocalizationService.Get("LaunchCard"), LaunchOptions.Select(o => (o.Text, o.Value)), SelectedLaunch?.Value),
             "audio" => (LocalizationService.Get("AudioOutputCard"), AudioOptions.Select(o => (o.Text, o.Value)), SelectedAudio?.Value),
             "fps" when IsFpsAvailable => (LocalizationService.Get("FpsCard"),
@@ -302,8 +300,6 @@ public partial class MainViewModel
             "overlaysize" => (LocalizationService.Get("FpsOverlaySize"), FpsOverlaySizeOptions.Select(o => (o.Text, o.Value)), SelectedFpsOverlaySize?.Value),
             "overlayposition" => (LocalizationService.Get("FpsOverlayPosition"), FpsOverlayPositionOptions.Select(o => (o.Text, o.Value)), SelectedFpsOverlayPosition?.Value),
             "overlaycolor" => (LocalizationService.Get("FpsOverlayColor"), FpsOverlayColorOptions.Select(o => (o.Text, o.Value)), SelectedFpsOverlayColor?.Value),
-            "profiles" when HasGameProfiles => (LocalizationService.Get("GameProfilesPickerTitle"),
-                GameProfileItems.Select(p => (LocalizationService.Get("GameProfileRemove", p.Name), p.Value)), null),
             "mode" when FocusRow is not null => (LocalizationService.Get("ResolutionRefreshCard"), FocusRow.Modes.Select(m => (m.Text, m.Key)), FocusRow.SelectedMode?.Key),
             _ => (null, null, null)
         };
@@ -326,7 +322,6 @@ public partial class MainViewModel
         switch (_pickerKey)
         {
             case "powerplan": SavePowerPlan(item.Value); break;
-            case "startpage": SaveStartPage(item.Value); break;
             case "launch": SelectedLaunch = LaunchOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedLaunch; break;
             case "audio": SelectedAudio = AudioOptions.FirstOrDefault(o => o.Value == item.Value) ?? SelectedAudio; break;
             case "fps" when IsFpsAvailable:
@@ -352,7 +347,7 @@ public partial class MainViewModel
             case "tile": PickTileMenu(item.Value); break;
             case "profiles":
                 IsPickerOpen = false;
-                await RemoveGameProfileAsync(GameProfileItems.FirstOrDefault(p => p.Value == item.Value));
+                await RunGameSettingsAsync(() => EditGameProfileAsync(item));
                 return;
             case "mode":
                 if (FocusRow?.Modes.FirstOrDefault(m => m.Key == item.Value) is { } mode)
@@ -391,5 +386,6 @@ public partial class MainViewModel
 /// <summary>One row of the console option picker.</summary>
 public sealed record PickerItem(string Text, string Value, bool IsSelected)
 {
-    internal ConsoleMode.Models.SavedDisplayMode? Mode { get; init; }
+    internal SavedDisplayMode? Mode { get; init; }
+    internal SavedProfileChoice? ProfileChoice { get; init; }
 }

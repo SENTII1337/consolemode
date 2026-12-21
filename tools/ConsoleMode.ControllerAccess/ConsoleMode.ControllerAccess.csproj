@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NoWin32Manifest>true</NoWin32Manifest>
+    <Win32Resource>$(MSBuildProjectDirectory)/obj/native/ControllerAccess.res</Win32Resource>
+    <Version>0.1.0</Version>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DefineConstants Condition="'$(ControllerAccessLab)' == 'true'">$(DefineConstants);CONTROLLER_ACCESS_LAB</DefineConstants>
+    <UseWindowsForms Condition="'$(ControllerAccessLab)' == 'true'">true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="LabBridge/**/*.cs"/>
+    <Compile Include="../../src/ConsoleMode/Services/ControllerMapping.cs" Link="ControllerMapping.cs"/>
+    <Compile Include="../../src/ConsoleMode/Services/ControllerMouseMath.cs" Link="ControllerMouseMath.cs"/>
+    <Compile Include="../../src/ConsoleMode/Services/ControllerPointerOwner.cs" Link="ControllerPointerOwner.cs"/>
+    <Compile Include="../../src/ConsoleMode/Services/ControllerAccessPolicy.cs" Link="ControllerAccessPolicy.cs"/>
+    <Compile Include="../../src/ConsoleMode/Native/HidDevices.cs" Link="HidDevices.cs"/>
+    <Compile Include="../../src/ConsoleMode/Native/HidInventory.cs" Link="HidInventory.cs"/>
+    <Compile Include="../../src/ConsoleMode/Native/HidButtonState.cs" Link="HidButtonState.cs"/>
+    <Compile Include="../ConsoleMode.SignInProbe/SonyPointerSource.cs" Link="SonyPointerSource.cs"/>
+  </ItemGroup>
+</Project>

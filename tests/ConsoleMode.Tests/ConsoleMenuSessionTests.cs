@@ -10,7 +10,7 @@ public sealed class ConsoleMenuSessionTests
     [InlineData("controllerlayout")]
     [InlineData("launch")]
     [InlineData("introstyle")]
-    [InlineData("startpage")]
+    [InlineData("profiles")]
     public void The_native_home_screen_keeps_its_own_preferences_accessible(string key)
     {
         Assert.True(ConsoleMenuSession.CanOpenPicker(key, active: true, native: true));

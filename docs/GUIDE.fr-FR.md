@@ -10,6 +10,8 @@ Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituel
 
 Pour les nouveaux profils, le raccourci du panneau fonctionne uniquement en session. Après une mise à jour, la combinaison est proposée une fois si le menu n’a pas de raccourci. Vos affectations sont conservées. Modifiez ou supprimez les raccourcis dans **Système → Manette**. Les conflits sont signalés. **Select + X / Create + □** ouvre par défaut la vue des tâches.
 
+**Gestes du bouton PS / Guide.** Un appui ouvre Steam Big Picture sur le bureau ou conserve la superposition Steam en jeu. Deux appuis affichent Console Mode. Maintenez 5 secondes pour sa superposition. Les combinaisons conservent leurs actions.
+
 Après la mise à jour, désactivez **Menu de session hors du mode console** pour limiter le raccourci aux sessions. Si PS ou Xbox Guide est associé à Home, choisissez **Action du bouton Home → Démarrer une session console** pour lancer la session depuis le bureau et laisser la touche disponible pour Steam pendant la partie.
 
 Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez Console Mode au premier plan ou réessayez de lancer la session depuis la zone de notification ou avec la manette. L’application vérifie à nouveau la liste vide et conserve le téléviseur choisi. Vous pouvez aussi actualiser la liste complète dans les paramètres.
@@ -18,31 +20,30 @@ Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez C
 
 - Les réglages rapides vérifient la disponibilité des modes d’affichage et des sorties audio. Ouvrez chaque option pour afficher la liste à jour. Si vous débranchez le téléviseur ou le casque, vérifiez le périphérique choisi avant de confirmer.
 - En cours de session, le menu vérifie RTSS en arrière-plan. Le compteur de FPS fonctionne sans `rtss-cli`. Une copie vérifiée de cet outil est nécessaire pour limiter les FPS.
-- Pour utiliser un appui court, affectez uniquement le bouton **PS / Xbox Guide** à l’accueil. Les autres combinaisons nécessitent un appui prolongé. Après avoir changé le raccourci, vous pouvez encore désactiver l’appui court pour rétablir le bouton de la Game Bar.
+- Pour attribuer une autre action au bouton d’accueil, désactivez d’abord **Gestes du bouton PS / Guide** dans **Système → Manette**. Pour utiliser un appui court, affectez uniquement le bouton **PS / Xbox Guide** à l’accueil. Les autres combinaisons nécessitent un appui prolongé. Après avoir changé le raccourci, vous pouvez encore désactiver l’appui court pour rétablir le bouton de la Game Bar.
 - Si vous retirez **Jouer ici**, choisissez un écran de jeu avant de démarrer. L’actualisation conserve les rôles des autres écrans. Si le support de Playnite portable est absent, reconnectez-le et actualisez les réglages ou choisissez un autre lanceur.
 - Le menu plein écran de Console Mode permet de modifier les raccourcis et la langue. Revenez au bureau avant de changer le rôle des écrans ou de tester le téléviseur.
 - Samsung et Android TV conservent des adresses Wake-on-LAN distinctes. Si vous utilisez déjà Android TV, laissez la commande du téléviseur Samsung décochée dans l’assistant pour conserver votre configuration.
 
-## De la bibliothèque au jeu
+## Lancer un jeu et trouver un réglage
 
-Choisissez **Accueil**, **Bibliothèque** ou **Favoris uniquement** dans **Système → Application → Page d’accueil**. La configuration initiale et la récupération ont priorité. Le lancement direct, le démarrage dans la zone de notification et les raccourcis conservent leur fonction.
+Console Mode s’ouvre sur **Accueil**. Le lanceur par défaut et les raccourcis conservent leurs fonctions. Dans **Rechercher un réglage**, la sélection d’un résultat place le focus sur le réglage sans modifier sa valeur.
 
-Pour accéder aux jeux depuis la zone de notification, choisissez **Ouvrir le menu Console Mode** dans **Action du bouton Home**, puis utilisez le raccourci Home. Le raccourci **Menu de session** ouvre la superposition. Les boutons d’épaule y permettent de passer des réglages rapides au menu complet.
+Pour ouvrir la fenêtre principale depuis la zone de notification, choisissez **Ouvrir le menu Console Mode** dans **Action du bouton Home**, puis utilisez le raccourci Home. Le raccourci **Menu de session** ouvre la superposition. Les boutons d’épaule y permettent de passer des réglages rapides au menu complet.
 
-1. Ouvrez **Bibliothèque** avec une gâchette supérieure. L’application lit les manifestes Steam locaux, présente six jeux par page et conserve jusqu’à 12 jaquettes en mémoire. Actualisez la liste après un déplacement ou une désinstallation. Un jeu peut démarrer sans jaquette.
-2. Utilisez **Ajouter un jeu (.exe, .url)** pour ajouter un programme de confiance ou un raccourci Steam ou [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). L’import lit l’identifiant du jeu, ignore l’icône et refuse les commandes supplémentaires. Une fois la demande transmise à Playnite, l’état du jeu reste inconnu.
-3. Appuyez sur **X / □** ou **Ctrl+F** pour chercher avec le clavier à l’écran. Dans **Système**, le résultat sélectionné mène au réglage. Marquez les favoris avec l’étoile ou **☰ / Options**. Triez par nom, activité récente ou favoris.
-4. Choisissez le jeu avec **A / ✕** et confirmez l’image si nécessaire. Steam peut mettre du temps à confirmer le lancement. Si le lanceur ne répond plus, revenez par le menu de session ou la zone de notification.
+Passez de **Accueil** à **Session** puis à **Système** avec **LB / RB** ou **L1 / R1**. Démarrez votre jeu dans le lanceur choisi. Dans **Système**, appuyez sur **X / □** ou **Ctrl+F** pour rechercher un réglage.
+
+Dans **Système**, appuyez sur **Y / △** pour revenir à l’onglet **Accueil**. Dans **Exécutable de Playnite**, sélectionnez `Playnite.FullscreenApp.exe`. Utilisez **Effacer le chemin personnalisé de Playnite** pour rétablir la détection automatique.
 
 ### Profils et historique local
 
-La roue dentée de la vignette d’un jeu Steam ou d’un programme local permet de régler la résolution, la fréquence, le HDR, la sortie audio et la limite RTSS selon les possibilités. **Valeur de la session** reprend le réglage de la session pour ce champ. **Réinitialiser** efface le brouillon. Enregistrez pour les prochains lancements. Si le lanceur ouvre un autre processus, seuls les arguments peuvent être disponibles. Lors d’un lancement depuis la bibliothèque, ils remplacent les arguments habituels du programme. Ils sont enregistrés en clair. Évitez les mots de passe et les jetons. [Le jeu Steam doit accepter ces arguments](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+Pendant le jeu, sélectionnez **Profil du jeu** dans le menu de session et enregistrez les réglages actuels. Ouvrez **Système → À l'entrée en mode console → Profils par jeu** et choisissez le profil pour modifier la résolution, la fréquence de rafraîchissement, le HDR, la sortie audio et la limite de FPS. Utilisez **Valeur de la session** pour rétablir la valeur d’un champ. Cliquez sur **Enregistrer** pour le prochain lancement ou confirmez la suppression pour revenir aux réglages de la session.
 
-L’enregistrement est désactivé par défaut. Activez-le dans **Bibliothèque → Historique de jeu** et enregistrez. Le PC conserve jusqu’à 100 sessions terminées. Seuls les intervalles confirmés sont comptés. Si la surcouche RTSS fournit des mesures, les moyennes d’utilisation du processeur et du GPU du système apparaissent. La désactivation conserve les entrées précédentes. Supprimez une entrée ou toutes sans toucher à l’historique Steam.
+L’enregistrement est désactivé par défaut. Activez-le dans **Système → À l'entrée en mode console → Historique de jeu** et enregistrez. Le PC conserve jusqu’à 100 sessions terminées. Seuls les intervalles confirmés sont comptés. Si la surcouche RTSS fournit des mesures, les moyennes d’utilisation du processeur et du GPU du système apparaissent. La désactivation conserve les entrées précédentes. Supprimez une entrée ou toutes sans toucher à l’historique Steam.
 
 ### Réglages rapides et récupération
 
-- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Les fenêtres sont dans le menu complet. La roue dentée sur la vignette du jeu permet de modifier son profil.
+- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Le menu complet permet de changer de fenêtre.
 - Dans le test de la manette, appuyez sur un bouton pour identifier la manette active. Vérifiez les conflits de raccourcis. Le niveau de la batterie et le type de connexion peuvent être inconnus. Après une reconnexion, relâchez les boutons avant d’utiliser un raccourci.
 - Dans **Système → Options supplémentaires**, **Mode d’alimentation de la session** sélectionne temporairement un mode Windows existant. Cette option expérimentale est désactivée par défaut. Les changements manuels ultérieurs du mode ou de la limite RTSS sont conservés.
 - Annulez la préparation avec **B / ○** ou **Échap**. En cas d’urgence, utilisez **Ctrl+Alt+Maj+R**. Si le raccourci est pris, choisissez **Restaurer la configuration** dans la zone de notification. Rebranchez les écrans absents et réessayez. Dans **Système → Raccourci, aide et données**, choisissez **Enregistrer le diagnostic au format texte**. Le rapport local contient jusqu’à 50 lignes du journal et masque les identifiants reconnus et les noms de profils Windows dans les chemins. Relisez-le avant de le partager.
@@ -125,7 +126,7 @@ Changer d'écran principal peut amener Windows à mélanger les icônes du burea
 
 **Réveiller le PC avec la manette** recherche les périphériques proposés par Windows à l’ouverture des réglages de la manette. Choisissez un périphérique et acceptez la demande de Windows. L’application relit son état. Testez la sortie de veille et consultez `powercfg /lastwake`. Un résultat vide ne permet pas de conclure. Cette fonction est indépendante du Wake-on-LAN du téléviseur, de la veille prolongée et de la mise sous tension du PC.
 
-Les **profils par jeu** donnent à chaque jeu Steam sa propre résolution, son HDR, sa limite de FPS et sa sortie audio. Pendant que le jeu tourne, ouvrez le menu de la session et choisissez **Profil du jeu → Enregistrer les réglages actuels pour…** : ce qu'utilise l'écran de jeu à ce moment-là est enregistré. La prochaine fois que ce jeu démarre pendant une session, Console Mode applique le profil et, quand le jeu se ferme, l'écran revient à son état précédent. Le jeu est détecté via Steam, qu'il soit lancé depuis Big Picture, Playnite ou l'application Xbox. Les profils enregistrés sont listés dans Système → À l'entrée en mode console → **Profils par jeu**, où vous pouvez les supprimer.
+Les **profils par jeu** donnent à chaque jeu Steam sa propre résolution, son HDR, sa limite de FPS et sa sortie audio. Pendant que le jeu tourne, ouvrez le menu de la session et choisissez **Profil du jeu → Enregistrer les réglages actuels pour…** : ce qu'utilise l'écran de jeu à ce moment-là est enregistré. La prochaine fois que ce jeu démarre pendant une session, Console Mode applique le profil et, quand le jeu se ferme, l'écran revient à son état précédent. Le jeu est détecté via Steam, qu'il soit lancé depuis Big Picture, Playnite ou l'application Xbox. Les profils enregistrés sont listés dans Système → À l'entrée en mode console → **Profils par jeu**, où vous pouvez les modifier ou confirmer leur suppression.
 
 Pour un jeu hors Steam, ajoutez son `.exe` ou son lanceur comme **Application personnalisée**. Par exemple, ajoutez Epic Games Launcher puis saisissez le nom de l’exécutable du jeu, comme `Jeu.exe`, dans **Processus à surveiller**. Ouvrez cette tuile, lancez le jeu et enregistrez son profil dans le menu de session. Windows doit pouvoir identifier un seul processus et y accéder. Le profil suit le chemin complet de l’exécutable. Les jeux qui partagent cet exécutable ont le même profil. Si vous déplacez le jeu, enregistrez à nouveau son profil. Un jeu Steam détecté a priorité. Fermer le jeu ramène au menu natif ou au PC, même si le lanceur reste ouvert.
 
@@ -135,7 +136,7 @@ Le profil restaure seulement les réglages qu’il contient et dont la valeur in
 
 Après la configuration initiale, `consolemode://menu` ouvre l’aperçu sur le bureau même si l’application est fermée. La configuration et les avertissements de récupération sont prioritaires. Le menu de session est aussi accessible dans la zone de notification. Si le démarrage et l’arrêt sont demandés pendant le chargement, l’arrêt est prioritaire.
 
-Les liens `consolemode://` s'envoient sans attendre de réponse. Les outils qui ont besoin d'une réponse (un agent de contrôle à distance qui tourne comme service Windows, un plugin Stream Deck qui indique si le mode console est actif) peuvent utiliser le canal nommé `\\.\pipe\ConsoleMode.Control` tant que l'application tourne : envoyez une ligne JSON, recevez-en une en retour.
+Les liens `consolemode://` s'envoient sans attendre de réponse. Les outils qui ont besoin d'une réponse (un agent de contrôle à distance qui tourne comme service Windows, un plugin Stream Deck qui indique si le mode console est actif) peuvent utiliser le canal nommé `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` tant que l'application tourne : envoyez une ligne JSON, recevez-en une en retour.
 
 ```
 → {"cmd":"status"}          // or "start", "stop", "show"
@@ -279,4 +280,20 @@ Les versions stables ne proposent les bêtas et les versions candidates que si v
 
 Si Console Mode démarre dans la zone de notification, l’écran d’accueil se charge à la première ouverture de la fenêtre principale. Le menu de session reste accessible sans charger l’accueil.
 
-La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés.
+La lecture de la manette réutilise ses tampons. Le rafraîchissement des écrans partage la lecture des modes et écrit le cache facultatif uniquement en cas de changement. Le fond se charge au premier affichage de la fenêtre principale ; la capacité de réveil par la manette est vérifiée à l’ouverture de Système → Manette et après son activation. Les intervalles de lecture et la restauration des écrans sont conservés. La sélection de la manette utilise des tampons préparés sans allocation à chaque lecture. Les recherches répétées réutilisent les données Steam inchangées et continuent de vérifier les exécutables indisponibles.
+
+## Manettes, lanceurs et sessions Windows
+
+Dans Système, importez un raccourci de jeu existant (.lnk). Le fichier EXE, les arguments et le dossier de travail sont enregistrés. Un raccourci Galaxy conserve sa commande d’origine. Vérifiez le nuage et les mods pour chaque jeu. Aucun argument de contournement du lanceur n’est ajouté automatiquement.
+
+Le contrôle de la souris à la manette agit uniquement dans le lanceur choisi, REDlauncher du dossier du jeu ou l’installation CDPR standard de l’utilisateur. L’entrée est suspendue lorsque le jeu ou une autre fenêtre prend le focus. Le contrôle manuel reste disponible dans le menu de session.
+
+Pendant une session console Steam Big Picture, la souris automatique prend aussi en charge les éditions Steam installées de Cyberpunk 2077 et The Witcher 3 et les raccourcis GOG/Galaxy compatibles ajoutés à Steam. L’option se trouve dans Système → Manette. Seuls le compte Steam actif et le jeu en cours sont lus. Désactivez-la si Steam Input contrôle déjà la souris.
+
+Une seule manette Xbox ou PlayStation commande le pointeur. Relâchez les touches et les sticks après l’ouverture du menu ou la reconnexion.
+
+Le canal local porte le nom `ConsoleMode.Control.<SID>.<SessionId>`. Utilisez le SID Windows de l’utilisateur voulu et l’identifiant de session de l’application. Les services doivent cibler cette session explicitement. Les commandes de modification renvoient `session_inactive` si la session est verrouillée ou déconnectée. Les données de la version portable sont dans `ConsoleMode_Data/users/<SID>`. Les originaux sont préservés et la migration importe uniquement les fichiers appartenant à l’utilisateur Windows actuel.
+
+Le [composant facultatif de connexion à la manette](../tools/ConsoleMode.ControllerAccess/README.md) a réussi les tests de mot de passe et de déverrouillage par PIN dans une VM Windows isolée. Le stick et la croix maintenue déplacent le pointeur, A / ✕ clique, Menu / Options ouvre le clavier Windows et B / ○ revient. L’application principale ne l’installe pas. L’USB/Bluetooth natif avant connexion et les autres matériels nécessitent les [tests manuels](TESTING.md).
+
+Si le dossier portable ne permet pas de protéger l’accès, Console Mode utilise un dossier par copie dans `%LOCALAPPDATA%/ConsoleModePortable`. L’application affiche le dossier de données réel. Les originaux partagés sont conservés.

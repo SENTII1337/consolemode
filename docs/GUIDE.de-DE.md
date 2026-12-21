@@ -10,6 +10,8 @@ Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmpr�
 
 In neuen Profilen gilt die Kombination nur während der Sitzung. Nach einem Update wird sie bei unbelegtem Menü einmal angeboten. Eigene Belegungen bleiben erhalten. Unter **System → Controller** kannst du sie ändern oder entfernen. Konflikte werden angezeigt. **Select + X / Create + □** öffnet standardmäßig die Aufgabenansicht.
 
+**Gesten der PS-/Guide-Taste.** Ein Druck öffnet Steam Big Picture auf dem Desktop oder das Steam-Overlay im Spiel. Zweimaliges Drücken zeigt das Hauptfenster von Console Mode. Halte die Taste fünf Sekunden lang gedrückt, um das Console-Mode-Overlay zu öffnen. Tastenkombinationen behalten ihre Aktionen.
+
 Deaktiviere nach dem Update **Sitzungsmenü außerhalb des Konsolenmodus**, wenn du das Kürzel nur in Sitzungen verwenden möchtest. Ist PS oder Xbox Guide als Home-Taste belegt, wähle **Aktion der Home-Taste → Konsolensitzung starten**. So startest du die Sitzung vom Desktop aus und die Taste bleibt beim Spielen für Steam frei.
 
 Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode in den Vordergrund oder starte die Sitzung erneut über den Infobereich oder den Controller. Die App prüft die leere Liste erneut und behält die Auswahl des Fernsehers bei. In den Einstellungen kannst du die gesamte Liste aktualisieren.
@@ -18,31 +20,30 @@ Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode
 
 - Die Schnelleinstellungen prüfen, ob Anzeigemodi und Audioausgänge verfügbar sind. Die aktuelle Liste erscheint beim Öffnen der jeweiligen Option. Prüfe nach dem Trennen eines Fernsehers oder Headsets vor dem Bestätigen, welches Gerät ausgewählt ist.
 - Während der Sitzung prüft das Menü RTSS im Hintergrund. Der FPS-Zähler funktioniert ohne `rtss-cli`. Für ein FPS-Limit ist eine geprüfte Kopie dieses Hilfsprogramms erforderlich.
-- Für einen kurzen Tastendruck weise Home nur die **PS- oder Xbox-Guide-Taste** zu. Andere Kombinationen musst du gedrückt halten. Auch nach einer Änderung kannst du den kurzen Tastendruck ausschalten und die Taste für die Game Bar wieder freigeben.
+- Um der Home-Taste eine andere Aktion zuzuweisen, deaktiviere zuerst **Gesten der PS-/Guide-Taste** unter **System → Controller**. Für einen kurzen Tastendruck weise Home nur die **PS- oder Xbox-Guide-Taste** zu. Andere Kombinationen musst du gedrückt halten. Auch nach einer Änderung kannst du den kurzen Tastendruck ausschalten und die Taste für die Game Bar wieder freigeben.
 - Wenn du **Hier spielen** entfernst, wähle vor dem Start einen Spielbildschirm aus. Beim Aktualisieren bleiben die Rollen der anderen Bildschirme erhalten. Fehlt das Laufwerk mit der portablen Playnite-Version, schließe es wieder an und aktualisiere die Einstellungen oder wähle einen anderen Launcher.
 - Im Vollbildmenü von Console Mode kannst du Tastenkombinationen und Sprache ändern. Kehre zum Desktop zurück, bevor du den Bildschirmen neue Rollen zuweist oder den Fernseher testest.
 - Samsung und Android TV speichern getrennte Wake-on-LAN-Adressen. Wenn du bereits Android TV nutzt, lass die Samsung-Steuerung im Assistenten deaktiviert, um die Einrichtung beizubehalten.
 
-## Von der Bibliothek ins Spiel
+## Spiele starten und Einstellungen finden
 
-Wähle unter **System → App → Startseite** zwischen **Startseite**, **Bibliothek** und **Nur Favoriten**. Einrichtung und Wiederherstellung haben Vorrang. Direktstart, Start im Infobereich und Tastenkombinationen funktionieren wie bisher.
+Console Mode öffnet die **Startseite**. Standard-Launcher und Tastenkürzel behalten ihre Funktion. Wenn du unter **Einstellungen suchen** einen Treffer auswählst, springt der Fokus zur Einstellung. Der Wert bleibt unverändert.
 
-Um deine Spiele aus dem Infobereich aufzurufen, wähle unter **Aktion der Home-Taste** den Eintrag **Menü von Console Mode öffnen** und nutze die Home-Tastenkombination. Die Tastenkombination für das **Sitzungsmenü** öffnet die Einblendung. Dort wechselst du mit den Schultertasten zwischen Schnelleinstellungen und vollständigem Menü.
+Um das Hauptfenster über den Infobereich zu öffnen, wähle unter **Aktion der Home-Taste** den Eintrag **Menü von Console Mode öffnen** und nutze die Home-Tastenkombination. Die Tastenkombination für das **Sitzungsmenü** öffnet die Einblendung. Dort wechselst du mit den Schultertasten zwischen Schnelleinstellungen und vollständigem Menü.
 
-1. Öffne die **Bibliothek** mit einer Schultertaste. Die App liest die lokalen Steam-Manifeste, zeigt sechs Spiele pro Seite und hält bis zu 12 Cover im Speicher. Aktualisiere die Liste nach einem Umzug oder einer Deinstallation. Spiele lassen sich auch ohne Cover starten.
-2. Mit **Spiel hinzufügen (.exe, .url)** fügst du eine vertrauenswürdige EXE oder eine Verknüpfung von Steam oder [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html) hinzu. Der Import liest die Spiel-ID, ignoriert das Symbol und verwirft zusätzliche Befehle. Nach der Übergabe an Playnite bleibt der Spielstatus unbekannt.
-3. **X / □** oder **Strg+F** öffnet die Suche mit Bildschirmtastatur. Unter **System** springt der Fokus zum gewählten Treffer. Markiere Favoriten mit dem Stern oder **☰ / Options** und sortiere nach Name, letzter Aktivität oder Favoriten.
-4. Wähle ein Spiel mit **A / ✕** und bestätige bei Bedarf das Bild. Steam braucht manchmal Zeit, um den Start zu bestätigen. Reagiert der Launcher nicht mehr, kehre über das Sitzungsmenü oder den Infobereich zurück.
+Wechsle mit **LB / RB** oder **L1 / R1** zwischen **Startseite**, **Sitzung** und **System**. Starte dein Spiel im gewählten Launcher. Drücke unter **System** **X / □** oder **Strg+F**, um Einstellungen zu suchen.
+
+Drücke unter **System** **Y / △**, um zur **Startseite** zurückzukehren. Wähle unter **Playnite-Programmdatei** die Datei `Playnite.FullscreenApp.exe` aus. **Playnite-Pfad zurücksetzen** stellt die automatische Erkennung wieder her.
 
 ### Profile und lokaler Spielverlauf
 
-Über das Zahnrad eines Steam-Spiels oder lokalen Programms stellst du je nach Verfügbarkeit Auflösung, Bildwiederholrate, HDR, Audioausgang und RTSS-Limit ein. **Sitzungswert übernehmen** übernimmt den Sitzungswert für dieses Feld. **Zurücksetzen** leert den Entwurf. Speichere ihn für künftige Starts. Öffnet der Launcher einen anderen Prozess, sind eventuell nur Argumente verfügbar. Diese ersetzen beim Start über die Bibliothek die üblichen Programmargumente. Sie stehen im Klartext in den Einstellungen. Gib dort keine Kennwörter oder Schlüssel ein. [Das Steam-Spiel muss die Argumente unterstützen](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+Wähle im laufenden Spiel im Sitzungsmenü **Spielprofil** und speichere die aktuellen Einstellungen. Wähle das Profil unter **System → Beim Starten des Konsolenmodus → Profile pro Spiel**, um Auflösung, Bildwiederholrate, HDR, Audioausgabe und FPS-Limit zu bearbeiten. Mit **Sitzungswert übernehmen** setzt du ein einzelnes Feld zurück. Wähle **Speichern** für den nächsten Spielstart oder bestätige das Löschen, um wieder die Sitzungseinstellungen zu verwenden.
 
-Die Aufzeichnung ist zunächst aus. Aktiviere sie unter **Bibliothek → Spielverlauf** und speichere die Auswahl. Bis zu 100 abgeschlossene Sitzungen bleiben lokal gespeichert. Die App zählt nur bestätigte Spielzeit und zeigt die mittlere CPU- und GPU-Auslastung des Systems, wenn das RTSS-Overlay Messwerte liefert. Beim Abschalten bleiben vorhandene Daten erhalten. Du kannst einzelne oder alle Einträge löschen. Der Steam-Verlauf bleibt erhalten.
+Die Aufzeichnung ist zunächst aus. Aktiviere sie unter **System → Beim Starten des Konsolenmodus → Spielverlauf** und speichere die Auswahl. Bis zu 100 abgeschlossene Sitzungen bleiben lokal gespeichert. Die App zählt nur bestätigte Spielzeit und zeigt die mittlere CPU- und GPU-Auslastung des Systems, wenn das RTSS-Overlay Messwerte liefert. Beim Abschalten bleiben vorhandene Daten erhalten. Du kannst einzelne oder alle Einträge löschen. Der Steam-Verlauf bleibt erhalten.
 
 ### Schnelleinstellungen und Wiederherstellung
 
-- **LB / RB**, **L1 / R1** oder **F2** wechseln zwischen Schnelleinstellungen und vollständigem Sitzungsmenü. Die Fenster findest du im vollständigen Menü. Über das Zahnrad der Bibliothekskachel bearbeitest du das Spielprofil.
+- **LB / RB**, **L1 / R1** oder **F2** wechseln zwischen Schnelleinstellungen und vollständigem Sitzungsmenü. Im vollständigen Menü kannst du zwischen Fenstern wechseln.
 - Drücke im Controllertest eine Taste, um das aktive Gerät zu erkennen. Prüfe Konflikte der Tastenkombinationen. Akkustand und Verbindungsart sind teils unbekannt. Lass nach dem erneuten Verbinden die Tasten los, bevor du eine Kombination verwendest.
 - Unter **System → Optionale Extras** wählst du mit **Energiesparplan für die Sitzung** vorübergehend einen vorhandenen Windows-Plan. Diese experimentelle Funktion ist standardmäßig aus. Spätere manuelle Änderungen am Plan oder am RTSS-Limit bleiben erhalten.
 - **B / ○** oder **Esc** bricht die Vorbereitung ab. Nutze im Notfall **Strg+Alt+Umschalt+R**. Ist die Kombination belegt, wähle **Konfiguration wiederherstellen** im Infobereich. Verbinde fehlende Bildschirme wieder und versuche es erneut. Wähle unter **System → Tastenkombination, Hilfe und Daten** den Eintrag **Diagnose als Textdatei speichern**. Der lokale Bericht enthält bis zu 50 Protokollzeilen. Erkannte Zugangsdaten und Windows-Profilnamen in Pfaden werden ausgeblendet. Prüfe ihn vor der Weitergabe.
@@ -125,7 +126,7 @@ Ein Wechsel des Hauptbildschirms kann Windows dazu bringen, die Desktopsymbole n
 
 **PC mit dem Controller aufwecken** prüft beim Öffnen der Controller-Einstellungen die von Windows angebotenen Geräte. Wähle ein Gerät und bestätige die Windows-Abfrage. Die App liest den Status erneut. Teste den Energiesparmodus und prüfe `powercfg /lastwake`. Eine leere Ausgabe ist nicht aussagekräftig. TV-Wake-on-LAN, Ruhezustand und Einschalten des PCs sind davon unabhängig.
 
-**Profile pro Spiel** geben jedem Steam-Spiel eine eigene Auflösung, HDR, ein FPS-Limit und eine Audioausgabe. Öffne bei laufendem Spiel das Sitzungsmenü und wähle **Spielprofil → Aktuelle Einstellungen für … speichern**: Gespeichert wird, was der Spielbildschirm in diesem Moment nutzt. Wenn das Spiel das nächste Mal während einer Sitzung startet, wendet Console Mode das Profil an, und beim Schließen kehrt der Bildschirm in den vorherigen Zustand zurück. Das Spiel wird über Steam erkannt, egal ob es aus Big Picture, Playnite oder der Xbox-App gestartet wurde. Die gespeicherten Profile stehen unter System → Beim Starten des Konsolenmodus → **Profile pro Spiel** und lassen sich dort löschen.
+**Profile pro Spiel** geben jedem Steam-Spiel eine eigene Auflösung, HDR, ein FPS-Limit und eine Audioausgabe. Öffne bei laufendem Spiel das Sitzungsmenü und wähle **Spielprofil → Aktuelle Einstellungen für … speichern**: Gespeichert wird, was der Spielbildschirm in diesem Moment nutzt. Wenn das Spiel das nächste Mal während einer Sitzung startet, wendet Console Mode das Profil an, und beim Schließen kehrt der Bildschirm in den vorherigen Zustand zurück. Das Spiel wird über Steam erkannt, egal ob es aus Big Picture, Playnite oder der Xbox-App gestartet wurde. Die gespeicherten Profile stehen unter System → Beim Starten des Konsolenmodus → **Profile pro Spiel** und lassen sich dort bearbeiten oder nach Bestätigung löschen.
 
 Füge ein Spiel außerhalb von Steam über seine `.exe` oder seinen Launcher als **Eigene App** hinzu. Trage etwa beim Epic Games Launcher unter **Zu überwachender Prozess** den Dateinamen des Spiels ein, z. B. `Spiel.exe`. Öffne die Kachel, starte das Spiel und speichere das Profil im Sitzungsmenü. Der Prozess muss eindeutig und für Windows zugänglich sein. Das Profil gehört zum vollständigen Pfad der Spieldatei. Spiele mit derselben Datei teilen ein Profil. Speichere es nach einem Ordnerwechsel erneut. Ein erkanntes Steam-Spiel hat Vorrang. Beim Beenden des Spiels kehrst du zum nativen Menü oder zum PC zurück, auch wenn der Launcher offen bleibt.
 
@@ -135,7 +136,7 @@ Ein Profil stellt nur die darin festgelegten Einstellungen wieder her, deren urs
 
 Nach der Ersteinrichtung öffnet `consolemode://menu` die Vorschau auf dem Desktop auch bei geschlossener App. Einrichtung und Wiederherstellungshinweise haben Vorrang. Das Sitzungsmenü ist auch im Infobereich verfügbar. Treffen beim Laden Start und Stopp ein, hat Stopp Vorrang.
 
-`consolemode://`-Links werden abgeschickt, ohne auf eine Antwort zu warten. Werkzeuge, die eine Antwort brauchen, etwa ein Fernsteuerungs-Agent, der als Windows-Dienst läuft, oder ein Stream-Deck-Plugin, das anzeigt, ob der Konsolenmodus aktiv ist, können die Named Pipe `\\.\pipe\ConsoleMode.Control` nutzen, solange die App läuft: Eine JSON-Zeile senden, eine zurückbekommen.
+`consolemode://`-Links werden abgeschickt, ohne auf eine Antwort zu warten. Werkzeuge, die eine Antwort brauchen, etwa ein Fernsteuerungs-Agent, der als Windows-Dienst läuft, oder ein Stream-Deck-Plugin, das anzeigt, ob der Konsolenmodus aktiv ist, können die Named Pipe `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` nutzen, solange die App läuft: Eine JSON-Zeile senden, eine zurückbekommen.
 
 ```
 → {"cmd":"status"}          // or "start", "stop", "show"
@@ -279,4 +280,20 @@ Stabile Versionen bieten Betas und Release Candidates nur an, wenn du Testversio
 
 Beim Start im Infobereich lädt Console Mode die Startseite erst, wenn du das Hauptfenster zum ersten Mal öffnest. Das Sitzungsmenü lässt sich unabhängig davon nutzen.
 
-Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisierung wird die Modusabfrage gemeinsam genutzt und der optionale Cache nur bei Änderungen geschrieben. Hintergrundbilder werden beim ersten Anzeigen des Hauptfensters geladen; die Aufweckfunktion wird beim Öffnen von System → Controller und nach dem Aktivieren geprüft. Abfrageintervalle und Bildschirmwiederherstellung bleiben erhalten.
+Die Controller-Abfrage verwendet ihre Puffer erneut. Bei der Bildschirmaktualisierung wird die Modusabfrage gemeinsam genutzt und der optionale Cache nur bei Änderungen geschrieben. Hintergrundbilder werden beim ersten Anzeigen des Hauptfensters geladen; die Aufweckfunktion wird beim Öffnen von System → Controller und nach dem Aktivieren geprüft. Abfrageintervalle und Bildschirmwiederherstellung bleiben erhalten. Die Controller-Auswahl verwendet vorbereitete Puffer ohne Zuweisungen bei jeder Abfrage. Wiederholte Suchen nutzen unveränderte Steam-Daten erneut und prüfen fehlende Spieldateien weiterhin.
+
+## Controller, Launcher und Windows-Sitzungen
+
+Importiere unter System eine vorhandene Spielverknüpfung (.lnk). EXE, Argumente und Arbeitsordner werden gespeichert. Eine Galaxy-Verknüpfung behält ihren ursprünglichen Befehl. Prüfe Cloud-Spielstände und Mods je Spiel. Es werden keine Argumente zum Überspringen des Launchers automatisch ergänzt.
+
+Der Schalter für die Controller-Maus gilt nur für den gewählten Launcher, REDlauncher im Spielordner oder die standardmäßige CDPR-Installation des Benutzers. Sobald das Spiel oder ein anderes Fenster den Fokus erhält, pausiert die Eingabe. Die manuelle Maus bleibt im Sitzungsmenü verfügbar.
+
+In einer Konsolensitzung mit Steam Big Picture unterstützt die automatische Maus auch installierte Steam-Ausgaben von Cyberpunk 2077 und The Witcher 3 sowie unterstützte GOG/Galaxy-Verknüpfungen in Steam. Die Option befindet sich unter System → Controller. Nur das aktive Steam-Konto und das laufende Spiel werden gelesen. Deaktiviere sie, wenn Steam Input bereits die Maus steuert.
+
+Ein einzelner Xbox- oder PlayStation-Controller steuert den Zeiger. Lasse nach dem Öffnen des Menüs oder erneutem Verbinden alle Tasten und Sticks los.
+
+Die lokale Pipe heißt `ConsoleMode.Control.<SID>.<SessionId>`. Verwende die Windows-SID des gewünschten Benutzers und die Sitzungs-ID der App. Dienste müssen die Sitzung ausdrücklich angeben. Ändernde Befehle liefern bei gesperrter oder getrennter Sitzung `session_inactive`. Portable Versionen speichern Daten in `ConsoleMode_Data/users/<SID>`. Originaldateien bleiben erhalten. Die Migration importiert nur Dateien des aktuellen Windows-Benutzers.
+
+Die separate optionale [Controller-Anmeldekomponente](../tools/ConsoleMode.ControllerAccess/README.md) hat Passwortanmeldung und PIN-Entsperrung in einer isolierten Windows-VM bestanden. Stick und gehaltenes Steuerkreuz bewegen den Zeiger, A / ✕ klickt, Menu / Options öffnet die Windows-Tastatur und B / ○ geht zurück. Die Haupt-App installiert sie nicht. Natives USB/Bluetooth vor der Anmeldung und andere Geräte benötigen weitere [manuelle Tests](TESTING.md).
+
+Kann der portable Ordner keinen privaten Zugriff erzwingen, verwendet Console Mode einen Ordner je Kopie unter `%LOCALAPPDATA%/ConsoleModePortable`. Die App zeigt den tatsächlichen Datenordner. Gemeinsame Originaldateien werden nicht gelöscht.

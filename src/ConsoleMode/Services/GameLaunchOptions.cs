@@ -10,15 +10,6 @@ internal static class GameLaunchOptions
         raw is { Length: > 0 and <= MaxArguments } && !raw.Any(char.IsControl)
         && !string.IsNullOrWhiteSpace(raw) ? raw.Trim() : null;
 
-    // Steamworks ISteamApps.GetLaunchCommandLine. Only an explicit local
-    // profile can add an argument, and only to its own numeric Steam ID.
-    internal static string? Target(LibraryGame game, GameProfile? profile)
-    {
-        if (game.AppId <= 0 || profile is null || GameKey.From(profile) != GameKey.Steam(game.AppId)
-            || Arguments(profile.LaunchArguments) is not { } args) return game.LaunchUri;
-        return $"{game.LaunchUri}//{Uri.EscapeDataString(args)}/";
-    }
-
     internal static GameProfile? Inherit(GameProfile saved, string field) =>
         Create(GameKey.From(saved), saved.Name, field == "mode" ? null : saved.Mode,
             field == "hdr" ? null : saved.Hdr, field == "fps" ? null : saved.FpsLimit,

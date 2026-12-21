@@ -31,6 +31,9 @@ public sealed class AppConfig
     /// watch instead of it (for launcher stubs that hand off to another process). Always the custom app
     /// selected in CustomApps (kept here for the engine and for older versions reading this file).</summary>
     public string CustomAppPath { get; set; } = "";
+    public string CustomAppWorkingDirectory { get; set; } = "";
+    public bool CustomAppLauncherMouse { get; set; }
+    public bool SteamLauncherMouse { get; set; } = true;
     public string CustomAppArguments { get; set; } = "";
     public string CustomAppWatchProcess { get; set; } = "";
 
@@ -111,6 +114,8 @@ public sealed class AppConfig
 
     /// <summary>A short press of the Guide button is enough (Game Bar's own shortcut is turned off).</summary>
     public bool HomeButtonShortPress { get; set; }
+    /// <summary>Guide: one tap for Steam, two taps for this window, five seconds for the session overlay.</summary>
+    public bool GuideButtonGestures { get; set; } = true;
 
     /// <summary>
     /// Going back to the PC closes Steam's client window to the tray, unless a game is running.
@@ -184,13 +189,6 @@ public sealed class AppConfig
     public string SetupKey =>
         $"{FocusMonitor}|{(MonitorModes.TryGetValue(FocusMonitor, out var mode) ? mode.Key : "current")}"
         + (HdrEnable ? "|hdr" : "") + (VrrEnable ? "|vrr" : "");
-
-    internal AppConfig ForLauncher(string mode)
-    {
-        var copy = (AppConfig)MemberwiseClone();
-        copy.FullscreenMode = mode;
-        return copy;
-    }
 }
 
 public sealed record SamsungTvOptions(int WakeAttempts = 1, int ConfirmationSeconds = 0,
@@ -263,7 +261,7 @@ public sealed class GameProfile
     /// <summary>SHA-256 of a watched executable's normalized path. Absent for Steam games.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ExecutableId { get; set; }
-    /// <summary>Local library launches only. Null keeps the launcher's existing defaults.</summary>
+    /// <summary>Retained for older configurations. Home uses the selected launcher’s own arguments.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LaunchArguments { get; set; }
     public string Name { get; set; } = "";
@@ -587,6 +585,9 @@ public sealed class CustomAppEntry
     public string Id { get; set; } = "";
     public string Path { get; set; } = "";
     public string Arguments { get; set; } = "";
+    public string WorkingDirectory { get; set; } = "";
+    public string Name { get; set; } = "";
+    public bool LauncherMouse { get; set; }
     public string WatchProcess { get; set; } = "";
 }
 

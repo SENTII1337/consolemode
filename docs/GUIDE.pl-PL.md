@@ -21,31 +21,30 @@ Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Cons
 
 - Szybkie ustawienia sprawdzają dostępność trybów obrazu i wyjść audio. Otwórz wybraną opcję, aby zobaczyć aktualną listę. Po odłączeniu TV lub słuchawek sprawdź urządzenie przed zatwierdzeniem.
 - W trakcie sesji menu sprawdza RTSS w tle. Licznik FPS działa bez `rtss-cli`. Do ustawienia limitu potrzebna jest zweryfikowana kopia tego narzędzia.
-- Aby korzystać z krótkiego naciśnięcia, przypisz do Home sam przycisk **PS / Xbox Guide**. Inne kombinacje wymagają przytrzymania. Po zmianie skrótu nadal możesz wyłączyć krótkie naciśnięcie, aby przywrócić skrót Game Bar.
+- Jeśli chcesz zmienić działanie przycisku Home, najpierw wyłącz **Gesty przycisku PS / Guide** w **System → Pad**. Aby korzystać z krótkiego naciśnięcia, przypisz do Home sam przycisk **PS / Xbox Guide**. Inne kombinacje wymagają przytrzymania. Po zmianie skrótu nadal możesz wyłączyć krótkie naciśnięcie, aby przywrócić skrót Game Bar.
 - Po usunięciu roli **Graj tutaj** wybierz ekran do grania przed startem. Odświeżenie listy zachowa role pozostałych ekranów. Jeśli brakuje dysku z przenośnym Playnite, podłącz go ponownie i odśwież ustawienia lub wybierz inny launcher.
 - W pełnoekranowym menu Console Mode możesz edytować skróty i zmienić język. Przed zmianą ról ekranów lub testem TV wróć na pulpit.
 - Samsung i Android TV mają osobne adresy Wake-on-LAN. Jeśli korzystasz z Android TV, pozostaw opcję sterowania Samsungiem odznaczoną w kreatorze, aby zachować dotychczasową konfigurację.
 
-## Od biblioteki do uruchomionej gry
+## Uruchamianie gier i wyszukiwanie ustawień
 
-W **System → Aplikacja → Strona startowa** wybierz **Start**, **Biblioteka** lub **Tylko ulubione**. Konfiguracja i odzyskiwanie mają pierwszeństwo. Domyślny launcher, start do zasobnika i skróty pada działają jak wcześniej.
+Console Mode otwiera kartę **Start**. Domyślny launcher i przypisane skróty zachowują swoje działanie. Wybranie wyniku w **Szukaj w ustawieniach** przenosi zaznaczenie do ustawienia bez zmiany jego wartości.
 
-Aby przejść do gier z zasobnika, w ustawieniu **Działanie przycisku Home** wybierz **Otwórz menu Console Mode** i użyj skrótu Home. Osobny skrót **Menu sesji** otwiera nakładkę. W niej przyciski naramienne przełączają ustawienia szybkie i pełne.
+Aby otworzyć okno główne z zasobnika, w ustawieniu **Działanie przycisku Home** wybierz **Otwórz menu Console Mode** i użyj skrótu Home. Osobny skrót **Menu sesji** otwiera nakładkę. W niej przyciski naramienne przełączają ustawienia szybkie i pełne.
 
-1. Otwórz kartę **Biblioteka** przyciskiem naramiennym. Aplikacja czyta lokalne manifesty Steam, wyświetla sześć gier na stronie i przechowuje w pamięci do 12 okładek. Po przeniesieniu lub usunięciu gry odśwież listę. Brak okładki nie blokuje uruchomienia.
-2. Wybierz **Dodaj grę (.exe, .url)**, aby dodać zaufany program lub skrót Steam albo [Playnite](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html). Import odczytuje identyfikator gry, pomija ikonę i odrzuca dodatkowe polecenia. Po przekazaniu żądania do Playnite stan gry pozostaje nieznany.
-3. Naciśnij **X / □** lub **Ctrl+F**, aby wyszukać grę klawiaturą ekranową. Na karcie **System** wybór wyniku przeniesie fokus do ustawienia. Gwiazdka i **☰ / Options** zmieniają oznaczenie ulubionej gry. Możesz sortować według nazwy, ostatniej aktywności lub ulubionych.
-4. Wybierz grę przyciskiem **A / ✕**. Przy pierwszym uruchomieniu może pojawić się prośba o potwierdzenie obrazu. W przypadku Steam zaczekaj na informację o działaniu gry. Brak potwierdzenia może oznaczać, że gra wciąż się uruchamia. Gdy launcher przestanie odpowiadać, skorzystaj z menu sesji lub zasobnika.
+Przyciskami **LB / RB** lub **L1 / R1** przechodzisz między kartami **Start**, **Sesja** i **System**. Grę uruchom w wybranym launcherze. Na karcie **System** naciśnij **X / □** lub **Ctrl+F**, aby wyszukać ustawienie.
+
+Na karcie **System** przycisk **Y / △** wraca do karty **Start**. W opcji **Plik EXE Playnite** wskaż plik `Playnite.FullscreenApp.exe`. **Wyczyść własną ścieżkę Playnite** przywraca automatyczne wykrywanie.
 
 ### Ustawienia gry i historia lokalna
 
-Wybierz koło zębate na kafelku gry Steam lub programu. Opcja **Dziedzicz z sesji** pozostawia wybrane pole pod kontrolą ustawień sesji. **Resetuj** czyści formularz. Zapisz zmiany, aby zastosować je przy kolejnych uruchomieniach. Zależnie od sprzętu i gry ustawisz rozdzielczość, odświeżanie, HDR, wyjście dźwięku i limit RTSS. Gdy launcher uruchamia inny proces, mogą być dostępne tylko argumenty. Obowiązują przy uruchamianiu z biblioteki i zastępują standardowe argumenty programu. Są zapisywane jawnym tekstem, więc pomiń hasła i tokeny. [Gra Steam musi obsługiwać argumenty](https://partner.steamgames.com/doc/api/ISteamApps?language=english#GetLaunchCommandLine).
+Podczas gry wybierz **Profil gry** w menu sesji i zapisz bieżące ustawienia. Aby je zmienić, otwórz **System → Przy wchodzeniu w tryb konsoli → Profile gier** i wybierz profil. Możesz edytować rozdzielczość, odświeżanie, HDR, wyjście dźwięku i limit FPS. Opcja **Dziedzicz z sesji** przywraca ustawienie sesji dla wybranego pola. Wybierz **Zapisz**, aby użyć zmian przy następnym uruchomieniu gry. Usunięcie profilu wymaga potwierdzenia.
 
-W **Biblioteka → Historia gry** włącz zapis i zatwierdź. Domyślnie jest wyłączony. Na komputerze zostaje do 100 zakończonych sesji. Czas obejmuje tylko okresy potwierdzonego działania gry. Średnie obciążenie CPU i GPU całego komputera pojawia się, gdy nakładka RTSS dostarczy pomiary. Wyłączenie zapisu zachowuje wcześniejsze wpisy. Możesz usunąć jeden wpis lub wyczyścić całość. Historia Steam pozostanie bez zmian.
+W **System → Przy wchodzeniu w tryb konsoli → Historia gry** włącz zapis i zatwierdź. Domyślnie jest wyłączony. Na komputerze zostaje do 100 zakończonych sesji. Czas obejmuje tylko okresy potwierdzonego działania gry. Średnie obciążenie CPU i GPU całego komputera pojawia się, gdy nakładka RTSS dostarczy pomiary. Wyłączenie zapisu zachowuje wcześniejsze wpisy. Możesz usunąć jeden wpis lub wyczyścić całość. Historia Steam pozostanie bez zmian.
 
 ### Szybkie ustawienia i odzyskiwanie
 
-- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna, a pod ikoną koła zębatego na kafelku biblioteki zmienisz profil gry.
+- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna.
 - W teście pada naciśnij przycisk, aby rozpoznać aktywne urządzenie. Sprawdź konflikty skrótów. Niektóre pady nie zgłaszają baterii ani rodzaju połączenia. Po ponownym podłączeniu puść przyciski przed użyciem skrótu.
 - W **System → Dodatkowe opcje** znajdziesz **Plan zasilania sesji**. Ta eksperymentalna opcja jest domyślnie wyłączona i pozwala tymczasowo wybrać istniejący plan Windows. Późniejszy ręczny wybór planu lub limitu w RTSS ma pierwszeństwo przy przywracaniu.
 - Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Awaryjny powrót uruchamia **Ctrl+Alt+Shift+R**. Jeśli skrót jest zajęty, wybierz **Przywróć konfigurację** w zasobniku. Podłącz brakujące ekrany i w razie potrzeby ponów próbę. W **System → Skrót, pomoc i dane** wybierz **Zapisz diagnostykę w pliku tekstowym**. Raport zawiera do 50 ostatnich wierszy dziennika. Aplikacja maskuje rozpoznane sekrety i nazwy profili Windows w ścieżkach. Raport pozostaje na komputerze. Przejrzyj go przed udostępnieniem.
@@ -100,6 +99,8 @@ Przed zapisem aplikacja robi kopię. Przy powrocie na PC lub odzyskiwaniu po awa
 
 W nowym profilu skrót menu działa tylko podczas sesji. Po aktualizacji, jeśli skrót nie był przypisany, aplikacja zaproponuje go jeden raz. Zachowa własne kombinacje i ostrzeże o konflikcie. Aktualne przypisania widać na karcie **Start**. Aby zmienić lub usunąć skrót, wybierz jego kartę albo otwórz **System → Pad**.
 
+**Gesty przycisku PS / Guide.** Jedno naciśnięcie otwiera Steam Big Picture na pulpicie albo nakładkę Steam w grze. Dwa naciśnięcia pokazują główne okno Console Mode. Przytrzymaj przycisk przez pięć sekund, aby otworzyć nakładkę Console Mode. Kombinacje przycisków zachowują swoje działania.
+
 Po aktualizacji wyłącz **Menu sesji poza trybem konsoli**, jeśli chcesz używać skrótu wyłącznie w sesji. Jeśli PS lub Xbox Guide jest przypisany do Home, wybierz **Działanie przycisku Home → Rozpocznij sesję konsoli**, aby przycisk rozpoczynał sesję z pulpitu i pozostawał wolny dla Steama podczas gry.
 
 Podczas gry domyślnie możesz używać **PS / Xbox Guide** w Steamie. Jeśli przypiszesz ten przycisk do Console Mode, opcja **Guide button focuses Steam** może równocześnie otworzyć Steam. W razie konfliktu wybierz inny skrót w Console Mode.
@@ -128,7 +129,7 @@ Przy podwójnych ruchach w Widoku zadań sprawdź, czy inne narzędzie nie emulu
 
 ## Profile gier
 
-**Steam** zgłasza aktywną grę również wtedy, gdy uruchomiono ją przez inny launcher. Przy przenośnej instalacji **Playnite** wskaż **Folder Playnite** zawierający `Playnite.FullscreenApp.exe`.
+**Steam** zgłasza aktywną grę również wtedy, gdy uruchomiono ją przez inny launcher.
 
 Dla gry spoza Steam możesz wskazać konkretny proces. Przykład z Epic Games Launcher wygląda następująco.
 
@@ -136,7 +137,7 @@ Dla gry spoza Steam możesz wskazać konkretny proces. Przykład z Epic Games La
 2. W ustawieniach tego kafelka wpisz nazwę procesu samej gry, np. `Gra.exe`, w polu **Obserwowany proces**. Sprawdź nazwę w Menedżerze zadań Windows.
 3. Uruchom ten kafelek i grę. W menu sesji wybierz rozdzielczość, HDR, wyjście dźwięku i ewentualnie limit FPS.
 4. Wybierz **Profil gry**. Sprawdź nazwę wykrytej gry i użyj **Zapisz bieżące ustawienia dla…**. Po ponownym uruchomieniu tej gry w sesji aplikacja zastosuje profil.
-5. Aby usunąć profil, otwórz **System → Przy wchodzeniu w tryb konsoli → Profile gier** i wybierz go z listy.
+5. Aby zmienić lub usunąć profil, wybierz go w **System → Przy wchodzeniu w tryb konsoli → Profile gier**. Zapisz zmiany albo wybierz **Usuń** i potwierdź.
 
 Wykryta gra Steam ma pierwszeństwo. Do dopasowania innej gry potrzebny jest jednoznaczny proces z dostępną ścieżką. Aplikacja zapisuje skrót tej ścieżki. Gry korzystające z tego samego pliku współdzielą profil, a po przeniesieniu gry trzeba zapisać go ponownie. Biblioteka Epic nie jest importowana.
 
@@ -165,7 +166,7 @@ Limit i licznik wymagają zainstalowanego, uruchomionego RTSS (RivaTuner Statist
 
 Włącz **System → Dodatkowe opcje → Oszczędzanie zasobów**, aby zwolnić okładki, własne tło i ikony kafelków po przejściu okna głównego w tło w trakcie sesji. Grafiki wczytają się ponownie po powrocie. Pierwszy odczyt podzespołów następuje po sekundzie, kolejne co 3 s. Aplikacja sprawdza baterię pada co minutę w grze i co 30 s w menu. Licznik FPS, czas klatki i skróty kontrolera zachowują zwykłą częstotliwość odświeżania. Opcja jest domyślnie wyłączona.
 
-[Pomiary i ograniczenia testów wydajności](PERFORMANCE.md) dotyczą wybranych operacji. Rzeczywiste obciążenie i płynność zależą od gry i konfiguracji komputera.
+[Pomiary i ograniczenia testów wydajności](PERFORMANCE.md) dotyczą wybranych operacji. Rzeczywiste obciążenie i płynność zależą od gry i konfiguracji komputera. Po rozgrzaniu buforów wybór pada nie tworzy obiektów przy każdym odczycie. Kolejne wyszukiwania korzystają z przetworzonych danych skrótów Steam, a niedostępny plik gry jest nadal sprawdzany.
 
 ## Odzyskiwanie pulpitu
 
@@ -192,7 +193,7 @@ Przy powrocie do wbudowanego menu Console Mode aplikacja sprawdza aktualne poło
 
 Odnośniki `consolemode://start`, `consolemode://stop` i `consolemode://menu` odpowiednio rozpoczynają sesję, kończą ją lub otwierają menu sesji. Nie zwracają wyniku operacji.
 
-Gdy potrzebujesz odpowiedzi, działająca aplikacja udostępnia lokalny potok nazwany `\\.\pipe\ConsoleMode.Control` dla bieżącego użytkownika i LocalSystem. Wyślij jeden wiersz JSON w UTF-8 z polem `cmd`. Poniższe zapytanie odczytuje stan.
+Gdy potrzebujesz odpowiedzi, działająca aplikacja udostępnia lokalny potok nazwany `\\.\pipe\ConsoleMode.Control.<SID>.<SessionId>` dla bieżącego użytkownika i LocalSystem. Wyślij jeden wiersz JSON w UTF-8 z polem `cmd`. Poniższe zapytanie odczytuje stan.
 
 ```json
 {"cmd":"status"}
@@ -219,3 +220,19 @@ Do przygotowania instalatora potrzebny jest także Inno Setup. [Instrukcja budow
 Jeśli pojedynczy EXE się nie uruchamia, skorzystaj z `dist\ConsoleMode-Portable-x64.zip`. Polecenie `.\build\Publish-ConsoleMode.ps1 -Target PortableZip` tworzy sam ZIP bez Inno Setup. Rozpakuj całe archiwum i uruchom `ConsoleMode.exe` z folderu z numerem wersji. Aktualizator otwiera stronę wydań tego forka. Aby zaktualizować aplikację ręcznie, zakończ sesję, zamknij aplikację i rozpakuj nowy pakiet do osobnego folderu. Przed pierwszym uruchomieniem skopiuj tam `ConsoleMode_Data`. Zachowaj poprzedni folder do czasu sprawdzenia ustawień.
 
 Wersja stabilna proponuje aktualizacje beta i RC tylko po włączeniu opcji **Otrzymuj wersje testowe (beta)**. Aktualizator sprawdza oznaczenie na GitHubie i dopisek w numerze wersji. Starsze instalacje z dopiskiem Samsung mogą przejść na nowszą wersję stabilną.
+
+## Pady, launchery i sesje Windows
+
+W zakładce System zaimportuj istniejący skrót gry (.lnk). Console Mode zapisuje plik EXE, argumenty i folder roboczy. Skrót Galaxy zachowuje oryginalne polecenie. Dla każdej gry sprawdź chmurę i mody. Argument pomijający launcher nie jest dopisywany automatycznie.
+
+Każda importowana gra ma przełącznik myszy w launcherze. Sterowanie jest ograniczone do wybranego launchera, REDlaunchera w folderze gry lub jego standardowej instalacji CDPR dla użytkownika. Zatrzymuje się po przejściu do gry lub innego okna. Menu sesji nadal udostępnia ręczną mysz.
+
+Podczas sesji konsolowej Steam Big Picture automatyczna mysz obsługuje również zainstalowane wersje Steam Cyberpunka 2077 i Wiedźmina 3 oraz wspierane skróty GOG/Galaxy dodane do Steama. Funkcję przełącza się w System → Pad. Odczytywane są wyłącznie aktywne konto Steam i uruchomiona gra. Wyłącz ją, jeśli Steam Input już steruje myszą.
+
+Kursorem steruje jeden pad Xbox albo PlayStation. Po otwarciu menu lub ponownym połączeniu pada zwolnij przyciski i drążki.
+
+Potok lokalny ma nazwę `ConsoleMode.Control.<SID>.<SessionId>`. Podaj SID właściwego użytkownika Windows i identyfikator sesji aplikacji. Usługi muszą wskazać tę sesję jawnie. Polecenia zmieniające stan zwracają `session_inactive`, gdy sesja jest zablokowana lub odłączona. Dane wersji przenośnej trafiają do `ConsoleMode_Data/users/<SID>`. Oryginały pozostają zachowane, a migracja importuje tylko pliki należące do tego użytkownika Windows.
+
+Osobny, opcjonalny [moduł logowania padem](../tools/ConsoleMode.ControllerAccess/README.md) przeszedł próbę logowania hasłem i odblokowania PIN-em w izolowanej VM Windows. Gałka i przytrzymany krzyżak poruszają kursorem, A / ✕ klika, Menu / Options otwiera klawiaturę Windows, B / ○ wraca. Główna aplikacja nie instaluje modułu. Natywne USB/Bluetooth przed logowaniem i inne zestawy sprzętu nadal wymagają [prób ręcznych](TESTING.md).
+
+Jeżeli folder portable nie pozwala ustawić prywatnych uprawnień, Console Mode używa osobnego folderu danej kopii w `%LOCALAPPDATA%/ConsoleModePortable`. Aplikacja pokazuje rzeczywisty folder danych. Oryginały w folderze współdzielonym nie są usuwane.

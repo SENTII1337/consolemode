@@ -62,8 +62,7 @@ public static class ControllerMapping
         var (start, stick) = SonyOffsets(report, dualSense, inputReportLength);
         if (start < 0 || report.Length < start + 3) return 0;
         var face = report[start];
-        var hat = face & 0x0F;
-        ushort bits = 0;
+        ushort bits = SonyHatBits(face);
         if ((face & 0x10) != 0) bits |= 0x4000;              // Square -> X
         if ((face & 0x20) != 0) bits |= 0x1000;              // Cross -> A
         if ((face & 0x40) != 0) bits |= 0x2000;              // Circle -> B
@@ -73,11 +72,6 @@ public static class ControllerMapping
         if ((report[start + 1] & 0x10) != 0) bits |= 0x0020; // Create/Share -> Back
         if ((report[start + 1] & 0x20) != 0) bits |= 0x0010; // Options -> Start
         if ((report[start + 2] & 0x01) != 0) bits |= 0x0400; // PS -> Guide
-        // Hat: 0 = up, clockwise to 7 = up-left, 8 = released.
-        if (hat is 7 or 0 or 1) bits |= 0x0001;
-        if (hat is 1 or 2 or 3) bits |= 0x0008;
-        if (hat is 3 or 4 or 5) bits |= 0x0002;
-        if (hat is 5 or 6 or 7) bits |= 0x0004;
         // Left stick: 0..255, 128 = center, Y grows downward.
         var x = report[stick];
         var y = report[stick + 1];
@@ -85,6 +79,25 @@ public static class ControllerMapping
         if (y > 192) bits |= 0x0002;
         if (x < 64) bits |= 0x0004;
         if (x > 192) bits |= 0x0008;
+        return bits;
+    }
+
+    /// <summary>XInput-style D-pad bits (0x0001..0x0008) from the hat switch only, without mixing in the left stick.</summary>
+    public static ushort SonyDpad(ReadOnlySpan<byte> report, bool dualSense, int inputReportLength = 0)
+    {
+        var (start, _) = SonyOffsets(report, dualSense, inputReportLength);
+        return start < 0 || report.Length < start + 1 ? (ushort)0 : SonyHatBits(report[start]);
+    }
+
+    private static ushort SonyHatBits(byte face)
+    {
+        // Hat: 0 = up, clockwise to 7 = up-left, 8 = released.
+        var hat = face & 0x0F;
+        ushort bits = 0;
+        if (hat is 7 or 0 or 1) bits |= 0x0001;
+        if (hat is 1 or 2 or 3) bits |= 0x0008;
+        if (hat is 3 or 4 or 5) bits |= 0x0002;
+        if (hat is 5 or 6 or 7) bits |= 0x0004;
         return bits;
     }
 

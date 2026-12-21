@@ -5,44 +5,12 @@ namespace ConsoleMode.Services;
 
 public sealed partial class ConsoleEngine
 {
-    internal LibraryPlayback? Playback { get; private set; }
-    internal bool LibraryBusy => Playback?.Phase is GamePhase.Launching or GamePhase.Running;
-
-    internal void LaunchLibraryGame(LibraryGame game, AppConfig config, CancellationToken token)
-    {
-        if (!ConsoleMenuSession.CanLaunch(State) || LibraryBusy)
-            throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
-        if (game.CustomId is { } id)
-        {
-            var app = config.CustomApps.FirstOrDefault(entry => entry.Id == id);
-            if (app is null || LibraryGame.Custom(app, game.Name)?.Key != game.Key)
-                throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
-            config.FullscreenMode = CustomApp.Mode;
-            config.CustomAppPath = app.Path;
-            var profile = GameProfiles.Find(config.GameProfiles, GameKey.Program(CustomApp.CleanPath(app.Path)));
-            config.CustomAppArguments = GameLaunchOptions.Arguments(profile?.LaunchArguments) ?? app.Arguments;
-            config.CustomAppWatchProcess = app.WatchProcess;
-            LaunchFromConsoleMenu(config, token);
-            _libraryProgram = true;
-            return;
-        }
-
-        RequireGameScreen(State.FocusMonitorId ?? State.FocusMonitor ?? config.FocusMonitor, token: token);
-        if (!SteamLibrary.Installed(game) || GameLaunchOptions.Target(game,
-                GameProfiles.Find(config.GameProfiles, game.AppId)) is not { } target)
-            throw new InvalidOperationException(LocalizationService.Get("LibraryMissing"));
-        token.ThrowIfCancellationRequested();
-        ProcessRunner.StartDetached(target);
-        // A Playnite protocol hand-off alone cannot identify the game's process.
-        Playback = game.AppId > 0 ? new LibraryPlayback(game, Environment.TickCount64, () => ProcessCatalog.IsRunning("steam")) : null;
-        AppLog.Write($"evento=biblioteca acao=enviar destino={(game.AppId > 0 ? "steam" : "playnite")}");
-    }
-
     /// <summary>Starts a launcher within the existing TV session without taking another desktop backup.</summary>
     public void LaunchFromConsoleMenu(AppConfig config, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
-        if (!ConsoleMenuSession.CanLaunch(State) || LibraryBusy)
+        if (!WindowsSession.Refresh()) throw new OperationCanceledException();
+        if (!ConsoleMenuSession.CanLaunch(State))
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuNotReady"));
         if (!ConsoleMenuSession.IsExternalLauncher(config.FullscreenMode))
             throw new InvalidOperationException(LocalizationService.Get("NativeMenuLauncherInvalid"));
@@ -67,6 +35,7 @@ public sealed partial class ConsoleEngine
     public void ReturnToConsoleMenu()
     {
         if (!State.IsActive || !State.NativeMenuSession) return;
+        ResetLauncherPointer();
         OnUi(NativeWindows.StopBigPictureExitWatch, cleanup: true);
         NativeWindows.ConsumeBigPictureExitRequest();
         if (!ConsoleMenuSession.TryReturnToMenu(State)) return;
@@ -89,11 +58,14 @@ public sealed partial class ConsoleEngine
 
     private void StartLauncher(AppConfig config)
     {
+        ResetLauncherPointer();
+        SetSteamLauncherMouse(config.SteamLauncherMouse);
         // Both entry points just obtained a verified primary and its bounds from
         // RequireGameScreen. A second lookup by GDI number could target another TV.
         switch (config.FullscreenMode)
         {
             case "bigPicture":
+                _launcherPointer.BeginSteam(config.SteamLauncherMouse);
                 Launch.StartBigPicture();
                 break;
             case "xboxMode":
@@ -103,15 +75,20 @@ public sealed partial class ConsoleEngine
                 Launch.StartPlaynite();
                 break;
             case CustomApp.Mode:
-                State.CustomAppWatchName = CustomApp.WatchedProcess(config.CustomAppPath, config.CustomAppWatchProcess);
+                var recipe = LaunchService.PrepareCustomApp(config.CustomAppPath, config.CustomAppArguments, config.CustomAppWorkingDirectory);
+                if (config.CustomAppLauncherMouse)
+                    _launcherPointer.Direct(new(recipe.Executable, GogLaunchMetadata.PointerDirectory(recipe.Arguments, recipe.WorkingDirectory)));
+                State.CustomAppWatchName = CustomApp.WatchedProcess(recipe.Executable, config.CustomAppWatchProcess);
                 AppLog.Write("evento=aplicativo_personalizado acao=iniciar");
+                var images = string.IsNullOrWhiteSpace(config.CustomAppWatchProcess)
+                    ? GogLaunchMetadata.Discover(recipe.Executable, recipe.Arguments, recipe.WorkingDirectory) : [];
                 var started = DateTime.UtcNow.ToFileTimeUtc();
-                State.CustomAppLaunchPid = Launch.StartCustomApp(config.CustomAppPath, config.CustomAppArguments);
+                State.CustomAppLaunchPid = Launch.StartCustomApp(recipe);
                 ReleaseCustomWatch();
                 _customWatch = new CustomProcessWatch(started, ProcessCatalog.Ids, ProcessLifetime.Open, ProcessTree.Snapshot,
-                    CustomApp.CleanPath(config.CustomAppPath));
+                    recipe.Executable, images);
                 // A process named by hand is what counts; otherwise the app follows a launcher's hand-off by itself.
-                State.CustomAppFollowChildren = CustomApp.NormalizeProcessName(config.CustomAppWatchProcess).Length == 0;
+                State.CustomAppFollowChildren = images.Length == 0 && CustomApp.NormalizeProcessName(config.CustomAppWatchProcess).Length == 0;
                 State.CustomAppHandedOff = false;
                 break;
         }

@@ -13,8 +13,12 @@ internal static class ProcessCatalog
         finally { foreach (var item in items) item.Dispose(); }
     }
 
+    internal static readonly int SessionId = ReadSessionId();
+    private static int ReadSessionId() { using var current = Process.GetCurrentProcess(); return current.SessionId; }
+
     private static Process[] Find(string name) =>
-        string.IsNullOrWhiteSpace(name) ? [] : Process.GetProcessesByName(name);
+        string.IsNullOrWhiteSpace(name) ? [] :
+            SessionIdentity.Filter(Process.GetProcessesByName(name), SessionId, process => process.SessionId);
 
     public static bool IsRunning(string name) => Inspect(Find(name), static items => items.Length != 0);
 
@@ -43,7 +47,7 @@ internal static class ProcessCatalog
         try
         {
             using var process = Process.GetProcessById(id);
-            return process.MainWindowHandle;
+            return process.SessionId == SessionId ? process.MainWindowHandle : 0;
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception) { return 0; }
     }

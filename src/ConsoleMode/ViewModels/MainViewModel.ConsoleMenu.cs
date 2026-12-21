@@ -39,10 +39,10 @@ public partial class MainViewModel
 
     // The launcher can outlive a TV connection, display renumbering or mode change.
     // Never use the session's old coordinates to reopen Home after a game.
-    internal async Task ReopenConsoleMenuAsync(LibraryPlayback? finished = null)
+    internal async Task ReopenConsoleMenuAsync()
     {
         if (!IsNativeConsoleMenu) return;
-        if (!IsLibraryTab) SelectStartPage(nativeSession: true);
+        SelectStartPage();
         NotifyStartState();
         if (!CanOpenSessionMenu) return;
         var session = _loopCts;
@@ -50,7 +50,6 @@ public partial class MainViewModel
         var target = await LookupMenuTargetAsync(id, preview: false, home: true);
         if (target is null || !IsNativeConsoleMenu || session != _loopCts || !CanOpenSessionMenu
             || id != RequestedMenuDisplayId || App.MainWindowInstance is not { } window) return;
-        if (finished is not null && (Engine.Playback != finished || !finished.MayReopen(SteamSession.RunningAppId))) return;
         if (target.Display is not null && target.Bounds is { } bounds)
         {
             try
