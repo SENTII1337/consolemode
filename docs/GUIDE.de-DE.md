@@ -287,6 +287,8 @@ Importiere unter System eine vorhandene Spielverknüpfung (.lnk). EXE, Argumente
 
 Der Schalter für die Controller-Maus gilt nur für den gewählten Launcher oder einen erkannten REDlauncher im Spielordner. Sobald das Spiel oder ein anderes Fenster den Fokus erhält, pausiert die Eingabe. Die manuelle Maussteuerung bleibt im Sitzungsmenü verfügbar.
 
+Die automatische Launcher-Maus setzt voraus, dass das Spiel über seinen Eintrag in Console Mode gestartet wird. Ein Start innerhalb von Steam Big Picture aktiviert diesen Modus nicht automatisch. Verwende dafür die manuelle Maussteuerung im Sitzungsmenü.
+
 Ein einzelner Xbox- oder PlayStation-Controller steuert den Zeiger. Lasse nach dem Öffnen des Menüs oder erneutem Verbinden alle Tasten und Sticks los. PS / Guide bleibt in Steam-Sitzungen bei Steam. Console Mode verwendet einen eigenen konfigurierbaren Sitzungskurzbefehl.
 
 Die lokale Pipe im Quellcode-Build heißt `ConsoleMode.Control.<SID>.<SessionId>`. Verwende die Windows-SID des gewünschten Benutzers und die Sitzungs-ID der App. Dienste müssen die Sitzung ausdrücklich angeben. Ändernde Befehle liefern bei gesperrter oder getrennter Sitzung `session_inactive`. Portable Quelldatei-Builds speichern Daten in `ConsoleMode_Data/users/<SID>`. Originaldateien bleiben erhalten. Die Migration importiert nur Dateien des aktuellen Windows-Benutzers.

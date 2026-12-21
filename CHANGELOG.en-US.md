@@ -4,6 +4,8 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- Portable profile migration preserves HDR, VRR, focus mode and display trial recovery files, the cursor recovery marker and Android TV pairing. The RTSS helper follows the selected fallback data folder.
+- GOG tracking and automatic launcher mouse control now use the same normalized working directory as the game launch, including relative folders.
 - Closing a window also stops session polling when Windows session notifications could not be attached.
 - Controller mouse ownership now uses the pointer's radial dead zone and each scroll axis's dead zone, so small diagonal movement responds and right-stick drift cannot claim control prematurely.
 - Windows sessions isolate launcher processes, local commands and portable user data. Locking or switching accounts pauses controller shortcuts and mouse input.

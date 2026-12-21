@@ -226,6 +226,8 @@ W zakładce System zaimportuj istniejący skrót gry (.lnk). Console Mode zapisu
 
 Każda importowana gra ma przełącznik myszy w launcherze. Włącza on kursor z pada tylko dla wybranego launchera albo rozpoznanego REDlaunchera w folderze gry. Sterowanie jest wstrzymywane po przejściu do gry lub innego okna. Menu sesji nadal udostępnia ręczne sterowanie myszą.
 
+Automatyczny kursor w launcherze wymaga uruchomienia gry przez jej receptę w Console Mode. Start gry wewnątrz Steam Big Picture nie włącza go automatycznie. W tym przypadku użyj ręcznego sterowania myszą w menu sesji.
+
 Kursorem steruje jeden pad Xbox albo PlayStation. Po otwarciu menu lub ponownym połączeniu pada zwolnij przyciski i drążki. W sesji Steam przycisk PS / Guide pozostaje dla Steama. Console Mode korzysta z osobno skonfigurowanego skrótu sesji.
 
 Potok lokalny kompilacji ze źródeł ma nazwę `ConsoleMode.Control.<SID>.<SessionId>`. Podaj SID właściwego użytkownika Windows i identyfikator sesji aplikacji. Usługi muszą wskazać tę sesję jawnie. Polecenia zmieniające stan zwracają `session_inactive`, gdy sesja jest zablokowana lub odłączona. Dane wersji portable ze źródeł trafiają do `ConsoleMode_Data/users/<SID>`. Oryginały pozostają zachowane, a migracja importuje tylko pliki należące do tego użytkownika Windows.

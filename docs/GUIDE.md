@@ -312,6 +312,8 @@ On the System tab, import an existing game shortcut (.lnk). Console Mode saves i
 
 Each imported game has a launcher-mouse switch. It enables controller mouse input only for the selected launcher or a recognized REDlauncher in that game's folder. Input pauses when the game or another window takes focus. The session menu still provides manual mouse control.
 
+Automatic launcher mouse control requires starting the game through its Console Mode recipe. Launching the game from inside Steam Big Picture does not enable this mode automatically. Use the session menu's manual mouse control for that route.
+
 Xbox and PlayStation input uses one mouse owner. Release the controls after opening a menu or reconnecting a pad. PS / Guide remains with Steam in Steam sessions. Console Mode uses its separately configured session shortcut.
 
 The local control pipe in source builds is `ConsoleMode.Control.<SID>.<SessionId>`. Use the intended user's Windows SID and the application's session ID. Services must target that session explicitly. Mutating commands return `session_inactive` while the session is locked or disconnected. Portable source builds store data in `ConsoleMode_Data/users/<SID>`. Original files are preserved, and migration imports only files owned by that Windows user.

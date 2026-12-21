@@ -287,6 +287,8 @@ Dans Système, importez un raccourci de jeu existant (.lnk). Le fichier EXE, les
 
 Le contrôle de la souris à la manette agit uniquement dans le lanceur choisi ou un REDlauncher reconnu du dossier du jeu. L’entrée est suspendue lorsque le jeu ou une autre fenêtre prend le focus. Le contrôle manuel reste disponible dans le menu de session.
 
+La souris automatique du lanceur nécessite de démarrer le jeu depuis sa configuration dans Console Mode. Un lancement depuis Steam Big Picture n’active pas ce mode automatiquement. Dans ce cas, utilisez le contrôle manuel de la souris dans le menu de session.
+
 Une seule manette Xbox ou PlayStation commande le pointeur. Relâchez les touches et les sticks après l’ouverture du menu ou la reconnexion. PS / Guide reste associé à Steam pendant ses sessions. Console Mode utilise son propre raccourci de session configurable.
 
 Le canal local de la compilation du code porte le nom `ConsoleMode.Control.<SID>.<SessionId>`. Utilisez le SID Windows de l’utilisateur voulu et l’identifiant de session de l’application. Les services doivent cibler cette session explicitement. Les commandes de modification renvoient `session_inactive` si la session est verrouillée ou déconnectée. Les données portables du code sont dans `ConsoleMode_Data/users/<SID>`. Les originaux sont préservés et la migration importe uniquement les fichiers appartenant à l’utilisateur Windows actuel.

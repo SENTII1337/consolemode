@@ -287,6 +287,8 @@ En Sistema, importa un acceso directo de juego existente (.lnk). Se guardan el E
 
 El interruptor del ratón con mando actúa solo en el lanzador elegido o un REDlauncher reconocido de la carpeta del juego. La entrada se pausa cuando el juego u otra ventana recibe el foco. El menú de sesión conserva el control manual del ratón.
 
+El ratón automático del lanzador requiere iniciar el juego mediante su configuración en Console Mode. Iniciarlo desde Steam Big Picture no activa este modo automáticamente. En ese caso, usa el control manual del ratón en el menú de sesión.
+
 Un único mando Xbox o PlayStation controla el cursor. Suelta los botones y las palancas después de abrir el menú o reconectar el mando. PS / Guide permanece en Steam durante sus sesiones. Console Mode usa un atajo de sesión independiente y configurable.
 
 La canalización local de la compilación del código se llama `ConsoleMode.Control.<SID>.<SessionId>`. Usa el SID del usuario Windows deseado y el identificador de sesión de la aplicación. Los servicios deben indicar esa sesión explícitamente. Las órdenes que cambian el estado devuelven `session_inactive` cuando la sesión está bloqueada o desconectada. La versión portable del código guarda datos en `ConsoleMode_Data/users/<SID>`. Los originales se conservan y la migración solo importa archivos del usuario Windows actual.

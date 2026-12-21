@@ -5,8 +5,10 @@
 - [x] Uzgodnić plan etapów logowania, sesji oraz współpracy ze Steam i GOG.
 - [x] Dodać izolację procesów i poleceń sesji oraz wybór jednego pada sterującego kursorem.
 - [x] Dodać import skrótów gier i identyfikację procesów GOG bez zmiany polecenia startu.
-- [x] Zakończyć odbiór automatyczny i dokumentację etapów sesji oraz launcherów. Przeszło 2075 testów i kompilacja WinUI Release x64.
-- [ ] Przeprowadzić rzeczywiste próby dwóch kont Windows, padów USB i połączeń bezprzewodowych oraz gier.
+- [x] Przeprowadzić odbiór automatyczny i przegląd etapów sesji oraz launcherów. Po dodatkowych poprawkach migracji i folderów roboczych przeszło po 2088 testów Debug i Release oraz kompilacja WinUI Release x64 bez ostrzeżeń.
+- [x] Sprawdzić odczyt DualSense przez USB i Bluetooth oraz rzeczywisty kursor, kliknięcia i przewijanie przez Bluetooth.
+- [ ] Zintegrować automatyczny kursor GOG/REDlauncher z uruchamianiem gry wewnątrz Steam Big Picture. Obecna implementacja wymaga uruchomienia własnej recepty Console Mode.
+- [ ] Przeprowadzić rzeczywiste próby dwóch kont Windows, padów Xbox, dwóch padów naraz oraz gier.
 - [ ] Sprawdzić eksperymentalny moduł dostępności na pulpicie logowania i wykonalność istniejącego PIN-u Hello.
 - Szczegółowy stan prac i wyniki są w [HANDOFF.md](HANDOFF.md).
 

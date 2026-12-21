@@ -5,10 +5,11 @@ Ostatnia aktualizacja została wykonana 21 grudnia 2026 r. po rozszerzonej weryf
 ## Najważniejszy stan
 
 - Etapy izolacji sesji i uruchamiania gier mają lokalną implementację oraz testy automatyczne. DualSense przeszedł odczyt USB i Bluetooth, a przez Bluetooth także rzeczywisty kursor, przewijanie i kliknięcia. Próby na dwóch kontach, Xbox i rzeczywistych grach pozostają do wykonania.
-- Pełne zestawy Debug i Release mają po 2081 zdanych testów, zero błędów i zero pominiętych. Kompilacja WinUI Release x64 zakończyła się bez błędów i ostrzeżeń. Interfejs przeszedł 156 sprawdzeń w siedmiu językach oraz próbę zapisu recepty gry.
+- Pełne zestawy Debug i Release mają po 2088 zdanych testów, zero błędów i zero pominiętych. Kompilacja WinUI Release x64 zakończyła się bez błędów i ostrzeżeń. Interfejs przeszedł wcześniej 156 sprawdzeń w siedmiu językach oraz próbę zapisu recepty gry.
 - Osobny prototyp wejścia do logowania kompiluje się w wersji zwykłej i z manifestem UIAccess. Uruchomiono tylko odczyt stanu bieżącego pulpitu.
 - Logowanie przed pulpitem i istniejący PIN nie zostały potwierdzone. Próba Bluetooth dotyczy aktywnego pulpitu Windows. Nie zainstalowano składnika logowania ani nie zmieniono zaufania certyfikatów.
 - Zmiany pozostają lokalne. Nie opublikowano nowego wydania i nie aktualizowano działającej instalacji.
+- Automatyczny kursor launchera działa po uruchomieniu własnej recepty Console Mode. Droga Steam Big Picture → GOG/REDlauncher nie jest jeszcze zintegrowana. Wymaga ręcznego włączenia myszy w menu sesji. To luka funkcjonalna, a nie tylko brak próby sprzętowej.
 - Najnowsza dodatkowa prośba użytkownika wymaga utrzymywania tego pliku po każdym ukończonym etapie.
 
 ## Repozytorium i wersje
@@ -122,7 +123,7 @@ Przydatne źródła są następujące.
 
 ## Wyniki i artefakty
 
-- Pełne zestawy Debug i Release mają po 2081 zdanych testów. Wynik obejmuje dodatkowe poprawki stref martwych i sprzątania timera z etapów QA opisanych poniżej.
+- Pełne zestawy Debug i Release mają po 2088 zdanych testów. Wynik obejmuje poprawki stref martwych, sprzątania timera oraz późniejszego przeglądu migracji i folderów roboczych.
 - Kompilacja WinUI Release x64 ma zero błędów i zero ostrzeżeń.
 - Audyt opcji nie zgłosił problemów w swoim zakresie. Sprawdził siedem katalogów po 675 kluczy.
 - Usunięto ostrzeżenia CA1416 dla importera skrótów przez oznaczenie platformy Windows.
@@ -209,3 +210,28 @@ Kompaktowe dowody są w `artifacts/verification-session-controller`, w tym `ui-f
 3. Rzeczywista gra i nakładka Steam Input, Galaxy, Cyberpunk i Wiedźmin, w tym mody, synchronizacja chmury i wybór renderera. W rejestrze GOG tego komputera nie wykryto dwóch wskazanych gier. Nie wnioskować z tego o wszystkich możliwych instalacjach.
 4. Fizyczne przełączanie topologii ekranów, HDR, VRR, dźwięku, wybudzanie PC padem, TV oraz ustawienia RTSS. Testy logiki i atrapy nie zastępują tych prób.
 5. Faktyczna instalacja, aktualizacja oraz testy x86 i ARM64. W tej weryfikacji zbudowano i sprawdzono paczki x64.
+
+## Przegląd po prośbie „Teraz przeanalizuj czy wszystko działa”
+
+### Potwierdzone luki w całym zamówionym zachowaniu
+
+1. Logowanie przed pulpitem hasłem lub istniejącym PIN-em nie jest gotową funkcją. `ConsoleMode.SignInProbe` jest osobnym eksperymentem, nie składnikiem uruchamianym przez aplikację ani instalator. Kompilacja i działanie pada na Default nie potwierdzają Winlogon.
+2. `StartLauncher` włącza automatyczną mysz wyłącznie w trybie `customApp`. Sesja `bigPicture` nie korzysta automatycznie z recept GOG uruchamianych wewnątrz Steama. Ręczna mysz w menu pozostaje dostępna. Siedem poradników wyjaśnia teraz ten zakres. ROADMAP zawiera osobne otwarte zadanie integracji.
+3. Odczyt metadanych z zainstalowanego EXE potwierdził `1.7.4+3fb7f60914eb9b24b1d409d5584813d07057ae06`. Zainstalowana kopia nie zawiera lokalnych zmian tej gałęzi.
+
+### Odtworzone i lokalnie poprawione błędy
+
+Zmiany kodu zapisano jako `d543532` dla migracji i folderu pomocnika oraz `af8d646` dla wspólnej recepty uruchomienia.
+
+| Problem | Poprawka i dowód |
+| --- | --- |
+| Migracja portable pomijała HDR, VRR, tryb skupienia, próbę obrazu, znacznik ukrytego kursora i klucz parowania Android TV. Po awarii brakowało danych odzyskiwania. | Uzupełniono listę sześciu plików. Sześć przypadków regresji nie przechodziło przed poprawką i przechodzi po niej. Oryginały pozostają zachowane. Usunięty po odzyskaniu plik nie wraca przy następnym starcie. |
+| `ToolsDir` był wyznaczany przed awaryjną zmianą `DataDir`, przez co RTSS nadal próbował używać starego, niedostępnego miejsca. | Ścieżka narzędzi jest ustalana po wyborze ostatecznego profilu. Izolowana aplikacja z wymuszoną odmową ochrony profilu i zablokowanym starym katalogiem odtworzyła brak pomocnika. Po poprawce pomocnik działa w nowym folderze. |
+| Względny folder roboczy był normalizowany tylko przy wykonaniu polecenia, a nie przy rozpoznawaniu GOG i celu kursora. | Silnik, obserwator i uruchomienie współdzielą jedną zweryfikowaną `LaunchRecipe`. Przypadek folderu `.` odtworzył trzy niezgodności przed poprawką. Po niej folder, proces GOG i REDlauncher są zgodne. |
+
+- Dodatkowy test Windows potwierdza, że kopiowany syntetyczny plik parowania nie odziedziczył szerokiego dostępu ze źródła i zachował prywatne uprawnienia folderu docelowego. Nie odczytywano rzeczywistych kluczy parowania.
+- Znacznik `profile-migrated` nadal zapobiega ponownemu odtwarzaniu starych dzienników. Nie usuwać go automatycznie. Dla profilu wcześniej przeniesionego wadliwą, nieopublikowaną kompilacją należy indywidualnie sprawdzić zachowane oryginały, zamiast odtwarzać całą migrację i wskrzeszać zakończoną sesję. Zainstalowana publiczna wersja użytkownika nie korzystała z tego nowego migratora.
+- Końcowe zestawy Release i Debug mają po 2088 zaliczonych testów. Audyt opcji ma zero problemów, nadal siedem katalogów po 675 kluczy. Kompilacja niezmodyfikowanej aplikacji WinUI x64 ma zero błędów i ostrzeżeń.
+- Izolowany test integracyjny wykonał sześć sprawdzeń, wszystkie poprawne po zmianach. Faktyczne uruchomienie procesu zastąpiono atrapą. Nie uruchomiono gry ani Galaxy. Nie oznaczać z tego powodu integracji Steam/GOG jako odebranej.
+- Dowody przeglądu są w `artifacts/review-session-controller/integration-before.log`, `integration-after.log` oraz `artifacts/review-release.log`, `review-debug.log`, `review-build.log`, `review-audit.log`, `review-migration-before.log` i `review-migration-after.log`. Automaty pomocnicze są w poprzednim katalogu Temp weryfikacji.
+- Paczki `1.7.4-test.1` z etapu QA 3 nadal odpowiadają `c289d56`. Nie zawierają poprawek tego późniejszego przeglądu. Przed kolejnym wydaniem trzeba przebudować paczki z aktualnego kodu. Nie instalowano i nie publikowano nowych plików.

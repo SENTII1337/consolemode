@@ -4,6 +4,8 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A migração do perfil portátil preserva as cópias de HDR, VRR, modo de foco e teste de vídeo, o marcador de recuperação do cursor e o pareamento do Android TV. O auxiliar do RTSS acompanha a pasta de dados alternativa escolhida.
+- O acompanhamento do GOG e o mouse automático do iniciador usam a mesma pasta de trabalho normalizada da execução do jogo, inclusive com caminhos relativos.
 - Fechar uma janela também encerra a consulta de sessão quando não foi possível registrar os avisos do Windows.
 - A seleção do controle para o mouse usa a zona morta radial do cursor e a zona morta de cada eixo de rolagem. Movimentos diagonais leves respondem e o desvio do analógico direito não assume o controle antes da hora.
 - As sessões Windows separam processos, comandos locais e dados portáteis por usuário. Bloquear ou trocar de conta pausa os atalhos e o mouse pelo controle.

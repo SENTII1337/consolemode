@@ -1711,6 +1711,9 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 
 ### Pacote portátil em pasta
 
+- [ ] Em cópias de teste, migrar um perfil antigo com recuperação pendente de HDR, VRR, modo de foco, teste de vídeo e cursor. Confirmar a preservação das cópias e do pareamento Android TV do usuário atual. Depois de concluir a recuperação, reiniciar e conferir que os arquivos antigos não reaparecem no novo perfil.
+- [ ] Em mídia sem ACLs privadas ou com a pasta portátil sem permissão de escrita, confirmar o uso dos dados locais do usuário e a disponibilidade do auxiliar RTSS nessa mesma pasta. Conferir que arquivos de outro usuário não são importados.
+- [ ] Usar um iniciador personalizado com pasta de trabalho `.` ou uma subpasta relativa, além de um caminho absoluto. Confirmar que o processo do GOG e o REDlauncher autorizado são reconhecidos no mesmo local usado para executar o jogo.
 - [ ] No Windows com o SDK .NET 8, executar `.\build\Publish-ConsoleMode.ps1 -Target PortableZip` sem o Inno Setup. Conferir se o ZIP inclui uma única pasta com a versão e contém `ConsoleMode.exe`, `ConsoleMode.dll` e as bibliotecas. Confirmar a ausência de `ConsoleMode.installed` e `ConsoleMode_Data`.
 - [ ] Em uma conta de teste, extrair todo o ZIP, abrir o aplicativo e mudar o idioma. Fechar, reabrir e conferir a configuração em `ConsoleMode_Data` junto ao EXE. Verificar se os dados de uma instalação anterior continuam intactos.
 - [ ] Simular uma nova versão com instalador e EXE portátil. A ação de download do ZIP deve abrir a página do fork sem trocar o EXE. Testar também a atualização normal do instalador e do EXE único em ambientes separados.

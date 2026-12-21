@@ -312,6 +312,8 @@ Na aba Sistema, importe um atalho de jogo existente (.lnk). O Console Mode salva
 
 Cada jogo importado tem uma opção de mouse no iniciador. Ela permite comandos do controle apenas no iniciador escolhido ou em um REDlauncher reconhecido na pasta do jogo. A entrada é pausada quando o jogo ou outra janela recebe o foco. O menu da sessão mantém o controle manual do mouse.
 
+O mouse automático do iniciador exige abrir o jogo pela receita do Console Mode. Iniciar o jogo dentro do Steam Big Picture não ativa esse modo automaticamente. Nesse caminho, use o controle manual do mouse no menu da sessão.
+
 Um único controle Xbox ou PlayStation comanda o cursor. Solte os botões e analógicos após abrir o menu ou reconectar o controle. Em sessões Steam, PS / Guide continua com o Steam. O Console Mode usa o próprio atalho de sessão configurável.
 
 O pipe local da compilação do código é `ConsoleMode.Control.<SID>.<SessionId>`. Use o SID do usuário pretendido e o identificador da sessão do aplicativo. Serviços precisam indicar essa sessão explicitamente. Comandos que alteram o estado retornam `session_inactive` quando a sessão está bloqueada ou desconectada. A versão portátil do código guarda dados em `ConsoleMode_Data/users/<SID>`. Os arquivos originais são preservados e a migração importa apenas arquivos pertencentes ao usuário Windows atual.
