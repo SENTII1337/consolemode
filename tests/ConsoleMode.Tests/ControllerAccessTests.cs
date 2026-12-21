@@ -82,4 +82,47 @@ public sealed class ControllerAccessTests
         Assert.Equal("narrator,osk", ControllerAccessPolicy.Configuration("narrator," + name + ",osk", name, false));
         Assert.Equal(name, ControllerAccessPolicy.Configuration(null, name, true));
     }
+
+    [Fact]
+    public void Dpad_arrows_repeat_on_hold_require_release_on_connect_and_cancel_on_disconnect()
+    {
+        var gesture = new ControllerAccessGesture();
+        var neutral = Pad();
+        var down = new AccessPad(new("sony", 0, 0, 0, 0, false), false, false, Down: true);
+        Assert.False(gesture.Update([down], 0).Down);
+        Assert.False(gesture.Update([neutral], 20).Down);
+        Assert.True(gesture.Update([down], 40).Down);
+        Assert.False(gesture.Update([down], 40 + ControllerAccessGesture.RepeatDelayMs - 1).Down);
+        Assert.True(gesture.Update([down], 40 + ControllerAccessGesture.RepeatDelayMs).Down);
+        Assert.False(gesture.Update([down], 40 + ControllerAccessGesture.RepeatDelayMs + ControllerAccessGesture.RepeatIntervalMs - 1).Down);
+        Assert.True(gesture.Update([down], 40 + ControllerAccessGesture.RepeatDelayMs + ControllerAccessGesture.RepeatIntervalMs).Down);
+        var otherDown = new AccessPad(new("xinput", 0, 0, 0, 0, false), false, false, Down: true);
+        Assert.False(gesture.Update([otherDown], 1000).Down);
+        Assert.False(gesture.Update([Pad(source: "xinput")], 1020).Down);
+        Assert.True(gesture.Update([otherDown], 1040).Down);
+    }
+
+    [Theory]
+    [InlineData(0, 0x0001)]
+    [InlineData(1, 0x0009)]
+    [InlineData(2, 0x0008)]
+    [InlineData(4, 0x0002)]
+    [InlineData(6, 0x0004)]
+    [InlineData(8, 0x0000)]
+    public void Sony_dpad_reads_only_the_hat_and_ignores_left_stick_motion(byte hat, ushort expected)
+    {
+        var usb = new byte[ControllerMapping.DualSenseUsbReportLength];
+        usb[0] = 0x01;
+        usb[1] = 0;   // left stick pushed hard left
+        usb[2] = 255; // left stick pushed hard down
+        usb[8] = hat;
+        Assert.Equal(expected, ControllerMapping.SonyDpad(usb, dualSense: true, usb.Length));
+
+        var bluetooth = new byte[78];
+        bluetooth[0] = 0x31;
+        bluetooth[2] = 255; // left stick pushed hard right
+        bluetooth[3] = 0;   // left stick pushed hard up
+        bluetooth[9] = hat;
+        Assert.Equal(expected, ControllerMapping.SonyDpad(bluetooth, dualSense: true, bluetooth.Length));
+    }
 }

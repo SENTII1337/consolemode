@@ -4,6 +4,28 @@ Instrukcja przejęcia pracy przez Gemini jest w [GEMINI.md](GEMINI.md), wraz z l
 
 ## CHECKPOINT PRZED LIMITEM — 21.12.2026
 
+### Aktualizacja po wznowieniu (21.12.2026 — etap wdrożenia FitKeyboard LAB do VM)
+
+- Przebudowano wariant LAB `ConsoleMode.ControllerAccess` (bez zmiany ExecutionPolicy) z `ControllerAccessPolicy.FitKeyboard` oraz strażą zerowego prostokąta. Skopiowano go do `C:\CM-Lab\payload-lab` i zweryfikowano zgodność SHA-256 `Install.ps1` (`2F91995432F92E7449637982001A8EA8F0C86E9DF39E0C038924D14F54C07BD5`).
+- Wewnątrz VM podpisano EXE i DLL istniejącym certyfikatem `CN=Console Mode isolated VM test publisher` (`515184EC28181A6750F4F19575F09027A732A407`, status `Valid`) i zainstalowano wersję `6BB244368A7F793FC053`.
+- Pierwszy twardy restart (`Restart-VM -Force`) cofnął `StartExe` do poprzedniej wersji i zostawił niekompletny folder, co wykryła weryfikacja sum `Install.ps1`. Po usunięciu częściowego folderu, ponownej instalacji (`464` pliki) i czystym `Restart-Computer -Force` wewnątrz gościa moduł `6BB244368A7F793FC053` uruchomił się sam po boocie jako `SYSTEM` w sesji 1 na `Winlogon` (`InputEligible=true`, `Rejected=0`, `Error=null`, `LogonUI` aktywny). Rozdzielczość VM to `1024×768`.
+- Audyt opcji `check_options.py` zwrócił `0` problemów (7 katalogów, po 677 kluczy). Otwarto VMConnect (`PID 11496`, unikalny tytuł `ConsoleMode-SignIn-c04ed440 na localhost - połączenie z maszyną wirtualną`) i uruchomiono testowy mostek `Relay-Pad.ps1` (`VM controller relay ready; host input remains read-only`, limit 10 min).
+
+### Aktualizacja po próbie logowania i dodaniu D-pad (21.12.2026)
+
+- **POTWIERDZONE logowanie hasłem na konsoli VM**: `quser` wewnątrz VM potwierdził `cmplayer console 1 Active 21/12/2026 16:28` (UTC) po serii `LabPackets=6123`, `LabMotionFrames=1051`, `Rejected=0`, `Error=null` i uruchomieniu `osk.exe`. (Hasło fikcyjnego konta `CMPlayer` zostało tymczasowo zresetowane wyłącznie w VM i nie jest zapisywane w Git ani `HANDOFF.md`.)
+- **Przyczyna błędu `"To sign in remotely..."`**: zmiana rozdzielczości w VMConnect przełączyła go w **Enhanced session (RDP)**, a zwykłe konto `CMPlayer` nie należy do `Remote Desktop Users` (test ma pozostać na lokalnej sesji konsoli, dlatego należy wyłączyć `View → Enhanced session`).
+- Dodano obsługę krzyżaka (D-pad) dla DualSense i Xbox w `ConsoleMode.ControllerAccess`:
+  - `ControllerMapping.SonyDpad` odczytuje wyłącznie hat-switch (bez mieszania wychylenia lewej gałki z `SonyButtons`).
+  - `SonyPointerSource.Dpad` udostępnia bity D-pad dla `ConsoleMode.ControllerAccess` i `LabBridge`.
+  - `ControllerAccessGesture` obsługuje `Up/Down/Left/Right` z powtarzaniem przy przytrzymaniu (`420 ms` / `130 ms`), neutralnym startem i zerowaniem przy rozłączeniu lub zmianie pada.
+  - `Program.cs` wysyła atomowe pary `KEYEVENTF_EXTENDEDKEY` dla `VK_UP`/`VK_DOWN`/`VK_LEFT`/`VK_RIGHT` (wyłącznie `SYSTEM` na `Winlogon`).
+  - `LabInput.cs` i `LabBridge/Program.cs` przekazują opcjonalne flagi D-pad (tylko LAB); `LabCursor.cs` odświeża `TopMost`, żeby żółty kursor nie chował się za `osk.exe` (tylko LAB).
+  - Dodano testy regresji w `ControllerAccessTests.cs` (`19/19` zaliczonych). Przebudowano `LabBridge`, oba warianty `ConsoleMode.ControllerAccess` (`LAB` i normalny) oraz `ConsoleMode.SignInProbe` bez ostrzeżeń i błędów.
+  - Wdrożono i podpisano wewnątrz VM (`Valid`) nową wersję LAB **`C827F47DE480DF8B987D`**. Sesja `cmplayer` (`console 1`) pozostała aktywna. Uruchomiono zaktualizowany mostek `Relay-Pad.ps1` dla `VMConnect PID 11496`.
+  - Następny krok użytkownika: wyłączyć `View → Enhanced session` w VMConnect (żeby wrócić do lokalnej konsoli `cmplayer`), opcjonalnie ustawić wyższą rozdzielczość w systemowych ustawieniach ekranu wewnątrz VM, skonfigurować testowy PIN dla `CMPlayer`, zablokować (`Win+L`) i sprawdzić D-pad, dopasowanie OSK, kursor nad OSK oraz odblokowanie PIN-em.
+- Uwaga do kolejnego etapu GOG/Steam: na hoście istnieje `%LOCALAPPDATA%\Programs\CD Projekt Red\REDlauncher\REDlauncher.exe`, a `LauncherPointerPolicy.IsOwnedImage` akceptuje obecnie `REDlauncher.exe` tylko w folderze gry.
+
 Użytkownik poprosił teraz o zapis postępu. Zlecenie dokończenia logowania padem i automatycznego GOG w Steam Big Picture NADAL TRWA. Nie oznaczać go jako zakończonego.
 
 ### Obowiązujące decyzje
@@ -310,3 +332,7 @@ Zmiany kodu zapisano jako `d543532` dla migracji i folderu pomocnika oraz `af8d6
 - Izolowany test integracyjny wykonał sześć sprawdzeń, wszystkie poprawne po zmianach. Faktyczne uruchomienie procesu zastąpiono atrapą. Nie uruchomiono gry ani Galaxy. Nie oznaczać z tego powodu integracji Steam/GOG jako odebranej.
 - Dowody przeglądu są w `artifacts/review-session-controller/integration-before.log`, `integration-after.log` oraz `artifacts/review-release.log`, `review-debug.log`, `review-build.log`, `review-audit.log`, `review-migration-before.log` i `review-migration-after.log`. Automaty pomocnicze są w poprzednim katalogu Temp weryfikacji.
 - Paczki `1.7.4-test.1` z etapu QA 3 nadal odpowiadają `c289d56`. Nie zawierają poprawek tego późniejszego przeglądu. Przed kolejnym wydaniem trzeba przebudować paczki z aktualnego kodu. Nie instalowano i nie publikowano nowych plików.
+
+## Korekta dostępu do konta testowego
+
+Po zgłoszeniu nieprawidłowego hasła ponownie ustawiono uzgodnione hasło wyłącznie dla CMPlayer w VM ConsoleMode-SignIn-c04ed440 przez PowerShell Direct. Konto jest włączone, nazwa wyświetlana Console Mode Lab Player. Konta CMAdmin ani kont hosta nie zmieniano. Plik player.credential.xml nadal jest nieaktualny. Nie oznacza to zaliczenia próby logowania padem.

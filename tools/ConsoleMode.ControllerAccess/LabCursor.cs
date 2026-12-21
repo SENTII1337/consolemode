@@ -1,5 +1,6 @@
 #if CONTROLLER_ACCESS_LAB
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace ConsoleMode.ControllerAccess;
@@ -29,6 +30,7 @@ internal sealed class LabCursor : Form
             var position = Cursor.Position;
             Location = new(position.X - 12, position.Y - 12);
             if (!Visible) Show();
+            SetWindowPos(Handle, -1, position.X - 12, position.Y - 12, 0, 0, 0x0011);
         }
         else if (Visible) Hide();
         Application.DoEvents();
@@ -41,5 +43,7 @@ internal sealed class LabCursor : Form
         e.Graphics.DrawEllipse(outer, 4, 4, 16, 16);
         e.Graphics.DrawEllipse(inner, 4, 4, 16, 16);
     }
+
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 }
 #endif

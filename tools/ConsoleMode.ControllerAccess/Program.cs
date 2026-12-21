@@ -75,7 +75,9 @@ internal static partial class Program
                 foreach (var sample in samples)
                 {
                     var buttons = sony.Held(sample.Source);
-                    pads.Add(new(sample, (buttons & 0x10) != 0, (buttons & 0x2000) != 0));
+                    var dpad = sony.Dpad(sample.Source);
+                    pads.Add(new(sample, (buttons & 0x10) != 0, (buttons & 0x2000) != 0,
+                        (dpad & 0x0001) != 0, (dpad & 0x0002) != 0, (dpad & 0x0004) != 0, (dpad & 0x0008) != 0));
                 }
                 if (!_xinputMissing)
                     for (uint slot = 0; slot < 4; slot++)
@@ -83,13 +85,14 @@ internal static partial class Program
                         if (!TryXInput(slot, out var state)) continue;
                         pads.Add(new(new(Slots[slot], ControllerMouseMath.FromXInput(state.LX), ControllerMouseMath.FromXInput(state.LY),
                                 ControllerMouseMath.FromXInput(state.RX), ControllerMouseMath.FromXInput(state.RY), (state.Buttons & 0x1000) != 0),
-                            (state.Buttons & 0x10) != 0, (state.Buttons & 0x2000) != 0));
+                            (state.Buttons & 0x10) != 0, (state.Buttons & 0x2000) != 0,
+                            (state.Buttons & 0x0001) != 0, (state.Buttons & 0x0002) != 0, (state.Buttons & 0x0004) != 0, (state.Buttons & 0x0008) != 0));
                     }
 #if CONTROLLER_ACCESS_LAB
                 AddLabInput(pads);
                 labCursor.Tick(MaySend());
 #endif
-                var action = gesture.Update(pads);
+                var action = gesture.Update(pads, Environment.TickCount64);
                 if (Environment.TickCount64 >= nextKeyboardFit)
                 {
                     nextKeyboardFit = Environment.TickCount64 + 750;
@@ -104,6 +107,10 @@ internal static partial class Program
                     // A complete click is one native batch. Desktop switches cannot leave a held drag behind.
                     if (action.Click && !Send([Mouse(2), Mouse(4)])) rejected++;
                     if (action.Back && !Send([Key(0x1B, 0), Key(0x1B, 2)])) rejected++;
+                    if (action.Up && !Send([Key(0x26, 1), Key(0x26, 3)])) rejected++;
+                    if (action.Down && !Send([Key(0x28, 1), Key(0x28, 3)])) rejected++;
+                    if (action.Left && !Send([Key(0x25, 1), Key(0x25, 3)])) rejected++;
+                    if (action.Right && !Send([Key(0x27, 1), Key(0x27, 3)])) rejected++;
                     if (action.Keyboard && Environment.TickCount64 >= nextKeyboard)
                     {
                         nextKeyboard = Environment.TickCount64 + 750;

@@ -8,6 +8,7 @@ internal sealed class SonyPointerSource : IDisposable
     private readonly object _gate = new();
     private readonly Dictionary<string, (ControllerPointerSample Sample, long At)> _samples = new();
     private readonly Dictionary<string, ushort> _buttons = new();
+    private readonly Dictionary<string, ushort> _dpad = new();
     private readonly HashSet<string> _reading = new();
     private readonly CancellationTokenSource _stop;
     private readonly Task _scanner;
@@ -26,6 +27,7 @@ internal sealed class SonyPointerSource : IDisposable
     }
 
     internal ushort Held(string source) { lock (_gate) return _buttons.GetValueOrDefault(source); }
+    internal ushort Dpad(string source) { lock (_gate) return _dpad.GetValueOrDefault(source); }
 
     private async Task Scan(CancellationToken token)
     {
@@ -63,6 +65,7 @@ internal sealed class SonyPointerSource : IDisposable
                 if (count == 0) break;
                 if (ControllerMapping.SonySticks(buffer.AsSpan(0, count), dualSense, info.InputReportLength) is not { } sticks) continue;
                 var buttons = ControllerMapping.SonyButtons(buffer.AsSpan(0, count), dualSense, info.InputReportLength);
+                var dpad = ControllerMapping.SonyDpad(buffer.AsSpan(0, count), dualSense, info.InputReportLength);
                 var sample = new ControllerPointerSample(info.Path,
                     ControllerMouseMath.FromHidByte(sticks.LeftX, false), ControllerMouseMath.FromHidByte(sticks.LeftY, true),
                     ControllerMouseMath.FromHidByte(sticks.RightX, false), ControllerMouseMath.FromHidByte(sticks.RightY, true),
@@ -71,6 +74,7 @@ internal sealed class SonyPointerSource : IDisposable
                 {
                     _samples[info.Path] = (sample, Environment.TickCount64);
                     _buttons[info.Path] = buttons;
+                    _dpad[info.Path] = dpad;
                 }
             }
         }
@@ -78,7 +82,7 @@ internal sealed class SonyPointerSource : IDisposable
         catch { } // Device removal ends this source without logging any input.
         finally
         {
-            lock (_gate) { _samples.Remove(info.Path); _buttons.Remove(info.Path); _reading.Remove(info.Path); }
+            lock (_gate) { _samples.Remove(info.Path); _buttons.Remove(info.Path); _dpad.Remove(info.Path); _reading.Remove(info.Path); }
         }
     }
 

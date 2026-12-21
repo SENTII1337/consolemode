@@ -24,11 +24,13 @@ internal static partial class Program
                 var axis = data.GetProperty(key).GetDouble();
                 return double.IsFinite(axis) ? Math.Clamp(axis, -1, 1) : 0;
             }
+            bool Flag(string key) => data.TryGetProperty(key, out var property) && property.GetBoolean();
             var x = Axis("X"); var y = Axis("Y");
             _labPackets++;
             if (Math.Abs(x) > .18 || Math.Abs(y) > .18) _labMotionFrames++;
             pads.Add(new(new("isolated-lab-controller", x, y, 0, 0, data.GetProperty("A").GetBoolean()),
-                data.GetProperty("Menu").GetBoolean(), data.GetProperty("B").GetBoolean()));
+                data.GetProperty("Menu").GetBoolean(), data.GetProperty("B").GetBoolean(),
+                Flag("Up"), Flag("Down"), Flag("Left"), Flag("Right")));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or InvalidOperationException) { }
     }
