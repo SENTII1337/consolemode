@@ -1,6 +1,9 @@
 //! Sound outputs through Core Audio: reading them, choosing the default for each role, volume, and
 //! hearing about HDMI outputs that appear late. The rules are `cm_core::audio`.
 
+use std::sync::mpsc::{Sender, channel};
+use std::thread::JoinHandle;
+
 use cm_core::audio::{AudioPort, Endpoint, Inventory, Roles, display_name};
 use windows::Win32::Devices::FunctionDiscovery::{PKEY_Device_DeviceDesc, PKEY_DeviceInterface_FriendlyName};
 use windows::Win32::Foundation::{ERROR_NOT_FOUND, PROPERTYKEY};
@@ -200,28 +203,38 @@ impl IMMNotificationClient_Impl for Listener_Impl {
     fn OnPropertyValueChanged(&self, _: &PCWSTR, _: &PROPERTYKEY) -> Result<()> { Ok(()) }
 }
 
-/// Keeps the notification registered until it is dropped.
+/// Keeps the notification registered until it is dropped. It has a thread of its own because it holds on to
+/// COM for as long as it listens: on the caller's thread that would choose the mode for everything after it,
+/// and the interface can't start on a thread that isn't single-threaded.
 pub struct AudioEvents {
-    devices: IMMDeviceEnumerator,
-    client: IMMNotificationClient,
-    _com: com::Apartment,
+    stop: Option<Sender<()>>,
+    thread: Option<JoinHandle<()>>,
 }
 
 impl AudioEvents {
     /// `changed` runs on a Windows thread and must return at once (send a message, set a flag).
     pub fn listen(changed: impl Fn() + Send + Sync + 'static) -> Option<Self> {
-        let com = com::Apartment::enter();
-        let devices = enumerator().ok()?;
-        let client: IMMNotificationClient = Listener { changed: Box::new(changed) }.into();
-        // SAFETY: `client` stays alive in this struct until it is unregistered.
-        unsafe { devices.RegisterEndpointNotificationCallback(&client) }.ok()?;
-        Some(Self { devices, client, _com: com })
+        let (stop, stopped) = channel::<()>();
+        let thread = std::thread::Builder::new().name("audio events".into()).spawn(move || {
+            let listened = com::run(|| {
+                let devices = enumerator()?;
+                let client: IMMNotificationClient = Listener { changed: Box::new(changed) }.into();
+                // SAFETY: `client` stays alive until the same one is unregistered below.
+                unsafe { devices.RegisterEndpointNotificationCallback(&client) }?;
+                // Nothing is ever sent: this ends when the sender is dropped.
+                let _ = stopped.recv();
+                // SAFETY: as above.
+                unsafe { devices.UnregisterEndpointNotificationCallback(&client) }
+            });
+            if let Err(e) = listened { cm_core::log!("Áudio: mudanças não acompanhadas ({:08X})", e.code().0); }
+        }).ok()?;
+        Some(Self { stop: Some(stop), thread: Some(thread) })
     }
 }
 
 impl Drop for AudioEvents {
     fn drop(&mut self) {
-        // SAFETY: the same client that was registered.
-        let _ = unsafe { self.devices.UnregisterEndpointNotificationCallback(&self.client) };
+        drop(self.stop.take());
+        if let Some(thread) = self.thread.take() { let _ = thread.join(); }
     }
 }
