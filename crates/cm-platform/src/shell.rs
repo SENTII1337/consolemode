@@ -14,6 +14,8 @@ use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, GetStockObject, HBRUSH};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::RemoteDesktop::{NOTIFY_FOR_THIS_SESSION, WTSRegisterSessionNotification, WTSUnRegisterSessionNotification};
 use windows::Win32::System::Shutdown::{ShutdownBlockReasonCreate, ShutdownBlockReasonDestroy};
+use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     HOT_KEY_MODIFIERS, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, RegisterHotKey, UnregisterHotKey, VK_ESCAPE,
 };
@@ -24,8 +26,8 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, w};
 
-use crate::session;
 use crate::text::wide;
+use crate::{registry, session, steam};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShellEvent {
@@ -47,6 +49,8 @@ pub enum ShellEvent {
     CurtainEscape,
     /// The user is signing out or Windows is closing.
     SigningOut,
+    /// Another window came to the front, or Steam started or ended a game. Only while asked for.
+    ProgramsChanged,
 }
 
 /// Which global keyboard shortcuts are registered.
@@ -84,11 +88,13 @@ enum Order {
     HotKeys(HotKeys),
     Curtains(Vec<Rect>, mpsc::Sender<bool>),
     CloseCurtains(mpsc::Sender<bool>),
+    Follow(bool),
     Stop,
 }
 
 const TRAY_MESSAGE: u32 = WM_APP + 1;
 const ORDERS: u32 = WM_APP + 2;
+const PROGRAMS: u32 = WM_APP + 3;
 /// The tray icon chosen with the keyboard.
 const NIN_KEYSELECT: u32 = NIN_SELECT | NINF_KEY;
 const RECHECK: usize = 1;
@@ -107,7 +113,68 @@ struct State {
     keys: HotKeys,
     curtains: Vec<HWND>,
     interactive: bool,
+    follow: Option<Follow>,
     taskbar_created: u32,
+}
+
+/// What Windows is asked to announce during a session. Nothing is put into another program: the notices
+/// come to this thread as messages.
+struct Follow {
+    front: HWINEVENTHOOK,
+    _steam: Option<registry::Watch>,
+}
+
+impl Follow {
+    fn new(window: HWND) -> Self {
+        let to = window.0 as isize;
+        // SAFETY: a hook without a library, for this thread, which takes messages. Removed on drop.
+        let front = unsafe {
+            SetWinEventHook(
+                EVENT_SYSTEM_FOREGROUND,
+                EVENT_SYSTEM_FOREGROUND,
+                None,
+                Some(front_changed),
+                0,
+                0,
+                WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+            )
+        };
+        Self { front, _steam: registry::Watch::user(steam::KEY, move || programs_changed(to)) }
+    }
+}
+
+impl Drop for Follow {
+    fn drop(&mut self) {
+        // SAFETY: the hook of this thread, or none.
+        let _ = unsafe { UnhookWinEvent(self.front) };
+    }
+}
+
+fn programs_changed(window: isize) {
+    // SAFETY: posting to a window that is gone only fails.
+    let _ = unsafe { PostMessageW(Some(HWND(window as *mut _)), PROGRAMS, WPARAM(0), LPARAM(0)) };
+}
+
+unsafe extern "system" fn front_changed(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
+    // SAFETY: a look at the windows of this process, by a class name of its own.
+    if let Some(window) = unsafe { own_window() } {
+        programs_changed(window.0 as isize);
+    }
+}
+
+/// The window of the thread this runs on.
+unsafe fn own_window() -> Option<HWND> {
+    // SAFETY: no preconditions.
+    unsafe {
+        let mut after = None;
+        while let Ok(window) = FindWindowExW(None, after, WINDOW_CLASS, None) {
+            if GetWindowThreadProcessId(window, None) == GetCurrentThreadId() {
+                return Some(window);
+            }
+            after = Some(window);
+        }
+        None
+    }
 }
 
 /// The running thread. Dropping it removes the tray icon, the shortcuts and the curtains.
@@ -157,6 +224,16 @@ impl Shell {
 
     pub fn close_curtains(&self) {
         self.ask(Order::CloseCurtains);
+    }
+
+    /// Announces [`ShellEvent::ProgramsChanged`] for something that was noticed elsewhere.
+    pub fn programs_changed(&self) {
+        programs_changed(self.window);
+    }
+
+    /// Whether to announce [`ShellEvent::ProgramsChanged`].
+    pub fn follow_programs(&self, on: bool) {
+        self.send(Order::Follow(on));
     }
 
     fn ask(&self, order: impl FnOnce(mpsc::Sender<bool>) -> Order) -> bool {
@@ -233,6 +310,7 @@ fn run(icon: &[u8], reactions: Reactions, orders: Arc<Mutex<VecDeque<Order>>>, r
             keys: HotKeys::default(),
             curtains: Vec::new(),
             interactive: session::is_interactive(),
+            follow: None,
             taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")),
         });
         state.tray = Some(NOTIFYICONDATAW {
@@ -345,6 +423,9 @@ impl State {
                     self.close_curtains();
                     let _ = done.send(true);
                 }
+                Order::Follow(false) => self.follow = None,
+                Order::Follow(true) if self.follow.is_some() => {}
+                Order::Follow(true) => self.follow = Some(Follow::new(window)),
                 Order::Stop => return false,
             }
         }
@@ -486,6 +567,7 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
                 }
                 _ => {}
             },
+            PROGRAMS => (*state).emit(ShellEvent::ProgramsChanged),
             WM_HOTKEY => match wparam.0 as i32 {
                 // a shortcut pressed on the lock screen's side of the wall never acts here
                 EMERGENCY if session::is_interactive() => (*state).emit(ShellEvent::Emergency),
@@ -530,6 +612,7 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
                 (*state).wait_for_the_desktop(window);
             }
             WM_DESTROY => {
+                (*state).follow = None;
                 (*state).close_curtains();
                 (*state).register_keys(window, HotKeys::default());
                 let _ = WTSUnRegisterSessionNotification(window);
@@ -552,9 +635,7 @@ unsafe extern "system" fn curtain_proc(window: HWND, message: u32, wparam: WPARA
         match message {
             WM_KEYDOWN if wparam.0 as u16 == VK_ESCAPE.0 => {
                 log!("Cortina: Esc");
-                if let Ok(owner) = FindWindowExW(None, None, WINDOW_CLASS, None)
-                    && GetWindowThreadProcessId(owner, None) == GetWindowThreadProcessId(window, None)
-                {
+                if let Some(owner) = own_window() {
                     let state = GetWindowLongPtrW(owner, GWLP_USERDATA) as *mut State;
                     if !state.is_null() {
                         (*state).emit(ShellEvent::CurtainEscape);

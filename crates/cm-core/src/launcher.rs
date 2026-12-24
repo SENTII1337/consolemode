@@ -258,6 +258,9 @@ pub fn big_picture_exited(appeared: bool, absent_samples: u32) -> bool {
     appeared && absent_samples >= 2
 }
 
+/// Between two looks at a launcher or a game that is up. Windows announces what matters, so this is for
+/// what it doesn't: a launcher that closes behind the game.
+pub const STEADY: Duration = Duration::from_secs(8);
 /// How long a watched program may be gone before the session ends (restarts and hand-offs).
 pub const EXIT_GRACE: Duration = Duration::from_secs(8);
 /// How long to wait for a program or launcher to show up at all.
@@ -314,13 +317,24 @@ pub struct Presence {
     started: Duration,
     appeared: bool,
     absent: u32,
+    /// The last look that counted as one without it.
+    missed: Option<Duration>,
     missing_since: Option<Duration>,
     overdue: bool,
 }
 
 impl Presence {
+    /// Windows' notices can cause several looks within a moment. Closer together than this, they are one.
+    const ONE_LOOK: Duration = Duration::from_millis(900);
+
     pub fn new(rule: ExitRule, started: Duration) -> Self {
-        Self { rule, started, appeared: false, absent: 0, missing_since: None, overdue: false }
+        Self { rule, started, appeared: false, absent: 0, missed: None, missing_since: None, overdue: false }
+    }
+
+    fn miss(&mut self, now: Duration) {
+        if self.missed.is_none_or(|at| now.saturating_sub(at) >= Self::ONE_LOOK) {
+            (self.missed, self.absent) = (Some(now), self.absent + 1);
+        }
     }
 
     pub fn appeared(&self) -> bool {
@@ -338,7 +352,7 @@ impl Presence {
             ExitRule::Process | ExitRule::Unknown => look.running,
         };
         if here {
-            (self.absent, self.missing_since) = (0, None);
+            (self.absent, self.missed, self.missing_since) = (0, None, None);
         }
         if !self.appeared {
             if here {
@@ -347,7 +361,11 @@ impl Presence {
             }
             let waited = now.saturating_sub(self.started);
             // Unknown programs may legitimately take their time; a launcher without a process is gone
-            self.absent = if look.running { 0 } else { self.absent + 1 };
+            if look.running {
+                (self.absent, self.missed) = (0, None);
+            } else {
+                self.miss(now);
+            }
             if matches!(self.rule, ExitRule::Window | ExitRule::Playnite) && lost_before_window(false, waited, self.absent) {
                 return Change::Lost;
             }
@@ -360,7 +378,7 @@ impl Presence {
         if here {
             return Change::None;
         }
-        self.absent += 1;
+        self.miss(now);
         let missing = if look.put_away {
             self.missing_since = None;
             None
@@ -376,15 +394,15 @@ impl Presence {
         if ended { Change::Ended } else { Change::None }
     }
 
-    /// How long to wait before the next look. Nothing here is urgent once the launcher is up.
+    /// How long to wait before the next look when Windows announces nothing until then. It says when
+    /// another window comes to the front, which is what a launcher that opens or closes brings about.
     pub fn poll_after(&self) -> Duration {
-        Duration::from_millis(match (self.rule, self.appeared) {
-            (ExitRule::Unknown, true) => 5000,
-            (_, true) if self.absent > 0 => 1000,
-            (_, true) => 2000,
-            (_, false) if self.overdue => 5000,
-            (_, false) => 1500,
-        })
+        match (self.rule, self.appeared) {
+            (ExitRule::Window | ExitRule::Playnite | ExitRule::Process, true) if self.absent > 0 => Duration::from_secs(1),
+            (_, true) => STEADY,
+            (_, false) if self.overdue => Duration::from_secs(5),
+            (_, false) => Duration::from_millis(1500),
+        }
     }
 }
 

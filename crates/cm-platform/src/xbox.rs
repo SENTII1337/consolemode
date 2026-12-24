@@ -1,7 +1,9 @@
 //! Xbox mode, Windows' own full-screen experience. Not every PC has it, so every step asks first and
 //! the plain Xbox app is the fallback.
 
-use windows::Win32::Foundation::HWND;
+use std::sync::OnceLock;
+
+use windows::Win32::Foundation::{HMODULE, HWND};
 use windows::Win32::System::Com::{CLSCTX_LOCAL_SERVER, CoCreateInstance};
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
 use windows::Win32::UI::Input::KeyboardAndMouse::{VK_F11, VK_LWIN};
@@ -24,11 +26,15 @@ pub fn is_installed() -> bool {
 
 /// Asks one of Windows' full-screen experience questions; None on versions without that API.
 fn ask(question: PCSTR) -> Option<bool> {
+    static LIBRARY: OnceLock<Option<usize>> = OnceLock::new();
     // SAFETY: only loaded from System32. Both functions take nothing and return a BOOL; the library
     // stays loaded, so the pointer stays valid.
     unsafe {
-        let library = LoadLibraryExW(w!("api-ms-win-gaming-experience-l1-1-0.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32).ok()?;
-        let function = GetProcAddress(library, question)?;
+        let library = (*LIBRARY.get_or_init(|| {
+            let library = LoadLibraryExW(w!("api-ms-win-gaming-experience-l1-1-0.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32);
+            library.ok().map(|library| library.0 as usize)
+        }))?;
+        let function = GetProcAddress(HMODULE(library as *mut _), question)?;
         let function: unsafe extern "system" fn() -> BOOL = std::mem::transmute(function);
         Some(function().as_bool())
     }

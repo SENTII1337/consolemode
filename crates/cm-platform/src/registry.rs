@@ -1,10 +1,16 @@
 //! Small registry reads and writes, always for the current user unless the name says otherwise.
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
-use winreg::enums::{HKEY_CLASSES_ROOT, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY};
+use windows::Win32::System::Registry::{self as registry, REG_NOTIFY_CHANGE_LAST_SET, REG_NOTIFY_THREAD_AGNOSTIC, RegNotifyChangeKeyValue};
+use windows::Win32::System::Threading::CreateEventW;
+use winreg::enums::{HKEY_CLASSES_ROOT, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_NOTIFY, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY};
 use winreg::types::{FromRegValue, ToRegValue};
 use winreg::{HKEY, RegKey};
+
+use crate::session::Owned;
+use crate::waits::Notice;
 
 pub fn user<T: FromRegValue>(key: &str, value: &str) -> Option<T> {
     RegKey::predef(HKEY_CURRENT_USER).open_subkey(key).ok()?.get_value(value).ok()
@@ -30,6 +36,62 @@ pub fn clear_user(key: &str, value: &str) -> std::io::Result<()> {
     match RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(key, winreg::enums::KEY_SET_VALUE).and_then(|k| k.delete_value(value)) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
         _ => Ok(()),
+    }
+}
+
+// ── hearing of a change ────────────────────────────────────────────────────────────────────────
+
+/// Tells when a value of one key changes, until it is dropped.
+pub struct Watch {
+    // The order matters: the wait ends before the key and the event close.
+    _notice: Notice,
+    _watched: Arc<Watched>,
+}
+
+struct Watched {
+    key: RegKey,
+    changed: Owned,
+}
+
+// SAFETY: a registry key and an event, both of which Windows lets every thread use.
+unsafe impl Send for Watched {}
+// SAFETY: as above; nothing here changes after it was made.
+unsafe impl Sync for Watched {}
+
+impl Watched {
+    /// One request brings one notice, so it is made again after each.
+    fn ask(&self) -> bool {
+        // SAFETY: the key and the event live as long as `self`. The request isn't tied to this thread.
+        unsafe {
+            RegNotifyChangeKeyValue(
+                registry::HKEY(self.key.raw_handle().cast()),
+                false,
+                REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_THREAD_AGNOSTIC,
+                Some(self.changed.0),
+                true,
+            )
+        }
+        .is_ok()
+    }
+}
+
+impl Watch {
+    /// `tell` runs on a thread of Windows and must return at once. None when the key isn't there.
+    pub fn user(key: &str, tell: impl Fn() + Send + Sync + 'static) -> Option<Self> {
+        let key = RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(key, KEY_NOTIFY).ok()?;
+        // SAFETY: an event of our own, which resets itself.
+        let changed = unsafe { CreateEventW(None, false, false, None) }.ok().map(Owned)?;
+        let watched = Arc::new(Watched { key, changed });
+        let (event, inner) = (watched.changed.0, watched.clone());
+        // SAFETY: the event closes after the notice is gone (see the order of the fields).
+        let notice = unsafe {
+            Notice::new(event, false, move || {
+                // First the request, so a change made while `tell` runs isn't missed.
+                inner.ask();
+                tell();
+            })
+        }?;
+        watched.ask().then_some(Self { _notice: notice, _watched: watched })
     }
 }
 

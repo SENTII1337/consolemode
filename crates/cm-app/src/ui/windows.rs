@@ -317,7 +317,7 @@ impl Windows {
                     }
                     model.pass_on(cx);
                 }
-                ShellEvent::Suspending | ShellEvent::Show | ShellEvent::Panel => {}
+                ShellEvent::Suspending | ShellEvent::Show | ShellEvent::Panel | ShellEvent::ProgramsChanged => {}
             }),
         }
     }

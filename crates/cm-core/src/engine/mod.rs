@@ -42,6 +42,8 @@ pub enum Nudge {
     Sound = 1,
     /// This account got the PC back.
     Back,
+    /// Another window came to the front, or a game started or ended.
+    Programs,
 }
 
 #[derive(Default)]
@@ -234,8 +236,8 @@ impl Handle {
         if !requests.nudges.contains(&nudge) {
             requests.nudges.push(nudge);
         }
-        if nudge != Nudge::Back {
-            requests.announced[nudge as usize] += 1;
+        if let Some(count) = requests.announced.get_mut(nudge as usize) {
+            *count += 1;
         }
         drop(requests);
         self.shared.changed.notify_all();
@@ -337,6 +339,8 @@ struct Engine<D: Desk> {
     pictures: Vec<String>,
     /// When to try again to give a game its own settings back, and the pause after that.
     retry_game: Option<(Duration, Duration)>,
+    /// When to look once more after another window came to the front: it may still have been opening.
+    look_twice: Option<Duration>,
 }
 
 /// What this session knows. The parts needed after a crash are in its journal.
@@ -367,7 +371,8 @@ struct Open {
     running: Box<dyn Launched>,
     presence: Presence,
     since: Duration,
-    moves: u32,
+    /// When its window was first asked to go to the game screen.
+    asked: Option<Duration>,
     placed: bool,
 }
 
@@ -454,6 +459,7 @@ impl<D: Desk> Engine<D> {
             settings: Config::default(),
             pictures: Vec::new(),
             retry_game: None,
+            look_twice: None,
         }
     }
 

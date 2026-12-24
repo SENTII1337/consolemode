@@ -261,6 +261,10 @@ impl AudioWatch {
     pub fn due(&self, now: Duration) -> bool {
         !self.complete && now >= self.next
     }
+    /// How long until the next look is due.
+    pub fn due_in(&self, now: Duration) -> Duration {
+        self.next.saturating_sub(now)
+    }
 
     /// Looks again right away: Windows announced an audio device change.
     pub fn device_changed(&mut self, now: Duration) {

@@ -167,8 +167,9 @@ fn prepare(command: control::Command, recovers: bool, signals: &Signals) -> Resu
     let shell = {
         let (tell, notices, screens) = (tell(&sender), safety.clone(), safety.clone());
         let notify = move |event| {
-            notices.shell(event);
-            tell(Message::Shell(event));
+            if notices.shell(event) {
+                tell(Message::Shell(event));
+            }
         };
         Arc::new(Shell::start(ICON, Reactions { notify: Box::new(notify), is_away: Box::new(move || screens.is_away()) })?)
     };

@@ -34,6 +34,7 @@ pub mod tv;
 mod tv_android;
 mod tv_samsung;
 pub mod update;
+mod waits;
 pub mod wake;
 pub mod web;
 pub mod windows_list;

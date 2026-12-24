@@ -2,6 +2,7 @@
 //! about drives or folders: each one is asked for where its installer registered it.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
 
 use cm_core::config::Config;
@@ -12,7 +13,7 @@ use cm_core::launcher::{
 use cm_core::launcher_pointer::{PointerProfile, PointerTarget, owns_image};
 use cm_core::log;
 
-use crate::processes::{self, Process, Processes, StartError};
+use crate::processes::{self, ExitNotice, Process, Processes, StartError};
 use crate::text::expand;
 use crate::windows_list::{self, Sight};
 use crate::{registry, steam, xbox};
@@ -162,9 +163,13 @@ enum Kind {
 pub struct Running {
     kind: Kind,
     pointer: Option<PointerProfile>,
+    /// The program whose end is announced.
+    exit: Option<(u32, ExitNotice)>,
+    ended: Arc<dyn Fn() + Send + Sync>,
 }
 
-pub fn start(id: &LauncherId, config: &Config) -> Result<Option<Running>, LaunchError> {
+/// `ended` hears when the program that is watched ends. It must return at once.
+pub fn start(id: &LauncherId, config: &Config, ended: Arc<dyn Fn() + Send + Sync>) -> Result<Option<Running>, LaunchError> {
     let mut pointer = None;
     let kind = match id {
         LauncherId::Menu => return Ok(None),
@@ -215,7 +220,7 @@ pub fn start(id: &LauncherId, config: &Config) -> Result<Option<Running>, Launch
             }
         }
     };
-    Ok(Some(Running { kind, pointer }))
+    Ok(Some(Running { kind, pointer, exit: None, ended }))
 }
 
 /// The game files behind a GOG command, from the `goggame-*.info` in its folder.
@@ -286,12 +291,23 @@ impl Running {
     }
 
     pub fn look(&mut self, now: Duration) -> Look {
+        let (look, program) = self.see(now);
+        if self.exit.as_ref().map(|(id, _)| *id) != program {
+            self.exit = program.and_then(|id| {
+                let ended = self.ended.clone();
+                Some((id, Process::open(id)?.on_exit(move || ended())?))
+            });
+        }
+        look
+    }
+
+    /// The launcher now, and the program whose end would end it.
+    fn see(&mut self, now: Duration) -> (Look, Option<u32>) {
         match &mut self.kind {
-            Kind::BigPicture => Look {
-                window: steam::big_picture_window().filter(|w| w.area() > windows_list::MAIN_WINDOW_AREA).map(|w| w.handle),
-                running: steam::is_running(),
-                put_away: false,
-            },
+            Kind::BigPicture => {
+                let window = steam::big_picture_window().filter(|w| w.area() > windows_list::MAIN_WINDOW_AREA).map(|w| w.handle);
+                (Look { running: window.is_some() || steam::is_running(), window, put_away: false }, None)
+            }
             Kind::Playnite { window, process, checked_hidden } => {
                 let sight = windows_list::look_at(*window, *process);
                 if sight != Sight::PutAway {
@@ -301,7 +317,8 @@ impl Running {
                 let settled = sight == Sight::Showing
                     || (sight == Sight::PutAway && checked_hidden.is_some_and(|at| now.saturating_sub(at) < Duration::from_secs(30)));
                 if settled {
-                    return Look { running: true, window: (sight == Sight::Showing).then_some(*window), put_away: sight == Sight::PutAway };
+                    let window = (sight == Sight::Showing).then_some(*window);
+                    return (Look { running: true, window, put_away: sight == Sight::PutAway }, Some(*process));
                 }
                 if sight == Sight::PutAway {
                     *checked_hidden = Some(now);
@@ -312,18 +329,19 @@ impl Running {
                 if let Some(w) = &found {
                     (*window, *process) = (w.handle, w.process);
                 }
-                Look { running: !ids.is_empty(), window: found.map(|w| w.handle), put_away: sight == Sight::PutAway }
+                let look = Look { running: !ids.is_empty(), window: found.map(|w| w.handle), put_away: sight == Sight::PutAway };
+                (look, ids.first().copied())
             }
             Kind::Xbox { full_screen } => {
                 let window = xbox::window().map(|w| w.handle);
                 let running = if *full_screen { xbox::is_active().unwrap_or(window.is_some()) } else { window.is_some() };
-                Look { running, window, put_away: false }
+                (Look { running, window, put_away: false }, None)
             }
             Kind::Store { store, folder } => {
                 let ids = store_processes(*store, folder);
                 let window =
                     windows_list::of_processes(&ids).into_iter().find(|w| w.area() > windows_list::MAIN_WINDOW_AREA).map(|w| w.handle);
-                Look { running: !ids.is_empty(), window, put_away: window.is_none() }
+                (Look { running: !ids.is_empty(), window, put_away: window.is_none() }, ids.first().copied())
             }
             Kind::Program { watch, name, launched, follow, .. } => {
                 let mut running = watch.observe(name, launched.filter(|_| *follow));
@@ -341,7 +359,7 @@ impl Running {
                     .current()
                     .and_then(|p| windows_list::of_processes(&[p.id()]).into_iter().find(|w| w.area() > windows_list::MAIN_WINDOW_AREA))
                     .map(|w| w.handle);
-                Look { running, window, put_away: false }
+                (Look { running, window, put_away: false }, watch.current().map(|p| p.id()))
             }
         }
     }

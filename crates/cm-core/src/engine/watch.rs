@@ -1,5 +1,5 @@
-//! While a session runs: follows the launcher, the sound, the game and the game screen. It looks a few
-//! times a minute, and not at all when there is nothing to follow.
+//! While a session runs: follows the launcher, the sound, the game and the game screen. It looks when
+//! Windows announces something, and besides that a few times a minute.
 
 use std::time::Duration;
 
@@ -10,26 +10,40 @@ use crate::desk::Desk;
 use crate::desktop::{CURTAIN, TURN_OFF};
 use crate::game_screen::{unique, verified_bounds};
 use crate::games::find_profile;
-use crate::launcher::{Change, LauncherId};
+use crate::launcher::{Change, LauncherId, STEADY};
 use crate::log;
-use crate::pointer::{PARKS, XBOX_DELAY, bottom_right, is_due};
+use crate::pointer::{BETWEEN, PARKS, XBOX_DELAY, bottom_right, is_due};
 use crate::session::{Event, Part, Phase, Problem};
 
-/// Tries to move the launcher to the game screen before it is accepted where it is.
-const MOVES: u32 = 8;
+/// How long the launcher may take to get to the game screen before it is accepted where it is.
+const MOVING: Duration = Duration::from_secs(12);
+/// A window that comes to the front may still be opening, and the one before it still closing.
+const SETTLING: Duration = Duration::from_millis(600);
+/// Something that is due but can't be done yet must not make the engine run in circles.
+const AT_LEAST: Duration = Duration::from_millis(50);
+/// In console mode with nothing open.
+const IDLE: Duration = Duration::from_secs(30);
 
 impl<D: Desk> Engine<D> {
     /// When to look again. None: only when something happens.
     pub(super) fn next_look(&self) -> Option<Duration> {
-        let retry = self.retry_game.map(|(at, _)| at.saturating_sub(self.desk.clock()));
+        let now = self.desk.clock();
+        let retry = self.retry_game.map(|(at, _)| at.saturating_sub(now));
         // Windows announces unlocking; this is the safety net in case that is missed
         if self.resume.is_some() {
             return Some(Duration::from_secs(5));
         }
         let Some(active) = self.active.as_ref().filter(|_| self.view.phase == Phase::Console) else { return retry };
+        // Nothing is looked at for another account, so what is due stays due.
+        if !self.desk.may_control() {
+            return Some(Duration::from_secs(5));
+        }
         let launcher = active.open.as_ref().map(|o| if o.placed { o.presence.poll_after() } else { Duration::from_millis(1500) });
-        let sound = active.sound.is_some().then_some(Duration::from_secs(4));
-        Some([launcher, sound, retry].into_iter().flatten().min().unwrap_or(Duration::from_secs(5)))
+        let sound = active.sound.as_ref().map(|sound| sound.due_in(now));
+        let twice = self.look_twice.map(|at| at.saturating_sub(now));
+        let park = active.parked.filter(|_| active.parks < PARKS).map(|at| (at + BETWEEN).saturating_sub(now));
+        let steady = if active.game.is_none() && active.open.is_none() { IDLE } else { STEADY };
+        [launcher, sound, twice, park, retry, Some(steady)].into_iter().flatten().min().map(|time| time.max(AT_LEAST))
     }
 
     /// Windows announced a change, or this account got the PC back.
@@ -48,6 +62,9 @@ impl<D: Desk> Engine<D> {
         }
         if self.view.phase == Phase::Console && self.desk.may_control() {
             let now = self.desk.clock();
+            if nudges.contains(&Nudge::Programs) {
+                self.look_twice = Some(now + SETTLING);
+            }
             if nudges.contains(&Nudge::Sound)
                 && let Some(sound) = self.active.as_mut().and_then(|a| a.sound.as_mut())
             {
@@ -76,6 +93,9 @@ impl<D: Desk> Engine<D> {
         if self.retry_game.is_some_and(|(at, _)| self.desk.clock() >= at) {
             self.settle_rdr2();
         }
+        if self.look_twice.is_some_and(|at| self.desk.clock() >= at) {
+            self.look_twice = None;
+        }
         if self.view.phase != Phase::Console {
             return;
         }
@@ -103,8 +123,7 @@ impl<D: Desk> Engine<D> {
             && let (Some(window), Some(area)) = (look.window, area)
         {
             open.placed = open.running.place(window, area);
-            open.moves += 1;
-            if !open.placed && open.moves >= MOVES {
+            if !open.placed && now.saturating_sub(*open.asked.get_or_insert(now)) >= MOVING {
                 log!("Sessão: a janela do launcher não chegou à tela de jogo; acompanhando onde está");
                 open.placed = true;
             }

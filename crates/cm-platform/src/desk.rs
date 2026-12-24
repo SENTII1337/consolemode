@@ -87,12 +87,14 @@ impl Desk for WindowsDesk {
         if self.lock.is_none() {
             self.lock = HardwareLock::acquire().ok();
             self.guard = self.lock.as_ref().map(|_| Guard::post());
+            self.shell.follow_programs(self.lock.is_some());
         }
         self.lock.is_some()
     }
 
     fn release(&mut self) {
         (self.lock, self.guard) = (None, None);
+        self.shell.follow_programs(false);
     }
 
     fn recover_at_sign_in(&self, on: bool) {
@@ -245,7 +247,9 @@ impl Desk for WindowsDesk {
     }
 
     fn launch(&mut self, launcher: &LauncherId, config: &Config) -> Result<Option<Box<dyn Launched>>, LaunchError> {
-        Ok(launchers::start(launcher, config)?.map(|r| Box::new(r) as Box<dyn Launched>))
+        let shell = self.shell.clone();
+        let ended = Arc::new(move || shell.programs_changed());
+        Ok(launchers::start(launcher, config, ended)?.map(|r| Box::new(r) as Box<dyn Launched>))
     }
 
     fn bring_forward(&self, window: isize) -> bool {

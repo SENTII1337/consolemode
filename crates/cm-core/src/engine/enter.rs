@@ -408,7 +408,7 @@ impl<D: Desk> Engine<D> {
         let now = self.desk.clock();
         (active.parks, active.parked) = (0, None);
         active.open =
-            running.map(|running| Open { presence: Presence::new(running.rule(), now), running, since: now, moves: 0, placed: false });
+            running.map(|running| Open { presence: Presence::new(running.rule(), now), running, since: now, asked: None, placed: false });
         if launcher == LauncherId::BigPicture && active.journal.big_picture_launched != Some(true) {
             active.journal.big_picture_launched = Some(true);
             if let Err(e) = active.journal.write(self.record.path()) {

@@ -15,9 +15,14 @@ impl Safety {
         let _ = self.0.set(engine);
     }
 
-    pub fn shell(&self, event: ShellEvent) {
-        let Some(engine) = self.0.get() else { return };
+    /// False: this was only for the engine.
+    pub fn shell(&self, event: ShellEvent) -> bool {
+        let Some(engine) = self.0.get() else { return true };
         match event {
+            ShellEvent::ProgramsChanged => {
+                engine.nudge(Nudge::Programs);
+                return false;
+            }
             ShellEvent::Emergency | ShellEvent::CurtainEscape => engine.rescue(),
             ShellEvent::SigningOut => engine.close(),
             ShellEvent::DisplaysChanged | ShellEvent::Resumed => engine.nudge(Nudge::Displays),
@@ -26,6 +31,7 @@ impl Safety {
             ShellEvent::Interactive(false) | ShellEvent::Suspending => engine.call_off(),
             _ => {}
         }
+        true
     }
 
     pub fn sound_changed(&self) {

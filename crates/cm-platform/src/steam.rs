@@ -17,7 +17,7 @@ use crate::text::{expand, wide};
 use crate::windows_list::{self, Window};
 use crate::{registry, session};
 
-const KEY: &str = r"Software\Valve\Steam";
+pub(crate) const KEY: &str = r"Software\Valve\Steam";
 const MAX_LIBRARIES: usize = 64;
 const MAX_MANIFESTS: usize = 16_384;
 
@@ -165,20 +165,19 @@ pub fn covers(count: usize) -> Vec<PathBuf> {
 
 // ── windows ────────────────────────────────────────────────────────────────────────────────────
 
+/// Steam's windows and the program each belongs to. Asks only the programs that have a window, which are a
+/// few of the hundreds that run.
 fn windows() -> Vec<(Window, String)> {
-    let names: Vec<(u32, String)> = processes::tree()
-        .into_iter()
-        .map(|(id, _, name)| (id, cm_core::launcher::file_stem(&name)))
-        .filter(|(_, n)| steam::is_steam_process(n))
-        .collect();
-    if names.is_empty() {
-        return Vec::new();
-    }
+    let mut names: Vec<(u32, String)> = Vec::new();
     windows_list::visible()
         .into_iter()
         .filter_map(|w| {
-            let name = names.iter().find(|(id, _)| *id == w.process)?.1.clone();
-            Some((w, name))
+            if !names.iter().any(|(id, _)| *id == w.process) {
+                let name = Process::open(w.process).map(|p| cm_core::launcher::file_stem(&p.image())).unwrap_or_default();
+                names.push((w.process, name));
+            }
+            let (_, name) = names.iter().find(|(id, _)| *id == w.process)?;
+            steam::is_steam_process(name).then(|| (w, name.clone()))
         })
         .collect()
 }

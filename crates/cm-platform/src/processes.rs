@@ -29,6 +29,7 @@ use windows::core::{PCWSTR, PWSTR};
 
 use crate::session::{self, Owned};
 use crate::text::{from_wide, wide};
+use crate::waits::Notice;
 
 fn ticks(time: FILETIME) -> u64 {
     u64::from(time.dwHighDateTime) << 32 | u64::from(time.dwLowDateTime)
@@ -63,6 +64,22 @@ impl Process {
             let process = Self { handle, id, created: ticks(created), image: from_wide(&path) };
             process.running().then_some(process)
         }
+    }
+}
+
+/// Tells once when a program ends, until it is dropped.
+pub struct ExitNotice {
+    // The order matters: the wait ends before the handle closes.
+    _notice: Notice,
+    _process: Process,
+}
+
+impl Process {
+    /// `tell` runs on a thread of Windows and must return at once.
+    pub fn on_exit(self, tell: impl Fn() + Send + Sync + 'static) -> Option<ExitNotice> {
+        // SAFETY: a handle with the right to wait, which closes after the notice is gone.
+        let notice = unsafe { Notice::new(self.handle.0, true, tell) }?;
+        Some(ExitNotice { _notice: notice, _process: self })
     }
 }
 
