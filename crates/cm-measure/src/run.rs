@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use cm_core::config::Config;
 use cm_core::game_screen::Displays;
 use cm_core::launcher::{CustomApp, LauncherId};
-use cm_platform::{control, displays::WindowsDisplays, session, system, windows_list};
+use cm_platform::{control, displays::WindowsDisplays, processes, session, system, windows_list};
 use serde_json::{Map, Value, json};
 
 use crate::pretend::{self, Games};
@@ -169,7 +169,30 @@ impl<'a> Place<'a> {
             let running = Running::start(self, argument)?;
             self.report(what, running.idle()?)?;
         }
+        self.windows()?;
         if self.plan.sessions > 0 { self.sessions() } else { Ok(()) }
+    }
+
+    /// The window is opened from the tray and closed again, over and over. What stays afterwards?
+    fn windows(&self) -> Result<(), String> {
+        let running = Running::start(self, Some(TRAY))?;
+        let observed = running.observed()?;
+        let (mut opened, mut after) = (Vec::new(), Vec::new());
+        for _ in 0..self.plan.starts {
+            let began = Instant::now();
+            ask("show").ok_or("no answer to show")?;
+            running.wait_for_window(true)?;
+            opened.push(began.elapsed());
+            // long enough for its pictures
+            sleep(Duration::from_millis(1500));
+            running.window().map(windows_list::request_close);
+            running.wait_for_window(false)?;
+            sleep(Duration::from_millis(500));
+            after.push(Value::Object(observed.holds()));
+        }
+        self.report("window from the tray", milliseconds(&opened))?;
+        self.report("held after each window", Map::from_iter([("rounds".into(), after.into())]))?;
+        self.report("idle in the tray after windows", running.idle()?)
     }
 
     /// Into console mode and back, again and again, in one run of the program.
@@ -182,6 +205,9 @@ impl<'a> Place<'a> {
             into.push(running.switch("start", true)?);
             if round == 0 {
                 self.report("idle in a game", running.idle()?)?;
+                if let Some(helper) = running.helper() {
+                    self.report("its helper in a game", helper.holds())?;
+                }
             }
             back.push(running.switch("stop", false)?);
             self.games.end();
@@ -241,10 +267,34 @@ impl<'a> Running<'a> {
         Ok(running)
     }
 
+    fn window(&self) -> Option<isize> {
+        let windows = windows_list::of_processes(&[self.child.id()]);
+        windows.first().filter(|w| w.area() >= windows_list::MAIN_WINDOW_AREA).map(|w| w.handle)
+    }
+
+    fn wait_for_window(&self, there: bool) -> Result<(), String> {
+        let began = Instant::now();
+        while self.window().is_some() != there {
+            if began.elapsed() > PATIENCE {
+                return Err(format!("the window did not {}", if there { "open" } else { "close" }));
+            }
+            sleep(Duration::from_millis(2));
+        }
+        Ok(())
+    }
+
+    /// The sleeping copy of the program that watches over a session, where there is one.
+    fn helper(&self) -> Option<Observed> {
+        let ours = processes::tree()
+            .into_iter()
+            .find(|(_, parent, name)| *parent == self.child.id() && name.eq_ignore_ascii_case("ConsoleMode.exe"))?;
+        Observed::open(ours.0)
+    }
+
     fn is_ready(&self, with_window: bool) -> bool {
-        let shows = || windows_list::of_processes(&[self.child.id()]).first().is_some_and(|w| w.area() >= windows_list::MAIN_WINDOW_AREA);
         // an answer without a mode comes from the pipe alone, before the interface is there
-        (!with_window || shows()) && ask("status").is_some_and(|answer| answer["mode"].as_str().is_some_and(|mode| !mode.is_empty()))
+        (!with_window || self.window().is_some())
+            && ask("status").is_some_and(|answer| answer["mode"].as_str().is_some_and(|mode| !mode.is_empty()))
     }
 
     fn observed(&self) -> Result<Observed, String> {

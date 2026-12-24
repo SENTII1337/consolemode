@@ -506,7 +506,15 @@ impl WindowsPlatform {
                         break;
                     }
                     if let Err(err) = device_monitor() {
-                        panic!("Device lost: {err}");
+                        // Console Mode: the published crate panics here, which ends this thread and leaves
+                        // every window frozen. A driver that is being replaced can take longer than the
+                        // monitor's own tries, so it is asked again.
+                        log::error!("the graphics device is still lost: {err:#}");
+                        std::thread::park_timeout(IDLE_HEARTBEAT);
+                        if stop.load(Ordering::Acquire) {
+                            break;
+                        }
+                        continue;
                     }
                     let Some(all_windows) = all_windows.upgrade() else {
                         break;

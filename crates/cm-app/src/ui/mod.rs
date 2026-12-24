@@ -5,6 +5,7 @@
 //! this is why [`press`] works from outside of it.
 
 pub mod confirm;
+pub mod graphics;
 pub mod home;
 pub mod intro;
 pub mod keyboard;

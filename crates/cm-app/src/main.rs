@@ -45,7 +45,7 @@ use futures::{
     StreamExt,
     channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded},
 };
-use gpui::{App, AppContext, QuitMode};
+use gpui::{App, AppContext, QuitMode, WindowingRequest};
 
 use crate::{
     input::Controllers,
@@ -221,7 +221,9 @@ impl Ready {
             })
         };
         let last_word = parts.engine.clone();
-        gpui_platform::application().with_quit_mode(QuitMode::Explicit).run(move |cx: &mut App| {
+        // The graphics card is taken when the first window needs it (see `ui::graphics`).
+        let application = gpui_platform::application().with_quit_mode(QuitMode::Explicit).with_windowing(WindowingRequest::Headless);
+        application.run(move |cx: &mut App| {
             cm_ui::theme::load_fonts(cx);
             let model = cx.new(|_| Model::new(parts));
             model.read(cx).choose_language();

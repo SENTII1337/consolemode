@@ -22,7 +22,16 @@ use gpui::{
 use crate::{
     input::Input,
     model::{Look, Model},
-    ui::{Host, confirm::Confirm, handle_of, notice::Notice, panel::Panel, press, root::Root},
+    ui::{
+        Host,
+        confirm::Confirm,
+        graphics::{self, Graphics},
+        handle_of,
+        notice::Notice,
+        panel::Panel,
+        press,
+        root::Root,
+    },
 };
 
 pub enum Message {
@@ -152,6 +161,7 @@ pub struct Windows {
     /// The question it is about.
     asked: Option<u64>,
     notice: Held<Notice>,
+    pub(super) graphics: Graphics,
     /// Counts the windows asked for.
     count: usize,
     stage: Stage,
@@ -180,6 +190,7 @@ impl Windows {
             confirm: Held::Closed,
             asked: None,
             notice: Held::Closed,
+            graphics: Graphics::default(),
             count: 0,
             stage: Stage::Desk,
             desk_was_open: false,
@@ -475,6 +486,8 @@ impl Windows {
             self.show(cx);
         }
         self.show_news(cx);
+        let closed = self.main.is_closed() && self.panel.is_closed() && self.confirm.is_closed() && self.notice.is_closed();
+        self.graphics.arrange(!closed, cx);
     }
 
     fn stage_changed(&mut self, before: Stage, area: Option<Rect>, cx: &mut Context<Self>) {
@@ -648,6 +661,7 @@ impl Windows {
         self.main.close(cx);
         self.model.update(cx, |model, cx| {
             model.visible = false;
+            model.forget_backdrop();
             cx.notify();
         });
         self.watch_front(cx);
@@ -865,6 +879,7 @@ impl Windows {
         again: fn(&mut Windows, &mut Context<Windows>),
         cx: &mut Context<Self>,
     ) {
+        graphics::wake(cx);
         self.count += 1;
         let (request, me, kept) = (self.count, cx.weak_entity(), Rc::new(RefCell::new(None)));
         *slot(self) = Held::Opening(request);

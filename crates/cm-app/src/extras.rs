@@ -27,13 +27,23 @@ use cm_core::{
 use cm_platform::{update::UpdateError, wake::Outcome, windows_list::Switchable};
 use cm_ui::kit::Tone;
 use futures::{StreamExt, channel::mpsc};
-use gpui::{ClipboardItem, Context, RenderImage, SharedString};
+use gpui::{App, ClipboardItem, Context, RenderImage, SharedString};
 
 use crate::{
     i18n::{language, t, tf},
     model::{Look, Model, load_picture, work},
     texts,
 };
+
+/// How long a new picture behind the home page fades in.
+pub const BACKDROP_FADE: Duration = Duration::from_millis(420);
+
+/// A window keeps the graphics card's copy of every picture it has drawn until it is told not to.
+fn release(pictures: impl IntoIterator<Item = Arc<RenderImage>>, cx: &mut App) {
+    for picture in pictures {
+        cx.drop_image(picture, None);
+    }
+}
 
 #[derive(Default)]
 pub struct Extras {
@@ -720,14 +730,32 @@ impl Model {
             let _ = this.update(cx, |this, cx| {
                 if this.extras.backdrop.key == wanted {
                     let backdrop = &mut this.extras.backdrop;
-                    backdrop.previous = std::mem::replace(&mut backdrop.picture, picture);
+                    let mut old = std::mem::replace(&mut backdrop.covers, covers);
+                    old.extend(std::mem::replace(&mut backdrop.previous, std::mem::replace(&mut backdrop.picture, picture)));
                     backdrop.count += 1;
-                    this.extras.backdrop.covers = covers;
+                    let shown = backdrop.count;
+                    release(old, cx);
                     cx.notify();
+                    cx.spawn(async move |this, cx| {
+                        cx.background_executor().timer(BACKDROP_FADE * 2).await;
+                        let _ = this.update(cx, |this, cx| {
+                            // The one before is covered by now.
+                            if this.extras.backdrop.count == shown {
+                                release(this.extras.backdrop.previous.take(), cx);
+                                cx.notify();
+                            }
+                        });
+                    })
+                    .detach();
                 }
             });
         })
         .detach();
+    }
+
+    /// The window that showed the picture is gone. The next one reads it again.
+    pub fn forget_backdrop(&mut self) {
+        self.extras.backdrop = Backdrop { count: self.extras.backdrop.count, ..Backdrop::default() };
     }
 
     // ── what the user should know first ────────────────────────────────────────────────────────

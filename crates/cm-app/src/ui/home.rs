@@ -1,8 +1,6 @@
 //! The page the app opens on: what the PC is now, the one button that changes that, what it opens, and
 //! the route there.
 
-use std::time::Duration;
-
 use cm_core::{
     config::{ConfigWarning, SaveError},
     desktop::CURTAIN,
@@ -23,6 +21,7 @@ use gpui::{
 };
 
 use crate::{
+    extras::BACKDROP_FADE,
     i18n::{language, t, tf},
     model::{Look as Read, Model},
     texts,
@@ -329,7 +328,7 @@ impl Root {
                 .children(backdrop.previous.as_ref().map(cover))
                 .child(div().absolute().inset_0().child(cover(picture)).with_animation(
                     ("backdrop", backdrop.count),
-                    motion::enter(Duration::from_millis(420)),
+                    motion::enter(BACKDROP_FADE),
                     |picture, t| picture.opacity(t),
                 ))
                 .into_any_element(),
