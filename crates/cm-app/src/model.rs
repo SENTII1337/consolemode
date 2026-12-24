@@ -24,7 +24,7 @@ use cm_core::{
     helper_apps::{APPS, App as Helper},
     launcher::LauncherId,
     log,
-    pads::PadKind,
+    pads::{Pad, PadKind},
     session::{Command, Event, Part, Phase, Problem, View},
     shortcuts::{self, GUIDE, Slot},
 };
@@ -145,6 +145,10 @@ pub struct Model {
     /// The main window is on screen.
     pub visible: bool,
     pub pad_use: Pads,
+    /// The buttons held while a shortcut is being recorded.
+    pub capturing: u16,
+    /// What the pads report while the controller test is open.
+    pub tested: Vec<Pad>,
     pub pad_mouse: bool,
     pub pointer_hidden: bool,
     /// Where the mouse was last seen in one of our windows.
@@ -152,6 +156,8 @@ pub struct Model {
 
     pub toasts: Vec<Toast>,
     next_toast: usize,
+    /// The window that was in front when one of ours came over the game.
+    pub game_window: isize,
     /// The side panel is open.
     pub panel: bool,
     pub quitting: bool,
@@ -214,6 +220,9 @@ impl Model {
             in_front: false,
             visible: false,
             pad_use: Pads::Normal,
+            capturing: 0,
+            tested: Vec::new(),
+            game_window: 0,
             pad_mouse: false,
             pointer_hidden: false,
             pointer: Cell::new(None),
@@ -522,6 +531,8 @@ impl Model {
     /// Gives the controllers to a recording or a test, or back to the app.
     pub fn use_pads(&mut self, pad_use: Pads, cx: &mut Context<Self>) {
         self.pad_use = pad_use;
+        self.capturing = 0;
+        self.tested.clear();
         self.pass_on(cx);
     }
 
@@ -624,6 +635,61 @@ impl Model {
 
     pub fn display(&self, id: &str) -> Option<&Display> {
         self.displays.iter().find(|display| display.screen.matches(id))
+    }
+
+    /// The screens Windows knows, and those in the settings it doesn't see at the moment.
+    pub fn all_displays(&self) -> Vec<Display> {
+        let mut all = self.displays.clone();
+        let saved = std::iter::once(&self.config.focus_monitor).chain(&self.config.hide_monitors);
+        for id in saved.filter(|id| !id.trim().is_empty()) {
+            if !all.iter().any(|display| display.screen.matches(id)) {
+                all.push(Display { screen: Screen::remembered(id), hdr: None });
+            }
+        }
+        all
+    }
+
+    /// A screen's name. Two of the same kind are told apart by the number Windows gives them.
+    pub fn screen_name(&self, screen: &Screen) -> String {
+        let title = screen.title();
+        let twins = self.displays.iter().filter(|display| display.screen.title() == title).count();
+        let number = screen.name.trim_start_matches(|c: char| !c.is_ascii_digit());
+        if twins > 1 && !number.is_empty() { format!("{title} ({number})") } else { title }
+    }
+
+    pub fn clear_screen(&mut self, cx: &mut Context<Self>) {
+        self.change(cx, |config| config.set_focus_monitor(""));
+    }
+
+    /// Notes what the user was in before one of our windows opens over it.
+    pub fn remember_game(&mut self) {
+        let front = cm_platform::windows_list::foreground();
+        if front != 0 && cm_platform::windows_list::process_of(front) != std::process::id() {
+            self.game_window = front;
+        }
+    }
+
+    /// Brings back the window the user was in, else the one on top of the game screen.
+    pub fn return_to_game(&self) {
+        if self.pc.is_pretend() {
+            return;
+        }
+        let (pc, before, area) = (self.pc.clone(), self.game_window, self.session.screen.as_ref().map(|screen| screen.area));
+        drop(work("return to game", move || {
+            use cm_platform::windows_list;
+            if before != 0 && windows_list::activate(before) {
+                return;
+            }
+            let Some(area) = area else { return };
+            if let Some(window) = pc.windows().iter().find(|window| windows_list::is_on(window.identity.handle, area)) {
+                pc.switch_to(window);
+            }
+        }));
+    }
+
+    pub fn open_data_folder(&self) {
+        let pc = self.pc.clone();
+        drop(work("data folder", move || pc.open_data_folder()));
     }
 
     fn on_screens(&self) -> usize {

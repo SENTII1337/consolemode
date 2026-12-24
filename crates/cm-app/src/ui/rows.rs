@@ -197,6 +197,8 @@ pub struct Choices<V: Host = Root> {
     pub empty: SharedString,
     /// Several can be on at once, so the list stays open.
     pub several: bool,
+    /// The options do something instead of being a choice, so none is marked as chosen.
+    pub plain: bool,
 }
 
 pub struct Choice<V: Host = Root> {
@@ -208,7 +210,7 @@ pub struct Choice<V: Host = Root> {
 
 impl<V: Host> Choices<V> {
     pub fn new(title: impl Into<SharedString>) -> Self {
-        Self { title: title.into(), about: "".into(), options: Vec::new(), empty: t("NothingToChoose"), several: false }
+        Self { title: title.into(), about: "".into(), options: Vec::new(), empty: t("NothingToChoose"), several: false, plain: false }
     }
 
     pub fn about(mut self, text: impl Into<SharedString>) -> Self {
@@ -223,6 +225,11 @@ impl<V: Host> Choices<V> {
 
     pub fn several(mut self) -> Self {
         self.several = true;
+        self
+    }
+
+    pub fn without_marks(mut self) -> Self {
+        self.plain = true;
         self
     }
 
@@ -320,8 +327,9 @@ impl<V: Host> Draw<'_, V> {
         if choices.options.is_empty() {
             return self.ui.empty(Icon::INFO, choices.empty, "", None).into_any_element();
         }
+        // One list can lie over another, so each names its options after itself.
         let any = choices.options.iter().any(|option| option.chosen);
-        let several = choices.several;
+        let (several, plain, title) = (choices.several, choices.plain, choices.title);
         let rows = choices.options.into_iter().enumerate().map(|(index, option)| {
             let run = option.act;
             let act = self.act(move |view: &mut V, window, cx| {
@@ -330,7 +338,7 @@ impl<V: Host> Draw<'_, V> {
                 }
                 run(view, window, cx);
             });
-            let row = Row::new(format!("option {index}"), option.label, Control::Pick(option.chosen))
+            let row = Row::new(format!("option {title} {index}"), option.label, if plain { Control::Action("".into()) } else { Control::Pick(option.chosen) })
                 .text(option.about)
                 .act(act)
                 .first(if any { option.chosen } else { index == 0 });

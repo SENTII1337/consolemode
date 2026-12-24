@@ -91,6 +91,11 @@ impl<V: Host> Draw<'_, V> {
         Rc::new(move |_, cx| model.update(cx, |model, cx| run(model, cx)))
     }
 
+    /// The window being drawn, for handlers that need more than [`Draw::act`].
+    pub fn me(&self) -> WeakEntity<V> {
+        self.me.clone()
+    }
+
     pub fn model_entity(&self) -> Entity<Model> {
         self.entity.clone()
     }
@@ -137,6 +142,15 @@ impl<V: Host> Draw<'_, V> {
                 }
             })
             .on_any_mouse_down(move |_, window, cx| mouse(&nav_down, &down, window, cx))
+    }
+}
+
+/// The window's number in Windows, 0 where there is none.
+pub fn handle_of(window: &Window) -> isize {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match HasWindowHandle::window_handle(window).map(|handle| handle.as_raw()) {
+        Ok(RawWindowHandle::Win32(handle)) => handle.hwnd.get(),
+        _ => 0,
     }
 }
 

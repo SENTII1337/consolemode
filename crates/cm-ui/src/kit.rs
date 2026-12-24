@@ -654,7 +654,7 @@ impl Ui {
     }
 
     /// A panel that comes in from the right, over the page. Build its content inside [`Ui::over`].
-    pub fn sheet(&self, id: &'static str, width: f32, close: Act, content: AnyElement) -> AnyElement {
+    pub fn sheet(&self, id: usize, width: f32, close: Act, content: AnyElement) -> AnyElement {
         let theme = &self.theme;
         let panel = div()
             .occlude()
@@ -675,17 +675,17 @@ impl Ui {
             .inset_0()
             .child(
                 div().id("behind the sheet").absolute().inset_0().on_click(move |_, window, cx| close(window, cx))
-                    .with_animation(("dim", hash(id)), motion::enter(motion::DIALOG), {
+                    .with_animation(("dim", id), motion::enter(motion::DIALOG), {
                         let scrim = theme.scrim;
                         move |el, t| el.bg(scrim.opacity(t))
                     }),
             )
-            .child(panel.with_animation(("sheet", hash(id)), motion::enter(motion::DIALOG), |panel, t| panel.right(rems(-3. * (1. - t))).opacity(t)))
+            .child(panel.with_animation(("sheet", id), motion::enter(motion::DIALOG), |panel, t| panel.right(rems(-3. * (1. - t))).opacity(t)))
             .into_any_element()
     }
 
     /// A question in the middle of the window. Build its content inside [`Ui::over`].
-    pub fn dialog(&self, id: &'static str, content: AnyElement) -> AnyElement {
+    pub fn dialog(&self, id: usize, content: AnyElement) -> AnyElement {
         let theme = &self.theme;
         let panel = div()
             .occlude()
@@ -707,7 +707,7 @@ impl Ui {
             .items_center()
             .justify_center()
             .bg(theme.scrim)
-            .child(panel.with_animation(("dialog", hash(id)), motion::enter(motion::DIALOG), |panel, t| panel.opacity(t).mt(rems(1. - t))))
+            .child(panel.with_animation(("dialog", id), motion::enter(motion::DIALOG), |panel, t| panel.opacity(t).mt(rems(1. - t))))
             .into_any_element()
     }
 
@@ -782,10 +782,6 @@ impl Ui {
             div().flex_none().flex().items_center().gap_2().caption().text_color(self.theme.muted).child(glyph).child(label.into()),
         )
     }
-}
-
-fn hash(text: &str) -> usize {
-    text.bytes().fold(7usize, |hash, byte| hash.wrapping_mul(31).wrapping_add(byte as usize))
 }
 
 fn paint_ring(bounds: Bounds<Pixels>, corner: f32, color: Hsla, level: f32, window: &mut Window) {

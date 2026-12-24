@@ -28,6 +28,20 @@ pub fn local_time() -> (u16, u16) {
     (now.wHour, now.wMinute)
 }
 
+/// Seconds since the clock's last full minute.
+pub fn second() -> u64 {
+    // SAFETY: no preconditions.
+    unsafe { GetLocalTime() }.wSecond.into()
+}
+
+/// The time as this user's Windows writes it, "9:41 PM" or "21:41".
+pub fn clock() -> String {
+    let mut text = [0u16; 80];
+    // SAFETY: the buffer carries its own length; without a time and a language Windows uses its own.
+    let length = unsafe { GetTimeFormatEx(PCWSTR::null(), TIME_NOSECONDS, None, PCWSTR::null(), Some(&mut text)) };
+    if length > 1 { String::from_utf16_lossy(&text[..length as usize - 1]) } else { let (hour, minute) = local_time(); format!("{hour}:{minute:02}") }
+}
+
 /// Settings › Accessibility › Visual effects › Animation effects.
 pub fn animations_enabled() -> bool {
     let mut on = BOOL(1);

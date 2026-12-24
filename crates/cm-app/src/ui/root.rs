@@ -1,13 +1,16 @@
 //! The main window: three pages, the sheets that open over them, and what frames them.
 
-use std::{cell::RefCell, collections::HashMap, rc::Rc, time::Duration};
+use std::{cell::RefCell, collections::HashMap, path::PathBuf, rc::Rc, time::Duration};
 
-use cm_core::{pads::Action, session::Phase, shortcuts::Slot};
+use cm_core::{
+    launcher::{CustomApp, LauncherId, next_custom_id},
+    pads::Action,
+    shortcuts::Slot,
+};
 use cm_platform::system;
 use cm_ui::{
     Icon, Nav, Type,
-    focus::Act,
-    kit::{Button, Look, Spot},
+    kit::{Button, Look, Spot, Tone},
     motion,
     pad::Press,
     text_field::TextField,
@@ -21,12 +24,12 @@ use gpui::{
 
 use crate::{
     i18n::{t, tf},
-    model::{Look as Read, Model, Pads},
+    model::{Look as Read, Model, Pads, work},
     ui::{
-        Draw, Host, draw,
+        Draw, Host, draw, handle_of,
         intro::Intro,
         onboarding::Setup,
-        rows::{MakeChoices, MakeSections},
+        rows::{Choices, MakeChoices, MakeSections},
         settings::{self, Category},
         sheets::{Sheet, SheetKind},
     },
@@ -47,6 +50,8 @@ pub struct Root {
     model: Entity<Model>,
     nav: Nav,
     pub tab: Tab,
+    /// The launcher whose tile had the focus last.
+    pub shown: Option<LauncherId>,
     /// The category open in Session, and the one in System.
     pub categories: [&'static str; 2],
     scrolls: RefCell<HashMap<String, ScrollHandle>>,
@@ -76,6 +81,7 @@ impl Root {
             model,
             nav: Nav::default(),
             tab: Tab::Home,
+            shown: None,
             categories: [settings::SESSION[0].key, settings::SYSTEM[0].key],
             scrolls: RefCell::default(),
             sheets: Vec::new(),
@@ -223,6 +229,93 @@ impl Root {
         cx.notify();
     }
 
+    // ── lists, texts and files ─────────────────────────────────────────────────────────────────
+
+    pub fn choose_from(&mut self, choices: impl Fn(&Model) -> Choices + 'static, window: &mut Window, cx: &mut Context<Self>) {
+        self.choose(Rc::new(choices), window, cx);
+    }
+
+    /// Windows' own dialog for choosing a file. It runs on a worker, so the window stays alive behind it.
+    pub fn pick(&mut self, title: SharedString, kind: (SharedString, &'static str), window: &Window, cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, PathBuf, &mut Context<Self>) + 'static) {
+        let (pc, owner) = (self.model.read(cx).pc.clone(), handle_of(window));
+        let picked = work("file dialog", move || pc.pick(owner, &title, (&kind.0, kind.1)));
+        cx.spawn(async move |this, cx| {
+            if let Ok(Some(path)) = picked.await {
+                let _ = this.update(cx, |root, cx| then(root, path, cx));
+            }
+        })
+        .detach();
+    }
+
+    pub fn add_program(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.pick(t("AddProgram"), (t("FilesPrograms"), "*.exe"), window, cx, |root, path, cx| {
+            let details = cm_platform::programs::details(&path).unwrap_or_default();
+            let name = [details.product, details.description].into_iter().find(|name| !name.trim().is_empty()).unwrap_or_default();
+            root.add_app(CustomApp { path: Model::path_text(path), name, ..CustomApp::default() }, cx);
+        });
+    }
+
+    /// A shortcut already knows the arguments and the folder a game needs.
+    pub fn add_shortcut(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.pick(t("AddShortcut"), (t("FilesShortcuts"), "*.lnk"), window, cx, |root, path, cx| {
+            let name = path.file_stem().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+            let Some(recipe) = cm_platform::programs::read_shortcut(&path) else {
+                return root.model.update(cx, |model, cx| model.say(Tone::Bad, t("ShortcutUnreadable"), cx));
+            };
+            root.add_app(CustomApp {
+                name,
+                path: Model::path_text(recipe.program),
+                arguments: recipe.arguments,
+                working_directory: Model::path_text(recipe.folder),
+                ..CustomApp::default()
+            }, cx);
+        });
+    }
+
+    /// Adds a launcher and shows its details, where its name and options can be changed.
+    fn add_app(&mut self, mut app: CustomApp, cx: &mut Context<Self>) {
+        let id = next_custom_id(&self.model.read(cx).config.custom_apps);
+        app.id = id.clone();
+        self.model.update(cx, |model, cx| {
+            model.say(Tone::Good, tf("AppAdded", &[&app.title()]), cx);
+            model.change(cx, |config| config.custom_apps.push(app));
+        });
+        self.edit_app(&id, cx);
+    }
+
+    pub fn edit_app(&mut self, id: &str, cx: &mut Context<Self>) {
+        let app = id.to_owned();
+        self.open_sheet(SheetKind::Page(t("EditApp"), Rc::new(move |model| settings::app(model, &app))), cx);
+    }
+
+    // ── the first start and the opening ────────────────────────────────────────────────────────
+
+    pub fn open_setup(&mut self, cx: &mut Context<Self>) {
+        self.setup = Some(Setup::default());
+        self.model.update(cx, |model, cx| {
+            for what in [Read::Displays, Read::Sound, Read::Launchers] {
+                model.look(what, cx);
+            }
+        });
+        cx.notify();
+    }
+
+    /// Leaving counts as done: everything in it is in the settings too.
+    pub fn leave_setup(&mut self, cx: &mut Context<Self>) {
+        self.setup = None;
+        self.tab = Tab::Home;
+        self.model.update(cx, |model, cx| model.change(cx, |config| config.setup_wizard_done = true));
+        self.model_changed(cx);
+    }
+
+    pub fn skip_intro(&mut self, cx: &mut Context<Self>) {
+        if self.intro.take().is_some() {
+            self.model.read(cx).sounds.hush();
+            cx.notify();
+        }
+    }
+
     // ── drawing ────────────────────────────────────────────────────────────────────────────────
 
     fn header(&self, draw: &Draw<Self>) -> AnyElement {
@@ -230,8 +323,8 @@ impl Root {
         let theme = &ui.theme;
         let windowed = !draw.window.is_fullscreen();
         let tabs = Tab::ALL.map(|(tab, name)| {
-            let act = draw.act(move |root, _, cx| {
-                root.sheets.clear();
+            let act = draw.act(move |root, window, cx| {
+                root.close_all(window, cx);
                 root.go(tab, cx);
             });
             ui.tab(Spot::new(name, t(name)).act(act), self.tab == tab, draw.cx).into_any_element()
@@ -311,14 +404,14 @@ impl Root {
     }
 
     fn page(&self, draw: &Draw<Self>) -> AnyElement {
-        let (key, page) = match self.category() {
-            _ if self.setup.is_some() => ("setup", self.setup_page(draw)),
-            None => ("home", self.home(draw)),
-            Some(category) => (category.key, self.settings_page(category, draw)),
+        let (number, page) = match self.category() {
+            _ if self.setup.is_some() => (3, self.setup_page(draw)),
+            None => (0, self.home(draw)),
+            Some(category) => (self.tab as usize, self.settings_page(category, draw)),
         };
         // Only a change of page is animated: the same page is drawn again without it.
         div().flex_1().min_h_0().flex().flex_col().child(page)
-            .with_animation(("page", settings::number(key)), motion::enter(motion::PAGE), |page, t| page.opacity(t))
+            .with_animation(("page", number), motion::enter(motion::PAGE), |page, t| page.opacity(t))
             .into_any_element()
     }
 }
@@ -431,6 +524,9 @@ impl Host for Root {
 
     fn moved(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(focus) = self.nav.current(window) else { return };
+        if let Some(launcher) = focus.strip_prefix("tile ").and_then(LauncherId::parse) {
+            self.shown = Some(launcher);
+        }
         if self.sheets.is_empty()
             && let Some(key) = focus.strip_prefix("category ")
             && let Some(category) = settings::SESSION.iter().chain(settings::SYSTEM).find(|category| category.key == key)
@@ -472,16 +568,8 @@ impl Render for Root {
     }
 }
 
-/// Whether the desktop is the only thing that matters now.
-pub fn is_busy(phase: Phase) -> bool {
-    phase.is_changing()
-}
-
-/// An action for a button that closes the sheet on top.
-pub fn closes(draw: &Draw<Root>) -> Act {
-    draw.act(|root, window, cx| root.close(window, cx))
-}
-
-pub fn shared<T: ?Sized>(value: Rc<T>) -> Rc<T> {
-    value
+/// The space beside a page, in rems: more of it on a wide window.
+pub fn margin(window: &Window) -> f32 {
+    let width = f32::from(window.viewport_size().width / window.rem_size());
+    (width * 0.04).clamp(2., 6.)
 }

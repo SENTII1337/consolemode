@@ -79,6 +79,10 @@ pub enum Updating {
 pub struct Backdrop {
     key: String,
     pub picture: Option<Arc<RenderImage>>,
+    /// The one before, which stays behind the new one while that fades in.
+    pub previous: Option<Arc<RenderImage>>,
+    /// Counts the pictures, so each fades in once.
+    pub count: usize,
     pub covers: Vec<Arc<RenderImage>>,
 }
 
@@ -682,7 +686,9 @@ impl Model {
             let Ok((picture, covers)) = read.await else { return };
             let _ = this.update(cx, |this, cx| {
                 if this.extras.backdrop.key == wanted {
-                    this.extras.backdrop.picture = picture;
+                    let backdrop = &mut this.extras.backdrop;
+                    backdrop.previous = std::mem::replace(&mut backdrop.picture, picture);
+                    backdrop.count += 1;
                     this.extras.backdrop.covers = covers;
                     cx.notify();
                 }
