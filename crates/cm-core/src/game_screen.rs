@@ -115,7 +115,7 @@ pub fn ensure_active(d: &dyn Displays, id: &str, wait: Wait) -> Result<bool, Can
             log!("Telas: ativação direta não confirmada; estendendo para todas");
             d.extend_all();
         } else {
-            d.enable(&[target.name.clone()]);
+            d.enable(std::slice::from_ref(&target.name));
         }
         changes += 1;
         next = poll + 8;

@@ -171,12 +171,13 @@ impl Root {
         });
         let controllers = draw.act(|root, _, cx| root.open_category("Controllers", cx));
         let idle = !changing;
-        let stops: Vec<(usize, Station, Option<(&'static str, Act)>)> = vec![
-            (DESK, desk, None),
-            (SCREEN, screen(model), Some(("station screen", choose_screen))),
-            (SOUND, sound(model), Some(("station sound", choose_sound))),
-            (CONTROLLER, controller(model), Some(("station controller", controllers))),
-            (SOFA, sofa, None),
+        // In the order of their places: `DESK` to `SOFA`.
+        let stops: [(Station, Option<(&str, Act)>); 5] = [
+            (desk, None),
+            (screen(model), Some(("station screen", choose_screen))),
+            (sound(model), Some(("station sound", choose_sound))),
+            (controller(model), Some(("station controller", controllers))),
+            (sofa, None),
         ];
         let theme = ui.theme;
         // The line runs behind the stops, from the middle of the first to the middle of the last.
@@ -206,7 +207,7 @@ impl Root {
                 )
             },
         );
-        let stops = stops.into_iter().map(|(at, station, press)| {
+        let stops = stops.into_iter().enumerate().map(|(at, (station, press))| {
             let Station { icon, label, value, detail, tone } = station;
             let here = !changing && ((at == DESK && place(&[Phase::Desktop, Phase::Recovery])) || (at == SOFA && place(&[Phase::Console])));
             let passed = reached >= at as f32 && reached > 0.;

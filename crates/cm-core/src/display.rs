@@ -425,15 +425,25 @@ pub fn hdmi_input(edid: &[u8]) -> Option<u8> {
     found
 }
 
+/// A connected screen and the graphics card outputs ("sources") Windows could show it with.
+pub struct Wiring<T, S> {
+    pub target: T,
+    /// The source it is using now.
+    pub active: Option<S>,
+    /// The one it used last.
+    pub preferred: Option<S>,
+    pub candidates: Vec<S>,
+}
+
 /// Gives every connected target a source of its own: the one it is using, else the one it used last,
 /// else the first free one. That keeps a screen's `\\.\DISPLAYn` stable while it is off.
-pub fn assign_sources<T: Clone + PartialEq, S: Clone + PartialEq>(targets: &[(T, Option<S>, Option<S>, Vec<S>)]) -> Vec<(T, S)> {
-    let mut out: Vec<(T, S)> = targets.iter().filter_map(|(t, active, ..)| Some((t.clone(), active.clone()?))).collect();
-    for (target, _, preferred, candidates) in targets.iter().filter(|t| t.1.is_none()) {
-        let free = |s: &S| !out.iter().any(|(_, used)| used == s);
-        let pick = preferred.iter().find(|p| candidates.contains(p) && free(p)).or_else(|| candidates.iter().find(|c| free(c))).cloned();
-        if let Some(source) = pick {
-            out.push((target.clone(), source));
+pub fn assign_sources<T: Clone, S: Clone + PartialEq>(screens: &[&Wiring<T, S>]) -> Vec<(T, S)> {
+    let mut out: Vec<(T, S)> = screens.iter().filter_map(|w| Some((w.target.clone(), w.active.clone()?))).collect();
+    for wiring in screens.iter().filter(|w| w.active.is_none()) {
+        let free = |s: &&S| !out.iter().any(|(_, used)| used == *s);
+        let last = wiring.preferred.as_ref().filter(|p| wiring.candidates.contains(p)).filter(free);
+        if let Some(source) = last.or_else(|| wiring.candidates.iter().find(free)).cloned() {
+            out.push((wiring.target.clone(), source));
         }
     }
     out
@@ -642,10 +652,10 @@ pub fn mode_options(screen: &Screen, live: &[Mode], remembered: &[Mode], saved: 
         list.sort_by_key(|o| std::cmp::Reverse((o.mode.width, o.mode.height, o.mode.frequency)));
         list
     };
-    if let Some(saved) = saved.filter(|m| m.is_valid()) {
-        if !out.iter().any(|o| o.mode.key() == saved.key()) {
-            out.push(ModeOption { mode: *saved, source: ModeSource::Saved });
-        }
+    if let Some(saved) = saved.filter(|m| m.is_valid())
+        && !out.iter().any(|o| o.mode.key() == saved.key())
+    {
+        out.push(ModeOption { mode: *saved, source: ModeSource::Saved });
     }
     out
 }

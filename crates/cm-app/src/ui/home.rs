@@ -222,7 +222,7 @@ impl Root {
                     .into_any_element(),
             );
         }
-        let room = f32::from(draw.window.viewport_size().width / draw.window.rem_size()) - 2. * margin(draw.window);
+        let room = draw.window.viewport_size().width / draw.window.rem_size() - 2. * margin(draw.window);
         let count = model.launchers.len() + 2;
         let width = ((room / count as f32) - 0.75).clamp(6.75, 8.);
         let mut tiles = Vec::with_capacity(count);

@@ -266,11 +266,8 @@ impl Panel {
             let name = texts::game(&game.key, game.name.as_deref());
             let label = if game.has_profile { t("ProfileHas") } else { "".into() };
             sections.push(
-                Section::new("GameProfile").row(
-                    Setting::does("SaveProfile", label, |model, cx| save_profile(model, cx))
-                        .text(tf("SaveProfileAbout", &[&name]))
-                        .icon(Icon::TUNE),
-                ),
+                Section::new("GameProfile")
+                    .row(Setting::does("SaveProfile", label, save_profile).text(tf("SaveProfileAbout", &[&name])).icon(Icon::TUNE)),
             );
         }
         sections.push(

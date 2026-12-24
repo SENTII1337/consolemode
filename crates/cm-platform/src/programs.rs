@@ -53,10 +53,11 @@ pub fn details(path: &Path) -> Option<Details> {
         let (languages, bytes) = query(r"\VarFileInfo\Translation")?;
         let languages = std::slice::from_raw_parts(languages, bytes / 2).to_vec();
         let text = |field: &str| {
-            languages
-                .chunks_exact(2)
-                .find_map(|l| {
-                    let (value, length) = query(&format!(r"\StringFileInfo\{:04x}{:04x}\{field}", l[0], l[1]))?;
+            let (pairs, _) = languages.as_chunks::<2>();
+            pairs
+                .iter()
+                .find_map(|[language, codepage]| {
+                    let (value, length) = query(&format!(r"\StringFileInfo\{language:04x}{codepage:04x}\{field}"))?;
                     Some(from_wide(std::slice::from_raw_parts(value, length)).trim().to_string()).filter(|t| !t.is_empty())
                 })
                 .unwrap_or_default()
@@ -151,17 +152,16 @@ fn copy(bitmap: HBITMAP) -> Option<Picture> {
 
 /// The shell multiplies colors by alpha; old icons come without any alpha at all.
 fn finish(width: u32, height: u32, mut pixels: Vec<u8>) -> Picture {
-    let opaque = pixels.chunks_exact(4).all(|p| p[3] == 0);
-    for p in pixels.chunks_exact_mut(4) {
-        if opaque {
-            p[3] = 255;
+    let (all, _) = pixels.as_chunks_mut::<4>();
+    let without_alpha = all.iter().all(|[.., alpha]| *alpha == 0);
+    for [colors @ .., alpha] in all {
+        if without_alpha {
+            *alpha = 255;
             continue;
         }
-        let alpha = u32::from(p[3]);
-        if alpha > 0 {
-            for c in &mut p[..3] {
-                *c = ((u32::from(*c) * 255 + alpha / 2) / alpha).min(255) as u8;
-            }
+        let share = u32::from(*alpha);
+        for color in colors {
+            *color = (u32::from(*color) * 255 + share / 2).checked_div(share).map_or(*color, |c| c.min(255) as u8);
         }
     }
     Picture { width, height, pixels }

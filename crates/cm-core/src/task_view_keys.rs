@@ -67,11 +67,11 @@ impl TaskViewKeys {
                 keys.push(pressed);
                 self.next_repeat = now + REPEAT_DELAY;
             }
-        } else if let Some(held) = direction {
-            if now >= self.next_repeat {
-                keys.push(held);
-                self.next_repeat = now + REPEAT_INTERVAL;
-            }
+        } else if let Some(held) = direction
+            && now >= self.next_repeat
+        {
+            keys.push(held);
+            self.next_repeat = now + REPEAT_INTERVAL;
         }
 
         // A and B act when pressed, once per press.

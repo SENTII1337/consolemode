@@ -330,16 +330,11 @@ pub mod adb {
     /// "host" or "host:port" (default 5555).
     pub fn parse_endpoint(value: &str) -> (String, u16) {
         let text = value.trim();
-        if let Some(colon) = text.rfind(':') {
-            if colon > 0 && text.find(':') == Some(colon) {
-                if let Ok(port) = text[colon + 1..].parse::<u16>() {
-                    if port > 0 {
-                        return (text[..colon].to_string(), port);
-                    }
-                }
-            }
+        let parts = text.split_once(':').filter(|(host, _)| !host.is_empty());
+        match parts.and_then(|(host, port)| Some((host, port.parse::<u16>().ok().filter(|port| *port > 0)?))) {
+            Some((host, port)) => (host.to_string(), port),
+            None => (text.to_string(), DEFAULT_PORT),
         }
-        (text.to_string(), DEFAULT_PORT)
     }
 
     /// What the TV gets when the desk comes back: the user's command first (the

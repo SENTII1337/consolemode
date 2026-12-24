@@ -155,10 +155,11 @@ pub fn exe_from_display_icon(display_icon: &str) -> Option<String> {
         return None;
     }
     // an icon index after the path (",0", ",-101"), outside the quotes when there are any
-    if let Some(comma) = value.rfind(',') {
-        if comma > 0 && value[comma + 1..].trim().parse::<i32>().is_ok() {
-            value = &value[..comma];
-        }
+    if let Some((path, index)) = value.rsplit_once(',')
+        && !path.is_empty()
+        && index.trim().parse::<i32>().is_ok()
+    {
+        value = path;
     }
     let value = clean(value);
     value.to_ascii_lowercase().ends_with(".exe").then(|| value.to_string())

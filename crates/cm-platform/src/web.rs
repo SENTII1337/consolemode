@@ -297,7 +297,7 @@ pub fn download(url: &str, to: &mut impl Write, expected: u64, limit: u64, progr
             return Err(WebError::TooLarge);
         }
         to.write_all(&buffer[..n]).map_err(|e| WebError::Failed(e.to_string()))?;
-        let percent = if expected > 0 { done * 100 / expected } else { 0 };
+        let percent = (done * 100).checked_div(expected).unwrap_or(0);
         if percent > shown || expected == 0 {
             shown = percent;
             if !progress(percent as f32 / 100.) {

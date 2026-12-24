@@ -672,6 +672,6 @@ impl Render for Root {
 
 /// The space beside a page, in rems: more of it on a wide window.
 pub fn margin(window: &Window) -> f32 {
-    let width = f32::from(window.viewport_size().width / window.rem_size());
+    let width = window.viewport_size().width / window.rem_size();
     (width * 0.04).clamp(2., 6.)
 }

@@ -489,9 +489,9 @@ impl State {
 
     fn pace(&self, rules: &Rules, pads: &[Pad]) -> Duration {
         let moving = self.active.elapsed() < Duration::from_millis(500);
-        if self.open.is_empty() && pads.is_empty() {
-            NOBODY
-        } else if !rules.wants_pads() && self.task_view.is_none() {
+        let nobody = self.open.is_empty() && pads.is_empty();
+        let unused = !rules.wants_pads() && self.task_view.is_none();
+        if nobody || unused {
             NOBODY
         } else if self.mouse.running || (rules.testing && moving) {
             QUICK

@@ -164,7 +164,8 @@ impl TextField {
         self.text[..at].encode_utf16().count()
     }
 
-    fn from_utf16(&self, at: usize) -> usize {
+    /// The byte a position in UTF-16 units stands for.
+    fn byte_at(&self, at: usize) -> usize {
         let mut units = 0;
         for (index, c) in self.text.char_indices() {
             if units >= at {
@@ -176,7 +177,7 @@ impl TextField {
     }
 
     fn range_from_utf16(&self, range: &Range<usize>) -> Range<usize> {
-        self.from_utf16(range.start)..self.from_utf16(range.end)
+        self.byte_at(range.start)..self.byte_at(range.end)
     }
 
     fn range_to_utf16(&self, range: &Range<usize>) -> Range<usize> {
@@ -370,7 +371,7 @@ impl gpui::Element for Line {
         let Some(Ready { line, shift, selection, cursor }) = ready.take() else { return };
         let focus = self.field.read(cx).focus.clone();
         window.handle_input(&focus, ElementInputHandler::new(bounds, self.field.clone()), cx);
-        window.with_content_mask(Some(gpui::ContentMask { bounds, ..Default::default() }), |window| {
+        window.with_content_mask(Some(gpui::ContentMask { bounds }), |window| {
             if let Some(selection) = selection {
                 window.paint_quad(selection);
             }

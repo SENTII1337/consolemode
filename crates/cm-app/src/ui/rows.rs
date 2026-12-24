@@ -20,16 +20,19 @@ use crate::{
 pub type Do<V = Root> = Rc<dyn Fn(&mut V, &mut Window, &mut Context<V>)>;
 pub type MakeChoices<V = Root> = Rc<dyn Fn(&Model) -> Choices<V>>;
 pub type MakeSections = Rc<dyn Fn(&Model) -> Vec<Section>>;
+/// Gives the model a new value of `T`.
+pub type Set<T> = Rc<dyn Fn(&mut Model, T, &mut Context<Model>)>;
 
 pub enum Kind<V: Host = Root> {
-    Switch(bool, Rc<dyn Fn(&mut Model, bool, &mut Context<Model>)>),
+    Switch(bool, Set<bool>),
     /// Opens a list to choose from.
     Choice(SharedString, MakeChoices<V>),
     Action(SharedString, Do<V>),
+    /// `adjust` gets how many steps to go, and which way.
     Slider {
         share: f32,
         value: SharedString,
-        adjust: Rc<dyn Fn(&mut Model, i32, &mut Context<Model>)>,
+        adjust: Set<i32>,
     },
     Info(SharedString),
     Busy(SharedString),

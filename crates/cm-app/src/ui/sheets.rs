@@ -235,9 +235,10 @@ impl Root {
     }
 
     pub fn change_keys(&mut self, change: impl FnOnce(&mut Keys), cx: &mut Context<Self>) {
-        match self.sheets.last_mut().map(|sheet| &mut sheet.kind) {
-            Some(SheetKind::Entry(Entry { keys, .. }) | SheetKind::Search { keys, .. }) => change(keys),
-            _ => {}
+        if let Some(SheetKind::Entry(Entry { keys, .. }) | SheetKind::Search { keys, .. }) =
+            self.sheets.last_mut().map(|sheet| &mut sheet.kind)
+        {
+            change(keys);
         }
         cx.notify();
     }

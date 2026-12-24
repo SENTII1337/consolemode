@@ -155,10 +155,8 @@ impl SamsungTv {
         let first = |options: [String; 3]| options.into_iter().find(|s| !s.is_empty());
         let model = first([text(device.get("modelName")), text(device.get("model")), String::new()])?;
         let name = first([text(device.get("name")), text(root.get("name")), model.clone()])?;
-        let wifi = text(device.get("networkType"))
-            .eq_ignore_ascii_case("wireless")
-            .then(|| normalize_mac(&text(device.get("wifiMac"))))
-            .unwrap_or_default();
+        let wireless = text(device.get("networkType")).eq_ignore_ascii_case("wireless");
+        let wifi = if wireless { normalize_mac(&text(device.get("wifiMac"))) } else { String::new() };
         let mac = if wifi.is_empty() { neighbor_mac.map(normalize_mac).unwrap_or_default() } else { wifi };
         Some(Self { host: host.to_string(), name, model, mac, device_id: device_id(device)? })
     }

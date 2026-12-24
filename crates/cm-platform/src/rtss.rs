@@ -236,13 +236,8 @@ impl SharedMemory {
         fits.then_some(Slots { at, size, count, long, second: version >= 0x0002_0014 && size > SECOND_TEXT, lock })
     }
 
-    fn slot(&self, slots: Slots, index: usize) -> &mut [u8] {
-        // SAFETY: inside the mapping, as `slots` checked. RTSS and other programs write here too: these are
-        // plain bytes, and only the slot this program owns, or Afterburner's text under the lock, is changed.
-        #[allow(clippy::mut_from_ref)]
-        unsafe {
-            std::slice::from_raw_parts_mut(self.base.add(slots.at + index * slots.size), slots.size)
-        }
+    fn slot(&self, slots: Slots, index: usize) -> Slot<'_> {
+        Slot { memory: self, at: slots.at + index * slots.size, size: slots.size }
     }
 
     fn counter(&self, at: usize) -> &AtomicI32 {
@@ -284,27 +279,20 @@ impl SharedMemory {
 
     fn write_locked(&self, slots: Slots, text: Option<&str>) -> Written {
         let owner = overlay::OWNER.as_bytes();
-        let ours: Vec<usize> = (1..slots.count).filter(|i| is_owner(self.slot(slots, *i), owner)).collect();
+        let mut all = (1..slots.count).map(|index| self.slot(slots, index));
         let Some(text) = text else {
-            for index in ours {
-                self.slot(slots, index).fill(0);
+            for slot in all.filter(|slot| slot.is_owned_by(owner)) {
+                slot.write(0, slot.size, []);
                 self.redraw();
             }
             return Written::Done;
         };
-        let Some(index) = ours.first().copied().or_else(|| (1..slots.count).find(|i| self.slot(slots, *i)[OWNER_AT] == 0)) else {
-            return Written::Unavailable;
-        };
-        let slot = self.slot(slots, index);
-        slot[OWNER_AT..OWNER_AT + owner.len()].copy_from_slice(owner);
-        slot[OWNER_AT + owner.len()] = 0;
-        let target = if slots.long { &mut slot[LONG_TEXT..LONG_TEXT + LONG_TEXT_SIZE] } else { &mut slot[..OWNER_AT] };
-        target.fill(0);
-        let room = target.len() - 1;
-        // RTSS draws Latin-1
-        for (to, c) in target[..room].iter_mut().zip(text.chars()) {
-            *to = u8::try_from(u32::from(c)).unwrap_or(b'?');
-        }
+        let ours = all.clone().find(|slot| slot.is_owned_by(owner));
+        let Some(slot) = ours.or_else(|| all.find(|slot| slot.get(OWNER_AT) == 0)) else { return Written::Unavailable };
+        slot.write(OWNER_AT, owner.len() + 1, owner.iter().copied());
+        let (at, size) = if slots.long { (LONG_TEXT, LONG_TEXT_SIZE) } else { (0, OWNER_AT) };
+        // RTSS draws Latin-1, and the text ends with a zero
+        slot.write(at, size, text.chars().map(|c| u8::try_from(u32::from(c)).unwrap_or(b'?')).take(size - 1));
         self.redraw();
         Written::Done
     }
@@ -313,15 +301,15 @@ impl SharedMemory {
     fn hide_afterburner(&self) -> Option<bool> {
         let slots = self.slots()?;
         let slot = self.slot(slots, 0);
-        if !is_owner(slot, AFTERBURNER) {
+        if !slot.is_owned_by(AFTERBURNER) {
             return Some(false);
         }
         let texts = [Some(0), slots.long.then_some(LONG_TEXT), slots.second.then_some(SECOND_TEXT)];
-        if texts.iter().flatten().all(|at| slot[*at] == 0) || (slots.lock && !self.try_lock()) {
+        if texts.iter().flatten().all(|at| slot.get(*at) == 0) || (slots.lock && !self.try_lock()) {
             return Some(false);
         }
         for at in texts.iter().flatten() {
-            slot[*at] = 0;
+            slot.set(*at, 0);
         }
         if slots.lock {
             self.unlock();
@@ -338,8 +326,42 @@ impl Drop for SharedMemory {
     }
 }
 
-fn is_owner(slot: &[u8], owner: &[u8]) -> bool {
-    &slot[OWNER_AT..OWNER_AT + owner.len()] == owner && slot[OWNER_AT + owner.len()] == 0
+/// One program's text in the mapping. RTSS and other programs change these bytes at any time, so they are
+/// read and written one by one and never borrowed. Only the slot this program owns, or Afterburner's text
+/// under the lock, is changed.
+#[derive(Clone, Copy)]
+struct Slot<'a> {
+    memory: &'a SharedMemory,
+    at: usize,
+    size: usize,
+}
+
+impl Slot<'_> {
+    fn place(&self, at: usize) -> *mut u8 {
+        assert!(at < self.size && self.at + at < self.memory.size, "outside the slot");
+        // SAFETY: inside the mapping, which lives as long as the borrow of it.
+        unsafe { self.memory.base.add(self.at + at) }
+    }
+
+    fn get(&self, at: usize) -> u8 {
+        // SAFETY: `place` is inside the mapping, and any byte is a valid u8.
+        unsafe { self.place(at).read_volatile() }
+    }
+
+    fn set(&self, at: usize, byte: u8) {
+        // SAFETY: `place` is inside the mapping, which is writable.
+        unsafe { self.place(at).write_volatile(byte) }
+    }
+
+    /// Puts bytes at the start of a field and zeros in the rest of it.
+    fn write(&self, at: usize, size: usize, bytes: impl IntoIterator<Item = u8>) {
+        let bytes = bytes.into_iter().chain(std::iter::repeat(0));
+        (at..at + size).zip(bytes).for_each(|(at, byte)| self.set(at, byte));
+    }
+
+    fn is_owned_by(&self, owner: &[u8]) -> bool {
+        owner.iter().chain([&0]).zip(OWNER_AT..).all(|(byte, at)| self.get(at) == *byte)
+    }
 }
 
 // ── the counter ────────────────────────────────────────────────────────────────────────────────

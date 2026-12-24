@@ -19,7 +19,7 @@ fn split(list: &[u16]) -> Vec<String> {
 }
 
 fn units(bytes: &[u8]) -> Vec<u16> {
-    bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect()
+    bytes.as_chunks().0.iter().map(|pair| u16::from_le_bytes(*pair)).collect()
 }
 
 /// Reads a list whose size Windows tells first. It may grow in between, so it is asked again.

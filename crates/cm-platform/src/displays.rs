@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::mem::size_of;
 use std::sync::Mutex;
 
-use cm_core::display::{self, Connection, LayoutEntry, Mode, Rate, Rect, Screen};
+use cm_core::display::{self, Connection, LayoutEntry, Mode, Rate, Rect, Screen, Wiring};
 use cm_core::game_screen::{Displays, Hdr, ModeChange};
 use cm_core::log;
 use windows::Win32::Devices::Display::*;
@@ -158,46 +158,52 @@ struct Connected {
     rate: Option<Rate>,
 }
 
+/// A connected screen while the paths of a query are gone through: its adapter as Windows wants it back,
+/// the path it is shown by, and what Windows could show it with.
+struct Found {
+    adapter: LUID,
+    path: Option<usize>,
+    wiring: Wiring<Target, (Adapter, u32)>,
+}
+
 fn connected() -> Vec<Connected> {
     let Some(config) = Config::query(QDC_ALL_PATHS) else { return Vec::new() };
-    let mut targets: Vec<(Target, LUID, Vec<(Adapter, u32)>, Option<usize>)> = Vec::new();
+    let mut found: Vec<Found> = Vec::new();
     for (i, path) in config.paths.iter().enumerate().filter(|(_, p)| p.targetInfo.targetAvailable.as_bool()) {
-        let key = (adapter(path.targetInfo.adapterId), path.targetInfo.id);
-        let at = targets.iter().position(|t| t.0 == key).unwrap_or_else(|| {
-            targets.push((key, path.targetInfo.adapterId, Vec::new(), None));
-            targets.len() - 1
+        let target = (adapter(path.targetInfo.adapterId), path.targetInfo.id);
+        let at = found.iter().position(|f| f.wiring.target == target).unwrap_or_else(|| {
+            let wiring = Wiring { target, active: None, preferred: None, candidates: Vec::new() };
+            found.push(Found { adapter: path.targetInfo.adapterId, path: None, wiring });
+            found.len() - 1
         });
+        let Found { path: shown_by, wiring, .. } = &mut found[at];
         // a source belongs to an adapter, so sources of two graphics cards never collide
-        let source = (key.0, path.sourceInfo.id);
-        if !targets[at].2.contains(&source) {
-            targets[at].2.push(source);
+        let source = (target.0, path.sourceInfo.id);
+        if !wiring.candidates.contains(&source) {
+            wiring.candidates.push(source);
         }
-        if path.flags & DISPLAYCONFIG_PATH_ACTIVE != 0 {
-            targets[at].3.get_or_insert(i);
+        if path.flags & DISPLAYCONFIG_PATH_ACTIVE != 0 && shown_by.is_none() {
+            (*shown_by, wiring.active) = (Some(i), Some(source));
         }
     }
     let assigned = {
         let mut last = LAST_SOURCE.lock().unwrap_or_else(|e| e.into_inner());
         let last = last.get_or_insert_default();
-        for (key, _, _, active) in &targets {
-            if let Some(i) = active {
-                last.insert(*key, config.paths[*i].sourceInfo.id);
+        for wiring in found.iter_mut().map(|f| &mut f.wiring) {
+            match wiring.active {
+                Some((_, source)) => drop(last.insert(wiring.target, source)),
+                None => wiring.preferred = last.get(&wiring.target).map(|source| (wiring.target.0, *source)),
             }
         }
-        let wanted: Vec<_> = targets
-            .iter()
-            .map(|(key, _, sources, active)| {
-                (*key, active.map(|i| (key.0, config.paths[i].sourceInfo.id)), last.get(key).map(|s| (key.0, *s)), sources.clone())
-            })
-            .collect();
-        display::assign_sources(&wanted)
+        display::assign_sources(&found.iter().map(|f| &f.wiring).collect::<Vec<_>>())
     };
-    targets
+    found
         .iter()
-        .filter_map(|(key, id, _, active)| {
-            let source = assigned.iter().find(|(k, _)| k == key)?.1.1;
+        .filter_map(|Found { adapter: id, path, wiring }| {
+            let key = wiring.target;
+            let source = assigned.iter().find(|(k, _)| *k == key)?.1.1;
             let gdi = source_name(*id, source)?;
-            let path = active.map(|i| &config.paths[i]);
+            let path = path.map(|i| &config.paths[i]);
             // SAFETY: without virtual-mode awareness these unions hold plain mode indexes.
             let source_mode = path.and_then(|p| config.source_mode(unsafe { p.sourceInfo.Anonymous.modeInfoIdx }));
             let (friendly, device_path, connection) = target_name(*id, key.1);
@@ -519,8 +525,10 @@ impl Displays for WindowsDisplays {
             if GetPhysicalMonitorsFromHMONITOR(handle, &mut physical).is_err() {
                 return false;
             }
-            let ok = physical.iter().fold(true, |ok, p| SetVCPFeature(p.hPhysicalMonitor, 0xD6, if on { 1 } else { 4 }) != 0 && ok);
+            // every one is told, also after one that refuses
+            let refused = physical.iter().filter(|p| SetVCPFeature(p.hPhysicalMonitor, 0xD6, if on { 1 } else { 4 }) == 0).count();
             let _ = DestroyPhysicalMonitors(&physical);
+            let ok = refused == 0;
             if !ok {
                 log!("Telas: DDC/CI {} {name} falhou", if on { "ligar" } else { "desligar" });
             }
