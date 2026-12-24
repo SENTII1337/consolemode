@@ -1,5 +1,16 @@
 # Console Mode — przekazanie prac
 
+## Wersja w Rust uruchomiona naprawdę w Wine, poprawki — 24.12.2026
+
+- **Zakres.** Autor: Claude Code, na zlecenie użytkownika („Kontynuuj”). Gałąź `claude/project-thread-lbsavn`, [PR #6](https://github.com/SENTII1337/consolemode/pull/6). Prawdziwy program, nie podgląd, przeszedł pod Wine całą drogę: pierwsza konfiguracja, zasobnik, wejście w tryb konsoli, panel, powrót, odzyskanie przerwanej sesji i skrót awaryjny. Potem to samo z udawanym padem Xbox (zastępcza biblioteka XInput) i z trzema udawanymi ekranami: dwa na biurku i telewizor, który włącza się dopiero na start.
+- **Naprawione, start.** Program zamykał się zaraz po starcie (COM), okno się nie otwierało, ustawienia nie zapisywały się drugi raz, karty dało się klikać pod pierwszą konfiguracją.
+- **Naprawione, sesja.** Panel w grze i pytanie o obraz się nie pokazywały. Po zmianie rozdzielczości klawiatura trafiała do gry, a panel wystawał poza ekran. Pytanie o obraz przepadało, gdy Windows przez chwilę nie widział żadnego ekranu. Po sesji okno wraca na ten ekran biurka, na którym było. Gdy telewizor znika i wraca, panel i menu idą za ekranem, a zasłony nie zabierają klawiatury.
+- **Naprawione, ustawienia.** Wybór rozdzielczości dla wyłączonego telewizora ustawiał najwyższą zgadywaną częstotliwość (300 Hz) i sesja nie ruszała. Test telewizora mówił, że telewizor odpowiedział, gdy wysłał tylko sygnał wybudzenia.
+- **Naprawione, pad.** Zaznaczenie trafiało w złą kategorię, w panelu nie było go widać, prawa gałka nic nie przewijała, a „Dalej” w pierwszej konfiguracji nie brało proponowanego ekranu.
+- **Próba na PC.** Użytkownik zaktualizował Rust do 1.101. Kompilacja stanęła na braku CMake (`winget install Kitware.CMake`). Wyniku dalszej próby jeszcze nie ma.
+- **Ograniczenia.** Wine to nie Windows. Zmiany ekranów były udawane, bo Wine nie ma `SetDisplayConfig`. Niesprawdzone pozostają: prawdziwy Windows, pad, telewizor, HDR, VRR, RTSS, dźwięk i przełączanie kont.
+- **Następny krok.** Optymalizacja całego kodu Rust według nowego opisu użytkownika z 24.12.2026. Ten opis znosi wcześniejszy zakaz testów i pomiarów. Wypychać wolno tylko gałąź PR #6. Scalanie, `main` i wydania pozostają decyzją użytkownika.
+
 ## Nowa wersja w Rust: ekrany, teksty i pierwsza kompilacja — 24.12.2026
 
 - **Zmiany.** Autor: Claude Code, na zlecenie użytkownika. Gałąź `claude/project-thread-lbsavn`, wyprowadzona z `przeniesienie-rust` (`7215999`), [PR #6](https://github.com/SENTII1337/consolemode/pull/6) do `main`. Kod jest w `crates/` (`cm-app`, `cm-ui`, `cm-core`, `cm-platform`), wersja 2.0.0-alpha.1. Doszły arkusze (listy, pytania, klawiatura ekranowa, wyszukiwanie, nagrywanie skrótu, test pada), Sesja i System, panel w grze, okna pytań i dymków, pierwsze uruchomienie, animacje startowe, start programu i obsługa okien. Teksty są w 7 językach w `crates/cm-app/locales`, a kompilacja przerywa się, gdy w którymś brakuje klucza lub znacznika.
