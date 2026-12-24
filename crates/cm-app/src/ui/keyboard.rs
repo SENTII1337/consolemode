@@ -9,7 +9,7 @@ use cm_ui::{
     theme::radius,
 };
 use gpui::{
-    AnyElement, InteractiveElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled, div,
+    AnyElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled, div,
     prelude::FluentBuilder, rems,
 };
 
@@ -66,7 +66,7 @@ pub fn keyboard(draw: &Draw<Root>, keys: Keys, done: Option<Act>) -> AnyElement 
             .strong()
             .child(face);
         draw.ui.control(Spot::new(name, spoken).act(act).first(first), body, draw.cx)
-            .when(!lit, |key| key.hover(move |style| style.bg(hover)).active(move |style| style.bg(pressed)))
+            .when(!lit, |key| draw.ui.under_mouse(key, |style| style.bg(hover)).active(move |style| style.bg(pressed)))
             .into_any_element()
     };
     let mut lines: Vec<AnyElement> = rows.iter().enumerate().map(|(row, letters)| {

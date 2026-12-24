@@ -170,6 +170,10 @@ pub fn draw<V: Host>(view: &V, window: &mut Window, cx: &mut Context<V>, page: i
     let scale = entity.read(cx).config.appearance.text_scale;
     let (width, height) = view.measured_from(window);
     window.set_rem_size(px(theme::rem_for(width, height, scale)));
+    if entity.read(cx).device != Device::Mouse {
+        // Also in a window that only just opened: what the first press will do has to be on screen.
+        view.nav().set_ring(true);
+    }
     view.nav().begin(view.place(cx), window, cx);
     let me = cx.weak_entity();
     let (window, cx): (&Window, &App) = (window, cx);

@@ -120,6 +120,7 @@ impl Root {
             self.nav.forget_if(&self.place(cx), |name| name.starts_with("tab "));
             if let Some(category) = self.category() {
                 self.opened(category.key, cx);
+                self.enter_at_first_setting(cx);
             }
         }
         self.model_changed(cx);
@@ -137,11 +138,18 @@ impl Root {
 
     /// Opens a category of the settings, wherever it is.
     pub fn open_category(&mut self, key: &'static str, cx: &mut Context<Self>) {
+        let was_open = self.category().is_some_and(|open| open.key == key);
         let session = settings::SESSION.iter().any(|category| category.key == key);
         self.tab = if session { Tab::Session } else { Tab::System };
         self.categories[usize::from(!session)] = key;
-        self.nav.prefer("rail", format!("category {key}"));
+        let entry = format!("category {key}");
+        // Whoever comes from another page starts at this category, not where they were here last time.
+        self.nav.forget_if(if session { "session" } else { "system" }, |name| name != entry);
+        self.nav.prefer("rail", entry);
         self.opened(key, cx);
+        if !was_open {
+            self.enter_at_first_setting(cx);
+        }
         self.model_changed(cx);
     }
 
@@ -168,6 +176,13 @@ impl Root {
             "Accounts" | "Startup" => model.look(Read::Account, cx),
             _ => {}
         });
+    }
+
+    /// The way from the categories into a page leads to its first setting, not to the one beside them.
+    fn enter_at_first_setting(&self, cx: &App) {
+        if let Some(first) = self.first_setting(cx) {
+            self.nav.prefer("page", first);
+        }
     }
 
     fn focus_rail(&mut self, window: &mut Window, cx: &mut Context<Self>) {

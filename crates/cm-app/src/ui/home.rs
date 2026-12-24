@@ -235,7 +235,7 @@ impl Root {
                 tile.child(div().absolute().bottom_0().left(rems(0.875)).w(rems(1.75)).h(rems(0.1875)).rounded_full().bg(theme.accent))
             });
         ui.control(spot.radius(0.75), body, draw.cx)
-            .when(!changing, |tile| tile.hover(move |style| style.bg(hover)).active(move |style| style.bg(pressed)))
+            .when(!changing, |tile| ui.under_mouse(tile, |style| style.bg(hover)).active(move |style| style.bg(pressed)))
             .into_any_element()
     }
 

@@ -333,8 +333,12 @@ impl Windows {
                     main.scroll(pages, cx);
                 }
             }
-            Input::Shortcut(slot) => self.shortcut(slot, cx),
-            Input::Guide(action) => {
+            Input::Shortcut(slot, kind) => {
+                self.model.update(cx, |model, cx| model.touched(kind, cx));
+                self.shortcut(slot, cx);
+            }
+            Input::Guide(action, kind) => {
+                self.model.update(cx, |model, cx| model.touched(kind, cx));
                 if self.model.update(cx, |model, _| model.guide(action)) {
                     if action == GuideAction::Panel { self.toggle_panel(cx) } else { self.show(cx) }
                 }

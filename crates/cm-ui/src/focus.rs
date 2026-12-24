@@ -317,14 +317,18 @@ impl Nav {
     }
 
     /// Scrolls the page the focus is on, for the right stick and for pages that are only read.
-    pub fn scroll(&self, by: Pixels, window: &Window) {
+    pub fn scroll(&self, by: Pixels, window: &mut Window) {
         let state = self.0.borrow();
         let layer = state.items.iter().map(|item| item.layer).max().unwrap_or(0);
         let with_focus = self.focused(window).and_then(|item| item.scroll);
         let any = || state.items.iter().rev().filter(|item| item.layer == layer).find_map(|item| item.scroll.clone());
         if let Some(scroll) = with_focus.or_else(any) {
-            let offset = scroll.offset();
-            scroll.set_offset(point(offset.x, (offset.y - by).clamp(-scroll.max_offset().y, px(0.))));
+            let (before, end) = (scroll.offset(), scroll.max_offset().y);
+            let after = point(before.x, (before.y - by).max(-end).min(px(0.)));
+            if after != before {
+                scroll.set_offset(after);
+                window.refresh();
+            }
         }
     }
 

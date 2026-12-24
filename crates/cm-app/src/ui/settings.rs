@@ -21,7 +21,7 @@ use cm_ui::{
     kit::{Spot, Tone},
     motion,
 };
-use gpui::{AnimationExt, AnyElement, Context, IntoElement, ParentElement, SharedString, Styled, Window, div, rems};
+use gpui::{AnimationExt, AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, div, rems};
 
 use crate::{
     extras::Updating,
@@ -113,15 +113,15 @@ impl Root {
     fn enter_category(&mut self, key: &'static str, window: &mut Window, cx: &mut Context<Self>) {
         let was_open = self.category().is_some_and(|open| open.key == key);
         self.open_category(key, cx);
-        if !was_open || !self.nav().ring() {
-            return;
-        }
-        let first = self.category().and_then(|open| {
-            (open.sections)(self.model().read(cx)).iter().flat_map(|section| &section.rows).find(|row| row.can_be_used()).map(|row| row.name.clone())
-        });
-        if let Some(first) = first {
+        if was_open && self.nav().ring() && let Some(first) = self.first_setting(cx) {
             self.nav().clone().focus(first, window, cx);
         }
+    }
+
+    /// The first setting of the open category that can be used.
+    pub(super) fn first_setting(&self, cx: &App) -> Option<SharedString> {
+        let sections = (self.category()?.sections)(self.model().read(cx));
+        sections.iter().flat_map(|section| &section.rows).find(|row| row.can_be_used()).map(|row| row.name.clone())
     }
 }
 

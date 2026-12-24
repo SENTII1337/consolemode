@@ -45,8 +45,8 @@ pub enum Input {
     Action(Action, PadKind),
     /// The right stick, in steps of a page: positive is down.
     Scroll(f32),
-    Shortcut(Slot),
-    Guide(GuideAction),
+    Shortcut(Slot, PadKind),
+    Guide(GuideAction, PadKind),
     /// A pad was connected while the app was running.
     Connected,
     Controllers(Vec<Controller>),
@@ -360,20 +360,22 @@ impl State {
         for slot in shortcuts::SLOTS {
             self.holds.configure(slot, masks[slot.index()], slot == Slot::Home && rules.quick_home);
         }
+        // A gesture can end with nothing held any more.
+        let kind = pads.iter().filter(|pad| pad.is_touched()).chain(pads).map(|pad| pad.kind).next().unwrap_or_default();
         for slot in self.holds.update(pads, now) {
             match slot {
                 Slot::TaskView => self.open_task_view(rules),
-                slot => send(Input::Shortcut(slot)),
+                slot => send(Input::Shortcut(slot, kind)),
             }
         }
         if rules.guide_gestures {
             if let Some(action) = self.guide.update(pads, now) {
-                send(Input::Guide(action));
+                send(Input::Guide(action, kind));
             }
         } else {
             self.guide.reset();
         }
-        self.navigate(rules, pads, now, send);
+        self.navigate(rules, pads, kind, now, send);
         self.mouse.update(rules, pads, now);
     }
 
@@ -394,7 +396,7 @@ impl State {
         }
     }
 
-    fn navigate(&mut self, rules: &Rules, pads: &[Pad], now: Duration, send: &dyn Fn(Input)) {
+    fn navigate(&mut self, rules: &Rules, pads: &[Pad], kind: PadKind, now: Duration, send: &dyn Fn(Input)) {
         if !rules.in_front {
             self.navigating = None;
             return;
@@ -406,9 +408,8 @@ impl State {
             self.navigator.pause();
             self.navigating = Some(wanted);
         }
-        let from = pads.iter().filter(|pad| pad.is_touched()).map(|pad| pad.kind).next();
         for action in self.navigator.update(pads, now) {
-            send(Input::Action(action, from.or_else(|| pads.first().map(|pad| pad.kind)).unwrap_or(PadKind::Generic)));
+            send(Input::Action(action, kind));
         }
         let push = pads.iter().map(|pad| pad.right.1).fold(0f32, |a, b| if b.abs() > a.abs() { b } else { a });
         let seconds = now.saturating_sub(self.scrolled).as_secs_f32().min(0.05);

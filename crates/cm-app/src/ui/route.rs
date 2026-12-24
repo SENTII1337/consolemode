@@ -220,7 +220,7 @@ impl Root {
                     }
                     let hover = theme.text.opacity(0.06);
                     ui.control(spot, stop.rounded(radius::tile()), draw.cx)
-                        .when(idle, |stop| stop.hover(move |style| style.bg(hover)))
+                        .when(idle, |stop| ui.under_mouse(stop, |style| style.bg(hover)))
                         .into_any_element()
                 }
                 None => {

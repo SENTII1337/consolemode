@@ -6,7 +6,7 @@ use std::cell::{Cell, RefCell};
 use gpui::{
     AnimationExt, AnyElement, App, Bounds, BoxShadow, Div, ElementId, Hsla, InteractiveElement, IntoElement,
     ParentElement, PathBuilder, Pixels, Role, ScrollHandle, SharedString, SpringAnimation, Stateful,
-    StatefulInteractiveElement, Styled, Toggled, Window, canvas, div, linear_color_stop, linear_gradient, point,
+    StatefulInteractiveElement, StyleRefinement, Styled, Toggled, Window, canvas, div, linear_color_stop, linear_gradient, point,
     prelude::FluentBuilder, px, quad, relative, rems, transparent_black,
 };
 
@@ -287,6 +287,12 @@ impl Ui {
         Self { theme, nav, device, layer: Cell::new(0), zone: Cell::new("page"), scroll: RefCell::new(None) }
     }
 
+    /// Lights up a control while the mouse is over it. With a controller in the user's hands the mouse
+    /// just lies somewhere, and what is under it would look like a second focus.
+    pub fn under_mouse(&self, control: Stateful<Div>, light: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Stateful<Div> {
+        if self.device.is_pad() { control } else { control.hover(light) }
+    }
+
     /// Builds something that lies over the page: only its controls can be reached while it is open.
     pub fn over<T>(&self, build: impl FnOnce() -> T) -> T {
         let (layer, scroll) = (self.layer.get(), self.scroll.take());
@@ -402,7 +408,7 @@ impl Ui {
             })
             .child(div().min_w_0().truncate().child(label));
         self.control(spot, body, cx)
-            .when(idle, |body| body.hover(move |style| style.bg(hover)).active(move |style| style.bg(pressed)))
+            .when(idle, |body| self.under_mouse(body, |style| style.bg(hover)).active(move |style| style.bg(pressed)))
     }
 
     /// One setting: what it is on the left, what can be done with it on the right.
@@ -476,7 +482,7 @@ impl Ui {
                 }
                 _ => body,
             })
-            .when(enabled, |body| body.hover(move |style| style.bg(hover)).active(move |style| style.bg(pressed)))
+            .when(enabled, |body| self.under_mouse(body, |style| style.bg(hover)).active(move |style| style.bg(pressed)))
             .into_any_element()
     }
 
@@ -579,7 +585,7 @@ impl Ui {
             .text_color(color)
             .child(icon.sized(1.375).text_color(if selected { theme.accent } else { theme.muted }))
             .child(div().min_w_0().line_clamp(2).body().when(selected, |text| text.strong()).child(label));
-        self.control(spot.role(Role::Tab), body, cx).aria_selected(selected).hover(move |style| style.bg(hover))
+        self.under_mouse(self.control(spot.role(Role::Tab), body, cx).aria_selected(selected), |style| style.bg(hover))
     }
 
     /// One of the pages named at the top of the window.
@@ -603,7 +609,7 @@ impl Ui {
                 div().absolute().bottom(rems(0.125)).left(rems(1.)).right(rems(1.)).h(rems(0.1875)).rounded_full()
                     .when(selected, |line| line.bg(theme.accent)),
             );
-        self.control(spot.role(Role::Tab).passive(), body, cx).aria_selected(selected).hover(move |style| style.text_color(hover))
+        self.under_mouse(self.control(spot.role(Role::Tab).passive(), body, cx).aria_selected(selected), |style| style.text_color(hover))
     }
 
     /// The title of a page or of a part of it.

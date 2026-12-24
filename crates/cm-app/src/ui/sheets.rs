@@ -393,8 +393,8 @@ fn head(draw: &Draw<Root>, id: usize, title: SharedString, about: SharedString) 
     let hover = ui.theme.text.opacity(0.08);
     let close = div().flex_none().size(rems(2.5)).flex().items_center().justify_center().rounded(radius::control())
         .text_color(ui.theme.muted).child(Icon::CLOSE.sized(1.375));
-    let close = ui.control(Spot::new(format!("close {id}"), t("Close")).act(closes(draw)).passive(), close, draw.cx)
-        .hover(move |style| style.bg(hover));
+    let close = ui.control(Spot::new(format!("close {id}"), t("Close")).act(closes(draw)).passive(), close, draw.cx);
+    let close = ui.under_mouse(close, |style| style.bg(hover));
     div().flex_none().pb_4().flex().items_start().gap_3()
         .child(
             div().flex_1().min_w_0().pl_4().flex().flex_col().gap_1()
