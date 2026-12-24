@@ -562,6 +562,10 @@ impl Host for Root {
         }
     }
 
+    fn is_behind(&self, model: &Model) -> bool {
+        model.panel || model.session.question.is_some()
+    }
+
     fn is_covered(&self) -> bool {
         self.intro.is_some()
     }

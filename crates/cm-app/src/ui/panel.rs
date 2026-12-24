@@ -216,7 +216,11 @@ impl Panel {
         let mut first = Section::new("").banner(invite);
         if playing || model.game_window != 0 {
             let name = session.game.as_ref().map(|game| texts::game(&game.key, game.name.as_deref()));
-            let row = Setting::action("ReturnToGame", "", |panel: &mut Panel, _, cx| panel.close(true, cx)).icon(Icon::RETURN);
+            let mut row = Setting::action("ReturnToGame", "", |panel: &mut Panel, _, cx| panel.close(true, cx)).icon(Icon::RETURN);
+            if playing && session.launcher.is_none() {
+                // Nothing was opened yet: under the panel is the app itself.
+                row.title = tf("ReturnTo", &[&"Console Mode"]);
+            }
             first = first.row(match name { Some(name) => row.text(name), None => row });
         }
         if !playing {

@@ -60,6 +60,10 @@ pub trait Host: Render + Sized + 'static {
         let size = window.viewport_size();
         (size.width.into(), size.height.into())
     }
+    /// Another window of ours lies over this one and takes the presses.
+    fn is_behind(&self, _model: &Model) -> bool {
+        false
+    }
     /// Something covers the whole window for a moment. Any press only ends that.
     fn is_covered(&self) -> bool {
         false
@@ -166,7 +170,9 @@ pub fn draw<V: Host>(view: &V, window: &mut Window, cx: &mut Context<V>, page: i
     let scale = entity.read(cx).config.appearance.text_scale;
     let (width, height) = view.measured_from(window);
     window.set_rem_size(px(theme::rem_for(width, height, scale)));
-    if entity.read(cx).device != Device::Mouse {
+    if view.is_behind(entity.read(cx)) {
+        view.nav().set_ring(false);
+    } else if entity.read(cx).device != Device::Mouse {
         // Also in a window that only just opened: what the first press will do has to be on screen.
         view.nav().set_ring(true);
     }
