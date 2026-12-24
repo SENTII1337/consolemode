@@ -14,7 +14,7 @@ use windows::core::PCWSTR;
 
 use crate::processes::{self, Process};
 use crate::text::{expand, wide};
-use crate::windows_list::{self, Window};
+use crate::windows_list::{self, Sight, Window};
 use crate::{registry, session};
 
 pub(crate) const KEY: &str = r"Software\Valve\Steam";
@@ -195,24 +195,33 @@ pub fn big_picture_window() -> Option<Window> {
 }
 
 /// Leaves Big Picture through Steam's own address, then asks its window if that wasn't enough. True when
-/// it is gone.
+/// it is gone. The desktop waits for this, so the end is noticed soon: one window is cheap to look at, and
+/// all of them are gone through only when it is gone or, now and then, in case it turned into something else.
 pub fn close_big_picture(limit: Duration) -> bool {
-    if big_picture_window().is_none() {
-        return true;
-    }
+    const PAUSE: Duration = Duration::from_millis(40);
+    const SEARCH: usize = 10;
+    let Some(mut window) = big_picture_window() else { return true };
     if let Err(e) = processes::open_address("steam://close/bigpicture") {
         cm_core::log!("Fechar Big Picture: {e:?}");
     }
     let (started, mut asked) = (Instant::now(), false);
-    while started.elapsed() < limit {
-        std::thread::sleep(Duration::from_millis(400));
-        let Some(window) = big_picture_window() else { return true };
+    for look in 1.. {
+        std::thread::sleep(PAUSE);
+        if look % SEARCH == 0 || windows_list::look_at(window.handle, window.process) != Sight::Showing {
+            match big_picture_window() {
+                Some(found) => window = found,
+                None => return true,
+            }
+        }
+        if started.elapsed() > limit {
+            break;
+        }
         if !asked && started.elapsed() > limit / 2 {
             asked = true;
             windows_list::request_close(window.handle);
         }
     }
-    big_picture_window().is_none()
+    false
 }
 
 /// Closes Steam's own window, which sends Steam to the tray. The process keeps running.

@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use cm_core::borrowed::FrameLimiter;
 use cm_core::launcher::LaunchRecipe;
 use cm_core::log;
-use cm_core::rtss_overlay::{self as overlay, FpsOverlayLayout, HardwareSample};
+use cm_core::rtss_overlay::{self as overlay, FpsOverlayLayout, HardwareSample, RivalPace, RivalText};
 use windows::Win32::System::Memory::{
     FILE_MAP_READ, FILE_MAP_WRITE, MEMORY_BASIC_INFORMATION, MEMORY_MAPPED_VIEW_ADDRESS, MapViewOfFile, OpenFileMappingW, UnmapViewOfFile,
     VirtualQuery,
@@ -90,7 +90,14 @@ impl Rtss {
         if processes::start(&recipe).is_err() {
             return false;
         }
-        std::thread::sleep(Duration::from_millis(1500));
+        // it is ready once it shares the memory its overlay is drawn from
+        let until = Instant::now() + Duration::from_millis(1500);
+        while Instant::now() < until {
+            if SharedMemory::open().is_some_and(|memory| memory.slots().is_some()) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(40));
+        }
         is_running()
     }
 
@@ -297,16 +304,16 @@ impl SharedMemory {
         Written::Done
     }
 
-    /// Empties Afterburner's text. True when there was one; None when RTSS is gone.
-    fn hide_afterburner(&self) -> Option<bool> {
+    /// Empties Afterburner's text. None when RTSS is gone.
+    fn hide_afterburner(&self) -> Option<RivalText> {
         let slots = self.slots()?;
         let slot = self.slot(slots, 0);
         if !slot.is_owned_by(AFTERBURNER) {
-            return Some(false);
+            return Some(RivalText::NotThere);
         }
         let texts = [Some(0), slots.long.then_some(LONG_TEXT), slots.second.then_some(SECOND_TEXT)];
         if texts.iter().flatten().all(|at| slot.get(*at) == 0) || (slots.lock && !self.try_lock()) {
-            return Some(false);
+            return Some(RivalText::Empty);
         }
         for at in texts.iter().flatten() {
             slot.set(*at, 0);
@@ -315,7 +322,7 @@ impl SharedMemory {
             self.unlock();
         }
         self.redraw();
-        Some(true)
+        Some(RivalText::Shown)
     }
 }
 
@@ -482,23 +489,11 @@ fn run(shared: &Arc<Shared>, mine: u64, rtss: &Rtss, counter: &Counter) {
     *shared.sample.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
-/// RTSS can't hide a slot, so Afterburner's text is emptied right after each of its updates. Those come at
-/// an even pace, which is learned: between two of them this thread sleeps.
+/// Keeps Afterburner's text off the screen for as long as the counter is.
 fn keep_alone(shared: &Shared, mine: u64) {
     let Some(memory) = SharedMemory::open() else { return };
-    const WATCH: Duration = Duration::from_millis(4);
-    let (mut last, mut pace) = (Instant::now(), Duration::ZERO);
-    let mut delay = WATCH;
-    while shared.wait(mine, delay) {
-        match memory.hide_afterburner() {
-            None => return,
-            Some(true) => {
-                pace = last.elapsed().min(Duration::from_secs(2));
-                last = Instant::now();
-                delay = pace.mul_f32(0.8).max(WATCH);
-            }
-            // watched closely around the next one; far past it, Afterburner is closed or paused
-            Some(false) => delay = if last.elapsed() > pace * 3 + Duration::from_secs(3) { Duration::from_millis(100) } else { WATCH },
-        }
-    }
+    let (started, mut pace) = (Instant::now(), RivalPace::default());
+    while let Some(seen) = memory.hide_afterburner()
+        && shared.wait(mine, pace.next(seen, started.elapsed()))
+    {}
 }

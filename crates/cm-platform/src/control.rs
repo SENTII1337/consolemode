@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use cm_core::control::{Command, MAX_REQUEST, Request, parse_request};
 use cm_core::log;
-use windows::Win32::Foundation::{ERROR_IO_PENDING, ERROR_PIPE_CONNECTED, HANDLE, WAIT_EVENT, WAIT_OBJECT_0};
+use windows::Win32::Foundation::{ERROR_IO_PENDING, ERROR_NO_SUCH_USER, ERROR_PIPE_CONNECTED, HANDLE, WAIT_EVENT, WAIT_OBJECT_0};
 use windows::Win32::Storage::FileSystem::{FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, PIPE_ACCESS_DUPLEX, ReadFile, WriteFile};
 use windows::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED};
 use windows::Win32::System::Pipes::{
@@ -24,6 +24,9 @@ use crate::text::wide;
 
 const MAX_CLIENTS: usize = 8;
 const READ_TIME: Duration = Duration::from_secs(5);
+/// Between tries to open the pipe, when another program has its name. Each pause is twice the one before.
+const RETRY: Duration = Duration::from_secs(2);
+const MAX_RETRY: Duration = Duration::from_secs(120);
 
 /// The app's own copy for this account and session. None: one is already running.
 pub fn only_instance() -> Option<SingleInstance> {
@@ -123,20 +126,30 @@ fn serve(
 ) {
     let answer: Arc<Answer> = answer.clone();
     let clients = Arc::new(AtomicUsize::new(0));
-    let mut pipe = Listener::open(true);
+    let (mut pipe, mut pause) = (None, Duration::ZERO);
     let mut next_try = Instant::now();
     loop {
         if pipe.is_none() && Instant::now() >= next_try && clients.load(Ordering::Acquire) < MAX_CLIENTS {
-            pipe = Listener::open(clients.load(Ordering::Acquire) == 0);
-            next_try = Instant::now() + Duration::from_secs(2);
+            pipe = Listener::open(clients.load(Ordering::Acquire) == 0)
+                .inspect_err(|e| {
+                    if pause.is_zero() {
+                        log!("Controle: {}", e.message());
+                    }
+                })
+                .ok();
+            pause = if pipe.is_some() { Duration::ZERO } else { (pause * 2).clamp(RETRY, MAX_RETRY) };
+            next_try = Instant::now() + pause;
         }
-        let mut handles = vec![stop.0];
-        handles.extend(signals.0.iter().map(|e| e.0));
-        handles.extend(pipe.as_ref().map(|p| p.connected.event.0));
-        let index = wait(&handles, if pipe.is_some() { INFINITE } else { 2000 }).0.wrapping_sub(WAIT_OBJECT_0.0) as usize;
-        match index {
+        let [a, b, c, d] = signals.0.each_ref().map(|e| e.0);
+        let connected = pipe.as_ref().map(|p| p.connected.event.0);
+        let handles = [stop.0, a, b, c, d, connected.unwrap_or_default()];
+        let index = match connected {
+            Some(_) => wait(&handles, INFINITE),
+            None => wait(&handles[..5], pause.max(RETRY).as_millis() as u32),
+        };
+        match index.0.wrapping_sub(WAIT_OBJECT_0.0) as usize {
             0 => return,
-            1..=4 => command(Command::SENT[index - 1]),
+            sent @ 1..=4 => command(Command::SENT[sent - 1]),
             5 => {
                 if let Some(listener) = pipe.take() {
                     next_try = Instant::now();
@@ -169,11 +182,11 @@ struct Pending {
 unsafe impl Send for Pending {}
 
 impl Pending {
-    fn new() -> Option<Self> {
+    fn new() -> windows::core::Result<Self> {
         // SAFETY: an unnamed event that stays set until the next call resets it.
-        let event = Owned(unsafe { CreateEventW(None, true, false, None) }.ok()?);
+        let event = Owned(unsafe { CreateEventW(None, true, false, None) }?);
         let state = Box::new(OVERLAPPED { hEvent: event.0, ..Default::default() });
-        Some(Self { event, state })
+        Ok(Self { event, state })
     }
 }
 
@@ -183,9 +196,10 @@ struct Listener {
 }
 
 impl Listener {
-    fn open(first: bool) -> Option<Self> {
-        let name = wide(&format!(r"\\.\pipe\ConsoleMode.Control.{}", session::suffix()?));
-        let descriptor = Descriptor::private()?;
+    fn open(first: bool) -> windows::core::Result<Self> {
+        let unknown = || windows::core::Error::from(ERROR_NO_SUCH_USER);
+        let name = wide(&format!(r"\\.\pipe\ConsoleMode.Control.{}", session::suffix().ok_or_else(unknown)?));
+        let descriptor = Descriptor::private().ok_or_else(unknown)?;
         // as the first one, it refuses a name some other program already took
         let mode = PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | if first { FILE_FLAG_FIRST_PIPE_INSTANCE } else { Default::default() };
         // SAFETY: the name and the descriptor outlive the call.
@@ -202,21 +216,17 @@ impl Listener {
             )
         };
         if pipe.is_invalid() {
-            log!("Controle: {}", windows::core::Error::from_thread().message());
-            return None;
+            return Err(windows::core::Error::from_thread());
         }
         let mut listener = Self { connected: Pending::new()?, pipe: Owned(pipe) };
         // SAFETY: the state is boxed, and `drop` waits until Windows no longer uses it.
         match unsafe { ConnectNamedPipe(listener.pipe.0, Some(&mut *listener.connected.state)) } {
             // someone connected between the two calls
             Err(e) if e.code() == ERROR_PIPE_CONNECTED.to_hresult() => set(&listener.connected.event),
-            Err(e) if e.code() != ERROR_IO_PENDING.to_hresult() => {
-                log!("Controle: {}", e.message());
-                return None;
-            }
+            Err(e) if e.code() != ERROR_IO_PENDING.to_hresult() => return Err(e),
             _ => {}
         }
-        Some(listener)
+        Ok(listener)
     }
 
     /// Waits for a read or write that was started, and calls it off when its time is over.
@@ -243,7 +253,7 @@ impl Listener {
         let mut line = Vec::new();
         while line.len() <= MAX_REQUEST {
             let mut buffer = [0u8; 1024];
-            let mut pending = Pending::new()?;
+            let mut pending = Pending::new().ok()?;
             // SAFETY: the buffer and the state stay alive until `finish` returns.
             let started = unsafe { ReadFile(self.pipe.0, Some(&mut buffer), None, Some(&mut *pending.state)) };
             let count = match self.finish(&pending, started, until) {
@@ -260,7 +270,7 @@ impl Listener {
     }
 
     fn write(&self, text: &[u8]) {
-        let Some(mut pending) = Pending::new() else { return };
+        let Ok(mut pending) = Pending::new() else { return };
         let line = [text, b"\n"].concat();
         // SAFETY: as in `read_line`.
         let started = unsafe { WriteFile(self.pipe.0, Some(&line), None, Some(&mut *pending.state)) };

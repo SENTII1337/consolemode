@@ -68,6 +68,18 @@ fn covers(window: isize, screen: Rect) -> bool {
     windows_list::rect_of(window).is_some_and(|r| rules::is_full_screen(sides(r), sides(screen)))
 }
 
+/// Looks until it is so, at most this long. Whether it is.
+fn until(limit: Duration, is_so: impl Fn() -> bool) -> bool {
+    let end = Instant::now() + limit;
+    while !is_so() {
+        if Instant::now() >= end {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    true
+}
+
 /// Puts its window over the session's screen once it is there. Blocks for up to 15 s.
 pub fn cover_screen(app: App, screen: Rect) {
     let deadline = Instant::now() + Duration::from_secs(15);
@@ -81,8 +93,8 @@ pub fn cover_screen(app: App, screen: Rect) {
         }
         std::thread::sleep(Duration::from_millis(250));
     };
-    std::thread::sleep(Duration::from_millis(500));
-    if covers(window, screen) {
+    // it may be on its way there by itself
+    if until(Duration::from_millis(500), || covers(window, screen)) {
         return;
     }
     match app {
@@ -94,14 +106,13 @@ pub fn cover_screen(app: App, screen: Rect) {
             // it goes full screen on the screen it is on, and only with its own key
             let (margin, width, height) = (80, screen.width.saturating_sub(160).max(400), screen.height.saturating_sub(160).max(300));
             windows_list::fill(window, Rect { x: screen.x + margin, y: screen.y + margin, width, height });
-            std::thread::sleep(Duration::from_millis(300));
+            until(Duration::from_millis(300), || windows_list::is_on(window, screen));
             windows_list::activate(window);
-            std::thread::sleep(Duration::from_millis(200));
-            if windows_list::foreground() == window {
+            let covered = until(Duration::from_millis(500), || windows_list::foreground() == window) && {
                 keys::press(&[VK_F11]);
-                std::thread::sleep(Duration::from_millis(700));
-            }
-            if !covers(window, screen) {
+                until(Duration::from_secs(1), || covers(window, screen))
+            };
+            if !covered {
                 windows_list::maximize_on(window, screen);
             }
         }

@@ -95,6 +95,7 @@ enum Order {
 const TRAY_MESSAGE: u32 = WM_APP + 1;
 const ORDERS: u32 = WM_APP + 2;
 const PROGRAMS: u32 = WM_APP + 3;
+const DESKTOP: u32 = WM_APP + 4;
 /// The tray icon chosen with the keyboard.
 const NIN_KEYSELECT: u32 = NIN_SELECT | NINF_KEY;
 const RECHECK: usize = 1;
@@ -104,6 +105,10 @@ const WINDOW_CLASS: PCWSTR = w!("ConsoleModeShell");
 const CURTAIN_CLASS: PCWSTR = w!("ConsoleModeCurtain");
 /// Windows, when it is closing, isn't kept waiting for the desktop longer than this.
 const LAST_WAIT: Duration = Duration::from_secs(20);
+/// Milliseconds between looks at who has the PC, in case Windows' own notice didn't come. Each pause is
+/// twice as long as the one before.
+const SOON: u32 = 1000;
+const SELDOM: u32 = 16_000;
 
 struct State {
     reactions: Reactions,
@@ -113,40 +118,42 @@ struct State {
     keys: HotKeys,
     curtains: Vec<HWND>,
     interactive: bool,
+    /// Windows announces a lock and a change of user to this window.
+    told: bool,
+    /// While this account doesn't have the PC: the notice of the desktop coming back, and the next look.
+    away: Option<(EventHook, u32)>,
     follow: Option<Follow>,
     taskbar_created: u32,
 }
 
-/// What Windows is asked to announce during a session. Nothing is put into another program: the notices
-/// come to this thread as messages.
+/// One kind of event that Windows announces to this thread as a message. Nothing is put into another
+/// program.
+struct EventHook(HWINEVENTHOOK);
+
+impl EventHook {
+    fn new(event: u32) -> Self {
+        // SAFETY: a hook without a library, for this thread, which takes messages. Removed on drop.
+        Self(unsafe { SetWinEventHook(event, event, None, Some(announced), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS) })
+    }
+}
+
+impl Drop for EventHook {
+    fn drop(&mut self) {
+        // SAFETY: the hook of this thread, or none.
+        let _ = unsafe { UnhookWinEvent(self.0) };
+    }
+}
+
+/// What Windows is asked to announce during a session.
 struct Follow {
-    front: HWINEVENTHOOK,
+    _front: EventHook,
     _steam: Option<registry::Watch>,
 }
 
 impl Follow {
     fn new(window: HWND) -> Self {
         let to = window.0 as isize;
-        // SAFETY: a hook without a library, for this thread, which takes messages. Removed on drop.
-        let front = unsafe {
-            SetWinEventHook(
-                EVENT_SYSTEM_FOREGROUND,
-                EVENT_SYSTEM_FOREGROUND,
-                None,
-                Some(front_changed),
-                0,
-                0,
-                WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
-            )
-        };
-        Self { front, _steam: registry::Watch::user(steam::KEY, move || programs_changed(to)) }
-    }
-}
-
-impl Drop for Follow {
-    fn drop(&mut self) {
-        // SAFETY: the hook of this thread, or none.
-        let _ = unsafe { UnhookWinEvent(self.front) };
+        Self { _front: EventHook::new(EVENT_SYSTEM_FOREGROUND), _steam: registry::Watch::user(steam::KEY, move || programs_changed(to)) }
     }
 }
 
@@ -155,10 +162,13 @@ fn programs_changed(window: isize) {
     let _ = unsafe { PostMessageW(Some(HWND(window as *mut _)), PROGRAMS, WPARAM(0), LPARAM(0)) };
 }
 
-unsafe extern "system" fn front_changed(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
-    // SAFETY: a look at the windows of this process, by a class name of its own.
-    if let Some(window) = unsafe { own_window() } {
-        programs_changed(window.0 as isize);
+unsafe extern "system" fn announced(_: HWINEVENTHOOK, event: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
+    let message = if event == EVENT_SYSTEM_DESKTOPSWITCH { DESKTOP } else { PROGRAMS };
+    // SAFETY: a look at the windows of this process, by a class name of its own, and a message to one.
+    unsafe {
+        if let Some(window) = own_window() {
+            let _ = PostMessageW(Some(window), message, WPARAM(0), LPARAM(0));
+        }
     }
 }
 
@@ -310,6 +320,8 @@ fn run(icon: &[u8], reactions: Reactions, orders: Arc<Mutex<VecDeque<Order>>>, r
             keys: HotKeys::default(),
             curtains: Vec::new(),
             interactive: session::is_interactive(),
+            told: false,
+            away: None,
             follow: None,
             taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")),
         });
@@ -323,11 +335,11 @@ fn run(icon: &[u8], reactions: Reactions, orders: Arc<Mutex<VecDeque<Order>>>, r
             ..Default::default()
         });
         SetWindowLongPtrW(window, GWLP_USERDATA, &raw mut *state as isize);
-        let watched = WTSRegisterSessionNotification(window, NOTIFY_FOR_THIS_SESSION).is_ok();
-        if !watched {
+        state.told = WTSRegisterSessionNotification(window, NOTIFY_FOR_THIS_SESSION).is_ok();
+        if !state.told {
             log!("Sessão: avisos de bloqueio indisponíveis");
-            SetTimer(Some(window), RECHECK, 1000, None);
         }
+        state.refresh_session(window, true);
         let _ = ready.send(Ok(window.0 as isize));
         let mut message = MSG::default();
         while GetMessageW(&mut message, None, 0, 0).0 > 0 {
@@ -356,17 +368,22 @@ impl State {
         let _ = unsafe { ShutdownBlockReasonDestroy(window) };
     }
 
-    /// Reads again whether this account has the PC. While it doesn't, looks every second: Windows
-    /// announces a lock, but not the end of an elevation prompt.
-    fn refresh_session(&mut self, window: HWND) {
+    /// Reads again whether this account has the PC. While it doesn't, Windows also announces a change of
+    /// the desktop on screen: there is no notice of its own for the end of an elevation prompt. `soon`:
+    /// something changed just now, and the answer may too.
+    fn refresh_session(&mut self, window: HWND, soon: bool) {
         let now = session::is_interactive();
-        // SAFETY: a timer of this thread's own window.
-        unsafe {
-            if now {
-                let _ = KillTimer(Some(window), RECHECK);
-            } else {
-                SetTimer(Some(window), RECHECK, 1000, None);
+        if now && self.told {
+            if self.away.take().is_some() {
+                // SAFETY: a timer of this thread's own window.
+                let _ = unsafe { KillTimer(Some(window), RECHECK) };
             }
+        } else {
+            let (hook, last) = self.away.take().unwrap_or_else(|| (EventHook::new(EVENT_SYSTEM_DESKTOPSWITCH), 0));
+            let pause = if soon { SOON } else { (last * 2).clamp(SOON, SELDOM) };
+            self.away = Some((hook, pause));
+            // SAFETY: as above. The same timer again replaces the first.
+            unsafe { SetTimer(Some(window), RECHECK, pause, None) };
         }
         if now != self.interactive {
             self.interactive = now;
@@ -574,12 +591,13 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
                 TOGGLE if session::is_interactive() => (*state).emit(ShellEvent::Toggle),
                 _ => {}
             },
-            WM_TIMER if wparam.0 == RECHECK => (*state).refresh_session(window),
+            DESKTOP => (*state).refresh_session(window, true),
+            WM_TIMER if wparam.0 == RECHECK => (*state).refresh_session(window, false),
             WM_WTSSESSION_CHANGE => {
                 if lparam.0 as u32 == session::session_id() {
                     session::note_session_change(wparam.0 as u32);
                 }
-                (*state).refresh_session(window);
+                (*state).refresh_session(window, true);
             }
             WM_DISPLAYCHANGE => (*state).emit(ShellEvent::DisplaysChanged),
             // DBT_DEVNODES_CHANGED, arrival, removal
@@ -588,7 +606,7 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
                 match wparam.0 as u32 {
                     PBT_APMSUSPEND => (*state).emit(ShellEvent::Suspending),
                     PBT_APMRESUMEAUTOMATIC => {
-                        (*state).refresh_session(window);
+                        (*state).refresh_session(window, true);
                         (*state).emit(ShellEvent::Resumed);
                     }
                     _ => {}
@@ -613,6 +631,7 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
             }
             WM_DESTROY => {
                 (*state).follow = None;
+                (*state).away = None;
                 (*state).close_curtains();
                 (*state).register_keys(window, HotKeys::default());
                 let _ = WTSUnRegisterSessionNotification(window);

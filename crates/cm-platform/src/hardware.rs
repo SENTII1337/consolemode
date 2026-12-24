@@ -9,7 +9,7 @@ use windows::Win32::System::Performance::{
     PdhGetFormattedCounterValue, PdhOpenQueryW,
 };
 use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
-use windows::core::{PCWSTR, PWSTR};
+use windows::core::PCWSTR;
 
 use crate::text::wide;
 
@@ -98,9 +98,12 @@ impl Hardware {
                 match PdhGetFormattedCounterArrayW(counter, FORMAT, &mut size, &mut count, (size > 0).then_some(items)) {
                     PDH_MORE_DATA if size <= MAX_BUFFER => self.buffer.resize(size as usize / 8 + 512, 0),
                     0 if size > 0 => {
+                        let mut name = String::new();
                         for item in std::slice::from_raw_parts(items, count as usize) {
                             if let Some(value) = valid(&item.FmtValue) {
-                                visit(&PWSTR(item.szName.0).to_string().unwrap_or_default(), value);
+                                name.clear();
+                                name.extend(char::decode_utf16(item.szName.as_wide().iter().copied()).flatten());
+                                visit(&name, value);
                             }
                         }
                         return;

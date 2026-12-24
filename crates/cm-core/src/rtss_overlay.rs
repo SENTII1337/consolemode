@@ -5,6 +5,8 @@
 //! Every style except `external` takes the screen: MSI Afterburner's own counter is hidden while it is on,
 //! so "off" really means nothing on screen.
 
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
 
 pub const EXTERNAL: &str = "external";
@@ -336,4 +338,52 @@ pub fn text(style: &str, layout: &FpsOverlayLayout, sample: Option<&HardwareSamp
         header += "<L0>";
     }
     header + &rows.join(&if single_line { gap() + &gap() } else { "\n".to_string() })
+}
+
+// ── the counter that has to stay away ──────────────────────────────────────────────────────────
+
+/// What was found where MSI Afterburner writes its text. A text that was shown has just been emptied.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RivalText {
+    NotThere,
+    Empty,
+    Shown,
+}
+
+/// When to look at Afterburner's text again. RTSS can't hide it, so it is emptied right after each update.
+/// Those come at an even pace, which is learned: between two of them nobody looks.
+#[derive(Default)]
+pub struct RivalPace {
+    last: Option<Duration>,
+    between: Duration,
+}
+
+impl RivalPace {
+    /// While an update is due.
+    pub const WATCH: Duration = Duration::from_millis(4);
+    /// Afterburner is there, but shows nothing or stopped.
+    pub const AWAY: Duration = Duration::from_millis(100);
+    pub const ABSENT: Duration = Duration::from_secs(1);
+    /// Windows' timers are up to two ticks off, on either side.
+    const EARLY: Duration = Duration::from_millis(40);
+
+    pub fn next(&mut self, seen: RivalText, now: Duration) -> Duration {
+        match (seen, self.last) {
+            (RivalText::NotThere, _) => {
+                *self = Self::default();
+                Self::ABSENT
+            }
+            (RivalText::Empty, None) => Self::AWAY,
+            // far past the next one: it is closed or paused
+            (RivalText::Empty, Some(last)) if now.saturating_sub(last) > self.between * 3 + Duration::from_secs(3) => Self::AWAY,
+            (RivalText::Empty, Some(_)) => Self::WATCH,
+            (RivalText::Shown, last) => {
+                let between = last.map_or(Duration::ZERO, |last| now.saturating_sub(last));
+                // two in a row have to agree, or a pause would be taken for the pace
+                let even = between.abs_diff(self.between) <= between / 5;
+                (self.last, self.between) = (Some(now), between);
+                if even { between.saturating_sub(Self::EARLY).max(Self::WATCH) } else { Self::WATCH }
+            }
+        }
+    }
 }
