@@ -56,11 +56,12 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $env:CARGO_TARGET_DIR = "$env:RUNNER_TEMP\target"
           New-Item -ItemType Directory "$env:RUNNER_TEMP\builds" | Out-Null
           git worktree add "$env:RUNNER_TEMP\base" $env:BASE
           foreach ($build in @(@('base', "$env:RUNNER_TEMP\base"), @('now', $PWD.Path))) {
             $name, $folder = $build
+            # A folder of its own for each: in a shared one, Cargo takes the crates of the other one for these.
+            $env:CARGO_TARGET_DIR = "$env:RUNNER_TEMP\$name-target"
             Push-Location $folder
             $took = Measure-Command { cargo build --release --locked -p cm-app | Out-Default }
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -74,7 +75,7 @@ jobs:
       - name: Measure
         shell: pwsh
         run: |
-          $tool = "$env:RUNNER_TEMP\target\release\cm-measure.exe"
+          $tool = "$env:RUNNER_TEMP\now-target\release\cm-measure.exe"
           $out = "$env:RUNNER_TEMP\results.jsonl"
           $failed = 0
           foreach ($round in 1..2) {
