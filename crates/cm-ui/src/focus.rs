@@ -185,6 +185,11 @@ impl Nav {
         self.0.borrow_mut().places.retain(|(of, _), _| of != page);
     }
 
+    /// The same, only when the place is one that `wrong` names.
+    pub fn forget_if(&self, page: &str, wrong: impl Fn(&str) -> bool) {
+        self.0.borrow_mut().places.retain(|(of, _), name| of != page || !wrong(name));
+    }
+
     /// Names the control a zone is entered at, such as the selected category.
     pub fn prefer(&self, zone: &'static str, name: impl Into<SharedString>) {
         self.0.borrow_mut().zones.insert(zone, name.into());

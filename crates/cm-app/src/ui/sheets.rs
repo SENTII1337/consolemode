@@ -421,18 +421,23 @@ fn search(sheet: &Sheet, field: &Entity<TextField>, keys: Keys, draw: &Draw<Root
     let ui = &draw.ui;
     let with_pad = ui.device.is_pad();
     let query = field.read(draw.cx).text().to_owned();
+    let found = settings::find(draw.model, &query);
+    let open = |found: &settings::Found| {
+        let (key, name) = (found.category.key, found.name.clone());
+        draw.act(move |root, window, cx| root.open_setting(key, name.clone(), window, cx))
+    };
+    // Enter in the field takes the best match.
+    let best = found.first().map(open);
     let results = || {
         if query.trim().is_empty() {
             return div().px_4().child(ui.text("search help", t("SearchAbout"))).into_any_element();
         }
-        let found = settings::find(draw.model, &query);
         if found.is_empty() {
             return ui.empty(Icon::SEARCH, tf("SearchNothing", &[&query.trim()]), t("SearchNothingAbout"), None).into_any_element();
         }
-        let rows = found.into_iter().enumerate().map(|(index, found)| {
-            let settings::Found { category, place, title, name } = found;
-            let open = draw.act(move |root, window, cx| root.open_setting(category.key, name.clone(), window, cx));
-            let row = Row::new(format!("found {index}"), title, Control::Action("".into())).text(place).icon(category.icon).act(open);
+        let rows = found.iter().enumerate().map(|(index, found)| {
+            let row = Row::new(format!("found {index}"), found.title.clone(), Control::Action("".into()))
+                .text(found.place.clone()).icon(found.category.icon).act(open(found));
             ui.row(row, draw.window, draw.cx)
         });
         div().flex().flex_col().children(rows).into_any_element()
@@ -443,7 +448,7 @@ fn search(sheet: &Sheet, field: &Entity<TextField>, keys: Keys, draw: &Draw<Root
         .child(div().flex_none().px_1().pb_4().child(ui.field(spot, Some(Icon::SEARCH), field, draw.cx)))
         .children(with_pad.then(|| div().flex_none().pb_4().child(keyboard::keyboard(draw, keys, None))))
         .child(ui.scroll("sheet", &sheet.scroll, ui.theme.elevated, || div().px_1().pt_1().pb(rems(3.5)).child(results()).into_any_element()));
-    ui.sheet(sheet.id, 42., closes(draw), takes_typing(draw, SEARCH, None, body))
+    ui.sheet(sheet.id, 42., closes(draw), takes_typing(draw, SEARCH, best, body))
 }
 
 // ── the controllers ────────────────────────────────────────────────────────────────────────────

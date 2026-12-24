@@ -1046,7 +1046,7 @@ fn update_rows(model: &Model) -> Section {
         Updating::Idle => check,
         Updating::Checking => Setting::busy("CheckNow", t("Looking")).icon(Icon::UPDATE),
         Updating::Latest => check.note(Tone::Good, t("UpToDate")),
-        Updating::Failed(problem) => check.note(Tone::Bad, problem.clone()),
+        Updating::Failed(problem) => check.note(Tone::Bad, problem.as_ref().map_or_else(|| t("UpdateCheckFailed"), texts::update_problem)),
         Updating::Downloading(update, share) => {
             Setting::busy("CheckNow", tf("Downloading", &[&((share * 100.) as u32)])).text(update.version.clone()).icon(Icon::DOWNLOAD)
         }

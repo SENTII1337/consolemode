@@ -69,7 +69,8 @@ pub enum Updating {
     Downloading(Update, f32),
     /// The new version is about to take over.
     Installing(Update),
-    Failed(SharedString),
+    /// None: GitHub gave no answer about a new version.
+    Failed(Option<UpdateError>),
 }
 
 /// The picture behind the home page.
@@ -185,7 +186,7 @@ impl Model {
                     Ok(None) => Updating::Latest,
                     Err(problem) => {
                         log!("Atualização: consulta falhou ({problem})");
-                        if asked { Updating::Failed(t("UpdateCheckFailed")) } else { Updating::Idle }
+                        if asked { Updating::Failed(None) } else { Updating::Idle }
                     }
                 };
                 cx.notify();
@@ -229,7 +230,7 @@ impl Model {
                     }
                     Err(problem) => {
                         log!("Atualização: não instalada ({problem:?})");
-                        this.extras.updating = Updating::Failed(texts::update_problem(&problem));
+                        this.extras.updating = Updating::Failed(Some(problem));
                     }
                 }
                 cx.notify();

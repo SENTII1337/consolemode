@@ -184,6 +184,8 @@ pub fn press<V: Host>(view: &Entity<V>, action: Action, window: &mut Window, cx:
         return view.update(cx, |view, cx| view.uncover(window, cx));
     }
     let nav = view.read(cx).nav().clone();
+    // Whoever presses has to see where they are, also right after a change of page.
+    nav.set_ring(true);
     let on_view = |run: fn(&mut V, &mut Window, &mut Context<V>), window: &mut Window, cx: &mut App| view.update(cx, |view, cx| run(view, window, cx));
     let sound = match action {
         Action::Confirm => nav.press(window, cx).then_some(Sound::Confirm),

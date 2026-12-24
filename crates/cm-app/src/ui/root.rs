@@ -116,6 +116,8 @@ impl Root {
     pub fn go(&mut self, tab: Tab, cx: &mut Context<Self>) {
         if self.tab != tab {
             self.tab = tab;
+            // Whoever left this page by a tab comes back to the page, not to that tab.
+            self.nav.forget_if(&self.place(cx), |name| name.starts_with("tab "));
             if let Some(category) = self.category() {
                 self.opened(category.key, cx);
             }
