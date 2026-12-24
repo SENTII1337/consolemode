@@ -1,0 +1,87 @@
+name: Measure the Rust version
+
+# Builds an earlier commit and the current one, and measures both on the same machine, in turns, with
+# crates/cm-measure. This is a virtual PC without a graphics card, a controller or a TV: good for comparing
+# two builds, not for saying what a gaming PC will show. Only numbers leave it, no program is uploaded.
+#
+# By hand: Actions → Measure the Rust version → Run workflow. By itself only when the measuring changes.
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Commit to compare with
+        required: false
+  push:
+    branches: ["claude/**"]
+    paths:
+      - .github/workflows/measure-rust.yml
+      - crates/cm-measure/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: measure-rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # the Rust version before it was optimized
+  BASE: ${{ inputs.base || '31fab42e4e4e70f55c071c2470f0f646358c4d2a' }}
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  measure:
+    name: Compare two builds
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Rust
+        shell: pwsh
+        run: rustup update stable --no-self-update; rustup default stable
+
+      - name: About this machine
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfLogicalProcessors | Format-List
+          Get-CimInstance Win32_VideoController | Select-Object Name, CurrentHorizontalResolution, CurrentVerticalResolution, CurrentRefreshRate | Format-List
+          "Windows session $([System.Diagnostics.Process]::GetCurrentProcess().SessionId), interactive: $([Environment]::UserInteractive)"
+          if (Get-Process explorer -ErrorAction SilentlyContinue) { "Explorer is running" } else { "Explorer is not running" }
+
+      - name: Build both
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CARGO_TARGET_DIR = "$env:RUNNER_TEMP\target"
+          New-Item -ItemType Directory "$env:RUNNER_TEMP\builds" | Out-Null
+          git worktree add "$env:RUNNER_TEMP\base" $env:BASE
+          foreach ($build in @(@('base', "$env:RUNNER_TEMP\base"), @('now', $PWD.Path))) {
+            $name, $folder = $build
+            Push-Location $folder
+            $took = Measure-Command { cargo build --release --locked -p cm-app | Out-Default }
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            Pop-Location
+            Copy-Item "$env:CARGO_TARGET_DIR\release\ConsoleMode.exe" "$env:RUNNER_TEMP\builds\$name.exe"
+            "$name built in $([math]::Round($took.TotalSeconds)) s"
+          }
+          cargo build --release --locked -p cm-measure
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Measure
+        shell: pwsh
+        run: |
+          $tool = "$env:RUNNER_TEMP\target\release\cm-measure.exe"
+          $out = "$env:RUNNER_TEMP\results.jsonl"
+          $failed = 0
+          foreach ($round in 1..2) {
+            foreach ($name in 'base', 'now') {
+              & $tool "$env:RUNNER_TEMP\builds\$name.exe" --label "$name-$round" --seconds 30 --settle 15 --starts 7 --session 8 --out $out
+              if ($LASTEXITCODE) { $failed++ }
+            }
+          }
+          '```json', (Get-Content $out -ErrorAction SilentlyContinue), '```' | ForEach-Object { $_ } | Add-Content $env:GITHUB_STEP_SUMMARY
+          if ($failed) { "$failed of 4 rounds were cut short"; exit 1 }
