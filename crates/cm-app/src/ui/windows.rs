@@ -368,6 +368,7 @@ impl Windows {
                     if action == GuideAction::Panel { self.toggle_panel(cx) } else { self.show(cx) }
                 }
             }
+            Input::Coming => self.graphics.get_ready(cx),
             Input::Connected => self.model.update(cx, |model, cx| {
                 if model.connecting_starts() {
                     log!("Controle: conectado, entrando no modo console");

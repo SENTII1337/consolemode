@@ -267,10 +267,9 @@ fn gog_images(recipe: &LaunchRecipe) -> Vec<String> {
 /// The store client's own processes. Some have everyday names ("Launcher"), so they also have to run from
 /// the client's folder.
 fn store_processes(store: Store, folder: &Path) -> Vec<u32> {
-    let folder = format!("{}\\", folder.to_string_lossy().trim_end_matches('\\').to_lowercase());
     processes::ids(store.processes())
         .into_iter()
-        .filter(|id| Process::open(*id).is_some_and(|p| p.image().to_lowercase().starts_with(&folder)))
+        .filter(|id| Process::open(*id).is_some_and(|p| store.owns_image(folder, &p.image())))
         .collect()
 }
 
@@ -404,18 +403,31 @@ impl Running {
 }
 
 /// Whether the window in front is the one the controller may use as a mouse: a client's own window, or
-/// the recognized launcher of what was started. Checked before every move of the pointer.
-pub fn pointer_is_in(target: &PointerTarget) -> bool {
-    let front = windows_list::process_of(windows_list::foreground());
-    if front == 0 {
-        return false;
-    }
-    match target {
-        PointerTarget::Store(store, folder) => store_processes(*store, folder).contains(&front),
-        PointerTarget::Launcher(profile) => {
-            let shared =
-                std::env::var_os("LOCALAPPDATA").map(|p| Path::new(&p).join(r"Programs\CD Projekt Red\REDlauncher\REDlauncher.exe"));
-            Process::open(front).is_some_and(|p| owns_image(profile, &p.image(), shared.as_deref()))
+/// the recognized launcher of what was started. Asked ten times a second while a launcher runs, so the
+/// program is only looked up when another window comes to the front. One for each target.
+#[derive(Default)]
+pub struct PointerPlace(Option<(isize, u32, bool)>);
+
+impl PointerPlace {
+    pub fn is_in(&mut self, target: &PointerTarget) -> bool {
+        let window = windows_list::foreground();
+        let process = windows_list::process_of(window);
+        if let Some((known, of, answer)) = self.0
+            && (known, of) == (window, process)
+        {
+            return answer;
         }
+        let image = Process::open(process).map(|p| p.image());
+        let answer = image.as_deref().is_some_and(|image| match target {
+            PointerTarget::Store(store, folder) => store.owns_image(folder, image),
+            PointerTarget::Launcher(profile) => {
+                let shared =
+                    std::env::var_os("LOCALAPPDATA").map(|p| Path::new(&p).join(r"Programs\CD Projekt Red\REDlauncher\REDlauncher.exe"));
+                owns_image(profile, image, shared.as_deref())
+            }
+        });
+        // A program that couldn't be looked at yet is asked again.
+        self.0 = image.map(|_| (window, process, answer));
+        answer
     }
 }

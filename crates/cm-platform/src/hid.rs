@@ -5,7 +5,7 @@
 //! program. Only a collection that declares a centre button is opened, shared, and read by a thread that
 //! sleeps until the pad reports something.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use cm_core::controller_battery::{self, BatteryReading};
@@ -161,10 +161,10 @@ struct Collection {
 
 /// The separate centre buttons of the connected controllers.
 #[derive(Clone, Default)]
-pub struct HomeButtons(Arc<Mutex<HashMap<String, Collection>>>);
+pub struct HomeButtons(Arc<Mutex<BTreeMap<String, Collection>>>);
 
 impl HomeButtons {
-    fn with<T>(&self, work: impl FnOnce(&mut HashMap<String, Collection>) -> T) -> T {
+    fn with<T>(&self, work: impl FnOnce(&mut BTreeMap<String, Collection>) -> T) -> T {
         work(&mut self.0.lock().unwrap_or_else(|e| e.into_inner()))
     }
 
@@ -226,9 +226,15 @@ impl HomeButtons {
         self.with(|all| all.remove(path));
     }
 
-    /// For each separate centre button, whether it is down.
-    pub fn held(&self) -> Vec<bool> {
-        self.with(|all| all.values().filter_map(|c| if let State::Read { held } = c.state { Some(held) } else { None }).collect())
+    /// Tells for each separate centre button whether it is down.
+    pub fn each(&self, mut tell: impl FnMut(bool)) {
+        self.with(|all| {
+            for collection in all.values() {
+                if let State::Read { held } = collection.state {
+                    tell(held);
+                }
+            }
+        });
     }
 
     /// One line per collection of the pads concerned, for the report.

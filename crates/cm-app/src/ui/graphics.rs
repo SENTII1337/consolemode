@@ -28,6 +28,15 @@ pub fn wake(cx: &App) {
 }
 
 impl Graphics {
+    /// Something that opens a window is on its way. Without a window soon, the card is let go again.
+    pub fn get_ready(&mut self, cx: &mut Context<Windows>) {
+        if cx.graphical_environment().is_none() {
+            self.0 = None;
+            wake(cx);
+            self.arrange(false, cx);
+        }
+    }
+
     /// Called after every change of the windows.
     pub fn arrange(&mut self, open: bool, cx: &mut Context<Windows>) {
         if open {

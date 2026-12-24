@@ -223,15 +223,21 @@ impl Holds {
     }
 
     pub fn update(&mut self, pads: &[Pad], now: Duration) -> Vec<Slot> {
-        let before = std::mem::take(&mut self.samples);
-        self.samples = pads
-            .iter()
-            .map(|p| {
-                let unreleased = before.iter().find(|s| s.device == p.id).map_or(p.buttons, |s| p.buttons & s.unreleased);
-                Sample { device: p.id, buttons: p.buttons, unreleased }
-            })
-            .collect();
+        self.samples.retain(|s| pads.iter().any(|p| p.id == s.device));
+        for pad in pads {
+            match self.samples.iter_mut().find(|s| s.device == pad.id) {
+                Some(s) => (s.buttons, s.unreleased) = (pad.buttons, s.unreleased & pad.buttons),
+                None => self.samples.push(Sample { device: pad.id, buttons: pad.buttons, unreleased: pad.buttons }),
+            }
+        }
         SLOTS.into_iter().filter(|slot| self.fired(*slot, now)).collect()
+    }
+
+    /// Whether a long hold is more than half way: what it opens can get ready.
+    pub fn is_coming(&self, now: Duration) -> bool {
+        self.holds
+            .iter()
+            .any(|h| h.device.is_some() && !h.wait_release && !h.duration.is_zero() && now.saturating_sub(h.since) >= h.duration / 2)
     }
 
     fn fired(&mut self, slot: Slot, now: Duration) -> bool {
@@ -300,6 +306,11 @@ impl GuideGesture {
         *self = Self::default();
     }
 
+    /// Whether the button is held past a press, on the way to the panel.
+    pub fn is_coming(&self, now: Duration) -> bool {
+        self.down && !self.held && now.saturating_sub(self.since) >= Self::HOLD / 2
+    }
+
     pub fn update(&mut self, pads: &[Pad], now: Duration) -> Option<GuideAction> {
         self.armed.retain(|id| pads.iter().any(|p| p.id == *id));
         for pad in pads {
@@ -362,6 +373,79 @@ impl GuideGesture {
     fn finish(&mut self, now: Duration) {
         *self = Self { quiet_until: now + Self::DOUBLE_TAP, ..Self::default() };
     }
+}
+
+// ── how often ──────────────────────────────────────────────────────────────────────────────────
+
+/// What the pads are being read for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Purpose {
+    /// A pad moves the pointer.
+    Pointer,
+    /// A window of ours is in front, or a shortcut is being recorded.
+    Window,
+    /// Short presses count: the Guide button's gestures, or a shortcut that answers to a tap.
+    Taps,
+    /// Only combinations that are held for a while.
+    Holds,
+    /// Nothing listens. A pad that comes or goes is still noticed.
+    Arrivals,
+}
+
+/// How often the pads are looked at. Windows can't say that a button went down, so they have to be
+/// asked. During a game that is the only work this program does all the time, and playing must not make
+/// it more: there, only the buttons of a shortcut speed it up.
+#[derive(Default)]
+pub struct Pace {
+    /// When something that matters was last held.
+    busy: Option<Duration>,
+}
+
+impl Pace {
+    /// As close as anything needs: a frame of a 120 Hz screen.
+    pub const CLOSE: Duration = Duration::from_millis(8);
+    pub const STEADY: Duration = Duration::from_millis(16);
+    /// Shorter than a press of the Guide button can be.
+    pub const TAPS: Duration = Duration::from_millis(40);
+    pub const HOLDS: Duration = Duration::from_millis(100);
+    pub const ARRIVALS: Duration = Duration::from_secs(1);
+    /// Longer than the gap in a double press.
+    const LINGER: Duration = Duration::from_millis(500);
+    const LEFT_ALONE: Duration = Duration::from_secs(10);
+
+    /// How long until the next look. `shortcuts`: the masks that mean something now.
+    pub fn next(&mut self, purpose: Purpose, shortcuts: &[u16], pads: &[Pad], now: Duration) -> Duration {
+        let held = match purpose {
+            Purpose::Pointer | Purpose::Window => {
+                let stick = |(x, y): (f32, f32)| x.abs().max(y.abs()) > 0.1;
+                pads.iter().any(|p| p.is_touched() || stick(p.left) || stick(p.right))
+            }
+            Purpose::Taps => pads.iter().any(|p| p.buttons & GUIDE != 0 || starts(p.buttons, shortcuts)),
+            Purpose::Holds => pads.iter().any(|p| starts(p.buttons, shortcuts)),
+            Purpose::Arrivals => false,
+        };
+        if held {
+            self.busy = Some(now);
+        }
+        let rest = self.busy.map_or(Duration::MAX, |at| now.saturating_sub(at));
+        match purpose {
+            Purpose::Pointer | Purpose::Window if rest < Self::LINGER => Self::CLOSE,
+            Purpose::Window if rest >= Self::LEFT_ALONE => 2 * Self::STEADY,
+            Purpose::Pointer | Purpose::Window => Self::STEADY,
+            Purpose::Taps | Purpose::Holds if rest < Self::LINGER => Self::STEADY,
+            Purpose::Taps => Self::TAPS,
+            Purpose::Holds => Self::HOLDS,
+            Purpose::Arrivals => Self::ARRIVALS,
+        }
+    }
+}
+
+/// Whether a shortcut may be on its way: all its buttons, or one of those that games rarely use.
+fn starts(buttons: u16, shortcuts: &[u16]) -> bool {
+    shortcuts.iter().any(|mask| {
+        let part = buttons & mask;
+        *mask != 0 && (part == *mask || part & (GUIDE | START | BACK) != 0)
+    })
 }
 
 /// What is pressed, for the controller test.

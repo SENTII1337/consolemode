@@ -2,15 +2,13 @@
 //! our windows, shortcuts, the Guide button's gestures. It also moves the pointer in launchers that
 //! need a mouse, and steers Windows' Task View with a PlayStation pad.
 //!
-//! The thread reads only as often as something could use it: quickly while one of our windows is in
-//! front or the pad is a mouse, ten times a second while it only waits for a shortcut, and not at all
-//! while another account has the PC.
+//! The thread reads only as often as something could use it (`Pace`): quickly while one of our windows is
+//! in front or the pad is a mouse, ten times a second while it only waits for a shortcut, and not at all
+//! while another account has the PC. Without a pad it sleeps until Windows says that something was
+//! plugged in.
 
 use std::{
-    sync::{
-        Arc, Condvar, Mutex, MutexGuard, PoisonError,
-        atomic::{AtomicBool, Ordering},
-    },
+    sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError},
     thread::JoinHandle,
     time::{Duration, Instant},
 };
@@ -20,13 +18,13 @@ use cm_core::{
     controller_mouse::{MouseButton, PointerMotion, WheelMotion},
     launcher_pointer::{PointerOwner, PointerTarget},
     log,
-    pads::{Action, GuideAction, GuideGesture, Holds, Navigator, Pad, PadKind},
+    pads::{Action, GuideAction, GuideGesture, Holds, Navigator, Pace, Pad, PadKind, Purpose},
     shortcuts::{self, A, ALLOWED, B, BACK, Capture, DPAD_DOWN, DPAD_LEFT, DPAD_RIGHT, DPAD_UP, GUIDE, LB, RB, START, Slot, X, Y},
     task_view_keys::{TaskViewKey, TaskViewKeys, TaskViewPad},
 };
 use cm_platform::{hid, keys, launchers, pointer, windows_list};
 use sdl3::{
-    event::Event,
+    event::{Event, EventType},
     gamepad::{Axis, Button, ButtonLabel, Gamepad, GamepadType},
     joystick::{ConnectionState, PowerLevel},
 };
@@ -50,6 +48,8 @@ pub enum Input {
     Scroll(f32),
     Shortcut(Slot, PadKind),
     Guide(GuideAction, PadKind),
+    /// A long shortcut is more than half way, so what it opens can get ready.
+    Coming,
     /// A pad was connected while the app was running.
     Connected,
     Controllers(Vec<Controller>),
@@ -86,30 +86,31 @@ pub struct Rules {
     pub pointer_speed: u32,
 }
 
-impl Rules {
-    fn wants_pads(&self) -> bool {
-        self.in_front
-            || self.recording
-            || self.testing
-            || self.mouse
-            || self.guide_gestures
-            || self.launcher.is_some()
-            || self.holds.iter().any(|mask| *mask != 0)
-    }
+/// What the thread was asked for since it last looked.
+#[derive(Default)]
+struct Wishes {
+    rules: Arc<Rules>,
+    stop: bool,
+    open_task_view: bool,
+    devices_changed: bool,
+    /// The levels Windows keeps for Bluetooth pads, when they have been read.
+    bluetooth: Option<Vec<BatteryReading>>,
 }
 
 #[derive(Default)]
 struct Shared {
-    rules: Mutex<Rules>,
+    wishes: Mutex<Wishes>,
     changed: Condvar,
-    stop: AtomicBool,
-    open_task_view: AtomicBool,
-    devices_changed: AtomicBool,
 }
 
 impl Shared {
-    fn rules(&self) -> MutexGuard<'_, Rules> {
-        self.rules.lock().unwrap_or_else(PoisonError::into_inner)
+    fn wishes(&self) -> MutexGuard<'_, Wishes> {
+        self.wishes.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn wish(&self, change: impl FnOnce(&mut Wishes)) {
+        change(&mut self.wishes());
+        self.changed.notify_all();
     }
 }
 
@@ -135,71 +136,113 @@ impl Controllers {
     }
 
     pub fn set_rules(&self, rules: Rules) {
-        let mut current = self.shared.rules();
-        if *current != rules {
-            *current = rules;
-            self.shared.changed.notify_all();
+        if *self.shared.wishes().rules != rules {
+            self.shared.wish(|wishes| wishes.rules = Arc::new(rules));
         }
     }
 
     /// Windows' Task View, steered by the pad when it is a PlayStation one.
     pub fn open_task_view(&self) {
-        self.shared.open_task_view.store(true, Ordering::Release);
-        self.shared.changed.notify_all();
+        self.shared.wish(|wishes| wishes.open_task_view = true);
     }
 
     /// Windows announced that devices came or went.
     pub fn devices_changed(&self) {
-        self.shared.devices_changed.store(true, Ordering::Release);
-        self.shared.changed.notify_all();
+        self.shared.wish(|wishes| wishes.devices_changed = true);
     }
 }
 
 impl Drop for Controllers {
     fn drop(&mut self) {
-        self.shared.stop.store(true, Ordering::Release);
-        self.shared.changed.notify_all();
+        self.shared.wish(|wishes| wishes.stop = true);
         if let Some(thread) = self.thread.take() {
             let _ = thread.join();
         }
     }
 }
 
-const QUICK: Duration = Duration::from_millis(8);
-const NAVIGATING: Duration = Duration::from_millis(16);
-const WATCHING: Duration = Duration::from_millis(30);
-const WAITING: Duration = Duration::from_millis(100);
-/// Without a pad only its arrival matters, and Windows announces that as well.
-const NOBODY: Duration = Duration::from_millis(500);
-const BATTERY_EVERY: Duration = Duration::from_secs(60);
+/// Without a pad, what Windows announces is enough. This is only in case an announcement is lost.
+const NOBODY: Duration = Duration::from_secs(10);
+/// A pad that was just plugged in isn't ready at once, and SDL looks for it twice within this.
+const ARRIVING: Duration = Duration::from_secs(3);
+/// Windows announces one pad several times, for each of its parts.
+const SETTLED: Duration = Duration::from_millis(300);
+/// The battery while somebody may be looking at it, and otherwise only for the warning about a low one.
+const BATTERY_SHOWN: Duration = Duration::from_secs(60);
+const BATTERY_HIDDEN: Duration = Duration::from_secs(300);
 
-fn run(shared: &Shared, send: &dyn Fn(Input)) -> Result<(), String> {
+/// SDL asks Windows for an exact clock for as long as it runs, and that costs the whole PC energy. Only
+/// a pointer or a window that follows the stick needs one.
+fn exact_clock(on: bool) {
+    sdl3::hint::set("SDL_TIMER_RESOLUTION", if on { "1" } else { "0" });
+}
+
+fn run(shared: &Arc<Shared>, send: &dyn Fn(Input)) -> Result<(), String> {
     // Read pads while another window has the focus, and leave their lights, motion sensors and
     // reporting mode as they are.
     sdl3::hint::set("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1");
     sdl3::hint::set("SDL_JOYSTICK_ENHANCED_REPORTS", "auto");
     sdl3::hint::set("SDL_NO_SIGNAL_HANDLERS", "1");
+    exact_clock(false);
     let sdl = sdl3::init().map_err(|e| e.to_string())?;
     let subsystem = sdl.gamepad().map_err(|e| e.to_string())?;
     let mut events = sdl.event_pump().map_err(|e| e.to_string())?;
+    // The pads are looked at as a whole. An event for each move of a stick would only be thrown away.
+    for unused in [
+        EventType::JoyAxisMotion,
+        EventType::JoyHatMotion,
+        EventType::JoyButtonDown,
+        EventType::JoyButtonUp,
+        EventType::GamepadAxisMotion,
+        EventType::GamepadButtonDown,
+        EventType::GamepadButtonUp,
+        EventType::GamepadTouchpadDown,
+        EventType::GamepadTouchpadMotion,
+        EventType::GamepadTouchpadUp,
+    ] {
+        sdl3::EventSubsystem::set_event_enabled(unused, false);
+    }
     let home = hid::HomeButtons::default();
-    home.refresh();
     let started = Instant::now();
     let mut state = State::new(started);
-    let mut battery_due = started;
-    let batteries: Arc<Mutex<Option<Vec<BatteryReading>>>> = Arc::default();
+    let mut battery_read: Option<Instant> = None;
+    let mut bluetooth = Vec::new();
+    let mut reading_bluetooth = false;
+    let mut arriving = Some(started);
+    let mut look_for_home = Some(started);
+    let mut pads = Vec::new();
+    let mut rules = Arc::new(Rules::default());
+    let mut exact = false;
     loop {
-        let rules = shared.rules().clone();
-        if shared.stop.load(Ordering::Acquire) {
+        let mut wishes = shared.wishes();
+        if !Arc::ptr_eq(&rules, &wishes.rules) {
+            rules = wishes.rules.clone();
+            state.mouse.place = launchers::PointerPlace::default();
+        }
+        if wishes.stop {
+            drop(wishes);
             state.mouse.stop();
             return Ok(());
         }
         if !rules.interactive {
             state.rest();
-            let guard = shared.rules();
-            drop(shared.changed.wait_while(guard, |rules| !rules.interactive && !shared.stop.load(Ordering::Acquire)));
+            if std::mem::take(&mut exact) {
+                exact_clock(false);
+            }
+            drop(shared.changed.wait_while(wishes, |wishes| !wishes.rules.interactive && !wishes.stop));
             continue;
         }
+        let task_view = std::mem::take(&mut wishes.open_task_view);
+        let now = Instant::now();
+        if std::mem::take(&mut wishes.devices_changed) {
+            arriving = Some(now);
+            look_for_home = Some(now + SETTLED);
+        }
+        let mut battery_changed = false;
+        if let Some(read) = wishes.bluetooth.take() {
+            (bluetooth, reading_bluetooth, battery_changed) = (read, false, true);
+        }
+        drop(wishes);
         let mut changed = false;
         for event in events.poll_iter() {
             match event {
@@ -220,38 +263,55 @@ fn run(shared: &Shared, send: &dyn Fn(Input)) -> Result<(), String> {
                 _ => {}
             }
         }
-        if shared.devices_changed.swap(false, Ordering::AcqRel) {
+        if look_for_home.is_some_and(|due| now >= due) {
+            look_for_home = None;
             home.refresh();
         }
         if changed {
             send(Input::Controllers(state.open.iter().map(describe).collect()));
             // A pad needs a moment before it knows its battery.
-            battery_due = Instant::now() + Duration::from_millis(1500);
+            battery_read = now.checked_sub(BATTERY_HIDDEN).map(|long_ago| long_ago + Duration::from_millis(1500));
         }
-        if Instant::now() >= battery_due && !state.open.is_empty() {
-            battery_due = Instant::now() + BATTERY_EVERY;
-            send(Input::Batteries(controller_battery::combine(
-                state.open.iter().filter_map(battery).collect(),
-                batteries.lock().ok().and_then(|mut read| read.take()).unwrap_or_default(),
-            )));
-            // Windows' own Bluetooth level takes a while to read, so it is ready for the next time.
-            let batteries = batteries.clone();
-            let _ = std::thread::Builder::new().name("controller batteries".into()).spawn(move || {
-                let read = hid::bluetooth_batteries();
-                if let Ok(mut batteries) = batteries.lock() {
-                    *batteries = Some(read);
-                }
-            });
+        let battery_every = if rules.in_front { BATTERY_SHOWN } else { BATTERY_HIDDEN };
+        if !state.open.is_empty() && battery_read.is_none_or(|at| now.saturating_duration_since(at) >= battery_every) {
+            (battery_read, battery_changed) = (Some(now), true);
+            // Windows' own level for Bluetooth pads takes a while to read.
+            if !reading_bluetooth && state.open.iter().any(|pad| !matches!(pad.connection_state(), Ok(ConnectionState::Wired))) {
+                let shared = shared.clone();
+                reading_bluetooth = std::thread::Builder::new()
+                    .name("controller batteries".into())
+                    .spawn(move || {
+                        let read = hid::bluetooth_batteries();
+                        shared.wish(|wishes| wishes.bluetooth = Some(read));
+                    })
+                    .is_ok();
+            }
         }
-        let pads = state.read(&home);
-        if shared.open_task_view.swap(false, Ordering::AcqRel) && state.task_view.is_none() {
+        if battery_changed {
+            send(Input::Batteries(controller_battery::combine(state.open.iter().filter_map(battery).collect(), bluetooth.clone())));
+        }
+        state.read(&home, &mut pads);
+        if task_view && state.task_view.is_none() {
             state.open_task_view(&rules);
         }
         state.step(&rules, &pads, send);
-        let pace = state.pace(&rules, &pads);
-        let guard = shared.rules();
-        if *guard == rules && !shared.stop.load(Ordering::Acquire) {
-            drop(shared.changed.wait_timeout(guard, pace));
+        let mut pace = if pads.is_empty() { NOBODY } else { state.pace(&rules, &pads) };
+        arriving = arriving.filter(|since| now.saturating_duration_since(*since) < ARRIVING);
+        if arriving.is_some() || look_for_home.is_some() {
+            pace = pace.min(Pace::HOLDS);
+        }
+        if (pace <= Pace::CLOSE) != exact {
+            exact = !exact;
+            exact_clock(exact);
+        }
+        let wishes = shared.wishes();
+        let nothing_new = Arc::ptr_eq(&rules, &wishes.rules)
+            && !wishes.stop
+            && !wishes.open_task_view
+            && !wishes.devices_changed
+            && wishes.bluetooth.is_none();
+        if nothing_new {
+            drop(shared.changed.wait_timeout(wishes, pace));
         }
     }
 }
@@ -271,7 +331,9 @@ struct State {
     recording: bool,
     /// Since when Back is held in the controller test.
     leaving: Option<Duration>,
-    active: Instant,
+    /// Whether what a shortcut opens was told to get ready.
+    coming: bool,
+    pace: Pace,
 }
 
 struct TaskView {
@@ -301,7 +363,8 @@ impl State {
             tested: Vec::new(),
             recording: false,
             leaving: None,
-            active: started,
+            coming: false,
+            pace: Pace::default(),
         }
     }
 
@@ -315,20 +378,19 @@ impl State {
         self.task_view = None;
     }
 
-    fn read(&self, home: &hid::HomeButtons) -> Vec<Pad> {
-        let mut pads: Vec<Pad> = self.open.iter().map(sample).collect();
+    fn read(&self, home: &hid::HomeButtons, pads: &mut Vec<Pad>) {
+        pads.clear();
+        pads.extend(self.open.iter().map(sample));
         // Some controllers send their centre button only through a device of its own.
-        for (index, held) in home.held().into_iter().enumerate() {
-            pads.push(Pad { id: u32::MAX - index as u32, kind: PadKind::Generic, buttons: if held { GUIDE } else { 0 }, ..Pad::default() });
-        }
-        pads
+        let mut id = u32::MAX;
+        home.each(|held| {
+            pads.push(Pad { id, kind: PadKind::Generic, buttons: if held { GUIDE } else { 0 }, ..Pad::default() });
+            id -= 1;
+        });
     }
 
     fn step(&mut self, rules: &Rules, pads: &[Pad], send: &dyn Fn(Input)) {
         let now = self.started.elapsed();
-        if pads.iter().any(Pad::is_touched) {
-            self.active = Instant::now();
-        }
         if rules.testing {
             let real: Vec<Pad> = pads.iter().filter(|pad| pad.buttons != 0 || pad.id < u32::MAX / 2).cloned().collect();
             if real != self.tested {
@@ -378,6 +440,11 @@ impl State {
         } else {
             self.guide.reset();
         }
+        let coming = self.holds.is_coming(now) || self.guide.is_coming(now);
+        if coming && !std::mem::replace(&mut self.coming, coming) {
+            send(Input::Coming);
+        }
+        self.coming = coming;
         self.navigate(rules, pads, kind, now, send);
         self.mouse.update(rules, pads, now);
     }
@@ -487,21 +554,20 @@ impl State {
         }
     }
 
-    fn pace(&self, rules: &Rules, pads: &[Pad]) -> Duration {
-        let moving = self.active.elapsed() < Duration::from_millis(500);
-        let nobody = self.open.is_empty() && pads.is_empty();
-        let unused = !rules.wants_pads() && self.task_view.is_none();
-        if nobody || unused {
-            NOBODY
-        } else if self.mouse.running || (rules.testing && moving) {
-            QUICK
-        } else if rules.in_front || rules.recording || self.task_view.is_some() {
-            if moving { QUICK } else { NAVIGATING }
-        } else if rules.guide_gestures || rules.mouse {
-            if moving { NAVIGATING } else { WATCHING }
+    fn pace(&mut self, rules: &Rules, pads: &[Pad]) -> Duration {
+        let held = |slot: Slot| rules.holds[slot.index()] != 0;
+        let purpose = if self.mouse.running {
+            Purpose::Pointer
+        } else if rules.in_front || rules.recording || rules.testing || self.task_view.is_some() {
+            Purpose::Window
+        } else if rules.guide_gestures || rules.mouse || rules.launcher.is_some() || (rules.quick_home && held(Slot::Home)) {
+            Purpose::Taps
+        } else if shortcuts::SLOTS.into_iter().any(held) {
+            Purpose::Holds
         } else {
-            WAITING
-        }
+            Purpose::Arrivals
+        };
+        self.pace.next(purpose, &rules.holds, pads, self.started.elapsed())
     }
 }
 
@@ -516,6 +582,7 @@ struct Mouse {
     right: MouseButton,
     last: Duration,
     height: Option<(i32, Duration)>,
+    place: launchers::PointerPlace,
     /// Whether the launcher's window is in front, and when that was looked at.
     allowed: Option<(bool, Duration)>,
 }
@@ -548,7 +615,7 @@ impl Mouse {
         }
         if self.allowed.is_none_or(|(_, at)| now.saturating_sub(at) >= LOOK_AGAIN) {
             // Chosen by the user: everywhere. Otherwise only while the launcher's own window is in front.
-            let allowed = rules.mouse || rules.launcher.as_ref().is_some_and(launchers::pointer_is_in);
+            let allowed = rules.mouse || rules.launcher.as_ref().is_some_and(|launcher| self.place.is_in(launcher));
             self.allowed = Some((allowed, now));
         }
         if !self.allowed.is_some_and(|(allowed, _)| allowed) {

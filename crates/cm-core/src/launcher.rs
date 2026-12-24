@@ -76,6 +76,15 @@ impl Store {
             Store::Rockstar => &["Launcher", "RockstarService", "LauncherPatcher"],
         }
     }
+
+    /// Whether a running program is this client. Some have everyday names ("Launcher"), so it also has to
+    /// run from the client's folder.
+    pub fn owns_image(self, folder: &Path, image: &str) -> bool {
+        let (image, name) = (image.to_lowercase(), file_stem(image));
+        let folder = folder.to_string_lossy().trim_end_matches('\\').to_lowercase();
+        self.processes().iter().any(|p| p.eq_ignore_ascii_case(&name))
+            && image.strip_prefix(&folder).is_some_and(|rest| rest.starts_with('\\'))
+    }
 }
 
 impl LauncherId {
