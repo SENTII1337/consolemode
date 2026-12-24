@@ -218,7 +218,7 @@ impl Panel {
                 .action("NotNow", |panel: &mut Panel, _, cx| panel.seen_tour(cx))
         });
         let mut first = Section::new("").banner(invite);
-        if playing || model.game_window != 0 {
+        if playing || model.game_window.is_some() {
             let name = session.game.as_ref().map(|game| texts::game(&game.key, game.name.as_deref()));
             let mut row = Setting::action("ReturnToGame", "", |panel: &mut Panel, _, cx| panel.close(true, cx)).icon(Icon::RETURN);
             if playing && session.launcher.is_none() {

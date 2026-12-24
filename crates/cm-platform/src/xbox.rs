@@ -3,7 +3,7 @@
 
 use std::sync::OnceLock;
 
-use windows::Win32::Foundation::{HMODULE, HWND};
+use windows::Win32::Foundation::HMODULE;
 use windows::Win32::System::Com::{CLSCTX_LOCAL_SERVER, CoCreateInstance};
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
 use windows::Win32::UI::Input::KeyboardAndMouse::{VK_F11, VK_LWIN};
@@ -86,10 +86,4 @@ pub fn window() -> Option<Window> {
     ours.or_else(|| {
         windows_list::visible().into_iter().find(|w| w.class == "ApplicationFrameWindow" && w.area() > 250_000 && w.title.contains("Xbox"))
     })
-}
-
-/// The active window is Xbox's, for the hints that explain its own buttons.
-pub fn is_in_front() -> bool {
-    let front = HWND(windows_list::foreground() as *mut _);
-    window().is_some_and(|w| w.handle == front.0 as isize)
 }

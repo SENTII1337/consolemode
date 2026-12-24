@@ -402,18 +402,18 @@ fn is_rockstar_launcher(process: &str) -> bool {
     ["PlayRDR2", "Launcher", "LauncherPatcher", "SocialClubHelper"].iter().any(|n| process.eq_ignore_ascii_case(n))
 }
 
-/// The window to return to: the one in front. Only a known Rockstar launcher is a reason to look for
-/// the game behind it instead.
+/// The program that has to be looked for when this one is in front: a launcher that stays above its game.
+pub fn game_behind(process: &str) -> Option<&'static str> {
+    is_rockstar_launcher(process).then_some("RDR2")
+}
+
+/// The window to return to: the one in front, or the game behind a launcher that is above it.
 pub fn resume_target(windows: &[WindowIdentity], foreground: isize, own_process: u32) -> Option<WindowIdentity> {
     let candidates = || windows.iter().filter(|w| w.is_valid() && w.process_id != own_process && !is_steam_overlay(&w.process));
     let front = candidates().find(|w| w.handle == foreground)?;
-    if !is_rockstar_launcher(&front.process) {
-        return Some(front.clone());
+    match game_behind(&front.process) {
+        Some(game) => candidates().find(|w| w.process.eq_ignore_ascii_case(game)),
+        None => Some(front),
     }
-    candidates().find(|w| w.process.eq_ignore_ascii_case("RDR2")).cloned()
-}
-
-/// Whether the front window needs the game search above.
-pub fn hides_a_game(process: &str) -> bool {
-    is_rockstar_launcher(process)
+    .cloned()
 }

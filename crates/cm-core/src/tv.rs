@@ -254,7 +254,6 @@ pub mod adb {
     pub const DEFAULT_PORT: u16 = 5555;
 
     // android.view.KeyEvent codes
-    pub const KEY_HOME: i32 = 3;
     pub const KEY_SLEEP: i32 = 223;
     pub const KEY_WAKE_UP: i32 = 224;
     pub const KEY_TV_INPUT_HDMI_1: i32 = 243;

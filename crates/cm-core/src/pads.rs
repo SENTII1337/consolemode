@@ -467,8 +467,3 @@ pub fn describe(pad: &Pad, playstation: bool) -> String {
     }
     parts.join(" + ")
 }
-
-/// Whether Select/Create has been seen on a pad: some pads in some modes never send it.
-pub fn sends_back_button(pad: &Pad) -> bool {
-    pad.buttons & BACK != 0
-}

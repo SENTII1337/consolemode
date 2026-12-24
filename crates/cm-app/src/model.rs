@@ -20,6 +20,7 @@ use cm_core::{
     display::{Screen, SuggestionReason, same, suggest_destination},
     display_trial::Decision,
     engine::Handle,
+    games::WindowIdentity,
     helper_apps::{APPS, App as Helper},
     launcher::LauncherId,
     log,
@@ -156,7 +157,7 @@ pub struct Model {
     pub toasts: Vec<Toast>,
     next_toast: usize,
     /// The window that was in front when one of ours came over the game.
-    pub game_window: isize,
+    pub game_window: Option<WindowIdentity>,
     /// The side panel is open.
     pub panel: bool,
     /// Something asked for the main window, which `ui::windows` then opens.
@@ -228,7 +229,7 @@ impl Model {
             pad_use: Pads::Normal,
             capturing: 0,
             tested: Vec::new(),
-            game_window: 0,
+            game_window: None,
             pad_mouse: false,
             pointer_hidden: false,
             toasts: Vec::new(),
@@ -676,9 +677,10 @@ impl Model {
 
     /// Notes what the user was in before one of our windows opens over it.
     pub fn remember_game(&mut self) {
-        let front = cm_platform::windows_list::foreground();
-        if front != 0 && cm_platform::windows_list::process_of(front) != std::process::id() {
-            self.game_window = front;
+        use cm_platform::windows_list;
+        // one of ours in front leaves what was remembered: the game is still under it
+        if windows_list::process_of(windows_list::foreground()) != std::process::id() {
+            self.game_window = windows_list::in_front();
         }
     }
 
@@ -691,10 +693,10 @@ impl Model {
             // Console Mode's own menu was in front, not a game.
             return self.show_window(cx);
         }
-        let (pc, before, area) = (self.pc.clone(), self.game_window, self.session.screen.as_ref().map(|screen| screen.area));
+        let (pc, before, area) = (self.pc.clone(), self.game_window.clone(), self.session.screen.as_ref().map(|screen| screen.area));
         let done = work("return to game", move || {
             use cm_platform::windows_list;
-            if before != 0 && windows_list::activate(before) {
+            if before.is_some_and(|window| windows_list::return_to(&window)) {
                 return;
             }
             let Some(area) = area else { return };

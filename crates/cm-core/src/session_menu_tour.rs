@@ -5,8 +5,6 @@
 //! stops follow 2.0's buttons: back to the game, windows, screen and sound, volume, FPS, Task View,
 //! ControlFS and JoyChromium, and ending the session.
 
-use crate::shortcuts;
-
 /// The stops of the tour, in the order they come.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stop {
@@ -42,10 +40,4 @@ pub fn progress(stops: &[Stop], index: usize) -> Option<(usize, usize)> {
     }
     let offset = usize::from(stops.first() == Some(&Stop::Invite));
     Some((index - offset + 1, stops.len() - offset))
-}
-
-/// Y opens the tour, unless it is part of a controller shortcut being held right now: Select + Y is
-/// the suggested way to close this very menu, and that press must not start a tour on its way out.
-pub fn is_tour_press(shortcut_masks: &[u16], device_states: &[u16]) -> bool {
-    !shortcut_masks.iter().any(|mask| mask & shortcuts::Y != 0 && shortcuts::is_held_on_any_device(*mask, device_states.iter().copied()))
 }

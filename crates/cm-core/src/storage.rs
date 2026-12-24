@@ -5,7 +5,6 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 pub const STATE_LIMIT: u64 = 64 * 1024;
-pub const LAYOUT_LIMIT: u64 = 1024 * 1024;
 pub const JOURNAL_LIMIT: u64 = 8 * 1024 * 1024;
 
 pub fn too_large() -> io::Error {

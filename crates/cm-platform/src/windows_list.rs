@@ -2,17 +2,17 @@
 //! screen, bringing them forward and asking them to close. Nothing is ever ended by force.
 
 use cm_core::display::Rect;
-use cm_core::games::WindowIdentity;
+use cm_core::games::{WindowIdentity, game_behind, resume_target};
 use cm_core::launcher::{WatchedProcess, file_stem};
 use cm_core::windows_list::{WindowFacts, process_display_name, should_list};
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
-use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
+use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromRect, MonitorFromWindow};
 use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentProcessId, GetCurrentThreadId};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::BOOL;
 
-use crate::processes::Process;
+use crate::processes::{self, Process};
 use crate::text::from_wide;
 
 /// Smaller windows are splash screens and helpers, not a launcher or a game.
@@ -238,6 +238,42 @@ pub fn activate(handle: isize) -> bool {
     }
 }
 
+// ── going back to a game ───────────────────────────────────────────────────────────────────────
+
+/// A window with its program, so neither a new window nor a new program with the same number is taken for it.
+fn identity_of(handle: isize) -> Option<WindowIdentity> {
+    let process = Process::open(process_of(handle))?;
+    // the window could have been replaced while its process was read
+    (process_of(handle) == process.id()).then(|| WindowIdentity {
+        handle,
+        process_id: process.id(),
+        started: process.created(),
+        process: file_stem(&process.image()),
+    })
+}
+
+/// What the user is in right now, to go back to after our own window: a window Alt + Tab would offer, or the
+/// game behind its launcher.
+pub fn in_front() -> Option<WindowIdentity> {
+    let front = identity_of(foreground())?;
+    let mut windows = vec![front.clone()];
+    match game_behind(&front.process) {
+        Some(game) => windows.extend(of_processes(&processes::ids(&[game])).iter().filter_map(|w| identity_of(w.handle))),
+        None => drop(read(front.handle)?),
+    }
+    // SAFETY: no preconditions.
+    resume_target(&windows, front.handle, unsafe { GetCurrentProcessId() })
+}
+
+/// Brings that window forward, or the one its program has now: a game may make a new one meanwhile.
+pub fn return_to(saved: &WindowIdentity) -> bool {
+    if identity_of(saved.handle).is_some_and(|now| now.same_window(saved)) {
+        return activate(saved.handle);
+    }
+    let same = |w: &Window| identity_of(w.handle).is_some_and(|now| now.same_process(saved));
+    of_processes(&[saved.process_id]).iter().find(|w| same(w)).is_some_and(|w| activate(w.handle))
+}
+
 // ── the window switcher ────────────────────────────────────────────────────────────────────────
 
 /// A window Alt + Tab would offer.
@@ -276,7 +312,7 @@ pub fn read(handle: isize) -> Option<Switchable> {
         return None;
     }
     let process = Process::open(process_of(handle))?;
-    // the window could have been replaced while its process was read
+    // as in `identity_of`
     if process_of(handle) != process.id() {
         return None;
     }
@@ -413,12 +449,4 @@ pub fn show_as_notice(handle: isize) {
         SetWindowLongPtrW(raw(handle), GWL_EXSTYLE, style | (WS_EX_NOACTIVATE.0 | WS_EX_TRANSPARENT.0) as isize);
         let _ = ShowWindow(raw(handle), SW_SHOWNOACTIVATE);
     }
-}
-
-/// The visible frame of a window, without the invisible resize border Windows 10 and 11 add.
-pub fn frame_of(handle: isize) -> Option<Rect> {
-    let mut rect = RECT::default();
-    // SAFETY: the attribute is a RECT.
-    unsafe { DwmGetWindowAttribute(raw(handle), DWMWA_EXTENDED_FRAME_BOUNDS, (&raw mut rect).cast(), size_of::<RECT>() as u32) }.ok()?;
-    Some(to_rect(rect))
 }

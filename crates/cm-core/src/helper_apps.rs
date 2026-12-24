@@ -182,12 +182,6 @@ pub fn is_full_screen(window: (i32, i32, i32, i32), screen: (i32, i32, i32, i32)
         && (window.3 - screen.3).abs() <= 1
 }
 
-/// Going back to the PC with the JoyChromium the menu opened still running: it leaves full screen and
-/// stays (tabs and all). One the user had open on the desk on their own is left alone.
-pub fn should_return_to_window(opened_from_menu: bool, running: bool) -> bool {
-    opened_from_menu && running
-}
-
 /// What a press on the app's row does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Press {

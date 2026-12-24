@@ -30,7 +30,7 @@ impl Root {
         let model = self.model().clone();
         let config = &model.read(cx).config;
         let style = boot_intro::pick_for_opening(config.intro_style.as_deref(), roll);
-        if boot_intro::should_play_sound(true, config.intro_sound) {
+        if config.intro_sound {
             model.read(cx).sounds.play(Sound::Opening(style));
         }
         self.count += 1;

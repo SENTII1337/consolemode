@@ -74,12 +74,6 @@ pub fn recover_at_sign_in(program: &Path, on: bool) {
     }
 }
 
-/// The program behind an entry that exists, which may be another copy of the app.
-pub fn startup_program() -> Option<PathBuf> {
-    let command: String = registry::user(RUN, NAME)?;
-    command.trim().strip_prefix('"')?.split('"').next().map(PathBuf::from)
-}
-
 /// Makes `consolemode://` links open this copy.
 pub fn register_address(program: &Path) {
     let key = format!(r"Software\Classes\{SCHEME}");

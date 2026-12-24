@@ -48,16 +48,6 @@ pub fn minimum_shown(style: Option<&str>) -> Duration {
     })
 }
 
-/// Only when the window opens to be used: a start that keeps it hidden (--tray, --start) skips it.
-pub fn should_show(enabled: bool, window_shown: bool) -> bool {
-    enabled && window_shown
-}
-
-/// The sound has its own setting, and plays only with the opening itself.
-pub fn should_play_sound(shown: bool, sound_enabled: bool) -> bool {
-    shown && sound_enabled
-}
-
 /// The picker's value for a saved config: "none" when the opening is off, else the style in effect.
 pub fn picker_value(animation: bool, style: Option<&str>) -> &'static str {
     if animation { normalize(style) } else { NONE }

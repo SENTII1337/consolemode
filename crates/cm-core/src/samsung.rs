@@ -417,10 +417,6 @@ impl WakeProof {
         self.device_path = if self.armed { game.device_path.clone() } else { String::new() };
     }
 
-    pub fn is_armed(&self) -> bool {
-        self.armed
-    }
-
     /// Whether the desktop is provably on another screen now.
     pub fn desktop_is_back(&self, screens: &[Screen]) -> bool {
         let mut main = screens.iter().filter(|s| s.is_running() && s.primary);

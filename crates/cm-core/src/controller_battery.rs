@@ -90,20 +90,6 @@ pub fn describe(r: &BatteryReading) -> String {
     format!("battery {}{}", format(r), if r.charging { ", charging" } else { "" })
 }
 
-/// The battery icon step for a level: 0 (empty) to 7 (full), the seven icons of the font.
-pub fn icon_step(percent: u8) -> u8 {
-    match percent {
-        0..=7 => 0,
-        8..=21 => 1,
-        22..=35 => 2,
-        36..=49 => 3,
-        50..=64 => 4,
-        65..=79 => 5,
-        80..=94 => 6,
-        _ => 7,
-    }
-}
-
 /// When to warn about a low battery, for one pad: once at 15 % or less, once more at 5 % or less,
 /// and again only after the pad charged (or reads well above the threshold, new batteries).
 #[derive(Debug, Default)]
