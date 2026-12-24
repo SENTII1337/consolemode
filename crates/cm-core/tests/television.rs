@@ -74,7 +74,7 @@ fn power_of_two(k: u32, n: &[u8]) -> Vec<u8> {
 #[test]
 fn the_key_shown_on_the_tv_has_androids_layout() {
     // any odd 2048-bit number does: the layout is what counts
-    let modulus: Vec<u8> = (0..256u32).map(|i| (i.wrapping_mul(167) + 193) as u8 | (i == 0) as u8 * 0x80 | (i == 255) as u8).collect();
+    let modulus: Vec<u8> = (0..256u32).map(|i| (i.wrapping_mul(167) + 193) as u8 | ((i == 0) as u8 * 0x80) | (i == 255) as u8).collect();
     let encoded = String::from_utf8(encode_public_key(&modulus, 65537, "ConsoleMode@PC").unwrap()).unwrap();
     let key = encoded.strip_suffix(" ConsoleMode@PC\0").unwrap();
     let raw = base64_decode(key).unwrap();

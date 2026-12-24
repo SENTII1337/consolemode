@@ -14,15 +14,17 @@ fn reading(frequency: u32, hdr: Option<bool>) -> Reading {
 }
 
 type Write = (Option<u32>, Option<bool>, bool);
+type Written<'a> = Box<dyn FnMut(usize, &mut Option<Reading>) -> Result<(), String> + 'a>;
+type Answered<'a> = Box<dyn FnMut(&mut Option<Reading>, &mut bool) -> bool + 'a>;
 
 /// One screen, the file, and someone who answers.
 struct Port<'a> {
     now: Option<Reading>,
     writes: Vec<Write>,
     /// Runs after each write, with how many there were.
-    after_write: Box<dyn FnMut(usize, &mut Option<Reading>) -> Result<(), String> + 'a>,
+    after_write: Written<'a>,
     /// Answers the question, and may change the screen or call everything off meanwhile.
-    answer: Box<dyn FnMut(&mut Option<Reading>, &mut bool) -> bool + 'a>,
+    answer: Answered<'a>,
     cancelled: bool,
     persistent: bool,
     file: Option<Trial>,
