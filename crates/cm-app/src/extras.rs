@@ -699,10 +699,6 @@ impl Model {
 
     // ── what the user should know first ────────────────────────────────────────────────────────
 
-    pub fn has_unreadable_settings(&self) -> bool {
-        matches!(self.warning, Some(ConfigWarning::DefaultsLoaded | ConfigWarning::TooLarge))
-    }
-
     pub fn needs_recovery(&self) -> bool {
         self.session.phase == Phase::Recovery
     }
@@ -716,10 +712,5 @@ impl Model {
             }
         }
         parts
-    }
-
-    /// Whether a press of Guide alone means something to us.
-    pub fn uses_guide(&self) -> bool {
-        self.config.guide_button_gestures || cm_core::shortcuts::masks(&self.config).contains(&GUIDE)
     }
 }

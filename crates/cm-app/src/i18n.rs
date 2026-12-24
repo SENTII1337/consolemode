@@ -101,9 +101,3 @@ pub fn choose(setting: &str, installer: Option<&str>, windows: u16) {
         .or_else(|| LANGUAGES.iter().position(|language| language.windows == windows & 0x3ff));
     CURRENT.store(chosen.unwrap_or(0), Ordering::Relaxed);
 }
-
-/// A number with one decimal at most, in the language's own notation.
-pub fn number(value: f64) -> String {
-    let text = format!("{value:.1}");
-    text.strip_suffix(".0").map_or_else(|| text.replace('.', &language().decimal.to_string()), str::to_owned)
-}

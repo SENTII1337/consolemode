@@ -37,6 +37,7 @@ impl Sounds {
     }
 
     /// Without any sound, for the design preview.
+    #[cfg(feature = "preview")]
     pub fn silent() -> Self {
         Self(None)
     }

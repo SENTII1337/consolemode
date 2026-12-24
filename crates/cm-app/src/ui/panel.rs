@@ -218,7 +218,7 @@ impl Panel {
             first = first.row(match name { Some(name) => row.text(name), None => row });
         }
         if !playing {
-            first = first.about(t("PanelOutsideAbout"));
+            first = first.about(t("PanelOutsideNote"));
         }
         sections.push(first);
         let mut sound = Section::new("Sound").rows(volume(model).unwrap_or_default());

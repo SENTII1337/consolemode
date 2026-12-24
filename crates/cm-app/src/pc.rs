@@ -198,10 +198,6 @@ impl Pc {
         on_pc!(self, _real => system::lock_pc(), true)
     }
 
-    pub fn takes_guide_button(&self) -> bool {
-        on_pc!(self, _real => gamebar::takes_guide_button(), true)
-    }
-
     pub fn set_takes_guide_button(&self, on: bool) -> std::io::Result<()> {
         on_pc!(self, _real => gamebar::set_takes_guide_button(on), { let _ = on; Ok(()) })
     }
@@ -339,10 +335,6 @@ impl Pc {
 
     pub fn is_pretend(&self) -> bool {
         on_pc!(self, _real => false, true)
-    }
-
-    pub fn program(&self) -> &Path {
-        on_pc!(self, real => &real.program, Path::new("ConsoleMode.exe"))
     }
 
     pub fn data(&self) -> Option<&Path> {
