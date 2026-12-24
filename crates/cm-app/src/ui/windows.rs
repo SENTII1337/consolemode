@@ -8,10 +8,9 @@ use std::{cell::RefCell, rc::Rc, sync::mpsc::SyncSender, time::Duration};
 use cm_core::{
     control,
     display::Rect,
-    engine::Nudge,
     log,
     pads::{Action, GuideAction},
-    session::{Command, Event, Phase},
+    session::{Event, Phase},
     shortcuts::Slot,
 };
 use cm_platform::{shell::ShellEvent, windows_list};
@@ -133,6 +132,8 @@ pub struct Start {
     pub command: control::Command,
     /// Windows started it with the account.
     pub with_windows: bool,
+    /// It is only here to finish what an interrupted session left.
+    pub recovers: bool,
 }
 
 /// How often a window that couldn't be opened is asked for again.
@@ -222,10 +223,7 @@ impl Windows {
                 }
                 let _ = answer.try_send(self.model.read(cx).config.fullscreen_mode.clone());
             }
-            Message::Sound => self.model.update(cx, |model, cx| {
-                model.engine.nudge(Nudge::Sound);
-                model.look(Look::Sound, cx);
-            }),
+            Message::Sound => self.model.update(cx, |model, cx| model.look(Look::Sound, cx)),
         }
     }
 
@@ -234,21 +232,27 @@ impl Windows {
         use cm_core::config::OpenAs;
         let model = self.model.read(cx);
         let config = &model.config;
-        let (unfinished, usable) = (model.session.phase == Phase::Recovery, model.warning.is_none() && model.interactive);
+        let (unfinished, usable) = (model.session.phase == Phase::Recovery, model.warning.is_none());
+        // While the PC is locked, the engine waits with it until this account is back.
         let recover = unfinished && usable && config.startup.recover_automatically;
         let enter = !unfinished
             && usable
+            && model.interactive
             && (start.command == control::Command::Start || (start.with_windows && config.startup.enter_automatically));
         let open_as = config.startup.open_as;
         let shown = match start.command {
             control::Command::Start => !enter && !recover,
+            control::Command::Tray if start.recovers => model.shell.is_none() || (unfinished && !recover),
             // The tray needs an icon there, and a problem needs a window.
             control::Command::Tray => open_as != OpenAs::Tray || model.shell.is_none() || (unfinished && !recover),
             _ => true,
         };
         self.intro_due = shown && !enter && !unfinished;
         if recover {
-            self.model.read(cx).engine.recover(true);
+            self.model.update(cx, |model, _| {
+                model.recovering = true;
+                model.engine.recover(true);
+            });
         }
         if enter {
             self.model.update(cx, |model, cx| model.enter(None, cx));
@@ -270,47 +274,39 @@ impl Windows {
         });
     }
 
+    /// The engine has heard the same already (see `safety`).
     fn shell(&mut self, event: ShellEvent, cx: &mut Context<Self>) {
         match event {
             ShellEvent::Show => self.show(cx),
             ShellEvent::Panel => self.toggle_panel(cx),
             _ => self.model.update(cx, |model, cx| match event {
                 ShellEvent::Toggle => model.toggle(cx),
-                ShellEvent::Emergency => model.rescue(cx),
-                ShellEvent::CurtainEscape => model.leave(cx),
+                ShellEvent::Emergency | ShellEvent::CurtainEscape => (model.problem, model.launcher_lost) = (None, false),
                 ShellEvent::Quit | ShellEvent::SigningOut => {
                     model.quitting = true;
                     cx.notify();
                 }
-                ShellEvent::DisplaysChanged => {
-                    model.engine.nudge(Nudge::Displays);
-                    model.look(Look::Displays, cx);
-                }
+                ShellEvent::DisplaysChanged => model.look(Look::Displays, cx),
                 ShellEvent::DevicesChanged => {
                     if let Some(controllers) = &model.controllers {
                         controllers.devices_changed();
                     }
                 }
-                // A start that is under way can't be finished by a sleeping PC, or by another account.
-                ShellEvent::Suspending => model.engine.call_off(),
                 ShellEvent::Resumed => {
-                    model.engine.nudge(Nudge::Displays);
                     model.look(Look::Displays, cx);
                     model.look(Look::Sound, cx);
                 }
                 ShellEvent::Interactive(on) => {
                     model.interactive = on;
                     if on {
-                        model.engine.nudge(Nudge::Back);
                         model.look(Look::Displays, cx);
                     } else {
-                        model.engine.call_off();
                         model.panel = false;
                         model.hide_pointer(false);
                     }
                     model.pass_on(cx);
                 }
-                ShellEvent::Show | ShellEvent::Panel => {}
+                ShellEvent::Suspending | ShellEvent::Show | ShellEvent::Panel => {}
             }),
         }
     }
@@ -935,13 +931,8 @@ impl Windows {
 
     fn quit(&mut self, cx: &mut Context<Self>) {
         self.quitting = true;
-        self.model.update(cx, |model, _| {
-            model.save_now();
-            model.hide_pointer(false);
-            model.engine.call_off();
-            // It brings the desktop back first. The end of the program waits for it.
-            model.engine.send(Command::Quit);
-        });
+        // The program ends when the desktop is back (see `main`). A start that is under way needn't finish.
+        self.model.read(cx).engine.call_off();
         cx.quit();
     }
 }

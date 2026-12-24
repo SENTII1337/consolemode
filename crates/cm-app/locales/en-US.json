@@ -477,6 +477,7 @@
   "Reading": "Reading and motion",
   "RecoverAtStart": "Restore the desktop by itself",
   "RecoverAtStartAbout": "If this is off, the app asks first.",
+  "RecoveredByItself": "The last session was cut short. Your desktop is back as it was.",
   "RefreshRate": "Refresh rate",
   "RemoveApp": "Remove",
   "RemoveAppAbout": "Only its tile and settings here go away. The program stays installed.",

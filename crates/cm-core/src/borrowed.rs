@@ -7,9 +7,11 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
+use crate::audio::{AudioPort, Roles, apply_roles};
 use crate::display::{Screen, same};
 use crate::game_screen::{Displays, Hdr};
 use crate::storage::{self, STATE_LIMIT};
+use crate::waiting::{Looks, Time};
 
 fn read_backup<T: DeserializeOwned>(file: &Path) -> Result<Option<T>, String> {
     match storage::read_text(file, STATE_LIMIT) {
@@ -56,8 +58,8 @@ impl HdrSession {
     }
 
     /// Turns HDR on or off for this session and confirms it. A change back to the first value ends the loan.
-    pub fn set(&self, d: &dyn Displays, name: &str, device_path: &str, on: bool) -> Result<(), String> {
-        let target = find(&d.screens(), |s| same(&s.name, name) && same(&s.device_path, device_path))?;
+    pub fn set(&self, d: &dyn Displays, screen: &Screen, on: bool, time: &dyn Time) -> Result<(), String> {
+        let target = find(&d.screens(), |s| same(&s.name, &screen.name) && same(&s.device_path, &screen.device_path))?;
         let current = read_hdr(d, &target)?;
         let backup = self.backup()?;
         if backup.as_ref().is_some_and(|b| !same(&b.device_path, &target.device_path)) {
@@ -70,16 +72,16 @@ impl HdrSession {
                     &HdrBackup { owner: HDR_OWNER.into(), device_path: target.device_path.clone(), enabled: current },
                 )?;
             }
-            write_hdr(d, &target, on)?;
+            write_hdr(d, &target, on, time)?;
         }
         if backup.map_or(current, |b| b.enabled) == on { forget(&self.file) } else { Ok(()) }
     }
 
-    pub fn restore(&self, d: &dyn Displays) -> Result<(), String> {
+    pub fn restore(&self, d: &dyn Displays, time: &dyn Time) -> Result<(), String> {
         let Some(backup) = self.backup()? else { return Ok(()) };
         let target = find(&d.screens(), |s| same(&s.device_path, &backup.device_path))?;
         if read_hdr(d, &target)? != backup.enabled {
-            write_hdr(d, &target, backup.enabled)?;
+            write_hdr(d, &target, backup.enabled, time)?;
         }
         forget(&self.file)
     }
@@ -117,20 +119,67 @@ fn read_hdr(d: &dyn Displays, screen: &Screen) -> Result<bool, String> {
 }
 
 /// Changes HDR and waits until Windows reports it; some drivers pass through another state first.
-pub fn write_hdr(d: &dyn Displays, screen: &Screen, on: bool) -> Result<(), String> {
+pub fn write_hdr(d: &dyn Displays, screen: &Screen, on: bool, time: &dyn Time) -> Result<(), String> {
     let code = d.set_hdr(&screen.name, &screen.device_path, on);
     if code != 0 {
         return Err(format!("HDR recusado (código {code})"));
     }
-    for attempt in 0..6 {
-        if attempt > 0 {
-            std::thread::sleep(Duration::from_millis(100));
-        }
+    let mut looks = Looks::new(time, Duration::from_millis(600));
+    loop {
         if read_hdr(d, screen) == Ok(on) {
             return Ok(());
         }
+        if looks.again() != Ok(true) {
+            return Err("mudança de HDR não confirmada".into());
+        }
     }
-    Err("mudança de HDR não confirmada".into())
+}
+
+// ── an output that is away ─────────────────────────────────────────────────────────────────────
+
+/// The sound output from before may be gone when the desktop comes back: a headset switches itself off, say.
+/// That is no reason to stop anyone. It is chosen again as soon as it is there, unless another one was
+/// chosen meanwhile.
+pub struct LateSound {
+    file: PathBuf,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Late {
+    wanted: Roles,
+    /// What Windows used in their place.
+    left: Roles,
+}
+
+impl LateSound {
+    pub fn new(folder: &Path) -> Self {
+        Self { file: folder.join("sound_backup.json") }
+    }
+
+    pub fn pending(&self) -> bool {
+        self.file.exists()
+    }
+
+    /// One that is still open from an earlier session stays: it holds the user's own choice.
+    pub fn keep(&self, wanted: Roles, left: Roles) -> Result<(), String> {
+        if self.pending() { Ok(()) } else { write_backup(&self.file, &Late { wanted, left }) }
+    }
+
+    /// Chooses the outputs that are back.
+    pub fn settle(&self, audio: &dyn AudioPort) -> Result<(), String> {
+        let Ok(Some(late)) = read_backup::<Late>(&self.file) else { return forget(&self.file) };
+        let now = audio.inventory().ok_or("saídas de áudio atuais desconhecidas")?;
+        let untouched = |role, _: &str| match (late.left.get(role), now.roles.get(role)) {
+            (Some(left), Some(current)) => same(left, current) || !now.is_active(left),
+            _ => true,
+        };
+        let open = late.wanted.filter(untouched);
+        if !open.filter(|_, id| !now.is_active(id)).is_empty() {
+            return Ok(());
+        }
+        apply_roles(audio, &open)?;
+        forget(&self.file)
+    }
 }
 
 // ── settings that are one text ─────────────────────────────────────────────────────────────────

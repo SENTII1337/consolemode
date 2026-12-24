@@ -22,11 +22,12 @@ use cm_core::tv::{START_APPROVAL, STOP_TIMEOUT, TurnedOn, TvControl, TvError};
 use crate::audio::WindowsAudio;
 use crate::borrowed_settings::{QuietNotifications, VariableRefresh, WindowsPowerPlans};
 use crate::displays::{self, WindowsDisplays};
+use crate::guard::Guard;
 use crate::launchers::{self, Running};
 use crate::rtss::{Counter, Overlay, Rtss};
 use crate::session::{self, HardwareLock};
 use crate::shell::Shell;
-use crate::{desktop_icons, helper_apps, pointer, processes, steam, system, tv, windows_list};
+use crate::{desktop_icons, helper_apps, pointer, processes, registration, steam, system, tv, windows_list};
 
 /// Explorer may rearrange the icons for several seconds after a change of screens.
 const ICON_PAUSES: [Duration; 3] = [Duration::from_millis(1500), Duration::from_millis(2500), Duration::from_millis(4000)];
@@ -38,6 +39,7 @@ pub struct WindowsDesk {
     started: Instant,
     shell: Arc<Shell>,
     lock: Option<HardwareLock>,
+    guard: Option<Guard>,
     rtss: Option<(String, Arc<Rtss>)>,
     overlay: Overlay,
     steam: steam::PointerReader,
@@ -56,6 +58,7 @@ impl WindowsDesk {
             overlay,
             started: Instant::now(),
             lock: None,
+            guard: None,
             rtss: None,
             steam: steam::PointerReader::default(),
             icons: Arc::default(),
@@ -83,12 +86,19 @@ impl Desk for WindowsDesk {
     fn claim(&mut self) -> bool {
         if self.lock.is_none() {
             self.lock = HardwareLock::acquire().ok();
+            self.guard = self.lock.as_ref().map(|_| Guard::post());
         }
         self.lock.is_some()
     }
 
     fn release(&mut self) {
-        self.lock = None;
+        (self.lock, self.guard) = (None, None);
+    }
+
+    fn recover_at_sign_in(&self, on: bool) {
+        if let Ok(program) = std::env::current_exe() {
+            registration::recover_at_sign_in(&program, on);
+        }
     }
 
     fn clock(&self) -> Duration {

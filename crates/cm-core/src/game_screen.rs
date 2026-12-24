@@ -6,19 +6,16 @@ use std::time::Duration;
 
 use crate::display::{LayoutEntry, Mode, Rect, Screen, contains, same};
 use crate::log;
+use crate::waiting::{Cancelled, Looks, Requests, Time};
 
-/// The start was cancelled (the user went back, or another account took the screen).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Cancelled;
-
-/// Waits, unless the operation is cancelled meanwhile.
-pub type Wait<'a> = &'a dyn Fn(Duration) -> Result<(), Cancelled>;
-
-/// A wait that nothing cancels: restoring the desktop always runs to its end.
-pub fn plain_wait(time: Duration) -> Result<(), Cancelled> {
-    std::thread::sleep(time);
-    Ok(())
-}
+/// How long a screen may take to turn on. A TV can need several seconds to answer.
+const TURNING_ON: Duration = Duration::from_millis(11_200);
+/// How long until Windows is asked once more for a screen that is still off, although it agreed.
+const ASK_AGAIN: Duration = Duration::from_millis(3_200);
+const GETTING_READY: Duration = Duration::from_secs(5);
+/// Windows can answer with the previous desktop for a moment after a change.
+const STALE: Duration = Duration::from_millis(500);
+const CHANGING_MODE: Duration = Duration::from_millis(2_400);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ModeChange {
@@ -92,35 +89,33 @@ pub struct ReadyScreen {
     pub bounds: Rect,
 }
 
-/// Turns the screen on and waits until Windows shows a mode for it. A TV can take several seconds to
-/// answer; extending the whole desktop is a last resort and only when it is the only screen off.
-pub fn ensure_active(d: &dyn Displays, id: &str, wait: Wait) -> Result<bool, Cancelled> {
-    let (mut changes, mut next) = (0, 0);
-    for poll in 0..=28 {
-        if poll > 0 {
-            wait(Duration::from_millis(400))?;
-        }
+/// Turns the screen on and waits until Windows shows a mode for it. Extending the whole desktop is a last
+/// resort and only when it is the only screen off.
+pub fn ensure_active(d: &dyn Displays, id: &str, time: &dyn Time) -> Result<bool, Cancelled> {
+    let mut looks = Looks::new(time, TURNING_ON);
+    let mut requests = Requests::new(time, ASK_AGAIN);
+    loop {
         let screens = d.screens();
-        let Some(target) = unique(&screens, id) else { continue };
-        if target.active {
+        if let Some(target) = unique(&screens, id) {
             if target.is_running() {
                 return Ok(true);
             }
-            continue;
+            if !target.active && requests.due() {
+                let code = if requests.made == 2 && screens.iter().filter(|s| !s.active).count() == 1 {
+                    log!("Telas: ativação direta não confirmada; estendendo para todas");
+                    d.extend_all()
+                } else {
+                    d.enable(std::slice::from_ref(&target.name))
+                };
+                requests.answered(code);
+                looks.asked(Duration::from_secs(1));
+                continue;
+            }
         }
-        if poll < next || poll == 28 || changes == 3 {
-            continue;
+        if !looks.again()? {
+            return Ok(false);
         }
-        if changes == 2 && screens.iter().filter(|s| !s.active).count() == 1 {
-            log!("Telas: ativação direta não confirmada; estendendo para todas");
-            d.extend_all();
-        } else {
-            d.enable(std::slice::from_ref(&target.name));
-        }
-        changes += 1;
-        next = poll + 8;
     }
-    Ok(false)
 }
 
 /// Waits until the screen is on, is the only main one and its place on the desktop is known. Asks
@@ -130,35 +125,32 @@ pub fn wait_ready(
     id: &str,
     make_primary: bool,
     leaving: &[String],
-    wait: Wait,
+    time: &dyn Time,
 ) -> Result<Option<ReadyScreen>, Cancelled> {
-    let (mut changes, mut next) = (0, 0);
-    for poll in 0..=20 {
-        if poll > 0 {
-            wait(Duration::from_millis(250))?;
-        }
+    let mut looks = Looks::new(time, GETTING_READY);
+    let trusted = time.now() + STALE;
+    let mut requests = Requests::new(time, Duration::from_secs(2));
+    loop {
         let screens = d.screens();
-        // Windows can answer with the previous desktop for a moment after a change
-        if poll < 2 && screens.iter().any(|s| s.active && contains(leaving, &s.stable_id())) {
-            continue;
-        }
-        let Some(target) = unique(&screens, id).filter(|s| s.is_running()).cloned() else { continue };
-        if !target.primary {
-            if make_primary && changes < 2 && poll >= next && poll < 20 {
-                d.set_primary(&target.name);
-                changes += 1;
-                next = poll + 8;
+        let stale = time.now() < trusted && screens.iter().any(|s| s.active && contains(leaving, &s.stable_id()));
+        if let Some(target) = unique(&screens, id).filter(|s| s.is_running() && !stale) {
+            if !target.primary && make_primary && requests.due() {
+                requests.answered(d.set_primary(&target.name));
+                looks.asked(Duration::from_secs(1));
+                continue;
             }
-            continue;
+            if target.primary
+                && screens.iter().filter(|s| s.active && s.primary).count() == 1
+                && let Some(bounds) = d.bounds(&target.name).filter(|b| b.width > 0 && b.height > 0)
+            {
+                let screen = target.clone();
+                return Ok(Some(ReadyScreen { screens, screen, bounds }));
+            }
         }
-        if screens.iter().filter(|s| s.active && s.primary).count() != 1 {
-            continue;
-        }
-        if let Some(bounds) = d.bounds(&target.name).filter(|b| b.width > 0 && b.height > 0) {
-            return Ok(Some(ReadyScreen { screens, screen: target, bounds }));
+        if !looks.again()? {
+            return Ok(None);
         }
     }
-    Ok(None)
 }
 
 /// Whether the screen already runs exactly this mode, so nothing needs to change.
@@ -179,7 +171,7 @@ pub fn apply_mode(
     mode: &Mode,
     persist: bool,
     expected_path: Option<&str>,
-    wait: Wait,
+    time: &dyn Time,
 ) -> Result<Option<Screen>, Cancelled> {
     if !mode.is_valid() || id.trim().is_empty() {
         return Ok(None);
@@ -190,38 +182,39 @@ pub fn apply_mode(
             identity.get_or_insert_with(|| (s.stable_id(), expected_path.map_or_else(|| s.device_path.clone(), str::to_string)));
         same(id, &s.stable_id()) && same(path, &s.device_path)
     };
-    let (mut attempts, mut next, mut accepted) = (0, 0, false);
-    // the desktop may disappear for a moment while the driver negotiates
-    for poll in 0..=12 {
-        if poll > 0 {
-            wait(Duration::from_millis(200))?;
-        }
+    let mut looks = Looks::new(time, CHANGING_MODE);
+    let (mut requests, mut accepted) = (Requests::new(time, Duration::from_millis(800)), false);
+    loop {
         let screens = d.screens();
-        let Some(screen) = unique(&screens, id).filter(|s| s.is_running()) else { continue };
-        if !same_device(screen) {
+        // the desktop may disappear for a moment while the driver negotiates
+        if let Some(screen) = unique(&screens, id).filter(|s| s.is_running()) {
+            if !same_device(screen) {
+                return Ok(None);
+            }
+            if if accepted { mode_reached(screen, mode) } else { already_applied(screen, mode) } {
+                return Ok(Some(screen.clone()));
+            }
+            if requests.made < 3 && requests.due() {
+                if d.change_mode(&screen.name, mode, ModeChange::Test, Some(&screen.device_path)) != 0 {
+                    log!("Telas: o driver recusou {} em {}", mode.key(), screen.name);
+                    return Ok(None);
+                }
+                let again = d.screens();
+                if let Some(target) = unique(&again, id).filter(|s| s.is_running() && same(&s.name, &screen.name)) {
+                    let change = if persist { ModeChange::Persistent } else { ModeChange::Temporary };
+                    if !same_device(target) || d.change_mode(&target.name, mode, change, Some(&target.device_path)) != 0 {
+                        return Ok(None);
+                    }
+                    accepted = true;
+                    looks.asked(requests.answered(0));
+                    continue;
+                }
+            }
+        }
+        if !looks.again()? {
             return Ok(None);
         }
-        if if accepted { mode_reached(screen, mode) } else { already_applied(screen, mode) } {
-            return Ok(Some(screen.clone()));
-        }
-        if attempts == 3 || poll < next || poll == 12 {
-            continue;
-        }
-        if d.change_mode(&screen.name, mode, ModeChange::Test, Some(&screen.device_path)) != 0 {
-            log!("Telas: o driver recusou {} em {}", mode.key(), screen.name);
-            return Ok(None);
-        }
-        let again = d.screens();
-        let Some(target) = unique(&again, id).filter(|s| s.is_running() && same(&s.name, &screen.name)) else { continue };
-        let change = if persist { ModeChange::Persistent } else { ModeChange::Temporary };
-        if !same_device(target) || d.change_mode(&target.name, mode, change, Some(&target.device_path)) != 0 {
-            return Ok(None);
-        }
-        accepted = true;
-        attempts += 1;
-        next = poll + 4;
     }
-    Ok(None)
 }
 
 /// The screens the settings ask to hide, as they are now: on, not the console screen, not the main

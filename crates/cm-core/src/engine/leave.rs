@@ -1,12 +1,13 @@
 //! The way back. Every step runs on its own, so one that fails never keeps the others from running, and
 //! the saved desktop stays on disk until it is confirmed to be there again.
 
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use super::{Active, Engine};
+use super::{Active, Engine, Nudge, Waiting};
 use crate::audio::{Roles, apply_roles};
 use crate::desk::Desk;
-use crate::desktop::{self, SavedDesktop};
+use crate::desktop::{self, RestorePlan, SavedDesktop};
 use crate::journal::{Journal, Leftover};
 use crate::launcher::{BIG_PICTURE, LauncherId};
 use crate::log;
@@ -15,9 +16,11 @@ use crate::session::{Event, Part, Phase, Problem, Step};
 use crate::steam::{PutAway, put_away};
 use crate::storage;
 use crate::tv::SAMSUNG;
+use crate::waiting::Looks;
 
 const RDR2: &str = "RDR2";
 const RDR2_RETRY: Duration = Duration::from_secs(2);
+const SOUND_COMES_BACK: Duration = Duration::from_secs(3);
 
 #[derive(Default)]
 struct Outcome {
@@ -78,10 +81,12 @@ impl<D: Desk> Engine<D> {
             e.settle_rdr2();
             Ok(())
         });
-        self.step(&mut outcome, Part::Launcher, |e| {
-            e.close_launcher(&mut active);
-            Ok(())
-        });
+        if !self.shared.closing.load(Ordering::Acquire) {
+            self.step(&mut outcome, Part::Launcher, |e| {
+                e.close_launcher(&mut active);
+                Ok(())
+            });
+        }
 
         let mut journal = std::mem::take(&mut active.journal);
         let back = self.put_back(&mut journal, active.moved, &mut outcome);
@@ -121,17 +126,17 @@ impl<D: Desk> Engine<D> {
             e.desk.close_curtains();
             Ok(())
         });
-        self.step(outcome, Part::Hdr, |e| if e.hdr.pending() { e.hdr.restore(e.desk.displays()) } else { Ok(()) });
+        self.step(outcome, Part::Hdr, Self::hdr_back);
         self.step(outcome, Part::RefreshRate, |e| if e.vrr.pending() { e.vrr.restore(e.desk.variable_refresh()) } else { Ok(()) });
         // decided while the session's outputs are still there: once an HDMI output is gone, Windows moves the
         // sound by itself, and what the user chose can't be told apart any more
         self.step(outcome, Part::Sound, |e| e.choose_sound(journal));
         let screens = self.step(outcome, Part::Screens, |e| e.restore_screens(journal));
 
-        self.at(Step::RestoringSound);
-        let sound = self.step(outcome, Part::Sound, |e| e.restore_sound(journal));
-
         self.at(Step::RestoringRest);
+        // an output that isn't there yet gets its time below, when everything else is done
+        let outputs = self.old_sound(journal);
+        let sound = self.desk.may_control() && apply_roles(self.desk.audio(), &outputs).is_ok();
         let icons = !journal.desktop_icons_hidden || self.step(outcome, Part::Icons, |e| e.desk.show_icons(true));
         if screens && let Some(icons) = journal.desktop_icons.clone().filter(|i| !i.is_empty()) {
             self.desk.move_icons_back(icons);
@@ -148,12 +153,20 @@ impl<D: Desk> Engine<D> {
             });
         }
         self.settle_loans(outcome);
+        let sound = sound || {
+            self.at(Step::RestoringSound);
+            self.step(outcome, Part::Sound, |e| e.await_sound(&outputs))
+        };
         if screens && icons && sound {
             self.step(outcome, Part::Record, |e| e.record.finish().map_err(|e| e.to_string()));
         } else {
             log!("Restauração: diário mantido, a mesa não foi confirmada");
         }
         screens
+    }
+
+    fn hdr_back(&mut self) -> Result<(), String> {
+        if self.hdr.pending() { self.hdr.restore(self.desk.displays(), &self.time_to_the_end()) } else { Ok(()) }
     }
 
     fn settle_loans(&mut self, outcome: &mut Outcome) {
@@ -184,23 +197,51 @@ impl<D: Desk> Engine<D> {
         journal.write(self.record.path()).map_err(|e| e.to_string())
     }
 
-    fn restore_sound(&mut self, journal: &Journal) -> Result<(), String> {
+    /// The sound of a screen that was off comes back after its picture, at times seconds later.
+    fn await_sound(&self, targets: &Roles) -> Result<(), String> {
+        let audio = self.desk.audio();
+        let time = Waiting::new(&self.shared, Nudge::Sound, None::<&D>);
+        let mut looks = Looks::new(&time, SOUND_COMES_BACK);
+        loop {
+            let result = apply_roles(audio, targets);
+            if result.is_ok() || looks.again() != Ok(true) {
+                let now = audio.inventory().filter(|_| result.is_err());
+                let away = now.map(|now| targets.filter(|_, id| !now.is_active(id))).unwrap_or_default();
+                if away.is_empty() {
+                    return result;
+                }
+                log!("Áudio: a saída de antes não está conectada; será escolhida quando voltar");
+                apply_roles(audio, &targets.filter(|role, _| away.get(role).is_none()))?;
+                return self.late.keep(away, audio.roles().unwrap_or_default());
+            }
+        }
+    }
+
+    /// An output that was away may be back.
+    pub(super) fn settle_sound(&self) {
+        if self.view.phase == Phase::Desktop
+            && self.desk.may_control()
+            && self.late.pending()
+            && let Err(e) = self.late.settle(self.desk.audio())
+        {
+            log!("Áudio: a saída de antes continua pendente ({e})");
+        }
+    }
+
+    fn old_sound(&self, journal: &Journal) -> Roles {
         let audio = self.desk.audio();
         let targets = journal.audio_restore_targets.clone().or_else(|| journal.backup_audio_defaults.clone()).or_else(|| {
             // before 1.7.4 one output stood for all three roles
             let id = journal.backup_audio_id.as_deref()?;
             audio.inventory()?.find(id).map(|o| Roles::all(&o.endpoint))
         });
-        match targets {
-            Some(t) if !t.is_empty() => apply_roles(audio, &t),
-            _ => Ok(()),
-        }
+        targets.unwrap_or_default()
     }
 
     fn restore_screens(&mut self, journal: &Journal) -> Result<(), String> {
         let saved = journal.displays.clone().or_else(|| self.old_backup()).ok_or("a cópia da mesa não está disponível")?;
         let entries = saved.entries().ok_or("a cópia da mesa está incompleta")?;
-        let report = desktop::restore(self.desk.displays(), &entries, &saved.context);
+        let report = desktop::restore(self.desk.displays(), &entries, &saved.context, &self.time_to_the_end());
         for issue in &report.issues {
             log!("Restauração das telas: {issue}");
         }
@@ -289,7 +330,7 @@ impl<D: Desk> Engine<D> {
     fn recover_loans(&mut self, automatic: bool, outcome: &mut Outcome) {
         self.quiet_off(outcome);
         self.settle_rdr2();
-        self.step(outcome, Part::Hdr, |e| if e.hdr.pending() { e.hdr.restore(e.desk.displays()) } else { Ok(()) });
+        self.step(outcome, Part::Hdr, Self::hdr_back);
         self.step(outcome, Part::RefreshRate, |e| if e.vrr.pending() { e.vrr.restore(e.desk.variable_refresh()) } else { Ok(()) });
         self.settle_loans(outcome);
         if !automatic {
@@ -300,10 +341,20 @@ impl<D: Desk> Engine<D> {
 
     fn arrive(&mut self, outcome: Outcome) {
         self.resume = None;
+        self.absent = self.absent_screens();
         self.desk.release();
         self.move_to(if self.unfinished().is_some() { Phase::Recovery } else { Phase::Desktop });
+        self.settle_sound();
         log!("Restauração: concluída, pendências={:?}", outcome.failed);
         self.tell(Event::Back(outcome.failed));
+    }
+
+    /// Screens the saved desktop needs and Windows doesn't list.
+    pub(super) fn absent_screens(&self) -> Vec<String> {
+        let Leftover::Session(journal) = self.record.read() else { return Vec::new() };
+        let Some(saved) = journal.displays.or_else(|| self.old_backup()) else { return Vec::new() };
+        let plan = saved.entries().map(|entries| RestorePlan::create(&entries, &saved.context, &self.desk.displays().screens()));
+        plan.map(|plan| plan.missing).unwrap_or_default()
     }
 
     fn wait_for_the_pc(&mut self, automatic: bool) {

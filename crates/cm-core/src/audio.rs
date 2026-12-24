@@ -72,7 +72,11 @@ impl Roles {
 
     /// Only the roles there is a way back for.
     pub fn restrict_to(&self, backup: &Roles) -> Roles {
-        Self::build(|r| backup.get(r).and(self.get(r)).map(str::to_string))
+        self.filter(|r, _| backup.get(r).is_some())
+    }
+
+    pub fn filter(&self, keep: impl Fn(usize, &str) -> bool) -> Roles {
+        Self::build(|r| self.get(r).filter(|id| keep(r, id)).map(str::to_string))
     }
 
     /// Takes over the roles this app asked for and Windows confirmed. A different output seen during a

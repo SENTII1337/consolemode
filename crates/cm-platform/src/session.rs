@@ -120,6 +120,17 @@ pub fn account() -> Account {
 /// Set from the lock and unlock notifications, which come before the desktop itself changes.
 static LOCKED: AtomicBool = AtomicBool::new(false);
 
+/// Windows is closing this account's session.
+static CLOSING: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn note_closing() {
+    CLOSING.store(true, Ordering::Release);
+}
+
+pub fn is_closing() -> bool {
+    CLOSING.load(Ordering::Acquire)
+}
+
 /// Takes a `WM_WTSSESSION_CHANGE` reason for this session.
 pub(crate) fn note_session_change(reason: u32) {
     match reason {
@@ -131,14 +142,16 @@ pub(crate) fn note_session_change(reason: u32) {
 }
 
 /// Whether this account is the one using the PC right now: its session is on the physical screens and
-/// its own desktop has the input (not the lock screen, the sign-in screen or an elevation prompt).
+/// its own desktop has the input (not the lock screen, the sign-in screen or an elevation prompt). While
+/// Windows is closing it shows a screen of its own, but the PC is still this account's.
 pub fn is_interactive() -> bool {
-    if LOCKED.load(Ordering::Acquire) {
+    let closing = is_closing();
+    if LOCKED.load(Ordering::Acquire) && !closing {
         return false;
     }
     // SAFETY: no preconditions.
     let console = unsafe { WTSGetActiveConsoleSessionId() };
-    console != u32::MAX && console == session_id() && input_desktop().is_some_and(|name| name.eq_ignore_ascii_case("Default"))
+    console != u32::MAX && console == session_id() && (closing || input_desktop().is_some_and(|name| name.eq_ignore_ascii_case("Default")))
 }
 
 fn input_desktop() -> Option<String> {

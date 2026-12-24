@@ -1331,19 +1331,16 @@ impl WindowsPlatformInner {
     }
 
     fn handle_end_session(&self) -> Option<isize> {
-        let mut shutdown_completed = false;
         self.with_callback(
             |callbacks| &callbacks.quit,
-            |callback| shutdown_completed = callback(),
+            |callback| {
+                callback();
+            },
         );
         log::logger().flush();
-        if shutdown_completed {
-            std::process::exit(0);
-        }
-
-        // Shutdown couldn't run synchronously, since the AppCell is already borrowed.
-        // Windows may terminate the application as soon as we return from this handler, but if we post a WM_QUIT message now,
-        // we may get to gracefully shut down the app before we're terminated by the OS.
+        // Console Mode: the published crate ends the process here. Another thread of the app may still have
+        // work to finish, and keeps Windows waiting with a window of its own. So `run` returns, as it does
+        // whenever the app quits, and the app ends itself.
         unsafe { PostQuitMessage(0) };
         Some(0)
     }

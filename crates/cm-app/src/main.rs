@@ -12,6 +12,7 @@ mod model;
 mod pc;
 #[cfg(feature = "preview")]
 mod preview;
+mod safety;
 mod sound;
 mod texts;
 mod ui;
@@ -19,7 +20,7 @@ mod ui;
 use std::{
     process::ExitCode,
     sync::{Arc, mpsc::sync_channel},
-    thread::JoinHandle,
+    thread::{JoinHandle, sleep},
     time::Duration,
 };
 
@@ -35,8 +36,9 @@ use cm_platform::{
     control::{Control, Signals, only_instance},
     desk::{self, WindowsDesk},
     folders::{self, Folders},
-    log_file, registration, rtss, session,
-    shell::Shell,
+    guard, log_file, registration, rtss,
+    session::{self, SingleInstance},
+    shell::{Reactions, Shell},
     system, update, wake,
 };
 use futures::{
@@ -49,6 +51,7 @@ use crate::{
     input::Controllers,
     model::{Model, Parts},
     pc::{Pc, Real},
+    safety::Safety,
     sound::Sounds,
     ui::windows::{Message, Start, Windows},
 };
@@ -69,7 +72,12 @@ fn main() -> ExitCode {
     {
         return ExitCode::from(wake::allow_here(id).clamp(0, 255) as u8);
     }
-    let command = control::from_arguments(arguments.iter().map(String::as_str));
+    let takes_over = arguments.first().is_some_and(|argument| argument == guard::ARGUMENT);
+    if takes_over && !guard::stand_by() {
+        return ExitCode::SUCCESS;
+    }
+    let recovers = takes_over || arguments.iter().any(|argument| argument == control::RECOVERY_ARGUMENT);
+    let command = if takes_over { control::Command::Tray } else { control::from_arguments(arguments.iter().map(String::as_str)) };
     if let Ok(program) = std::env::current_exe() {
         update::finish(&program, &arguments);
     }
@@ -78,31 +86,54 @@ fn main() -> ExitCode {
         system::complain("Console Mode: Windows does not say which account this is.");
         return ExitCode::FAILURE;
     };
-    let Some(instance) = only_instance() else {
+    let Some(instance) = (if takes_over { instance_after_another() } else { only_instance() }) else {
         signals.send(command);
         return ExitCode::SUCCESS;
     };
-    let code = match prepare(command, &signals) {
-        Ok(ready) => ready.run(signals),
+
+    let code = match prepare(command, recovers, &signals) {
+        Ok(ready) => ready.run(),
         Err(problem) => {
             log!("Início: {problem}");
             system::complain(&format!("Console Mode: {problem}"));
             ExitCode::FAILURE
         }
     };
+    // Someone may have started the app again while it was still putting the desktop back. That start handed
+    // its request to this one, which can't do anything with it any more.
+    let late = signals.take().filter(|command| *command != control::Command::Stop && !session::is_closing());
     drop(instance);
+    if let Some(command) = late {
+        log!("Início: pedido durante o encerramento, abrindo de novo ({command:?})");
+        let again = std::env::current_exe().and_then(|program| std::process::Command::new(program).args(command.argument()).spawn());
+        if let Err(problem) = again {
+            log!("Início: não foi possível abrir de novo ({problem})");
+        }
+    }
     code
+}
+
+/// The name of a program that has just died stays taken for a moment, until Windows has cleared it away.
+fn instance_after_another() -> Option<SingleInstance> {
+    for _ in 0..100 {
+        if let Some(instance) = only_instance() {
+            return Some(instance);
+        }
+        sleep(Duration::from_millis(100));
+    }
+    None
 }
 
 /// Everything that has to be there before the interface.
 struct Ready {
+    safety: Safety,
     parts: Parts,
     engine: JoinHandle<()>,
     start: Start,
     messages: (UnboundedSender<Message>, UnboundedReceiver<Message>),
 }
 
-fn prepare(command: control::Command, signals: &Signals) -> Result<Ready, String> {
+fn prepare(command: control::Command, recovers: bool, signals: &Signals) -> Result<Ready, String> {
     let folders = Folders::prepare().map_err(|problem| problem.to_string())?;
     log_file::start(&folders.data);
     log!(
@@ -110,6 +141,9 @@ fn prepare(command: control::Command, signals: &Signals) -> Result<Ready, String
         if cfg!(debug_assertions) { "debug" } else { "release" },
         system::windows_version()
     );
+    if recovers {
+        log!("Início: a última sessão não terminou; a mesa volta agora");
+    }
     note_panics();
     #[cfg(rtss_cli)]
     if let Err(problem) = rtss::unpack_cli(include_bytes!(env!("RTSS_CLI")), &desk::tools(&folders.data)) {
@@ -129,16 +163,22 @@ fn prepare(command: control::Command, signals: &Signals) -> Result<Ready, String
         let sender = sender.clone();
         move |message: Message| drop(sender.unbounded_send(message))
     };
+    let safety = Safety::default();
     let shell = {
-        let tell = tell(&sender);
-        Arc::new(Shell::start(ICON, move |event| tell(Message::Shell(event)))?)
+        let (tell, notices, screens) = (tell(&sender), safety.clone(), safety.clone());
+        let notify = move |event| {
+            notices.shell(event);
+            tell(Message::Shell(event));
+        };
+        Arc::new(Shell::start(ICON, Reactions { notify: Box::new(notify), is_away: Box::new(move || screens.is_away()) })?)
     };
     let (handle, engine) = {
         let (data, tools, shell, tell) = (folders.data.clone(), desk::tools(&folders.data), shell.clone(), tell(&sender));
         let desk_data = data.clone();
-        let desk = move || WindowsDesk::new(desk_data, tools, shell, rtss::Overlay::default());
+        let desk = move || WindowsDesk::new(desk_data.clone(), tools.clone(), shell.clone(), rtss::Overlay::default());
         engine::start(data, folders::documents(), desk, move |event| tell(Message::Engine(event))).map_err(|problem| problem.to_string())?
     };
+    safety.connect(handle.clone());
     let controllers = {
         let tell = tell(&sender);
         Controllers::start(move |input| tell(Message::Input(input))).inspect_err(|problem| log!("Controle: não iniciado ({problem})")).ok()
@@ -147,8 +187,10 @@ fn prepare(command: control::Command, signals: &Signals) -> Result<Ready, String
 
     let program = folders.program.clone();
     let asked = signals.take().unwrap_or(command).max(command);
+    let tray = asked == control::Command::Tray;
     Ok(Ready {
-        start: Start { command: asked, with_windows: asked == control::Command::Tray },
+        start: Start { command: asked, with_windows: tray && !recovers, recovers: tray && recovers },
+        safety,
         parts: Parts {
             pc: Pc::Real(Arc::new(Real { folders, program })),
             engine: handle,
@@ -165,20 +207,34 @@ fn prepare(command: control::Command, signals: &Signals) -> Result<Ready, String
 }
 
 impl Ready {
-    fn run(self, signals: Signals) -> ExitCode {
-        let Self { parts, engine, start, messages: (sender, mut messages) } = self;
-        let control = listen(signals, parts.engine.clone(), sender.clone());
+    fn run(self) -> ExitCode {
+        let Self { safety, parts, engine, start, messages: (sender, mut messages) } = self;
+        let control = Signals::open().and_then(|signals| listen(signals, parts.engine.clone(), sender.clone()));
         if control.is_none() {
             log!("Controle: comandos externos indisponíveis");
         }
         let sound = {
             let sender = sender.clone();
-            AudioEvents::listen(move || drop(sender.unbounded_send(Message::Sound)))
+            AudioEvents::listen(move || {
+                safety.sound_changed();
+                let _ = sender.unbounded_send(Message::Sound);
+            })
         };
+        let last_word = parts.engine.clone();
         gpui_platform::application().with_quit_mode(QuitMode::Explicit).run(move |cx: &mut App| {
             cm_ui::theme::load_fonts(cx);
             let model = cx.new(|_| Model::new(parts));
             model.read(cx).choose_language();
+            // Also when Windows ends the interface, and not the user.
+            let settings = model.clone();
+            cx.on_app_quit(move |cx| {
+                settings.update(cx, |model, _| {
+                    model.save_now();
+                    model.hide_pointer(false);
+                });
+                async {}
+            })
+            .detach();
             let windows = cx.new(|cx| Windows::new(model, start, cx));
             cx.spawn(async move |cx| {
                 while let Some(message) = messages.next().await {
@@ -189,6 +245,7 @@ impl Ready {
         });
         drop((control, sound));
         // The desktop comes back before the program is gone.
+        last_word.quit();
         if engine.join().is_err() {
             log!("Sessão: a thread do motor terminou com erro");
         }

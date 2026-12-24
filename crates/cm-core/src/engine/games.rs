@@ -7,7 +7,7 @@ use crate::borrowed::write_hdr;
 use crate::desk::Desk;
 use crate::display::Mode;
 use crate::display_trial::Decision;
-use crate::game_screen::{apply_mode, plain_wait, unique};
+use crate::game_screen::{apply_mode, unique};
 use crate::games::{
     Applied, Baseline, GameKey, GameProfile, HISTORY_LIMIT, PlayRecord, find_profile, hold_for_restart, read_history, write_history,
 };
@@ -178,16 +178,16 @@ impl<D: Desk> Engine<D> {
         let displays = self.desk.displays();
         let screen = unique(&displays.screens(), focus).filter(|s| s.is_running()).cloned().ok_or("tela de jogo indisponível")?;
         if let Some(mode) = mode {
-            apply_mode(displays, focus, &mode, false, Some(&screen.device_path), &plain_wait)
+            apply_mode(displays, focus, &mode, false, Some(&screen.device_path), &self.time_to_the_end())
                 .ok()
                 .flatten()
                 .ok_or("o modo não foi aplicado")?;
         }
         if let Some(on) = hdr {
             if self.hdr.pending() {
-                self.hdr.set(displays, &screen.name, &screen.device_path, on)?;
+                self.hdr.set(displays, &screen, on, &self.time_to_the_end())?;
             } else {
-                write_hdr(displays, &screen, on)?;
+                write_hdr(displays, &screen, on, &self.time_to_the_end())?;
             }
         }
         if let Some(now) = self.reading(focus) {

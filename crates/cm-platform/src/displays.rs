@@ -419,6 +419,7 @@ impl Displays for WindowsDisplays {
         }
         let Some(mut config) = Config::query(QDC_ALL_PATHS) else { return -1 };
         let mut selected: Vec<_> = config.paths.iter().filter(|p| p.flags & DISPLAYCONFIG_PATH_ACTIVE != 0).copied().collect();
+        let before = selected.len();
         for m in &wanted {
             let path = config.paths.iter().find(|p| {
                 p.targetInfo.targetAvailable.as_bool()
@@ -434,6 +435,9 @@ impl Displays for WindowsDisplays {
             path.sourceInfo.Anonymous.modeInfoIdx = INVALID_INDEX;
             path.targetInfo.Anonymous.modeInfoIdx = INVALID_INDEX;
             selected.push(path);
+        }
+        if selected.len() == before {
+            return NOT_FOUND;
         }
         config.paths = selected;
         let code = config.apply(SDC_APPLY | SDC_ALLOW_CHANGES | SDC_SAVE_TO_DATABASE);

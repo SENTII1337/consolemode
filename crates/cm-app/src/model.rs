@@ -118,6 +118,8 @@ pub struct Model {
     pub left_behind: Vec<Part>,
     /// The launcher closed before it showed a window.
     pub launcher_lost: bool,
+    /// This start puts a desktop back without having been asked to.
+    pub recovering: bool,
     quiet_until: Duration,
 
     pub displays: Vec<Display>,
@@ -202,6 +204,7 @@ impl Model {
             problem: None,
             left_behind: Vec::new(),
             launcher_lost: false,
+            recovering: false,
             quiet_until: Duration::ZERO,
             displays: Vec::new(),
             modes: BTreeMap::new(),
@@ -397,11 +400,9 @@ impl Model {
 
     /// Brings the desktop back, whatever is going on.
     pub fn rescue(&mut self, cx: &mut Context<Self>) {
-        match self.session.phase {
-            Phase::Recovery => self.recover(cx),
-            Phase::Desktop => {}
-            _ => self.leave(cx),
-        }
+        (self.problem, self.launcher_lost) = (None, false);
+        self.engine.rescue();
+        cx.notify();
     }
 
     pub fn heard(&mut self, event: Event, cx: &mut Context<Self>) {
@@ -440,6 +441,9 @@ impl Model {
             Event::TelevisionMoved(settings) => self.change(cx, |config| config.tv = *settings),
             Event::HistoryChanged => self.read_history(cx),
             Event::Back(parts) => {
+                if std::mem::take(&mut self.recovering) && parts.is_empty() {
+                    self.say(Tone::Neutral, t("RecoveredByItself"), cx);
+                }
                 self.quiet_until = self.started.elapsed() + RESTORE_GRACE;
                 self.left_behind = parts;
                 self.look(Look::Displays, cx);
@@ -501,6 +505,7 @@ impl Model {
                 toggle_enabled: phase != Phase::Restoring && self.warning.is_none(),
                 panel: panel.then(|| t("SessionPanel").into()),
                 quit: t("Quit").into(),
+                closing: t("PhaseRestoring").into(),
             });
         }
         cx.notify();

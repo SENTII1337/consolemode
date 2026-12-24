@@ -477,6 +477,7 @@
   "Reading": "Lectura y movimiento",
   "RecoverAtStart": "Restaurar solo el escritorio",
   "RecoverAtStartAbout": "Si está desactivado, la aplicación pregunta antes.",
+  "RecoveredByItself": "La última sesión se interrumpió. El escritorio vuelve a estar como antes.",
   "RefreshRate": "Frecuencia de actualización",
   "RemoveApp": "Quitar",
   "RemoveAppAbout": "Solo desaparecen su icono y sus ajustes de aquí. El programa sigue instalado.",

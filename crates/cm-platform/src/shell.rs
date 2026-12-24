@@ -5,6 +5,7 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 use cm_core::display::Rect;
 use cm_core::log;
@@ -12,6 +13,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, GetStockObject, HBRUSH};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::RemoteDesktop::{NOTIFY_FOR_THIS_SESSION, WTSRegisterSessionNotification, WTSUnRegisterSessionNotification};
+use windows::Win32::System::Shutdown::{ShutdownBlockReasonCreate, ShutdownBlockReasonDestroy};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     HOT_KEY_MODIFIERS, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, RegisterHotKey, UnregisterHotKey, VK_ESCAPE,
 };
@@ -65,6 +67,15 @@ pub struct TrayMenu {
     /// None outside a session.
     pub panel: Option<String>,
     pub quit: String,
+    /// What Windows shows when it is closing and has to wait for the desktop.
+    pub closing: String,
+}
+
+/// What the app does with what happens here. Both run on the shell thread and must return at once.
+pub struct Reactions {
+    pub notify: Box<dyn Fn(ShellEvent) + Send>,
+    /// Whether the screens are still those of a session. Windows, when it is closing, waits until they aren't.
+    pub is_away: Box<dyn Fn() -> bool + Send>,
 }
 
 enum Order {
@@ -85,9 +96,11 @@ const EMERGENCY: i32 = 0x434d;
 const TOGGLE: i32 = 0x434e;
 const WINDOW_CLASS: PCWSTR = w!("ConsoleModeShell");
 const CURTAIN_CLASS: PCWSTR = w!("ConsoleModeCurtain");
+/// Windows, when it is closing, isn't kept waiting for the desktop longer than this.
+const LAST_WAIT: Duration = Duration::from_secs(20);
 
 struct State {
-    notify: Box<dyn Fn(ShellEvent) + Send>,
+    reactions: Reactions,
     orders: Arc<Mutex<VecDeque<Order>>>,
     tray: Option<NOTIFYICONDATAW>,
     menu: TrayMenu,
@@ -105,14 +118,14 @@ pub struct Shell {
 }
 
 impl Shell {
-    /// `icon`: the app's .ico file. `notify` runs on the shell thread and must return at once.
-    pub fn start(icon: &'static [u8], notify: impl Fn(ShellEvent) + Send + 'static) -> Result<Self, String> {
+    /// `icon`: the app's .ico file.
+    pub fn start(icon: &'static [u8], reactions: Reactions) -> Result<Self, String> {
         let orders: Arc<Mutex<VecDeque<Order>>> = Arc::default();
         let queue = orders.clone();
         let (ready, started) = mpsc::sync_channel(1);
         let thread = std::thread::Builder::new()
             .name("shell".into())
-            .spawn(move || run(icon, Box::new(notify), queue, &ready))
+            .spawn(move || run(icon, reactions, queue, &ready))
             .map_err(|e| e.to_string())?;
         let window = started.recv().map_err(|e| e.to_string())??;
         Ok(Self { window, orders, thread: Some(thread) })
@@ -149,7 +162,7 @@ impl Shell {
     fn ask(&self, order: impl FnOnce(mpsc::Sender<bool>) -> Order) -> bool {
         let (done, answer) = mpsc::channel();
         self.send(order(done));
-        answer.recv_timeout(std::time::Duration::from_secs(5)).unwrap_or(false)
+        answer.recv_timeout(Duration::from_secs(5)).unwrap_or(false)
     }
 }
 
@@ -172,12 +185,7 @@ fn load_icon(ico: &[u8]) -> Option<HICON> {
     unsafe { CreateIconFromResourceEx(ico.get(offset..offset + size)?, true, 0x0003_0000, 32, 32, LR_DEFAULTCOLOR) }.ok()
 }
 
-fn run(
-    icon: &[u8],
-    notify: Box<dyn Fn(ShellEvent) + Send>,
-    orders: Arc<Mutex<VecDeque<Order>>>,
-    ready: &mpsc::SyncSender<Result<isize, String>>,
-) {
+fn run(icon: &[u8], reactions: Reactions, orders: Arc<Mutex<VecDeque<Order>>>, ready: &mpsc::SyncSender<Result<isize, String>>) {
     // SAFETY: class structs and names live through registration. The window's user data points to `state`,
     // which outlives the window: the loop below only ends after the window was destroyed.
     unsafe {
@@ -218,7 +226,7 @@ fn run(
         };
         let icon = load_icon(icon);
         let mut state = Box::new(State {
-            notify,
+            reactions,
             orders,
             tray: None,
             menu: TrayMenu::default(),
@@ -256,7 +264,18 @@ fn run(
 
 impl State {
     fn emit(&self, event: ShellEvent) {
-        (self.notify)(event);
+        (self.reactions.notify)(event);
+    }
+
+    /// Windows ends every program once it has answered this message. The desktop goes back first, and with
+    /// it the curtains, so orders are still taken here.
+    fn wait_for_the_desktop(&mut self, window: HWND) {
+        let until = Instant::now() + LAST_WAIT;
+        while (self.reactions.is_away)() && Instant::now() < until && self.take_orders(window) {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        // SAFETY: this thread's own window.
+        let _ = unsafe { ShutdownBlockReasonDestroy(window) };
     }
 
     /// Reads again whether this account has the PC. While it doesn't, looks every second: Windows
@@ -288,9 +307,10 @@ impl State {
         }
     }
 
-    fn take_orders(&mut self, window: HWND) {
+    /// False: the window should close.
+    fn take_orders(&mut self, window: HWND) -> bool {
         loop {
-            let Some(order) = self.orders.lock().unwrap_or_else(|e| e.into_inner()).pop_front() else { return };
+            let Some(order) = self.orders.lock().unwrap_or_else(|e| e.into_inner()).pop_front() else { return true };
             match order {
                 Order::Menu(menu) => {
                     let first = self.menu == TrayMenu::default();
@@ -325,11 +345,7 @@ impl State {
                     self.close_curtains();
                     let _ = done.send(true);
                 }
-                Order::Stop => {
-                    // SAFETY: this thread's own window; its procedure ends the message loop.
-                    let _ = unsafe { DestroyWindow(window) };
-                    return;
-                }
+                Order::Stop => return false,
             }
         }
     }
@@ -457,7 +473,11 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
             return DefWindowProcW(window, message, wparam, lparam);
         }
         match message {
-            ORDERS => (*state).take_orders(window),
+            ORDERS => {
+                if !(*state).take_orders(window) {
+                    let _ = DestroyWindow(window);
+                }
+            }
             TRAY_MESSAGE => match (lparam.0 & 0xFFFF) as u32 {
                 NIN_SELECT | NIN_KEYSELECT | NIN_BALLOONUSERCLICK => (*state).emit(ShellEvent::Show),
                 WM_CONTEXTMENU => {
@@ -493,7 +513,22 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
                 }
                 return LRESULT(1);
             }
-            WM_ENDSESSION if wparam.0 != 0 => (*state).emit(ShellEvent::SigningOut),
+            WM_QUERYENDSESSION => {
+                if ((*state).reactions.is_away)() {
+                    let why = wide(&(*state).menu.closing);
+                    let _ = ShutdownBlockReasonCreate(window, PCWSTR(why.as_ptr()));
+                }
+                return LRESULT(1);
+            }
+            // another program, or the user, called it off
+            WM_ENDSESSION if wparam.0 == 0 => {
+                let _ = ShutdownBlockReasonDestroy(window);
+            }
+            WM_ENDSESSION => {
+                session::note_closing();
+                (*state).emit(ShellEvent::SigningOut);
+                (*state).wait_for_the_desktop(window);
+            }
             WM_DESTROY => {
                 (*state).close_curtains();
                 (*state).register_keys(window, HotKeys::default());

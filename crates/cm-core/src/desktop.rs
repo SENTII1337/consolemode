@@ -1,13 +1,14 @@
 //! The desktop before a session and the way back to it: a complete snapshot, how far the current
 //! desktop is from it, and the steps that close the gap without ever leaving the PC without a screen.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
 use crate::display::{LayoutEntry, Mode, Screen, contains, format_layout, parse_layout, same};
-use crate::game_screen::{Displays, apply_mode, plain_wait, unique, unique_by};
+use crate::game_screen::{Displays, apply_mode, unique, unique_by};
 use crate::log;
+use crate::waiting::{Looks, Requests, Time};
 
 pub const DISCONNECT: &str = "disconnect";
 pub const CURTAIN: &str = "blackCurtain";
@@ -212,46 +213,22 @@ pub struct RestoreReport {
 
 /// Puts the saved desktop back. Identities are read again after every change: an unplugged screen must
 /// never be replaced by the one that inherited its number. The console screen stays on until everything
-/// that was on before is back.
-pub fn restore(d: &dyn Displays, saved: &[LayoutEntry], context: &RestoreContext) -> RestoreReport {
+/// that was on before is back. `time` should be one that nothing calls off.
+pub fn restore(d: &dyn Displays, saved: &[LayoutEntry], context: &RestoreContext, time: &dyn Time) -> RestoreReport {
     let read = || RestorePlan::create(saved, context, &d.screens());
-    let sleep = |ms: u64| std::thread::sleep(Duration::from_millis(ms));
+    let wait_for = |done: &dyn Fn(&RestorePlan) -> bool, limit: u64| wait_for(time, &read, done, Duration::from_millis(limit));
     let mut plan = read();
     if !plan.power_on.is_empty() {
         for name in &plan.power_on {
             d.set_power(name, true);
         }
-        sleep(300);
-        plan = read();
+        // one that left the desktop while it slept comes back by itself
+        plan = wait_for(&RestorePlan::ready, 300);
     }
-    for attempt in 0..3 {
-        if plan.ready() {
-            break;
-        }
-        match attempt {
-            0 => {
-                if !plan.enable.is_empty() {
-                    d.enable(&plan.enable);
-                }
-            }
-            1 => {
-                for name in &plan.enable {
-                    if contains(&read().enable, name) {
-                        d.enable(std::slice::from_ref(name));
-                    }
-                }
-            }
-            _ if plan.can_extend_all => {
-                d.extend_all();
-            }
-            _ => break,
-        }
-        let nothing_to_enable = plan.enable.is_empty();
-        plan = wait_for(&read, |p| p.ready() || (!p.enable.is_empty() && nothing_to_enable), if attempt == 1 { 3000 } else { 6000 });
-    }
+    plan = turn_on(d, time, &read, plan);
     if plan.ready() {
-        plan = restore_primary(d, &read, plan);
-        plan = detach_extras(d, &read, plan);
+        plan = restore_primary(d, time, &read, plan);
+        plan = detach_extras(d, time, &read, plan);
     }
     // Positions and modes go back together. A driver may round a video rate or bring a screen back
     // when it applies the layout, so this is checked and repeated.
@@ -259,27 +236,27 @@ pub fn restore(d: &dyn Displays, saved: &[LayoutEntry], context: &RestoreContext
         if !plan.ready() || (plan.misplaced.is_empty() && plan.wrong_modes.is_empty()) {
             break;
         }
-        d.load_layout(&plan.active);
-        plan = settle(&read, false);
+        let code = d.load_layout(&plan.active);
+        plan = settle(time, &read, false);
         if !plan.wrong_modes.is_empty() || !plan.misplaced.is_empty() {
-            log!("Restore: modo ou posição fora do backup (tentativa {attempt}/3)");
+            log!("Restore: modo ou posição fora do backup (tentativa {attempt}/3, código {code})");
         }
     }
     if plan.ready() && !plan.disable.is_empty() {
-        plan = restore_primary(d, &read, plan);
-        plan = detach_extras(d, &read, plan);
+        plan = restore_primary(d, time, &read, plan);
+        plan = detach_extras(d, time, &read, plan);
     }
     if plan.ready() && !plan.misplaced.is_empty() {
         let positions: Vec<_> = plan.active.iter().filter_map(|(n, e)| Some((n.clone(), e.position?))).collect();
         log!("Restore: posições acertadas por CCD => {}", d.set_positions(&positions));
-        plan = settle(&read, true);
+        plan = settle(time, &read, true);
     }
-    plan = restore_primary(d, &read, plan);
+    plan = restore_primary(d, time, &read, plan);
     // The layout call rounds the refresh rate; only the remaining differences are corrected.
     for (id, _) in plan.wrong_rates.clone() {
         plan = read();
         let Some((_, mode)) = plan.wrong_rates.iter().find(|(i, _)| *i == id).cloned().filter(|_| plan.ready()) else { continue };
-        if !matches!(apply_mode(d, &id, &mode, true, None, &plain_wait), Ok(Some(_))) {
+        if !matches!(apply_mode(d, &id, &mode, true, None, time), Ok(Some(_))) {
             log!("Restore: frequência não confirmada em {}", mode.key());
         }
         plan = read();
@@ -314,41 +291,58 @@ pub fn restore(d: &dyn Displays, saved: &[LayoutEntry], context: &RestoreContext
     RestoreReport { complete, issues }
 }
 
-fn wait_for(read: &dyn Fn() -> RestorePlan, done: impl Fn(&RestorePlan) -> bool, timeout_ms: u64) -> RestorePlan {
-    let deadline = Instant::now() + Duration::from_millis(timeout_ms);
+fn wait_for(time: &dyn Time, read: &dyn Fn() -> RestorePlan, done: &dyn Fn(&RestorePlan) -> bool, limit: Duration) -> RestorePlan {
+    let mut looks = Looks::new(time, limit);
     loop {
         let plan = read();
-        if done(&plan) || Instant::now() >= deadline {
+        if done(&plan) || looks.again() != Ok(true) {
             return plan;
         }
-        std::thread::sleep(Duration::from_millis(400));
     }
 }
 
-/// Reads the plan until a layout change shows, with a little time for the driver to settle.
-fn settle(read: &dyn Fn() -> RestorePlan, positions_only: bool) -> RestorePlan {
-    let settle = if positions_only { 600 } else { 800 };
-    let limit = if positions_only { settle } else { settle + 2500 };
-    let mut waited = 0;
-    loop {
-        let plan = read();
-        let applied = plan.misplaced.is_empty() && (positions_only || plan.wrong_modes.is_empty());
-        if waited >= limit || (plan.ready() && (applied || waited >= settle)) {
-            return plan;
-        }
-        let delay = (if waited < settle { 200 } else { 400 }).min(limit - waited);
-        std::thread::sleep(Duration::from_millis(delay));
-        waited += delay;
-    }
+/// Reads the plan until a layout change shows. A driver that brings back every screen, but in another
+/// layout, isn't waited for as long as one that is still busy with the screens.
+fn settle(time: &dyn Time, read: &dyn Fn() -> RestorePlan, positions_only: bool) -> RestorePlan {
+    let settled = time.now() + Duration::from_millis(if positions_only { 600 } else { 800 });
+    let limit = Duration::from_millis(if positions_only { 600 } else { 3300 });
+    let applied = |p: &RestorePlan| p.misplaced.is_empty() && (positions_only || p.wrong_modes.is_empty());
+    wait_for(time, read, &|p| p.ready() && (applied(p) || time.now() >= settled), limit)
 }
 
-fn restore_primary(d: &dyn Displays, read: &dyn Fn() -> RestorePlan, mut plan: RestorePlan) -> RestorePlan {
-    for attempt in 1..=3 {
-        if !plan.ready() || plan.primary_restored {
-            break;
-        }
+/// How long one step of the way back is tried for.
+const STEP: Duration = Duration::from_secs(13);
+
+/// Turns on what was on before. A screen that isn't there yet, such as one in deep sleep, is waited for.
+fn turn_on(d: &dyn Displays, time: &dyn Time, read: &dyn Fn() -> RestorePlan, mut plan: RestorePlan) -> RestorePlan {
+    let until = time.now() + STEP;
+    let mut requests = Requests::new(time, Duration::from_secs(5));
+    while !plan.ready() && time.now() < until {
+        let wanted = plan.enable.clone();
+        let code = match requests.made {
+            // whoever is asked can't turn on what isn't there; one that comes back later is noticed
+            0 if wanted.is_empty() => 0,
+            _ if wanted.is_empty() => break,
+            0 => d.enable(&wanted),
+            n if n % 2 == 0 && plan.can_extend_all => d.extend_all(),
+            _ => {
+                let one = |name: &String| if contains(&read().enable, name) { d.enable(std::slice::from_ref(name)) } else { 0 };
+                wanted.iter().map(one).fold(0, |all, code| if all == 0 { code } else { all })
+            }
+        };
+        // one that comes back while the others turn on is still off, and has to be asked for too
+        let another = |p: &RestorePlan| p.enable.iter().any(|name| !contains(&wanted, name));
+        plan = wait_for(time, read, &|p| p.ready() || another(p), requests.answered(code));
+    }
+    plan
+}
+
+fn restore_primary(d: &dyn Displays, time: &dyn Time, read: &dyn Fn() -> RestorePlan, mut plan: RestorePlan) -> RestorePlan {
+    let until = time.now() + STEP;
+    let mut requests = Requests::new(time, Duration::from_secs(4));
+    while plan.ready() && !plan.primary_restored && time.now() < until {
         let Some(mut name) = plan.primary.clone() else { break };
-        if attempt == 2 {
+        if requests.made == 1 {
             // the driver may refuse a main screen in another mode: give it its own back first
             if let Some((_, entry)) = plan.active.iter().find(|(n, _)| *n == name) {
                 let entry = LayoutEntry { position: None, orientation: None, exact_rate: None, ..entry.clone() };
@@ -363,29 +357,31 @@ fn restore_primary(d: &dyn Displays, read: &dyn Fn() -> RestorePlan, mut plan: R
                 None => break,
             }
         }
-        d.set_primary(&name);
-        plan = wait_for(read, |p| p.ready() && p.primary_restored, 4000);
+        let wait = requests.answered(d.set_primary(&name));
+        plan = wait_for(time, read, &|p| p.ready() && p.primary_restored, wait);
     }
     plan
 }
 
-fn detach_extras(d: &dyn Displays, read: &dyn Fn() -> RestorePlan, mut plan: RestorePlan) -> RestorePlan {
-    for attempt in 1..=3 {
-        if !plan.can_detach() {
-            break;
-        }
-        if attempt == 1 {
-            d.disable(&plan.disable);
+fn detach_extras(d: &dyn Displays, time: &dyn Time, read: &dyn Fn() -> RestorePlan, mut plan: RestorePlan) -> RestorePlan {
+    let until = time.now() + STEP;
+    let mut requests = Requests::new(time, Duration::from_secs(4));
+    while plan.can_detach() && time.now() < until {
+        let mut code = 0;
+        if requests.made == 0 {
+            code = d.disable(&plan.disable);
         } else {
             for name in plan.disable.clone() {
                 let now = read();
                 if !now.can_detach() || !contains(&now.disable, &name) {
                     break;
                 }
-                log!("Restore: desconectar {name} por CCD => {}", d.detach(&name));
+                let answer = d.detach(&name);
+                log!("Restore: desconectar {name} por CCD => {answer}");
+                code = if code == 0 { answer } else { code };
             }
         }
-        plan = wait_for(read, |p| p.ready() && p.disable.is_empty(), 4000);
+        plan = wait_for(time, read, &|p| p.ready() && p.disable.is_empty(), requests.answered(code));
     }
     plan
 }

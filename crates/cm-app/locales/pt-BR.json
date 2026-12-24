@@ -477,6 +477,7 @@
   "Reading": "Leitura e movimento",
   "RecoverAtStart": "Restaurar a mesa sozinho",
   "RecoverAtStartAbout": "Se estiver desligado, o app pergunta antes.",
+  "RecoveredByItself": "A última sessão foi interrompida. A mesa está como antes.",
   "RefreshRate": "Taxa de atualização",
   "RemoveApp": "Remover",
   "RemoveAppAbout": "Só o bloco e os ajustes daqui somem. O programa continua instalado.",

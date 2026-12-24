@@ -16,6 +16,7 @@ pub mod display_trial;
 pub mod game_screen;
 pub mod journal;
 pub mod pointer;
+pub mod waiting;
 
 pub mod games;
 pub mod launcher;

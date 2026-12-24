@@ -20,9 +20,13 @@ use crate::tv::{TurnedOn, TvControl, TvError};
 pub trait Desk {
     /// Whether this account is the one at the PC, with the PC unlocked. Asked before every change.
     fn may_control(&self) -> bool;
-    /// Takes the screens for this account. False: another account's session has them.
+    /// Takes the screens for this account, and has someone watch over them until they are released. False:
+    /// another account's session has them.
     fn claim(&mut self) -> bool;
     fn release(&mut self);
+    /// Whether the app starts by itself the next time this account signs in, to put the desktop back after a
+    /// power cut. On as long as there is a desktop to put back.
+    fn recover_at_sign_in(&self, on: bool);
     /// Time since the program started. It doesn't jump when the clock is changed.
     fn clock(&self) -> Duration;
     /// Local date and time, ISO 8601.

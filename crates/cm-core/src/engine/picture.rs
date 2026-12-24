@@ -7,7 +7,7 @@ use crate::borrowed::write_hdr;
 use crate::desk::Desk;
 use crate::display::{Mode, Rect, Screen, same};
 use crate::display_trial::{Decision, Reading, Trial, TrialPort};
-use crate::game_screen::{ModeChange, apply_mode, plain_wait, unique, verified_bounds};
+use crate::game_screen::{ModeChange, apply_mode, unique, verified_bounds};
 use crate::log;
 use crate::session::{Asked, Event, Phase, Problem, picture_key};
 use crate::storage;
@@ -40,7 +40,7 @@ impl<D: Desk> TrialPort for Port<'_, D> {
     fn apply(&mut self, mode: Option<&Mode>, hdr: Option<bool>, persist: bool) -> Result<(), String> {
         if let Some(mode) = mode {
             self.target()?;
-            apply_mode(self.engine.desk.displays(), &self.id, mode, persist, Some(&self.path), &plain_wait)
+            apply_mode(self.engine.desk.displays(), &self.id, mode, persist, Some(&self.path), &self.engine.time_to_the_end())
                 .ok()
                 .flatten()
                 .ok_or_else(|| format!("o modo {} não foi aplicado", mode.key()))?;
@@ -49,9 +49,9 @@ impl<D: Desk> TrialPort for Port<'_, D> {
             let screen = self.target()?;
             let displays = self.engine.desk.displays();
             if self.engine.active.is_some() {
-                self.engine.hdr.set(displays, &screen.name, &screen.device_path, on)?;
+                self.engine.hdr.set(displays, &screen, on, &self.engine.time_to_the_end())?;
             } else {
-                write_hdr(displays, &screen, on)?;
+                write_hdr(displays, &screen, on, &self.engine.time_to_the_end())?;
             }
         }
         Ok(())

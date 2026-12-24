@@ -7,6 +7,8 @@ use serde_json::{Map, Value};
 pub const SCHEME: &str = "consolemode";
 pub const TRAY_ARGUMENT: &str = "--tray";
 pub const START_ARGUMENT: &str = "--start";
+/// Into the tray like `--tray`, but only to finish what an interrupted session left.
+pub const RECOVERY_ARGUMENT: &str = "--recover";
 /// A request over the pipe is one line, at most this long.
 pub const MAX_REQUEST: usize = 4096;
 
@@ -36,6 +38,16 @@ impl Command {
         }
     }
 
+    /// What a new start of the program needs to be told for it, if anything.
+    pub fn argument(self) -> Option<String> {
+        match self {
+            Command::Show => None,
+            Command::Tray => Some(TRAY_ARGUMENT.into()),
+            Command::Start => Some(START_ARGUMENT.into()),
+            Command::Menu | Command::Stop => Some(format!("{SCHEME}://{}", self.event_name().to_ascii_lowercase())),
+        }
+    }
+
     fn parse(word: &str) -> Option<Self> {
         Some(match word.trim().to_ascii_lowercase().as_str() {
             "show" => Self::Show,
@@ -60,7 +72,7 @@ pub fn from_address(address: &str) -> Option<Command> {
 pub fn from_arguments<'a>(arguments: impl IntoIterator<Item = &'a str>) -> Command {
     let (mut chosen, mut tray) = (Command::Tray, false);
     for argument in arguments {
-        if argument.eq_ignore_ascii_case(TRAY_ARGUMENT) {
+        if [TRAY_ARGUMENT, RECOVERY_ARGUMENT].iter().any(|quiet| argument.eq_ignore_ascii_case(quiet)) {
             tray = true;
             continue;
         }

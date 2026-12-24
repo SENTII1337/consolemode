@@ -574,7 +574,7 @@ impl ConfigStore {
         }
         let io_error = |e: io::Error| SaveError::Io(e.to_string());
         match &self.last {
-            None => storage::write_new(&self.path, json.as_bytes(), false)
+            None => storage::write_new(&self.path, json.as_bytes(), true)
                 .map_err(|e| if e.kind() == io::ErrorKind::AlreadyExists { SaveError::Changed } else { io_error(e) })?,
             Some(last) => {
                 // held open so nobody writes into the file between the check and the replacement
@@ -595,10 +595,10 @@ impl ConfigStore {
                     sibling(&self.path, ".bak")
                 };
                 storage::write(&copy, last.as_bytes(), false).map_err(io_error)?;
-                if storage::write(&self.path, json.as_bytes(), false).is_err() {
+                if storage::write(&self.path, json.as_bytes(), true).is_err() {
                     // not every file system can replace a file that is still open
                     drop(current);
-                    storage::write(&self.path, json.as_bytes(), false).map_err(io_error)?;
+                    storage::write(&self.path, json.as_bytes(), true).map_err(io_error)?;
                 }
             }
         }

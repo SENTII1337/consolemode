@@ -4,7 +4,7 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use cm_core::control::{SCHEME, START_ARGUMENT, TRAY_ARGUMENT};
+use cm_core::control::{RECOVERY_ARGUMENT, SCHEME, START_ARGUMENT, TRAY_ARGUMENT};
 use cm_core::log;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, IPersistFile};
 use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
@@ -19,6 +19,8 @@ const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const RUN_DECISIONS: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
 /// The value 1.7 and its installer use, so there is never a second entry.
 const NAME: &str = "ConsoleMode";
+/// Only there while a desktop still has to be put back.
+const RECOVERY: &str = "ConsoleModeRecovery";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StartsWithWindows {
@@ -54,6 +56,22 @@ pub fn set_starts_with_windows(program: &Path, on: bool) -> io::Result<()> {
     }
     log!("Iniciar com o Windows: {}", if on { "ligado" } else { "desligado" });
     Ok(())
+}
+
+/// After a power cut in a session, Windows starts with the screens of that session. The app then starts too,
+/// whatever the user chose above, and puts them back. `RunOnce` won't do: Windows skips it for accounts
+/// that aren't administrators.
+pub fn recover_at_sign_in(program: &Path, on: bool) {
+    let known = registry::user::<String>(RUN, RECOVERY);
+    let command = on.then(|| format!("{} {RECOVERY_ARGUMENT}", quoted(program)));
+    let written = match &command {
+        _ if known == command => return,
+        Some(command) => registry::set_user(RUN, RECOVERY, command),
+        None => registry::clear_user(RUN, RECOVERY),
+    };
+    if let Err(e) = written {
+        log!("Recuperação: início junto com a conta não registrado ({e})");
+    }
 }
 
 /// The program behind an entry that exists, which may be another copy of the app.

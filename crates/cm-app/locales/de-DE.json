@@ -477,6 +477,7 @@
   "Reading": "Lesbarkeit und Bewegung",
   "RecoverAtStart": "Desktop automatisch wiederherstellen",
   "RecoverAtStartAbout": "Wenn aus, fragt die App zuerst.",
+  "RecoveredByItself": "Die letzte Sitzung wurde unterbrochen. Der Desktop ist wieder wie zuvor.",
   "RefreshRate": "Bildwiederholrate",
   "RemoveApp": "Entfernen",
   "RemoveAppAbout": "Nur die Kachel und die Einstellungen hier verschwinden. Das Programm bleibt installiert.",

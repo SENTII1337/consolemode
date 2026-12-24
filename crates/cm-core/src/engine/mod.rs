@@ -11,18 +11,20 @@ mod leave;
 mod picture;
 mod watch;
 
+use std::cell::Cell;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TrySendError, sync_channel};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use crate::audio::{AudioWatch, Roles};
-use crate::borrowed::{HdrSession, LimitSession, PowerSession, QuietSession, VrrSession};
+use crate::borrowed::{HdrSession, LateSound, LimitSession, PowerSession, QuietSession, VrrSession};
 use crate::config::Config;
 use crate::desk::{Desk, Launched};
 use crate::display::Rect;
-use crate::game_screen::Cancelled;
 use crate::games::{Baseline, GameKey};
 use crate::journal::{Journal, JournalStore, Leftover};
 use crate::launcher::Presence;
@@ -31,12 +33,13 @@ use crate::rdr2::Rdr2Sync;
 use crate::samsung::WakeProof;
 use crate::session::{Asked, Command, Event, Part, Phase, Problem, Question, Step, Unfinished, View};
 use crate::tv::TvControl;
+use crate::waiting::{Cancelled, Time};
 
 /// Something about the PC changed, so the engine should look again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Nudge {
-    Displays,
-    Sound,
+    Displays = 0,
+    Sound = 1,
     /// This account got the PC back.
     Back,
 }
@@ -53,6 +56,8 @@ struct Requests {
     back: bool,
     answer: Option<(u64, bool)>,
     nudges: Vec<Nudge>,
+    /// How often Windows has announced a change of the screens, and of the sound outputs.
+    announced: [u64; 2],
 }
 
 /// What both sides see. The interface can call off a running start here without waiting for the engine.
@@ -61,6 +66,8 @@ struct Shared {
     requests: Mutex<Requests>,
     changed: Condvar,
     called_off: Arc<AtomicBool>,
+    /// Windows is closing this account's session, and every program in it.
+    closing: AtomicBool,
 }
 
 impl Shared {
@@ -80,6 +87,37 @@ impl Shared {
         }
         drop(requests);
         self.changed.notify_all();
+    }
+
+    /// Waits until `look` finds something in what the interface asked for, or the time is over. With `asks`
+    /// it ends as soon as the operation is called off or that account loses the PC.
+    fn wait<T>(
+        &self,
+        asks: Option<&impl Desk>,
+        until: Instant,
+        mut look: impl FnMut(&mut Requests) -> Option<T>,
+    ) -> Result<Option<T>, Cancelled> {
+        let mut requests = self.lock();
+        loop {
+            if asks.is_some_and(|desk| self.is_called_off() || !desk.may_control()) {
+                return Err(Cancelled);
+            }
+            let found = look(&mut requests);
+            let left = until.saturating_duration_since(Instant::now());
+            if found.is_some() || left.is_zero() {
+                return Ok(found);
+            }
+            // an elevation prompt isn't announced, so whether the PC is still ours is asked now and then
+            requests = self.changed.wait_timeout(requests, left.min(Duration::from_millis(200))).unwrap_or_else(|e| e.into_inner()).0;
+        }
+    }
+
+    /// The engine fell over: whatever was under way isn't any more, and nobody should wait for it.
+    fn start_over(&self) {
+        self.finish(|requests| {
+            (requests.forward, requests.back, requests.answer) = (false, false, None);
+            requests.nudges.clear();
+        });
     }
 }
 
@@ -134,6 +172,33 @@ impl Handle {
         }
     }
 
+    /// Brings the desktop back, whatever is going on. On the desktop there is nothing to do.
+    pub fn rescue(&self) {
+        let (phase, forward) = {
+            let requests = self.shared.lock();
+            (requests.view.phase, requests.forward)
+        };
+        match phase {
+            Phase::Desktop if !forward => {}
+            Phase::Recovery => self.recover(false),
+            _ => self.back(),
+        }
+    }
+
+    /// Windows is closing. The desktop goes back without the parts Windows does itself.
+    pub fn close(&self) {
+        self.shared.closing.store(true, Ordering::Release);
+        if self.is_away() {
+            self.back();
+        }
+    }
+
+    /// Whether a session is running, or on its way in or out.
+    pub fn is_away(&self) -> bool {
+        let requests = self.shared.lock();
+        requests.forward || requests.back || !matches!(requests.view.phase, Phase::Desktop | Phase::Recovery)
+    }
+
     /// Stops a start that is under way, which then goes back. Used when the PC is locked or goes to sleep.
     pub fn call_off(&self) {
         if self.shared.lock().forward {
@@ -155,14 +220,25 @@ impl Handle {
         }
     }
 
-    /// Windows repeats its notices many times; only one waits in line.
+    /// Ends the engine, which brings the desktop back first. Join its thread to wait for that.
+    pub fn quit(&self) {
+        self.call_off();
+        let _ = self.commands.send(Command::Quit);
+    }
+
+    /// Windows repeats its notices many times; only one waits in line. One about the screens or the sound
+    /// also reaches a change of them that is under way.
     pub fn nudge(&self, nudge: Nudge) {
         let mut requests = self.shared.lock();
         let first = requests.nudges.is_empty();
         if !requests.nudges.contains(&nudge) {
             requests.nudges.push(nudge);
         }
+        if nudge != Nudge::Back {
+            requests.announced[nudge as usize] += 1;
+        }
         drop(requests);
+        self.shared.changed.notify_all();
         if first && self.commands.try_send(Command::Look).is_err() {
             self.shared.lock().nudges.clear();
         }
@@ -192,33 +268,59 @@ pub fn idle() -> Handle {
     Handle { commands, shared }
 }
 
+/// An engine that falls over this often in a minute isn't started again.
+const FALLS: usize = 5;
+
 /// Starts the engine. `desk` is made on its thread, because some of what it holds belongs to one thread.
+///
+/// An internal error must not leave anyone in console mode without a way back. So a new engine takes the
+/// place of one that fell over, and finds what that one had changed in its record on disk.
 pub fn start<D: Desk>(
     data: PathBuf,
     documents: Option<PathBuf>,
-    desk: impl FnOnce() -> D + Send + 'static,
+    desk: impl Fn() -> D + Send + 'static,
     publish: impl Fn(Event) + Send + 'static,
 ) -> std::io::Result<(Handle, std::thread::JoinHandle<()>)> {
     let (commands, inbox) = sync_channel(64);
     let shared = Arc::new(Shared::default());
     let handle = Handle { commands, shared: shared.clone() };
-    let thread = std::thread::Builder::new()
-        .name("engine".into())
-        .spawn(move || Engine::new(data, documents, desk(), shared, Box::new(publish)).run(&inbox))?;
-    Ok((handle, thread))
+    let work = move || {
+        let publish: Rc<dyn Fn(Event)> = Rc::new(publish);
+        let (mut falls, mut fall) = (Vec::<Instant>::new(), None);
+        loop {
+            // Nothing half-done is used again: the engine is dropped, and what it shared is put right below.
+            let run = AssertUnwindSafe(|| {
+                let engine = Engine::new(data.clone(), documents.clone(), desk(), shared.clone(), publish.clone());
+                engine.run(&inbox, fall.take());
+            });
+            let Err(panic) = catch_unwind(run) else { return };
+            let why = panic.downcast_ref::<String>().cloned().or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string()));
+            let why = why.unwrap_or_else(|| "panic".into());
+            falls.retain(|fall| fall.elapsed() < Duration::from_secs(60));
+            falls.push(Instant::now());
+            log!("Sessão: o motor parou com um erro interno ({} no último minuto): {why}", falls.len());
+            shared.start_over();
+            if falls.len() == FALLS {
+                return publish(Event::NotStarted(Problem::Failed(why)));
+            }
+            fall = Some(why);
+        }
+    };
+    Ok((handle, std::thread::Builder::new().name("engine".into()).spawn(work)?))
 }
 
 struct Engine<D: Desk> {
     desk: D,
     data: PathBuf,
     shared: Arc<Shared>,
-    publish: Box<dyn Fn(Event)>,
+    publish: Rc<dyn Fn(Event)>,
     record: JournalStore,
     hdr: HdrSession,
     vrr: VrrSession,
     power: PowerSession,
     quiet: QuietSession,
     limit: LimitSession,
+    late: LateSound,
     rdr2: Rdr2Sync,
     view: View,
     active: Option<Active>,
@@ -227,6 +329,8 @@ struct Engine<D: Desk> {
     /// The way back was cut short by a lock or another user, and goes on when this account is back. True: it
     /// was an automatic recovery, whose attempts are counted.
     resume: Option<bool>,
+    /// Screens the last try to go back missed. It goes on by itself when one of them is there again.
+    absent: Vec<String>,
     /// The settings outside a session, for giving back what an earlier one left behind.
     settings: Config,
     /// Pictures someone confirmed seeing before (see [`picture_key`](crate::session::picture_key)).
@@ -295,8 +399,38 @@ impl Active {
     }
 }
 
+/// Time for a change that Windows announces when it is done. Its notice ends a wait early.
+struct Waiting<'a, D> {
+    started: Instant,
+    shared: &'a Shared,
+    /// Whose permission it needs to go on; None for what has to run to its end.
+    asks: Option<&'a D>,
+    notice: Nudge,
+    /// The notices that came before the last look.
+    seen: Cell<u64>,
+}
+
+impl<'a, D: Desk> Waiting<'a, D> {
+    fn new(shared: &'a Shared, notice: Nudge, asks: Option<&'a D>) -> Self {
+        Self { started: Instant::now(), seen: Cell::new(shared.lock().announced[notice as usize]), shared, asks, notice }
+    }
+}
+
+impl<D: Desk> Time for Waiting<'_, D> {
+    fn now(&self) -> Duration {
+        self.started.elapsed()
+    }
+
+    fn wait(&self, at_most: Duration) -> Result<(), Cancelled> {
+        let (seen, notice) = (self.seen.get(), self.notice as usize);
+        self.shared.wait(self.asks, Instant::now() + at_most, |requests| (requests.announced[notice] != seen).then_some(()))?;
+        self.seen.set(self.shared.lock().announced[notice]);
+        Ok(())
+    }
+}
+
 impl<D: Desk> Engine<D> {
-    fn new(data: PathBuf, documents: Option<PathBuf>, desk: D, shared: Arc<Shared>, publish: Box<dyn Fn(Event)>) -> Self {
+    fn new(data: PathBuf, documents: Option<PathBuf>, desk: D, shared: Arc<Shared>, publish: Rc<dyn Fn(Event)>) -> Self {
         let snapshots = ["backup_monitores.cfg", "backup_monitores_meta.json", "backup_audio.txt"].map(|f| data.join(f)).to_vec();
         Self {
             record: JournalStore::new(data.join("session.json"), snapshots),
@@ -305,6 +439,7 @@ impl<D: Desk> Engine<D> {
             power: PowerSession::new(&data),
             quiet: QuietSession::new(&data),
             limit: LimitSession::new(&data),
+            late: LateSound::new(&data),
             rdr2: Rdr2Sync::new(&documents.unwrap_or_else(|| data.clone()), &data),
             desk,
             data,
@@ -315,15 +450,24 @@ impl<D: Desk> Engine<D> {
             clock: Default::default(),
             questions: 0,
             resume: None,
+            absent: Vec::new(),
             settings: Config::default(),
             pictures: Vec::new(),
             retry_game: None,
         }
     }
 
-    fn run(mut self, inbox: &Receiver<Command>) {
+    /// `fall`: the internal error the engine before this one ended with.
+    fn run(mut self, inbox: &Receiver<Command>, fall: Option<String>) {
         let unfinished = self.unfinished();
         self.move_to(if unfinished.is_some() { Phase::Recovery } else { Phase::Desktop });
+        self.settle_sound();
+        if let Some(why) = fall {
+            self.shared.lock().back = true;
+            self.recover(true);
+            self.shared.finish(|r| r.back = false);
+            self.tell(Event::NotStarted(Problem::Failed(why)));
+        }
         loop {
             let next = match self.next_look() {
                 Some(time) => inbox.recv_timeout(time),
@@ -423,6 +567,7 @@ impl<D: Desk> Engine<D> {
         }
         if matches!(next, Phase::Desktop | Phase::Recovery) {
             self.view = View { unfinished: self.unfinished(), pending: self.pending(), ..View::default() };
+            self.desk.recover_at_sign_in(self.view.unfinished.is_some());
         }
         self.view.phase = next;
         self.view.step = None;
@@ -438,17 +583,17 @@ impl<D: Desk> Engine<D> {
 
     /// Waits, unless the operation is called off or this account loses the PC.
     fn pause(&self, time: Duration) -> Result<(), Cancelled> {
-        let until = Instant::now() + time;
-        loop {
-            if self.shared.is_called_off() || !self.desk.may_control() {
-                return Err(Cancelled);
-            }
-            let left = until.saturating_duration_since(Instant::now());
-            if left.is_zero() {
-                return Ok(());
-            }
-            drop(self.shared.changed.wait_timeout(self.shared.lock(), left.min(Duration::from_millis(200))));
-        }
+        self.shared.wait(Some(&self.desk), Instant::now() + time, |_| None::<()>).map(drop)
+    }
+
+    /// For a change of the screens that can be called off.
+    fn time(&self) -> Waiting<'_, D> {
+        Waiting::new(&self.shared, Nudge::Displays, Some(&self.desk))
+    }
+
+    /// For one that has to run to its end.
+    fn time_to_the_end(&self) -> Waiting<'_, D> {
+        Waiting::new(&self.shared, Nudge::Displays, None)
     }
 
     fn go_on(&self) -> Result<(), Problem> {
@@ -467,14 +612,8 @@ impl<D: Desk> Engine<D> {
         self.view.question = Some(Question { id, seconds, area, asked });
         self.show();
         let until = Instant::now() + Duration::from_secs(seconds.into());
-        let yes = loop {
-            if let Some((_, yes)) = self.shared.lock().answer.take_if(|(question, _)| *question == id) {
-                break yes;
-            }
-            if Instant::now() >= until || self.pause(Duration::from_millis(50)).is_err() {
-                break false;
-            }
-        };
+        let answer = self.shared.wait(Some(&self.desk), until, |requests| requests.answer.take_if(|(question, _)| *question == id));
+        let yes = matches!(answer, Ok(Some((_, true))));
         self.view.question = None;
         self.show();
         yes

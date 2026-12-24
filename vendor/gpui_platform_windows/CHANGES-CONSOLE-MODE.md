@@ -20,6 +20,10 @@ and `schedule_frame`, used on macOS). This copy implements them on Windows:
 
 The approach comes from Console Mode 2.0 by lippdev (`vendor/gpui_windows`), ported to 0.3.0.
 
+**Windows closing doesn't end the process at once.** On `WM_ENDSESSION` the published crate calls
+`std::process::exit`, in the middle of what other threads are doing. Console Mode still has to give the
+screens back then. In `platform.rs`, `handle_end_session` now lets `Application::run` return instead.
+
 ## Updating GPUI
 
 When the GPUI version moves, copy the new crate over this folder, re-apply the changes above

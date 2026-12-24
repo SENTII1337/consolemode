@@ -35,6 +35,17 @@ impl<D: Desk> Engine<D> {
     /// Windows announced a change, or this account got the PC back.
     pub(super) fn look_again(&mut self) {
         let nudges = std::mem::take(&mut self.shared.lock().nudges);
+        if nudges.contains(&Nudge::Sound) {
+            self.settle_sound();
+        }
+        if nudges.contains(&Nudge::Displays) && self.view.phase == Phase::Recovery && self.resume.is_none() {
+            let absent = self.absent_screens();
+            let before = std::mem::replace(&mut self.absent, absent);
+            if before.iter().any(|screen| !self.absent.contains(screen)) {
+                log!("Recuperação: uma tela que faltava voltou");
+                self.go_back();
+            }
+        }
         if self.view.phase == Phase::Console && self.desk.may_control() {
             let now = self.desk.clock();
             if nudges.contains(&Nudge::Sound)

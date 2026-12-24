@@ -477,6 +477,7 @@
   "Reading": "Czytelność i ruch",
   "RecoverAtStart": "Automatycznie przywracaj pulpit",
   "RecoverAtStartAbout": "Gdy wyłączone, aplikacja najpierw pyta.",
+  "RecoveredByItself": "Ostatnia sesja została przerwana. Pulpit jest znowu taki jak przedtem.",
   "RefreshRate": "Częstotliwość odświeżania",
   "RemoveApp": "Usuń",
   "RemoveAppAbout": "Znikną tylko kafelek i ustawienia w tej aplikacji. Program pozostanie zainstalowany.",

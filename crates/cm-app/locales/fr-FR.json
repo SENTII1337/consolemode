@@ -477,6 +477,7 @@
   "Reading": "Lecture et mouvement",
   "RecoverAtStart": "Rétablir le bureau tout seul",
   "RecoverAtStartAbout": "Si c'est désactivé, l'application demande d'abord.",
+  "RecoveredByItself": "La dernière session a été interrompue. Le bureau est de nouveau comme avant.",
   "RefreshRate": "Fréquence de rafraîchissement",
   "RemoveApp": "Retirer",
   "RemoveAppAbout": "Seuls sa vignette et ses réglages ici disparaissent. Le programme reste installé.",

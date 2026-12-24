@@ -10,6 +10,7 @@ mod devices;
 pub mod displays;
 pub mod folders;
 pub mod gamebar;
+pub mod guard;
 pub mod hardware;
 pub mod helper_apps;
 pub mod hid;

@@ -95,6 +95,7 @@ impl<D: Desk> Engine<D> {
         };
         self.go_on()?;
         journal.write(self.record.path()).map_err(|e| Problem::RecordNotSaved(e.to_string()))?;
+        self.desk.recover_at_sign_in(true);
         log!("Início: launcher={}, esconder={}, estratégia={}", launcher.key(), config.hide_monitors.len(), config.hide_strategy);
         self.active = Some(Active::new(config.clone(), journal, focus.clone()));
         // from here on every problem leads to the way back
@@ -108,7 +109,7 @@ impl<D: Desk> Engine<D> {
         self.at(Step::Screens);
         self.go_on()?;
         if !unique(&self.desk.displays().screens(), &focus).is_some_and(|s| s.is_running()) {
-            let on = ensure_active(self.desk.displays(), &focus, &|t| self.pause(t)).map_err(|_| self.stopped())?;
+            let on = ensure_active(self.desk.displays(), &focus, &self.time()).map_err(|_| self.stopped())?;
             if !on {
                 return Err(if unique(&self.desk.displays().screens(), &focus).is_none() {
                     Problem::ScreenMissing
@@ -199,7 +200,7 @@ impl<D: Desk> Engine<D> {
     /// The game screen, confirmed. Everything after a change of screens starts from a fresh one.
     pub(super) fn ready(&mut self, make_primary: bool, leaving: &[String]) -> Result<ReadyScreen, Problem> {
         let Some(focus) = self.active.as_ref().map(|a| a.focus.clone()) else { return Err(Problem::NotNow) };
-        let ready = wait_ready(self.desk.displays(), &focus, make_primary, leaving, &|t| self.pause(t)).map_err(|_| self.stopped())?;
+        let ready = wait_ready(self.desk.displays(), &focus, make_primary, leaving, &self.time()).map_err(|_| self.stopped())?;
         let Some(ready) = ready else {
             log!("Telas: a tela de jogo não ficou pronta");
             return Err(Problem::ScreenDidNotTurnOn);
@@ -241,7 +242,7 @@ impl<D: Desk> Engine<D> {
     /// is still borrowed isn't borrowed again: its first value would be lost.
     fn give_back_loans(&mut self) {
         let results = [
-            ("HDR", self.hdr.pending().then(|| self.hdr.restore(self.desk.displays()))),
+            ("HDR", self.hdr.pending().then(|| self.hdr.restore(self.desk.displays(), &self.time_to_the_end()))),
             ("VRR", self.vrr.pending().then(|| self.vrr.restore(self.desk.variable_refresh()))),
             ("plano de energia", self.power.pending().then(|| self.power.restore(self.desk.power_plans()))),
             ("notificações", self.quiet.pending().then(|| self.quiet.restore(self.desk.notifications()))),
@@ -309,6 +310,7 @@ impl<D: Desk> Engine<D> {
                 log!("Telas: {name} não responde ao comando de desligar");
             }
         }
+        // some leave the desktop when they go dark, and the others move
         self.pause(Duration::from_millis(400)).map_err(|_| self.stopped())?;
         self.ready(true, &[])
     }
@@ -318,7 +320,7 @@ impl<D: Desk> Engine<D> {
         self.go_on()?;
         let focus = ready.screen.stable_id();
         if let Some(mode) = config.mode_for(&focus) {
-            let applied = apply_mode(self.desk.displays(), &focus, &mode, false, Some(&ready.screen.device_path), &|t| self.pause(t))
+            let applied = apply_mode(self.desk.displays(), &focus, &mode, false, Some(&ready.screen.device_path), &self.time())
                 .map_err(|_| self.stopped())?;
             if applied.is_none() {
                 return Err(Problem::ModeRefused(mode));
@@ -327,12 +329,8 @@ impl<D: Desk> Engine<D> {
         }
         self.go_on()?;
         if config.hdr_enable {
-            let result = if self.hdr.pending() {
-                Err("um HDR anterior ainda não foi devolvido".into())
-            } else {
-                self.hdr.set(self.desk.displays(), &ready.screen.name, &ready.screen.device_path, true)
-            };
-            match result {
+            // a loan of this screen that is still open goes on, with its first value
+            match self.hdr.set(self.desk.displays(), &ready.screen, true, &self.time()) {
                 Ok(()) => {
                     if let Some(screen) = &mut self.view.screen {
                         screen.hdr = Some(true);
