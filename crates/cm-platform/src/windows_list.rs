@@ -251,6 +251,11 @@ pub fn show(handle: isize, visible: bool) {
     unsafe { let _ = ShowWindow(raw(handle), if visible { SW_SHOW } else { SW_HIDE }); }
 }
 
+pub fn is_minimized(handle: isize) -> bool {
+    // SAFETY: no preconditions; a window that is gone isn't minimized.
+    unsafe { IsIconic(raw(handle)) }.as_bool()
+}
+
 /// Shows one of our windows over a game without taking anything from it: neither the focus nor a click.
 pub fn show_as_notice(handle: isize) {
     // SAFETY: as above.

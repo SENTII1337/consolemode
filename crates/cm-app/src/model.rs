@@ -160,6 +160,10 @@ pub struct Model {
     pub game_window: isize,
     /// The side panel is open.
     pub panel: bool,
+    /// Something asked for the main window, which `ui::windows` then opens.
+    pub wants_window: bool,
+    /// The counter chosen in the panel, until the session ends.
+    pub counter: Option<&'static str>,
     pub quitting: bool,
     windows_reduce_motion: bool,
     windows_contrast: bool,
@@ -229,6 +233,8 @@ impl Model {
             toasts: Vec::new(),
             next_toast: 0,
             panel: false,
+            wants_window: false,
+            counter: None,
             quitting: false,
             windows_reduce_motion: !cm_platform::system::animations_enabled(),
             windows_contrast: cm_platform::system::high_contrast(),
@@ -449,6 +455,7 @@ impl Model {
         if before.in_session() != self.session.in_session() {
             // Both only make sense inside the session they were chosen in.
             self.pad_mouse = false;
+            self.counter = None;
             self.hide_pointer(false);
         }
         if self.session.phase == Phase::Entering {
@@ -573,7 +580,7 @@ impl Model {
                     let modes = displays.iter().map(|display| (display.screen.stable_id(), pc.modes(&display.screen))).collect::<BTreeMap<_, _>>();
                     (displays, modes)
                 },
-                |this, (displays, modes), cx| {
+                |this, (displays, modes): (Vec<Display>, BTreeMap<String, Modes>), cx| {
                     this.modes = modes;
                     let screens: Vec<Screen> = displays.iter().map(|display| display.screen.clone()).collect();
                     this.displays = displays;
@@ -611,7 +618,7 @@ impl Model {
             ),
             Look::Account => read!(
                 move || (pc.person(), pc.starts_with_windows()),
-                |this, (person, starts), _| {
+                |this, (person, starts): (crate::pc::Person, _), _| {
                     this.account = Some(AccountState { name: person.name, kind: person.kind, starts });
                 }
             ),
@@ -685,6 +692,11 @@ impl Model {
                 pc.switch_to(window);
             }
         }));
+    }
+
+    pub fn show_window(&mut self, cx: &mut Context<Self>) {
+        self.wants_window = true;
+        cx.notify();
     }
 
     pub fn open_data_folder(&self) {

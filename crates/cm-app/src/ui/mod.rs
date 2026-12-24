@@ -17,6 +17,7 @@ pub mod route;
 pub mod rows;
 pub mod settings;
 pub mod sheets;
+pub mod windows;
 
 use std::rc::Rc;
 

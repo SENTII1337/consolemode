@@ -117,3 +117,11 @@ pub fn lock_pc() -> bool {
     // SAFETY: no preconditions; the same as Windows + L.
     unsafe { windows::Win32::System::Shutdown::LockWorkStation() }.is_ok()
 }
+
+/// Says why the program can't start, when there is no window of its own to say it in.
+pub fn complain(text: &str) {
+    use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
+    let (text, title) = (crate::text::wide(text), crate::text::wide("Console Mode"));
+    // SAFETY: two null-terminated texts that outlive the call.
+    unsafe { MessageBoxW(None, windows::core::PCWSTR(text.as_ptr()), windows::core::PCWSTR(title.as_ptr()), MB_OK | MB_ICONERROR) };
+}

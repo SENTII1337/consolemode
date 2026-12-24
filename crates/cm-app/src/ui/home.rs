@@ -29,10 +29,14 @@ use crate::{
     ui::{
         Draw, Host, lists,
         root::{Root, margin},
-        rows::{Banner, Choices},
+        rows,
         sheets::Ask,
     },
 };
+
+// Named for this window, so that closures know what they act on.
+type Banner = rows::Banner<Root>;
+type Choices = rows::Choices<Root>;
 
 /// What the upper half of the page says and offers.
 struct Hero {
@@ -277,7 +281,7 @@ impl Root {
 }
 
 /// What entering console mode is about to do, in a sentence or two.
-fn plan(model: &Model) -> SharedString {
+pub(super) fn plan(model: &Model) -> SharedString {
     let config = &model.config;
     if !model.knows(Read::Displays) {
         return "\u{a0}".into();

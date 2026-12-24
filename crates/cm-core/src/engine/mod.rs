@@ -148,6 +148,17 @@ impl Handle {
     }
 }
 
+/// A handle without an engine behind it, for looking at the interface: every request is ignored.
+pub fn idle() -> Handle {
+    let (commands, inbox) = sync_channel(64);
+    let shared = Arc::new(Shared::default());
+    let requests = shared.clone();
+    let _ = std::thread::Builder::new().name("no engine".into()).spawn(move || {
+        while inbox.recv().is_ok() { requests.finish(|r| (r.forward, r.back) = (false, false)); }
+    });
+    Handle { commands, shared }
+}
+
 /// Starts the engine. `desk` is made on its thread, because some of what it holds belongs to one thread.
 pub fn start<D: Desk>(data: PathBuf, documents: Option<PathBuf>, desk: impl FnOnce() -> D + Send + 'static, publish: impl Fn(Event) + Send + 'static) -> std::io::Result<(Handle, std::thread::JoinHandle<()>)> {
     let (commands, inbox) = sync_channel(64);

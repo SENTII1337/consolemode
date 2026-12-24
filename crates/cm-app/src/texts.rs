@@ -3,7 +3,7 @@
 
 use cm_core::{
     config::{Config, SaveError},
-    display::{Connection, Mode, Screen},
+    display::{Connection, Mode, Screen, SuggestionReason},
     games::GameKey,
     launcher::{LaunchError, LauncherId, PathProblem},
     session::{Part, Phase, Problem, Step},
@@ -48,6 +48,16 @@ pub fn phase(phase: Phase) -> SharedString {
         Phase::Console => t("PhaseConsole"),
         Phase::Restoring => t("PhaseRestoring"),
         Phase::Recovery => t("PhaseRecovery"),
+    }
+}
+
+/// Why a screen is offered first.
+pub fn suggestion(reason: SuggestionReason) -> SharedString {
+    match reason {
+        SuggestionReason::OnlyScreen => t("SuggestedOnly"),
+        SuggestionReason::Largest => t("SuggestedLargest"),
+        SuggestionReason::Standby => t("SuggestedStandby"),
+        SuggestionReason::Main => t("SuggestedMain"),
     }
 }
 

@@ -29,11 +29,14 @@ use crate::{
         Draw, Host, draw, handle_of,
         intro::Intro,
         onboarding::Setup,
-        rows::{Choices, MakeChoices, MakeSections},
+        rows::{self, MakeChoices, MakeSections},
         settings::{self, Category},
         sheets::{Sheet, SheetKind},
     },
 };
+
+// Named for this window, so that closures know what they act on.
+type Choices = rows::Choices<Root>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tab {
@@ -447,13 +450,12 @@ impl Host for Root {
     }
 
     fn place(&self, _: &App) -> String {
-        let mut place = match self.tab {
-            _ if self.setup.is_some() => "setup",
-            Tab::Home => "home",
-            Tab::Session => "session",
-            Tab::System => "system",
-        }
-        .to_owned();
+        let mut place = match (&self.setup, self.tab) {
+            (Some(setup), _) => format!("setup {}", setup.step),
+            (None, Tab::Home) => "home".to_owned(),
+            (None, Tab::Session) => "session".to_owned(),
+            (None, Tab::System) => "system".to_owned(),
+        };
         for sheet in &self.sheets {
             place.push_str(&format!("/{}", sheet.id));
         }

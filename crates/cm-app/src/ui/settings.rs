@@ -31,10 +31,16 @@ use crate::{
     ui::{
         Draw, Host, lists,
         root::{Root, margin},
-        rows::{Banner, Choices, Section, Setting, choose_key},
+        rows::{self, choose_key},
         sheets::{Ask, Text},
     },
 };
+
+// Named for this window, so that closures know what they act on.
+type Banner = rows::Banner<Root>;
+type Choices = rows::Choices<Root>;
+type Section = rows::Section<Root>;
+type Setting = rows::Setting<Root>;
 
 pub struct Category {
     /// Names the category, and its title in the catalog.
@@ -285,14 +291,14 @@ fn screens(model: &Model) -> Vec<Section> {
 // ── sound ──────────────────────────────────────────────────────────────────────────────────────
 
 /// The volume of the output in use, for the settings and the panel.
-pub fn volume<V: Host>(model: &Model) -> Option<Vec<Setting<V>>> {
+pub fn volume<V: Host>(model: &Model) -> Option<Vec<rows::Setting<V>>> {
     let volume = model.volume.as_ref()?;
     let percent = volume.percent?;
     let value = if volume.muted { t("Muted") } else { format!("{percent}%").into() };
     Some(vec![
-        Setting::slider("Volume", percent as f32 / 100., value, |model, by, cx| model.change_volume(by * 5, None, cx))
+        rows::Setting::slider("Volume", percent as f32 / 100., value, |model, by, cx| model.change_volume(by * 5, None, cx))
             .icon(if volume.muted { Icon::MUTED } else { Icon::SOUND }),
-        Setting::switch_with("Mute", volume.muted, |model, on, cx| model.change_volume(0, Some(on), cx)),
+        rows::Setting::switch_with("Mute", volume.muted, |model, on, cx| model.change_volume(0, Some(on), cx)),
     ])
 }
 
@@ -369,7 +375,7 @@ fn program_file(key: &'static str, path: &str, set: fn(&mut Config, String)) -> 
     Setting::choice(key, if chosen { t("PathOwn") } else { t("PathAutomatic") }, move |_| {
         Choices::new(t(key)).about(t(&format!("{key}About")))
             .set(t("PathAutomatic"), !chosen, move |config| set(config, String::new()))
-            .opens(t("PathPick"), chosen, move |root: &mut Root, window, cx| {
+            .opens(t("PathPick"), chosen, move |root, window, cx| {
                 root.pick(t(key), (t("FilesPrograms"), "*.exe"), window, cx, move |root, path, cx| {
                     root.model().clone().update(cx, |model, cx| model.change(cx, |config| set(config, Model::path_text(path))));
                 });
@@ -680,7 +686,7 @@ fn profiles_page(model: &Model) -> Vec<Section> {
         let new = games.iter().filter(|game| find_profile(&model.config.game_profiles, &GameKey::steam(game.app_id)).is_none());
         new.fold(Choices::new(t("AddProfile")).about(t("AddProfileAbout")).empty(t("NoGames")), |choices, game| {
             let game = game.clone();
-            choices.opens(game.name.clone(), false, move |root: &mut Root, _, cx| root.edit_profile_of(game.app_id, game.name.clone(), cx))
+            choices.opens(game.name.clone(), false, move |root, _, cx| root.edit_profile_of(game.app_id, game.name.clone(), cx))
         }).without_marks()
     }).icon(Icon::ADD));
     vec![section]
@@ -847,7 +853,7 @@ fn shortcut_row(model: &Model, slot: Slot) -> Setting {
             }
             choices = choices.set(model.shortcut_text(preset), preset == mask, move |config| config.set_shortcut(slot, preset));
         }
-        choices.opens(t("ShortcutRecord"), false, move |root: &mut Root, _, cx| root.record_shortcut(slot, cx)).with(t("ShortcutRecordAbout"))
+        choices.opens(t("ShortcutRecord"), false, move |root, _, cx| root.record_shortcut(slot, cx)).with(t("ShortcutRecordAbout"))
     }).text(about)
 }
 
@@ -1080,7 +1086,7 @@ fn general(model: &Model) -> Vec<Section> {
             .row(Setting::does("DesktopShortcut", "", |model, cx| model.create_desktop_shortcut(cx)).about().icon(Icon::LAUNCH))
             .row(Setting::does("Feedback", "", |model, _| model.send_feedback()).about().icon(Icon::FEEDBACK))
             .row(Setting::does("Guide", "", |model, _| {
-                let page = if reads_english_guide() { "docs/GUIDE.md" } else { "docs/GUIDE.pt-BR.md" };
+                let page = guide();
                 model.open(&format!("https://github.com/{}/blob/main/{page}", cm_core::update::REPOSITORY));
             }).icon(Icon::HELP))
             .row(Setting::does("License", "AGPL-3.0", |model, _| {
@@ -1089,10 +1095,16 @@ fn general(model: &Model) -> Vec<Section> {
     ]
 }
 
-/// The guide is written in Portuguese and English; everyone else reads the English one.
-fn reads_english_guide() -> bool {
-    language().code != "pt-BR"
+/// The guide exists in every language of the app; the English one has no code in its name.
+fn guide() -> String {
+    match language().code {
+        "en-US" => "docs/GUIDE.md".into(),
+        code => format!("docs/GUIDE.{code}.md"),
+    }
 }
+
+/// The category the first start leads to for turning a TV on.
+pub const TV: &str = "Tv";
 
 fn advanced(model: &Model) -> Vec<Section> {
     let desktop = model.session.phase == Phase::Desktop;
