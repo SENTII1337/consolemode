@@ -472,7 +472,7 @@ pub use adb::hdmi_key;
 /// Accepts AA:BB:CC:DD:EE:FF, AA-BB-CC-DD-EE-FF, AABB.CCDD.EEFF or AABBCCDDEEFF.
 pub fn parse_mac(text: &str) -> Option<[u8; 6]> {
     let hex: String = text.trim().chars().filter(|c| !matches!(c, ':' | '-' | '.')).collect();
-    if hex.len() != 12 || !hex.is_ascii() {
+    if hex.len() != 12 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
     let mut mac = [0u8; 6];

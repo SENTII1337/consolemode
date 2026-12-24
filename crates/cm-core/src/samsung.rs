@@ -3,10 +3,12 @@
 //! `cm_platform::tv`.
 
 use std::collections::BTreeMap;
+use std::fmt;
 use std::net::Ipv4Addr;
 
+use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
 use crate::display::{Screen, same};
@@ -169,7 +171,7 @@ fn text(value: Option<&Value>) -> String {
 }
 
 /// Empty when the TV has no id; None when what it says can't be trusted.
-fn device_id(device: &serde_json::Map<String, Value>) -> Option<String> {
+fn device_id(device: &Map<String, Value>) -> Option<String> {
     for key in ["id", "duid", "DUID"] {
         match device.get(key) {
             None | Some(Value::Null) => continue,
@@ -303,13 +305,63 @@ pub fn request_body(id: u32, method: &str, token: Option<&str>, parameter: Optio
     body.to_string()
 }
 
+/// JSON in which no field repeats. serde_json on its own silently keeps the last of two.
+struct Once(Value);
+
+impl<'de> Deserialize<'de> for Once {
+    fn deserialize<D: Deserializer<'de>>(from: D) -> Result<Self, D::Error> {
+        struct Reader;
+        impl<'de> Visitor<'de> for Reader {
+            type Value = Value;
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("JSON without repeated fields")
+            }
+            fn visit_unit<E>(self) -> Result<Value, E> {
+                Ok(Value::Null)
+            }
+            fn visit_bool<E>(self, v: bool) -> Result<Value, E> {
+                Ok(v.into())
+            }
+            fn visit_i64<E>(self, v: i64) -> Result<Value, E> {
+                Ok(v.into())
+            }
+            fn visit_u64<E>(self, v: u64) -> Result<Value, E> {
+                Ok(v.into())
+            }
+            fn visit_f64<E>(self, v: f64) -> Result<Value, E> {
+                Ok(v.into())
+            }
+            fn visit_str<E>(self, v: &str) -> Result<Value, E> {
+                Ok(v.into())
+            }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<Value, A::Error> {
+                let mut list = Vec::new();
+                while let Some(Once(v)) = items.next_element()? {
+                    list.push(v);
+                }
+                Ok(Value::Array(list))
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut fields: A) -> Result<Value, A::Error> {
+                let mut map = Map::new();
+                while let Some((name, Once(v))) = fields.next_entry::<String, Once>()? {
+                    if map.insert(name, v).is_some() {
+                        return Err(de::Error::custom("repeated field"));
+                    }
+                }
+                Ok(Value::Object(map))
+            }
+        }
+        from.deserialize_any(Reader).map(Once)
+    }
+}
+
 /// Reads one answer strictly: a reply to another request, or one that repeats a field, is no answer.
 pub fn parse_reply(status: u32, body: &str, id: u32, method: &str) -> Result<Value, CallError> {
     let failure = || CallError::new(TvError::Other(format!("TV Samsung: resposta inválida ({method}, HTTP {status})")));
     if status == 401 || status == 403 {
         return Err(CallError { rejected: true, ..CallError::new(TvError::SamsungPairRequired) });
     }
-    let root: Value = serde_json::from_str(body).map_err(|_| failure())?;
+    let Once(root) = serde_json::from_str(body).map_err(|_| failure())?;
     let fields = root.as_object().ok_or_else(failure)?;
     let same_id = match fields.get("id") {
         None => true,
