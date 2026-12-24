@@ -489,7 +489,11 @@ impl ConfigStore {
                     sibling(&self.path, ".bak")
                 };
                 storage::write(&copy, last.as_bytes(), false).map_err(io_error)?;
-                storage::write(&self.path, json.as_bytes(), false).map_err(io_error)?;
+                if storage::write(&self.path, json.as_bytes(), false).is_err() {
+                    // not every file system can replace a file that is still open
+                    drop(current);
+                    storage::write(&self.path, json.as_bytes(), false).map_err(io_error)?;
+                }
             }
         }
         self.invalid = false;
