@@ -56,8 +56,8 @@ pub struct Panel {
     over: Vec<(usize, Over, ScrollHandle)>,
     scrolls: [ScrollHandle; 3],
     count: usize,
-    /// The size of the screen the panel lies on, in real pixels. Letters are as large as in the main window.
-    screen: (u32, u32),
+    /// The screen the panel lies on, in real pixels. Letters are as large as in the main window.
+    pub screen: Rect,
     /// The guided tour, and the stop it is at.
     tour: Option<(Vec<Stop>, usize)>,
     thumbnails: Rc<RefCell<Option<Thumbnails>>>,
@@ -94,7 +94,7 @@ impl Panel {
             over: Vec::new(),
             scrolls: Default::default(),
             count: 0,
-            screen: (screen.width, screen.height),
+            screen,
             tour: None,
             thumbnails: Rc::new(RefCell::new(thumbnails)),
             _watch: watch,
@@ -585,7 +585,7 @@ impl Host for Panel {
     /// The panel covers only a part of the screen, but its letters are as large as on all of it.
     fn measured_from(&self, window: &Window) -> (f32, f32) {
         let scale = window.scale_factor();
-        (self.screen.0 as f32 / scale, self.screen.1 as f32 / scale)
+        (self.screen.width as f32 / scale, self.screen.height as f32 / scale)
     }
 }
 

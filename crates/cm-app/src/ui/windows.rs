@@ -54,8 +54,11 @@ impl<V: Host> Opened<V> {
         self.update(cx, |_, window, _| window.remove_window());
     }
 
-    fn is_active(&self, cx: &mut App) -> bool {
-        self.update(cx, |_, window, _| window.is_window_active()).unwrap_or(false)
+    /// Puts it on an area of the desktop. GPUI misses the new size when it comes in the middle of an update,
+    /// as here, and would go on drawing for the old one.
+    fn put(&self, area: Rect, cx: &mut App) {
+        windows_list::set_bounds(self.number, area);
+        self.update(cx, |_, window, cx| window.bounds_changed(cx));
     }
 
     fn press(&self, action: Action, cx: &mut App) {
@@ -408,6 +411,10 @@ impl Windows {
         if self.asked != question.map(|question| question.id) {
             self.confirm.close(cx);
             self.asked = question.map(|question| question.id);
+            if question.is_none() && let Some(panel) = self.panel.get() {
+                // The question came from there.
+                windows_list::activate(panel.number);
+            }
             if let Some(question) = question {
                 let model = self.model.clone();
                 self.open(popup(), |windows| &mut windows.confirm, move |_, cx| Confirm::new(model, question, cx), move |windows, opened, cx| {
@@ -431,6 +438,7 @@ impl Windows {
                 self.close_main(cx);
             }
         }
+        self.follow_screen(cx);
         if wants_window {
             self.model.update(cx, |model, _| model.wants_window = false);
             self.show(cx);
@@ -535,7 +543,7 @@ impl Windows {
             }).detach();
         });
         if let Place::Screen(area) = self.place {
-            windows_list::set_bounds(opened.number, area);
+            opened.put(area, cx);
             opened.update(cx, |_, window, _| window.toggle_fullscreen());
         }
         let minimize = std::mem::take(&mut self.minimize);
@@ -629,27 +637,55 @@ impl Windows {
         });
     }
 
-    fn open_panel(&mut self, cx: &mut Context<Self>) {
-        let model = self.model.read(cx);
+    /// The screen the panel belongs on: the game screen, and without a session the main one.
+    fn panel_screen(model: &Model) -> Option<Rect> {
         let primary = || model.displays.iter().filter_map(|display| display.screen.layout.as_ref().map(|layout| (display.screen.primary, layout)))
             .max_by_key(|(primary, _)| *primary)
             .and_then(|(_, layout)| layout.position.map(|(x, y)| Rect { x, y, width: layout.width, height: layout.height }));
-        let area = model.session.screen.as_ref().map(|screen| screen.area).or_else(primary);
-        let Some(screen) = area.filter(|area| area.width > 0 && area.height > 0) else {
+        model.session.screen.as_ref().map(|screen| screen.area).or_else(primary).filter(|area| area.width > 0 && area.height > 0)
+    }
+
+    fn open_panel(&mut self, cx: &mut Context<Self>) {
+        let Some(screen) = Self::panel_screen(self.model.read(cx)) else {
             log!("Painel: tela desconhecida, não aberto");
             return self.model.update(cx, |model, _| model.panel = false);
         };
-        let text = model.config.appearance.text_scale;
         let model = self.model.clone();
         self.open(popup(), |windows| &mut windows.panel, move |window, cx| Panel::new(model, screen, window, cx), move |windows, opened, cx| {
             lay_over(opened, screen, cx);
-            // Only on its screen is the scale known, which the width depends on.
-            let scale = opened.update(cx, |_, window, _| window.scale_factor()).unwrap_or(1.);
-            windows_list::set_bounds(opened.number, Panel::place(screen, text, scale));
+            windows.place_panel(opened, screen, cx);
             windows_list::show(opened.number, true);
             windows_list::activate(opened.number);
             windows.watch_front(cx);
         }, cx);
+    }
+
+    /// Only on its screen is the scale known, which the width of the panel depends on.
+    fn place_panel(&self, panel: &Opened<Panel>, screen: Rect, cx: &mut App) {
+        let text = self.model.read(cx).config.appearance.text_scale;
+        let scale = panel.update(cx, |view, window, cx| {
+            view.update(cx, |panel, _| panel.screen = screen);
+            window.scale_factor()
+        });
+        panel.put(Panel::place(screen, text, scale.unwrap_or(1.)), cx);
+    }
+
+    /// The game screen got another resolution while one of our windows lies on it.
+    fn follow_screen(&mut self, cx: &mut Context<Self>) {
+        let model = self.model.read(cx);
+        let (game, panel) = (model.session.screen.as_ref().map(|screen| screen.area), Self::panel_screen(model));
+        if let (Place::Screen(before), Some(now)) = (self.place, game)
+            && before != now && now.width > 0
+            && let Some(main) = self.main.get()
+        {
+            main.put(now, cx);
+            self.place = Place::Screen(now);
+        }
+        if let (Some(opened), Some(now)) = (self.panel.get(), panel)
+            && opened.view.read(cx).screen != now
+        {
+            self.place_panel(opened, now, cx);
+        }
     }
 
     /// Short news gets a window of its own only when nothing else of ours is there to show it.
@@ -673,11 +709,11 @@ impl Windows {
         };
         let model = self.model.clone();
         let options = WindowOptions { window_background: WindowBackgroundAppearance::Transparent, ..popup() };
-        self.open(options, |windows| &mut windows.notice, move |_, cx| Notice::new(model, screen, cx), move |_, opened, _| {
+        self.open(options, |windows| &mut windows.notice, move |_, cx| Notice::new(model, screen, cx), move |_, opened, cx| {
             let area = Notice::place(screen);
             windows_list::remove_frame(opened.number);
-            windows_list::set_bounds(opened.number, area);
-            windows_list::set_bounds(opened.number, area);
+            opened.put(area, cx);
+            opened.put(area, cx);
             windows_list::show_as_notice(opened.number);
         }, cx);
     }
@@ -688,14 +724,25 @@ impl Windows {
     fn watch_front(&self, cx: &mut Context<Self>) {
         let me = cx.weak_entity();
         cx.defer(move |cx| {
-            let _ = me.update(cx, |windows, cx| windows.look_at_front(cx));
+            let _ = me.update(cx, |windows, cx| windows.look_at_front(false, cx));
         });
     }
 
-    fn look_at_front(&mut self, cx: &mut Context<Self>) {
-        let panel = self.panel.get().is_some_and(|panel| panel.is_active(cx));
-        let confirm = self.confirm.get().is_some_and(|confirm| confirm.is_active(cx));
-        let main = self.main.get().is_some_and(|main| main.is_active(cx));
+    /// Windows is asked, not GPUI: that one learns of a change window by window, so between two of ours it
+    /// would seem that the user had left both.
+    fn look_at_front(&mut self, again: bool, cx: &mut Context<Self>) {
+        let front = windows_list::foreground();
+        if front == 0 && !again {
+            // The keyboard is on its way from one window to another.
+            return cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(Duration::from_millis(150)).await;
+                let _ = this.update(cx, |windows, cx| windows.look_at_front(true, cx));
+            }).detach();
+        }
+        let has = |number: Option<isize>| front != 0 && number == Some(front);
+        let panel = has(self.panel.get().map(|panel| panel.number));
+        let confirm = has(self.confirm.get().map(|confirm| confirm.number));
+        let main = has(self.main.get().map(|main| main.number));
         let left = self.panel_was_active && !panel && !confirm && self.panel.get().is_some();
         self.panel_was_active = panel || (self.panel_was_active && confirm);
         self.model.update(cx, |model, cx| {
@@ -729,7 +776,7 @@ impl Windows {
                 cx.observe_window_activation(window, move |_, _, cx| {
                     let me = me.clone();
                     cx.defer(move |cx| {
-                        let _ = me.update(cx, |windows, cx| windows.look_at_front(cx));
+                        let _ = me.update(cx, |windows, cx| windows.look_at_front(false, cx));
                     });
                 })
                 .detach();
@@ -802,8 +849,8 @@ fn popup() -> WindowOptions {
 fn lay_over<V: Host>(opened: &Opened<V>, area: Rect, cx: &mut Context<Windows>) {
     windows_list::remove_frame(opened.number);
     // The first move can bring the window to a screen with another scale, and Windows then resizes it.
-    windows_list::set_bounds(opened.number, area);
-    windows_list::set_bounds(opened.number, area);
+    opened.put(area, cx);
+    opened.put(area, cx);
     windows_list::set_topmost(opened.number, true);
     opened.update(cx, |view, window, cx| {
         let view = view.clone();
