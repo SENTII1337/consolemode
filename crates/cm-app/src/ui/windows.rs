@@ -746,6 +746,8 @@ impl Windows {
                 // Placing it may have closed it again.
                 if matches!(slot(windows), Held::Opening(waiting) if *waiting == request) {
                     *slot(windows) = Held::Open(opened);
+                } else {
+                    opened.close(cx);
                 }
             });
         })

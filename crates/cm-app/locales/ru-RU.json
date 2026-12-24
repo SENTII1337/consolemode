@@ -300,6 +300,7 @@
   "NextTime": "Начнёт действовать при следующем входе в режим консоли.",
   "NoController": "Нет геймпада",
   "NoControllerAbout": "Подключите геймпад Xbox или PlayStation по кабелю или Bluetooth.",
+  "NoControllerHow": "Кабель или Bluetooth",
   "NoGameNow": "Игра не запущена",
   "NoGames": "Игры Steam не найдены.",
   "NoLaunchers": "Лаунчеры не найдены. Добавьте программу или ярлык.",

@@ -1775,3 +1775,22 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Segurar PS/Guide por menos de 5 segundos: não abrir a sobreposição do Console Mode. Segurar 5 segundos: abrir uma vez; continuar segurando e soltar sem novas ações. Repetir fora da sessão e dentro dela.
 - [ ] Desconectar durante o gesto, reconectar com PS mantido, bloquear/desbloquear Windows e abrir a captura de atalho. Só um novo gesto após soltar pode funcionar. Repetir com dois controles e espelho XInput.
 - [ ] Desligar o modo de gestos, conferir os atalhos antigos e reiniciar a compilação com perfil de teste. A preferência deve persistir. Repetir Sony USB/Bluetooth e Xbox quando disponíveis.
+
+### Versão em Rust (`crates/`)
+
+Nada abaixo foi observado em um PC de verdade ainda. Fazer primeiro com uma cópia da pasta de dados e o atalho de emergência (Ctrl + Alt + Shift + R) à mão.
+
+- [ ] Compilar com `cargo build --release -p cm-app` e abrir com o Console Mode 1.7 fechado. A janela aparece, o ícone fica na bandeja e uma segunda abertura traz a mesma janela.
+- [ ] Primeira configuração: escolher tela, som e iniciador só com o controle, voltar um passo, pular e repetir em Sistema → Geral.
+- [ ] Entrar e sair do modo console três vezes seguidas, com cada forma de desligar as outras telas. Telas, som, ícones, ponteiro, HDR e VRR voltam ao que eram.
+- [ ] Não responder à pergunta "Você vê esta tela?": a mesa volta sozinha.
+- [ ] Encerrar o processo durante uma sessão e abrir de novo: aparece a restauração, e ela funciona. Repetir com a restauração automática desligada.
+- [ ] Painel lateral sobre um jogo sem borda em 1080p e 4K, com escalas do Windows diferentes: três abas com LB / RB, troca e fechamento de janelas, volta ao jogo com o foco certo.
+- [ ] Trocar resolução, taxa e HDR pelo painel, uma vez confirmando e outra sem responder.
+- [ ] Bloquear o Windows, trocar de conta e suspender o PC antes, durante e depois de entrar no modo console.
+- [ ] Desligar a TV durante a sessão: aparece o aviso e a volta à mesa funciona.
+- [ ] Controles Xbox e PlayStation por cabo e Bluetooth: símbolos, gestos do botão PS / Guide, mouse pelo controle, gravação de atalho e teste do controle.
+- [ ] Teclado na tela com letras acentuadas em português, polonês e russo.
+- [ ] Narrador nas três abas, em uma lista, em uma pergunta e no painel.
+- [ ] Texto em 150%, alto contraste, temas claro e preto, e animações reduzidas.
+- [ ] Mover a janela entre telas com escalas diferentes, minimizar para a bandeja e trazer de volta.

@@ -371,7 +371,7 @@ impl Ui {
                 theme.accent.blend(theme.background.opacity(0.22)),
                 theme.on_accent,
             ),
-            Look::Plain => (theme.surface, theme.elevated.blend(ink(0.05)), theme.pressed, theme.text),
+            Look::Plain => (theme.surface.blend(ink(0.07)), theme.surface.blend(ink(0.12)), theme.pressed, theme.text),
             Look::Quiet => (transparent_black(), ink(0.07), ink(0.12), theme.text),
             Look::Danger => (theme.error, theme.error.blend(ink(0.16)), theme.error.blend(theme.background.opacity(0.22)), theme.on_accent),
         };
@@ -565,14 +565,15 @@ impl Ui {
             .flex()
             .items_center()
             .gap_3()
-            .h(rems(3.))
+            .min_h(rems(3.))
+            .py_1()
             .px_4()
             .rounded(radius::control())
             .when(selected, |body| body.bg(theme.surface))
             .when(held, |body| body.bg(theme.pressed))
             .text_color(color)
             .child(icon.sized(1.375).text_color(if selected { theme.accent } else { theme.muted }))
-            .child(div().min_w_0().truncate().body().when(selected, |text| text.strong()).child(label));
+            .child(div().min_w_0().line_clamp(2).body().when(selected, |text| text.strong()).child(label));
         self.control(spot.role(Role::Tab), body, cx).aria_selected(selected).hover(move |style| style.bg(hover))
     }
 

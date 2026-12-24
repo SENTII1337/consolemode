@@ -58,7 +58,10 @@ pub fn run(arguments: &[String]) -> ExitCode {
         config.set_focus_monitor(&displays()[1].screen.stable_id());
         config.hide_monitors = vec![displays()[0].screen.stable_id()];
     }
-    let store = ConfigStore::new(std::env::temp_dir().join("ConsoleMode-preview.json"));
+    // A file of its own for each preview: one left from another would look like someone else's change.
+    let file = std::env::temp_dir().join(format!("ConsoleMode-preview-{}.json", std::process::id()));
+    let _ = std::fs::remove_file(&file);
+    let store = ConfigStore::new(file);
     gpui_platform::application().with_quit_mode(QuitMode::LastWindowClosed).run(move |cx: &mut App| {
         cm_ui::theme::load_fonts(cx);
         let model = cx.new(|_| Model::new(Parts {
@@ -147,7 +150,7 @@ trait Pipe {
 /// Forgets which page a window shows, so both kinds go the same way.
 impl<V: 'static, E: std::fmt::Display + 'static> Pipe for gpui::Task<Result<gpui::WindowHandle<V>, E>> {
     fn pipe(self, cx: &mut App) -> gpui::Task<Result<gpui::AnyWindowHandle, String>> {
-        cx.spawn(async move |_| self.await.map(Into::into).map_err(|problem| problem.to_string()))
+        cx.spawn(async move |_| self.await.map(Into::into).map_err(|problem| format!("{problem:#}")))
     }
 }
 

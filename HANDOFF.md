@@ -1,5 +1,14 @@
 # Console Mode — przekazanie prac
 
+## Nowa wersja w Rust: ekrany, teksty i pierwsza kompilacja — 24.12.2026
+
+- **Zmiany.** Autor: Claude Code, na zlecenie użytkownika. Gałąź `claude/project-thread-lbsavn`, wyprowadzona z `przeniesienie-rust` (`7215999`), [PR #6](https://github.com/SENTII1337/consolemode/pull/6) do `main`. Kod jest w `crates/` (`cm-app`, `cm-ui`, `cm-core`, `cm-platform`), wersja 2.0.0-alpha.1. Doszły arkusze (listy, pytania, klawiatura ekranowa, wyszukiwanie, nagrywanie skrótu, test pada), Sesja i System, panel w grze, okna pytań i dymków, pierwsze uruchomienie, animacje startowe, start programu i obsługa okien. Teksty są w 7 językach w `crates/cm-app/locales`, a kompilacja przerywa się, gdy w którymś brakuje klucza lub znacznika.
+- **CI.** Nowe zadanie „Build the Rust version” kompiluje program na Windows. Dotychczasowych kontroli nie zmieniono.
+- **Wyniki.** Kompilacja dla Windows (cel `x86_64-pc-windows-gnu`, z Linuksa) przechodzi. Program w trybie podglądu, z udawanym komputerem, uruchomiono pod Wine i obejrzano zrzuty wszystkich kart, kategorii i zakładek panelu, na zmianę w 7 językach, w motywie jasnym i czarnym, w wysokim kontraście i z tekstem 150%. Poprawiono przyciski w komunikatach (nie było ich widać), zawijanie długich nazw kategorii, ciasny układ Startu przy 1280 × 720 i brak paska przewijania na Starcie. Wynik na Windows podaje PR #6.
+- **Ograniczenia.** Testów automatycznych nie uruchamiano ani nie zmieniano, bo zabrania tego opis zadania. Nic nie sprawdzono na prawdziwym Windows: sesji, przełączania ekranów, dźwięku, pada, TV, HDR, RTSS, przełączania kont, czytnika ekranu ani przywracania pulpitu. Podgląd pod Wine używał zastępczego kroju zamiast Segoe UI. Wersji Release i instalatora nie budowano. Dzienniki zmian i README opisują nadal wersję C#, bo żadna paczka nie zawiera jeszcze wersji Rust.
+- **Narzędzia.** Potrzebny jest nowszy Rust niż 1.97 (`rustup update stable`), CMake i narzędzia C++ z Visual Studio. Podgląd: `cargo run -p cm-app --features preview -- --preview pl-PL home 1280x720 obraz.png`.
+- **Następny krok.** Kompilacja na PC (`cargo build --release -p cm-app`) i próba według `docs/TESTING.md`, sekcja „Versão em Rust”. Do tego czasu nie scalać PR #6.
+
 ## Poprawki po próbie i instalator 1.7.6-beta.2 — 23.12.2026
 
 - **Zmiany.** Autor: Claude Code, na zlecenie użytkownika. Gałąź `docs/claude-project-context` na `4d64486`, lokalnie, bez commita. Naprawiono trzy błędy z próby poniżej. (1) Lewy przycisk przewodnika w menu ma szerokość `Auto`, główny resztę (ucięty był też tekst rosyjski). (2) Wartości w Sesji zawijają się do dwóch linii. (3) Nowy `Controls/RowName.cs`, włączony w stylu `ConsoleRow`, nazywa wiersze dla czytnika ekranu według pierwszego tekstu. Własne `AutomationProperties.Name` ma pierwszeństwo.

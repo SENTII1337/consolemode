@@ -52,14 +52,17 @@ impl Root {
     pub(super) fn home(&self, draw: &Draw<Self>) -> AnyElement {
         let clear = draw.ui.theme.background.opacity(0.);
         let content = || {
-            div().min_h_full().px(rems(margin(draw.window))).pt(rems(1.5)).flex().flex_col()
+            div().min_h_full().px(rems(margin(draw.window))).pt(rems(0.5)).flex().flex_col()
                 .child(div().flex_1().min_h(rems(0.5)))
                 .child(self.hero(draw))
                 .children(self.tiles(draw))
-                .child(div().flex_none().mt(rems(2.25)).ml(rems(-0.5)).child(self.route(draw)))
+                .child(div().flex_none().mt(rems(1.75)).ml(rems(-0.5)).child(self.route(draw)))
                 .into_any_element()
         };
-        draw.ui.scroll("home", &self.scroll("home"), clear, content).into_any_element()
+        // Room for the scroll bar, which lies just outside what scrolls.
+        div().flex_1().min_h_0().pr(rems(0.625)).flex().flex_col()
+            .child(draw.ui.scroll("home", &self.scroll("home"), clear, content))
+            .into_any_element()
     }
 
     /// The launcher the page talks about: the last tile that had the focus, else the one set to open.

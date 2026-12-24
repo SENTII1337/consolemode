@@ -114,7 +114,7 @@ fn sound(model: &Model) -> Station {
 fn controller(model: &Model) -> Station {
     let label = t("RouteController");
     let Some(pad) = model.pads.first() else {
-        return Station { icon: Icon::PAD, label, value: t("NoController"), detail: t("NoControllerAbout"), tone: Tone::Neutral };
+        return Station { icon: Icon::PAD, label, value: t("NoController"), detail: t("NoControllerHow"), tone: Tone::Neutral };
     };
     let more = model.pads.len() - 1;
     let value = if more > 0 { tf("AndMore", &[&pad.name, &more]) } else { pad.name.clone().into() };
