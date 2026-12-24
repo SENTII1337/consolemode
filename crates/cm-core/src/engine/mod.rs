@@ -218,7 +218,9 @@ impl Handle {
     /// A small change during a session, done in turn.
     pub fn send(&self, command: Command) {
         if let Err(TrySendError::Full(c)) = self.commands.try_send(command) {
-            log!("Sessão: fila cheia, pedido ignorado: {c:?}");
+            // its name only: a whole configuration has no place in the log
+            let request = format!("{c:?}");
+            log!("Sessão: fila cheia, pedido ignorado: {}", request.split(['(', ' ']).next().unwrap_or_default());
         }
     }
 

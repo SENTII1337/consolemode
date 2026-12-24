@@ -632,7 +632,7 @@ impl Model {
                 system.windows = cm_platform::system::windows_version();
             }
             report.log = Some(pc.log_lines(diagnostics::LOG_LINES));
-            diagnostics::redact(&diagnostics::format(&report))
+            diagnostics::format(&report)
         });
         cx.spawn(async move |this, cx| {
             let Ok(report) = make.await else { return };

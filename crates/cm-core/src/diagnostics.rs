@@ -4,6 +4,8 @@
 //! Nothing here sends anything anywhere: the report goes to the clipboard and to a file, and the issue
 //! page opens in the browser for the user to review and submit.
 
+use std::{borrow::Cow, sync::LazyLock};
+
 use regex::Regex;
 
 pub const UNAVAILABLE: &str = "unavailable";
@@ -163,8 +165,13 @@ pub fn format(data: &Report) -> String {
         lines
     });
     section(&mut out, "Programs", apps);
-    section(&mut out, &format!("Log (last {LOG_LINES} lines)"), data.log.as_ref().map(|l| l[l.len().saturating_sub(LOG_LINES)..].to_vec()));
-    redact(&format!("{}\n", out.trim_end()))
+    // on its own: when it starts in the middle of a key, all before the key's end goes, and that must not be
+    // the rest of the report
+    let log = data.log.as_ref().map(|lines| redact(&lines[lines.len().saturating_sub(LOG_LINES)..].join("\n")).into_owned());
+    section(&mut out, &format!("Log (last {LOG_LINES} lines)"), log.map(|text| text.lines().map(String::from).collect()));
+    out.truncate(out.trim_end().len());
+    out.push('\n');
+    redact(&out).into_owned()
 }
 
 fn section(out: &mut String, title: &str, lines: Option<Vec<String>>) {
@@ -184,24 +191,69 @@ fn section(out: &mut String, title: &str, lines: Option<Vec<String>>) {
     }
 }
 
-/// Hides the Windows user name in profile paths and anything that looks like a key or token.
-pub fn redact(text: &str) -> String {
-    use std::sync::LazyLock;
-    fn pattern(text: &str) -> Regex {
-        Regex::new(text).expect("valid pattern")
+/// What has to be hidden, and the words without which it can't be there: most lines have none of them, and
+/// then no pattern is even built.
+struct Secret {
+    signs: &'static [&'static str],
+    pattern: LazyLock<Regex>,
+    replacement: &'static str,
+}
+
+macro_rules! secret {
+    ([$($sign:literal),+], $pattern:literal, $replacement:literal) => {
+        Secret { signs: &[$($sign),+], pattern: LazyLock::new(|| Regex::new($pattern).expect("valid pattern")), replacement: $replacement }
+    };
+}
+
+/// In this order: a later one may rely on what an earlier one left.
+static SECRETS: [Secret; 10] = [
+    secret!(["-----begin "], r"(?is)-----BEGIN [A-Z0-9 -]+-----.*?(?:-----END [A-Z0-9 -]+-----|\z)", "[redacted key]"),
+    // the end of a log may start in the middle of a key
+    secret!(["-----end "], r"(?is)\A.*?-----END [A-Z0-9 -]+-----", "[redacted key]"),
+    // Console Mode 1.x wrote these, and the log goes on after an update
+    secret!(["startup: exe="], r"(?i)(Startup: exe=[^\r\n]*?, args=)[^\r\n]*", "${1}[redacted]"),
+    secret!(["janelas: "], r#"(?i)(Janelas: (?:trocar para|fechar) )"[^\r\n]*"#, "${1}[redacted]"),
+    secret!(
+        ["aplicativo personalizado", "atalho criado:", "ícone de"],
+        r"(?i)((?:Aplicativo personalizado: (?:adicionado|removido)|Start: aplicativo personalizado|Atalho criado:|Início: ícone de) )[^\r\n]+",
+        "${1}[redacted]"
+    ),
+    secret!(["dpapi:"], r"(?i)dpapi:[A-Za-z0-9+/=]+", "dpapi:[redacted]"),
+    secret!(["authorization"], r"(?i)(\bauthorization[ \t]*:[ \t]*)[^\r\n]+", "${1}[redacted]"),
+    // the value in double quotes, in single ones or without; an unfinished quote ends with the line
+    secret!(
+        ["token", "passw", "secret", "key", "\u{212a}"],
+        r#"(?ix)
+        (\b(?:(?:(?:access|refresh|auth|pairing|samsung|session|id)[_-]?)?token|password|passwd
+            |(?:client[_-]?)?secret|(?:api|private|pairing|auth|client)[_-]?key)["']?[\ \t]*[:=][\ \t]*)
+        (?: (")(?:\\[^\r\n]|[^"\\\r\n])*"? | (')(?:\\[^\r\n]|[^'\\\r\n])*'? | (?:(?:bearer|basic)[\ \t]+)?[^\s"',;&]+ )"#,
+        "${1}${2}${3}[redacted]${2}${3}"
+    ),
+    secret!(["users", "documents and settings"], r#"(?i)\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n"]+"#, "${1}…"),
+    secret!(
+        ["…"],
+        r#"(?i)(\b[a-z]:[\\/]+(?:users|documents and settings)[\\/]+…[\\/]+(?:desktop|documents|downloads|pictures|music|videos|saved games|onedrive))(?: - [^\\/\r\n"]+)?([\\/]+)[^\r\n"]+"#,
+        "${1}${2}[redacted]"
+    ),
+];
+
+/// Hides the Windows user name in profile paths, personal files, and anything that looks like a key or a
+/// token.
+pub fn redact(text: &str) -> Cow<'_, str> {
+    let mut text = Cow::Borrowed(text);
+    for secret in &SECRETS {
+        if secret.signs.iter().any(|sign| has(&text, sign))
+            && let Cow::Owned(hidden) = secret.pattern.replace_all(&text, secret.replacement)
+        {
+            text = Cow::Owned(hidden);
+        }
     }
-    static PEM: LazyLock<Regex> = LazyLock::new(|| pattern(r"(?s)-----BEGIN [A-Z ]+-----.*?(?:-----END [A-Z ]+-----|$)"));
-    static DPAPI: LazyLock<Regex> = LazyLock::new(|| pattern(r"dpapi:[A-Za-z0-9+/=]+"));
-    static NAMED: LazyLock<Regex> = LazyLock::new(|| {
-        pattern(
-            r#"(?i)\b(token|accesstoken|password|passwd|secret|api[_-]?key|private[_-]?key|pairing[_-]?key|auth[_-]?key|authorization)("?\s*[:=]\s*"?)(?:bearer\s+)?[^\s",;]+"#,
-        )
-    });
-    static USER: LazyLock<Regex> = LazyLock::new(|| pattern(r#"(?i)\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n"']+"#));
-    let text = PEM.replace_all(text, "[redacted key]");
-    let text = DPAPI.replace_all(&text, "dpapi:[redacted]");
-    let text = NAMED.replace_all(&text, "${1}${2}[redacted]");
-    USER.replace_all(&text, "${1}…").into_owned()
+    text
+}
+
+/// Whether `sign`, given in lower case, is somewhere in the text, in any case of its ASCII letters.
+fn has(text: &str, sign: &str) -> bool {
+    text.as_bytes().windows(sign.len()).any(|part| part.eq_ignore_ascii_case(sign.as_bytes()))
 }
 
 // ───────────── the issue page ─────────────

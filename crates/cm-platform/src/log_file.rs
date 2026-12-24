@@ -32,7 +32,7 @@ pub fn timestamp() -> String {
 
 fn append(message: &str) {
     // hidden before it is cut: half of a quoted key would no longer look like one
-    let mut line = diagnostics::redact(&format!("{}  {message}", timestamp()));
+    let mut line = diagnostics::redact(&format!("{}  {message}", timestamp())).into_owned();
     if line.len() > MAX_LINE {
         line.truncate(line.floor_char_boundary(MAX_LINE - 3));
         line.push('…');
