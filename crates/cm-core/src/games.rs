@@ -1,6 +1,8 @@
 //! The game that is running: what identifies it, the settings the user keeps for it, how long it was
 //! played, and the window to go back to when the menu closes.
 
+use std::sync::{Mutex, PoisonError};
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
@@ -203,6 +205,7 @@ impl Baseline {
 
 // ── play history (off by default, on this PC only) ─────────────────────────────────────────────
 
+pub const HISTORY_FILE: &str = "library-history.json";
 pub const HISTORY_LIMIT: usize = 100;
 const HISTORY_BYTES: u64 = 512 * 1024;
 
@@ -242,6 +245,10 @@ pub fn safe_title(title: &str) -> Option<String> {
     crate::steam::display_name(title).filter(|n| n.chars().count() <= 180 && !n.contains('\\') && !n.contains(":/") && !n.starts_with('/'))
 }
 
+/// Held while the file is read and written back: the session adds a record while someone may be deleting
+/// another one on the history page.
+static CHANGING: Mutex<()> = Mutex::new(());
+
 /// Reads the history. A damaged file is an error, never an empty history that the next game overwrites.
 pub fn read_history(path: &std::path::Path) -> Result<Vec<PlayRecord>, String> {
     let text = match storage::read_text(path, HISTORY_BYTES) {
@@ -255,7 +262,27 @@ pub fn read_history(path: &std::path::Path) -> Result<Vec<PlayRecord>, String> {
     Ok(records)
 }
 
-pub fn write_history(path: &std::path::Path, records: &[PlayRecord]) -> Result<(), String> {
+/// Puts a record at the top. The oldest one goes when there are too many.
+pub fn add_to_history(path: &std::path::Path, record: PlayRecord) -> Result<(), String> {
+    let _changing = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut records = read_history(path)?;
+    records.insert(0, record);
+    records.truncate(HISTORY_LIMIT);
+    write_history(path, &records)
+}
+
+/// Deletes one record, or all of them. Deleting all is also the way out of a damaged file.
+pub fn forget_history(path: &std::path::Path, record: Option<&PlayRecord>) -> Result<(), String> {
+    let _changing = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut left = Vec::new();
+    if let Some(record) = record {
+        left = read_history(path)?;
+        left.retain(|other| (&other.key, other.started_utc) != (&record.key, record.started_utc));
+    }
+    write_history(path, &left)
+}
+
+fn write_history(path: &std::path::Path, records: &[PlayRecord]) -> Result<(), String> {
     if records.is_empty() {
         return storage::remove(path).map_err(|e| e.to_string());
     }

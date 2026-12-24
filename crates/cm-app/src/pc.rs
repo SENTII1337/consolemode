@@ -17,7 +17,7 @@ use cm_core::{
     controller_wake::WakeDevice,
     display::{Mode, Screen},
     game_screen::{Displays, Hdr},
-    games::{self, PlayRecord},
+    games::{self, HISTORY_FILE, PlayRecord},
     helper_apps::App,
     launcher::LauncherId,
     log, mode_cache,
@@ -235,11 +235,12 @@ impl Pc {
     }
 
     pub fn history(&self) -> Result<Vec<PlayRecord>, String> {
-        on_pc!(self, real => games::read_history(&real.folders.file("library-history.json")), Ok(crate::preview::history()))
+        on_pc!(self, real => games::read_history(&real.folders.file(HISTORY_FILE)), Ok(crate::preview::history()))
     }
 
-    pub fn write_history(&self, records: &[PlayRecord]) -> Result<(), String> {
-        on_pc!(self, real => games::write_history(&real.folders.file("library-history.json"), records), { let _ = records; Ok(()) })
+    /// Deletes one record, or all of them.
+    pub fn forget_history(&self, record: Option<&PlayRecord>) -> Result<(), String> {
+        on_pc!(self, real => games::forget_history(&real.folders.file(HISTORY_FILE), record), { let _ = record; Ok(()) })
     }
 
     pub fn save_report(&self, text: &str) -> Result<PathBuf, String> {

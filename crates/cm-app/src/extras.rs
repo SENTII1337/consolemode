@@ -365,15 +365,17 @@ impl Model {
         .detach();
     }
 
-    /// Deletes one record, or all of them.
-    pub fn forget_history(&mut self, record: Option<&PlayRecord>, cx: &mut Context<Self>) {
-        let Some(Ok(history)) = &mut self.extras.history else { return };
-        match record {
-            Some(record) => history.retain(|other| (&other.key, other.started_utc) != (&record.key, record.started_utc)),
-            None => history.clear(),
+    /// Deletes one record, or all of them. All of them can go even when the file is damaged.
+    pub fn forget_history(&mut self, record: Option<PlayRecord>, cx: &mut Context<Self>) {
+        match (&mut self.extras.history, &record) {
+            (Some(Ok(history)), Some(record)) => {
+                history.retain(|other| (&other.key, other.started_utc) != (&record.key, record.started_utc))
+            }
+            (history, None) => *history = Some(Ok(Vec::new())),
+            _ => return,
         }
-        let (pc, records) = (self.pc.clone(), history.clone());
-        let write = work("history", move || pc.write_history(&records));
+        let pc = self.pc.clone();
+        let write = work("history", move || pc.forget_history(record.as_ref()));
         cx.spawn(async move |this, cx| {
             if let Ok(Err(problem)) = write.await {
                 log!("Histórico: não gravado ({problem})");

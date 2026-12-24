@@ -1081,9 +1081,19 @@ fn profile_page(model: &Model, key: &GameKey, before: &GameProfile) -> Vec<Secti
 }
 
 fn history_page(model: &Model) -> Vec<Section> {
+    let clear = || {
+        Setting::action("ClearHistory", "", |root, _, cx| {
+            root.ask(
+                Ask::new("ClearHistory", |root, _, cx| root.model().clone().update(cx, |model, cx| model.forget_history(None, cx))),
+                cx,
+            );
+        })
+        .icon(Icon::DELETE)
+    };
     let records = match &model.extras.history {
         Some(Ok(records)) => records.as_slice(),
-        Some(Err(_)) => return vec![Section::new("").about(t("HistoryFailed"))],
+        // Until a damaged file is gone, no game can be added to it either.
+        Some(Err(_)) => return vec![Section::new("").about(t("HistoryFailed")).row(clear())],
         None => return vec![Section::new("").row(Setting::busy("Looking", ""))],
     };
     if records.is_empty() {
@@ -1105,7 +1115,7 @@ fn history_page(model: &Model) -> Vec<Section> {
                     let record = record.clone();
                     root.ask(
                         Ask::new("DeleteRecord", move |root, _, cx| {
-                            root.model().clone().update(cx, |model, cx| model.forget_history(Some(&record), cx));
+                            root.model().clone().update(cx, |model, cx| model.forget_history(Some(record.clone()), cx));
                         })
                         .on("DeleteRecord", &name),
                         cx,
@@ -1116,18 +1126,7 @@ fn history_page(model: &Model) -> Vec<Section> {
             .text(about.join(", "))
         })
         .collect::<Vec<_>>();
-    vec![
-        Section::new("").about(t("HistoryHelp")).rows(rows),
-        Section::new("").row(
-            Setting::action("ClearHistory", "", |root, _, cx| {
-                root.ask(
-                    Ask::new("ClearHistory", |root, _, cx| root.model().clone().update(cx, |model, cx| model.forget_history(None, cx))),
-                    cx,
-                );
-            })
-            .icon(Icon::DELETE),
-        ),
-    ]
+    vec![Section::new("").about(t("HistoryHelp")).rows(rows), Section::new("").row(clear())]
 }
 
 // ── controllers ────────────────────────────────────────────────────────────────────────────────

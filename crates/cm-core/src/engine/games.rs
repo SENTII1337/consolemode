@@ -8,13 +8,9 @@ use crate::desk::Desk;
 use crate::display::Mode;
 use crate::display_trial::Decision;
 use crate::game_screen::{apply_mode, unique};
-use crate::games::{
-    Applied, Baseline, GameKey, GameProfile, HISTORY_LIMIT, PlayRecord, find_profile, hold_for_restart, read_history, write_history,
-};
+use crate::games::{Applied, Baseline, GameKey, GameProfile, HISTORY_FILE, PlayRecord, add_to_history, find_profile, hold_for_restart};
 use crate::log;
 use crate::session::{Event, Part, PlayedGame};
-
-pub const HISTORY_FILE: &str = "library-history.json";
 
 impl<D: Desk> Engine<D> {
     pub(super) fn follow_game(&mut self) {
@@ -226,13 +222,7 @@ impl<D: Desk> Engine<D> {
     }
 
     fn keep_play(&self, record: PlayRecord) {
-        let path = self.data.join(HISTORY_FILE);
-        let result = read_history(&path).and_then(|mut all| {
-            all.insert(0, record);
-            all.truncate(HISTORY_LIMIT);
-            write_history(&path, &all)
-        });
-        match result {
+        match add_to_history(&self.data.join(HISTORY_FILE), record) {
             Ok(()) => self.tell(Event::HistoryChanged),
             Err(e) => log!("evento=historico gravação={e}"),
         }
