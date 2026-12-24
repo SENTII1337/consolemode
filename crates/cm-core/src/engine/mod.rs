@@ -44,6 +44,9 @@ pub enum Nudge {
 #[derive(Default)]
 struct Requests {
     view: View,
+    /// The interface has heard how the PC was found. It opens nothing before that, so the first view is
+    /// sent even though a PC with nothing left over looks exactly like the one assumed until then.
+    told: bool,
     /// A start, a launch or a test is waiting or running.
     forward: bool,
     /// The way back is waiting or running. It is never called off.
@@ -297,7 +300,8 @@ impl<D: Desk> Engine<D> {
 
     fn show(&self) {
         let mut requests = self.shared.lock();
-        if requests.view == self.view { return; }
+        if requests.told && requests.view == self.view { return; }
+        requests.told = true;
         requests.view = self.view.clone();
         drop(requests);
         self.shared.changed.notify_all();
