@@ -325,7 +325,9 @@ impl Root {
         let (ui, model) = (&draw.ui, draw.model);
         let theme = &ui.theme;
         let windowed = !draw.window.is_fullscreen();
-        let tabs = ui.zone("tabs", || Tab::ALL.map(|(tab, name)| {
+        // The first setup is a page of its own, and the others are behind it.
+        let setup = self.setup.is_some();
+        let tabs = (!setup).then(|| ui.zone("tabs", || Tab::ALL.map(|(tab, name)| {
             let act = draw.act(move |root, window, cx| {
                 root.close_all(window, cx);
                 root.go(tab, cx);
@@ -334,8 +336,8 @@ impl Root {
                 ui.nav.prefer("tabs", format!("tab {name}"));
             }
             ui.tab(Spot::new(format!("tab {name}"), t(name)).act(act), self.tab == tab, draw.cx).into_any_element()
-        }));
-        let update = model.has_update().then(|| ui.zone("tabs", || {
+        })));
+        let update = (model.has_update() && !setup).then(|| ui.zone("tabs", || {
             let act = draw.act(|root, window, cx| root.open_setting("General", "CheckNow".into(), window, cx));
             draw.button(Button::new("update", t("UpdateReady"), act).look(Look::Quiet).icon(Icon::UPDATE))
         }));
@@ -359,9 +361,10 @@ impl Root {
             .child(
                 div().h(rems(3.75)).flex().items_center()
                     .child(space(div().w(rems(2.)).h_full()))
-                    .children(ui.device.is_pad().then(|| ui.glyph(Press::Previous)).flatten())
-                    .child(div().px_1().flex().items_center().gap_1().children(tabs))
-                    .children(ui.device.is_pad().then(|| ui.glyph(Press::Next)).flatten())
+                    .children((ui.device.is_pad() && !setup).then(|| ui.glyph(Press::Previous)).flatten())
+                    .child(div().px_1().flex().items_center().gap_1().children(tabs.into_iter().flatten())
+                        .when(setup, |bar| bar.child(space(div().px_4().heading().text_color(theme.muted).child("Console Mode")))))
+                    .children((ui.device.is_pad() && !setup).then(|| ui.glyph(Press::Next)).flatten())
                     .child(space(div().flex_1().h_full()))
                     .child(div().flex().items_center().gap_6().children(update).children(battery)
                         .child(div().body().text_color(theme.text).child(system::clock())))
