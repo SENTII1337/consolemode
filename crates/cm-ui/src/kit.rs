@@ -4,10 +4,9 @@
 use std::cell::{Cell, RefCell};
 
 use gpui::{
-    AnimationExt, AnyElement, App, Bounds, BoxShadow, Div, ElementId, Hsla, InteractiveElement, IntoElement,
-    ParentElement, PathBuilder, Pixels, Role, ScrollHandle, SharedString, SpringAnimation, Stateful,
-    StatefulInteractiveElement, StyleRefinement, Styled, Toggled, Window, canvas, div, linear_color_stop, linear_gradient, point,
-    prelude::FluentBuilder, px, quad, relative, rems, transparent_black,
+    AnimationExt, AnyElement, App, Bounds, BoxShadow, Div, ElementId, Hsla, InteractiveElement, IntoElement, ParentElement, PathBuilder,
+    Pixels, Role, ScrollHandle, SharedString, SpringAnimation, Stateful, StatefulInteractiveElement, StyleRefinement, Styled, Toggled,
+    Window, canvas, div, linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, quad, relative, rems, transparent_black,
 };
 
 use crate::{
@@ -182,7 +181,10 @@ pub enum Control {
     /// One of several, inside a list.
     Pick(bool),
     /// `share`: the value from 0 to 1.
-    Slider { share: f32, value: SharedString },
+    Slider {
+        share: f32,
+        value: SharedString,
+    },
     Busy(SharedString),
 }
 
@@ -228,15 +230,7 @@ pub struct Row {
 impl Row {
     pub fn new(name: impl Into<SharedString>, title: impl Into<SharedString>, control: Control) -> Self {
         let title = title.into();
-        Self {
-            spot: Spot::new(name, title.clone()),
-            title,
-            icon: None,
-            picture: None,
-            note: None,
-            control,
-            enabled: true,
-        }
+        Self { spot: Spot::new(name, title.clone()), title, icon: None, picture: None, note: None, control, enabled: true }
     }
 
     pub fn act(mut self, act: Act) -> Self {
@@ -374,7 +368,11 @@ impl Ui {
         let (rest, hover, pressed, text) = match look {
             Look::Primary => (
                 theme.accent,
-                theme.accent.blend(theme.on_accent.opacity(if theme.light { 0.14 } else { 0. })).blend(ink(if theme.light { 0. } else { 0.18 })),
+                theme.accent.blend(theme.on_accent.opacity(if theme.light { 0.14 } else { 0. })).blend(ink(if theme.light {
+                    0.
+                } else {
+                    0.18
+                })),
                 theme.accent.blend(theme.background.opacity(0.22)),
                 theme.on_accent,
             ),
@@ -442,7 +440,13 @@ impl Ui {
             .child(div().body().text_color(theme.text).child(title))
             .children(about.map(|about| div().caption().max_w(rems(46.)).text_color(theme.muted).child(about)))
             .children(note.map(|(tone, text)| {
-                div().mt_1().flex().items_start().gap_1p5().caption().text_color(tone.color(theme))
+                div()
+                    .mt_1()
+                    .flex()
+                    .items_start()
+                    .gap_1p5()
+                    .caption()
+                    .text_color(tone.color(theme))
                     .child(tone.icon().sized(1.125))
                     .child(div().min_w_0().child(text))
             }));
@@ -498,7 +502,11 @@ impl Ui {
             Control::Action(text) if text.is_empty() => side.child(Icon::RIGHT.sized(1.25).text_color(theme.muted)).into_any_element(),
             Control::Action(text) => side.text_color(theme.accent).child(value(text)).into_any_element(),
             Control::Pick(on) => side
-                .child(if *on { Icon::SELECTED } else { Icon::UNSELECTED }.sized(1.375).text_color(if *on { theme.accent } else { theme.muted }))
+                .child(if *on { Icon::SELECTED } else { Icon::UNSELECTED }.sized(1.375).text_color(if *on {
+                    theme.accent
+                } else {
+                    theme.muted
+                }))
                 .into_any_element(),
             Control::Busy(text) => {
                 side.text_color(theme.muted).child(value(text)).child(self.spinner("busy", 1.125, theme.muted)).into_any_element()
@@ -546,9 +554,7 @@ impl Ui {
                 let bar = || div().absolute().top(rems(0.625)).left_0().h(rems(0.25)).rounded_full();
                 el.child(bar().w_full().bg(theme.line))
                     .child(bar().w(relative(share)).bg(theme.accent))
-                    .child(
-                        div().absolute().top(rems(0.25)).left(rems(9. * share)).size(rems(1.)).rounded_full().bg(theme.text),
-                    )
+                    .child(div().absolute().top(rems(0.25)).left(rems(9. * share)).size(rems(1.)).rounded_full().bg(theme.text))
             })
             .into_any_element()
     }
@@ -606,7 +612,13 @@ impl Ui {
             .text_color(if selected { theme.text } else { theme.muted })
             .child(label)
             .child(
-                div().absolute().bottom(rems(0.125)).left(rems(1.)).right(rems(1.)).h(rems(0.1875)).rounded_full()
+                div()
+                    .absolute()
+                    .bottom(rems(0.125))
+                    .left(rems(1.))
+                    .right(rems(1.))
+                    .h(rems(0.1875))
+                    .rounded_full()
                     .when(selected, |line| line.bg(theme.accent)),
             );
         self.under_mouse(self.control(spot.role(Role::Tab).passive(), body, cx).aria_selected(selected), |style| style.text_color(hover))
@@ -637,7 +649,13 @@ impl Ui {
         *self.scroll.borrow_mut() = outer;
         let (above, below) = (handle.offset().y < px(-1.), handle.offset().y > -handle.max_offset().y + px(1.));
         let clear = behind.opacity(0.);
-        let edge = |angle: f32| div().absolute().left_0().right_0().h(rems(2.)).bg(linear_gradient(angle, linear_color_stop(behind, 0.), linear_color_stop(clear, 1.)));
+        let edge = |angle: f32| {
+            div().absolute().left_0().right_0().h(rems(2.)).bg(linear_gradient(
+                angle,
+                linear_color_stop(behind, 0.),
+                linear_color_stop(clear, 1.),
+            ))
+        };
         let (thumb, color) = (handle.clone(), self.theme.muted.opacity(0.7));
         div()
             .relative()
@@ -647,16 +665,19 @@ impl Ui {
             .when(above, |area| area.child(edge(180.).top_0()))
             .when(below, |area| area.child(edge(0.).bottom_0()))
             .child(
-                canvas(|_, _, _| (), move |bounds, _, window, _| {
-                    let (view, more) = (bounds.size.height, thumb.max_offset().y);
-                    if more <= px(1.) {
-                        return;
-                    }
-                    let length = (view * (view / (view + more))).max(px(24.));
-                    let top = bounds.top() + (view - length) * (-thumb.offset().y / more).clamp(0., 1.);
-                    let bar = Bounds::new(point(bounds.left(), top), gpui::size(bounds.size.width, length));
-                    window.paint_quad(gpui::fill(bar, color).corner_radii(bounds.size.width / 2.));
-                })
+                canvas(
+                    |_, _, _| (),
+                    move |bounds, _, window, _| {
+                        let (view, more) = (bounds.size.height, thumb.max_offset().y);
+                        if more <= px(1.) {
+                            return;
+                        }
+                        let length = (view * (view / (view + more))).max(px(24.));
+                        let top = bounds.top() + (view - length) * (-thumb.offset().y / more).clamp(0., 1.);
+                        let bar = Bounds::new(point(bounds.left(), top), gpui::size(bounds.size.width, length));
+                        window.paint_quad(gpui::fill(bar, color).corner_radii(bounds.size.width / 2.));
+                    },
+                )
                 .absolute()
                 .top_1()
                 .bottom_1()
@@ -685,14 +706,17 @@ impl Ui {
             .occlude()
             .absolute()
             .inset_0()
+            .child(div().id("behind the sheet").absolute().inset_0().on_click(move |_, window, cx| close(window, cx)).with_animation(
+                ("dim", id),
+                motion::enter(motion::DIALOG),
+                {
+                    let scrim = theme.scrim;
+                    move |el, t| el.bg(scrim.opacity(t))
+                },
+            ))
             .child(
-                div().id("behind the sheet").absolute().inset_0().on_click(move |_, window, cx| close(window, cx))
-                    .with_animation(("dim", id), motion::enter(motion::DIALOG), {
-                        let scrim = theme.scrim;
-                        move |el, t| el.bg(scrim.opacity(t))
-                    }),
+                panel.with_animation(("sheet", id), motion::enter(motion::DIALOG), |panel, t| panel.right(rems(-3. * (1. - t))).opacity(t)),
             )
-            .child(panel.with_animation(("sheet", id), motion::enter(motion::DIALOG), |panel, t| panel.right(rems(-3. * (1. - t))).opacity(t)))
             .into_any_element()
     }
 
@@ -739,7 +763,12 @@ impl Ui {
                 .when(theme.contrast || theme.light, |banner| banner.border_1().border_color(theme.line))
                 .child(tone.icon().sized(1.5).text_color(tone.color(theme)))
                 .child(
-                    div().flex_1().min_w_0().flex().flex_col().gap_1()
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .flex_col()
+                        .gap_1()
                         .child(div().strong().text_color(theme.text).child(title))
                         .children(text.map(|text| div().body().text_color(theme.muted).child(text)))
                         .when(!actions.is_empty(), |words| words.child(div().mt_2().flex().flex_wrap().gap_2().children(actions))),
@@ -790,9 +819,7 @@ impl Ui {
     /// "Ⓐ Start". Nothing with a mouse.
     pub fn hint(&self, press: Press, label: impl Into<SharedString>) -> Option<Div> {
         let glyph = self.glyph(press)?;
-        Some(
-            div().flex_none().flex().items_center().gap_2().caption().text_color(self.theme.muted).child(glyph).child(label.into()),
-        )
+        Some(div().flex_none().flex().items_center().gap_2().caption().text_color(self.theme.muted).child(glyph).child(label.into()))
     }
 }
 

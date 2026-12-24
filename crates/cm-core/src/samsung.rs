@@ -31,7 +31,9 @@ pub struct SamsungOptions {
 }
 
 impl Default for SamsungOptions {
-    fn default() -> Self { Self { wake_attempts: 1, confirmation_seconds: 0, hdmi_override: 0, standby_after_wake: false } }
+    fn default() -> Self {
+        Self { wake_attempts: 1, confirmation_seconds: 0, hdmi_override: 0, standby_after_wake: false }
+    }
 }
 
 impl SamsungOptions {
@@ -49,8 +51,12 @@ impl SamsungOptions {
 type Profiles = BTreeMap<String, SamsungOptions>;
 
 pub fn normalize_profiles(profiles: Profiles) -> Profiles {
-    profiles.into_iter().filter(|(k, _)| k.len() == 64 && k.bytes().all(|b| b.is_ascii_hexdigit()))
-        .map(|(k, v)| (k.to_uppercase(), v.valid())).take(MAX_DEVICES).collect()
+    profiles
+        .into_iter()
+        .filter(|(k, _)| k.len() == 64 && k.bytes().all(|b| b.is_ascii_hexdigit()))
+        .map(|(k, v)| (k.to_uppercase(), v.valid()))
+        .take(MAX_DEVICES)
+        .collect()
 }
 
 /// `AA:BB:CC:DD:EE:FF`, or empty when the text isn't the address of one device.
@@ -61,7 +67,9 @@ pub fn normalize_mac(text: &str) -> String {
     }
 }
 
-fn hash(value: &str) -> String { Sha256::digest(value.as_bytes()).iter().map(|b| format!("{b:02X}")).collect() }
+fn hash(value: &str) -> String {
+    Sha256::digest(value.as_bytes()).iter().map(|b| format!("{b:02X}")).collect()
+}
 
 /// Names a TV without keeping its id or address in the settings keys or file names.
 fn identity(mac: &str, device_id: &str) -> String {
@@ -77,17 +85,24 @@ fn key(mac: &str, device_id: &str) -> Option<String> {
 
 impl TvControl {
     pub fn samsung_options(&self) -> SamsungOptions {
-        key(&self.mac_address, &self.samsung_device_id).and_then(|k| self.samsung_profiles.get(&k)).map_or_else(SamsungOptions::default, |o| o.valid())
+        key(&self.mac_address, &self.samsung_device_id)
+            .and_then(|k| self.samsung_profiles.get(&k))
+            .map_or_else(SamsungOptions::default, |o| o.valid())
     }
 
     /// Saves the options for the TV in use. Standby needs a TV that identifies itself.
     pub fn set_samsung_options(&mut self, options: SamsungOptions) {
         let mut profiles = normalize_profiles(std::mem::take(&mut self.samsung_profiles));
         if let Some(key) = key(&self.mac_address, &self.samsung_device_id) {
-            let options = SamsungOptions { standby_after_wake: options.standby_after_wake && !self.samsung_device_id.trim().is_empty(), ..options.valid() };
+            let options = SamsungOptions {
+                standby_after_wake: options.standby_after_wake && !self.samsung_device_id.trim().is_empty(),
+                ..options.valid()
+            };
             profiles.remove(&key);
             if options != SamsungOptions::default() {
-                if profiles.len() == MAX_DEVICES { profiles.pop_first(); }
+                if profiles.len() == MAX_DEVICES {
+                    profiles.pop_first();
+                }
                 profiles.insert(key, options);
             }
         }
@@ -100,12 +115,20 @@ impl TvControl {
         let same = matches(found, &self.mac_address, &self.samsung_device_id);
         let options = self.samsung_options();
         self.samsung_host = found.host.clone();
-        if !same || !found.mac.is_empty() { self.mac_address = found.mac.clone(); }
-        if !same || !found.device_id.is_empty() { self.samsung_device_id = found.device_id.clone(); }
-        if same { self.set_samsung_options(options); }
+        if !same || !found.mac.is_empty() {
+            self.mac_address = found.mac.clone();
+        }
+        if !same || !found.device_id.is_empty() {
+            self.samsung_device_id = found.device_id.clone();
+        }
+        if same {
+            self.set_samsung_options(options);
+        }
     }
 
-    fn samsung_identity(&self) -> (String, String) { (self.samsung_device_id.clone(), self.samsung_host.clone()) }
+    fn samsung_identity(&self) -> (String, String) {
+        (self.samsung_device_id.clone(), self.samsung_host.clone())
+    }
 }
 
 // ── finding the TV ─────────────────────────────────────────────────────────────────────────────
@@ -126,11 +149,16 @@ impl SamsungTv {
     pub fn parse(json: &str, host: Ipv4Addr, neighbor_mac: Option<&str>) -> Option<Self> {
         let root: Value = serde_json::from_str(json).ok()?;
         let device = root.get("device")?.as_object()?;
-        if text(root.get("type")) != "Samsung SmartTV" { return None; }
+        if text(root.get("type")) != "Samsung SmartTV" {
+            return None;
+        }
         let first = |options: [String; 3]| options.into_iter().find(|s| !s.is_empty());
         let model = first([text(device.get("modelName")), text(device.get("model")), String::new()])?;
         let name = first([text(device.get("name")), text(root.get("name")), model.clone()])?;
-        let wifi = text(device.get("networkType")).eq_ignore_ascii_case("wireless").then(|| normalize_mac(&text(device.get("wifiMac")))).unwrap_or_default();
+        let wifi = text(device.get("networkType"))
+            .eq_ignore_ascii_case("wireless")
+            .then(|| normalize_mac(&text(device.get("wifiMac"))))
+            .unwrap_or_default();
         let mac = if wifi.is_empty() { neighbor_mac.map(normalize_mac).unwrap_or_default() } else { wifi };
         Some(Self { host: host.to_string(), name, model, mac, device_id: device_id(device)? })
     }
@@ -148,7 +176,9 @@ fn device_id(device: &serde_json::Map<String, Value>) -> Option<String> {
         match device.get(key) {
             None | Some(Value::Null) => continue,
             Some(Value::String(id)) if id.len() <= 256 && !id.chars().any(char::is_control) => {
-                if !id.trim().is_empty() { return Some(id.trim().to_string()); }
+                if !id.trim().is_empty() {
+                    return Some(id.trim().to_string());
+                }
             }
             Some(_) => return None,
         }
@@ -159,7 +189,9 @@ fn device_id(device: &serde_json::Map<String, Value>) -> Option<String> {
 /// Same id when both sides have one, else the same network address.
 pub fn matches(tv: &SamsungTv, mac: &str, device_id: &str) -> bool {
     let id = device_id.trim();
-    if !id.is_empty() && !tv.device_id.is_empty() { return id == tv.device_id; }
+    if !id.is_empty() && !tv.device_id.is_empty() {
+        return id == tv.device_id;
+    }
     let mac = normalize_mac(mac);
     !mac.is_empty() && mac == normalize_mac(&tv.mac)
 }
@@ -172,9 +204,13 @@ pub fn find_match<'a>(found: &'a [SamsungTv], mac: &str, device_id: &str) -> Opt
 
 /// The TV to take without asking after a search: the saved one, or the only one there is.
 pub fn choose_automatic<'a>(found: &'a [SamsungTv], host: &str, mac: &str, device_id: &str) -> Option<&'a SamsungTv> {
-    if !device_id.trim().is_empty() { return find_match(found, mac, device_id); }
+    if !device_id.trim().is_empty() {
+        return find_match(found, mac, device_id);
+    }
     let known = normalize_mac(mac);
-    if known.is_empty() && !mac.trim().is_empty() { return None; }
+    if known.is_empty() && !mac.trim().is_empty() {
+        return None;
+    }
     let mut hits = found.iter().filter(|tv| match (known.is_empty(), host.trim()) {
         (false, _) => tv.mac == known,
         (true, "") => true,
@@ -203,22 +239,31 @@ pub fn scan_addresses(local: Ipv4Addr, mask: Ipv4Addr) -> impl Iterator<Item = I
 
 // ── pairing token files ────────────────────────────────────────────────────────────────────────
 
-pub fn token_file(mac: &str, device_id: &str) -> String { format!("samsung-device-{}.token", identity(mac, device_id)) }
+pub fn token_file(mac: &str, device_id: &str) -> String {
+    format!("samsung-device-{}.token", identity(mac, device_id))
+}
 
 /// Where the token may be, the current name first: older versions named it by address.
 pub fn token_candidates(before: &TvControl, now: &TvControl) -> Vec<String> {
     let by_host = |host: &str| format!("samsung-ip-{}.token", hash(host.trim()));
     let mut names = Vec::new();
     for name in [
-        token_file(&now.mac_address, &now.samsung_device_id), token_file(&before.mac_address, &before.samsung_device_id),
-        token_file(&before.mac_address, ""), by_host(&before.samsung_host), by_host(&now.samsung_host),
+        token_file(&now.mac_address, &now.samsung_device_id),
+        token_file(&before.mac_address, &before.samsung_device_id),
+        token_file(&before.mac_address, ""),
+        by_host(&before.samsung_host),
+        by_host(&now.samsung_host),
     ] {
-        if !names.contains(&name) { names.push(name); }
+        if !names.contains(&name) {
+            names.push(name);
+        }
     }
     names
 }
 
-pub fn valid_token(token: &str) -> bool { !token.trim().is_empty() && token.len() <= 4096 && !token.chars().any(char::is_control) }
+pub fn valid_token(token: &str) -> bool {
+    !token.trim().is_empty() && token.len() <= 4096 && !token.chars().any(char::is_control)
+}
 
 // ── IP control (JSON-RPC on port 1516) ─────────────────────────────────────────────────────────
 
@@ -234,18 +279,28 @@ pub struct CallError {
 }
 
 impl CallError {
-    fn new(error: TvError) -> Self { Self { error, transient: false, rejected: false } }
+    fn new(error: TvError) -> Self {
+        Self { error, transient: false, rejected: false }
+    }
     /// No answer, or a broken connection: the TV may still be starting.
-    pub fn network(detail: String) -> Self { Self { error: TvError::Other(detail), transient: true, rejected: false } }
+    pub fn network(detail: String) -> Self {
+        Self { error: TvError::Other(detail), transient: true, rejected: false }
+    }
 }
 
-impl From<TvError> for CallError { fn from(error: TvError) -> Self { Self::new(error) } }
+impl From<TvError> for CallError {
+    fn from(error: TvError) -> Self {
+        Self::new(error)
+    }
+}
 
 pub fn request_body(id: u32, method: &str, token: Option<&str>, parameter: Option<(&str, &str)>) -> String {
     let mut body = serde_json::json!({ "jsonrpc": "2.0", "id": id, "method": method });
     if let Some(token) = token {
         body["params"] = serde_json::json!({ "AccessToken": token });
-        if let Some((name, value)) = parameter { body["params"][name] = value.into(); }
+        if let Some((name, value)) = parameter {
+            body["params"][name] = value.into();
+        }
     }
     body.to_string()
 }
@@ -253,12 +308,23 @@ pub fn request_body(id: u32, method: &str, token: Option<&str>, parameter: Optio
 /// Reads one answer strictly: a reply to another request, or one that repeats a field, is no answer.
 pub fn parse_reply(status: u32, body: &str, id: u32, method: &str) -> Result<Value, CallError> {
     let failure = || CallError::new(TvError::Other(format!("TV Samsung: resposta inválida ({method}, HTTP {status})")));
-    if status == 401 || status == 403 { return Err(CallError { rejected: true, ..CallError::new(TvError::SamsungPairRequired) }); }
+    if status == 401 || status == 403 {
+        return Err(CallError { rejected: true, ..CallError::new(TvError::SamsungPairRequired) });
+    }
     let root: Value = serde_json::from_str(body).map_err(|_| failure())?;
     let fields = root.as_object().ok_or_else(failure)?;
-    let same_id = match fields.get("id") { None => true, Some(Value::String(s)) => *s == id.to_string(), Some(v) => v.as_u64() == Some(id as u64) };
-    if !same_id { return Err(failure()); }
-    let error = fields.get("error").filter(|e| e.is_object()).or_else(|| (fields.contains_key("error") || fields.contains_key("code")).then_some(&root));
+    let same_id = match fields.get("id") {
+        None => true,
+        Some(Value::String(s)) => *s == id.to_string(),
+        Some(v) => v.as_u64() == Some(id as u64),
+    };
+    if !same_id {
+        return Err(failure());
+    }
+    let error = fields
+        .get("error")
+        .filter(|e| e.is_object())
+        .or_else(|| (fields.contains_key("error") || fields.contains_key("code")).then_some(&root));
     if let Some(error) = error {
         let code = error.get("code").and_then(Value::as_i64).unwrap_or(0);
         return Err(match code {
@@ -270,13 +336,21 @@ pub fn parse_reply(status: u32, body: &str, id: u32, method: &str) -> Result<Val
             _ => CallError::new(TvError::Other(format!("TV Samsung: {method} recusado, código {code}"))),
         });
     }
-    if !(200..300).contains(&status) { return Err(failure()); }
+    if !(200..300).contains(&status) {
+        return Err(failure());
+    }
     fields.get("result").cloned().ok_or_else(failure)
 }
 
-pub fn access_token(result: &Value) -> Option<String> { result.get("AccessToken")?.as_str().filter(|t| valid_token(t)).map(str::to_string) }
-pub fn is_powered_on(result: &Value) -> bool { result.get("power").and_then(Value::as_str) == Some("powerOn") }
-pub fn is_powered_off(result: &Value) -> bool { result.get("power").and_then(Value::as_str) == Some("powerOff") }
+pub fn access_token(result: &Value) -> Option<String> {
+    result.get("AccessToken")?.as_str().filter(|t| valid_token(t)).map(str::to_string)
+}
+pub fn is_powered_on(result: &Value) -> bool {
+    result.get("power").and_then(Value::as_str) == Some("powerOn")
+}
+pub fn is_powered_off(result: &Value) -> bool {
+    result.get("power").and_then(Value::as_str) == Some("powerOff")
+}
 pub fn is_source(result: &Value, input: u8) -> bool {
     result.get("inputSource").and_then(Value::as_str).is_some_and(|s| s.eq_ignore_ascii_case(&format!("HDMI{input}")))
 }
@@ -287,13 +361,19 @@ pub fn is_source(result: &Value, input: u8) -> bool {
 pub struct PeerCertificate(std::sync::Mutex<Option<String>>);
 
 impl PeerCertificate {
-    pub fn expecting(fingerprint: &str) -> Self { Self(std::sync::Mutex::new(Some(fingerprint.into()))) }
+    pub fn expecting(fingerprint: &str) -> Self {
+        Self(std::sync::Mutex::new(Some(fingerprint.into())))
+    }
     pub fn accept(&self, fingerprint: &str) -> bool {
-        if fingerprint.len() != 64 { return false; }
+        if fingerprint.len() != 64 {
+            return false;
+        }
         let mut known = self.0.lock().unwrap_or_else(|e| e.into_inner());
         known.get_or_insert_with(|| fingerprint.to_string()) == fingerprint
     }
-    pub fn fingerprint(&self) -> Option<String> { self.0.lock().unwrap_or_else(|e| e.into_inner()).clone() }
+    pub fn fingerprint(&self) -> Option<String> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
 }
 
 // ── standby ────────────────────────────────────────────────────────────────────────────────────
@@ -315,25 +395,41 @@ impl WakeProof {
     /// `woken`: the TV said it was off, then accepted the power-on.
     pub fn new(tv: &TvControl, screen: &str, observed_id: &str, fingerprint: Option<String>, input: u8, woken: bool) -> Option<Self> {
         let fingerprint = fingerprint.filter(|f| f.len() == 64 && f.bytes().all(|b| b.is_ascii_hexdigit()))?;
-        let known = !observed_id.trim().is_empty() && tv.samsung_device_id == observed_id && local_host(&tv.samsung_host).is_some() && !screen.trim().is_empty();
-        (woken && known && tv.provider == SAMSUNG && tv.samsung_options().standby_after_wake && (1..=4).contains(&input))
-            .then(|| Self { identity: tv.samsung_identity(), screen: screen.into(), fingerprint, input, armed: false, device_path: String::new() })
+        let known = !observed_id.trim().is_empty()
+            && tv.samsung_device_id == observed_id
+            && local_host(&tv.samsung_host).is_some()
+            && !screen.trim().is_empty();
+        (woken && known && tv.provider == SAMSUNG && tv.samsung_options().standby_after_wake && (1..=4).contains(&input)).then(|| Self {
+            identity: tv.samsung_identity(),
+            screen: screen.into(),
+            fingerprint,
+            input,
+            armed: false,
+            device_path: String::new(),
+        })
     }
 
     /// The session is on this TV for sure: its own screen is the main one, on the input that was picked.
     pub fn arm(&mut self, game: &Screen) {
-        self.armed = game.is_running() && game.primary && game.hardware_id.get(..3).is_some_and(|v| v.eq_ignore_ascii_case("SAM"))
-            && same(&game.stable_id(), &self.screen) && game.hdmi_input.is_none_or(|i| i == self.input);
+        self.armed = game.is_running()
+            && game.primary
+            && game.hardware_id.get(..3).is_some_and(|v| v.eq_ignore_ascii_case("SAM"))
+            && same(&game.stable_id(), &self.screen)
+            && game.hdmi_input.is_none_or(|i| i == self.input);
         self.device_path = if self.armed { game.device_path.clone() } else { String::new() };
     }
 
-    pub fn is_armed(&self) -> bool { self.armed }
+    pub fn is_armed(&self) -> bool {
+        self.armed
+    }
 
     /// Whether the desktop is provably on another screen now.
     pub fn desktop_is_back(&self, screens: &[Screen]) -> bool {
         let mut main = screens.iter().filter(|s| s.is_running() && s.primary);
         let (Some(primary), None) = (main.next(), main.next()) else { return false };
-        self.armed && !primary.matches(&self.screen) && (!primary.monitor_id.is_empty() || !primary.hardware_id.is_empty())
+        self.armed
+            && !primary.matches(&self.screen)
+            && (!primary.monitor_id.is_empty() || !primary.hardware_id.is_empty())
             && (self.device_path.is_empty() || !same(&self.device_path, &primary.device_path))
     }
 
@@ -342,5 +438,7 @@ impl WakeProof {
         self.armed && tv.provider == SAMSUNG && tv.samsung_options().standby_after_wake && tv.samsung_identity() == self.identity
     }
 
-    pub fn is_same_tv(&self, tv: &SamsungTv) -> bool { (&tv.device_id, &tv.host) == (&self.identity.0, &self.identity.1) }
+    pub fn is_same_tv(&self, tv: &SamsungTv) -> bool {
+        (&tv.device_id, &tv.host) == (&self.identity.0, &self.identity.1)
+    }
 }

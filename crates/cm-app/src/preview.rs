@@ -30,7 +30,13 @@ use crate::{
     model::{Look, Model, Parts},
     pc::{Display, Installed, Pc},
     sound::Sounds,
-    ui::{self, Host, confirm::Confirm, notice::Notice, panel::Panel, root::{Root, Tab}},
+    ui::{
+        self, Host,
+        confirm::Confirm,
+        notice::Notice,
+        panel::Panel,
+        root::{Root, Tab},
+    },
 };
 
 pub const ARGUMENT: &str = "--preview";
@@ -71,9 +77,18 @@ pub fn run(arguments: &[String]) -> ExitCode {
     let store = ConfigStore::new(file);
     gpui_platform::application().with_quit_mode(QuitMode::LastWindowClosed).run(move |cx: &mut App| {
         cm_ui::theme::load_fonts(cx);
-        let model = cx.new(|_| Model::new(Parts {
-            pc: Pc::Pretend, engine: engine::idle(), sounds: Sounds::silent(), controllers: None, shell: None, config, warning: None, store,
-        }));
+        let model = cx.new(|_| {
+            Model::new(Parts {
+                pc: Pc::Pretend,
+                engine: engine::idle(),
+                sounds: Sounds::silent(),
+                controllers: None,
+                shell: None,
+                config,
+                warning: None,
+                store,
+            })
+        });
         model.update(cx, |model, cx| {
             model.choose_language();
             for what in [Look::Displays, Look::Sound, Look::Launchers, Look::Tools, Look::Account] {
@@ -87,11 +102,22 @@ pub fn run(arguments: &[String]) -> ExitCode {
                 model.read_windows(cx);
             }
             match page.as_str() {
-                "entering" => model.session = View { phase: Phase::Entering, step: Some(Step::Picture), launcher: Some(LauncherId::BigPicture), ..View::default() },
-                "recovery" => model.session = View {
-                    phase: Phase::Recovery, pending: vec![Part::Screens, Part::Sound],
-                    unfinished: Some(Unfinished { started_at: "2026-12-24T18:00:00Z".into(), readable: true }), ..View::default()
-                },
+                "entering" => {
+                    model.session = View {
+                        phase: Phase::Entering,
+                        step: Some(Step::Picture),
+                        launcher: Some(LauncherId::BigPicture),
+                        ..View::default()
+                    }
+                }
+                "recovery" => {
+                    model.session = View {
+                        phase: Phase::Recovery,
+                        pending: vec![Part::Screens, Part::Sound],
+                        unfinished: Some(Unfinished { started_at: "2026-12-24T18:00:00Z".into(), readable: true }),
+                        ..View::default()
+                    }
+                }
                 "problem" => model.problem = Some(Problem::ScreenDidNotTurnOn),
                 "notice" => model.say(Tone::Good, crate::i18n::t("ConfirmPicture"), cx),
                 _ => {}
@@ -107,7 +133,11 @@ pub fn run(arguments: &[String]) -> ExitCode {
         let pad: Rc<RefCell<Option<Press>>> = Rc::default();
         let held = pad.clone();
         let opened: gpui::Task<Result<gpui::AnyWindowHandle, String>> = if let Some(tab) = page.strip_prefix("panel") {
-            let steps = match tab { "-windows" => 1, "-tools" => 2, _ => 0 };
+            let steps = match tab {
+                "-windows" => 1,
+                "-tools" => 2,
+                _ => 0,
+            };
             cx.open_window(options, move |window, cx| {
                 let view = cx.new(|cx| {
                     let mut panel = Panel::new(model, screen, window, cx);
@@ -118,13 +148,15 @@ pub fn run(arguments: &[String]) -> ExitCode {
                 });
                 *held.borrow_mut() = Some(presses_on(&view));
                 view
-            }).pipe(cx)
+            })
+            .pipe(cx)
         } else if page == "confirm" {
             cx.open_window(options, move |_, cx| {
                 let view = cx.new(|cx| Confirm::new(model, Question { id: 1, seconds: 15, area: screen, asked: Asked::Setup }, cx));
                 *held.borrow_mut() = Some(presses_on(&view));
                 view
-            }).pipe(cx)
+            })
+            .pipe(cx)
         } else if page == "notice" {
             cx.open_window(options, move |_, cx| cx.new(|cx| Notice::new(model, screen, cx))).pipe(cx)
         } else {
@@ -148,7 +180,8 @@ pub fn run(arguments: &[String]) -> ExitCode {
                 });
                 *held.borrow_mut() = Some(presses_on(&view));
                 view
-            }).pipe(cx)
+            })
+            .pipe(cx)
         };
         cx.spawn(async move |cx| {
             let window = match opened.await {
@@ -164,7 +197,11 @@ pub fn run(arguments: &[String]) -> ExitCode {
             }
             for action in presses {
                 let press = pad.borrow().clone();
-                let _ = window.update(cx, |_, window, cx| if let Some(press) = press { press(action, window, cx) });
+                let _ = window.update(cx, |_, window, cx| {
+                    if let Some(press) = press {
+                        press(action, window, cx)
+                    }
+                });
                 cx.background_executor().timer(Duration::from_millis(250)).await;
             }
             let Some(picture) = picture else { return };
@@ -225,7 +262,11 @@ fn session() -> View {
     View {
         phase: Phase::Console,
         screen: Some(GameScreen {
-            id: tv.stable_id(), title: tv.title(), area: Rect { x: 0, y: 0, width: 3840, height: 2160 }, mode: tv.mode(), hdr: Some(true),
+            id: tv.stable_id(),
+            title: tv.title(),
+            area: Rect { x: 0, y: 0, width: 3840, height: 2160 },
+            mode: tv.mode(),
+            hdr: Some(true),
         }),
         launcher: Some(LauncherId::BigPicture),
         ..View::default()
@@ -250,9 +291,17 @@ pub fn displays() -> Vec<Display> {
             active: true,
             primary: number == 1,
             layout: Some(LayoutEntry {
-                name: gdi, monitor_id: format!(r"MONITOR\{id}\preview{number}"), device_path: path, serial: format!("PREVIEW{number}"),
-                bits_per_pixel: 32, width: mode.width, height: mode.height, frequency: mode.frequency, exact_rate: mode.exact_rate,
-                orientation: Some(0), position: Some((x, 0)),
+                name: gdi,
+                monitor_id: format!(r"MONITOR\{id}\preview{number}"),
+                device_path: path,
+                serial: format!("PREVIEW{number}"),
+                bits_per_pixel: 32,
+                width: mode.width,
+                height: mode.height,
+                frequency: mode.frequency,
+                exact_rate: mode.exact_rate,
+                orientation: Some(0),
+                position: Some((x, 0)),
             }),
             max_size: (mode.width, mode.height),
             size_cm: Some(cm),
@@ -263,20 +312,30 @@ pub fn displays() -> Vec<Display> {
     };
     vec![
         Display { screen: screen(1, "DEL41D9", "Dell U2723QE", mode(2560, 1440, 144), 0, (60, 34), Connection::DisplayPort), hdr: None },
-        Display { screen: screen(2, "SAM7346", "Samsung QN90B", mode(3840, 2160, 120), 2560, (144, 81), Connection::Hdmi), hdr: Some(true) },
+        Display {
+            screen: screen(2, "SAM7346", "Samsung QN90B", mode(3840, 2160, 120), 2560, (144, 81), Connection::Hdmi),
+            hdr: Some(true),
+        },
     ]
 }
 
 pub fn modes(name: &str) -> Vec<Mode> {
-    let sizes: &[(u32, u32)] = if name.ends_with('2') { &[(3840, 2160), (2560, 1440), (1920, 1080)] } else { &[(2560, 1440), (1920, 1080)] };
+    let sizes: &[(u32, u32)] =
+        if name.ends_with('2') { &[(3840, 2160), (2560, 1440), (1920, 1080)] } else { &[(2560, 1440), (1920, 1080)] };
     sizes.iter().flat_map(|(width, height)| [144, 120, 60].map(|rate| mode(*width, *height, rate))).collect()
 }
 
 pub fn sound() -> Inventory {
-    let endpoint = |id: &str, name: &str, adapter: &str| Endpoint { id: id.into(), name: name.into(), adapter: adapter.into(), active: true };
-    Inventory::new(Roles::all("desk"), vec![
-        endpoint("desk", "Speakers", "Realtek Audio"), endpoint("tv", "Samsung QN90B", "NVIDIA High Definition Audio"), endpoint("head", "Headphones", "WH-1000XM5"),
-    ])
+    let endpoint =
+        |id: &str, name: &str, adapter: &str| Endpoint { id: id.into(), name: name.into(), adapter: adapter.into(), active: true };
+    Inventory::new(
+        Roles::all("desk"),
+        vec![
+            endpoint("desk", "Speakers", "Realtek Audio"),
+            endpoint("tv", "Samsung QN90B", "NVIDIA High Definition Audio"),
+            endpoint("head", "Headphones", "WH-1000XM5"),
+        ],
+    )
 }
 
 pub fn volume() -> Volume {
@@ -285,7 +344,11 @@ pub fn volume() -> Volume {
 
 pub fn launchers(config: &Config) -> Vec<Installed> {
     let own = config.custom_apps.iter().map(|app| LauncherId::Custom(app.id.clone()));
-    [LauncherId::BigPicture, LauncherId::Playnite, LauncherId::Xbox].into_iter().chain(own).map(|id| Installed { id, program: None }).collect()
+    [LauncherId::BigPicture, LauncherId::Playnite, LauncherId::Xbox]
+        .into_iter()
+        .chain(own)
+        .map(|id| Installed { id, program: None })
+        .collect()
 }
 
 pub fn power_plans() -> Vec<PowerPlan> {
@@ -299,24 +362,43 @@ pub fn wake_devices() -> Vec<WakeDevice> {
 
 pub fn history() -> Vec<PlayRecord> {
     let record = |key: &str, name: &str, ago: i64, seconds: i64| PlayRecord {
-        key: key.into(), name: name.into(), started_utc: 1_797_000_000 - ago, seconds, cpu_percent: Some(38), gpu_percent: Some(81),
+        key: key.into(),
+        name: name.into(),
+        started_utc: 1_797_000_000 - ago,
+        seconds,
+        cpu_percent: Some(38),
+        gpu_percent: Some(81),
     };
-    vec![record("steam:1091500", "Cyberpunk 2077", 0, 7260), record("steam:292030", "The Witcher 3: Wild Hunt", 90_000, 5400), record("steam:620", "Portal 2", 260_000, 3100)]
+    vec![
+        record("steam:1091500", "Cyberpunk 2077", 0, 7260),
+        record("steam:292030", "The Witcher 3: Wild Hunt", 90_000, 5400),
+        record("steam:620", "Portal 2", 260_000, 3100),
+    ]
 }
 
 pub fn games() -> Vec<InstalledGame> {
     [(1_091_500, "Cyberpunk 2077"), (292_030, "The Witcher 3: Wild Hunt"), (620, "Portal 2")]
-        .map(|(app_id, name)| InstalledGame { app_id, name: name.into(), folder: name.into() }).to_vec()
+        .map(|(app_id, name)| InstalledGame { app_id, name: name.into(), folder: name.into() })
+        .to_vec()
 }
 
 pub fn windows() -> Vec<Switchable> {
     let window = |handle: isize, title: &str, program: &str| Switchable {
         identity: WindowIdentity { handle, process_id: handle as u32, started: 0, process: program.into() },
-        title: title.into(), class: "preview".into(), program: program.into(), image: String::new(),
+        title: title.into(),
+        class: "preview".into(),
+        program: program.into(),
+        image: String::new(),
     };
     vec![window(1, "Steam Big Picture Mode", "Steam"), window(2, "Cyberpunk 2077", "Cyberpunk2077"), window(3, "Discord", "Discord")]
 }
 
 pub fn tvs() -> Vec<SamsungTv> {
-    vec![SamsungTv { host: "192.168.1.40".into(), name: "Living room".into(), model: "QE55QN90B".into(), mac: "00:00:00:00:00:01".into(), device_id: "preview".into() }]
+    vec![SamsungTv {
+        host: "192.168.1.40".into(),
+        name: "Living room".into(),
+        model: "QE55QN90B".into(),
+        mac: "00:00:00:00:00:01".into(),
+        device_id: "preview".into(),
+    }]
 }

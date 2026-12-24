@@ -6,11 +6,20 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HLOCAL, LocalFree, WAIT_ABANDONED, WAIT_OBJECT_0};
-use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1};
-use windows::Win32::Security::{GetTokenInformation, PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES, TOKEN_ELEVATION, TOKEN_ELEVATION_TYPE, TOKEN_QUERY, TOKEN_USER, TokenElevation, TokenElevationType, TokenElevationTypeDefault, TokenUser};
+use windows::Win32::Security::Authorization::{
+    ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+};
+use windows::Win32::Security::{
+    GetTokenInformation, PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES, TOKEN_ELEVATION, TOKEN_ELEVATION_TYPE, TOKEN_QUERY, TOKEN_USER,
+    TokenElevation, TokenElevationType, TokenElevationTypeDefault, TokenUser,
+};
 use windows::Win32::System::RemoteDesktop::{ProcessIdToSessionId, WTSGetActiveConsoleSessionId};
-use windows::Win32::System::StationsAndDesktops::{CloseDesktop, DESKTOP_CONTROL_FLAGS, DESKTOP_READOBJECTS, GetUserObjectInformationW, OpenInputDesktop, UOI_NAME};
-use windows::Win32::System::Threading::{CreateMutexExW, CreateMutexW, GetCurrentProcess, GetCurrentProcessId, OpenProcessToken, ReleaseMutex, WaitForSingleObject};
+use windows::Win32::System::StationsAndDesktops::{
+    CloseDesktop, DESKTOP_CONTROL_FLAGS, DESKTOP_READOBJECTS, GetUserObjectInformationW, OpenInputDesktop, UOI_NAME,
+};
+use windows::Win32::System::Threading::{
+    CreateMutexExW, CreateMutexW, GetCurrentProcess, GetCurrentProcessId, OpenProcessToken, ReleaseMutex, WaitForSingleObject,
+};
 use windows::core::{PCWSTR, PWSTR};
 
 use crate::text::{from_wide, wide};
@@ -26,7 +35,9 @@ unsafe impl Sync for Owned {}
 impl Drop for Owned {
     fn drop(&mut self) {
         // SAFETY: this struct owns the handle.
-        if !self.0.is_invalid() { let _ = unsafe { CloseHandle(self.0) }; }
+        if !self.0.is_invalid() {
+            let _ = unsafe { CloseHandle(self.0) };
+        }
     }
 }
 
@@ -70,11 +81,14 @@ pub fn user_sid() -> Option<&'static str> {
             let _ = LocalFree(Some(HLOCAL(text.0.cast())));
             sid.filter(|s| s.starts_with("S-1-"))
         }
-    }).as_deref()
+    })
+    .as_deref()
 }
 
 /// Name shown for the current account.
-pub fn user_name() -> String { std::env::var("USERNAME").unwrap_or_default() }
+pub fn user_name() -> String {
+    std::env::var("USERNAME").unwrap_or_default()
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Account {
@@ -92,7 +106,9 @@ pub fn account() -> Account {
         unsafe { GetTokenInformation(token.0, class, Some((&raw mut value).cast()), size_of::<T>() as u32, &mut size) }.ok().map(|()| value)
     }
     let Ok(token) = token() else { return Account::Standard };
-    if read::<TOKEN_ELEVATION>(&token, TokenElevation).is_some_and(|e| e.TokenIsElevated != 0) { return Account::Elevated; }
+    if read::<TOKEN_ELEVATION>(&token, TokenElevation).is_some_and(|e| e.TokenIsElevated != 0) {
+        return Account::Elevated;
+    }
     match read::<TOKEN_ELEVATION_TYPE>(&token, TokenElevationType) {
         Some(kind) if kind != TokenElevationTypeDefault => Account::Administrator,
         _ => Account::Standard,
@@ -117,7 +133,9 @@ pub(crate) fn note_session_change(reason: u32) {
 /// Whether this account is the one using the PC right now: its session is on the physical screens and
 /// its own desktop has the input (not the lock screen, the sign-in screen or an elevation prompt).
 pub fn is_interactive() -> bool {
-    if LOCKED.load(Ordering::Acquire) { return false; }
+    if LOCKED.load(Ordering::Acquire) {
+        return false;
+    }
     // SAFETY: no preconditions.
     let console = unsafe { WTSGetActiveConsoleSessionId() };
     console != u32::MAX && console == session_id() && input_desktop().is_some_and(|name| name.eq_ignore_ascii_case("Default"))
@@ -144,30 +162,43 @@ impl Descriptor {
         let text = wide(sddl);
         let mut descriptor = PSECURITY_DESCRIPTOR::default();
         // SAFETY: `text` is null-terminated; the result is freed in `drop`.
-        unsafe { ConvertStringSecurityDescriptorToSecurityDescriptorW(PCWSTR(text.as_ptr()), SDDL_REVISION_1, &mut descriptor, None) }.ok()?;
+        unsafe { ConvertStringSecurityDescriptorToSecurityDescriptorW(PCWSTR(text.as_ptr()), SDDL_REVISION_1, &mut descriptor, None) }
+            .ok()?;
         Some(Self(descriptor))
     }
 
     /// Only the current user and Windows itself.
-    pub(crate) fn private() -> Option<Self> { Self::new(&format!("D:P(A;;GA;;;SY)(A;;GA;;;{})", user_sid()?)) }
+    pub(crate) fn private() -> Option<Self> {
+        Self::new(&format!("D:P(A;;GA;;;SY)(A;;GA;;;{})", user_sid()?))
+    }
 
-    pub(crate) fn raw(&self) -> PSECURITY_DESCRIPTOR { self.0 }
+    pub(crate) fn raw(&self) -> PSECURITY_DESCRIPTOR {
+        self.0
+    }
 
     pub(crate) fn attributes(&self) -> SECURITY_ATTRIBUTES {
-        SECURITY_ATTRIBUTES { nLength: size_of::<SECURITY_ATTRIBUTES>() as u32, lpSecurityDescriptor: self.0.0, bInheritHandle: false.into() }
+        SECURITY_ATTRIBUTES {
+            nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+            lpSecurityDescriptor: self.0.0,
+            bInheritHandle: false.into(),
+        }
     }
 }
 
 impl Drop for Descriptor {
     fn drop(&mut self) {
         // SAFETY: allocated by the conversion above.
-        unsafe { let _ = LocalFree(Some(HLOCAL(self.0.0))); }
+        unsafe {
+            let _ = LocalFree(Some(HLOCAL(self.0.0)));
+        }
     }
 }
 
 /// Suffix for names that belong to one account in one Windows session, the same in 1.7 and 2.0: the
 /// two never run side by side for one user, and never reach another user's copy.
-pub fn suffix() -> Option<String> { Some(format!("{}.{}", user_sid()?, session_id())) }
+pub fn suffix() -> Option<String> {
+    Some(format!("{}.{}", user_sid()?, session_id()))
+}
 
 /// Held while the app runs. A second start finds it taken and hands its command over instead.
 pub struct SingleInstance(#[allow(dead_code)] Owned);
@@ -205,13 +236,17 @@ impl HardwareLock {
         let descriptor = Descriptor::new("D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x00100001;;;IU)").ok_or(InUse)?;
         // SAFETY: the name and the descriptor outlive the call. Opening an existing mutex asks only for the
         // two rights everyone has.
-        let mutex = Owned(unsafe { CreateMutexExW(Some(&descriptor.attributes()), PCWSTR(name.as_ptr()), 0, SYNCHRONIZE_AND_RELEASE) }.map_err(|e| {
-            cm_core::log!("Sessão: bloqueio das telas indisponível ({:08X})", e.code().0);
-            InUse
-        })?);
+        let mutex = Owned(
+            unsafe { CreateMutexExW(Some(&descriptor.attributes()), PCWSTR(name.as_ptr()), 0, SYNCHRONIZE_AND_RELEASE) }.map_err(|e| {
+                cm_core::log!("Sessão: bloqueio das telas indisponível ({:08X})", e.code().0);
+                InUse
+            })?,
+        );
         // SAFETY: a live mutex handle. Abandoned means its last owner crashed; the ownership is ours.
         let wait = unsafe { WaitForSingleObject(mutex.0, 0) };
-        if wait == WAIT_ABANDONED { cm_core::log!("Sessão: a última sessão de outra conta não terminou"); }
+        if wait == WAIT_ABANDONED {
+            cm_core::log!("Sessão: a última sessão de outra conta não terminou");
+        }
         if wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED { Ok(Self { mutex, _thread: std::marker::PhantomData }) } else { Err(InUse) }
     }
 }

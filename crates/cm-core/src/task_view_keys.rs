@@ -43,7 +43,9 @@ pub struct TaskViewKeys {
 }
 
 impl TaskViewKeys {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     /// The keys to send for this sample, taken at `now`.
     pub fn step(&mut self, pad: TaskViewPad, now: Duration) -> Vec<TaskViewKey> {
@@ -53,7 +55,9 @@ impl TaskViewKeys {
         let b = pad.buttons & B != 0;
 
         if !self.armed {
-            if pad.buttons == 0 && direction.is_none() { self.armed = true; }
+            if pad.buttons == 0 && direction.is_none() {
+                self.armed = true;
+            }
             return keys;
         }
 
@@ -71,8 +75,12 @@ impl TaskViewKeys {
         }
 
         // A and B act when pressed, once per press.
-        if a && !self.a_down { keys.push(TaskViewKey::Enter); }
-        if b && !self.b_down { keys.push(TaskViewKey::Escape); }
+        if a && !self.a_down {
+            keys.push(TaskViewKey::Enter);
+        }
+        if b && !self.b_down {
+            keys.push(TaskViewKey::Escape);
+        }
         self.a_down = a;
         self.b_down = b;
         keys
@@ -81,13 +89,25 @@ impl TaskViewKeys {
 
 /// The D-pad first; otherwise the stick, along its stronger axis once it is pushed far enough.
 pub fn direction(pad: TaskViewPad) -> Option<TaskViewKey> {
-    if pad.buttons & DPAD_LEFT != 0 { return Some(TaskViewKey::Left); }
-    if pad.buttons & DPAD_RIGHT != 0 { return Some(TaskViewKey::Right); }
-    if pad.buttons & DPAD_UP != 0 { return Some(TaskViewKey::Up); }
-    if pad.buttons & DPAD_DOWN != 0 { return Some(TaskViewKey::Down); }
+    if pad.buttons & DPAD_LEFT != 0 {
+        return Some(TaskViewKey::Left);
+    }
+    if pad.buttons & DPAD_RIGHT != 0 {
+        return Some(TaskViewKey::Right);
+    }
+    if pad.buttons & DPAD_UP != 0 {
+        return Some(TaskViewKey::Up);
+    }
+    if pad.buttons & DPAD_DOWN != 0 {
+        return Some(TaskViewKey::Down);
+    }
     let (x, y) = (pad.stick_x, pad.stick_y);
-    if x.abs().max(y.abs()) < STICK_THRESHOLD { return None; }
-    if x.abs() >= y.abs() { return Some(if x < 0. { TaskViewKey::Left } else { TaskViewKey::Right }); }
+    if x.abs().max(y.abs()) < STICK_THRESHOLD {
+        return None;
+    }
+    if x.abs() >= y.abs() {
+        return Some(if x < 0. { TaskViewKey::Left } else { TaskViewKey::Right });
+    }
     // Stick up is positive.
     Some(if y > 0. { TaskViewKey::Up } else { TaskViewKey::Down })
 }

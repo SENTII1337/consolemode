@@ -51,7 +51,9 @@ pub enum Slot {
 pub const SLOTS: [Slot; 4] = [Slot::Home, Slot::Menu, Slot::Exit, Slot::TaskView];
 
 impl Slot {
-    pub fn index(self) -> usize { self as usize }
+    pub fn index(self) -> usize {
+        self as usize
+    }
 
     /// How long the combo is held before the shortcut fires.
     pub fn hold(self, mask: u16) -> Duration {
@@ -79,15 +81,21 @@ pub fn suggested(slot: Slot) -> u16 {
 pub fn presets(slot: Slot) -> Vec<u16> {
     let mut list = vec![suggested(slot)];
     for m in [GUIDE, BACK | Y, BACK | X, START | BACK, BACK | B, START | Y] {
-        if !list.contains(&m) { list.push(m); }
+        if !list.contains(&m) {
+            list.push(m);
+        }
     }
     list
 }
 
 /// Config value to a valid mask: unknown bits are dropped, junk becomes "not set".
-pub fn sanitize(raw: i64) -> u16 { if !(0..=u16::MAX as i64).contains(&raw) { 0 } else { raw as u16 & ALLOWED } }
+pub fn sanitize(raw: i64) -> u16 {
+    if !(0..=u16::MAX as i64).contains(&raw) { 0 } else { raw as u16 & ALLOWED }
+}
 
-pub fn button_count(mask: u16) -> u32 { mask.count_ones() }
+pub fn button_count(mask: u16) -> u32 {
+    mask.count_ones()
+}
 
 /// Whether any one device holds the full combo (the buttons of two pads are never combined).
 pub fn is_held_on_any_device(mask: u16, device_states: impl IntoIterator<Item = u16>) -> bool {
@@ -102,7 +110,9 @@ pub fn is_acceptable(mask: u16) -> bool {
 
 /// Two combos collide when one is the other or contains it: both would fire together.
 pub fn overlaps(a: u16, b: u16) -> bool {
-    if a == 0 || b == 0 { return false; }
+    if a == 0 || b == 0 {
+        return false;
+    }
     let both = a & b;
     both == a || both == b
 }
@@ -123,18 +133,29 @@ pub fn format(mask: u16, playstation: bool) -> String {
         (X, "X", "□"),
         (Y, "Y", "△"),
     ];
-    NAMES.iter().filter(|(bit, ..)| mask & bit != 0).map(|(_, xbox, sony)| if playstation { *sony } else { *xbox }).collect::<Vec<_>>().join(" + ")
+    NAMES
+        .iter()
+        .filter(|(bit, ..)| mask & bit != 0)
+        .map(|(_, xbox, sony)| if playstation { *sony } else { *xbox })
+        .collect::<Vec<_>>()
+        .join(" + ")
 }
 
 /// The four saved shortcuts, cleaned like 1.7's `LoadShortcuts`: unknown bits are dropped, a combo
 /// that is not acceptable or that collides with an earlier slot becomes "not set". 0 = not set.
 pub fn masks(c: &Config) -> [u16; 4] {
     let mut m = [0u16; 4];
-    for slot in SLOTS { m[slot.index()] = sanitize(c.shortcut(slot) as i64); }
+    for slot in SLOTS {
+        m[slot.index()] = sanitize(c.shortcut(slot) as i64);
+    }
     for slot in SLOTS {
         let mask = m[slot.index()];
-        if mask == 0 { continue; }
-        if !is_acceptable(mask) || find_conflict(slot, mask, &m).is_some_and(|other| other.index() < slot.index()) { m[slot.index()] = 0; }
+        if mask == 0 {
+            continue;
+        }
+        if !is_acceptable(mask) || find_conflict(slot, mask, &m).is_some_and(|other| other.index() < slot.index()) {
+            m[slot.index()] = 0;
+        }
     }
     m
 }
@@ -176,9 +197,16 @@ pub enum CaptureError {
 
 /// What a captured combo means for `slot` (1.7 `ShortcutPicker.Poll` and `TrySetShortcut`).
 pub fn check_capture(slot: Slot, mask: u16, current: &[u16; 4]) -> Result<u16, CaptureError> {
-    if mask == B { return Err(CaptureError::Cancelled); }
-    if !is_acceptable(mask) { return Err(CaptureError::NotAllowed); }
-    match find_conflict(slot, mask, current) { Some(other) => Err(CaptureError::InUse(other)), None => Ok(mask) }
+    if mask == B {
+        return Err(CaptureError::Cancelled);
+    }
+    if !is_acceptable(mask) {
+        return Err(CaptureError::NotAllowed);
+    }
+    match find_conflict(slot, mask, current) {
+        Some(other) => Err(CaptureError::InUse(other)),
+        None => Ok(mask),
+    }
 }
 
 /// Captures one pad's buttons until that pad lets go, then reports the combo (1.7 `ShortcutCapture`).
@@ -193,10 +221,14 @@ pub struct Capture {
 }
 
 impl Capture {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     /// The allowed buttons held right now on the pad being captured (for the live text).
-    pub fn current_held(&self) -> u16 { self.held }
+    pub fn current_held(&self) -> u16 {
+        self.held
+    }
 
     /// One poll of every pad: (id, buttons). Returns the combo when the captured pad lets go or leaves.
     pub fn feed(&mut self, devices: &[(u32, u16)]) -> Option<u16> {
@@ -205,10 +237,16 @@ impl Capture {
         if let Some(device) = self.device {
             let held = devices.iter().find(|(d, _)| *d == device).map(|(_, b)| b & ALLOWED);
             match held {
-                Some(h) if h != 0 => { self.held = h; self.seen |= h; return None; }
+                Some(h) if h != 0 => {
+                    self.held = h;
+                    self.seen |= h;
+                    return None;
+                }
                 still => {
                     self.device = None;
-                    if still.is_some() { self.released.insert(device); }
+                    if still.is_some() {
+                        self.released.insert(device);
+                    }
                     let combo = std::mem::take(&mut self.seen);
                     return (combo != 0).then_some(combo);
                 }
@@ -218,8 +256,13 @@ impl Capture {
         sorted.sort_by_key(|(id, _)| *id);
         for (id, buttons) in sorted {
             let held = buttons & ALLOWED;
-            if held == 0 { self.released.insert(id); continue; }
-            if !self.released.contains(&id) { continue; }
+            if held == 0 {
+                self.released.insert(id);
+                continue;
+            }
+            if !self.released.contains(&id) {
+                continue;
+            }
             self.device = Some(id);
             self.held = held;
             self.seen = held;

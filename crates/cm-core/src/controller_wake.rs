@@ -3,7 +3,11 @@
 //! one only while "Allow this device to wake the computer" is on.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum WakeKind { XboxAdapter, Bluetooth, Controller }
+pub enum WakeKind {
+    XboxAdapter,
+    Bluetooth,
+    Controller,
+}
 
 /// A device that can wake the PC, and whether it may.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,15 +30,26 @@ pub fn classify(class: &str, ids: &[String]) -> Option<WakeKind> {
     let id = ids.first()?;
     let (usb, hid) = (id.starts_with(r"USB\"), id.starts_with(r"HID\") && !id.starts_with(r"HID\{"));
     let class = class.to_uppercase();
-    if class == "BLUETOOTH" && (usb || id.starts_with(r"PCI\")) { return Some(WakeKind::Bluetooth); }
-    if !usb && !hid { return None; }
+    if class == "BLUETOOTH" && (usb || id.starts_with(r"PCI\")) {
+        return Some(WakeKind::Bluetooth);
+    }
+    if !usb && !hid {
+        return None;
+    }
     let part = |p: &str| id.split(['\\', '&']).any(|x| x == p);
-    if usb && part("VID_045E") && XBOX_ADAPTERS.iter().any(|p| part(p)) { return Some(WakeKind::XboxAdapter); }
-    if matches!(class.as_str(), "XNACOMPOSITE" | "XBOXCOMPOSITE") { return Some(WakeKind::Controller); }
-    let gamepad = ids.iter().any(|id| matches!(id.as_str(), "HID_DEVICE_SYSTEM_GAME" | "HID_DEVICE_UP:0001_U:0004" | "HID_DEVICE_UP:0001_U:0005"));
+    if usb && part("VID_045E") && XBOX_ADAPTERS.iter().any(|p| part(p)) {
+        return Some(WakeKind::XboxAdapter);
+    }
+    if matches!(class.as_str(), "XNACOMPOSITE" | "XBOXCOMPOSITE") {
+        return Some(WakeKind::Controller);
+    }
+    let gamepad =
+        ids.iter().any(|id| matches!(id.as_str(), "HID_DEVICE_SYSTEM_GAME" | "HID_DEVICE_UP:0001_U:0004" | "HID_DEVICE_UP:0001_U:0005"));
     let sony = part("VID_054C") && SONY_PADS.iter().any(|p| part(p)) && (hid || !id.contains("&MI_"));
     (gamepad || id.contains("&IG_") || sony || (hid && part("VID_2DC8") && part("PID_3106"))).then_some(WakeKind::Controller)
 }
 
 /// The adapter first, then Bluetooth, then controllers, each by name.
-pub fn sort(devices: &mut [WakeDevice]) { devices.sort_by_cached_key(|d| (d.kind, d.name.to_lowercase())); }
+pub fn sort(devices: &mut [WakeDevice]) {
+    devices.sort_by_cached_key(|d| (d.kind, d.name.to_lowercase()));
+}

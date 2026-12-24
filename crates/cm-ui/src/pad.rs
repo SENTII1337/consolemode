@@ -2,8 +2,7 @@
 //! no controller maker's artwork ships with the app.
 
 use gpui::{
-    AnyElement, Bounds, Div, IntoElement, ParentElement, PathBuilder, Pixels, SharedString, Styled, Window, canvas, div,
-    point, px, rems,
+    AnyElement, Bounds, Div, IntoElement, ParentElement, PathBuilder, Pixels, SharedString, Styled, Window, canvas, div, point, px, rems,
 };
 
 use crate::{icon::Icon, kit::Ui, theme::Type};
@@ -24,7 +23,10 @@ pub enum Device {
     Mouse,
     Keyboard,
     /// `swapped`: confirm is the button that usually goes back.
-    Pad { face: Face, swapped: bool },
+    Pad {
+        face: Face,
+        swapped: bool,
+    },
 }
 
 /// A press, by what it does.

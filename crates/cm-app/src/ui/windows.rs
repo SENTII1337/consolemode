@@ -236,7 +236,8 @@ impl Windows {
         let config = &model.config;
         let (unfinished, usable) = (model.session.phase == Phase::Recovery, model.warning.is_none() && model.interactive);
         let recover = unfinished && usable && config.startup.recover_automatically;
-        let enter = !unfinished && usable
+        let enter = !unfinished
+            && usable
             && (start.command == control::Command::Start || (start.with_windows && config.startup.enter_automatically));
         let open_as = config.startup.open_as;
         let shown = match start.command {
@@ -423,7 +424,8 @@ impl Windows {
         if model.quitting {
             return self.quit(cx);
         }
-        let (stage, question, panel, wants_window, returned) = (Self::stage(model), model.session.question, model.panel, model.wants_window, model.returned);
+        let (stage, question, panel, wants_window, returned) =
+            (Self::stage(model), model.session.question, model.panel, model.wants_window, model.returned);
         let area = model.session.screen.as_ref().map(|screen| screen.area);
         if stage != self.stage {
             let before = std::mem::replace(&mut self.stage, stage);
@@ -432,21 +434,30 @@ impl Windows {
         if self.asked != question.map(|question| question.id) {
             self.confirm.close(cx);
             self.asked = question.map(|question| question.id);
-            if question.is_none() && let Some(panel) = self.panel.get() {
+            if question.is_none()
+                && let Some(panel) = self.panel.get()
+            {
                 // The question came from there.
                 windows_list::activate(panel.number);
             }
             if let Some(question) = question {
                 let model = self.model.clone();
-                self.open(popup(), |windows| &mut windows.confirm, move |_, cx| Confirm::new(model, question, cx), move |windows, opened, cx| {
-                    lay_over(opened, question.area, cx);
-                    windows_list::show(opened.number, true);
-                    windows_list::activate(opened.number);
-                    windows.watch_front(cx);
-                }, |windows, cx| {
-                    windows.asked = None;
-                    windows.arrange(cx);
-                }, cx);
+                self.open(
+                    popup(),
+                    |windows| &mut windows.confirm,
+                    move |_, cx| Confirm::new(model, question, cx),
+                    move |windows, opened, cx| {
+                        lay_over(opened, question.area, cx);
+                        windows_list::show(opened.number, true);
+                        windows_list::activate(opened.number);
+                        windows.watch_front(cx);
+                    },
+                    |windows, cx| {
+                        windows.asked = None;
+                        windows.arrange(cx);
+                    },
+                    cx,
+                );
             }
         }
         if panel && self.panel.is_closed() {
@@ -559,11 +570,18 @@ impl Windows {
             if intro {
                 root.show_intro(cx);
             }
-            cx.observe_window_appearance(window, |root, _, cx| root.model().clone().update(cx, |model, cx| model.windows_look_changed(cx))).detach();
+            cx.observe_window_appearance(window, |root, _, cx| root.model().clone().update(cx, |model, cx| model.windows_look_changed(cx)))
+                .detach();
             root
         };
-        self.open(options, |windows| &mut windows.main, build, move |windows, opened, cx| windows.main_opened(opened, cx),
-            |windows, cx| windows.open_main(windows.place, cx), cx);
+        self.open(
+            options,
+            |windows| &mut windows.main,
+            build,
+            move |windows, opened, cx| windows.main_opened(opened, cx),
+            |windows, cx| windows.open_main(windows.place, cx),
+            cx,
+        );
     }
 
     /// Later in the session Windows may push the window to another screen.
@@ -590,9 +608,11 @@ impl Windows {
                 let _ = closing.update(cx, |windows, cx| windows.main_closing(cx));
                 false
             });
-            window.observe_window_visibility(move |visibility, _, cx| {
-                let _ = seen.update(cx, |windows, cx| windows.main_seen(visibility.is_visible(), cx));
-            }).detach();
+            window
+                .observe_window_visibility(move |visibility, _, cx| {
+                    let _ = seen.update(cx, |windows, cx| windows.main_seen(visibility.is_visible(), cx));
+                })
+                .detach();
         });
         if let Place::Screen(area) = self.place {
             opened.put(area, cx);
@@ -693,9 +713,14 @@ impl Windows {
 
     /// The screen the user looks at: the game screen, and the main one without a session or while that one is gone.
     fn screen_in_use(model: &Model) -> Option<Rect> {
-        let primary = || model.displays.iter().filter_map(|display| display.screen.layout.as_ref().map(|layout| (display.screen.primary, layout)))
-            .max_by_key(|(primary, _)| *primary)
-            .and_then(|(_, layout)| layout.position.map(|(x, y)| Rect { x, y, width: layout.width, height: layout.height }));
+        let primary = || {
+            model
+                .displays
+                .iter()
+                .filter_map(|display| display.screen.layout.as_ref().map(|layout| (display.screen.primary, layout)))
+                .max_by_key(|(primary, _)| *primary)
+                .and_then(|(_, layout)| layout.position.map(|(x, y)| Rect { x, y, width: layout.width, height: layout.height }))
+        };
         let game = model.session.screen.as_ref().filter(|_| !model.session.screen_lost).map(|screen| screen.area);
         game.or_else(primary).filter(|area| area.width > 0 && area.height > 0)
     }
@@ -706,13 +731,20 @@ impl Windows {
             return self.model.update(cx, |model, _| model.panel = false);
         };
         let model = self.model.clone();
-        self.open(popup(), |windows| &mut windows.panel, move |window, cx| Panel::new(model, screen, window, cx), move |windows, opened, cx| {
-            lay_over(opened, screen, cx);
-            windows.place_panel(opened, screen, cx);
-            windows_list::show(opened.number, true);
-            windows_list::activate(opened.number);
-            windows.watch_front(cx);
-        }, Self::arrange, cx);
+        self.open(
+            popup(),
+            |windows| &mut windows.panel,
+            move |window, cx| Panel::new(model, screen, window, cx),
+            move |windows, opened, cx| {
+                lay_over(opened, screen, cx);
+                windows.place_panel(opened, screen, cx);
+                windows_list::show(opened.number, true);
+                windows_list::activate(opened.number);
+                windows.watch_front(cx);
+            },
+            Self::arrange,
+            cx,
+        );
     }
 
     /// Only on its screen is the scale known, which the width of the panel depends on.
@@ -730,7 +762,8 @@ impl Windows {
         let model = self.model.read(cx);
         let Some(now) = Self::screen_in_use(model) else { return };
         if let Place::Screen(before) = self.place
-            && before != now && model.session.screen.is_some()
+            && before != now
+            && model.session.screen.is_some()
             && let Some(main) = self.main.get()
         {
             main.put(now, cx);
@@ -746,8 +779,12 @@ impl Windows {
     /// Short news gets a window of its own only when nothing else of ours is there to show it.
     fn show_news(&mut self, cx: &mut Context<Self>) {
         let model = self.model.read(cx);
-        let wanted = !model.toasts.is_empty() && !model.visible && self.panel.is_closed() && self.confirm.is_closed()
-            && model.interactive && !model.pc.is_pretend();
+        let wanted = !model.toasts.is_empty()
+            && !model.visible
+            && self.panel.is_closed()
+            && self.confirm.is_closed()
+            && model.interactive
+            && !model.pc.is_pretend();
         if !wanted {
             return self.notice.close(cx);
         }
@@ -763,13 +800,20 @@ impl Windows {
         };
         let model = self.model.clone();
         let options = WindowOptions { window_background: WindowBackgroundAppearance::Transparent, ..popup() };
-        self.open(options, |windows| &mut windows.notice, move |_, cx| Notice::new(model, screen, cx), move |_, opened, cx| {
-            let area = Notice::place(screen);
-            windows_list::remove_frame(opened.number);
-            opened.put(area, cx);
-            opened.put(area, cx);
-            windows_list::show_as_notice(opened.number);
-        }, Self::arrange, cx);
+        self.open(
+            options,
+            |windows| &mut windows.notice,
+            move |_, cx| Notice::new(model, screen, cx),
+            move |_, opened, cx| {
+                let area = Notice::place(screen);
+                windows_list::remove_frame(opened.number);
+                opened.put(area, cx);
+                opened.put(area, cx);
+                windows_list::show_as_notice(opened.number);
+            },
+            Self::arrange,
+            cx,
+        );
     }
 
     // ── who has the keyboard ───────────────────────────────────────────────────────────────────
@@ -788,10 +832,12 @@ impl Windows {
         let front = windows_list::foreground();
         if front == 0 && !again {
             // The keyboard is on its way from one window to another.
-            return cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(Duration::from_millis(150)).await;
-                let _ = this.update(cx, |windows, cx| windows.look_at_front(true, cx));
-            }).detach();
+            return cx
+                .spawn(async move |this, cx| {
+                    cx.background_executor().timer(Duration::from_millis(150)).await;
+                    let _ = this.update(cx, |windows, cx| windows.look_at_front(true, cx));
+                })
+                .detach();
         }
         let has = |number: Option<isize>| front != 0 && number == Some(front);
         let panel = has(self.panel.get().map(|panel| panel.number));
@@ -865,7 +911,8 @@ impl Windows {
                                         again(windows, cx);
                                     }
                                 });
-                            }).detach();
+                            })
+                            .detach();
                         }
                         return;
                     }

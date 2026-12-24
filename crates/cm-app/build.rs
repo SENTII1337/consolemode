@@ -43,7 +43,9 @@ fn check_texts() {
         for (key, text) in &english {
             match texts.get(key) {
                 None => problems.push(format!("{code}: {key} is missing")),
-                Some(translated) if placeholders(translated) != placeholders(text) => problems.push(format!("{code}: {key} has other placeholders")),
+                Some(translated) if placeholders(translated) != placeholders(text) => {
+                    problems.push(format!("{code}: {key} has other placeholders"))
+                }
                 Some(_) => {}
             }
         }
@@ -53,8 +55,10 @@ fn check_texts() {
 }
 
 fn placeholders(text: &str) -> Vec<&str> {
-    let mut found: Vec<&str> = (0..text.len()).filter_map(|at| text.get(at..at + 3))
-        .filter(|part| part.starts_with('{') && part.ends_with('}') && part.as_bytes()[1].is_ascii_digit()).collect();
+    let mut found: Vec<&str> = (0..text.len())
+        .filter_map(|at| text.get(at..at + 3))
+        .filter(|part| part.starts_with('{') && part.ends_with('}') && part.as_bytes()[1].is_ascii_digit())
+        .collect();
     found.sort_unstable();
     found.dedup();
     found

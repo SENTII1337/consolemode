@@ -83,7 +83,9 @@ pub fn rates<V: Host>(
         let apply = apply.clone();
         choices = choices.does(keep, now.is_none(), move |model, cx| apply(model, None, cx));
     }
-    let mut modes: Vec<(Mode, bool)> = options.iter().map(|option| (option.mode, option.source == ModeSource::Estimated))
+    let mut modes: Vec<(Mode, bool)> = options
+        .iter()
+        .map(|option| (option.mode, option.source == ModeSource::Estimated))
         .filter(|(mode, _)| mode.frequency > 0 && size.is_none_or(|size| (mode.width, mode.height) == size))
         .map(|(mode, guess)| (if size.is_some() { mode } else { Mode { width: 0, height: 0, ..mode } }, guess))
         .collect();
@@ -105,7 +107,8 @@ pub fn rates<V: Host>(
 pub fn outputs<V: Host>(model: &Model) -> Choices<V> {
     let config = &model.config;
     let (auto, chosen) = (config.audio_auto_switch, config.audio_device_id.as_str());
-    let mut choices = Choices::new(t("ChooseSound")).about(t("ChooseSoundAbout"))
+    let mut choices = Choices::new(t("ChooseSound"))
+        .about(t("ChooseSoundAbout"))
         .set(t("SoundAutomatic"), auto, |config| config.audio_auto_switch = true)
         .with(t("SoundAutomaticAbout"))
         .set(t("SoundUnchanged"), !auto && chosen.is_empty(), |config| {
@@ -170,7 +173,11 @@ pub fn limit(fps: i32) -> SharedString {
 }
 
 /// Frame rate limits: the usual ones, and the one in use when it is another.
-pub fn limits<V: Host>(now: Option<i32>, keep: Option<SharedString>, apply: impl Fn(&mut Model, Option<i32>, &mut Context<Model>) + Clone + 'static) -> Choices<V> {
+pub fn limits<V: Host>(
+    now: Option<i32>,
+    keep: Option<SharedString>,
+    apply: impl Fn(&mut Model, Option<i32>, &mut Context<Model>) + Clone + 'static,
+) -> Choices<V> {
     let mut values = vec![0, 30, 48, 50, 59, 60, 72, 75, 90, 120, 144];
     if let Some(now) = now.filter(|now| !values.contains(now)) {
         values.push(now);

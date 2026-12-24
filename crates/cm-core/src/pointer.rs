@@ -28,4 +28,6 @@ pub fn is_due(enabled: bool, done: u32, ready: bool, since_last: Option<Duration
 
 /// Going back to the PC: the pointer returns to where it was, but only when it was parked in this
 /// session (otherwise the user may have moved it on purpose) and that spot is on a screen that is on.
-pub fn should_return(before: Option<(i32, i32)>, parks: u32, on_screen: bool) -> bool { before.is_some() && parks > 0 && on_screen }
+pub fn should_return(before: Option<(i32, i32)>, parks: u32, on_screen: bool) -> bool {
+    before.is_some() && parks > 0 && on_screen
+}

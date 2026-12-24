@@ -46,9 +46,7 @@ pub struct Mode {
 
 impl Mode {
     pub fn is_valid(&self) -> bool {
-        let rate_ok = self.exact_rate.is_none_or(|r| {
-            r.is_valid() && self.frequency > 0 && (self.frequency as f64 - r.hertz()).abs() < 1.
-        });
+        let rate_ok = self.exact_rate.is_none_or(|r| r.is_valid() && self.frequency > 0 && (self.frequency as f64 - r.hertz()).abs() < 1.);
         let sized = self.width > 0 && self.height > 0;
         rate_ok && (sized || (self.width == 0 && self.height == 0 && self.frequency > 0))
     }
@@ -137,11 +135,17 @@ pub struct Rect {
 }
 
 impl Rect {
-    pub fn right(&self) -> i64 { self.x as i64 + self.width as i64 }
-    pub fn bottom(&self) -> i64 { self.y as i64 + self.height as i64 }
+    pub fn right(&self) -> i64 {
+        self.x as i64 + self.width as i64
+    }
+    pub fn bottom(&self) -> i64 {
+        self.y as i64 + self.height as i64
+    }
     pub fn intersects(&self, other: &Rect) -> bool {
-        (self.x as i64) < other.right() && (other.x as i64) < self.right()
-            && (self.y as i64) < other.bottom() && (other.y as i64) < self.bottom()
+        (self.x as i64) < other.right()
+            && (other.x as i64) < self.right()
+            && (self.y as i64) < other.bottom()
+            && (other.y as i64) < self.bottom()
     }
     pub fn contains(&self, x: i32, y: i32) -> bool {
         x >= self.x && y >= self.y && (x as i64) < self.right() && (y as i64) < self.bottom()
@@ -199,9 +203,13 @@ impl Screen {
 
     /// The id settings and recovery files use for this screen.
     pub fn stable_id(&self) -> String {
-        if !self.monitor_id.trim().is_empty() { self.monitor_id.clone() }
-        else if !self.hardware_id.trim().is_empty() { format!("{}#{}", self.hardware_id, self.serial) }
-        else { self.name.clone() }
+        if !self.monitor_id.trim().is_empty() {
+            self.monitor_id.clone()
+        } else if !self.hardware_id.trim().is_empty() {
+            format!("{}#{}", self.hardware_id, self.serial)
+        } else {
+            self.name.clone()
+        }
     }
 
     pub fn matches(&self, id_or_name: &str) -> bool {
@@ -219,7 +227,9 @@ impl Screen {
 
     /// The screen's own name, else its brand and model id, else its GDI number.
     pub fn title(&self) -> String {
-        if !self.friendly.trim().is_empty() { return self.friendly.trim().to_string(); }
+        if !self.friendly.trim().is_empty() {
+            return self.friendly.trim().to_string();
+        }
         if let Some(code) = self.hardware_id.get(..3) {
             return format!("{} ({})", vendor(code).unwrap_or(code), self.hardware_id);
         }
@@ -240,9 +250,15 @@ impl Screen {
 
     /// The key for this screen's cached mode list, when it can be told from every other one.
     pub fn mode_cache_key(&self) -> Option<String> {
-        if self.saved_only { return None; }
-        if !self.monitor_id.trim().is_empty() { return Some(self.monitor_id.clone()); }
-        if !self.device_path.trim().is_empty() { return Some(self.device_path.clone()); }
+        if self.saved_only {
+            return None;
+        }
+        if !self.monitor_id.trim().is_empty() {
+            return Some(self.monitor_id.clone());
+        }
+        if !self.device_path.trim().is_empty() {
+            return Some(self.device_path.clone());
+        }
         (!self.hardware_id.trim().is_empty() && !self.serial.trim().is_empty()).then(|| self.stable_id())
     }
 }
@@ -263,11 +279,35 @@ pub fn is_temporary_name(id: &str) -> bool {
 
 fn vendor(code: &str) -> Option<&'static str> {
     const VENDORS: [(&str, &str); 29] = [
-        ("ACR", "Acer"), ("AOC", "AOC"), ("AUS", "ASUS"), ("BNQ", "BenQ"), ("DEL", "Dell"), ("ELG", "Elgato"),
-        ("GSM", "LG"), ("GBT", "Gigabyte"), ("HIS", "Hisense"), ("HPN", "HP"), ("HSD", "HannStar"), ("HWP", "HP"),
-        ("IVM", "iiyama"), ("LEN", "Lenovo"), ("LGD", "LG"), ("MEI", "Panasonic"), ("MSI", "MSI"), ("PHI", "Philips"),
-        ("PHL", "Philips"), ("SAM", "Samsung"), ("SDC", "Samsung"), ("SHP", "Sharp"), ("SNY", "Sony"), ("TCL", "TCL"),
-        ("TSB", "Toshiba"), ("VIZ", "Vizio"), ("VSC", "ViewSonic"), ("XMI", "Xiaomi"), ("BOE", "BOE"),
+        ("ACR", "Acer"),
+        ("AOC", "AOC"),
+        ("AUS", "ASUS"),
+        ("BNQ", "BenQ"),
+        ("DEL", "Dell"),
+        ("ELG", "Elgato"),
+        ("GSM", "LG"),
+        ("GBT", "Gigabyte"),
+        ("HIS", "Hisense"),
+        ("HPN", "HP"),
+        ("HSD", "HannStar"),
+        ("HWP", "HP"),
+        ("IVM", "iiyama"),
+        ("LEN", "Lenovo"),
+        ("LGD", "LG"),
+        ("MEI", "Panasonic"),
+        ("MSI", "MSI"),
+        ("PHI", "Philips"),
+        ("PHL", "Philips"),
+        ("SAM", "Samsung"),
+        ("SDC", "Samsung"),
+        ("SHP", "Sharp"),
+        ("SNY", "Sony"),
+        ("TCL", "TCL"),
+        ("TSB", "Toshiba"),
+        ("VIZ", "Vizio"),
+        ("VSC", "ViewSonic"),
+        ("XMI", "Xiaomi"),
+        ("BOE", "BOE"),
     ];
     VENDORS.iter().find(|(c, _)| c.eq_ignore_ascii_case(code)).map(|(_, n)| *n)
 }
@@ -277,7 +317,9 @@ pub fn parse_device_path(path: &str) -> Option<(String, String)> {
     let path = path.strip_prefix(r"\\?\").unwrap_or(path);
     let mut parts = path.split('#');
     let (bus, hardware, instance) = (parts.next()?, parts.next()?, parts.next()?);
-    if bus.is_empty() || hardware.is_empty() || instance.is_empty() { return None; }
+    if bus.is_empty() || hardware.is_empty() || instance.is_empty() {
+        return None;
+    }
     Some((hardware.to_string(), format!(r"{bus}\{hardware}\{instance}")))
 }
 
@@ -300,10 +342,17 @@ pub struct Edid {
 
 pub fn parse_edid(edid: &[u8]) -> Edid {
     let mut out = Edid::default();
-    if edid.len() < 128 { return out; }
+    if edid.len() < 128 {
+        return out;
+    }
     let text = |offset: usize| -> String {
-        edid[offset + 5..offset + 18].iter().take_while(|b| !matches!(b, 0x0A | 0x0D | 0)).map(|&b| b as char)
-            .collect::<String>().trim().to_string()
+        edid[offset + 5..offset + 18]
+            .iter()
+            .take_while(|b| !matches!(b, 0x0A | 0x0D | 0))
+            .map(|&b| b as char)
+            .collect::<String>()
+            .trim()
+            .to_string()
     };
     for offset in (54..=108).step_by(18) {
         if edid[offset] != 0 || edid[offset + 1] != 0 {
@@ -333,25 +382,41 @@ pub fn parse_edid(edid: &[u8]) -> Edid {
 pub fn hdmi_input(edid: &[u8]) -> Option<u8> {
     const HEADER: [u8; 8] = [0, 255, 255, 255, 255, 255, 255, 0];
     let checksum = |b: &[u8]| b.iter().fold(0u8, |s, x| s.wrapping_add(*x)) == 0;
-    if edid.len() < 128 || edid[..8] != HEADER || !checksum(&edid[..128]) { return None; }
+    if edid.len() < 128 || edid[..8] != HEADER || !checksum(&edid[..128]) {
+        return None;
+    }
     let blocks = edid[126] as usize;
-    if edid.len() < (blocks + 1) * 128 { return None; }
+    if edid.len() < (blocks + 1) * 128 {
+        return None;
+    }
     let mut found = None;
     for block in 1..=blocks {
         let data = &edid[block * 128..(block + 1) * 128];
-        if !checksum(data) { return None; }
-        if data[0] != 2 || data[1] < 3 || data[2] == 0 { continue; }
+        if !checksum(data) {
+            return None;
+        }
+        if data[0] != 2 || data[1] < 3 || data[2] == 0 {
+            continue;
+        }
         let end = data[2] as usize;
-        if !(4..=127).contains(&end) { return None; }
+        if !(4..=127).contains(&end) {
+            return None;
+        }
         let mut offset = 4;
         while offset < end {
             let (tag, length) = (data[offset] >> 5, (data[offset] & 31) as usize);
             offset += 1;
-            if offset + length > end { return None; }
+            if offset + length > end {
+                return None;
+            }
             if tag == 3 && length >= 5 && data[offset..offset + 3] == [3, 12, 0] {
                 let port = data[offset + 3] >> 4;
-                if !(1..=4).contains(&port) || data[offset + 3] & 15 != 0 || data[offset + 4] != 0 { return None; }
-                if found.is_some_and(|f| f != port) { return None; }
+                if !(1..=4).contains(&port) || data[offset + 3] & 15 != 0 || data[offset + 4] != 0 {
+                    return None;
+                }
+                if found.is_some_and(|f| f != port) {
+                    return None;
+                }
                 found = Some(port);
             }
             offset += length;
@@ -367,7 +432,9 @@ pub fn assign_sources<T: Clone + PartialEq, S: Clone + PartialEq>(targets: &[(T,
     for (target, _, preferred, candidates) in targets.iter().filter(|t| t.1.is_none()) {
         let free = |s: &S| !out.iter().any(|(_, used)| used == s);
         let pick = preferred.iter().find(|p| candidates.contains(p) && free(p)).or_else(|| candidates.iter().find(|c| free(c))).cloned();
-        if let Some(source) = pick { out.push((target.clone(), source)); }
+        if let Some(source) = pick {
+            out.push((target.clone(), source));
+        }
     }
     out
 }
@@ -380,9 +447,14 @@ pub fn format_layout(entries: &[LayoutEntry]) -> String {
     let mut s = String::new();
     for (i, e) in entries.iter().enumerate() {
         let _ = write!(s, "[Monitor{i}]\r\nName={}\r\nMonitorID={}\r\n", e.name, e.monitor_id);
-        if !e.device_path.trim().is_empty() { let _ = write!(s, "DevicePath={}\r\n", e.device_path); }
-        let _ = write!(s, "SerialNumber={}\r\nBitsPerPixel={}\r\nWidth={}\r\nHeight={}\r\nDisplayFlags=0\r\nDisplayFrequency={}\r\n",
-            e.serial, e.bits_per_pixel, e.width, e.height, e.frequency);
+        if !e.device_path.trim().is_empty() {
+            let _ = write!(s, "DevicePath={}\r\n", e.device_path);
+        }
+        let _ = write!(
+            s,
+            "SerialNumber={}\r\nBitsPerPixel={}\r\nWidth={}\r\nHeight={}\r\nDisplayFlags=0\r\nDisplayFrequency={}\r\n",
+            e.serial, e.bits_per_pixel, e.width, e.height, e.frequency
+        );
         if let Some(r) = e.exact_rate.filter(|r| r.is_valid()) {
             let _ = write!(s, "RateNumerator={}\r\nRateDenominator={}\r\n", r.numerator, r.denominator);
         }
@@ -400,20 +472,26 @@ pub fn parse_layout(text: &str) -> Option<Vec<LayoutEntry>> {
         if line.starts_with('[') {
             let index = line.strip_suffix(']')?.get(8..).filter(|_| line.get(..8).is_some_and(|p| p.eq_ignore_ascii_case("[Monitor")))?;
             let index: u32 = index.parse().ok()?;
-            if sections.iter().any(|(i, _)| *i == index) { return None; }
+            if sections.iter().any(|(i, _)| *i == index) {
+                return None;
+            }
             sections.push((index, Vec::new()));
             continue;
         }
         let (key, value) = line.split_once('=')?;
         let (key, value) = (key.trim().to_lowercase(), value.trim().to_string());
         let fields = &mut sections.last_mut()?.1;
-        if key.is_empty() || fields.iter().any(|(k, _)| *k == key) { return None; }
+        if key.is_empty() || fields.iter().any(|(k, _)| *k == key) {
+            return None;
+        }
         fields.push((key, value));
     }
     let mut out: Vec<LayoutEntry> = Vec::new();
     for (_, fields) in &sections {
         let entry = layout_entry(fields)?;
-        if out.iter().any(|e| same(&e.name, &entry.name)) { return None; }
+        if out.iter().any(|e| same(&e.name, &entry.name)) {
+            return None;
+        }
         out.push(entry);
     }
     out.iter().any(LayoutEntry::is_active).then_some(out)
@@ -423,19 +501,26 @@ fn layout_entry(fields: &[(String, String)]) -> Option<LayoutEntry> {
     let text = |key: &str| fields.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str());
     // Some(None): not there; None: there but not a number
     let number = |key: &str| -> Option<Option<i64>> {
-        match text(key) { None => Some(None), Some(v) => v.parse::<i32>().ok().map(|n| Some(n as i64)) }
+        match text(key) {
+            None => Some(None),
+            Some(v) => v.parse::<i32>().ok().map(|n| Some(n as i64)),
+        }
     };
     let size = |key: &str| number(key)?.and_then(|n| u32::try_from(n).ok());
     let optional = |key: &str| -> Option<u32> { number(key)?.map_or(Some(0), |n| u32::try_from(n).ok()) };
     let name = text("name").filter(|n| !n.is_empty())?.to_string();
     let (width, height) = (size("width")?, size("height")?);
-    if (width == 0) != (height == 0) { return None; }
+    if (width == 0) != (height == 0) {
+        return None;
+    }
     let frequency = if text("displayfrequency").is_some() { optional("displayfrequency")? } else { optional("frequency")? };
     let exact_rate = match (text("ratenumerator"), text("ratedenominator")) {
         (None, None) => None,
         (Some(n), Some(d)) => {
             let rate = Rate { numerator: n.parse().ok()?, denominator: d.parse().ok()? };
-            if !rate.is_valid() || (frequency as f64 - rate.hertz()).abs() >= 1. || width == 0 { return None; }
+            if !rate.is_valid() || (frequency as f64 - rate.hertz()).abs() >= 1. || width == 0 {
+                return None;
+            }
             Some(rate)
         }
         _ => return None,
@@ -451,7 +536,13 @@ fn layout_entry(fields: &[(String, String)]) -> Option<LayoutEntry> {
         Some(_) => return None,
     };
     Some(LayoutEntry {
-        name, width, height, frequency, exact_rate, position, orientation,
+        name,
+        width,
+        height,
+        frequency,
+        exact_rate,
+        position,
+        orientation,
         monitor_id: text("monitorid").unwrap_or_default().to_string(),
         device_path: text("devicepath").unwrap_or_default().to_string(),
         serial: text("serialnumber").unwrap_or_default().to_string(),
@@ -485,18 +576,23 @@ pub struct ModeOption {
 pub fn merge_timings(gdi: &[Mode], precise: &[(u32, u32, Rate)]) -> Vec<Mode> {
     let mut sizes: Vec<(u32, u32)> = Vec::new();
     for m in gdi.iter().filter(|m| m.width > 0 && m.height > 0 && m.frequency > 0) {
-        if !sizes.contains(&(m.width, m.height)) { sizes.push((m.width, m.height)); }
+        if !sizes.contains(&(m.width, m.height)) {
+            sizes.push((m.width, m.height));
+        }
     }
     let mut out = Vec::new();
     for (width, height) in sizes {
-        let mut rates: Vec<u32> = gdi.iter().filter(|m| (m.width, m.height) == (width, height) && m.frequency > 0).map(|m| m.frequency).collect();
+        let mut rates: Vec<u32> =
+            gdi.iter().filter(|m| (m.width, m.height) == (width, height) && m.frequency > 0).map(|m| m.frequency).collect();
         rates.sort_unstable_by(|a, b| b.cmp(a));
         rates.dedup();
         let mut timings: Vec<Rate> = precise.iter().filter(|(w, h, r)| (*w, *h) == (width, height) && r.is_valid()).map(|t| t.2).collect();
         timings.sort_by(|a, b| b.hertz().total_cmp(&a.hertz()));
         let mut reported: Vec<Rate> = Vec::new();
         for rate in timings {
-            if reported.iter().any(|r| r.equivalent(Some(rate))) { continue; }
+            if reported.iter().any(|r| r.equivalent(Some(rate))) {
+                continue;
+            }
             let hz = rate.hertz();
             let nominal = rates.iter().find(|&&r| r as f64 == hz.floor()).or_else(|| rates.iter().find(|&&r| (r as f64 - hz).abs() < 1.));
             let Some(&frequency) = nominal else { continue };
@@ -505,7 +601,9 @@ pub fn merge_timings(gdi: &[Mode], precise: &[(u32, u32, Rate)]) -> Vec<Mode> {
         }
         for frequency in rates {
             let covered = reported.iter().any(|r| r.hertz() as u32 == frequency || (r.hertz() - frequency as f64).abs() < 0.5);
-            if !covered { out.push(Mode { width, height, frequency, exact_rate: None }); }
+            if !covered {
+                out.push(Mode { width, height, frequency, exact_rate: None });
+            }
         }
     }
     sort_modes(&mut out);
@@ -519,7 +617,9 @@ fn sort_modes(modes: &mut [Mode]) {
 
 /// The driver's own mode for a request, or None when it doesn't offer it right now.
 pub fn offered(live: &[Mode], requested: &Mode, current: (u32, u32)) -> Option<Mode> {
-    if !requested.is_valid() { return None; }
+    if !requested.is_valid() {
+        return None;
+    }
     let width = if requested.width > 0 { requested.width } else { current.0 };
     let height = if requested.height > 0 { requested.height } else { current.1 };
     live.iter().find(|m| m.width == width && m.height == height && requested.rate_matches(m.frequency, m.exact_rate, false)).copied()
@@ -534,14 +634,18 @@ pub fn mode_options(screen: &Screen, live: &[Mode], remembered: &[Mode], saved: 
         let mut list: Vec<ModeOption> = remembered.iter().map(|&mode| ModeOption { mode, source: ModeSource::Remembered }).collect();
         if remembered.is_empty() || !screen.active {
             for mode in estimated_modes(screen.max_size) {
-                if !list.iter().any(|o| o.mode == mode) { list.push(ModeOption { mode, source: ModeSource::Estimated }); }
+                if !list.iter().any(|o| o.mode == mode) {
+                    list.push(ModeOption { mode, source: ModeSource::Estimated });
+                }
             }
         }
         list.sort_by_key(|o| std::cmp::Reverse((o.mode.width, o.mode.height, o.mode.frequency)));
         list
     };
     if let Some(saved) = saved.filter(|m| m.is_valid()) {
-        if !out.iter().any(|o| o.mode.key() == saved.key()) { out.push(ModeOption { mode: *saved, source: ModeSource::Saved }); }
+        if !out.iter().any(|o| o.mode.key() == saved.key()) {
+            out.push(ModeOption { mode: *saved, source: ModeSource::Saved });
+        }
     }
     out
 }
@@ -553,7 +657,8 @@ pub fn mode_for_size(options: &[ModeOption], size: (u32, u32), now: Option<&Mode
     let same_size: Vec<&ModeOption> = options.iter().filter(|o| (o.mode.width, o.mode.height) == size).collect();
     let known = same_size.iter().any(|o| is_known(o));
     let usable = || same_size.iter().filter(|o| !known || is_known(o));
-    usable().find(|o| now.is_some_and(|n| (n.frequency, n.exact_rate) == (o.mode.frequency, o.mode.exact_rate)))
+    usable()
+        .find(|o| now.is_some_and(|n| (n.frequency, n.exact_rate) == (o.mode.frequency, o.mode.exact_rate)))
         .or_else(|| usable().find(|o| !known && o.mode.frequency == 60))
         .or_else(|| usable().max_by_key(|o| o.mode.frequency))
         .map(|o| **o)
@@ -569,7 +674,9 @@ fn estimated_modes(max: (u32, u32)) -> Vec<Mode> {
     let mut out = Vec::new();
     for (width, height) in sizes {
         for frequency in [24, 30, 50, 59, 60, 75, 100, 120, 144, 165, 240, 300] {
-            if (width >= 3840 && frequency > 120) || (width >= 2560 && frequency > 165) { continue; }
+            if (width >= 3840 && frequency > 120) || (width >= 2560 && frequency > 165) {
+                continue;
+            }
             out.push(Mode { width, height, frequency, exact_rate: None });
         }
     }
@@ -595,13 +702,19 @@ pub enum SuggestionReason {
 pub fn suggest_destination(screens: &[Screen]) -> Option<(&Screen, SuggestionReason)> {
     let usable: Vec<&Screen> = screens.iter().filter(|s| !s.saved_only && s.connection != Connection::Virtual).collect();
     let main = usable.iter().find(|s| s.primary).or(usable.first()).copied()?;
-    if usable.len() == 1 { return Some((main, SuggestionReason::OnlyScreen)); }
+    if usable.len() == 1 {
+        return Some((main, SuggestionReason::OnlyScreen));
+    }
     let largest = usable.iter().filter_map(|s| Some((s.diagonal_inches()?, *s))).max_by_key(|(inches, _)| *inches);
     if let Some((inches, screen)) = largest {
         let next = usable.iter().filter(|s| s.stable_id() != screen.stable_id()).filter_map(|s| s.diagonal_inches()).max().unwrap_or(0);
         // a TV-sized screen, or one a good deal larger than the rest
-        if inches >= 40 && inches > next || next > 0 && inches >= next + 8 { return Some((screen, SuggestionReason::Largest)); }
+        if inches >= 40 && inches > next || next > 0 && inches >= next + 8 {
+            return Some((screen, SuggestionReason::Largest));
+        }
     }
-    if let Some(off) = usable.iter().find(|s| !s.active) { return Some((off, SuggestionReason::Standby)); }
+    if let Some(off) = usable.iter().find(|s| !s.active) {
+        return Some((off, SuggestionReason::Standby));
+    }
     Some((main, SuggestionReason::Main))
 }

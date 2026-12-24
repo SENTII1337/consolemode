@@ -31,15 +31,24 @@ impl<D: Desk> Engine<D> {
     pub(super) fn go_back(&mut self) {
         // set here too: the launcher closing also leads here, and nothing new may start meanwhile
         self.shared.lock().back = true;
-        if self.active.is_some() { self.leave(); } else { self.recover(false); }
+        if self.active.is_some() {
+            self.leave();
+        } else {
+            self.recover(false);
+        }
         self.shared.finish(|r| r.back = false);
     }
 
     fn step(&mut self, outcome: &mut Outcome, part: Part, work: impl FnOnce(&mut Self) -> Result<(), String>) -> bool {
-        if !self.desk.may_control() { outcome.cut = true; return false; }
+        if !self.desk.may_control() {
+            outcome.cut = true;
+            return false;
+        }
         let Err(why) = work(self) else { return true };
         log!("Restauração: {part:?}: {why}");
-        if !outcome.failed.contains(&part) { outcome.failed.push(part); }
+        if !outcome.failed.contains(&part) {
+            outcome.failed.push(part);
+        }
         false
     }
 
@@ -48,17 +57,31 @@ impl<D: Desk> Engine<D> {
         if !self.desk.may_control() {
             self.active = Some(active);
             // the session simply goes on; a start or a way back that was cut continues when the PC is back
-            if self.view.phase == Phase::Console { return self.tell(Event::Refused(Problem::NotAtThePc)); }
+            if self.view.phase == Phase::Console {
+                return self.tell(Event::Refused(Problem::NotAtThePc));
+            }
             return self.wait_for_the_pc(false);
         }
         log!("Restauração: iniciada");
         self.move_to(Phase::Restoring);
         let mut outcome = Outcome::default();
         self.at(Step::ClosingLauncher);
-        self.step(&mut outcome, Part::Record, |e| { e.finish_play(); Ok(()) });
-        self.step(&mut outcome, Part::FrameLimit, |e| { e.desk.clear_counter(); Ok(()) });
-        self.step(&mut outcome, Part::GameSettings, |e| { e.settle_rdr2(); Ok(()) });
-        self.step(&mut outcome, Part::Launcher, |e| { e.close_launcher(&mut active); Ok(()) });
+        self.step(&mut outcome, Part::Record, |e| {
+            e.finish_play();
+            Ok(())
+        });
+        self.step(&mut outcome, Part::FrameLimit, |e| {
+            e.desk.clear_counter();
+            Ok(())
+        });
+        self.step(&mut outcome, Part::GameSettings, |e| {
+            e.settle_rdr2();
+            Ok(())
+        });
+        self.step(&mut outcome, Part::Launcher, |e| {
+            e.close_launcher(&mut active);
+            Ok(())
+        });
 
         let mut journal = std::mem::take(&mut active.journal);
         let back = self.put_back(&mut journal, active.moved, &mut outcome);
@@ -76,21 +99,28 @@ impl<D: Desk> Engine<D> {
     }
 
     fn close_launcher(&mut self, active: &mut Active) {
-        if let Some(open) = active.open.take() { open.running.leave(); }
+        if let Some(open) = active.open.take() {
+            open.running.leave();
+        }
         let ours = active.journal.big_picture_launched == Some(true);
         match put_away(ours, active.config.close_steam_on_restore, self.desk.steam_is_running(), self.desk.steam_game()) {
             PutAway::CloseToTray => self.desk.close_steam_to_tray(),
             PutAway::GameRunning(app) => log!("Steam: a janela continua aberta, o jogo {app} está em execução"),
             _ => {}
         }
-        if std::mem::take(&mut active.browser) { self.desk.browser_to_window(); }
+        if std::mem::take(&mut active.browser) {
+            self.desk.browser_to_window();
+        }
     }
 
     /// Everything a session changes, in the order that is safe for the screens. True: the saved desktop is
     /// confirmed to be back.
     fn put_back(&mut self, journal: &mut Journal, pointer_moved: bool, outcome: &mut Outcome) -> bool {
         self.at(Step::RestoringScreens);
-        self.step(outcome, Part::Curtains, |e| { e.desk.close_curtains(); Ok(()) });
+        self.step(outcome, Part::Curtains, |e| {
+            e.desk.close_curtains();
+            Ok(())
+        });
         self.step(outcome, Part::Hdr, |e| if e.hdr.pending() { e.hdr.restore(e.desk.displays()) } else { Ok(()) });
         self.step(outcome, Part::RefreshRate, |e| if e.vrr.pending() { e.vrr.restore(e.desk.variable_refresh()) } else { Ok(()) });
         // decided while the session's outputs are still there: once an HDMI output is gone, Windows moves the
@@ -103,21 +133,34 @@ impl<D: Desk> Engine<D> {
 
         self.at(Step::RestoringRest);
         let icons = !journal.desktop_icons_hidden || self.step(outcome, Part::Icons, |e| e.desk.show_icons(true));
-        if screens && let Some(icons) = journal.desktop_icons.clone().filter(|i| !i.is_empty()) { self.desk.move_icons_back(icons); }
-        if screens && pointer_moved && let Some(at) = journal.pointer() {
+        if screens && let Some(icons) = journal.desktop_icons.clone().filter(|i| !i.is_empty()) {
+            self.desk.move_icons_back(icons);
+        }
+        if screens
+            && pointer_moved
+            && let Some(at) = journal.pointer()
+        {
             self.step(outcome, Part::Pointer, |e| {
-                if should_return(Some(at), 1, e.desk.is_on_screen(at)) && e.desk.move_pointer(at) { log!("Ponteiro: de volta a {},{}", at.0, at.1); }
+                if should_return(Some(at), 1, e.desk.is_on_screen(at)) && e.desk.move_pointer(at) {
+                    log!("Ponteiro: de volta a {},{}", at.0, at.1);
+                }
                 Ok(())
             });
         }
         self.settle_loans(outcome);
-        if screens && icons && sound { self.step(outcome, Part::Record, |e| e.record.finish().map_err(|e| e.to_string())); } else { log!("Restauração: diário mantido, a mesa não foi confirmada"); }
+        if screens && icons && sound {
+            self.step(outcome, Part::Record, |e| e.record.finish().map_err(|e| e.to_string()));
+        } else {
+            log!("Restauração: diário mantido, a mesa não foi confirmada");
+        }
         screens
     }
 
     fn settle_loans(&mut self, outcome: &mut Outcome) {
         self.step(outcome, Part::FrameLimit, |e| {
-            if !e.limit.pending() { return Ok(()); }
+            if !e.limit.pending() {
+                return Ok(());
+            }
             let config = e.active.as_ref().map_or_else(|| e.settings.clone(), |a| a.config.clone());
             e.limit.restore(&*e.desk.limiter(&config).ok_or("RTSS ou o seu auxiliar não está disponível")?)
         });
@@ -133,7 +176,9 @@ impl<D: Desk> Engine<D> {
         let Some(before) = journal.audio_restore_targets.clone().or_else(|| journal.backup_audio_defaults.clone()) else { return Ok(()) };
         let Some(session) = &journal.session_audio else { return Ok(()) };
         let targets = before.restore_targets(Some(session), self.desk.audio().inventory().as_ref(), journal.pending_audio.as_ref());
-        if targets == before { return Ok(()); }
+        if targets == before {
+            return Ok(());
+        }
         log!("evento=audio acao=preservar_escolha_externa");
         journal.audio_restore_targets = Some(targets);
         journal.write(self.record.path()).map_err(|e| e.to_string())
@@ -146,14 +191,19 @@ impl<D: Desk> Engine<D> {
             let id = journal.backup_audio_id.as_deref()?;
             audio.inventory()?.find(id).map(|o| Roles::all(&o.endpoint))
         });
-        match targets { Some(t) if !t.is_empty() => apply_roles(audio, &t), _ => Ok(()) }
+        match targets {
+            Some(t) if !t.is_empty() => apply_roles(audio, &t),
+            _ => Ok(()),
+        }
     }
 
     fn restore_screens(&mut self, journal: &Journal) -> Result<(), String> {
         let saved = journal.displays.clone().or_else(|| self.old_backup()).ok_or("a cópia da mesa não está disponível")?;
         let entries = saved.entries().ok_or("a cópia da mesa está incompleta")?;
         let report = desktop::restore(self.desk.displays(), &entries, &saved.context);
-        for issue in &report.issues { log!("Restauração das telas: {issue}"); }
+        for issue in &report.issues {
+            log!("Restauração das telas: {issue}");
+        }
         if report.complete && report.issues.is_empty() { Ok(()) } else { Err("a mesa não voltou por completo".into()) }
     }
 
@@ -166,22 +216,36 @@ impl<D: Desk> Engine<D> {
     /// A Samsung goes to sleep only when this session woke it and the desktop is provably on another screen.
     fn rest_samsung(&mut self, active: &Active, outcome: &mut Outcome) {
         let Some(tv) = active.tv.as_ref().filter(|t| t.provider == SAMSUNG && t.has_restore_step()) else { return };
-        let safe = outcome.failed.is_empty() && !outcome.cut && self.pending().iter().all(|p| *p == Part::GameSettings) && matches!(self.record.read(), Leftover::None);
+        let safe = outcome.failed.is_empty()
+            && !outcome.cut
+            && self.pending().iter().all(|p| *p == Part::GameSettings)
+            && matches!(self.record.read(), Leftover::None);
         let proof = active.proof.as_ref().filter(|p| safe && p.still_valid(tv) && p.desktop_is_back(&self.desk.displays().screens()));
         let Some(proof) = proof else { return log!("evento=tv acao=manter_ligada motivo=mesa_nao_confirmada") };
         self.step(outcome, Part::Television, |e| match e.desk.tv_to_standby(tv, proof) {
             Ok(true) => Ok(()),
-            Ok(false) => { log!("evento=tv acao=manter_ligada motivo=identidade"); Ok(()) }
+            Ok(false) => {
+                log!("evento=tv acao=manter_ligada motivo=identidade");
+                Ok(())
+            }
             Err(e) => Err(e.describe()),
         });
     }
 
     /// Finishes what an earlier session left undone, also after a crash or a power cut.
     pub(super) fn recover(&mut self, automatic: bool) {
-        if self.active.is_some() { return self.leave(); }
-        if !matches!(self.view.phase, Phase::Desktop | Phase::Recovery) || !self.has_leftovers() { return; }
-        if !self.desk.may_control() { return self.wait_for_the_pc(automatic); }
-        if !self.desk.claim() { return self.tell(Event::Refused(Problem::ScreensInUse)); }
+        if self.active.is_some() {
+            return self.leave();
+        }
+        if !matches!(self.view.phase, Phase::Desktop | Phase::Recovery) || !self.has_leftovers() {
+            return;
+        }
+        if !self.desk.may_control() {
+            return self.wait_for_the_pc(automatic);
+        }
+        if !self.desk.claim() {
+            return self.tell(Event::Refused(Problem::ScreensInUse));
+        }
         self.move_to(Phase::Restoring);
         let mut outcome = Outcome::default();
         match self.record.read() {
@@ -202,14 +266,19 @@ impl<D: Desk> Engine<D> {
                 self.recover_loans(automatic, &mut outcome);
             }
         }
-        if outcome.cut { self.desk.release(); return self.wait_for_the_pc(automatic); }
+        if outcome.cut {
+            self.desk.release();
+            return self.wait_for_the_pc(automatic);
+        }
         self.arrive(outcome);
     }
 
     fn recover_session(&mut self, journal: &mut Journal, automatic: bool, outcome: &mut Outcome) {
         log!("Recuperação: sessão de {}, automática={automatic}, tentativas={}", journal.started_at, journal.recovery_attempts);
         // a later try by hand must not close a Big Picture opened since
-        if journal.fullscreen_mode == BIG_PICTURE && journal.close_steam_on_recovery(automatic) { self.desk.close_big_picture(); }
+        if journal.fullscreen_mode == BIG_PICTURE && journal.close_steam_on_recovery(automatic) {
+            self.desk.close_big_picture();
+        }
         self.desk.clear_counter();
         self.settle_rdr2();
         self.put_back(journal, journal.pointer().is_some(), outcome);
@@ -240,17 +309,23 @@ impl<D: Desk> Engine<D> {
     fn wait_for_the_pc(&mut self, automatic: bool) {
         log!("Restauração: em espera até esta conta voltar ao PC");
         self.resume = Some(automatic);
-        if self.view.phase == Phase::Entering { self.move_to(Phase::Restoring); }
+        if self.view.phase == Phase::Entering {
+            self.move_to(Phase::Restoring);
+        }
         self.move_to(Phase::Recovery);
     }
 
     /// The user decided to keep the desktop as it is now. The record is moved aside, never deleted.
     pub(super) fn keep_desktop(&mut self) {
-        if self.view.phase != Phase::Recovery { return; }
+        if self.view.phase != Phase::Recovery {
+            return;
+        }
         let stamp: String = self.desk.stamp().chars().filter(|c| c.is_ascii_digit()).take(14).collect();
         let trial = self.trial_file();
         let moved = self.record.archive(&stamp).and_then(|folder| {
-            if !trial.exists() { return Ok(()); }
+            if !trial.exists() {
+                return Ok(());
+            }
             let folder = folder.unwrap_or_else(|| self.data.join(format!("recovery-{stamp}")));
             std::fs::create_dir_all(&folder)?;
             std::fs::rename(&trial, folder.join(trial.file_name().unwrap_or_default()))
@@ -268,14 +343,22 @@ impl<D: Desk> Engine<D> {
 
     /// Red Dead Redemption 2 writes its settings when it closes, so they are given back only after that.
     pub(super) fn settle_rdr2(&mut self) {
-        if !self.rdr2.pending() { self.retry_game = None; return; }
+        if !self.rdr2.pending() {
+            self.retry_game = None;
+            return;
+        }
         let now = self.desk.clock();
         match self.rdr2.restore(&|| self.desk.is_running(RDR2)) {
-            Ok(true) => { self.retry_game = None; log!("RDR2: vídeo original de volta"); }
+            Ok(true) => {
+                self.retry_game = None;
+                log!("RDR2: vídeo original de volta");
+            }
             Ok(false) => self.retry_game = Some((now + RDR2_RETRY, RDR2_RETRY)),
             Err(e) => {
                 let pause = self.retry_game.map_or(RDR2_RETRY, |(_, last)| (last * 2).min(Duration::from_secs(60)));
-                if self.retry_game.is_none() { log!("RDR2: {e:?}"); }
+                if self.retry_game.is_none() {
+                    log!("RDR2: {e:?}");
+                }
                 self.retry_game = Some((now + pause, pause));
             }
         }
@@ -285,7 +368,9 @@ impl<D: Desk> Engine<D> {
     pub(super) fn back_to_menu(&mut self, lost: bool) {
         let Some(active) = self.active.as_mut() else { return };
         active.open = None;
-        if active.game.is_program() { self.change_game(crate::games::GameKey::None); }
+        if active.game.is_program() {
+            self.change_game(crate::games::GameKey::None);
+        }
         self.view.menu = true;
         (self.view.launcher, self.view.opening, self.view.overdue, self.view.pointer) = (None, false, false, None);
         self.show();
@@ -293,5 +378,7 @@ impl<D: Desk> Engine<D> {
         log!("Sessão: de volta ao menu do Console Mode (launcher perdido={lost})");
     }
 
-    pub(super) fn is_big_picture(&self) -> bool { self.view.launcher == Some(LauncherId::BigPicture) }
+    pub(super) fn is_big_picture(&self) -> bool {
+        self.view.launcher == Some(LauncherId::BigPicture)
+    }
 }

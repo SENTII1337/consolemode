@@ -43,7 +43,9 @@ impl SavedDesktop {
 
     /// The screens to go back to. None when the record is damaged or incomplete.
     pub fn entries(&self) -> Option<Vec<LayoutEntry>> {
-        if self.context.original_primary.is_empty() || self.context.hide_monitors.iter().any(|h| h.trim().is_empty()) { return None; }
+        if self.context.original_primary.is_empty() || self.context.hide_monitors.iter().any(|h| h.trim().is_empty()) {
+            return None;
+        }
         let entries = parse_layout(&self.layout)?;
         let primary = entries.iter().find(|e| same(&e.name, &self.context.original_primary))?;
         (entries.len() == self.count && primary.is_active()).then_some(entries)
@@ -59,10 +61,14 @@ pub fn capture(screens: &[Screen], focus: &str, hide: &[String], hide_strategy: 
         let keys: std::collections::HashSet<String> = screens.iter().map(|s| key(s).to_lowercase()).collect();
         keys.len() == screens.len()
     };
-    if primaries.next().is_some() || !distinct(&|s| s.name.clone()) || !distinct(&Screen::stable_id) { return None; }
+    if primaries.next().is_some() || !distinct(&|s| s.name.clone()) || !distinct(&Screen::stable_id) {
+        return None;
+    }
     let mut entries = Vec::with_capacity(screens.len());
     for s in screens {
-        if s.name.trim().is_empty() { return None; }
+        if s.name.trim().is_empty() {
+            return None;
+        }
         let mut entry = if s.active {
             s.layout.clone().filter(LayoutEntry::is_active)?
         } else {
@@ -106,12 +112,20 @@ pub struct RestorePlan {
 }
 
 impl RestorePlan {
-    pub fn ready(&self) -> bool { !self.active.is_empty() && self.missing.is_empty() && self.enable.is_empty() }
+    pub fn ready(&self) -> bool {
+        !self.active.is_empty() && self.missing.is_empty() && self.enable.is_empty()
+    }
     /// Only take screens away once everything that was there is back.
-    pub fn can_detach(&self) -> bool { self.ready() && self.primary_restored && !self.disable.is_empty() }
+    pub fn can_detach(&self) -> bool {
+        self.ready() && self.primary_restored && !self.disable.is_empty()
+    }
     pub fn complete(&self) -> bool {
-        self.ready() && self.primary_restored && self.disable.is_empty() && self.wrong_modes.is_empty()
-            && self.wrong_rates.is_empty() && self.misplaced.is_empty()
+        self.ready()
+            && self.primary_restored
+            && self.disable.is_empty()
+            && self.wrong_modes.is_empty()
+            && self.wrong_rates.is_empty()
+            && self.misplaced.is_empty()
     }
 
     pub fn create(saved: &[LayoutEntry], context: &RestoreContext, screens: &[Screen]) -> Self {
@@ -119,12 +133,18 @@ impl RestorePlan {
         let mut known: Vec<String> = Vec::new();
         for spec in saved {
             let is_it = |s: &Screen| {
-                if !spec.monitor_id.trim().is_empty() { same(&s.monitor_id, &spec.monitor_id) }
-                else if !spec.device_path.trim().is_empty() { same(&s.device_path, &spec.device_path) }
-                else { same(&s.name, &spec.name) }
+                if !spec.monitor_id.trim().is_empty() {
+                    same(&s.monitor_id, &spec.monitor_id)
+                } else if !spec.device_path.trim().is_empty() {
+                    same(&s.device_path, &spec.device_path)
+                } else {
+                    same(&s.name, &spec.name)
+                }
             };
             let Some(screen) = unique_by(screens, is_it) else {
-                if spec.is_active() || screens.iter().any(is_it) { plan.missing.push(spec.name.clone()); }
+                if spec.is_active() || screens.iter().any(is_it) {
+                    plan.missing.push(spec.name.clone());
+                }
                 continue;
             };
             if contains(&known, &screen.name) {
@@ -133,11 +153,15 @@ impl RestorePlan {
             }
             known.push(screen.name.clone());
             if !spec.is_active() {
-                if screen.active { plan.disable.push(screen.name.clone()); }
+                if screen.active {
+                    plan.disable.push(screen.name.clone());
+                }
                 continue;
             }
             plan.active.push((screen.name.clone(), spec.clone()));
-            if context.hide_strategy == TURN_OFF && contains(&context.hide_monitors, &spec.name) { plan.power_on.push(screen.name.clone()); }
+            if context.hide_strategy == TURN_OFF && contains(&context.hide_monitors, &spec.name) {
+                plan.power_on.push(screen.name.clone());
+            }
             if same(&spec.name, &context.original_primary) {
                 plan.primary = Some(screen.name.clone());
                 plan.primary_restored = screen.primary;
@@ -152,7 +176,9 @@ impl RestorePlan {
             } else if spec.exact_rate.is_some_and(|r| !r.equivalent(now.exact_rate)) {
                 plan.wrong_rates.push((screen.stable_id(), spec.mode()));
             }
-            if spec.position.is_some() && spec.position != now.position { plan.misplaced.push(screen.name.clone()); }
+            if spec.position.is_some() && spec.position != now.position {
+                plan.misplaced.push(screen.name.clone());
+            }
         }
         if !context.original_primary.trim().is_empty() && plan.primary.is_none() && !contains(&plan.missing, &context.original_primary) {
             plan.missing.push(context.original_primary.clone());
@@ -169,7 +195,9 @@ impl RestorePlan {
             }
         }
         // Extending turns every screen on, also ones this session never touched. Only when that is the whole job.
-        plan.can_extend_all = plan.missing.is_empty() && !plan.enable.is_empty() && screens.iter().any(|s| !s.active)
+        plan.can_extend_all = plan.missing.is_empty()
+            && !plan.enable.is_empty()
+            && screens.iter().any(|s| !s.active)
             && screens.iter().all(|s| s.active || contains(&plan.enable, &s.name));
         plan
     }
@@ -190,18 +218,32 @@ pub fn restore(d: &dyn Displays, saved: &[LayoutEntry], context: &RestoreContext
     let sleep = |ms: u64| std::thread::sleep(Duration::from_millis(ms));
     let mut plan = read();
     if !plan.power_on.is_empty() {
-        for name in &plan.power_on { d.set_power(name, true); }
+        for name in &plan.power_on {
+            d.set_power(name, true);
+        }
         sleep(300);
         plan = read();
     }
     for attempt in 0..3 {
-        if plan.ready() { break; }
+        if plan.ready() {
+            break;
+        }
         match attempt {
-            0 => { if !plan.enable.is_empty() { d.enable(&plan.enable); } }
-            1 => for name in &plan.enable {
-                if contains(&read().enable, name) { d.enable(std::slice::from_ref(name)); }
-            },
-            _ if plan.can_extend_all => { d.extend_all(); }
+            0 => {
+                if !plan.enable.is_empty() {
+                    d.enable(&plan.enable);
+                }
+            }
+            1 => {
+                for name in &plan.enable {
+                    if contains(&read().enable, name) {
+                        d.enable(std::slice::from_ref(name));
+                    }
+                }
+            }
+            _ if plan.can_extend_all => {
+                d.extend_all();
+            }
             _ => break,
         }
         let nothing_to_enable = plan.enable.is_empty();
@@ -214,10 +256,14 @@ pub fn restore(d: &dyn Displays, saved: &[LayoutEntry], context: &RestoreContext
     // Positions and modes go back together. A driver may round a video rate or bring a screen back
     // when it applies the layout, so this is checked and repeated.
     for attempt in 1..=3 {
-        if !plan.ready() || (plan.misplaced.is_empty() && plan.wrong_modes.is_empty()) { break; }
+        if !plan.ready() || (plan.misplaced.is_empty() && plan.wrong_modes.is_empty()) {
+            break;
+        }
         d.load_layout(&plan.active);
         plan = settle(&read, false);
-        if !plan.wrong_modes.is_empty() || !plan.misplaced.is_empty() { log!("Restore: modo ou posição fora do backup (tentativa {attempt}/3)"); }
+        if !plan.wrong_modes.is_empty() || !plan.misplaced.is_empty() {
+            log!("Restore: modo ou posição fora do backup (tentativa {attempt}/3)");
+        }
     }
     if plan.ready() && !plan.disable.is_empty() {
         plan = restore_primary(d, &read, plan);
@@ -233,7 +279,9 @@ pub fn restore(d: &dyn Displays, saved: &[LayoutEntry], context: &RestoreContext
     for (id, _) in plan.wrong_rates.clone() {
         plan = read();
         let Some((_, mode)) = plan.wrong_rates.iter().find(|(i, _)| *i == id).cloned().filter(|_| plan.ready()) else { continue };
-        if !matches!(apply_mode(d, &id, &mode, true, None, &plain_wait), Ok(Some(_))) { log!("Restore: frequência não confirmada em {}", mode.key()); }
+        if !matches!(apply_mode(d, &id, &mode, true, None, &plain_wait), Ok(Some(_))) {
+            log!("Restore: frequência não confirmada em {}", mode.key());
+        }
         plan = read();
     }
     let mut issues = Vec::new();
@@ -241,14 +289,28 @@ pub fn restore(d: &dyn Displays, saved: &[LayoutEntry], context: &RestoreContext
         let pending: Vec<&str> = plan.missing.iter().chain(&plan.enable).map(String::as_str).collect();
         issues.push(format!("nem todas as telas voltaram; a tela de jogo continua ligada. Pendentes: {}", pending.join(", ")));
     } else {
-        if !plan.primary_restored { issues.push(format!("tela principal não confirmada em {}", plan.primary.as_deref().unwrap_or("?"))); }
-        if !plan.disable.is_empty() { issues.push(format!("não foi possível desconectar {}", plan.disable.join(", "))); }
-        if !plan.misplaced.is_empty() { issues.push(format!("posição diferente do backup: {}", plan.misplaced.join(", "))); }
-        if !plan.wrong_modes.is_empty() { issues.push(format!("modo ou rotação diferente do backup: {}", plan.wrong_modes.join(", "))); }
-        if !plan.wrong_rates.is_empty() { issues.push(format!("frequência diferente do backup em {} tela(s)", plan.wrong_rates.len())); }
+        if !plan.primary_restored {
+            issues.push(format!("tela principal não confirmada em {}", plan.primary.as_deref().unwrap_or("?")));
+        }
+        if !plan.disable.is_empty() {
+            issues.push(format!("não foi possível desconectar {}", plan.disable.join(", ")));
+        }
+        if !plan.misplaced.is_empty() {
+            issues.push(format!("posição diferente do backup: {}", plan.misplaced.join(", ")));
+        }
+        if !plan.wrong_modes.is_empty() {
+            issues.push(format!("modo ou rotação diferente do backup: {}", plan.wrong_modes.join(", ")));
+        }
+        if !plan.wrong_rates.is_empty() {
+            issues.push(format!("frequência diferente do backup em {} tela(s)", plan.wrong_rates.len()));
+        }
     }
     let complete = plan.complete();
-    if complete { log!("Restore: concluído com sucesso"); } else { log!("Restore: problemas: {}", issues.join(" | ")); }
+    if complete {
+        log!("Restore: concluído com sucesso");
+    } else {
+        log!("Restore: problemas: {}", issues.join(" | "));
+    }
     RestoreReport { complete, issues }
 }
 
@@ -256,7 +318,9 @@ fn wait_for(read: &dyn Fn() -> RestorePlan, done: impl Fn(&RestorePlan) -> bool,
     let deadline = Instant::now() + Duration::from_millis(timeout_ms);
     loop {
         let plan = read();
-        if done(&plan) || Instant::now() >= deadline { return plan; }
+        if done(&plan) || Instant::now() >= deadline {
+            return plan;
+        }
         std::thread::sleep(Duration::from_millis(400));
     }
 }
@@ -269,7 +333,9 @@ fn settle(read: &dyn Fn() -> RestorePlan, positions_only: bool) -> RestorePlan {
     loop {
         let plan = read();
         let applied = plan.misplaced.is_empty() && (positions_only || plan.wrong_modes.is_empty());
-        if waited >= limit || (plan.ready() && (applied || waited >= settle)) { return plan; }
+        if waited >= limit || (plan.ready() && (applied || waited >= settle)) {
+            return plan;
+        }
         let delay = (if waited < settle { 200 } else { 400 }).min(limit - waited);
         std::thread::sleep(Duration::from_millis(delay));
         waited += delay;
@@ -278,17 +344,24 @@ fn settle(read: &dyn Fn() -> RestorePlan, positions_only: bool) -> RestorePlan {
 
 fn restore_primary(d: &dyn Displays, read: &dyn Fn() -> RestorePlan, mut plan: RestorePlan) -> RestorePlan {
     for attempt in 1..=3 {
-        if !plan.ready() || plan.primary_restored { break; }
+        if !plan.ready() || plan.primary_restored {
+            break;
+        }
         let Some(mut name) = plan.primary.clone() else { break };
         if attempt == 2 {
             // the driver may refuse a main screen in another mode: give it its own back first
             if let Some((_, entry)) = plan.active.iter().find(|(n, _)| *n == name) {
                 let entry = LayoutEntry { position: None, orientation: None, exact_rate: None, ..entry.clone() };
                 let code = d.load_layout(&[(name.clone(), entry)]);
-                if code != 0 { log!("Telas: restaurar modo do primário {name} => {code}"); }
+                if code != 0 {
+                    log!("Telas: restaurar modo do primário {name} => {code}");
+                }
             }
             plan = read();
-            match plan.primary.clone().filter(|_| plan.ready() && !plan.primary_restored) { Some(n) => name = n, None => break }
+            match plan.primary.clone().filter(|_| plan.ready() && !plan.primary_restored) {
+                Some(n) => name = n,
+                None => break,
+            }
         }
         d.set_primary(&name);
         plan = wait_for(read, |p| p.ready() && p.primary_restored, 4000);
@@ -298,13 +371,17 @@ fn restore_primary(d: &dyn Displays, read: &dyn Fn() -> RestorePlan, mut plan: R
 
 fn detach_extras(d: &dyn Displays, read: &dyn Fn() -> RestorePlan, mut plan: RestorePlan) -> RestorePlan {
     for attempt in 1..=3 {
-        if !plan.can_detach() { break; }
+        if !plan.can_detach() {
+            break;
+        }
         if attempt == 1 {
             d.disable(&plan.disable);
         } else {
             for name in plan.disable.clone() {
                 let now = read();
-                if !now.can_detach() || !contains(&now.disable, &name) { break; }
+                if !now.can_detach() || !contains(&now.disable, &name) {
+                    break;
+                }
                 log!("Restore: desconectar {name} por CCD => {}", d.detach(&name));
             }
         }

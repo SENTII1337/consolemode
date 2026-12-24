@@ -39,9 +39,16 @@ impl TextSetting for VariableRefresh {
     }
 
     fn replace(&self, expected: Option<&str>, next: Option<&str>) -> Result<(), String> {
-        let (key, _) = RegKey::predef(HKEY_CURRENT_USER).create_subkey_with_flags(DIRECTX, KEY_READ | KEY_WRITE).map_err(|e| e.to_string())?;
-        if text_value(&key)?.as_deref() != expected { return Err("as preferências do DirectX mudaram".into()); }
-        match next { Some(text) => key.set_value(GLOBAL, &text), None => key.delete_value(GLOBAL) }.map_err(|e| e.to_string())
+        let (key, _) =
+            RegKey::predef(HKEY_CURRENT_USER).create_subkey_with_flags(DIRECTX, KEY_READ | KEY_WRITE).map_err(|e| e.to_string())?;
+        if text_value(&key)?.as_deref() != expected {
+            return Err("as preferências do DirectX mudaram".into());
+        }
+        match next {
+            Some(text) => key.set_value(GLOBAL, &text),
+            None => key.delete_value(GLOBAL),
+        }
+        .map_err(|e| e.to_string())
     }
 }
 
@@ -49,13 +56,17 @@ impl TextSetting for VariableRefresh {
 
 pub struct WindowsPowerPlans;
 
-fn guid_text(id: &GUID) -> String { format!("{id:?}").to_lowercase() }
+fn guid_text(id: &GUID) -> String {
+    format!("{id:?}").to_lowercase()
+}
 
 fn active_plan() -> Option<GUID> {
     let mut id = std::ptr::null_mut();
     // SAFETY: on success Windows allocated one GUID, which is copied and freed.
     unsafe {
-        if PowerGetActiveScheme(None, &mut id) != ERROR_SUCCESS || id.is_null() { return None; }
+        if PowerGetActiveScheme(None, &mut id) != ERROR_SUCCESS || id.is_null() {
+            return None;
+        }
         let value = *id;
         let _ = LocalFree(Some(HLOCAL(id.cast())));
         Some(value)
@@ -68,7 +79,9 @@ fn plan_ids() -> Vec<GUID> {
         let (mut id, mut size) = (GUID::zeroed(), size_of::<GUID>() as u32);
         // SAFETY: the buffer is one GUID and its size says so.
         let code = unsafe { PowerEnumerate(None, None, None, ACCESS_SCHEME, index, Some((&raw mut id).cast()), &mut size) };
-        if code == ERROR_NO_MORE_ITEMS || code != ERROR_SUCCESS || size as usize != size_of::<GUID>() { break; }
+        if code == ERROR_NO_MORE_ITEMS || code != ERROR_SUCCESS || size as usize != size_of::<GUID>() {
+            break;
+        }
         out.push(id);
     }
     out
@@ -83,12 +96,16 @@ fn plan_name(id: &GUID) -> String {
 }
 
 impl TextSetting for WindowsPowerPlans {
-    fn read(&self) -> Result<Option<String>, String> { Ok(active_plan().map(|id| guid_text(&id))) }
+    fn read(&self) -> Result<Option<String>, String> {
+        Ok(active_plan().map(|id| guid_text(&id)))
+    }
 
     fn replace(&self, expected: Option<&str>, next: Option<&str>) -> Result<(), String> {
         let next = next.ok_or("sem plano de energia")?;
         let id = plan_ids().into_iter().find(|id| same(&guid_text(id), next)).ok_or("plano de energia desconhecido")?;
-        if active_plan().map(|id| guid_text(&id)).as_deref() != expected.map(str::to_lowercase).as_deref() { return Err("o plano de energia mudou".into()); }
+        if active_plan().map(|id| guid_text(&id)).as_deref() != expected.map(str::to_lowercase).as_deref() {
+            return Err("o plano de energia mudou".into());
+        }
         // SAFETY: a GUID Windows itself just listed.
         let code = unsafe { PowerSetActiveScheme(None, Some(&id)) };
         if code == ERROR_SUCCESS { Ok(()) } else { Err(format!("plano de energia recusado (código {})", code.0)) }
@@ -96,7 +113,9 @@ impl TextSetting for WindowsPowerPlans {
 }
 
 impl PowerPlans for WindowsPowerPlans {
-    fn plans(&self) -> Vec<PowerPlan> { plan_ids().iter().map(|id| PowerPlan { id: guid_text(id), name: plan_name(id) }).collect() }
+    fn plans(&self) -> Vec<PowerPlan> {
+        plan_ids().iter().map(|id| PowerPlan { id: guid_text(id), name: plan_name(id) }).collect()
+    }
 }
 
 // ── quiet notifications ────────────────────────────────────────────────────────────────────────
@@ -129,13 +148,17 @@ impl TextSetting for QuietNotifications {
                 CoTaskMemFree(Some(profile.0.cast()));
                 Ok(text)
             }
-        }).map_err(|e| format!("notificações ({:08X})", e.code().0))
+        })
+        .map_err(|e| format!("notificações ({:08X})", e.code().0))
     }
 
     fn replace(&self, expected: Option<&str>, next: Option<&str>) -> Result<(), String> {
-        if self.read()?.as_deref() != expected { return Err("o modo de notificações mudou".into()); }
+        if self.read()?.as_deref() != expected {
+            return Err("o modo de notificações mudou".into());
+        }
         let profile = wide(next.ok_or("sem perfil de notificações")?);
         // SAFETY: the text outlives the call.
-        com::run(|| unsafe { quiet_hours()?.set_user_selected_profile(PCWSTR(profile.as_ptr())) }.ok()).map_err(|e| format!("notificações ({:08X})", e.code().0))
+        com::run(|| unsafe { quiet_hours()?.set_user_selected_profile(PCWSTR(profile.as_ptr())) }.ok())
+            .map_err(|e| format!("notificações ({:08X})", e.code().0))
     }
 }

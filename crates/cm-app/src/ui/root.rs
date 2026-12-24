@@ -17,9 +17,8 @@ use cm_ui::{
     theme::radius,
 };
 use gpui::{
-    AnimationExt, AnyElement, App, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement, Render,
-    ScrollHandle, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, WindowControlArea, div,
-    prelude::FluentBuilder, rems,
+    AnimationExt, AnyElement, App, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement, Render, ScrollHandle,
+    SharedString, StatefulInteractiveElement, Styled, Subscription, Window, WindowControlArea, div, prelude::FluentBuilder, rems,
 };
 
 use crate::{
@@ -73,7 +72,11 @@ impl Root {
             // The clock. It wakes once a minute, and only draws a window that is on screen.
             loop {
                 cx.background_executor().timer(Duration::from_secs(60 - system::second().min(59))).await;
-                let shown = this.update(cx, |root: &mut Self, cx| if root.model.read(cx).visible { cx.notify() });
+                let shown = this.update(cx, |root: &mut Self, cx| {
+                    if root.model.read(cx).visible {
+                        cx.notify()
+                    }
+                });
                 if shown.is_err() {
                     break;
                 }
@@ -256,8 +259,14 @@ impl Root {
     }
 
     /// Windows' own dialog for choosing a file. It runs on a worker, so the window stays alive behind it.
-    pub fn pick(&mut self, title: SharedString, kind: (SharedString, &'static str), window: &Window, cx: &mut Context<Self>,
-        then: impl FnOnce(&mut Self, PathBuf, &mut Context<Self>) + 'static) {
+    pub fn pick(
+        &mut self,
+        title: SharedString,
+        kind: (SharedString, &'static str),
+        window: &Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, PathBuf, &mut Context<Self>) + 'static,
+    ) {
         let (pc, owner) = (self.model.read(cx).pc.clone(), handle_of(window));
         let picked = work("file dialog", move || pc.pick(owner, &title, (&kind.0, kind.1)));
         cx.spawn(async move |this, cx| {
@@ -283,13 +292,16 @@ impl Root {
             let Some(recipe) = cm_platform::programs::read_shortcut(&path) else {
                 return root.model.update(cx, |model, cx| model.say(Tone::Bad, t("ShortcutUnreadable"), cx));
             };
-            root.add_app(CustomApp {
-                name,
-                path: Model::path_text(recipe.program),
-                arguments: recipe.arguments,
-                working_directory: Model::path_text(recipe.folder),
-                ..CustomApp::default()
-            }, cx);
+            root.add_app(
+                CustomApp {
+                    name,
+                    path: Model::path_text(recipe.program),
+                    arguments: recipe.arguments,
+                    working_directory: Model::path_text(recipe.folder),
+                    ..CustomApp::default()
+                },
+                cx,
+            );
         });
     }
 
@@ -344,20 +356,26 @@ impl Root {
         let windowed = !draw.window.is_fullscreen();
         // The first setup is a page of its own, and the others are behind it.
         let setup = self.setup.is_some();
-        let tabs = (!setup).then(|| ui.zone("tabs", || Tab::ALL.map(|(tab, name)| {
-            let act = draw.act(move |root, window, cx| {
-                root.close_all(window, cx);
-                root.go(tab, cx);
-            });
-            if self.tab == tab {
-                ui.nav.prefer("tabs", format!("tab {name}"));
-            }
-            ui.tab(Spot::new(format!("tab {name}"), t(name)).act(act), self.tab == tab, draw.cx).into_any_element()
-        })));
-        let update = (model.has_update() && !setup).then(|| ui.zone("tabs", || {
-            let act = draw.act(|root, window, cx| root.open_setting("General", "CheckNow".into(), window, cx));
-            draw.button(Button::new("update", t("UpdateReady"), act).look(Look::Quiet).icon(Icon::UPDATE))
-        }));
+        let tabs = (!setup).then(|| {
+            ui.zone("tabs", || {
+                Tab::ALL.map(|(tab, name)| {
+                    let act = draw.act(move |root, window, cx| {
+                        root.close_all(window, cx);
+                        root.go(tab, cx);
+                    });
+                    if self.tab == tab {
+                        ui.nav.prefer("tabs", format!("tab {name}"));
+                    }
+                    ui.tab(Spot::new(format!("tab {name}"), t(name)).act(act), self.tab == tab, draw.cx).into_any_element()
+                })
+            })
+        });
+        let update = (model.has_update() && !setup).then(|| {
+            ui.zone("tabs", || {
+                let act = draw.act(|root, window, cx| root.open_setting("General", "CheckNow".into(), window, cx));
+                draw.button(Button::new("update", t("UpdateReady"), act).look(Look::Quiet).icon(Icon::UPDATE))
+            })
+        });
         let battery = cm_core::controller_battery::lowest(&model.batteries).map(|battery| {
             let low = battery.percent <= 15 && !battery.charging;
             let icon = match battery.percent {
@@ -366,25 +384,51 @@ impl Root {
                 16..=60 => Icon::BATTERY_HALF,
                 _ => Icon::BATTERY,
             };
-            div().flex().items_center().gap_2().text_color(if low { theme.warning } else { theme.muted })
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .text_color(if low { theme.warning } else { theme.muted })
                 .child(Icon::PAD.sized(1.25))
                 .child(div().body().child(format!("{}%", battery.percent)))
                 .child(icon.sized(1.125))
-                .id("battery").role(gpui::Role::Label).aria_label(tf("BatteryLabel", &[&battery.name, &battery.percent]))
+                .id("battery")
+                .role(gpui::Role::Label)
+                .aria_label(tf("BatteryLabel", &[&battery.name, &battery.percent]))
         });
         let space = |bar: Div| if windowed { bar.window_control_area(WindowControlArea::Drag) } else { bar };
-        div().flex_none().flex().flex_col()
+        div()
+            .flex_none()
+            .flex()
+            .flex_col()
             .when(windowed, |header| header.child(space(div().h(rems(0.5)).w_full())))
             .child(
-                div().h(rems(3.75)).flex().items_center()
+                div()
+                    .h(rems(3.75))
+                    .flex()
+                    .items_center()
                     .child(space(div().w(rems(2.)).h_full()))
                     .children((ui.device.is_pad() && !setup).then(|| ui.glyph(Press::Previous)).flatten())
-                    .child(div().px_1().flex().items_center().gap_1().children(tabs.into_iter().flatten())
-                        .when(setup, |bar| bar.child(space(div().px_4().heading().text_color(theme.muted).child("Console Mode")))))
+                    .child(
+                        div()
+                            .px_1()
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .children(tabs.into_iter().flatten())
+                            .when(setup, |bar| bar.child(space(div().px_4().heading().text_color(theme.muted).child("Console Mode")))),
+                    )
                     .children((ui.device.is_pad() && !setup).then(|| ui.glyph(Press::Next)).flatten())
                     .child(space(div().flex_1().h_full()))
-                    .child(div().flex().items_center().gap_6().children(update).children(battery)
-                        .child(div().body().text_color(theme.text).child(system::clock())))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_6()
+                            .children(update)
+                            .children(battery)
+                            .child(div().body().text_color(theme.text).child(system::clock())),
+                    )
                     .child(if windowed { window_buttons(draw) } else { div().w(rems(3.)).into_any_element() }),
             )
             .into_any_element()
@@ -423,7 +467,15 @@ impl Root {
     fn toasts(&self, draw: &Draw<Self>) -> Option<AnyElement> {
         let toasts = &draw.model.toasts;
         (!toasts.is_empty()).then(|| {
-            div().absolute().bottom(rems(3.5)).left_0().right_0().flex().flex_col().items_center().gap_2()
+            div()
+                .absolute()
+                .bottom(rems(3.5))
+                .left_0()
+                .right_0()
+                .flex()
+                .flex_col()
+                .items_center()
+                .gap_2()
                 .children(toasts.iter().map(|toast| draw.ui.toast(toast.id, toast.tone, toast.text.clone())))
                 .into_any_element()
         })
@@ -436,7 +488,12 @@ impl Root {
             Some(category) => (self.tab as usize, self.settings_page(category, draw)),
         };
         // Only a change of page is animated: the same page is drawn again without it.
-        div().flex_1().min_h_0().flex().flex_col().child(page)
+        div()
+            .flex_1()
+            .min_h_0()
+            .flex()
+            .flex_col()
+            .child(page)
             .with_animation(("page", number), motion::enter(motion::PAGE), |page, t| page.opacity(t))
             .into_any_element()
     }
@@ -448,7 +505,14 @@ fn window_buttons(draw: &Draw<Root>) -> AnyElement {
     let maximized = draw.window.is_maximized();
     let button = |id: &'static str, icon: Icon, area: WindowControlArea| {
         let hover = if area == WindowControlArea::Close { theme.error } else { theme.text.opacity(0.09) };
-        div().id(id).w(rems(3.)).h(rems(2.5)).flex().items_center().justify_center().rounded(radius::control())
+        div()
+            .id(id)
+            .w(rems(3.))
+            .h(rems(2.5))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(radius::control())
             .text_color(theme.muted)
             .hover(move |style| style.bg(hover).text_color(if area == WindowControlArea::Close { theme.on_accent } else { theme.text }))
             .window_control_area(area)
@@ -456,9 +520,18 @@ fn window_buttons(draw: &Draw<Root>) -> AnyElement {
             .aria_label(t(id))
             .child(icon.sized(1.125))
     };
-    div().flex_none().ml_4().mr_2().flex().items_center()
+    div()
+        .flex_none()
+        .ml_4()
+        .mr_2()
+        .flex()
+        .items_center()
         .child(button("Minimize", Icon::MINIMIZE, WindowControlArea::Min))
-        .child(button(if maximized { "Restore" } else { "Maximize" }, if maximized { Icon::UNMAXIMIZE } else { Icon::MAXIMIZE }, WindowControlArea::Max))
+        .child(button(
+            if maximized { "Restore" } else { "Maximize" },
+            if maximized { Icon::UNMAXIMIZE } else { Icon::MAXIMIZE },
+            WindowControlArea::Max,
+        ))
         .child(button("Close", Icon::CLOSE, WindowControlArea::Close))
         .into_any_element()
 }

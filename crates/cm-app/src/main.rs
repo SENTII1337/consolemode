@@ -39,7 +39,10 @@ use cm_platform::{
     shell::Shell,
     system, update, wake,
 };
-use futures::{StreamExt, channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded}};
+use futures::{
+    StreamExt,
+    channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded},
+};
 use gpui::{App, AppContext, QuitMode};
 
 use crate::{
@@ -102,7 +105,11 @@ struct Ready {
 fn prepare(command: control::Command, signals: &Signals) -> Result<Ready, String> {
     let folders = Folders::prepare().map_err(|problem| problem.to_string())?;
     log_file::start(&folders.data);
-    log!("Console Mode {VERSION} ({}) iniciado: {command:?}, {}", if cfg!(debug_assertions) { "debug" } else { "release" }, system::windows_version());
+    log!(
+        "Console Mode {VERSION} ({}) iniciado: {command:?}, {}",
+        if cfg!(debug_assertions) { "debug" } else { "release" },
+        system::windows_version()
+    );
     note_panics();
     #[cfg(rtss_cli)]
     if let Err(problem) = rtss::unpack_cli(include_bytes!(env!("RTSS_CLI")), &desk::tools(&folders.data)) {

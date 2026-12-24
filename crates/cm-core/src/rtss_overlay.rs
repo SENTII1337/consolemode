@@ -52,9 +52,21 @@ pub struct FpsOverlayLayout {
 impl Default for FpsOverlayLayout {
     fn default() -> Self {
         Self {
-            show_api: true, show_fps: true, show_frame_time: true,
-            show_cpu: false, show_cpu_clock: false, show_gpu: false, show_gpu_clock: false, show_gpu_temp: false, show_vram: false, show_ram: false,
-            single_line: false, color: COLORS[0].into(), size: SIZES[0].into(), card: true, position: POSITIONS[0].into(),
+            show_api: true,
+            show_fps: true,
+            show_frame_time: true,
+            show_cpu: false,
+            show_cpu_clock: false,
+            show_gpu: false,
+            show_gpu_clock: false,
+            show_gpu_temp: false,
+            show_vram: false,
+            show_ram: false,
+            single_line: false,
+            color: COLORS[0].into(),
+            size: SIZES[0].into(),
+            card: true,
+            position: POSITIONS[0].into(),
         }
     }
 }
@@ -78,16 +90,22 @@ pub fn normalize(style: &str) -> &'static str {
 }
 
 /// Whether this style keeps Afterburner's OSD off the screen.
-pub fn hides_others(style: &str) -> bool { normalize(style) != EXTERNAL }
+pub fn hides_others(style: &str) -> bool {
+    normalize(style) != EXTERNAL
+}
 
 /// A color from the config, back to white if it isn't plain RRGGBB (it goes inside an RTSS tag).
 pub fn normalize_color(color: &str) -> String {
     if color.len() == 6 && color.bytes().all(|b| b.is_ascii_hexdigit()) { color.to_ascii_uppercase() } else { COLORS[0].into() }
 }
 
-pub fn normalize_size(size: &str) -> &'static str { SIZES.iter().copied().find(|s| s.eq_ignore_ascii_case(size)).unwrap_or(SIZES[0]) }
+pub fn normalize_size(size: &str) -> &'static str {
+    SIZES.iter().copied().find(|s| s.eq_ignore_ascii_case(size)).unwrap_or(SIZES[0])
+}
 
-pub fn normalize_position(position: &str) -> &'static str { POSITIONS.iter().copied().find(|s| s.eq_ignore_ascii_case(position)).unwrap_or(POSITIONS[0]) }
+pub fn normalize_position(position: &str) -> &'static str {
+    POSITIONS.iter().copied().find(|s| s.eq_ignore_ascii_case(position)).unwrap_or(POSITIONS[0])
+}
 
 const FPS: u16 = 1;
 const FRAME_TIME: u16 = 2;
@@ -108,8 +126,18 @@ fn items_of(style: &str, layout: &FpsOverlayLayout) -> u16 {
         DETAILED => FPS | FRAME_TIME | API | PC_ITEMS,
         CUSTOM => {
             let l = layout;
-            let flags = [(l.show_fps, FPS), (l.show_frame_time, FRAME_TIME), (l.show_api, API), (l.show_cpu, CPU), (l.show_cpu_clock, CPU_CLOCK), (l.show_gpu, GPU),
-                (l.show_gpu_clock, GPU_CLOCK), (l.show_gpu_temp, GPU_TEMP), (l.show_vram, VRAM), (l.show_ram, RAM)];
+            let flags = [
+                (l.show_fps, FPS),
+                (l.show_frame_time, FRAME_TIME),
+                (l.show_api, API),
+                (l.show_cpu, CPU),
+                (l.show_cpu_clock, CPU_CLOCK),
+                (l.show_gpu, GPU),
+                (l.show_gpu_clock, GPU_CLOCK),
+                (l.show_gpu_temp, GPU_TEMP),
+                (l.show_vram, VRAM),
+                (l.show_ram, RAM),
+            ];
             let items = flags.iter().filter(|(on, _)| *on).fold(0, |acc, (_, bit)| acc | bit);
             if items == 0 { FPS } else { items } // nothing ticked still shows something
         }
@@ -119,16 +147,34 @@ fn items_of(style: &str, layout: &FpsOverlayLayout) -> u16 {
 
 /// Readings a style needs. Nothing else is measured.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Needs { pub cpu: bool, pub cpu_clock: bool, pub gpu: bool, pub gpu_clock: bool, pub gpu_temp: bool, pub vram: bool, pub ram: bool }
+pub struct Needs {
+    pub cpu: bool,
+    pub cpu_clock: bool,
+    pub gpu: bool,
+    pub gpu_clock: bool,
+    pub gpu_temp: bool,
+    pub vram: bool,
+    pub ram: bool,
+}
 
 impl Needs {
-    pub fn any(self) -> bool { self != Self::default() }
+    pub fn any(self) -> bool {
+        self != Self::default()
+    }
 }
 
 pub fn needs(style: &str, layout: &FpsOverlayLayout) -> Needs {
     let items = items_of(normalize(style), layout);
     let has = |bit| items & bit != 0;
-    Needs { cpu: has(CPU), cpu_clock: has(CPU_CLOCK), gpu: has(GPU), gpu_clock: has(GPU_CLOCK), gpu_temp: has(GPU_TEMP), vram: has(VRAM), ram: has(RAM) }
+    Needs {
+        cpu: has(CPU),
+        cpu_clock: has(CPU_CLOCK),
+        gpu: has(GPU),
+        gpu_clock: has(GPU_CLOCK),
+        gpu_temp: has(GPU_TEMP),
+        vram: has(VRAM),
+        ram: has(RAM),
+    }
 }
 
 // RTSS hypertext (SDK sample and OverlayEditor): <Cn=AARRGGBB> / <Sn=size> / <An=width> define a
@@ -150,22 +196,38 @@ const ACCENT_COLOR: &str = "4CC2FF";
 const CARD_COLOR: &str = "C0101418";
 const MISSING: &str = "--";
 
-fn run(size: &str, color: &str, text: &str) -> String { format!("<{size}><{color}>{text}<C><S>") }
-fn gap() -> String { run(LABEL_SIZE, LABEL, "  ") }
-fn percent(p: u32, scale: f64) -> i64 { (f64::from(p) * scale).round_ties_even() as i64 }
+fn run(size: &str, color: &str, text: &str) -> String {
+    format!("<{size}><{color}>{text}<C><S>")
+}
+fn gap() -> String {
+    run(LABEL_SIZE, LABEL, "  ")
+}
+fn percent(p: u32, scale: f64) -> i64 {
+    (f64::from(p) * scale).round_ties_even() as i64
+}
 
 /// "CPU 45% 4.2 GHz": the label column is fixed-width when stacked so the values line up.
 fn add_row(rows: &mut Vec<String>, label: &str, single_line: bool, values: &[String]) {
     let shown: Vec<&String> = values.iter().filter(|v| !v.is_empty()).collect();
-    if shown.is_empty() { return; }
-    let name = if single_line { run(LABEL_SIZE, LABEL, &format!("{label} ")) } else { format!("<{LABEL_SIZE}><{LABEL}><A2>{label}<A><C><S>") };
+    if shown.is_empty() {
+        return;
+    }
+    let name =
+        if single_line { run(LABEL_SIZE, LABEL, &format!("{label} ")) } else { format!("<{LABEL_SIZE}><{LABEL}><A2>{label}<A><C><S>") };
     rows.push(name + &shown.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(&gap()));
 }
 
 /// A right-aligned value in a box of `width` characters, then its unit. "" = not available here.
 /// `sample` None = not measured yet: dashes.
 fn number(measured: bool, value: Option<f64>, decimals: usize, width: usize, unit: &str) -> String {
-    let text = if !measured { MISSING.to_string() } else { match value { Some(v) if v.is_finite() => format!("{v:.decimals$}"), _ => return String::new() } };
+    let text = if !measured {
+        MISSING.to_string()
+    } else {
+        match value {
+            Some(v) if v.is_finite() => format!("{v:.decimals$}"),
+            _ => return String::new(),
+        }
+    };
     let boxed = if width >= 4 { "A1" } else { "A0" };
     format!("<{VALUE_SIZE}><{VALUE}><{boxed}>{text}<A><C><S>") + &run(UNIT_SIZE, LABEL, unit)
 }
@@ -175,10 +237,15 @@ fn memory(measured: bool, used_mb: Option<f64>, total_mb: Option<f64>, as_percen
     if as_percent {
         return number(measured, used_mb.zip(total_mb).filter(|(_, t)| *t > 0.0).map(|(u, t)| u / t * 100.0), 0, 3, "%");
     }
-    if !measured { return number(false, None, 1, 3, " GB"); }
+    if !measured {
+        return number(false, None, 1, 3, " GB");
+    }
     let Some(used) = used_mb else { return String::new() };
     let text = number(true, Some(used / 1024.0), 1, 3, "");
-    let total = match total_mb { Some(t) if t > 0.0 => format!(" / {:.0}", t / 1024.0), _ => String::new() };
+    let total = match total_mb {
+        Some(t) if t > 0.0 => format!(" / {:.0}", t / 1024.0),
+        _ => String::new(),
+    };
     text + &run(UNIT_SIZE, LABEL, &format!("{total} GB"))
 }
 
@@ -187,43 +254,80 @@ fn memory(measured: bool, used_mb: Option<f64>, total_mb: Option<f64>, as_percen
 pub fn text(style: &str, layout: &FpsOverlayLayout, sample: Option<&HardwareSample>) -> String {
     let style = normalize(style);
     let items = items_of(style, layout);
-    if items == 0 { return String::new(); }
-    let single_line = match style { FPS_ONLY | COMPACT => true, CUSTOM => layout.single_line, _ => false };
-    let scale = match normalize_size(&layout.size) { "medium" => 1.5, "large" => 2.0, _ => 1.0 };
+    if items == 0 {
+        return String::new();
+    }
+    let single_line = match style {
+        FPS_ONLY | COMPACT => true,
+        CUSTOM => layout.single_line,
+        _ => false,
+    };
+    let scale = match normalize_size(&layout.size) {
+        "medium" => 1.5,
+        "large" => 2.0,
+        _ => 1.0,
+    };
     let has = |bit: u16| items & bit != 0;
     let measured = sample.is_some();
     let s = sample.cloned().unwrap_or_default();
 
     let mut rows = Vec::new();
     let mut game = Vec::new();
-    if has(FPS) { game.push(run(FPS_SIZE, VALUE, "<FR>") + &run(UNIT_SIZE, LABEL, " FPS")); }
-    if has(FRAME_TIME) { game.push(run(VALUE_SIZE, VALUE, "<FT>") + &run(UNIT_SIZE, LABEL, " ms")); }
-    if has(API) { game.push(run(LABEL_SIZE, ACCENT, "<APP>")); }
-    if !game.is_empty() { rows.push(game.join(&gap())); }
+    if has(FPS) {
+        game.push(run(FPS_SIZE, VALUE, "<FR>") + &run(UNIT_SIZE, LABEL, " FPS"));
+    }
+    if has(FRAME_TIME) {
+        game.push(run(VALUE_SIZE, VALUE, "<FT>") + &run(UNIT_SIZE, LABEL, " ms"));
+    }
+    if has(API) {
+        game.push(run(LABEL_SIZE, ACCENT, "<APP>"));
+    }
+    if !game.is_empty() {
+        rows.push(game.join(&gap()));
+    }
 
     // compact is one short line: RAM as a percentage, like the other two
     let ram_as_percent = style == COMPACT;
     let pick = |on: bool, f: &dyn Fn() -> String| if on { f() } else { String::new() };
-    add_row(&mut rows, "CPU", single_line, &[
-        pick(has(CPU), &|| number(measured, s.cpu_usage, 0, 3, "%")),
-        pick(has(CPU_CLOCK), &|| number(measured, s.cpu_clock_mhz.map(|m| m / 1000.0), 1, 3, " GHz")),
-    ]);
-    add_row(&mut rows, "GPU", single_line, &[
-        pick(has(GPU), &|| number(measured, s.gpu_usage, 0, 3, "%")),
-        pick(has(GPU_CLOCK), &|| number(measured, s.gpu_clock_mhz, 0, 4, " MHz")),
-        pick(has(GPU_TEMP), &|| number(measured, s.gpu_temp_c, 0, 3, "°C")),
-    ]);
+    add_row(
+        &mut rows,
+        "CPU",
+        single_line,
+        &[
+            pick(has(CPU), &|| number(measured, s.cpu_usage, 0, 3, "%")),
+            pick(has(CPU_CLOCK), &|| number(measured, s.cpu_clock_mhz.map(|m| m / 1000.0), 1, 3, " GHz")),
+        ],
+    );
+    add_row(
+        &mut rows,
+        "GPU",
+        single_line,
+        &[
+            pick(has(GPU), &|| number(measured, s.gpu_usage, 0, 3, "%")),
+            pick(has(GPU_CLOCK), &|| number(measured, s.gpu_clock_mhz, 0, 4, " MHz")),
+            pick(has(GPU_TEMP), &|| number(measured, s.gpu_temp_c, 0, 3, "°C")),
+        ],
+    );
     add_row(&mut rows, "VRAM", single_line, &[pick(has(VRAM), &|| memory(measured, s.vram_used_mb, s.vram_total_mb, false))]);
     add_row(&mut rows, "RAM", single_line, &[pick(has(RAM), &|| memory(measured, s.ram_used_mb, s.ram_total_mb, ram_as_percent))]);
-    if rows.is_empty() { rows.push(run(FPS_SIZE, VALUE, "<FR>") + &run(UNIT_SIZE, LABEL, " FPS")); }
+    if rows.is_empty() {
+        rows.push(run(FPS_SIZE, VALUE, "<FR>") + &run(UNIT_SIZE, LABEL, " FPS"));
+    }
 
-    let mut header = format!("<{VALUE}={}><{LABEL}={LABEL_COLOR}><{ACCENT}={ACCENT_COLOR}><{CARD_FILL}={CARD_COLOR}>", normalize_color(&layout.color));
+    let mut header =
+        format!("<{VALUE}={}><{LABEL}={LABEL_COLOR}><{ACCENT}={ACCENT_COLOR}><{CARD_FILL}={CARD_COLOR}>", normalize_color(&layout.color));
     header += &format!("<{VALUE_SIZE}={}><{UNIT_SIZE}=-{}><{LABEL_SIZE}=-{}>", percent(100, scale), percent(55, scale), percent(70, scale));
     header += &format!("<{FPS_SIZE}={}>", percent(if single_line { 100 } else { 130 }, scale));
     header += "<A0=-3><A1=-4><A2=5>";
     // A corner is a sticky position (<P0> top left, <P2> top right, <P6> bottom left, <P8> bottom
     // right of RTSS's 3x3 screen grid), which ignores the OSD position set in RTSS; it needs a layer.
-    let corner = match normalize_position(&layout.position) { "top-left" => "<P0>", "top-right" => "<P2>", "bottom-left" => "<P6>", "bottom-right" => "<P8>", _ => "" };
+    let corner = match normalize_position(&layout.position) {
+        "top-left" => "<P0>",
+        "top-right" => "<P2>",
+        "bottom-left" => "<P6>",
+        "bottom-right" => "<P8>",
+        _ => "",
+    };
     header += corner;
     if layout.card {
         let pad = (6.0 * scale).round_ties_even() as i64;

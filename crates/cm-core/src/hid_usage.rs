@@ -12,15 +12,21 @@ pub const HOME_USAGES: [Usage; 2] = [(0x01, 0x85), (0x0C, 0x0223)];
 
 pub const MICROSOFT_VENDOR: u16 = 0x045E;
 
-pub fn is_home_usage(u: Usage) -> bool { HOME_USAGES.contains(&u) }
+pub fn is_home_usage(u: Usage) -> bool {
+    HOME_USAGES.contains(&u)
+}
 
 /// Whose centre button is read from HID: everyone but Microsoft (Xbox pads already report Guide) and
 /// Sony (the PS button comes with the rest of the pad).
-pub fn reads_home_from_hid(vendor: u16) -> bool { vendor != MICROSOFT_VENDOR && vendor != crate::controller_battery::SONY_VENDOR }
+pub fn reads_home_from_hid(vendor: u16) -> bool {
+    vendor != MICROSOFT_VENDOR && vendor != crate::controller_battery::SONY_VENDOR
+}
 
 /// Usage page 1 (Generic Desktop), joystick or gamepad: a game controller, not a keyboard, a
 /// headset or a mouse. Keyboards that declare AC Home are never read.
-pub fn is_game_controller(page: u16, usage: u16) -> bool { page == 0x01 && matches!(usage, 0x04 | 0x05) }
+pub fn is_game_controller(page: u16, usage: u16) -> bool {
+    page == 0x01 && matches!(usage, 0x04 | 0x05)
+}
 
 /// The name of a usage for the log and the report: "Generic Desktop 0x85 (System Main Menu)".
 pub fn describe(u: Usage) -> String {
@@ -35,4 +41,6 @@ pub fn describe(u: Usage) -> String {
 }
 
 /// Guide held on a collection, from the buttons pressed in its last report.
-pub fn holds_home(pressed: &[Usage]) -> bool { pressed.iter().any(|&u| is_home_usage(u)) }
+pub fn holds_home(pressed: &[Usage]) -> bool {
+    pressed.iter().any(|&u| is_home_usage(u))
+}

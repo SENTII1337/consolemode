@@ -365,7 +365,9 @@ impl Model {
         let stays = self.game_screen().is_some_and(|display| {
             display.screen.is_running()
                 && (self.on_screens() == 1 || (display.screen.primary && config.hide_monitors.is_empty()))
-                && config.mode_for(&display.screen.stable_id()).is_none_or(|mode| display.screen.mode().is_some_and(|now| mode.fits(&now, false)))
+                && config
+                    .mode_for(&display.screen.stable_id())
+                    .is_none_or(|mode| display.screen.mode().is_some_and(|now| mode.fits(&now, false)))
                 && (!config.hdr_enable || display.hdr != Some(false))
         });
         !stays
@@ -576,7 +578,8 @@ impl Model {
             Look::Displays => read!(
                 move || {
                     let displays = pc.displays();
-                    let modes = displays.iter().map(|display| (display.screen.stable_id(), pc.modes(&display.screen))).collect::<BTreeMap<_, _>>();
+                    let modes =
+                        displays.iter().map(|display| (display.screen.stable_id(), pc.modes(&display.screen))).collect::<BTreeMap<_, _>>();
                     (displays, modes)
                 },
                 |this, (displays, modes): (Vec<Display>, BTreeMap<String, Modes>), cx| {
@@ -588,22 +591,24 @@ impl Model {
                     }
                 }
             ),
-            Look::Sound => read!(
-                move || (pc.sound(), pc.volume()),
-                |this, (sound, volume), _| {
-                    this.sound = sound;
-                    this.volume = volume;
-                }
-            ),
+            Look::Sound => read!(move || (pc.sound(), pc.volume()), |this, (sound, volume), _| {
+                this.sound = sound;
+                this.volume = volume;
+            }),
             Look::Launchers => read!(
-                move || pc.launchers(&config).into_iter().map(|found| {
-                    let icon = pc.icon(&found).and_then(render);
-                    (found, icon)
-                }).collect::<Vec<_>>(),
+                move || pc
+                    .launchers(&config)
+                    .into_iter()
+                    .map(|found| {
+                        let icon = pc.icon(&found).and_then(render);
+                        (found, icon)
+                    })
+                    .collect::<Vec<_>>(),
                 |this, found: Vec<(Installed, Option<Arc<RenderImage>>)>, _| {
-                    this.launchers = found.into_iter().map(|(found, icon)| Launcher {
-                        title: texts::launcher(&found.id, &this.config), id: found.id, icon,
-                    }).collect();
+                    this.launchers = found
+                        .into_iter()
+                        .map(|(found, icon)| Launcher { title: texts::launcher(&found.id, &this.config), id: found.id, icon })
+                        .collect();
                 }
             ),
             Look::Tools => read!(
@@ -615,12 +620,9 @@ impl Model {
                     }
                 }
             ),
-            Look::Account => read!(
-                move || (pc.person(), pc.starts_with_windows()),
-                |this, (person, starts): (crate::pc::Person, _), _| {
-                    this.account = Some(AccountState { name: person.name, kind: person.kind, starts });
-                }
-            ),
+            Look::Account => read!(move || (pc.person(), pc.starts_with_windows()), |this, (person, starts): (crate::pc::Person, _), _| {
+                this.account = Some(AccountState { name: person.name, kind: person.kind, starts });
+            }),
         }
     }
 
@@ -727,7 +729,9 @@ impl Model {
 
     /// Chooses the game screen and turns the others off while playing, unless there are none.
     pub fn choose_screen(&mut self, id: &str, cx: &mut Context<Self>) {
-        let others: Vec<String> = self.displays.iter()
+        let others: Vec<String> = self
+            .displays
+            .iter()
             .filter(|display| display.screen.active && !display.screen.matches(id))
             .map(|display| display.screen.stable_id())
             .collect();
@@ -818,7 +822,13 @@ impl Model {
     pub fn shortcut_text(&self, mask: u16) -> SharedString {
         match mask {
             0 => t("ShortcutNone"),
-            GUIDE => if self.playstation() { "PS".into() } else { t("GuideButton") },
+            GUIDE => {
+                if self.playstation() {
+                    "PS".into()
+                } else {
+                    t("GuideButton")
+                }
+            }
             mask => shortcuts::format(mask, self.playstation()).into(),
         }
     }
@@ -854,8 +864,11 @@ impl Model {
 
     /// Whether a controller that was just turned on should start console mode.
     pub fn connecting_starts(&self) -> bool {
-        let can = self.config.auto_start_on_controller && self.interactive && !self.visible
-            && self.session.phase == Phase::Desktop && self.warning.is_none();
+        let can = self.config.auto_start_on_controller
+            && self.interactive
+            && !self.visible
+            && self.session.phase == Phase::Desktop
+            && self.warning.is_none();
         controller_connect::should_trigger(self.started.elapsed(), Duration::ZERO, self.quiet_until, can)
     }
 
@@ -863,8 +876,11 @@ impl Model {
     pub fn stays_in_tray(&self) -> bool {
         let config = &self.config;
         self.shell.is_some()
-            && (config.minimize_to_tray || config.guide_button_gestures || config.auto_start_on_controller
-                || shortcuts::masks(config)[Slot::Home.index()] != 0 || config.startup.open_as == OpenAs::Tray
+            && (config.minimize_to_tray
+                || config.guide_button_gestures
+                || config.auto_start_on_controller
+                || shortcuts::masks(config)[Slot::Home.index()] != 0
+                || config.startup.open_as == OpenAs::Tray
                 || self.session.phase != Phase::Desktop)
     }
 

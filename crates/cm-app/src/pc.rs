@@ -306,7 +306,13 @@ impl Pc {
     }
 
     /// Turns the TV on and picks this PC's input, as the start of a session does.
-    pub fn test_tv(&self, settings: &TvControl, screen: &str, called_off: Arc<AtomicBool>, stage: &dyn Fn(TvStage)) -> Result<TurnedOn, TvError> {
+    pub fn test_tv(
+        &self,
+        settings: &TvControl,
+        screen: &str,
+        called_off: Arc<AtomicBool>,
+        stage: &dyn Fn(TvStage),
+    ) -> Result<TurnedOn, TvError> {
         on_pc!(self, real => {
             let limit = tv::Limit::new(tv::time_for(settings, true), called_off);
             tv::turn_on(&tv::Request {

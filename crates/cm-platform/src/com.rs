@@ -10,10 +10,14 @@ pub struct Apartment {
 }
 
 impl Apartment {
-    pub fn enter() -> Self { Self::with(false) }
+    pub fn enter() -> Self {
+        Self::with(false)
+    }
 
     /// For shell objects, which want a single-threaded apartment.
-    pub fn single() -> Self { Self::with(true) }
+    pub fn single() -> Self {
+        Self::with(true)
+    }
 
     fn with(single: bool) -> Self {
         // SAFETY: balanced by CoUninitialize in `drop`, and only when it succeeded. A thread already in
@@ -26,7 +30,9 @@ impl Apartment {
 impl Drop for Apartment {
     fn drop(&mut self) {
         // SAFETY: matches the successful CoInitializeEx of this thread.
-        if self.entered { unsafe { CoUninitialize() } }
+        if self.entered {
+            unsafe { CoUninitialize() }
+        }
     }
 }
 

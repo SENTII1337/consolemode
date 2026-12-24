@@ -26,7 +26,11 @@ pub enum Kind<V: Host = Root> {
     /// Opens a list to choose from.
     Choice(SharedString, MakeChoices<V>),
     Action(SharedString, Do<V>),
-    Slider { share: f32, value: SharedString, adjust: Rc<dyn Fn(&mut Model, i32, &mut Context<Model>)> },
+    Slider {
+        share: f32,
+        value: SharedString,
+        adjust: Rc<dyn Fn(&mut Model, i32, &mut Context<Model>)>,
+    },
     Info(SharedString),
     Busy(SharedString),
 }
@@ -49,10 +53,16 @@ impl<V: Host> Setting<V> {
 
     pub fn switch(key: &'static str, on: bool, set: impl Fn(&mut Config, bool) + 'static) -> Self {
         let set = Rc::new(set);
-        Self::new(key, Kind::Switch(on, Rc::new(move |model, on, cx| {
-            let set = set.clone();
-            model.change(cx, move |config| set(config, on));
-        })))
+        Self::new(
+            key,
+            Kind::Switch(
+                on,
+                Rc::new(move |model, on, cx| {
+                    let set = set.clone();
+                    model.change(cx, move |config| set(config, on));
+                }),
+            ),
+        )
     }
 
     /// A switch for something that isn't a plain setting.
@@ -74,7 +84,12 @@ impl<V: Host> Setting<V> {
         Self::action(key, label, move |view, _, cx| view.model().clone().update(cx, |model, cx| act(model, cx)))
     }
 
-    pub fn slider(key: &'static str, share: f32, value: impl Into<SharedString>, adjust: impl Fn(&mut Model, i32, &mut Context<Model>) + 'static) -> Self {
+    pub fn slider(
+        key: &'static str,
+        share: f32,
+        value: impl Into<SharedString>,
+        adjust: impl Fn(&mut Model, i32, &mut Context<Model>) + 'static,
+    ) -> Self {
         Self::new(key, Kind::Slider { share, value: value.into(), adjust: Rc::new(adjust) })
     }
 
@@ -217,7 +232,15 @@ pub struct Choice<V: Host = Root> {
 
 impl<V: Host> Choices<V> {
     pub fn new(title: impl Into<SharedString>) -> Self {
-        Self { title: title.into(), about: "".into(), options: Vec::new(), empty: t("NothingToChoose"), several: false, plain: false, start: 0 }
+        Self {
+            title: title.into(),
+            about: "".into(),
+            options: Vec::new(),
+            empty: t("NothingToChoose"),
+            several: false,
+            plain: false,
+            start: 0,
+        }
     }
 
     pub fn about(mut self, text: impl Into<SharedString>) -> Self {
@@ -241,7 +264,12 @@ impl<V: Host> Choices<V> {
     }
 
     /// An option that opens something of its own.
-    pub fn opens(mut self, label: impl Into<SharedString>, chosen: bool, act: impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static) -> Self {
+    pub fn opens(
+        mut self,
+        label: impl Into<SharedString>,
+        chosen: bool,
+        act: impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static,
+    ) -> Self {
         self.options.push(Choice { label: label.into(), about: "".into(), chosen, act: Rc::new(act) });
         self
     }
@@ -265,7 +293,12 @@ impl<V: Host> Choices<V> {
 }
 
 /// Values the settings keep as a word, each with its name from the catalog.
-pub fn choose_key<V: Host>(title: &'static str, current: &str, keys: &[(&'static str, &'static str)], set: fn(&mut Config, String)) -> Choices<V> {
+pub fn choose_key<V: Host>(
+    title: &'static str,
+    current: &str,
+    keys: &[(&'static str, &'static str)],
+    set: fn(&mut Config, String),
+) -> Choices<V> {
     keys.iter().fold(Choices::new(t(title)), |choices, (key, name)| {
         let key = *key;
         choices.set(t(name), current == key, move |config| set(config, key.to_owned()))
@@ -277,25 +310,39 @@ impl<V: Host> Draw<'_, V> {
     pub fn sections(&self, sections: Vec<Section<V>>, first: Option<&SharedString>) -> AnyElement {
         let ui = &self.ui;
         let mut unclaimed = first.is_none();
-        let children = sections.into_iter().enumerate().map(|(index, section)| {
-            let head = (!section.title.is_empty() || !section.about.is_empty()).then(|| {
-                div().px_4().pb_2().flex().flex_col().gap_1()
-                    .children((!section.title.is_empty()).then(|| ui.title(("section", index), 2, section.title.clone())))
-                    .children((!section.about.is_empty()).then(|| ui.text(("about", index), section.about.clone()).max_w(rems(46.))))
-            });
-            let banner = section.banner.map(|banner| div().pb_2().child(self.banner(banner)));
-            let rows: Vec<AnyElement> = section.rows.into_iter().map(|row| {
-                let is_first = first.is_some_and(|first| *first == row.name) || std::mem::take(&mut unclaimed);
-                self.setting(row, is_first)
-            }).collect();
-            div().flex().flex_col().children(head).children(banner).children(rows)
-        }).collect::<Vec<_>>();
+        let children = sections
+            .into_iter()
+            .enumerate()
+            .map(|(index, section)| {
+                let head = (!section.title.is_empty() || !section.about.is_empty()).then(|| {
+                    div()
+                        .px_4()
+                        .pb_2()
+                        .flex()
+                        .flex_col()
+                        .gap_1()
+                        .children((!section.title.is_empty()).then(|| ui.title(("section", index), 2, section.title.clone())))
+                        .children((!section.about.is_empty()).then(|| ui.text(("about", index), section.about.clone()).max_w(rems(46.))))
+                });
+                let banner = section.banner.map(|banner| div().pb_2().child(self.banner(banner)));
+                let rows: Vec<AnyElement> = section
+                    .rows
+                    .into_iter()
+                    .map(|row| {
+                        let is_first = first.is_some_and(|first| *first == row.name) || std::mem::take(&mut unclaimed);
+                        self.setting(row, is_first)
+                    })
+                    .collect();
+                div().flex().flex_col().children(head).children(banner).children(rows)
+            })
+            .collect::<Vec<_>>();
         div().flex().flex_col().gap_8().pb_8().children(children).into_any_element()
     }
 
     pub fn banner(&self, banner: Banner<V>) -> AnyElement {
         let Banner { tone, title, text, actions } = banner;
-        let actions = self.ui.zone("banner", || actions.into_iter().map(|(key, run)| self.button(Button::new(key, t(key), self.run(run)))).collect());
+        let actions =
+            self.ui.zone("banner", || actions.into_iter().map(|(key, run)| self.button(Button::new(key, t(key), self.run(run)))).collect());
         self.ui.banner(tone, title, Some(text), actions).into_any_element()
     }
 
@@ -303,7 +350,9 @@ impl<V: Host> Draw<'_, V> {
         let Setting { name, title, about, kind, icon, note, enabled } = row;
         let (control, press, adjust): (Control, Option<Act>, _) = match kind {
             Kind::Switch(on, set) => (Control::Switch(on), Some(self.change(move |model, cx| set(model, !on, cx))), None),
-            Kind::Choice(value, choices) => (Control::Choice(value), Some(self.act(move |view, window, cx| view.choose(choices.clone(), window, cx))), None),
+            Kind::Choice(value, choices) => {
+                (Control::Choice(value), Some(self.act(move |view, window, cx| view.choose(choices.clone(), window, cx))), None)
+            }
             Kind::Action(label, run) => (Control::Action(label), Some(self.run(run)), None),
             Kind::Slider { share, value, adjust } => {
                 let model = self.model_entity();
@@ -345,10 +394,14 @@ impl<V: Host> Draw<'_, V> {
                 }
                 run(view, window, cx);
             });
-            let row = Row::new(format!("option {title} {index}"), option.label, if plain { Control::Action("".into()) } else { Control::Pick(option.chosen) })
-                .text(option.about)
-                .act(act)
-                .first(if any { option.chosen } else { index == start });
+            let row = Row::new(
+                format!("option {title} {index}"),
+                option.label,
+                if plain { Control::Action("".into()) } else { Control::Pick(option.chosen) },
+            )
+            .text(option.about)
+            .act(act)
+            .first(if any { option.chosen } else { index == start });
             self.ui.row(row, self.window, self.cx)
         });
         div().flex().flex_col().children(rows).into_any_element()

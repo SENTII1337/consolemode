@@ -25,11 +25,19 @@ pub enum Phase {
 impl Phase {
     pub fn can_become(self, next: Phase) -> bool {
         use Phase::*;
-        matches!((self, next), (Desktop, Entering | Restoring | Recovery) | (Entering, Console | Restoring | Desktop)
-            | (Console, Restoring) | (Restoring, Desktop | Recovery) | (Recovery, Restoring | Desktop))
+        matches!(
+            (self, next),
+            (Desktop, Entering | Restoring | Recovery)
+                | (Entering, Console | Restoring | Desktop)
+                | (Console, Restoring)
+                | (Restoring, Desktop | Recovery)
+                | (Recovery, Restoring | Desktop)
+        )
     }
 
-    pub fn is_changing(self) -> bool { matches!(self, Phase::Entering | Phase::Restoring) }
+    pub fn is_changing(self) -> bool {
+        matches!(self, Phase::Entering | Phase::Restoring)
+    }
 }
 
 /// What the engine is doing, for the progress line.
@@ -173,7 +181,9 @@ pub struct View {
 }
 
 impl View {
-    pub fn in_session(&self) -> bool { self.phase == Phase::Console }
+    pub fn in_session(&self) -> bool {
+        self.phase == Phase::Console
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -191,7 +201,9 @@ pub enum Event {
     PictureConfirmed(String),
     PictureTried(Decision),
     /// The launcher was closed. `lost`: it never got as far as showing a window.
-    LauncherClosed { lost: bool },
+    LauncherClosed {
+        lost: bool,
+    },
     /// The TV answered at a new address: these are its settings now.
     TelevisionMoved(Box<TvControl>),
     HistoryChanged,
@@ -207,14 +219,23 @@ pub fn picture_key(screen: &str, mode: &Mode, hdr: Option<bool>) -> String {
 #[derive(Debug)]
 pub enum Command {
     /// `ask`: these screens were never used together before, so someone has to say they see the picture.
-    Start { config: Box<Config>, ask: bool },
+    Start {
+        config: Box<Config>,
+        ask: bool,
+    },
     /// From Console Mode's menu inside a session: opens the launcher this config names.
     Launch(Box<Config>),
     /// Tries a mode or HDR and keeps it only when someone says so. Outside a session it stays on the desktop.
-    Try { screen: String, mode: Option<Mode>, hdr: Option<bool> },
+    Try {
+        screen: String,
+        mode: Option<Mode>,
+        hdr: Option<bool>,
+    },
     Stop,
     /// Finishes what an earlier session left undone. Automatic attempts are counted and limited.
-    Recover { automatic: bool },
+    Recover {
+        automatic: bool,
+    },
     /// Gives up the saved desktop: things stay as they are now, and its record is moved aside.
     KeepDesktop,
     /// Turns on every connected screen, side by side.

@@ -24,7 +24,9 @@ pub enum PointerTarget {
 const KNOWN: [&str; 6] = ["galaxyclient", "goggalaxy", "redlauncher", "redprelauncher", "cyberpunk2077", "witcher3"];
 
 /// Whether a Steam shortcut may opt in: a generic `Launcher.exe` somewhere else never does.
-pub fn shortcut_allowed(program: &str) -> bool { KNOWN.contains(&file_stem(program).to_lowercase().as_str()) }
+pub fn shortcut_allowed(program: &str) -> bool {
+    KNOWN.contains(&file_stem(program).to_lowercase().as_str())
+}
 
 /// Steam's own releases whose launcher gets the pointer, with the game programs that identify them.
 pub fn steam_programs(app_id: u32) -> &'static [&'static str] {
@@ -40,10 +42,17 @@ pub fn steam_programs(app_id: u32) -> &'static [&'static str] {
 pub fn owns_image(profile: &PointerProfile, image: &str, shared: Option<&Path>) -> bool {
     let normal = |p: &str| p.replace('/', "\\").to_lowercase();
     let image = normal(image);
-    if !is_launcher_program(&image) { return false; }
-    if image == normal(&profile.program.to_string_lossy()) { return true; }
+    if !is_launcher_program(&image) {
+        return false;
+    }
+    if image == normal(&profile.program.to_string_lossy()) {
+        return true;
+    }
     let name = file_stem(&image);
-    if shortcut_allowed(&profile.program.to_string_lossy()) && name == "redlauncher" && shared.is_some_and(|s| normal(&s.to_string_lossy()) == image) {
+    if shortcut_allowed(&profile.program.to_string_lossy())
+        && name == "redlauncher"
+        && shared.is_some_and(|s| normal(&s.to_string_lossy()) == image)
+    {
         return true;
     }
     let folder = normal(&profile.folder.to_string_lossy());
@@ -64,11 +73,20 @@ impl SteamLease {
     const HOLD: Duration = Duration::from_secs(90);
 
     pub fn select(&mut self, app_id: Option<u32>, account: u32, profile: Option<PointerProfile>, now: Duration) -> Option<PointerProfile> {
-        if app_id.is_none() || account == 0 || (self.account != 0 && self.account != account) { self.profile = None; }
+        if app_id.is_none() || account == 0 || (self.account != 0 && self.account != account) {
+            self.profile = None;
+        }
         self.account = account;
         match app_id {
-            Some(id) if id > 0 => { self.profile = profile; self.last_running = now; }
-            _ => if now.saturating_sub(self.last_running) > Self::HOLD { self.profile = None; }
+            Some(id) if id > 0 => {
+                self.profile = profile;
+                self.last_running = now;
+            }
+            _ => {
+                if now.saturating_sub(self.last_running) > Self::HOLD {
+                    self.profile = None;
+                }
+            }
         }
         self.profile.clone()
     }
@@ -91,7 +109,9 @@ impl PointerOwner {
         }
         if let Some(owner) = self.owner {
             let pad = pads.iter().find(|p| p.id == owner);
-            if pad.is_none() { *self = Self::default(); }
+            if pad.is_none() {
+                *self = Self::default();
+            }
             return pad;
         }
         let pad = pads.iter().find(|p| moved(p))?;

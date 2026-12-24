@@ -74,7 +74,12 @@ fn endpoint(device: &IMMDevice, active: bool) -> Result<Endpoint> {
     // SAFETY: plain calls on a live device.
     unsafe {
         let store = device.OpenPropertyStore(STGM_READ)?;
-        Ok(Endpoint { id: take_string(device.GetId()?), name: property(&store, &PKEY_Device_DeviceDesc), adapter: property(&store, &PKEY_DeviceInterface_FriendlyName), active })
+        Ok(Endpoint {
+            id: take_string(device.GetId()?),
+            name: property(&store, &PKEY_Device_DeviceDesc),
+            adapter: property(&store, &PKEY_DeviceInterface_FriendlyName),
+            active,
+        })
     }
 }
 
@@ -90,7 +95,9 @@ fn default_id(devices: &IMMDeviceEnumerator, role: ERole) -> Result<Option<Strin
 
 fn read_roles(devices: &IMMDeviceEnumerator) -> Result<Roles> {
     let mut ids = [None, None, None];
-    for (slot, role) in ids.iter_mut().zip(ROLES) { *slot = default_id(devices, role)?; }
+    for (slot, role) in ids.iter_mut().zip(ROLES) {
+        *slot = default_id(devices, role)?;
+    }
     let [console, multimedia, communications] = ids;
     Ok(Roles { console, multimedia, communications })
 }
@@ -126,7 +133,9 @@ impl AudioPort for WindowsAudio {
         com::run(read_inventory).inspect_err(|e| cm_core::log!("Áudio: leitura falhou ({:08X})", e.code().0)).ok()
     }
 
-    fn roles(&self) -> Option<Roles> { com::run(|| read_roles(&enumerator()?)).ok() }
+    fn roles(&self) -> Option<Roles> {
+        com::run(|| read_roles(&enumerator()?)).ok()
+    }
 
     fn set_role(&self, role: usize, endpoint: &str) -> std::result::Result<(), String> {
         let role = *ROLES.get(role).ok_or("função de áudio desconhecida")?;
@@ -170,7 +179,8 @@ pub fn read_volume() -> Option<Volume> {
             }
             Ok(volume)
         }
-    }).ok()
+    })
+    .ok()
 }
 
 pub fn write_volume(endpoint: &str, percent: Option<u8>, muted: bool) -> std::result::Result<(), String> {
@@ -179,10 +189,13 @@ pub fn write_volume(endpoint: &str, percent: Option<u8>, muted: bool) -> std::re
         // SAFETY: `id` is null-terminated and outlives the call; no event context is needed.
         unsafe {
             let control = volume_of(&enumerator()?.GetDevice(PCWSTR(id.as_ptr()))?)?;
-            if let Some(percent) = percent { control.SetMasterVolumeLevelScalar(percent.min(100) as f32 / 100., std::ptr::null())?; }
+            if let Some(percent) = percent {
+                control.SetMasterVolumeLevelScalar(percent.min(100) as f32 / 100., std::ptr::null())?;
+            }
             control.SetMute(muted, std::ptr::null())
         }
-    }).map_err(|e| e.to_string())
+    })
+    .map_err(|e| e.to_string())
 }
 
 // ── changes ────────────────────────────────────────────────────────────────────────────────────
@@ -193,14 +206,27 @@ struct Listener {
 }
 
 impl IMMNotificationClient_Impl for Listener_Impl {
-    fn OnDeviceStateChanged(&self, _: &PCWSTR, _: DEVICE_STATE) -> Result<()> { (self.changed)(); Ok(()) }
-    fn OnDeviceAdded(&self, _: &PCWSTR) -> Result<()> { (self.changed)(); Ok(()) }
-    fn OnDeviceRemoved(&self, _: &PCWSTR) -> Result<()> { (self.changed)(); Ok(()) }
-    fn OnDefaultDeviceChanged(&self, flow: EDataFlow, _: ERole, _: &PCWSTR) -> Result<()> {
-        if flow == eRender { (self.changed)(); }
+    fn OnDeviceStateChanged(&self, _: &PCWSTR, _: DEVICE_STATE) -> Result<()> {
+        (self.changed)();
         Ok(())
     }
-    fn OnPropertyValueChanged(&self, _: &PCWSTR, _: &PROPERTYKEY) -> Result<()> { Ok(()) }
+    fn OnDeviceAdded(&self, _: &PCWSTR) -> Result<()> {
+        (self.changed)();
+        Ok(())
+    }
+    fn OnDeviceRemoved(&self, _: &PCWSTR) -> Result<()> {
+        (self.changed)();
+        Ok(())
+    }
+    fn OnDefaultDeviceChanged(&self, flow: EDataFlow, _: ERole, _: &PCWSTR) -> Result<()> {
+        if flow == eRender {
+            (self.changed)();
+        }
+        Ok(())
+    }
+    fn OnPropertyValueChanged(&self, _: &PCWSTR, _: &PROPERTYKEY) -> Result<()> {
+        Ok(())
+    }
 }
 
 /// Keeps the notification registered until it is dropped. It has a thread of its own because it holds on to
@@ -215,19 +241,24 @@ impl AudioEvents {
     /// `changed` runs on a Windows thread and must return at once (send a message, set a flag).
     pub fn listen(changed: impl Fn() + Send + Sync + 'static) -> Option<Self> {
         let (stop, stopped) = channel::<()>();
-        let thread = std::thread::Builder::new().name("audio events".into()).spawn(move || {
-            let listened = com::run(|| {
-                let devices = enumerator()?;
-                let client: IMMNotificationClient = Listener { changed: Box::new(changed) }.into();
-                // SAFETY: `client` stays alive until the same one is unregistered below.
-                unsafe { devices.RegisterEndpointNotificationCallback(&client) }?;
-                // Nothing is ever sent: this ends when the sender is dropped.
-                let _ = stopped.recv();
-                // SAFETY: as above.
-                unsafe { devices.UnregisterEndpointNotificationCallback(&client) }
-            });
-            if let Err(e) = listened { cm_core::log!("Áudio: mudanças não acompanhadas ({:08X})", e.code().0); }
-        }).ok()?;
+        let thread = std::thread::Builder::new()
+            .name("audio events".into())
+            .spawn(move || {
+                let listened = com::run(|| {
+                    let devices = enumerator()?;
+                    let client: IMMNotificationClient = Listener { changed: Box::new(changed) }.into();
+                    // SAFETY: `client` stays alive until the same one is unregistered below.
+                    unsafe { devices.RegisterEndpointNotificationCallback(&client) }?;
+                    // Nothing is ever sent: this ends when the sender is dropped.
+                    let _ = stopped.recv();
+                    // SAFETY: as above.
+                    unsafe { devices.UnregisterEndpointNotificationCallback(&client) }
+                });
+                if let Err(e) = listened {
+                    cm_core::log!("Áudio: mudanças não acompanhadas ({:08X})", e.code().0);
+                }
+            })
+            .ok()?;
         Some(Self { stop: Some(stop), thread: Some(thread) })
     }
 }
@@ -235,6 +266,8 @@ impl AudioEvents {
 impl Drop for AudioEvents {
     fn drop(&mut self) {
         drop(self.stop.take());
-        if let Some(thread) = self.thread.take() { let _ = thread.join(); }
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
     }
 }

@@ -40,7 +40,9 @@ fn append(message: &str) {
     line.push_str("\r\n");
     let file = FILE.lock().unwrap_or_else(|e| e.into_inner());
     // writing the log must never break what it reports about
-    if let Some(path) = file.as_deref() { let _ = write(path, &line); }
+    if let Some(path) = file.as_deref() {
+        let _ = write(path, &line);
+    }
 }
 
 fn write(path: &Path, line: &str) -> std::io::Result<()> {
@@ -72,4 +74,6 @@ fn tail(path: &Path, lines: usize) -> String {
     text.split_inclusive('\n').skip(skip).collect()
 }
 
-pub fn recent(folder: &Path, lines: usize) -> Vec<String> { tail(&folder.join(NAME), lines).lines().map(str::to_string).collect() }
+pub fn recent(folder: &Path, lines: usize) -> Vec<String> {
+    tail(&folder.join(NAME), lines).lines().map(str::to_string).collect()
+}

@@ -17,12 +17,17 @@ pub struct DesktopIcon {
 /// The saved icons that are still on the desktop but somewhere else. Icons that were added or
 /// removed during the session are left alone.
 pub fn moves(saved: &[DesktopIcon], current: &[DesktopIcon]) -> Vec<DesktopIcon> {
-    let now: HashMap<String, &DesktopIcon> = current.iter().filter(|i| !i.name.trim().is_empty()).map(|i| (i.name.to_lowercase(), i)).collect();
+    let now: HashMap<String, &DesktopIcon> =
+        current.iter().filter(|i| !i.name.trim().is_empty()).map(|i| (i.name.to_lowercase(), i)).collect();
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     for icon in saved {
-        if icon.name.trim().is_empty() || !seen.insert(icon.name.to_lowercase()) { continue; }
-        if now.get(&icon.name.to_lowercase()).is_some_and(|there| (there.x, there.y) != (icon.x, icon.y)) { out.push(icon.clone()); }
+        if icon.name.trim().is_empty() || !seen.insert(icon.name.to_lowercase()) {
+            continue;
+        }
+        if now.get(&icon.name.to_lowercase()).is_some_and(|there| (there.x, there.y) != (icon.x, icon.y)) {
+            out.push(icon.clone());
+        }
     }
     out
 }

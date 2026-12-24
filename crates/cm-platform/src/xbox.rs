@@ -18,7 +18,9 @@ const PACKAGES: &str = r"Software\Classes\Local Settings\Software\Microsoft\Wind
 const PROCESSES: [&str; 4] = ["XboxPcApp", "XboxPcAppCE", "GamingApp", "XboxGameCallableUI"];
 
 /// The Xbox app is installed for this user.
-pub fn is_installed() -> bool { registry::user_subkeys(PACKAGES).iter().any(|p| p.starts_with("Microsoft.GamingApp_")) }
+pub fn is_installed() -> bool {
+    registry::user_subkeys(PACKAGES).iter().any(|p| p.starts_with("Microsoft.GamingApp_"))
+}
 
 /// Asks one of Windows' full-screen experience questions; None on versions without that API.
 fn ask(question: PCSTR) -> Option<bool> {
@@ -33,7 +35,9 @@ fn ask(question: PCSTR) -> Option<bool> {
 }
 
 /// Whether the full-screen experience is on right now; None when Windows can't say.
-pub fn is_active() -> Option<bool> { ask(s!("IsGamingFullScreenExperienceActive")) }
+pub fn is_active() -> Option<bool> {
+    ask(s!("IsGamingFullScreenExperienceActive"))
+}
 
 /// Win + F11 opens the full-screen experience only where it is supported and the Xbox app is its home.
 fn has_full_screen() -> bool {
@@ -41,12 +45,16 @@ fn has_full_screen() -> bool {
     ask(s!("IsGamingFullScreenExperienceSupported")) != Some(false) && home.is_some_and(|h| h.contains("GamingApp"))
 }
 
-fn press_win_f11() { keys::press(&[VK_LWIN, VK_F11]); }
+fn press_win_f11() {
+    keys::press(&[VK_LWIN, VK_F11]);
+}
 
 /// Opens Xbox mode, or the Xbox app where that mode doesn't exist. True when it was the full-screen mode.
 pub fn start() -> Result<bool, String> {
     if has_full_screen() {
-        if is_active() != Some(true) { press_win_f11(); }
+        if is_active() != Some(true) {
+            press_win_f11();
+        }
         return Ok(true);
     }
     com::run(|| {
@@ -55,17 +63,23 @@ pub fn start() -> Result<bool, String> {
             let manager: IApplicationActivationManager = CoCreateInstance(&ApplicationActivationManager, None, CLSCTX_LOCAL_SERVER)?;
             manager.ActivateApplication(APP, PCWSTR::null(), AO_NONE)
         }
-    }).map(|_| false).map_err(|e| e.message())
+    })
+    .map(|_| false)
+    .map_err(|e| e.message())
 }
 
 /// Leaves the full-screen mode this session opened. Does nothing unless Windows confirms it is on.
 pub fn leave() {
-    if is_active() == Some(true) { press_win_f11(); }
+    if is_active() == Some(true) {
+        press_win_f11();
+    }
 }
 
 pub fn window() -> Option<Window> {
     let ours = windows_list::of_processes(&processes::ids(&PROCESSES)).into_iter().find(|w| w.area() > 250_000);
-    ours.or_else(|| windows_list::visible().into_iter().find(|w| w.class == "ApplicationFrameWindow" && w.area() > 250_000 && w.title.contains("Xbox")))
+    ours.or_else(|| {
+        windows_list::visible().into_iter().find(|w| w.class == "ApplicationFrameWindow" && w.area() > 250_000 && w.title.contains("Xbox"))
+    })
 }
 
 /// The active window is Xbox's, for the hints that explain its own buttons.

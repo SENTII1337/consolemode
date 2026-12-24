@@ -65,8 +65,14 @@ fn screen(model: &Model) -> Station {
     let label = t("RouteScreen");
     let config = &model.config;
     let station = |icon, value: SharedString, detail, tone| Station { icon, label: label.clone(), value, detail, tone };
-    if model.session.in_session() && let Some(screen) = &model.session.screen {
-        let detail = if model.session.screen_lost { t("ScreenNotConnected") } else { screen.mode.map(|mode| texts::mode(&mode)).unwrap_or_default() };
+    if model.session.in_session()
+        && let Some(screen) = &model.session.screen
+    {
+        let detail = if model.session.screen_lost {
+            t("ScreenNotConnected")
+        } else {
+            screen.mode.map(|mode| texts::mode(&mode)).unwrap_or_default()
+        };
         let (icon, tone) = if model.session.screen_lost { (Icon::TV_OFF, Tone::Caution) } else { (Icon::TV, Tone::Neutral) };
         return station(icon, screen.title.clone().into(), detail, tone);
     }
@@ -80,7 +86,11 @@ fn screen(model: &Model) -> Station {
             station(Icon::TV, model.screen_name(&display.screen).into(), detail, Tone::Neutral)
         }
         None => {
-            let name = model.all_displays().iter().find(|display| display.screen.matches(&config.focus_monitor)).map(|display| display.screen.title());
+            let name = model
+                .all_displays()
+                .iter()
+                .find(|display| display.screen.matches(&config.focus_monitor))
+                .map(|display| display.screen.title());
             let name = name.map_or_else(|| t("GameScreenName"), SharedString::from);
             // A TV that this app turns on itself is only asleep.
             if !model.knows(Look::Displays) || config.tv.is_enabled() {
@@ -150,9 +160,12 @@ impl Root {
             tone: Tone::Neutral,
         };
         let in_session = view.in_session();
-        let choose_screen = draw.act(move |root, window, cx| {
-            if in_session { root.open_category("Screens", cx) } else { root.choose_from(lists::screens, window, cx) }
-        });
+        let choose_screen =
+            draw.act(
+                move |root, window, cx| {
+                    if in_session { root.open_category("Screens", cx) } else { root.choose_from(lists::screens, window, cx) }
+                },
+            );
         let choose_sound = draw.act(move |root, window, cx| {
             root.choose_from(if in_session { lists::outputs_now } else { lists::outputs }, window, cx);
         });
@@ -171,20 +184,26 @@ impl Root {
             "route line",
             SpringAnimation::new(motion::SPRING).to(reached),
             move |line, reached| {
-                line.child(canvas(|_, _, _| (), move |bounds, (), window, _| {
-                    let rem = window.rem_size();
-                    let (start, y) = (bounds.left() + rem * 2., bounds.top() + rem * 2.);
-                    let step = bounds.size.width / 5.;
-                    let mut bar = |from: gpui::Pixels, to: gpui::Pixels, thick: f32, color| {
-                        let thick = (rem * thick).max(px(1.5));
-                        let area = Bounds::new(point(from, y - thick / 2.), size(to - from, thick));
-                        window.paint_quad(fill(area, color).corner_radii(thick / 2.));
-                    };
-                    bar(start, start + step * 4., 0.125, theme.text.opacity(if theme.contrast { 0.9 } else { 0.28 }));
-                    if reached > 0.01 {
-                        bar(start, start + step * reached.clamp(0., 4.), 0.1875, theme.accent);
-                    }
-                }).size_full())
+                line.child(
+                    canvas(
+                        |_, _, _| (),
+                        move |bounds, (), window, _| {
+                            let rem = window.rem_size();
+                            let (start, y) = (bounds.left() + rem * 2., bounds.top() + rem * 2.);
+                            let step = bounds.size.width / 5.;
+                            let mut bar = |from: gpui::Pixels, to: gpui::Pixels, thick: f32, color| {
+                                let thick = (rem * thick).max(px(1.5));
+                                let area = Bounds::new(point(from, y - thick / 2.), size(to - from, thick));
+                                window.paint_quad(fill(area, color).corner_radii(thick / 2.));
+                            };
+                            bar(start, start + step * 4., 0.125, theme.text.opacity(if theme.contrast { 0.9 } else { 0.28 }));
+                            if reached > 0.01 {
+                                bar(start, start + step * reached.clamp(0., 4.), 0.1875, theme.accent);
+                            }
+                        },
+                    )
+                    .size_full(),
+                )
             },
         );
         let stops = stops.into_iter().map(|(at, station, press)| {
@@ -198,17 +217,39 @@ impl Root {
                 _ if passed => theme.accent,
                 _ => theme.text.opacity(if theme.contrast { 0.9 } else { 0.28 }),
             };
-            let circle = div().relative().flex_none().size(rems(3.)).rounded_full().bg(fill).border(px(1.5)).border_color(edge)
-                .flex().items_center().justify_center()
+            let circle = div()
+                .relative()
+                .flex_none()
+                .size(rems(3.))
+                .rounded_full()
+                .bg(fill)
+                .border(px(1.5))
+                .border_color(edge)
+                .flex()
+                .items_center()
+                .justify_center()
                 .child(icon.sized(1.625).text_color(if matches!(tone, Tone::Caution | Tone::Bad) { tone.color(&theme) } else { ink }))
                 .when(busy, |circle| {
-                    circle.child(div().absolute().top(rems(-0.4375)).left(rems(-0.4375)).child(ui.spinner(("working", at), 3.75, theme.accent)))
+                    circle.child(div().absolute().top(rems(-0.4375)).left(rems(-0.4375)).child(ui.spinner(
+                        ("working", at),
+                        3.75,
+                        theme.accent,
+                    )))
                 });
-            let words = div().w_full().min_w_0().pr_4().flex().flex_col()
+            let words = div()
+                .w_full()
+                .min_w_0()
+                .pr_4()
+                .flex()
+                .flex_col()
                 .children((!label.is_empty()).then(|| div().caption().text_color(theme.muted).child(label.clone())))
                 .child(div().strong().truncate().text_color(theme.text).child(value.clone()))
                 .children((!detail.is_empty()).then(|| {
-                    div().caption().truncate().text_color(if tone == Tone::Caution { tone.color(&theme) } else { theme.muted }).child(detail.clone())
+                    div()
+                        .caption()
+                        .truncate()
+                        .text_color(if tone == Tone::Caution { tone.color(&theme) } else { theme.muted })
+                        .child(detail.clone())
                 }));
             let stop = div().flex_1().min_w_0().p(rems(0.5)).flex().flex_col().gap(rems(0.625)).child(circle).child(words);
             match press {

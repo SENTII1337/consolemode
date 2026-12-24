@@ -15,7 +15,9 @@ pub fn too_large() -> io::Error {
 /// Reads a text file, refusing one over `limit` before allocating for it. A UTF-8 mark is dropped.
 pub fn read_text(path: &Path, limit: u64) -> io::Result<String> {
     let mut file = File::open(path)?;
-    if file.metadata()?.len() > limit { return Err(too_large()); }
+    if file.metadata()?.len() > limit {
+        return Err(too_large());
+    }
     let mut text = String::new();
     file.read_to_string(&mut text)?;
     Ok(text.strip_prefix('\u{feff}').map(str::to_string).unwrap_or(text))
@@ -34,7 +36,9 @@ fn temporary(path: &Path) -> PathBuf {
 /// `durable` also waits for the disk, for data the recovery depends on.
 pub fn write(path: &Path, content: &[u8], durable: bool) -> io::Result<()> {
     let temp = write_temporary(path, content, durable)?;
-    fs::rename(&temp, path).inspect_err(|_| { let _ = fs::remove_file(&temp); })
+    fs::rename(&temp, path).inspect_err(|_| {
+        let _ = fs::remove_file(&temp);
+    })
 }
 
 /// Like [`write`], but fails with `AlreadyExists` instead of replacing a file someone else created.
@@ -43,7 +47,11 @@ pub fn write_new(path: &Path, content: &[u8], durable: bool) -> io::Result<()> {
     // a hard link fails when the name is taken; file systems without links get a plain check
     let result = match fs::hard_link(&temp, path) {
         Err(e) if e.kind() != io::ErrorKind::AlreadyExists => {
-            if path.exists() { Err(io::ErrorKind::AlreadyExists.into()) } else { fs::rename(&temp, path) }
+            if path.exists() {
+                Err(io::ErrorKind::AlreadyExists.into())
+            } else {
+                fs::rename(&temp, path)
+            }
         }
         other => other,
     };
@@ -52,20 +60,30 @@ pub fn write_new(path: &Path, content: &[u8], durable: bool) -> io::Result<()> {
 }
 
 fn write_temporary(path: &Path, content: &[u8], durable: bool) -> io::Result<PathBuf> {
-    if let Some(folder) = path.parent().filter(|f| !f.as_os_str().is_empty()) { fs::create_dir_all(folder)?; }
+    if let Some(folder) = path.parent().filter(|f| !f.as_os_str().is_empty()) {
+        fs::create_dir_all(folder)?;
+    }
     let temp = temporary(path);
     let written = (|| {
         let mut file = File::create_new(&temp)?;
         file.write_all(content)?;
-        if durable { file.sync_all()?; }
+        if durable {
+            file.sync_all()?;
+        }
         Ok(())
     })();
-    written.inspect_err(|_| { let _ = fs::remove_file(&temp); }).map(|()| temp)
+    written
+        .inspect_err(|_| {
+            let _ = fs::remove_file(&temp);
+        })
+        .map(|()| temp)
 }
 
 /// Writes state the next start may need, never larger than it would accept.
 pub fn write_state(path: &Path, content: &str, limit: u64) -> io::Result<()> {
-    if content.len() as u64 > limit { return Err(too_large()); }
+    if content.len() as u64 > limit {
+        return Err(too_large());
+    }
     write(path, content.as_bytes(), true)
 }
 

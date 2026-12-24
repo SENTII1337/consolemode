@@ -7,7 +7,10 @@
 //! while another account has the PC.
 
 use std::{
-    sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, atomic::{AtomicBool, Ordering}},
+    sync::{
+        Arc, Condvar, Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
     thread::JoinHandle,
     time::{Duration, Instant},
 };
@@ -85,8 +88,13 @@ pub struct Rules {
 
 impl Rules {
     fn wants_pads(&self) -> bool {
-        self.in_front || self.recording || self.testing || self.mouse || self.guide_gestures
-            || self.launcher.is_some() || self.holds.iter().any(|mask| *mask != 0)
+        self.in_front
+            || self.recording
+            || self.testing
+            || self.mouse
+            || self.guide_gestures
+            || self.launcher.is_some()
+            || self.holds.iter().any(|mask| *mask != 0)
     }
 }
 
@@ -311,12 +319,7 @@ impl State {
         let mut pads: Vec<Pad> = self.open.iter().map(sample).collect();
         // Some controllers send their centre button only through a device of its own.
         for (index, held) in home.held().into_iter().enumerate() {
-            pads.push(Pad {
-                id: u32::MAX - index as u32,
-                kind: PadKind::Generic,
-                buttons: if held { GUIDE } else { 0 },
-                ..Pad::default()
-            });
+            pads.push(Pad { id: u32::MAX - index as u32, kind: PadKind::Generic, buttons: if held { GUIDE } else { 0 }, ..Pad::default() });
         }
         pads
     }
@@ -643,8 +646,15 @@ fn battery(pad: &Gamepad) -> Option<BatteryReading> {
 fn sample(pad: &Gamepad) -> Pad {
     let mut buttons = 0;
     for (button, bit) in [
-        (Button::DPadUp, DPAD_UP), (Button::DPadDown, DPAD_DOWN), (Button::DPadLeft, DPAD_LEFT), (Button::DPadRight, DPAD_RIGHT),
-        (Button::LeftShoulder, LB), (Button::RightShoulder, RB), (Button::Back, BACK), (Button::Start, START), (Button::Guide, GUIDE),
+        (Button::DPadUp, DPAD_UP),
+        (Button::DPadDown, DPAD_DOWN),
+        (Button::DPadLeft, DPAD_LEFT),
+        (Button::DPadRight, DPAD_RIGHT),
+        (Button::LeftShoulder, LB),
+        (Button::RightShoulder, RB),
+        (Button::Back, BACK),
+        (Button::Start, START),
+        (Button::Guide, GUIDE),
     ] {
         if pad.button(button) {
             buttons |= bit;

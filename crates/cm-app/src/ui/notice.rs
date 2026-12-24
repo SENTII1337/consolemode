@@ -3,9 +3,7 @@
 
 use cm_core::display::Rect;
 use cm_ui::Nav;
-use gpui::{
-    App, Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription, Window, div,
-};
+use gpui::{App, Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription, Window, div};
 
 use crate::{
     model::Model,

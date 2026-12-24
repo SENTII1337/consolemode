@@ -8,10 +8,15 @@ use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Dwm::*;
 
 /// The pictures shown in one window, by the window they show.
-pub struct Thumbnails { window: isize, shown: HashMap<isize, isize> }
+pub struct Thumbnails {
+    window: isize,
+    shown: HashMap<isize, isize>,
+}
 
 impl Thumbnails {
-    pub fn new(window: isize) -> Self { Self { window, shown: HashMap::new() } }
+    pub fn new(window: isize) -> Self {
+        Self { window, shown: HashMap::new() }
+    }
 
     /// Shows `source` as large as fits in the middle of `area` (pixels inside our window). False when
     /// Windows has no picture of it.
@@ -27,16 +32,22 @@ impl Thumbnails {
                 }
             };
             let size = DwmQueryThumbnailSourceSize(thumbnail).unwrap_or_default();
-            if size.cx <= 0 || size.cy <= 0 { return false; }
+            if size.cx <= 0 || size.cy <= 0 {
+                return false;
+            }
             let scale = (area.width as f32 / size.cx as f32).min(area.height as f32 / size.cy as f32);
             let (width, height) = ((size.cx as f32 * scale) as i32, (size.cy as f32 * scale) as i32);
             let (left, top) = (area.x + (area.width as i32 - width) / 2, area.y + (area.height as i32 - height) / 2);
-            DwmUpdateThumbnailProperties(thumbnail, &DWM_THUMBNAIL_PROPERTIES {
-                dwFlags: DWM_TNP_RECTDESTINATION | DWM_TNP_VISIBLE,
-                rcDestination: RECT { left, top, right: left + width, bottom: top + height },
-                fVisible: true.into(),
-                ..Default::default()
-            }).is_ok()
+            DwmUpdateThumbnailProperties(
+                thumbnail,
+                &DWM_THUMBNAIL_PROPERTIES {
+                    dwFlags: DWM_TNP_RECTDESTINATION | DWM_TNP_VISIBLE,
+                    rcDestination: RECT { left, top, right: left + width, bottom: top + height },
+                    fVisible: true.into(),
+                    ..Default::default()
+                },
+            )
+            .is_ok()
         }
     }
 
@@ -45,12 +56,16 @@ impl Thumbnails {
         self.shown.retain(|source, thumbnail| {
             let keep = sources.contains(source);
             // SAFETY: registered by `place`, and forgotten here.
-            if !keep { let _ = unsafe { DwmUnregisterThumbnail(*thumbnail) }; }
+            if !keep {
+                let _ = unsafe { DwmUnregisterThumbnail(*thumbnail) };
+            }
             keep
         });
     }
 }
 
 impl Drop for Thumbnails {
-    fn drop(&mut self) { self.keep(&[]); }
+    fn drop(&mut self) {
+        self.keep(&[]);
+    }
 }

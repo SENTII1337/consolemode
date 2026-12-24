@@ -10,7 +10,10 @@ use cm_core::borrowed::FrameLimiter;
 use cm_core::launcher::LaunchRecipe;
 use cm_core::log;
 use cm_core::rtss_overlay::{self as overlay, FpsOverlayLayout, HardwareSample};
-use windows::Win32::System::Memory::{FILE_MAP_READ, FILE_MAP_WRITE, MEMORY_BASIC_INFORMATION, MEMORY_MAPPED_VIEW_ADDRESS, MapViewOfFile, OpenFileMappingW, UnmapViewOfFile, VirtualQuery};
+use windows::Win32::System::Memory::{
+    FILE_MAP_READ, FILE_MAP_WRITE, MEMORY_BASIC_INFORMATION, MEMORY_MAPPED_VIEW_ADDRESS, MapViewOfFile, OpenFileMappingW, UnmapViewOfFile,
+    VirtualQuery,
+};
 use windows::core::w;
 
 use crate::hardware::Hardware;
@@ -29,23 +32,37 @@ pub struct Rtss {
 }
 
 fn is_rtss(path: &Path) -> bool {
-    path.is_absolute() && !path.to_string_lossy().starts_with(r"\\") && path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("RTSS.exe")) && path.is_file()
-        && programs::details(path).is_some_and(|d| d.original_name.eq_ignore_ascii_case("RTSS.exe") && matches!(d.product.as_str(), "RTSS" | "RivaTuner Statistics Server"))
+    path.is_absolute()
+        && !path.to_string_lossy().starts_with(r"\\")
+        && path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("RTSS.exe"))
+        && path.is_file()
+        && programs::details(path).is_some_and(|d| {
+            d.original_name.eq_ignore_ascii_case("RTSS.exe") && matches!(d.product.as_str(), "RTSS" | "RivaTuner Statistics Server")
+        })
         && programs::is_signed(path)
 }
 
 fn is_our_cli(path: &Path) -> bool {
-    std::fs::metadata(path).is_ok_and(|m| (1..=1024 * 1024).contains(&m.len())) && cm_core::update::sha256_file(path).is_ok_and(|h| h.eq_ignore_ascii_case(CLI_SHA256.trim()))
+    std::fs::metadata(path).is_ok_and(|m| (1..=1024 * 1024).contains(&m.len()))
+        && cm_core::update::sha256_file(path).is_ok_and(|h| h.eq_ignore_ascii_case(CLI_SHA256.trim()))
 }
 
 impl Rtss {
     /// `chosen`: a path from the settings, tried first. `tools`: where the helper is kept.
     pub fn find(chosen: &str, tools: &Path) -> Option<Self> {
-        let usual = ["ProgramFiles(x86)", "ProgramFiles"].iter().filter_map(std::env::var_os).map(|p| PathBuf::from(p).join(r"RivaTuner Statistics Server\RTSS.exe"));
+        let usual = ["ProgramFiles(x86)", "ProgramFiles"]
+            .iter()
+            .filter_map(std::env::var_os)
+            .map(|p| PathBuf::from(p).join(r"RivaTuner Statistics Server\RTSS.exe"));
         let chosen = Some(PathBuf::from(chosen.trim().trim_matches('"'))).filter(|p| !p.as_os_str().is_empty());
         let program = chosen.into_iter().chain(usual).find(|p| is_rtss(p)).or_else(|| {
-            let running = processes::ids(&["RTSS"]).into_iter().filter_map(processes::Process::open).map(|p| PathBuf::from(cm_core::launcher::WatchedProcess::image(&p)));
-            let listed = registry::uninstall_entry("RivaTuner Statistics Server").and_then(|key| registry::uninstall_folder(&key)).map(|f| f.join("RTSS.exe"));
+            let running = processes::ids(&["RTSS"])
+                .into_iter()
+                .filter_map(processes::Process::open)
+                .map(|p| PathBuf::from(cm_core::launcher::WatchedProcess::image(&p)));
+            let listed = registry::uninstall_entry("RivaTuner Statistics Server")
+                .and_then(|key| registry::uninstall_folder(&key))
+                .map(|f| f.join("RTSS.exe"));
             running.chain(listed).find(|p| is_rtss(p))
         })?;
         let beside = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join(CLI)));
@@ -53,16 +70,26 @@ impl Rtss {
         Some(Self { program, cli })
     }
 
-    pub fn version(&self) -> String { programs::details(&self.program).map(|d| d.version).unwrap_or_default() }
+    pub fn version(&self) -> String {
+        programs::details(&self.program).map(|d| d.version).unwrap_or_default()
+    }
 
-    pub fn can_limit(&self) -> bool { self.cli.is_some() }
+    pub fn can_limit(&self) -> bool {
+        self.cli.is_some()
+    }
 
     /// Starts it, hidden in the tray as it always starts, if it isn't running.
     pub fn ensure_running(&self) -> bool {
-        if is_running() { return true; }
-        if !is_rtss(&self.program) { return false; }
+        if is_running() {
+            return true;
+        }
+        if !is_rtss(&self.program) {
+            return false;
+        }
         let Ok(recipe) = LaunchRecipe::new(&self.program.to_string_lossy(), "", "") else { return false };
-        if processes::start(&recipe).is_err() { return false; }
+        if processes::start(&recipe).is_err() {
+            return false;
+        }
         std::thread::sleep(Duration::from_millis(1500));
         is_running()
     }
@@ -70,10 +97,14 @@ impl Rtss {
     fn cli(&self, arguments: &[&str]) -> Result<String, String> {
         use std::os::windows::fs::OpenOptionsExt;
         let cli = self.cli.as_deref().ok_or("auxiliar do RTSS ausente")?;
-        if !self.ensure_running() { return Err("RTSS indisponível".into()); }
+        if !self.ensure_running() {
+            return Err("RTSS indisponível".into());
+        }
         // held open for reading only, so nobody swaps the file between the check and the start
         let _held = std::fs::OpenOptions::new().read(true).share_mode(1).open(cli).map_err(|e| e.to_string())?;
-        if !is_our_cli(cli) { return Err("auxiliar do RTSS alterado".into()); }
+        if !is_our_cli(cli) {
+            return Err("auxiliar do RTSS alterado".into());
+        }
         let output = processes::run(cli, arguments, Duration::from_secs(8)).map_err(|e| e.to_string())?;
         if output.code == 0 { Ok(output.text) } else { Err(format!("rtss-cli {}: código {}", arguments.join(" "), output.code)) }
     }
@@ -83,37 +114,62 @@ impl FrameLimiter for Rtss {
     fn read(&self) -> Result<(u32, bool), String> {
         let limit = self.cli(&["limit:get"])?.parse().map_err(|_| "limite de FPS inválido")?;
         let state = self.cli(&["limiter:get"])?;
-        let on = match state.to_ascii_lowercase().as_str() { "true" => true, "false" => false, n => n.parse::<i32>().map_err(|_| "estado do limitador inválido")? != 0 };
+        let on = match state.to_ascii_lowercase().as_str() {
+            "true" => true,
+            "false" => false,
+            n => n.parse::<i32>().map_err(|_| "estado do limitador inválido")? != 0,
+        };
         Ok((limit, on))
     }
 
-    fn set_limit(&self, fps: u32) -> Result<(), String> { self.cli(&["limit:set", &fps.to_string()]).map(|_| ()) }
+    fn set_limit(&self, fps: u32) -> Result<(), String> {
+        self.cli(&["limit:set", &fps.to_string()]).map(|_| ())
+    }
 
-    fn set_enabled(&self, on: bool) -> Result<(), String> { self.cli(&["limiter:set", if on { "1" } else { "0" }]).map(|_| ()) }
+    fn set_enabled(&self, on: bool) -> Result<(), String> {
+        self.cli(&["limiter:set", if on { "1" } else { "0" }]).map(|_| ())
+    }
 }
 
-pub fn is_running() -> bool { !processes::ids(&["RTSS", "RTSSHooksLoader64", "RTSSHooksLoader"]).is_empty() }
+pub fn is_running() -> bool {
+    !processes::ids(&["RTSS", "RTSSHooksLoader64", "RTSSHooksLoader"]).is_empty()
+}
 
 /// Puts the bundled helper in the tools folder. A different file already there is kept beside it.
 pub fn unpack_cli(bytes: &[u8], tools: &Path) -> std::io::Result<()> {
     let path = tools.join(CLI);
-    if is_our_cli(&path) { return Ok(()); }
+    if is_our_cli(&path) {
+        return Ok(());
+    }
     std::fs::create_dir_all(tools)?;
-    if path.exists() { std::fs::rename(&path, tools.join(format!("{CLI}.bak-{}", processes::now())))?; }
+    if path.exists() {
+        std::fs::rename(&path, tools.join(format!("{CLI}.bak-{}", processes::now())))?;
+    }
     cm_core::storage::write(&path, bytes, true)
 }
 
 /// Asks Windows' package manager to install RTSS, in a window the user answers. Blocks until it ends.
 pub fn install() -> bool {
-    let Some(winget) = std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join(r"Microsoft\WindowsApps\winget.exe")).filter(|p| p.exists()) else { return false };
-    std::process::Command::new(winget).args(["install", "--id", "Guru3D.RTSS", "--exact", "--source", "winget", "--interactive", "--no-upgrade"]).status().is_ok_and(|s| s.success())
+    let Some(winget) =
+        std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join(r"Microsoft\WindowsApps\winget.exe")).filter(|p| p.exists())
+    else {
+        return false;
+    };
+    std::process::Command::new(winget)
+        .args(["install", "--id", "Guru3D.RTSS", "--exact", "--source", "winget", "--interactive", "--no-upgrade"])
+        .status()
+        .is_ok_and(|s| s.success())
 }
 
 // ── the overlay's shared memory ────────────────────────────────────────────────────────────────
 
 /// `RTSSSharedMemoryV2` as its SDK describes it. Every offset in it is checked against the mapped size
 /// before it is used.
-struct SharedMemory { base: *mut u8, size: usize, _mapping: Owned }
+struct SharedMemory {
+    base: *mut u8,
+    size: usize,
+    _mapping: Owned,
+}
 
 const FRAME: usize = 32;
 const BUSY: usize = 36;
@@ -124,10 +180,21 @@ const SECOND_TEXT: usize = LONG_TEXT + LONG_TEXT_SIZE + 262_144;
 const AFTERBURNER: &[u8] = b"MSIAfterburner";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-struct Slots { at: usize, size: usize, count: usize, long: bool, second: bool, lock: bool }
+struct Slots {
+    at: usize,
+    size: usize,
+    count: usize,
+    long: bool,
+    second: bool,
+    lock: bool,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Written { Done, Busy, Unavailable }
+enum Written {
+    Done,
+    Busy,
+    Unavailable,
+}
 
 impl SharedMemory {
     /// None while RTSS isn't running.
@@ -137,7 +204,9 @@ impl SharedMemory {
         unsafe {
             let mapping = Owned(OpenFileMappingW(access.0, false, w!("RTSSSharedMemoryV2")).ok()?);
             let view = MapViewOfFile(mapping.0, access, 0, 0, 0);
-            if view.Value.is_null() { return None; }
+            if view.Value.is_null() {
+                return None;
+            }
             let mut info = MEMORY_BASIC_INFORMATION::default();
             VirtualQuery(Some(view.Value), &mut info, size_of::<MEMORY_BASIC_INFORMATION>());
             Some(Self { base: view.Value.cast(), size: info.RegionSize, _mapping: mapping })
@@ -151,12 +220,19 @@ impl SharedMemory {
     }
 
     fn slots(&self) -> Option<Slots> {
-        if self.size < BUSY + 4 || self.number(0) != 0x5254_5353 { return None; }
+        if self.size < BUSY + 4 || self.number(0) != 0x5254_5353 {
+            return None;
+        }
         let version = self.number(4);
         let (long, lock) = (version >= 0x0002_0007, version >= 0x0002_000e);
         let (size, at, count) = (self.number(20), self.number(24), self.number(28));
         let smallest = if long { LONG_TEXT + LONG_TEXT_SIZE } else { LONG_TEXT };
-        let fits = version >> 16 == 2 && at >= if lock { BUSY + 4 } else { BUSY } && at <= self.size && size >= smallest && count > 0 && count <= (self.size - at) / size;
+        let fits = version >> 16 == 2
+            && at >= if lock { BUSY + 4 } else { BUSY }
+            && at <= self.size
+            && size >= smallest
+            && count > 0
+            && count <= (self.size - at) / size;
         fits.then_some(Slots { at, size, count, long, second: version >= 0x0002_0014 && size > SECOND_TEXT, lock })
     }
 
@@ -164,7 +240,9 @@ impl SharedMemory {
         // SAFETY: inside the mapping, as `slots` checked. RTSS and other programs write here too: these are
         // plain bytes, and only the slot this program owns, or Afterburner's text under the lock, is changed.
         #[allow(clippy::mut_from_ref)]
-        unsafe { std::slice::from_raw_parts_mut(self.base.add(slots.at + index * slots.size), slots.size) }
+        unsafe {
+            std::slice::from_raw_parts_mut(self.base.add(slots.at + index * slots.size), slots.size)
+        }
     }
 
     fn counter(&self, at: usize) -> &AtomicI32 {
@@ -172,11 +250,17 @@ impl SharedMemory {
         unsafe { AtomicI32::from_ptr(self.base.add(at).cast()) }
     }
 
-    fn try_lock(&self) -> bool { self.counter(BUSY).fetch_or(1, Ordering::SeqCst) & 1 == 0 }
+    fn try_lock(&self) -> bool {
+        self.counter(BUSY).fetch_or(1, Ordering::SeqCst) & 1 == 0
+    }
 
-    fn unlock(&self) { self.counter(BUSY).fetch_and(!1, Ordering::SeqCst); }
+    fn unlock(&self) {
+        self.counter(BUSY).fetch_and(!1, Ordering::SeqCst);
+    }
 
-    fn redraw(&self) { self.counter(FRAME).fetch_add(1, Ordering::SeqCst); }
+    fn redraw(&self) {
+        self.counter(FRAME).fetch_add(1, Ordering::SeqCst);
+    }
 
     /// Our text, or None to give the slot back. Slot 0 is for the main program (Afterburner).
     fn write(&self, text: Option<&str>) -> Written {
@@ -184,13 +268,17 @@ impl SharedMemory {
         if slots.lock {
             let until = Instant::now() + Duration::from_millis(if text.is_none() { 200 } else { 16 });
             while !self.try_lock() {
-                if Instant::now() > until { return Written::Busy; }
+                if Instant::now() > until {
+                    return Written::Busy;
+                }
                 std::thread::sleep(Duration::from_millis(1));
             }
         }
         // RTSS may have rebuilt its slots while someone else held the lock
         let result = if self.slots() == Some(slots) { self.write_locked(slots, text) } else { Written::Unavailable };
-        if slots.lock { self.unlock(); }
+        if slots.lock {
+            self.unlock();
+        }
         result
     }
 
@@ -198,10 +286,15 @@ impl SharedMemory {
         let owner = overlay::OWNER.as_bytes();
         let ours: Vec<usize> = (1..slots.count).filter(|i| is_owner(self.slot(slots, *i), owner)).collect();
         let Some(text) = text else {
-            for index in ours { self.slot(slots, index).fill(0); self.redraw(); }
+            for index in ours {
+                self.slot(slots, index).fill(0);
+                self.redraw();
+            }
             return Written::Done;
         };
-        let Some(index) = ours.first().copied().or_else(|| (1..slots.count).find(|i| self.slot(slots, *i)[OWNER_AT] == 0)) else { return Written::Unavailable };
+        let Some(index) = ours.first().copied().or_else(|| (1..slots.count).find(|i| self.slot(slots, *i)[OWNER_AT] == 0)) else {
+            return Written::Unavailable;
+        };
         let slot = self.slot(slots, index);
         slot[OWNER_AT..OWNER_AT + owner.len()].copy_from_slice(owner);
         slot[OWNER_AT + owner.len()] = 0;
@@ -209,7 +302,9 @@ impl SharedMemory {
         target.fill(0);
         let room = target.len() - 1;
         // RTSS draws Latin-1
-        for (to, c) in target[..room].iter_mut().zip(text.chars()) { *to = u8::try_from(u32::from(c)).unwrap_or(b'?'); }
+        for (to, c) in target[..room].iter_mut().zip(text.chars()) {
+            *to = u8::try_from(u32::from(c)).unwrap_or(b'?');
+        }
         self.redraw();
         Written::Done
     }
@@ -218,11 +313,19 @@ impl SharedMemory {
     fn hide_afterburner(&self) -> Option<bool> {
         let slots = self.slots()?;
         let slot = self.slot(slots, 0);
-        if !is_owner(slot, AFTERBURNER) { return Some(false); }
+        if !is_owner(slot, AFTERBURNER) {
+            return Some(false);
+        }
         let texts = [Some(0), slots.long.then_some(LONG_TEXT), slots.second.then_some(SECOND_TEXT)];
-        if texts.iter().flatten().all(|at| slot[*at] == 0) || (slots.lock && !self.try_lock()) { return Some(false); }
-        for at in texts.iter().flatten() { slot[*at] = 0; }
-        if slots.lock { self.unlock(); }
+        if texts.iter().flatten().all(|at| slot[*at] == 0) || (slots.lock && !self.try_lock()) {
+            return Some(false);
+        }
+        for at in texts.iter().flatten() {
+            slot[*at] = 0;
+        }
+        if slots.lock {
+            self.unlock();
+        }
         self.redraw();
         Some(true)
     }
@@ -235,16 +338,26 @@ impl Drop for SharedMemory {
     }
 }
 
-fn is_owner(slot: &[u8], owner: &[u8]) -> bool { &slot[OWNER_AT..OWNER_AT + owner.len()] == owner && slot[OWNER_AT + owner.len()] == 0 }
+fn is_owner(slot: &[u8], owner: &[u8]) -> bool {
+    &slot[OWNER_AT..OWNER_AT + owner.len()] == owner && slot[OWNER_AT + owner.len()] == 0
+}
 
 // ── the counter ────────────────────────────────────────────────────────────────────────────────
 
 /// What a counter shows and how often its hardware values change.
 #[derive(Clone)]
-pub struct Counter { pub style: String, pub layout: FpsOverlayLayout, pub interval: Duration }
+pub struct Counter {
+    pub style: String,
+    pub layout: FpsOverlayLayout,
+    pub interval: Duration,
+}
 
 #[derive(Default)]
-struct Shared { generation: Mutex<u64>, changed: Condvar, sample: Mutex<Option<HardwareSample>> }
+struct Shared {
+    generation: Mutex<u64>,
+    changed: Condvar,
+    sample: Mutex<Option<HardwareSample>>,
+}
 
 impl Shared {
     fn advance(&self) -> u64 {
@@ -264,7 +377,9 @@ impl Shared {
     /// Writes only while still current, so a session that just ended never gets its counter back.
     fn write(&self, mine: u64, text: Option<&str>) -> Written {
         let generation = self.generation.lock().unwrap_or_else(|e| e.into_inner());
-        if *generation != mine { return Written::Unavailable; }
+        if *generation != mine {
+            return Written::Unavailable;
+        }
         SharedMemory::open().map_or(Written::Unavailable, |m| m.write(text))
     }
 }
@@ -283,40 +398,61 @@ impl Overlay {
     pub fn clear(&self) {
         let mine = self.0.advance();
         for attempt in 0..3 {
-            if attempt > 0 && !self.0.wait(mine, Duration::from_millis(100 * attempt)) { return; }
-            if self.0.write(mine, None) != Written::Busy { return; }
+            if attempt > 0 && !self.0.wait(mine, Duration::from_millis(100 * attempt)) {
+                return;
+            }
+            if self.0.write(mine, None) != Written::Busy {
+                return;
+            }
         }
     }
 
     /// The values last shown, for the session panel.
-    pub fn sample(&self) -> Option<HardwareSample> { self.0.sample.lock().unwrap_or_else(|e| e.into_inner()).clone() }
+    pub fn sample(&self) -> Option<HardwareSample> {
+        self.0.sample.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
 }
 
 fn run(shared: &Arc<Shared>, mine: u64, rtss: &Rtss, counter: &Counter) {
     let first = overlay::text(&counter.style, &counter.layout, None);
     let hide = overlay::hides_others(&counter.style);
-    let hide_afterburner = || if hide {
-        let shared = shared.clone();
-        let _ = std::thread::Builder::new().name("counter-alone".into()).spawn(move || keep_alone(&shared, mine));
+    let hide_afterburner = || {
+        if hide {
+            let shared = shared.clone();
+            let _ = std::thread::Builder::new().name("counter-alone".into()).spawn(move || keep_alone(&shared, mine));
+        }
     };
     if first.is_empty() {
         shared.write(mine, None);
         // "off" never starts RTSS just to hide what isn't there
-        if is_running() { hide_afterburner(); }
+        if is_running() {
+            hide_afterburner();
+        }
         return;
     }
     // right after RTSS starts its memory may take a moment
-    let shown = rtss.ensure_running() && (0..10).any(|i| (i == 0 || shared.wait(mine, Duration::from_millis(300))) && shared.write(mine, Some(&first)) == Written::Done);
-    if !shown { if shared.wait(mine, Duration::ZERO) { log!("RTSS: o contador não pôde ser exibido"); } return; }
+    let shown = rtss.ensure_running()
+        && (0..10).any(|i| (i == 0 || shared.wait(mine, Duration::from_millis(300))) && shared.write(mine, Some(&first)) == Written::Done);
+    if !shown {
+        if shared.wait(mine, Duration::ZERO) {
+            log!("RTSS: o contador não pôde ser exibido");
+        }
+        return;
+    }
     hide_afterburner();
     let needs = overlay::needs(&counter.style, &counter.layout);
-    if !needs.any() { return; }
+    if !needs.any() {
+        return;
+    }
     let Some(mut hardware) = Hardware::open(needs) else { return log!("RTSS: contadores do Windows indisponíveis") };
     let mut delay = Duration::from_millis(500);
     while shared.wait(mine, delay) {
         let sample = hardware.sample();
         match shared.write(mine, Some(&overlay::text(&counter.style, &counter.layout, Some(&sample)))) {
-            Written::Done => { *shared.sample.lock().unwrap_or_else(|e| e.into_inner()) = Some(sample); delay = counter.interval; }
+            Written::Done => {
+                *shared.sample.lock().unwrap_or_else(|e| e.into_inner()) = Some(sample);
+                delay = counter.interval;
+            }
             // RTSS closed or is busy: ask less and less often
             _ => delay = (delay * 2).min(Duration::from_secs(10)),
         }

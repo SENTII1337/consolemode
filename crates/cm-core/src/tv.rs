@@ -51,15 +51,27 @@ pub struct TvControl {
 impl Default for TvControl {
     fn default() -> Self {
         Self {
-            samsung_host: String::new(), samsung_device_id: String::new(), samsung_profiles: BTreeMap::new(), provider: NONE.into(), host: String::new(),
-            mac_address: String::new(), samsung_mac_address: None, android_mac_address: None, hdmi_input: 1, input_command: String::new(),
-            turn_off_on_restore: false, restore_command: String::new(), other: Map::new(),
+            samsung_host: String::new(),
+            samsung_device_id: String::new(),
+            samsung_profiles: BTreeMap::new(),
+            provider: NONE.into(),
+            host: String::new(),
+            mac_address: String::new(),
+            samsung_mac_address: None,
+            android_mac_address: None,
+            hdmi_input: 1,
+            input_command: String::new(),
+            turn_off_on_restore: false,
+            restore_command: String::new(),
+            other: Map::new(),
         }
     }
 }
 
 impl TvControl {
-    pub fn is_enabled(&self) -> bool { self.provider == ANDROID_TV || self.provider == SAMSUNG }
+    pub fn is_enabled(&self) -> bool {
+        self.provider == ANDROID_TV || self.provider == SAMSUNG
+    }
 
     /// Something to send an Android TV when going back to the PC. A Samsung goes to standby only with
     /// the proof this session collected (see [`crate::samsung::WakeProof`]).
@@ -69,20 +81,30 @@ impl TvControl {
 
     /// What the session start sends after waking the TV: the user's command, else the HDMI key.
     pub fn input_shell(&self) -> String {
-        if self.input_command.trim().is_empty() { format!("input keyevent {}", hdmi_key(self.hdmi_input)) } else { self.input_command.trim().to_string() }
+        if self.input_command.trim().is_empty() {
+            format!("input keyevent {}", hdmi_key(self.hdmi_input))
+        } else {
+            self.input_command.trim().to_string()
+        }
     }
 
     /// Changes the kind of TV, keeping each one's own network address.
     pub fn select_provider(&mut self, provider: &str) {
-        if provider == self.provider { return; }
+        if provider == self.provider {
+            return;
+        }
         let current = self.mac_address.clone();
         match self.provider.as_str() {
             SAMSUNG => self.samsung_mac_address = Some(current),
             ANDROID_TV => self.android_mac_address = Some(current),
             // an older file may hold an address without saying whose: only an unambiguous one is kept
             _ if !current.is_empty() => match (self.samsung_host.is_empty() && self.samsung_device_id.is_empty(), self.host.is_empty()) {
-                (false, true) => { self.samsung_mac_address.get_or_insert(current); }
-                (true, false) => { self.android_mac_address.get_or_insert(current); }
+                (false, true) => {
+                    self.samsung_mac_address.get_or_insert(current);
+                }
+                (true, false) => {
+                    self.android_mac_address.get_or_insert(current);
+                }
                 _ => {}
             },
             _ => {}
@@ -91,7 +113,8 @@ impl TvControl {
             SAMSUNG => self.samsung_mac_address.clone(),
             ANDROID_TV => self.android_mac_address.clone(),
             _ => None,
-        }.unwrap_or_default();
+        }
+        .unwrap_or_default();
         self.provider = provider.into();
     }
 }
@@ -237,29 +260,52 @@ pub mod adb {
     pub const KEY_TV_INPUT_HDMI_1: i32 = 243;
 
     #[derive(Clone, Debug, PartialEq, Eq)]
-    pub struct Message { pub command: u32, pub arg0: u32, pub arg1: u32, pub data: Vec<u8> }
+    pub struct Message {
+        pub command: u32,
+        pub arg0: u32,
+        pub arg1: u32,
+        pub data: Vec<u8>,
+    }
 
     /// A decoded header: the payload that follows is `length` bytes with this checksum.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-    pub struct Header { pub command: u32, pub arg0: u32, pub arg1: u32, pub length: usize, pub checksum: u32 }
+    pub struct Header {
+        pub command: u32,
+        pub arg0: u32,
+        pub arg1: u32,
+        pub length: usize,
+        pub checksum: u32,
+    }
 
-    pub fn checksum(data: &[u8]) -> u32 { data.iter().fold(0u32, |s, b| s.wrapping_add(*b as u32)) }
+    pub fn checksum(data: &[u8]) -> u32 {
+        data.iter().fold(0u32, |s, b| s.wrapping_add(*b as u32))
+    }
 
     pub fn encode(command: u32, arg0: u32, arg1: u32, data: &[u8]) -> Vec<u8> {
         let mut out = Vec::with_capacity(HEADER_SIZE + data.len());
-        for v in [command, arg0, arg1, data.len() as u32, checksum(data), command ^ 0xFFFF_FFFF] { out.extend_from_slice(&v.to_le_bytes()); }
+        for v in [command, arg0, arg1, data.len() as u32, checksum(data), command ^ 0xFFFF_FFFF] {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
         out.extend_from_slice(data);
         out
     }
 
-    fn u32_at(b: &[u8], at: usize) -> u32 { u32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]]) }
+    fn u32_at(b: &[u8], at: usize) -> u32 {
+        u32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
+    }
 
     pub fn decode_header(header: &[u8]) -> Result<Header, String> {
-        if header.len() < HEADER_SIZE { return Err("ADB: cabeçalho curto".into()); }
+        if header.len() < HEADER_SIZE {
+            return Err("ADB: cabeçalho curto".into());
+        }
         let command = u32_at(header, 0);
-        if u32_at(header, 20) != command ^ 0xFFFF_FFFF { return Err("ADB: cabeçalho inválido".into()); }
+        if u32_at(header, 20) != command ^ 0xFFFF_FFFF {
+            return Err("ADB: cabeçalho inválido".into());
+        }
         let length = u32_at(header, 12);
-        if length > MAX_PAYLOAD { return Err("ADB: mensagem grande demais".into()); }
+        if length > MAX_PAYLOAD {
+            return Err("ADB: mensagem grande demais".into());
+        }
         Ok(Header { command, arg0: u32_at(header, 4), arg1: u32_at(header, 8), length: length as usize, checksum: u32_at(header, 16) })
     }
 
@@ -268,19 +314,29 @@ pub mod adb {
     }
 
     /// "host::" banner sent with CNXN.
-    pub fn connect_banner() -> Vec<u8> { b"host::\0".to_vec() }
+    pub fn connect_banner() -> Vec<u8> {
+        b"host::\0".to_vec()
+    }
 
-    pub fn shell_service(command: &str) -> Vec<u8> { format!("shell:{command}\0").into_bytes() }
+    pub fn shell_service(command: &str) -> Vec<u8> {
+        format!("shell:{command}\0").into_bytes()
+    }
 
     /// Key code for "HDMI n" (1-4).
-    pub fn hdmi_key(input: i32) -> i32 { KEY_TV_INPUT_HDMI_1 + input.clamp(1, 4) - 1 }
+    pub fn hdmi_key(input: i32) -> i32 {
+        KEY_TV_INPUT_HDMI_1 + input.clamp(1, 4) - 1
+    }
 
     /// "host" or "host:port" (default 5555).
     pub fn parse_endpoint(value: &str) -> (String, u16) {
         let text = value.trim();
         if let Some(colon) = text.rfind(':') {
             if colon > 0 && text.find(':') == Some(colon) {
-                if let Ok(port) = text[colon + 1..].parse::<u16>() { if port > 0 { return (text[..colon].to_string(), port); } }
+                if let Ok(port) = text[colon + 1..].parse::<u16>() {
+                    if port > 0 {
+                        return (text[..colon].to_string(), port);
+                    }
+                }
             }
         }
         (text.to_string(), DEFAULT_PORT)
@@ -290,30 +346,49 @@ pub mod adb {
     /// TV's Home screen, another HDMI input…), then standby if that is on. Empty: nothing to send.
     pub fn restore_commands(restore_command: &str, standby: bool) -> Vec<String> {
         let mut v = Vec::new();
-        if !restore_command.trim().is_empty() { v.push(restore_command.trim().to_string()); }
-        if standby { v.push(format!("input keyevent {KEY_SLEEP}")); }
+        if !restore_command.trim().is_empty() {
+            v.push(restore_command.trim().to_string());
+        }
+        if standby {
+            v.push(format!("input keyevent {KEY_SLEEP}"));
+        }
         v
     }
 
     /// Android's RSAPublicKey struct (android_pubkey_encode), base64, then " comment" and a NUL:
     /// what the TV shows in "Allow debugging from this computer?". `modulus`: 256 bytes, big endian.
     pub fn encode_public_key(modulus: &[u8], exponent: u32, comment: &str) -> Result<Vec<u8>, String> {
-        if modulus.len() != 256 { return Err("ADB: a chave precisa ser RSA-2048".into()); }
+        if modulus.len() != 256 {
+            return Err("ADB: a chave precisa ser RSA-2048".into());
+        }
         // little-endian 32-bit words of n
-        let n: Vec<u32> = (0..64).map(|i| { let at = 256 - 4 * (i + 1); u32::from_be_bytes([modulus[at], modulus[at + 1], modulus[at + 2], modulus[at + 3]]) }).collect();
-        if n[0] & 1 == 0 { return Err("ADB: módulo par".into()); }
+        let n: Vec<u32> = (0..64)
+            .map(|i| {
+                let at = 256 - 4 * (i + 1);
+                u32::from_be_bytes([modulus[at], modulus[at + 1], modulus[at + 2], modulus[at + 3]])
+            })
+            .collect();
+        if n[0] & 1 == 0 {
+            return Err("ADB: módulo par".into());
+        }
         // Newton's iteration for the inverse of an odd number mod 2^32
         let n0 = n[0];
         let mut inv = n0;
-        for _ in 0..5 { inv = inv.wrapping_mul(2u32.wrapping_sub(n0.wrapping_mul(inv))); }
+        for _ in 0..5 {
+            inv = inv.wrapping_mul(2u32.wrapping_sub(n0.wrapping_mul(inv)));
+        }
         let n0_inv = 0u32.wrapping_sub(inv);
         let rr = two_pow_mod(4096, &n);
 
         let mut buf = Vec::with_capacity(524);
         buf.extend_from_slice(&64u32.to_le_bytes());
         buf.extend_from_slice(&n0_inv.to_le_bytes());
-        for w in &n { buf.extend_from_slice(&w.to_le_bytes()); }
-        for w in &rr { buf.extend_from_slice(&w.to_le_bytes()); }
+        for w in &n {
+            buf.extend_from_slice(&w.to_le_bytes());
+        }
+        for w in &rr {
+            buf.extend_from_slice(&w.to_le_bytes());
+        }
         buf.extend_from_slice(&exponent.to_le_bytes());
         Ok(format!("{} {comment}\0", super::base64_encode(&buf)).into_bytes())
     }
@@ -323,17 +398,29 @@ pub mod adb {
     fn two_pow_mod(e: u32, n: &[u32]) -> Vec<u32> {
         let mut r = vec![0u32; n.len()];
         r[0] = 1;
-        if n.len() == 1 && n[0] == 1 { return vec![0]; }
+        if n.len() == 1 && n[0] == 1 {
+            return vec![0];
+        }
         for _ in 0..e {
             let mut carry = 0u32;
-            for w in r.iter_mut() { let next = *w >> 31; *w = (*w << 1) | carry; carry = next; }
-            if carry == 1 || !less(&r, n) { sub(&mut r, n); }
+            for w in r.iter_mut() {
+                let next = *w >> 31;
+                *w = (*w << 1) | carry;
+                carry = next;
+            }
+            if carry == 1 || !less(&r, n) {
+                sub(&mut r, n);
+            }
         }
         r
     }
 
     fn less(a: &[u32], b: &[u32]) -> bool {
-        for i in (0..a.len()).rev() { if a[i] != b[i] { return a[i] < b[i]; } }
+        for i in (0..a.len()).rev() {
+            if a[i] != b[i] {
+                return a[i] < b[i];
+            }
+        }
         false
     }
 
@@ -348,23 +435,39 @@ pub mod adb {
 
     /// Output of a remote shell command, bounded so a chatty TV can't fill the memory.
     #[derive(Default)]
-    pub struct ShellOutput { bytes: Vec<u8> }
+    pub struct ShellOutput {
+        bytes: Vec<u8>,
+    }
 
     impl ShellOutput {
         pub fn append(&mut self, data: &[u8]) -> Result<(), String> {
-            if data.len() > MAX_SHELL_OUTPUT - self.bytes.len() { return Err("ADB: saída do comando excede o limite de 1 MiB".into()); }
+            if data.len() > MAX_SHELL_OUTPUT - self.bytes.len() {
+                return Err("ADB: saída do comando excede o limite de 1 MiB".into());
+            }
             self.bytes.extend_from_slice(data);
             Ok(())
         }
-        pub fn text(&self) -> String { String::from_utf8_lossy(&self.bytes).into_owned() }
+        pub fn text(&self) -> String {
+            String::from_utf8_lossy(&self.bytes).into_owned()
+        }
     }
 
     /// What the client does with one AUTH token from the TV.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-    pub enum AuthStep { SendSignature, SendPublicKey, NotAllowed }
+    pub enum AuthStep {
+        SendSignature,
+        SendPublicKey,
+        NotAllowed,
+    }
 
     pub fn on_auth_token(sent_signature: bool, sent_public_key: bool) -> AuthStep {
-        if !sent_signature { AuthStep::SendSignature } else if !sent_public_key { AuthStep::SendPublicKey } else { AuthStep::NotAllowed }
+        if !sent_signature {
+            AuthStep::SendSignature
+        } else if !sent_public_key {
+            AuthStep::SendPublicKey
+        } else {
+            AuthStep::NotAllowed
+        }
     }
 }
 
@@ -375,16 +478,22 @@ pub use adb::hdmi_key;
 /// Accepts AA:BB:CC:DD:EE:FF, AA-BB-CC-DD-EE-FF, AABB.CCDD.EEFF or AABBCCDDEEFF.
 pub fn parse_mac(text: &str) -> Option<[u8; 6]> {
     let hex: String = text.trim().chars().filter(|c| !matches!(c, ':' | '-' | '.')).collect();
-    if hex.len() != 12 || !hex.is_ascii() { return None; }
+    if hex.len() != 12 || !hex.is_ascii() {
+        return None;
+    }
     let mut mac = [0u8; 6];
-    for (i, b) in mac.iter_mut().enumerate() { *b = u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).ok()?; }
+    for (i, b) in mac.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).ok()?;
+    }
     Some(mac)
 }
 
 /// The "magic packet": 6 × 0xFF, then the MAC 16 times.
 pub fn wol_packet(mac: &[u8; 6]) -> Vec<u8> {
     let mut p = vec![0xFF; 6];
-    for _ in 0..16 { p.extend_from_slice(mac); }
+    for _ in 0..16 {
+        p.extend_from_slice(mac);
+    }
     p
 }
 
@@ -401,7 +510,11 @@ pub fn base64_encode(data: &[u8]) -> String {
         let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
         let v = (b[0] as u32) << 16 | (b[1] as u32) << 8 | b[2] as u32;
         for k in 0..4 {
-            if k <= chunk.len() { out.push(B64[(v >> (18 - 6 * k) & 63) as usize] as char); } else { out.push('='); }
+            if k <= chunk.len() {
+                out.push(B64[(v >> (18 - 6 * k) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
         }
     }
     out
@@ -415,7 +528,11 @@ pub fn base64_decode(text: &str) -> Option<Vec<u8>> {
         let v = B64.iter().position(|b| *b == c)? as u32;
         acc = acc << 6 | v;
         bits += 6;
-        if bits >= 8 { bits -= 8; out.push((acc >> bits) as u8); acc &= (1 << bits) - 1; }
+        if bits >= 8 {
+            bits -= 8;
+            out.push((acc >> bits) as u8);
+            acc &= (1 << bits) - 1;
+        }
     }
     Some(out)
 }

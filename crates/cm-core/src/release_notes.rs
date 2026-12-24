@@ -17,25 +17,41 @@ pub fn first_line(notes: Option<&str>, language: &str) -> Option<String> {
     let notes = notes.filter(|n| !n.trim().is_empty())?;
     let notes = notes.replace("\r\n", "\n");
     let lines: Vec<&str> = notes.split('\n').collect();
-    if let Some(summary) = summary(&lines, language) { return Some(summary); }
+    if let Some(summary) = summary(&lines, language) {
+        return Some(summary);
+    }
 
     // the release body has pt-BR and en-US sections; every other language reads the English one
     let mut english = language != "pt-BR";
     let bilingual = lines.iter().any(|l| is_heading(l, PORTUGUESE_HEADING) || is_heading(l, ENGLISH_HEADING));
     // since 1.5.0-beta.6 the body is English only (Portuguese lives in CHANGELOG.md, linked from the body),
     // so a body without language headings is shown to everyone
-    if !bilingual { english = false; }
+    if !bilingual {
+        english = false;
+    }
 
     let (wanted, other) = if english { (ENGLISH_HEADING, PORTUGUESE_HEADING) } else { (PORTUGUESE_HEADING, ENGLISH_HEADING) };
     let mut in_section = !bilingual;
     for raw in lines {
-        if is_heading(raw, wanted) { in_section = true; continue; }
-        if is_heading(raw, other) { in_section = false; continue; }
-        if !in_section { continue; }
+        if is_heading(raw, wanted) {
+            in_section = true;
+            continue;
+        }
+        if is_heading(raw, other) {
+            in_section = false;
+            continue;
+        }
+        if !in_section {
+            continue;
+        }
         let trimmed = raw.trim();
-        if trimmed.is_empty() || trimmed.starts_with('#') || trimmed == "---" { continue; }
+        if trimmed.is_empty() || trimmed.starts_with('#') || trimmed == "---" {
+            continue;
+        }
         let line = clean(trimmed);
-        if !line.is_empty() { return Some(line); }
+        if !line.is_empty() {
+            return Some(line);
+        }
     }
     None
 }
@@ -45,9 +61,13 @@ fn summary(lines: &[&str], language: &str) -> Option<String> {
     let prefix = format!("{SUMMARY_PREFIX}{language}:");
     for raw in lines {
         let trimmed = raw.trim();
-        if !trimmed.starts_with(&prefix) || !trimmed.ends_with("-->") { continue; }
+        if !trimmed.starts_with(&prefix) || !trimmed.ends_with("-->") {
+            continue;
+        }
         let line = clean(&trimmed[prefix.len()..trimmed.len() - 3]);
-        if !line.is_empty() { return Some(line); }
+        if !line.is_empty() {
+            return Some(line);
+        }
     }
     None
 }
@@ -67,16 +87,27 @@ fn strip_links(s: &str) -> String {
         let after = &rest[open + 1..];
         let link = after.find(']').and_then(|close| {
             let tail = &after[close + 1..];
-            if !tail.starts_with('(') || after[..close].is_empty() { return None; }
+            if !tail.starts_with('(') || after[..close].is_empty() {
+                return None;
+            }
             tail.find(')').map(|end| (close, close + 1 + end + 1))
         });
         match link {
-            Some((close, used)) => { out.push_str(&rest[..open]); out.push_str(&after[..close]); rest = &after[used..]; }
-            None => { out.push_str(&rest[..=open]); rest = after; }
+            Some((close, used)) => {
+                out.push_str(&rest[..open]);
+                out.push_str(&after[..close]);
+                rest = &after[used..];
+            }
+            None => {
+                out.push_str(&rest[..=open]);
+                rest = after;
+            }
         }
     }
     out.push_str(rest);
     out
 }
 
-fn is_heading(line: &str, heading: &str) -> bool { line.trim().trim_start_matches('\u{feff}') == heading }
+fn is_heading(line: &str, heading: &str) -> bool {
+    line.trim().trim_start_matches('\u{feff}') == heading
+}

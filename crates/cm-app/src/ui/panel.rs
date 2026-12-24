@@ -19,8 +19,8 @@ use cm_ui::{
     theme::radius,
 };
 use gpui::{
-    AnyElement, App, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, ScrollHandle,
-    StatefulInteractiveElement, Styled, Subscription, Window, canvas, div, prelude::FluentBuilder, rems,
+    AnyElement, App, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, ScrollHandle, StatefulInteractiveElement,
+    Styled, Subscription, Window, canvas, div, prelude::FluentBuilder, rems,
 };
 
 use crate::{
@@ -190,11 +190,15 @@ impl Panel {
             row
         };
         let known = sections.iter().any(|section| section.rows.iter().any(|row| row.name == name));
-        let mut sections: Vec<Section<Panel>> = sections.into_iter().map(|mut section| {
-            section.banner = None;
-            section.rows = section.rows.into_iter().map(|row| if row.name == name { explained(row) } else { row.enabled(false) }).collect();
-            section
-        }).collect();
+        let mut sections: Vec<Section<Panel>> = sections
+            .into_iter()
+            .map(|mut section| {
+                section.banner = None;
+                section.rows =
+                    section.rows.into_iter().map(|row| if row.name == name { explained(row) } else { row.enabled(false) }).collect();
+                section
+            })
+            .collect();
         if !known {
             // This PC has nothing to show there right now. The tour tells about it all the same.
             sections.insert(0, Section::new("").row(explained(Setting::info(name, ""))));
@@ -221,7 +225,10 @@ impl Panel {
                 // Nothing was opened yet: under the panel is the app itself.
                 row.title = tf("ReturnTo", &[&"Console Mode"]);
             }
-            first = first.row(match name { Some(name) => row.text(name), None => row });
+            first = first.row(match name {
+                Some(name) => row.text(name),
+                None => row,
+            });
         }
         if !playing {
             first = first.about(t("PanelOutsideNote"));
@@ -229,7 +236,10 @@ impl Panel {
         sections.push(first);
         let mut sound = Section::new("Sound").rows(volume(model).unwrap_or_default());
         let output = model.sound.as_ref().and_then(|sound| sound.default_output());
-        sound = sound.row(Setting::choice("SoundOutputNow", output.map_or_else(|| t("NoSound"), |output| output.name.clone().into()), lists::outputs_now).icon(Icon::SPEAKER));
+        sound = sound.row(
+            Setting::choice("SoundOutputNow", output.map_or_else(|| t("NoSound"), |output| output.name.clone().into()), lists::outputs_now)
+                .icon(Icon::SPEAKER),
+        );
         sections.push(sound);
         sections.push(picture(model));
         sections.push(self.frames(model));
@@ -237,44 +247,70 @@ impl Panel {
             Setting::switch_with("PadMouse", model.pad_mouse, |model, on, cx| {
                 model.pad_mouse = on;
                 model.pass_on(cx);
-            }).about().icon(Icon::MOUSE)
+            })
+            .about()
+            .icon(Icon::MOUSE)
         } else {
             Setting::info("PadMouse", t("OnlyInSession")).icon(Icon::MOUSE)
         };
-        sections.push(Section::new("RouteController").row(pointer).row(Setting::switch_with("HidePointer", model.pointer_hidden, |model, on, cx| {
-            model.hide_pointer(on);
-            cx.notify();
-        }).about()));
+        sections.push(
+            Section::new("RouteController").row(pointer).row(
+                Setting::switch_with("HidePointer", model.pointer_hidden, |model, on, cx| {
+                    model.hide_pointer(on);
+                    cx.notify();
+                })
+                .about(),
+            ),
+        );
         if let Some(game) = session.game.as_ref().filter(|_| playing) {
             let name = texts::game(&game.key, game.name.as_deref());
             let label = if game.has_profile { t("ProfileHas") } else { "".into() };
-            sections.push(Section::new("GameProfile").row(
-                Setting::does("SaveProfile", label, |model, cx| save_profile(model, cx)).text(tf("SaveProfileAbout", &[&name])).icon(Icon::TUNE),
-            ));
+            sections.push(
+                Section::new("GameProfile").row(
+                    Setting::does("SaveProfile", label, |model, cx| save_profile(model, cx))
+                        .text(tf("SaveProfileAbout", &[&name]))
+                        .icon(Icon::TUNE),
+                ),
+            );
         }
-        sections.push(Section::new("").row(match session.phase {
-            Phase::Desktop => Setting::action("EnterConsoleMode", "", |panel: &mut Panel, _, cx| {
-                panel.close(false, cx);
-                panel.model.update(cx, |model, cx| model.enter(None, cx));
-            }).text(model.launcher_title()).icon(Icon::SOFA),
-            Phase::Recovery => Setting::action("RestoreDesktop", "", |panel: &mut Panel, _, cx| {
-                panel.close(false, cx);
-                panel.model.update(cx, |model, cx| model.recover(cx));
-            }).icon(Icon::RESTORE),
-            _ => Setting::action("BackToDesktop", "", |panel: &mut Panel, _, cx| {
-                panel.close(false, cx);
-                panel.model.update(cx, |model, cx| model.leave(cx));
-            }).about().icon(Icon::DESK),
-        }));
+        sections.push(
+            Section::new("").row(match session.phase {
+                Phase::Desktop => Setting::action("EnterConsoleMode", "", |panel: &mut Panel, _, cx| {
+                    panel.close(false, cx);
+                    panel.model.update(cx, |model, cx| model.enter(None, cx));
+                })
+                .text(model.launcher_title())
+                .icon(Icon::SOFA),
+                Phase::Recovery => Setting::action("RestoreDesktop", "", |panel: &mut Panel, _, cx| {
+                    panel.close(false, cx);
+                    panel.model.update(cx, |model, cx| model.recover(cx));
+                })
+                .icon(Icon::RESTORE),
+                _ => Setting::action("BackToDesktop", "", |panel: &mut Panel, _, cx| {
+                    panel.close(false, cx);
+                    panel.model.update(cx, |model, cx| model.leave(cx));
+                })
+                .about()
+                .icon(Icon::DESK),
+            }),
+        );
         sections
     }
 
     fn frames(&self, model: &Model) -> Section<Panel> {
         let playing = model.session.in_session();
         let can = playing && model.limiter.as_ref().is_some_and(|limiter| limiter.can_limit);
-        let limit = Setting::choice("FrameLimit", if playing { lists::limit(model.session.fps_limit as i32) } else { t("OnlyInSession") }, |model| {
-            lists::limits(Some(model.session.fps_limit as i32), None, |model, fps, _| model.engine.send(Command::Limit(fps.unwrap_or(0).max(0) as u32)))
-        }).icon(Icon::SPEED).enabled(can);
+        let limit = Setting::choice(
+            "FrameLimit",
+            if playing { lists::limit(model.session.fps_limit as i32) } else { t("OnlyInSession") },
+            |model| {
+                lists::limits(Some(model.session.fps_limit as i32), None, |model, fps, _| {
+                    model.engine.send(Command::Limit(fps.unwrap_or(0).max(0) as u32))
+                })
+            },
+        )
+        .icon(Icon::SPEED)
+        .enabled(can);
         let limit = if model.knows(Read::Tools) && model.limiter.is_none() { limit.text(t("RtssMissing")) } else { limit };
         let counter = Setting::choice("FrameCounter", lists::counter(model.counter_now()), |model| {
             lists::counters(model.counter_now(), |model, style, cx| {
@@ -282,7 +318,8 @@ impl Panel {
                 model.engine.send(Command::Counter(style.to_owned(), model.config.fps_overlay_layout.clone()));
                 cx.notify();
             })
-        }).enabled(playing && model.limiter.is_some());
+        })
+        .enabled(playing && model.limiter.is_some());
         Section::new("Frames").row(limit).row(counter)
     }
 
@@ -308,18 +345,26 @@ impl Panel {
                 if let Some(controllers) = &panel.model.read(cx).controllers {
                     controllers.open_task_view();
                 }
-            }).about().icon(Icon::LAYERS),
+            })
+            .about()
+            .icon(Icon::LAYERS),
         );
         windows = windows
-            .row(Setting::action("OpenMainWindow", "", |panel: &mut Panel, _, cx| {
-                panel.close(false, cx);
-                panel.model.update(cx, |model, cx| model.show_window(cx));
-            }).about().icon(Icon::SETTINGS))
+            .row(
+                Setting::action("OpenMainWindow", "", |panel: &mut Panel, _, cx| {
+                    panel.close(false, cx);
+                    panel.model.update(cx, |model, cx| model.show_window(cx));
+                })
+                .about()
+                .icon(Icon::SETTINGS),
+            )
             .row(Setting::action("PanelTour", "", |panel: &mut Panel, window, cx| panel.start_tour(window, cx)).icon(Icon::HELP));
         vec![
-            Section::new("PanelApps")
-                .row(helper(Helper::ControlFs, "ControlFs", Icon::FOLDER))
-                .row(helper(Helper::JoyChromium, "JoyChromium", Icon::WEB)),
+            Section::new("PanelApps").row(helper(Helper::ControlFs, "ControlFs", Icon::FOLDER)).row(helper(
+                Helper::JoyChromium,
+                "JoyChromium",
+                Icon::WEB,
+            )),
             windows,
         ]
     }
@@ -339,18 +384,25 @@ impl Panel {
             let shown: Vec<isize> = if hidden { Vec::new() } else { windows.iter().map(|window| window.identity.handle).collect() };
             thumbnails.keep(&shown);
         }
-        let rows = windows.iter().enumerate().map(|(index, window)| {
-            let target = window.clone();
-            let act = draw.act(move |panel, _, cx| {
-                let (pc, target) = (panel.model.read(cx).pc.clone(), target.clone());
-                panel.close(false, cx);
-                drop(crate::model::work("switch window", move || pc.switch_to(&target)));
-            });
-            let program = window.identity.process.clone();
-            let row = Row::new(format!("window {}", window.identity.handle), window.title.clone(), Control::Action("".into()))
-                .text(program).act(act).first(index == 0).picture(Some(self.picture(window.identity.handle, hidden, draw)));
-            draw.ui.row(row, draw.window, draw.cx)
-        }).collect::<Vec<_>>();
+        let rows = windows
+            .iter()
+            .enumerate()
+            .map(|(index, window)| {
+                let target = window.clone();
+                let act = draw.act(move |panel, _, cx| {
+                    let (pc, target) = (panel.model.read(cx).pc.clone(), target.clone());
+                    panel.close(false, cx);
+                    drop(crate::model::work("switch window", move || pc.switch_to(&target)));
+                });
+                let program = window.identity.process.clone();
+                let row = Row::new(format!("window {}", window.identity.handle), window.title.clone(), Control::Action("".into()))
+                    .text(program)
+                    .act(act)
+                    .first(index == 0)
+                    .picture(Some(self.picture(window.identity.handle, hidden, draw)));
+                draw.ui.row(row, draw.window, draw.cx)
+            })
+            .collect::<Vec<_>>();
         div().flex().flex_col().gap_1().children(rows).into_any_element()
     }
 
@@ -358,28 +410,43 @@ impl Panel {
     /// the whole row is in view, because the picture lies above everything drawn here.
     fn picture(&self, handle: isize, hidden: bool, draw: &Draw<Self>) -> AnyElement {
         let (thumbnails, scroll) = (self.thumbnails.clone(), self.scrolls[Page::Windows as usize].clone());
-        div().flex_none().w(rems(7.5)).h(rems(4.25)).rounded(radius::control()).bg(draw.ui.theme.background).flex().items_center().justify_center()
+        div()
+            .flex_none()
+            .w(rems(7.5))
+            .h(rems(4.25))
+            .rounded(radius::control())
+            .bg(draw.ui.theme.background)
+            .flex()
+            .items_center()
+            .justify_center()
             .child(Icon::WINDOWS.sized(1.75).text_color(draw.ui.theme.muted))
             .child(
-                canvas(|_, _, _| (), move |bounds, (), window, _| {
-                    let mut thumbnails = thumbnails.borrow_mut();
-                    let Some(thumbnails) = thumbnails.as_mut().filter(|_| !hidden) else { return };
-                    let view = scroll.bounds();
-                    if bounds.top() < view.top() || bounds.bottom() > view.bottom() {
-                        // Out of view for now: an empty area hides it without letting go of it.
-                        thumbnails.place(handle, Rect { x: 0, y: 0, width: 0, height: 0 });
-                        return;
-                    }
-                    let scale = window.scale_factor();
-                    let px = |length: gpui::Pixels| f32::from(length) * scale;
-                    thumbnails.place(handle, Rect {
-                        x: px(bounds.left()) as i32,
-                        y: px(bounds.top()) as i32,
-                        width: px(bounds.size.width) as u32,
-                        height: px(bounds.size.height) as u32,
-                    });
-                })
-                .absolute().size_full(),
+                canvas(
+                    |_, _, _| (),
+                    move |bounds, (), window, _| {
+                        let mut thumbnails = thumbnails.borrow_mut();
+                        let Some(thumbnails) = thumbnails.as_mut().filter(|_| !hidden) else { return };
+                        let view = scroll.bounds();
+                        if bounds.top() < view.top() || bounds.bottom() > view.bottom() {
+                            // Out of view for now: an empty area hides it without letting go of it.
+                            thumbnails.place(handle, Rect { x: 0, y: 0, width: 0, height: 0 });
+                            return;
+                        }
+                        let scale = window.scale_factor();
+                        let px = |length: gpui::Pixels| f32::from(length) * scale;
+                        thumbnails.place(
+                            handle,
+                            Rect {
+                                x: px(bounds.left()) as i32,
+                                y: px(bounds.top()) as i32,
+                                width: px(bounds.size.width) as u32,
+                                height: px(bounds.size.height) as u32,
+                            },
+                        );
+                    },
+                )
+                .absolute()
+                .size_full(),
             )
             .into_any_element()
     }
@@ -394,25 +461,52 @@ impl Panel {
         };
         let battery = controller_battery::lowest(&model.batteries).map(|battery| {
             let low = battery.percent <= 15 && !battery.charging;
-            div().flex().items_center().gap_1().text_color(if low { theme.warning } else { theme.muted })
-                .child(Icon::PAD.sized(1.125)).child(div().body().child(format!("{}%", battery.percent)))
-                .id("battery").role(gpui::Role::Label).aria_label(tf("BatteryLabel", &[&battery.name, &battery.percent]))
+            div()
+                .flex()
+                .items_center()
+                .gap_1()
+                .text_color(if low { theme.warning } else { theme.muted })
+                .child(Icon::PAD.sized(1.125))
+                .child(div().body().child(format!("{}%", battery.percent)))
+                .id("battery")
+                .role(gpui::Role::Label)
+                .aria_label(tf("BatteryLabel", &[&battery.name, &battery.percent]))
         });
-        let tabs = ui.zone("tabs", || PAGES.map(|(page, name)| {
-            let act = draw.act(move |panel, window, cx| panel.open(page, window, cx));
-            ui.tab(Spot::new(format!("tab {name}"), t(name)).act(act), self.page == page, draw.cx).into_any_element()
-        }));
+        let tabs = ui.zone("tabs", || {
+            PAGES.map(|(page, name)| {
+                let act = draw.act(move |panel, window, cx| panel.open(page, window, cx));
+                ui.tab(Spot::new(format!("tab {name}"), t(name)).act(act), self.page == page, draw.cx).into_any_element()
+            })
+        });
         ui.nav.prefer("tabs", format!("tab {}", PAGES[self.page as usize].1));
         let glyph = |press| ui.device.is_pad().then(|| ui.glyph(press)).flatten();
-        div().flex_none().flex().flex_col()
-            .child(div().px_6().pt_5().pb_2().flex().items_center().gap_4()
-                .child(div().flex_1().min_w_0().child(ui.title("panel title", 1, title).truncate()))
-                .children(battery)
-                .child(div().flex_none().body().text_color(theme.muted).child(system::clock())))
-            .child(div().px_4().pb_2().flex().items_center().gap_1()
-                .children(glyph(Press::Previous))
-                .child(div().flex().items_center().children(tabs))
-                .children(glyph(Press::Next)))
+        div()
+            .flex_none()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .px_6()
+                    .pt_5()
+                    .pb_2()
+                    .flex()
+                    .items_center()
+                    .gap_4()
+                    .child(div().flex_1().min_w_0().child(ui.title("panel title", 1, title).truncate()))
+                    .children(battery)
+                    .child(div().flex_none().body().text_color(theme.muted).child(system::clock())),
+            )
+            .child(
+                div()
+                    .px_4()
+                    .pb_2()
+                    .flex()
+                    .items_center()
+                    .gap_1()
+                    .children(glyph(Press::Previous))
+                    .child(div().flex().items_center().children(tabs))
+                    .children(glyph(Press::Next)),
+            )
             .into_any_element()
     }
 
@@ -427,7 +521,8 @@ impl Panel {
             vec![(Press::Confirm, t("HintSelect")), (Press::Back, t("Close"))]
         };
         let hints: Vec<_> = list.into_iter().filter_map(|(press, label)| draw.ui.hint(press, label)).collect();
-        (!hints.is_empty()).then(|| div().flex_none().h(rems(HINTS)).px_6().flex().items_center().gap_6().children(hints).into_any_element())
+        (!hints.is_empty())
+            .then(|| div().flex_none().h(rems(HINTS)).px_6().flex().items_center().gap_6().children(hints).into_any_element())
     }
 
     fn over(&self, at: usize, draw: &Draw<Self>) -> Option<AnyElement> {
@@ -438,12 +533,28 @@ impl Panel {
                 Over::Choices(make) => {
                     let choices = make(draw.model);
                     let (title, about) = (choices.title.clone(), choices.about.clone());
-                    div().size_full().bg(ui.theme.elevated).px_5().pt_5().flex().flex_col()
+                    div()
+                        .size_full()
+                        .bg(ui.theme.elevated)
+                        .px_5()
+                        .pt_5()
+                        .flex()
+                        .flex_col()
                         .when(ui.device != Device::Mouse, |list| list.pb(rems(HINTS)))
-                        .child(div().flex_none().px_4().pb_4().flex().flex_col().gap_1()
-                            .child(ui.title("list title", 1, title))
-                            .children((!about.is_empty()).then(|| ui.text("list about", about))))
-                        .child(ui.scroll("list", scroll, ui.theme.elevated, || div().px_1().pt_1().pb(rems(3.5)).child(draw.choices(choices)).into_any_element()))
+                        .child(
+                            div()
+                                .flex_none()
+                                .px_4()
+                                .pb_4()
+                                .flex()
+                                .flex_col()
+                                .gap_1()
+                                .child(ui.title("list title", 1, title))
+                                .children((!about.is_empty()).then(|| ui.text("list about", about))),
+                        )
+                        .child(ui.scroll("list", scroll, ui.theme.elevated, || {
+                            div().px_1().pt_1().pb(rems(3.5)).child(draw.choices(choices)).into_any_element()
+                        }))
                         .into_any_element()
                 }
                 Over::CloseWindow(window) => {
@@ -454,10 +565,18 @@ impl Panel {
                         cx.notify();
                     });
                     let stay = draw.act(|panel, window, cx| panel.back(window, cx));
-                    ui.dialog(*id, question(draw, tf("CloseWindowAsk", &[&window.title]), t("CloseWindowAbout"), vec![
-                        draw.button(Button::new("cancel", t("Cancel"), stay).first()),
-                        draw.button(Button::new("close window", t("CloseWindow"), close).look(Look::Danger)),
-                    ]))
+                    ui.dialog(
+                        *id,
+                        question(
+                            draw,
+                            tf("CloseWindowAsk", &[&window.title]),
+                            t("CloseWindowAbout"),
+                            vec![
+                                draw.button(Button::new("cancel", t("Cancel"), stay).first()),
+                                draw.button(Button::new("close window", t("CloseWindow"), close).look(Look::Danger)),
+                            ],
+                        ),
+                    )
                 }
             };
             div().id(("over", *id)).occlude().absolute().inset_0().child(content).children(self.over(at + 1, draw)).into_any_element()
@@ -485,7 +604,9 @@ fn picture(model: &Model) -> Section<Panel> {
     let id = model.session.screen.as_ref().map(|screen| screen.id.clone());
     let display = match &id {
         Some(id) => model.display(id),
-        None => model.game_screen().filter(|display| display.screen.is_running())
+        None => model
+            .game_screen()
+            .filter(|display| display.screen.is_running())
             .or_else(|| model.displays.iter().find(|display| display.screen.primary)),
     };
     let section = Section::new("PictureNow");
@@ -503,14 +624,21 @@ fn picture(model: &Model) -> Section<Panel> {
     };
     let (sizes, rates) = ((display.screen.clone(), id.clone(), try_mode.clone()), (display.screen.clone(), id.clone(), try_mode));
     section
-        .row(Setting::choice("Resolution", now.map(|now| format!("{} × {}", now.width, now.height)).unwrap_or_default(), move |model| {
-            lists::resolutions(&modes_of(model, &sizes.0), current(model, &sizes.1), None, sizes.2.clone())
-        }).icon(Icon::DISPLAY))
-        .row(Setting::choice("RefreshRate", now.map(|now| format!("{} Hz", now.rate_text(crate::i18n::language().decimal))).unwrap_or_default(), move |model| {
-            lists::rates(&modes_of(model, &rates.0), current(model, &rates.1), None, rates.2.clone())
-        }))
+        .row(
+            Setting::choice("Resolution", now.map(|now| format!("{} × {}", now.width, now.height)).unwrap_or_default(), move |model| {
+                lists::resolutions(&modes_of(model, &sizes.0), current(model, &sizes.1), None, sizes.2.clone())
+            })
+            .icon(Icon::DISPLAY),
+        )
+        .row(Setting::choice(
+            "RefreshRate",
+            now.map(|now| format!("{} Hz", now.rate_text(crate::i18n::language().decimal))).unwrap_or_default(),
+            move |model| lists::rates(&modes_of(model, &rates.0), current(model, &rates.1), None, rates.2.clone()),
+        ))
         .row(match hdr {
-            Some(on) => Setting::switch_with("Hdr", on, move |model, on, _| model.engine.send(Command::Try { screen: id.clone(), mode: None, hdr: Some(on) })),
+            Some(on) => Setting::switch_with("Hdr", on, move |model, on, _| {
+                model.engine.send(Command::Try { screen: id.clone(), mode: None, hdr: Some(on) })
+            }),
             None => Setting::info("Hdr", "").text(t("HdrMissing")),
         })
 }
@@ -625,7 +753,16 @@ impl Render for Panel {
                 .children(panel.over(0, draw))
                 .children(panel.hints(draw))
                 .children((!toasts.is_empty()).then(|| {
-                    div().absolute().bottom(rems(3.5)).left_0().right_0().px_4().flex().flex_col().items_center().gap_2()
+                    div()
+                        .absolute()
+                        .bottom(rems(3.5))
+                        .left_0()
+                        .right_0()
+                        .px_4()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap_2()
                         .children(toasts.iter().map(|toast| draw.ui.toast(toast.id, toast.tone, toast.text.clone())))
                 }));
             draw.frame(page).into_any_element()

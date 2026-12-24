@@ -12,8 +12,13 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, GetStockObject, HBRUSH};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::RemoteDesktop::{NOTIFY_FOR_THIS_SESSION, WTSRegisterSessionNotification, WTSUnRegisterSessionNotification};
-use windows::Win32::UI::Input::KeyboardAndMouse::{HOT_KEY_MODIFIERS, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, RegisterHotKey, UnregisterHotKey, VK_ESCAPE};
-use windows::Win32::UI::Shell::{NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIIF_NOSOUND, NIIF_USER, NIM_ADD, NIM_DELETE, NIM_MODIFY, NIM_SETVERSION, NIN_BALLOONUSERCLICK, NIN_SELECT, NINF_KEY, NOTIFYICON_VERSION_4, NOTIFYICONDATAW, Shell_NotifyIconW};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    HOT_KEY_MODIFIERS, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, RegisterHotKey, UnregisterHotKey, VK_ESCAPE,
+};
+use windows::Win32::UI::Shell::{
+    NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIIF_NOSOUND, NIIF_USER, NIM_ADD, NIM_DELETE, NIM_MODIFY, NIM_SETVERSION,
+    NIN_BALLOONUSERCLICK, NIN_SELECT, NINF_KEY, NOTIFYICON_VERSION_4, NOTIFYICONDATAW, Shell_NotifyIconW,
+};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, w};
 
@@ -105,7 +110,10 @@ impl Shell {
         let orders: Arc<Mutex<VecDeque<Order>>> = Arc::default();
         let queue = orders.clone();
         let (ready, started) = mpsc::sync_channel(1);
-        let thread = std::thread::Builder::new().name("shell".into()).spawn(move || run(icon, Box::new(notify), queue, &ready)).map_err(|e| e.to_string())?;
+        let thread = std::thread::Builder::new()
+            .name("shell".into())
+            .spawn(move || run(icon, Box::new(notify), queue, &ready))
+            .map_err(|e| e.to_string())?;
         let window = started.recv().map_err(|e| e.to_string())??;
         Ok(Self { window, orders, thread: Some(thread) })
     }
@@ -116,17 +124,27 @@ impl Shell {
         let _ = unsafe { PostMessageW(Some(HWND(self.window as *mut _)), ORDERS, WPARAM(0), LPARAM(0)) };
     }
 
-    pub fn set_menu(&self, menu: TrayMenu) { self.send(Order::Menu(menu)); }
+    pub fn set_menu(&self, menu: TrayMenu) {
+        self.send(Order::Menu(menu));
+    }
 
     /// A quiet Windows notification from the tray icon.
-    pub fn notice(&self, title: &str, text: &str) { self.send(Order::Notice(title.into(), text.into())); }
+    pub fn notice(&self, title: &str, text: &str) {
+        self.send(Order::Notice(title.into(), text.into()));
+    }
 
-    pub fn set_hot_keys(&self, keys: HotKeys) { self.send(Order::HotKeys(keys)); }
+    pub fn set_hot_keys(&self, keys: HotKeys) {
+        self.send(Order::HotKeys(keys));
+    }
 
     /// Covers these areas with black. False when Windows refused one of them; then none stays.
-    pub fn show_curtains(&self, areas: &[Rect]) -> bool { self.ask(|done| Order::Curtains(areas.to_vec(), done)) }
+    pub fn show_curtains(&self, areas: &[Rect]) -> bool {
+        self.ask(|done| Order::Curtains(areas.to_vec(), done))
+    }
 
-    pub fn close_curtains(&self) { self.ask(Order::CloseCurtains); }
+    pub fn close_curtains(&self) {
+        self.ask(Order::CloseCurtains);
+    }
 
     fn ask(&self, order: impl FnOnce(mpsc::Sender<bool>) -> Order) -> bool {
         let (done, answer) = mpsc::channel();
@@ -138,7 +156,9 @@ impl Shell {
 impl Drop for Shell {
     fn drop(&mut self) {
         self.send(Order::Stop);
-        if let Some(thread) = self.thread.take() { let _ = thread.join(); }
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
     }
 }
 
@@ -152,26 +172,69 @@ fn load_icon(ico: &[u8]) -> Option<HICON> {
     unsafe { CreateIconFromResourceEx(ico.get(offset..offset + size)?, true, 0x0003_0000, 32, 32, LR_DEFAULTCOLOR) }.ok()
 }
 
-fn run(icon: &[u8], notify: Box<dyn Fn(ShellEvent) + Send>, orders: Arc<Mutex<VecDeque<Order>>>, ready: &mpsc::SyncSender<Result<isize, String>>) {
+fn run(
+    icon: &[u8],
+    notify: Box<dyn Fn(ShellEvent) + Send>,
+    orders: Arc<Mutex<VecDeque<Order>>>,
+    ready: &mpsc::SyncSender<Result<isize, String>>,
+) {
     // SAFETY: class structs and names live through registration. The window's user data points to `state`,
     // which outlives the window: the loop below only ends after the window was destroyed.
     unsafe {
         let module = GetModuleHandleW(None).unwrap_or_default();
-        RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(window_proc), hInstance: module.into(), lpszClassName: WINDOW_CLASS, ..Default::default() });
-        RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(curtain_proc), hInstance: module.into(), lpszClassName: CURTAIN_CLASS, hbrBackground: HBRUSH(GetStockObject(BLACK_BRUSH).0), ..Default::default() });
+        RegisterClassW(&WNDCLASSW {
+            lpfnWndProc: Some(window_proc),
+            hInstance: module.into(),
+            lpszClassName: WINDOW_CLASS,
+            ..Default::default()
+        });
+        RegisterClassW(&WNDCLASSW {
+            lpfnWndProc: Some(curtain_proc),
+            hInstance: module.into(),
+            lpszClassName: CURTAIN_CLASS,
+            hbrBackground: HBRUSH(GetStockObject(BLACK_BRUSH).0),
+            ..Default::default()
+        });
         // a normal hidden window: message-only ones don't get broadcasts
-        let window = match CreateWindowExW(WS_EX_TOOLWINDOW, WINDOW_CLASS, w!("Console Mode"), WS_POPUP, 0, 0, 0, 0, None, None, Some(module.into()), None) {
+        let window = match CreateWindowExW(
+            WS_EX_TOOLWINDOW,
+            WINDOW_CLASS,
+            w!("Console Mode"),
+            WS_POPUP,
+            0,
+            0,
+            0,
+            0,
+            None,
+            None,
+            Some(module.into()),
+            None,
+        ) {
             Ok(window) => window,
-            Err(e) => { let _ = ready.send(Err(e.to_string())); return; }
+            Err(e) => {
+                let _ = ready.send(Err(e.to_string()));
+                return;
+            }
         };
         let icon = load_icon(icon);
         let mut state = Box::new(State {
-            notify, orders, tray: None, menu: TrayMenu::default(), keys: HotKeys::default(), curtains: Vec::new(),
-            interactive: session::is_interactive(), taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")),
+            notify,
+            orders,
+            tray: None,
+            menu: TrayMenu::default(),
+            keys: HotKeys::default(),
+            curtains: Vec::new(),
+            interactive: session::is_interactive(),
+            taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")),
         });
         state.tray = Some(NOTIFYICONDATAW {
-            cbSize: size_of::<NOTIFYICONDATAW>() as u32, hWnd: window, uID: 1, uFlags: NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP,
-            uCallbackMessage: TRAY_MESSAGE, hIcon: icon.unwrap_or_default(), ..Default::default()
+            cbSize: size_of::<NOTIFYICONDATAW>() as u32,
+            hWnd: window,
+            uID: 1,
+            uFlags: NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP,
+            uCallbackMessage: TRAY_MESSAGE,
+            hIcon: icon.unwrap_or_default(),
+            ..Default::default()
         });
         SetWindowLongPtrW(window, GWLP_USERDATA, &raw mut *state as isize);
         let watched = WTSRegisterSessionNotification(window, NOTIFY_FOR_THIS_SESSION).is_ok();
@@ -185,19 +248,29 @@ fn run(icon: &[u8], notify: Box<dyn Fn(ShellEvent) + Send>, orders: Arc<Mutex<Ve
             let _ = TranslateMessage(&message);
             DispatchMessageW(&message);
         }
-        if let Some(icon) = icon { let _ = DestroyIcon(icon); }
+        if let Some(icon) = icon {
+            let _ = DestroyIcon(icon);
+        }
     }
 }
 
 impl State {
-    fn emit(&self, event: ShellEvent) { (self.notify)(event); }
+    fn emit(&self, event: ShellEvent) {
+        (self.notify)(event);
+    }
 
     /// Reads again whether this account has the PC. While it doesn't, looks every second: Windows
     /// announces a lock, but not the end of an elevation prompt.
     fn refresh_session(&mut self, window: HWND) {
         let now = session::is_interactive();
         // SAFETY: a timer of this thread's own window.
-        unsafe { if now { let _ = KillTimer(Some(window), RECHECK); } else { SetTimer(Some(window), RECHECK, 1000, None); } }
+        unsafe {
+            if now {
+                let _ = KillTimer(Some(window), RECHECK);
+            } else {
+                SetTimer(Some(window), RECHECK, 1000, None);
+            }
+        }
         if now != self.interactive {
             self.interactive = now;
             self.emit(ShellEvent::Interactive(now));
@@ -221,25 +294,37 @@ impl State {
             match order {
                 Order::Menu(menu) => {
                     let first = self.menu == TrayMenu::default();
-                    if let Some(tray) = &mut self.tray { copy(&mut tray.szTip, &menu.tooltip); }
+                    if let Some(tray) = &mut self.tray {
+                        copy(&mut tray.szTip, &menu.tooltip);
+                    }
                     self.menu = menu;
-                    if first { self.add_tray(); } else if let Some(tray) = &self.tray {
+                    if first {
+                        self.add_tray();
+                    } else if let Some(tray) = &self.tray {
                         // SAFETY: as in `add_tray`.
                         let _ = unsafe { Shell_NotifyIconW(NIM_MODIFY, tray) };
                     }
                 }
-                Order::Notice(title, text) => if let Some(tray) = self.tray {
-                    let mut notice = tray;
-                    notice.uFlags |= NIF_INFO;
-                    notice.dwInfoFlags = NIIF_USER | NIIF_NOSOUND;
-                    copy(&mut notice.szInfoTitle, &title);
-                    copy(&mut notice.szInfo, &text);
-                    // SAFETY: as in `add_tray`.
-                    let _ = unsafe { Shell_NotifyIconW(NIM_MODIFY, &notice) };
-                },
+                Order::Notice(title, text) => {
+                    if let Some(tray) = self.tray {
+                        let mut notice = tray;
+                        notice.uFlags |= NIF_INFO;
+                        notice.dwInfoFlags = NIIF_USER | NIIF_NOSOUND;
+                        copy(&mut notice.szInfoTitle, &title);
+                        copy(&mut notice.szInfo, &text);
+                        // SAFETY: as in `add_tray`.
+                        let _ = unsafe { Shell_NotifyIconW(NIM_MODIFY, &notice) };
+                    }
+                }
                 Order::HotKeys(keys) => self.register_keys(window, keys),
-                Order::Curtains(areas, done) => { let ok = self.open_curtains(&areas); let _ = done.send(ok); }
-                Order::CloseCurtains(done) => { self.close_curtains(); let _ = done.send(true); }
+                Order::Curtains(areas, done) => {
+                    let ok = self.open_curtains(&areas);
+                    let _ = done.send(ok);
+                }
+                Order::CloseCurtains(done) => {
+                    self.close_curtains();
+                    let _ = done.send(true);
+                }
                 Order::Stop => {
                     // SAFETY: this thread's own window; its procedure ends the message loop.
                     let _ = unsafe { DestroyWindow(window) };
@@ -252,12 +337,19 @@ impl State {
     fn register_keys(&mut self, window: HWND, keys: HotKeys) {
         const MODIFIERS: HOT_KEY_MODIFIERS = HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0 | MOD_SHIFT.0 | MOD_NOREPEAT.0);
         let set = |id: i32, key: char, on: bool, registered: &mut bool| {
-            if on == *registered { return; }
+            if on == *registered {
+                return;
+            }
             // SAFETY: shortcuts of this thread's own window.
             unsafe {
-                if !on { let _ = UnregisterHotKey(Some(window), id); *registered = false; }
-                else if RegisterHotKey(Some(window), id, MODIFIERS, key as u32).is_ok() { *registered = true; }
-                else { log!("Sessão: atalho Ctrl+Alt+Shift+{key} já usado por outro programa"); }
+                if !on {
+                    let _ = UnregisterHotKey(Some(window), id);
+                    *registered = false;
+                } else if RegisterHotKey(Some(window), id, MODIFIERS, key as u32).is_ok() {
+                    *registered = true;
+                } else {
+                    log!("Sessão: atalho Ctrl+Alt+Shift+{key} já usado por outro programa");
+                }
             }
         };
         set(EMERGENCY, 'R', keys.emergency, &mut self.keys.emergency);
@@ -270,7 +362,20 @@ impl State {
             // SAFETY: the class is registered. A curtain needs no data of its own: Esc goes to the owner thread's window.
             let window = unsafe {
                 let module = GetModuleHandleW(None).unwrap_or_default();
-                CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, CURTAIN_CLASS, w!(""), WS_POPUP, area.x, area.y, area.width as i32, area.height as i32, None, None, Some(module.into()), None)
+                CreateWindowExW(
+                    WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
+                    CURTAIN_CLASS,
+                    w!(""),
+                    WS_POPUP,
+                    area.x,
+                    area.y,
+                    area.width as i32,
+                    area.height as i32,
+                    None,
+                    None,
+                    Some(module.into()),
+                    None,
+                )
             };
             match window {
                 Ok(window) => {
@@ -279,7 +384,11 @@ impl State {
                     let _ = unsafe { ShowWindow(window, SW_SHOWNOACTIVATE) };
                     self.curtains.push(window);
                 }
-                Err(e) => { log!("Cortina: {e}"); self.close_curtains(); return false; }
+                Err(e) => {
+                    log!("Cortina: {e}");
+                    self.close_curtains();
+                    return false;
+                }
             }
         }
         true
@@ -309,7 +418,9 @@ impl State {
             add(SHOW, &menu.show, true);
             let _ = SetMenuDefaultItem(popup, SHOW as u32, 0);
             add(SWITCH, &menu.toggle, menu.toggle_enabled);
-            if let Some(panel) = &menu.panel { add(PANEL, panel, true); }
+            if let Some(panel) = &menu.panel {
+                add(PANEL, panel, true);
+            }
             let _ = AppendMenuW(popup, MF_SEPARATOR, 0, PCWSTR::null());
             add(QUIT, &menu.quit, true);
             let _ = SetForegroundWindow(window);
@@ -332,7 +443,9 @@ impl State {
 fn copy(field: &mut [u16], text: &str) {
     field.fill(0);
     let last = field.len() - 1;
-    for (to, from) in field[..last].iter_mut().zip(text.encode_utf16()) { *to = from; }
+    for (to, from) in field[..last].iter_mut().zip(text.encode_utf16()) {
+        *to = from;
+    }
 }
 
 unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
@@ -340,7 +453,9 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
     // message loop, so no reference is kept across `show_menu` other than the shared one it takes.
     unsafe {
         let state = GetWindowLongPtrW(window, GWLP_USERDATA) as *mut State;
-        if state.is_null() { return DefWindowProcW(window, message, wparam, lparam); }
+        if state.is_null() {
+            return DefWindowProcW(window, message, wparam, lparam);
+        }
         match message {
             ORDERS => (*state).take_orders(window),
             TRAY_MESSAGE => match (lparam.0 & 0xFFFF) as u32 {
@@ -359,7 +474,9 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
             },
             WM_TIMER if wparam.0 == RECHECK => (*state).refresh_session(window),
             WM_WTSSESSION_CHANGE => {
-                if lparam.0 as u32 == session::session_id() { session::note_session_change(wparam.0 as u32); }
+                if lparam.0 as u32 == session::session_id() {
+                    session::note_session_change(wparam.0 as u32);
+                }
                 (*state).refresh_session(window);
             }
             WM_DISPLAYCHANGE => (*state).emit(ShellEvent::DisplaysChanged),
@@ -368,7 +485,10 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
             WM_POWERBROADCAST => {
                 match wparam.0 as u32 {
                     PBT_APMSUSPEND => (*state).emit(ShellEvent::Suspending),
-                    PBT_APMRESUMEAUTOMATIC => { (*state).refresh_session(window); (*state).emit(ShellEvent::Resumed); }
+                    PBT_APMRESUMEAUTOMATIC => {
+                        (*state).refresh_session(window);
+                        (*state).emit(ShellEvent::Resumed);
+                    }
                     _ => {}
                 }
                 return LRESULT(1);
@@ -378,7 +498,9 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
                 (*state).close_curtains();
                 (*state).register_keys(window, HotKeys::default());
                 let _ = WTSUnRegisterSessionNotification(window);
-                if let Some(tray) = &(*state).tray { let _ = Shell_NotifyIconW(NIM_DELETE, tray); }
+                if let Some(tray) = &(*state).tray {
+                    let _ = Shell_NotifyIconW(NIM_DELETE, tray);
+                }
                 PostQuitMessage(0);
             }
             // Explorer restarted: the tray is empty
@@ -395,13 +517,20 @@ unsafe extern "system" fn curtain_proc(window: HWND, message: u32, wparam: WPARA
         match message {
             WM_KEYDOWN if wparam.0 as u16 == VK_ESCAPE.0 => {
                 log!("Cortina: Esc");
-                if let Ok(owner) = FindWindowExW(None, None, WINDOW_CLASS, None) && GetWindowThreadProcessId(owner, None) == GetWindowThreadProcessId(window, None) {
+                if let Ok(owner) = FindWindowExW(None, None, WINDOW_CLASS, None)
+                    && GetWindowThreadProcessId(owner, None) == GetWindowThreadProcessId(window, None)
+                {
                     let state = GetWindowLongPtrW(owner, GWLP_USERDATA) as *mut State;
-                    if !state.is_null() { (*state).emit(ShellEvent::CurtainEscape); }
+                    if !state.is_null() {
+                        (*state).emit(ShellEvent::CurtainEscape);
+                    }
                 }
                 LRESULT(0)
             }
-            WM_SETCURSOR => { SetCursor(None); LRESULT(1) }
+            WM_SETCURSOR => {
+                SetCursor(None);
+                LRESULT(1)
+            }
             _ => DefWindowProcW(window, message, wparam, lparam),
         }
     }

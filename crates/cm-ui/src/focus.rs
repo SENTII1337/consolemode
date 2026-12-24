@@ -112,9 +112,10 @@ impl Nav {
         let layer = state.items.iter().map(|item| item.layer).max().unwrap_or(0);
         let page = state.page.clone();
         state.places.retain(|(_, of), _| *of <= layer);
-        let focused = state.items.iter().find(|item| {
-            item.layer == layer && state.handles.get(&item.name).is_some_and(|handle| handle.is_focused(window))
-        });
+        let focused = state
+            .items
+            .iter()
+            .find(|item| item.layer == layer && state.handles.get(&item.name).is_some_and(|handle| handle.is_focused(window)));
         if let Some(item) = focused.cloned() {
             if state.stand_in.as_ref() == Some(&item.name)
                 && let Some(first) = state.items.iter().find(|item| item.layer == layer && item.first).map(|item| item.name.clone())
@@ -140,17 +141,23 @@ impl Nav {
         let here = |item: &&Item| item.layer == layer;
         let remembered = state.places.get(&(page.clone(), layer));
         let stayed = state.last.as_ref().filter(|(at, of, _, _)| *at == page && *of == layer);
-        let place = state.items.iter().filter(here).find(|item| Some(&item.name) == remembered)
+        let place = state
+            .items
+            .iter()
+            .filter(here)
+            .find(|item| Some(&item.name) == remembered)
             // Its control went away while the page stayed: the nearest one that is left.
             .or_else(|| {
                 let (_, _, _, bounds) = stayed?;
-                state.items.iter().filter(here).filter(|item| !item.passive)
+                state
+                    .items
+                    .iter()
+                    .filter(here)
+                    .filter(|item| !item.passive)
                     .min_by(|a, b| distance(bounds, &a.bounds).total_cmp(&distance(bounds, &b.bounds)))
             })
             .or_else(|| state.items.iter().filter(here).find(|item| item.first));
-        let next = place
-            .or_else(|| state.items.iter().filter(here).find(|item| !item.passive))
-            .or_else(|| state.items.iter().find(here));
+        let next = place.or_else(|| state.items.iter().filter(here).find(|item| !item.passive)).or_else(|| state.items.iter().find(here));
         let stands_in = place.is_none();
         if let Some(name) = next.map(|item| item.name.clone()) {
             state.stand_in = stands_in.then(|| name.clone());
@@ -268,7 +275,8 @@ impl Nav {
                 return false;
             };
             let beside = state.beside(&from, direction);
-            let reachable = state.items.iter().filter(|item| item.layer == from.layer && item.name != from.name && !beside.contains(&item.zone));
+            let reachable =
+                state.items.iter().filter(|item| item.layer == from.layer && item.name != from.name && !beside.contains(&item.zone));
             let nearest = reachable
                 .filter_map(|item| Some((cost(&from, item, direction)?, item)))
                 .min_by(|(a, _), (b, _)| a.total_cmp(b))
@@ -277,9 +285,10 @@ impl Nav {
                 // Entering another group of controls: back to where the user left it.
                 let left_at = state.zones.get(item.zone).filter(|_| item.zone != from.zone);
                 let returned = left_at.and_then(|name| {
-                    state.items.iter().find(|other| {
-                        other.layer == from.layer && other.name == *name && cost(&from, other, direction).is_some()
-                    })
+                    state
+                        .items
+                        .iter()
+                        .find(|other| other.layer == from.layer && other.name == *name && cost(&from, other, direction).is_some())
                 });
                 returned.unwrap_or(item).name.clone()
             })
@@ -415,11 +424,7 @@ fn distance(a: &Bounds<Pixels>, b: &Bounds<Pixels>) -> f32 {
 /// weighs more than being further along it.
 fn cost(from: &Item, to: &Item, direction: Direction) -> Option<f32> {
     let span = |bounds: &Bounds<Pixels>, vertical: bool| {
-        if vertical {
-            (f32::from(bounds.top()), f32::from(bounds.bottom()))
-        } else {
-            (f32::from(bounds.left()), f32::from(bounds.right()))
-        }
+        if vertical { (f32::from(bounds.top()), f32::from(bounds.bottom())) } else { (f32::from(bounds.left()), f32::from(bounds.right())) }
     };
     let vertical = matches!(direction, Direction::Up | Direction::Down);
     let (mut a, mut b) = (span(&from.bounds, vertical), span(&to.bounds, vertical));

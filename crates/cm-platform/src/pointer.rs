@@ -7,7 +7,10 @@ use std::sync::Mutex;
 use cm_core::log;
 use windows::Win32::Foundation::POINT;
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromPoint};
-use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_MOUSE, MOUSE_EVENT_FLAGS, MOUSEEVENTF_HWHEEL, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MOVE, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_WHEEL, MOUSEINPUT, SendInput};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    INPUT, INPUT_0, INPUT_MOUSE, MOUSE_EVENT_FLAGS, MOUSEEVENTF_HWHEEL, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MOVE,
+    MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_WHEEL, MOUSEINPUT, SendInput,
+};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 pub fn position() -> Option<(i32, i32)> {
@@ -38,30 +41,68 @@ pub fn screen_height() -> Option<i32> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Button { Left, Right }
+pub enum Button {
+    Left,
+    Right,
+}
 
 fn send(flags: MOUSE_EVENT_FLAGS, dx: i32, dy: i32, data: i32) {
-    let input = INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi: MOUSEINPUT { dx, dy, mouseData: data as u32, dwFlags: flags, ..Default::default() } } };
+    let input = INPUT {
+        r#type: INPUT_MOUSE,
+        Anonymous: INPUT_0 { mi: MOUSEINPUT { dx, dy, mouseData: data as u32, dwFlags: flags, ..Default::default() } },
+    };
     // SAFETY: one complete event.
     unsafe { SendInput(&[input], size_of::<INPUT>() as i32) };
 }
 
 pub fn press(button: Button, down: bool) {
-    send(match (button, down) {
-        (Button::Left, true) => MOUSEEVENTF_LEFTDOWN, (Button::Left, false) => MOUSEEVENTF_LEFTUP,
-        (Button::Right, true) => MOUSEEVENTF_RIGHTDOWN, (Button::Right, false) => MOUSEEVENTF_RIGHTUP,
-    }, 0, 0, 0);
+    send(
+        match (button, down) {
+            (Button::Left, true) => MOUSEEVENTF_LEFTDOWN,
+            (Button::Left, false) => MOUSEEVENTF_LEFTUP,
+            (Button::Right, true) => MOUSEEVENTF_RIGHTDOWN,
+            (Button::Right, false) => MOUSEEVENTF_RIGHTUP,
+        },
+        0,
+        0,
+        0,
+    );
 }
 
-pub fn move_by(dx: i32, dy: i32) { if dx != 0 || dy != 0 { send(MOUSEEVENTF_MOVE, dx, dy, 0); } }
+pub fn move_by(dx: i32, dy: i32) {
+    if dx != 0 || dy != 0 {
+        send(MOUSEEVENTF_MOVE, dx, dy, 0);
+    }
+}
 
 /// `delta` in Windows' wheel units (120 = one notch).
-pub fn scroll(delta: i32, horizontal: bool) { if delta != 0 { send(if horizontal { MOUSEEVENTF_HWHEEL } else { MOUSEEVENTF_WHEEL }, 0, 0, delta); } }
+pub fn scroll(delta: i32, horizontal: bool) {
+    if delta != 0 {
+        send(if horizontal { MOUSEEVENTF_HWHEEL } else { MOUSEEVENTF_WHEEL }, 0, 0, delta);
+    }
+}
 
 // ── hiding ─────────────────────────────────────────────────────────────────────────────────────
 
 /// Every shape Windows shows by itself; the last two are the pin and the person.
-const CURSORS: [SYSTEM_CURSOR_ID; 16] = [OCR_NORMAL, OCR_IBEAM, OCR_WAIT, OCR_CROSS, OCR_UP, OCR_SIZENWSE, OCR_SIZENESW, OCR_SIZEWE, OCR_SIZENS, OCR_SIZEALL, OCR_NO, OCR_HAND, OCR_APPSTARTING, OCR_HELP, SYSTEM_CURSOR_ID(32671), SYSTEM_CURSOR_ID(32672)];
+const CURSORS: [SYSTEM_CURSOR_ID; 16] = [
+    OCR_NORMAL,
+    OCR_IBEAM,
+    OCR_WAIT,
+    OCR_CROSS,
+    OCR_UP,
+    OCR_SIZENWSE,
+    OCR_SIZENESW,
+    OCR_SIZEWE,
+    OCR_SIZENS,
+    OCR_SIZEALL,
+    OCR_NO,
+    OCR_HAND,
+    OCR_APPSTARTING,
+    OCR_HELP,
+    SYSTEM_CURSOR_ID(32671),
+    SYSTEM_CURSOR_ID(32672),
+];
 
 /// Hides the pointer everywhere by swapping Windows' cursors for an empty one. A marker file says so,
 /// and the next start brings them back if this one never got to.
@@ -83,14 +124,23 @@ impl PointerHider {
 
     pub fn set_hidden(&self, hide: bool) {
         let mut hidden = self.hidden.lock().unwrap_or_else(|e| e.into_inner());
-        if *hidden == hide { return; }
+        if *hidden == hide {
+            return;
+        }
         *hidden = hide;
-        if hide { self.hide_all(); } else { self.show_all(); }
+        if hide {
+            self.hide_all();
+        } else {
+            self.show_all();
+        }
     }
 
     fn hide_all(&self) {
         // without the marker a crash would leave the user without a pointer
-        if let Err(e) = std::fs::write(&self.marker, "") { log!("Cursor: marcador: {e}"); return; }
+        if let Err(e) = std::fs::write(&self.marker, "") {
+            log!("Cursor: marcador: {e}");
+            return;
+        }
         // SAFETY: both planes are as large as the size asked for (rows are 16-bit aligned). Windows takes
         // over every copy it gets; the original is destroyed here.
         unsafe {
@@ -98,18 +148,29 @@ impl PointerHider {
             let plane = ((w + 15) / 16 * 2 * h) as usize;
             let (keep, clear) = (vec![0xFFu8; plane], vec![0u8; plane]);
             let Ok(blank) = CreateCursor(None, 0, 0, w, h, keep.as_ptr().cast(), clear.as_ptr().cast()) else { return };
-            for id in CURSORS { if let Ok(copy) = CopyIcon(blank.into()) { let _ = SetSystemCursor(HCURSOR(copy.0), id); } }
+            for id in CURSORS {
+                if let Ok(copy) = CopyIcon(blank.into()) {
+                    let _ = SetSystemCursor(HCURSOR(copy.0), id);
+                }
+            }
             let _ = DestroyCursor(blank);
         }
     }
 
     fn show_all(&self) {
         // SAFETY: reloads the user's own cursor scheme.
-        if let Err(e) = unsafe { SystemParametersInfoW(SPI_SETCURSORS, 0, None, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)) } { log!("Cursor: {e}"); return; }
-        if let Err(e) = cm_core::storage::remove(&self.marker) { log!("Cursor: marcador: {e}"); }
+        if let Err(e) = unsafe { SystemParametersInfoW(SPI_SETCURSORS, 0, None, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)) } {
+            log!("Cursor: {e}");
+            return;
+        }
+        if let Err(e) = cm_core::storage::remove(&self.marker) {
+            log!("Cursor: marcador: {e}");
+        }
     }
 }
 
 impl Drop for PointerHider {
-    fn drop(&mut self) { self.set_hidden(false); }
+    fn drop(&mut self) {
+        self.set_hidden(false);
+    }
 }

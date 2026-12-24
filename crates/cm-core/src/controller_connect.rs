@@ -20,7 +20,19 @@ pub fn should_trigger(now: Duration, started_at: Duration, quiet_until: Duration
 /// A button of the pad as SDL names it: the same on Xbox and PlayStation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PadButton {
-    South, East, West, North, Back, Start, Guide, LeftShoulder, RightShoulder, DpadUp, DpadDown, DpadLeft, DpadRight,
+    South,
+    East,
+    West,
+    North,
+    Back,
+    Start,
+    Guide,
+    LeftShoulder,
+    RightShoulder,
+    DpadUp,
+    DpadDown,
+    DpadLeft,
+    DpadRight,
 }
 
 impl PadButton {

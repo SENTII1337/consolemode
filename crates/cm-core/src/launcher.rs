@@ -44,16 +44,24 @@ impl Store {
 
     pub fn key(self) -> &'static str {
         match self {
-            Store::Epic => "epic", Store::Gog => "gogGalaxy", Store::Ea => "eaApp",
-            Store::Ubisoft => "ubisoftConnect", Store::BattleNet => "battleNet", Store::Rockstar => "rockstar",
+            Store::Epic => "epic",
+            Store::Gog => "gogGalaxy",
+            Store::Ea => "eaApp",
+            Store::Ubisoft => "ubisoftConnect",
+            Store::BattleNet => "battleNet",
+            Store::Rockstar => "rockstar",
         }
     }
 
     /// Brand names, the same in every language.
     pub fn name(self) -> &'static str {
         match self {
-            Store::Epic => "Epic Games", Store::Gog => "GOG Galaxy", Store::Ea => "EA app",
-            Store::Ubisoft => "Ubisoft Connect", Store::BattleNet => "Battle.net", Store::Rockstar => "Rockstar Games",
+            Store::Epic => "Epic Games",
+            Store::Gog => "GOG Galaxy",
+            Store::Ea => "EA app",
+            Store::Ubisoft => "Ubisoft Connect",
+            Store::BattleNet => "Battle.net",
+            Store::Rockstar => "Rockstar Games",
         }
     }
 
@@ -73,9 +81,15 @@ impl Store {
 impl LauncherId {
     /// Everything that comes with Console Mode, in the order the pickers show it.
     pub const BUILT_IN: [LauncherId; 9] = [
-        LauncherId::BigPicture, LauncherId::Playnite, LauncherId::Xbox,
-        LauncherId::Store(Store::Epic), LauncherId::Store(Store::Gog), LauncherId::Store(Store::Ea),
-        LauncherId::Store(Store::Ubisoft), LauncherId::Store(Store::BattleNet), LauncherId::Store(Store::Rockstar),
+        LauncherId::BigPicture,
+        LauncherId::Playnite,
+        LauncherId::Xbox,
+        LauncherId::Store(Store::Epic),
+        LauncherId::Store(Store::Gog),
+        LauncherId::Store(Store::Ea),
+        LauncherId::Store(Store::Ubisoft),
+        LauncherId::Store(Store::BattleNet),
+        LauncherId::Store(Store::Rockstar),
     ];
 
     pub fn key(&self) -> String {
@@ -140,7 +154,9 @@ impl CustomApp {
     }
 }
 
-pub fn clean_path(path: &str) -> &str { path.trim().trim_matches('"').trim() }
+pub fn clean_path(path: &str) -> &str {
+    path.trim().trim_matches('"').trim()
+}
 
 /// `C:\Games\RetroArch.exe` to `RetroArch`: how processes are named and compared.
 pub fn file_stem(path_or_name: &str) -> String {
@@ -166,8 +182,12 @@ pub enum PathProblem {
 /// Checks a program's path. This touches the disk, so it belongs on a worker, never in a view.
 pub fn check_program(path: &str) -> Result<PathBuf, PathProblem> {
     let clean = clean_path(path);
-    if clean.is_empty() { return Err(PathProblem::Missing); }
-    if !clean.to_ascii_lowercase().ends_with(".exe") { return Err(PathProblem::NotExe); }
+    if clean.is_empty() {
+        return Err(PathProblem::Missing);
+    }
+    if !clean.to_ascii_lowercase().ends_with(".exe") {
+        return Err(PathProblem::NotExe);
+    }
     let path = PathBuf::from(clean);
     if path.is_file() { Ok(path) } else { Err(PathProblem::NotFound) }
 }
@@ -198,10 +218,17 @@ impl LaunchRecipe {
     /// `program` and `folder` already have environment variables expanded.
     pub fn new(program: &str, arguments: &str, folder: &str) -> Result<Self, PathProblem> {
         let program = check_program(program)?;
-        if !program.is_absolute() { return Err(PathProblem::NotFound); }
+        if !program.is_absolute() {
+            return Err(PathProblem::NotFound);
+        }
         let base = program.parent().map(Path::to_path_buf).unwrap_or_default();
-        let folder = match clean_path(folder) { "" => base, f => base.join(f) };
-        if !folder.is_dir() || arguments.contains('\0') || arguments.len() > MAX_ARGUMENTS { return Err(PathProblem::NotFound); }
+        let folder = match clean_path(folder) {
+            "" => base,
+            f => base.join(f),
+        };
+        if !folder.is_dir() || arguments.contains('\0') || arguments.len() > MAX_ARGUMENTS {
+            return Err(PathProblem::NotFound);
+        }
         Ok(Self { program, arguments: arguments.trim().to_string(), folder })
     }
 }
@@ -218,7 +245,9 @@ pub fn playnite_exited(running: bool, showing: bool, put_away: bool, missing_for
 }
 
 /// One missing sample is often just Steam recreating the window.
-pub fn big_picture_exited(appeared: bool, absent_samples: u32) -> bool { appeared && absent_samples >= 2 }
+pub fn big_picture_exited(appeared: bool, absent_samples: u32) -> bool {
+    appeared && absent_samples >= 2
+}
 
 /// How long a watched program may be gone before the session ends (restarts and hand-offs).
 pub const EXIT_GRACE: Duration = Duration::from_secs(8);
@@ -281,28 +310,54 @@ pub struct Presence {
 }
 
 impl Presence {
-    pub fn new(rule: ExitRule, started: Duration) -> Self { Self { rule, started, appeared: false, absent: 0, missing_since: None, overdue: false } }
+    pub fn new(rule: ExitRule, started: Duration) -> Self {
+        Self { rule, started, appeared: false, absent: 0, missing_since: None, overdue: false }
+    }
 
-    pub fn appeared(&self) -> bool { self.appeared }
+    pub fn appeared(&self) -> bool {
+        self.appeared
+    }
 
     /// Gone for a moment, which may still be a restart.
-    pub fn is_missing(&self) -> bool { self.missing_since.is_some() }
+    pub fn is_missing(&self) -> bool {
+        self.missing_since.is_some()
+    }
 
     pub fn note(&mut self, look: Look, now: Duration) -> Change {
-        let here = match self.rule { ExitRule::Window | ExitRule::Playnite => look.window.is_some(), ExitRule::Process | ExitRule::Unknown => look.running };
-        if here { (self.absent, self.missing_since) = (0, None); }
+        let here = match self.rule {
+            ExitRule::Window | ExitRule::Playnite => look.window.is_some(),
+            ExitRule::Process | ExitRule::Unknown => look.running,
+        };
+        if here {
+            (self.absent, self.missing_since) = (0, None);
+        }
         if !self.appeared {
-            if here { self.appeared = true; return Change::Appeared; }
+            if here {
+                self.appeared = true;
+                return Change::Appeared;
+            }
             let waited = now.saturating_sub(self.started);
             // Unknown programs may legitimately take their time; a launcher without a process is gone
             self.absent = if look.running { 0 } else { self.absent + 1 };
-            if matches!(self.rule, ExitRule::Window | ExitRule::Playnite) && lost_before_window(false, waited, self.absent) { return Change::Lost; }
-            if waited >= APPEAR_TIMEOUT && !self.overdue { self.overdue = true; return Change::Overdue; }
+            if matches!(self.rule, ExitRule::Window | ExitRule::Playnite) && lost_before_window(false, waited, self.absent) {
+                return Change::Lost;
+            }
+            if waited >= APPEAR_TIMEOUT && !self.overdue {
+                self.overdue = true;
+                return Change::Overdue;
+            }
             return Change::None;
         }
-        if here { return Change::None; }
+        if here {
+            return Change::None;
+        }
         self.absent += 1;
-        let missing = if look.put_away { self.missing_since = None; None } else { Some(now.saturating_sub(*self.missing_since.get_or_insert(now))) };
+        let missing = if look.put_away {
+            self.missing_since = None;
+            None
+        } else {
+            Some(now.saturating_sub(*self.missing_since.get_or_insert(now)))
+        };
         let ended = match self.rule {
             ExitRule::Window => big_picture_exited(true, self.absent),
             ExitRule::Playnite => playnite_exited(look.running, false, look.put_away, missing),
@@ -349,18 +404,27 @@ pub trait ProcessSource {
 /// Two candidates are ambiguous, and a parent that still lives has handed nothing over.
 pub fn hand_off_target(processes: &[(u32, u32, String)], launched: u32) -> Option<(u32, String)> {
     const HELPERS: [&str; 3] = ["conhost", "cmd", "werfault"];
-    if launched == 0 || processes.iter().any(|(pid, ..)| *pid == launched) { return None; }
+    if launched == 0 || processes.iter().any(|(pid, ..)| *pid == launched) {
+        return None;
+    }
     let mut seen = HashSet::from([launched]);
     let mut frontier = VecDeque::from([launched]);
     let mut target = None;
     while let Some(parent) = frontier.pop_front() {
         for (pid, ppid, name) in processes {
-            if *ppid != parent || *pid == parent || *pid == 0 || !seen.insert(*pid) { continue; }
+            if *ppid != parent || *pid == parent || *pid == 0 || !seen.insert(*pid) {
+                continue;
+            }
             let name = file_stem(name);
-            if HELPERS.contains(&name.to_lowercase().as_str()) { frontier.push_back(*pid); }
-            else if name.is_empty() { continue; }
-            else if target.is_some() { return None; }
-            else { target = Some((*pid, name)); }
+            if HELPERS.contains(&name.to_lowercase().as_str()) {
+                frontier.push_back(*pid);
+            } else if name.is_empty() {
+                continue;
+            } else if target.is_some() {
+                return None;
+            } else {
+                target = Some((*pid, name));
+            }
         }
     }
     target
@@ -388,7 +452,9 @@ impl<S: ProcessSource> ProgramWatch<S> {
         Self { source, started, launch_image, game_images, image: None, current: None, first_miss: None, scans: 0 }
     }
 
-    pub fn current(&self) -> Option<&S::Process> { self.current.as_ref().filter(|p| p.running()) }
+    pub fn current(&self) -> Option<&S::Process> {
+        self.current.as_ref().filter(|p| p.running())
+    }
 
     /// The program itself when it is certain enough to have its own profile: the user named it, or it is
     /// one of the installed game's own files. A launcher or its child alone says nothing about the game.
@@ -399,11 +465,17 @@ impl<S: ProcessSource> ProgramWatch<S> {
 
     /// Whether the program is running. `preferred`: the process id Windows gave at launch.
     pub fn observe(&mut self, name: &str, preferred: Option<u32>) -> bool {
-        if self.current().is_some() { return true; }
+        if self.current().is_some() {
+            return true;
+        }
         self.current = None;
-        if !self.game_images.is_empty() { return self.observe_images(); }
+        if !self.game_images.is_empty() {
+            return self.observe_images();
+        }
         let ids = self.source.ids(name);
-        if ids.is_empty() { return false; }
+        if ids.is_empty() {
+            return false;
+        }
         let id = preferred.filter(|p| ids.contains(p)).or_else(|| (ids.len() == 1).then(|| ids[0]));
         // Several or protected processes keep the session open by name, but never let a window be
         // moved or a profile be applied.
@@ -411,9 +483,12 @@ impl<S: ProcessSource> ProgramWatch<S> {
         let (id, process) = candidate;
         let wrong_image = self.image.as_ref().is_some_and(|i| !i.eq_ignore_ascii_case(&process.image()));
         // A single-instance program may forward to its older copy: accepted once, and only at the exact path.
-        let older = preferred.is_some() && process.created() < self.started
+        let older = preferred.is_some()
+            && process.created() < self.started
             && (self.image.is_some() || !self.launch_image.as_ref().is_some_and(|i| i.eq_ignore_ascii_case(&process.image())));
-        if !is_program(&process, id, name) || wrong_image || older { return false; }
+        if !is_program(&process, id, name) || wrong_image || older {
+            return false;
+        }
         self.adopt(process);
         true
     }
@@ -422,28 +497,44 @@ impl<S: ProcessSource> ProgramWatch<S> {
         let mut found: Vec<S::Process> = Vec::new();
         for image in &self.game_images {
             for id in self.source.ids(&file_stem(image)) {
-                if found.iter().any(|p| p.id() == id) { continue; }
+                if found.iter().any(|p| p.id() == id) {
+                    continue;
+                }
                 let Some(p) = self.source.open(id) else { continue };
                 let known = self.game_images.iter().any(|i| i.eq_ignore_ascii_case(&p.image()))
                     && self.image.as_ref().is_none_or(|i| i.eq_ignore_ascii_case(&p.image()));
-                if known && p.running() && p.created() > 0 { found.push(p); }
+                if known && p.running() && p.created() > 0 {
+                    found.push(p);
+                }
             }
         }
-        if found.len() != 1 { return !found.is_empty(); }
-        if let Some(process) = found.pop() { self.adopt(process); }
+        if found.len() != 1 {
+            return !found.is_empty();
+        }
+        if let Some(process) = found.pop() {
+            self.adopt(process);
+        }
         true
     }
 
     /// Looks for the program a launched stub started, a few times with growing pauses. Returns its name.
     pub fn follow(&mut self, launched: u32, name: &str, now: Duration) -> Option<String> {
-        if self.current.is_some() || self.scans == Self::SCAN_AFTER.len() { return None; }
+        if self.current.is_some() || self.scans == Self::SCAN_AFTER.len() {
+            return None;
+        }
         let first = *self.first_miss.get_or_insert(now);
-        if now.saturating_sub(first) < Duration::from_secs(Self::SCAN_AFTER[self.scans]) { return None; }
+        if now.saturating_sub(first) < Duration::from_secs(Self::SCAN_AFTER[self.scans]) {
+            return None;
+        }
         self.scans += 1;
         let (id, target) = hand_off_target(&self.source.tree(), launched)?;
-        if target.eq_ignore_ascii_case(name) { return None; }
+        if target.eq_ignore_ascii_case(name) {
+            return None;
+        }
         let process = self.source.open(id)?;
-        if !is_program(&process, id, &target) || process.created() < self.started { return None; }
+        if !is_program(&process, id, &target) || process.created() < self.started {
+            return None;
+        }
         self.adopt(process);
         Some(target)
     }
@@ -469,7 +560,9 @@ pub fn is_launcher_program(process: &str) -> bool {
 pub fn gog_primary_images(info: &str, root: &Path) -> Vec<PathBuf> {
     let Ok(data) = serde_json::from_str::<Value>(info) else { return Vec::new() };
     let tasks = data.get("playTasks").and_then(Value::as_array).cloned().unwrap_or_default();
-    tasks.iter().filter(|t| t.get("isPrimary") == Some(&Value::Bool(true)))
+    tasks
+        .iter()
+        .filter(|t| t.get("isPrimary") == Some(&Value::Bool(true)))
         .filter_map(|t| t.get("path")?.as_str().map(|p| p.replace('/', "\\")))
         .filter(|p| !p.split('\\').any(|part| part == "..") && !Path::new(p).is_absolute() && p.to_ascii_lowercase().ends_with(".exe"))
         .map(|p| root.join(p))
@@ -479,8 +572,8 @@ pub fn gog_primary_images(info: &str, root: &Path) -> Vec<PathBuf> {
 
 /// The game folder in a Galaxy command (`/path="D:\Games\X"`).
 pub fn gog_path_argument(arguments: &str) -> Option<String> {
-    static PATH: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(||
-        regex::Regex::new(r#"(?i)(?:^|\s)/path(?:=|\s+)(?:"([^"]+)"|(\S+))"#).unwrap());
+    static PATH: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r#"(?i)(?:^|\s)/path(?:=|\s+)(?:"([^"]+)"|(\S+))"#).unwrap());
     let found = PATH.captures(arguments)?;
     found.get(1).or_else(|| found.get(2)).map(|m| m.as_str().to_string())
 }

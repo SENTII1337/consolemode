@@ -4,12 +4,20 @@ use std::path::{Path, PathBuf};
 
 use cm_core::launcher::LaunchRecipe;
 use windows::Win32::Foundation::{ERROR_CANCELLED, HWND, SIZE};
-use windows::Win32::Graphics::Gdi::{BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, DeleteObject, GetDC, GetDIBits, GetObjectW, HBITMAP, ReleaseDC};
-use windows::Win32::Security::WinTrust::{WINTRUST_ACTION_GENERIC_VERIFY_V2, WINTRUST_DATA, WINTRUST_DATA_0, WINTRUST_FILE_INFO, WTD_CACHE_ONLY_URL_RETRIEVAL, WTD_CHOICE_FILE, WTD_REVOKE_NONE, WTD_UI_NONE, WinVerifyTrust};
+use windows::Win32::Graphics::Gdi::{
+    BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, DeleteObject, GetDC, GetDIBits, GetObjectW, HBITMAP, ReleaseDC,
+};
+use windows::Win32::Security::WinTrust::{
+    WINTRUST_ACTION_GENERIC_VERIFY_V2, WINTRUST_DATA, WINTRUST_DATA_0, WINTRUST_FILE_INFO, WTD_CACHE_ONLY_URL_RETRIEVAL, WTD_CHOICE_FILE,
+    WTD_REVOKE_NONE, WTD_UI_NONE, WinVerifyTrust,
+};
 use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree, IPersistFile, STGM_READ};
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
-use windows::Win32::UI::Shell::{FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_NOCHANGEDIR, FOS_NODEREFERENCELINKS, FOS_PATHMUSTEXIST, FileOpenDialog, IFileOpenDialog, IShellItemImageFactory, IShellLinkW, SHCreateItemFromParsingName, SIGDN_FILESYSPATH, SIIGBF_ICONONLY, SLGP_RAWPATH, ShellLink};
+use windows::Win32::UI::Shell::{
+    FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_NOCHANGEDIR, FOS_NODEREFERENCELINKS, FOS_PATHMUSTEXIST, FileOpenDialog, IFileOpenDialog,
+    IShellItemImageFactory, IShellLinkW, SHCreateItemFromParsingName, SIGDN_FILESYSPATH, SIIGBF_ICONONLY, SLGP_RAWPATH, ShellLink,
+};
 use windows::core::{Interface, PCWSTR};
 
 use crate::com;
@@ -30,31 +38,50 @@ pub fn details(path: &Path) -> Option<Details> {
     // the length given beside it.
     unsafe {
         let size = GetFileVersionInfoSizeW(PCWSTR(path.as_ptr()), None);
-        if size == 0 { return None; }
+        if size == 0 {
+            return None;
+        }
         let mut data = vec![0u8; size as usize];
         GetFileVersionInfoW(PCWSTR(path.as_ptr()), None, size, data.as_mut_ptr().cast()).ok()?;
         let query = |name: &str| {
             let (name, mut value, mut length) = (wide(name), std::ptr::null_mut(), 0);
-            (VerQueryValueW(data.as_ptr().cast(), PCWSTR(name.as_ptr()), &mut value, &mut length).as_bool() && !value.is_null() && length > 0).then_some((value.cast::<u16>(), length as usize))
+            (VerQueryValueW(data.as_ptr().cast(), PCWSTR(name.as_ptr()), &mut value, &mut length).as_bool()
+                && !value.is_null()
+                && length > 0)
+                .then_some((value.cast::<u16>(), length as usize))
         };
         let (languages, bytes) = query(r"\VarFileInfo\Translation")?;
         let languages = std::slice::from_raw_parts(languages, bytes / 2).to_vec();
-        let text = |field: &str| languages.chunks_exact(2).find_map(|l| {
-            let (value, length) = query(&format!(r"\StringFileInfo\{:04x}{:04x}\{field}", l[0], l[1]))?;
-            Some(from_wide(std::slice::from_raw_parts(value, length)).trim().to_string()).filter(|t| !t.is_empty())
-        }).unwrap_or_default();
-        Some(Details { product: text("ProductName"), description: text("FileDescription"), original_name: text("OriginalFilename"), version: text("FileVersion") })
+        let text = |field: &str| {
+            languages
+                .chunks_exact(2)
+                .find_map(|l| {
+                    let (value, length) = query(&format!(r"\StringFileInfo\{:04x}{:04x}\{field}", l[0], l[1]))?;
+                    Some(from_wide(std::slice::from_raw_parts(value, length)).trim().to_string()).filter(|t| !t.is_empty())
+                })
+                .unwrap_or_default()
+        };
+        Some(Details {
+            product: text("ProductName"),
+            description: text("FileDescription"),
+            original_name: text("OriginalFilename"),
+            version: text("FileVersion"),
+        })
     }
 }
 
 /// Whether the file carries a signature Windows accepts. Offline: nothing is looked up on the network.
 pub fn is_signed(path: &Path) -> bool {
     let path = wide(&path.to_string_lossy());
-    let mut file = WINTRUST_FILE_INFO { cbStruct: size_of::<WINTRUST_FILE_INFO>() as u32, pcwszFilePath: PCWSTR(path.as_ptr()), ..Default::default() };
+    let mut file =
+        WINTRUST_FILE_INFO { cbStruct: size_of::<WINTRUST_FILE_INFO>() as u32, pcwszFilePath: PCWSTR(path.as_ptr()), ..Default::default() };
     let mut data = WINTRUST_DATA {
         cbStruct: size_of::<WINTRUST_DATA>() as u32,
-        dwUIChoice: WTD_UI_NONE, fdwRevocationChecks: WTD_REVOKE_NONE, dwUnionChoice: WTD_CHOICE_FILE,
-        Anonymous: WINTRUST_DATA_0 { pFile: &mut file }, dwProvFlags: WTD_CACHE_ONLY_URL_RETRIEVAL,
+        dwUIChoice: WTD_UI_NONE,
+        fdwRevocationChecks: WTD_REVOKE_NONE,
+        dwUnionChoice: WTD_CHOICE_FILE,
+        Anonymous: WINTRUST_DATA_0 { pFile: &mut file },
+        dwProvFlags: WTD_CACHE_ONLY_URL_RETRIEVAL,
         ..Default::default()
     };
     let mut action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
@@ -64,7 +91,11 @@ pub fn is_signed(path: &Path) -> bool {
 
 /// Pixels in blue, green, red, alpha order, not multiplied by alpha.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Picture { pub width: u32, pub height: u32, pub pixels: Vec<u8> }
+pub struct Picture {
+    pub width: u32,
+    pub height: u32,
+    pub pixels: Vec<u8>,
+}
 
 /// The icon Windows shows for a program file or, as `shell:AppsFolder\<id>`, for a packaged app.
 pub fn icon(name: &str, size: i32) -> Option<Picture> {
@@ -78,25 +109,41 @@ pub fn icon(name: &str, size: i32) -> Option<Picture> {
             let _ = DeleteObject(bitmap.into());
             Ok(picture)
         }
-    }).ok().flatten()
+    })
+    .ok()
+    .flatten()
 }
 
 fn copy(bitmap: HBITMAP) -> Option<Picture> {
     let mut shape = BITMAP::default();
     // SAFETY: the pixel buffer holds height rows of width 32-bit pixels, as the header asks for.
     let pixels = unsafe {
-        if GetObjectW(bitmap.into(), size_of::<BITMAP>() as i32, Some((&raw mut shape).cast())) == 0 { return None; }
+        if GetObjectW(bitmap.into(), size_of::<BITMAP>() as i32, Some((&raw mut shape).cast())) == 0 {
+            return None;
+        }
         let (width, height) = (shape.bmWidth, shape.bmHeight.abs());
-        if !(1..=1024).contains(&width) || !(1..=1024).contains(&height) { return None; }
+        if !(1..=1024).contains(&width) || !(1..=1024).contains(&height) {
+            return None;
+        }
         let mut info = BITMAPINFO {
-            bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: width, biHeight: -height, biPlanes: 1, biBitCount: 32, biCompression: BI_RGB.0, ..Default::default() },
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: width,
+                biHeight: -height,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut pixels = vec![0u8; (width * height * 4) as usize];
         let screen = GetDC(None);
         let rows = GetDIBits(screen, bitmap, 0, height as u32, Some(pixels.as_mut_ptr().cast()), &mut info, DIB_RGB_COLORS);
         ReleaseDC(None, screen);
-        if rows != height { return None; }
+        if rows != height {
+            return None;
+        }
         pixels
     };
     Some(finish(shape.bmWidth as u32, shape.bmHeight.unsigned_abs(), pixels))
@@ -106,9 +153,16 @@ fn copy(bitmap: HBITMAP) -> Option<Picture> {
 fn finish(width: u32, height: u32, mut pixels: Vec<u8>) -> Picture {
     let opaque = pixels.chunks_exact(4).all(|p| p[3] == 0);
     for p in pixels.chunks_exact_mut(4) {
-        if opaque { p[3] = 255; continue; }
+        if opaque {
+            p[3] = 255;
+            continue;
+        }
         let alpha = u32::from(p[3]);
-        if alpha > 0 { for c in &mut p[..3] { *c = ((u32::from(*c) * 255 + alpha / 2) / alpha).min(255) as u8; } }
+        if alpha > 0 {
+            for c in &mut p[..3] {
+                *c = ((u32::from(*c) * 255 + alpha / 2) / alpha).min(255) as u8;
+            }
+        }
     }
     Picture { width, height, pixels }
 }
@@ -141,7 +195,9 @@ pub fn pick(owner: isize, title: &str, filter: (&str, &str)) -> Result<Option<Pa
 
 /// What a shortcut starts. The link is only read: resolving it could search disks or the network.
 pub fn read_shortcut(path: &Path) -> Option<LaunchRecipe> {
-    if std::fs::metadata(path).ok()?.len() > 1024 * 1024 { return None; }
+    if std::fs::metadata(path).ok()?.len() > 1024 * 1024 {
+        return None;
+    }
     let file = wide(&path.to_string_lossy());
     let (program, arguments, folder) = com::run(|| {
         let (mut program, mut arguments, mut folder) = ([0u16; 1024], [0u16; 4096], [0u16; 1024]);
@@ -154,6 +210,7 @@ pub fn read_shortcut(path: &Path) -> Option<LaunchRecipe> {
             link.GetWorkingDirectory(&mut folder)?;
         }
         Ok((from_wide(&program), from_wide(&arguments), from_wide(&folder)))
-    }).ok()?;
+    })
+    .ok()?;
     LaunchRecipe::new(&expand(&program), &arguments, &expand(&folder)).ok()
 }

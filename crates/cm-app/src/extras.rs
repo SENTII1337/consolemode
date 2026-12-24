@@ -556,19 +556,30 @@ impl Model {
             DisplayInfo {
                 name: screen.title(),
                 mode: screen.mode().map(|mode| mode.label('.')).unwrap_or_default(),
-                hdr: match display.hdr { Some(true) => "on", Some(false) => "off", None => "unsupported" }.into(),
+                hdr: match display.hdr {
+                    Some(true) => "on",
+                    Some(false) => "off",
+                    None => "unsupported",
+                }
+                .into(),
                 active: screen.active,
                 primary: screen.primary,
                 focus: screen.matches(&config.focus_monitor),
                 hidden: config.hide_monitors.iter().any(|id| screen.matches(id)),
             }
         });
-        let audio = self.sound.as_ref().map(|sound| sound.outputs.iter().map(|output| AudioInfo {
-            name: output.name.clone(),
-            active: output.active,
-            is_default: output.is_default,
-            configured: output.id == config.audio_device_id,
-        }).collect());
+        let audio = self.sound.as_ref().map(|sound| {
+            sound
+                .outputs
+                .iter()
+                .map(|output| AudioInfo {
+                    name: output.name.clone(),
+                    active: output.active,
+                    is_default: output.is_default,
+                    configured: output.id == config.audio_device_id,
+                })
+                .collect()
+        });
         let controllers = self.pads.iter().map(|pad| ControllerInfo {
             name: pad.name.clone(),
             kind: match pad.kind {
@@ -576,7 +587,8 @@ impl Model {
                 PadKind::PlayStation => "PlayStation",
                 PadKind::Nintendo => "Nintendo",
                 PadKind::Generic => "generic",
-            }.into(),
+            }
+            .into(),
             detail: self.batteries.iter().find(|battery| battery.id == pad.id.to_string()).map(controller_battery::describe),
         });
         let mut report = Report {
@@ -590,11 +602,17 @@ impl Model {
             displays: Some(displays.collect()),
             audio,
             controllers: Some(controllers.collect()),
-            apps: Some(self.launchers.iter().map(|launcher| AppInfo {
-                name: launcher.title.to_string(), path: Some(String::new()), version: None,
-            }).chain(self.limiter.iter().map(|limiter| AppInfo {
-                name: "RTSS".into(), path: Some(String::new()), version: Some(limiter.version.clone()),
-            })).collect()),
+            apps: Some(
+                self.launchers
+                    .iter()
+                    .map(|launcher| AppInfo { name: launcher.title.to_string(), path: Some(String::new()), version: None })
+                    .chain(self.limiter.iter().map(|limiter| AppInfo {
+                        name: "RTSS".into(),
+                        path: Some(String::new()),
+                        version: Some(limiter.version.clone()),
+                    }))
+                    .collect(),
+            ),
             launches: Some(config.launcher().key()),
             log: None,
         };
@@ -682,7 +700,12 @@ impl Model {
         let read = work("background", move || match key.as_str() {
             "gradient" => (None, Vec::new()),
             "covers" => {
-                let covers = pc.covers(18).iter().filter_map(|path| std::fs::read(path).ok()).filter_map(|bytes| load_picture(&bytes, 450)).collect();
+                let covers = pc
+                    .covers(18)
+                    .iter()
+                    .filter_map(|path| std::fs::read(path).ok())
+                    .filter_map(|bytes| load_picture(&bytes, 450))
+                    .collect();
                 (None, covers)
             }
             "steam" => (load_picture(include_bytes!("../assets/home/steam.jpg"), 2560), Vec::new()),

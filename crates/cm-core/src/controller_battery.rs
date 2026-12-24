@@ -25,7 +25,9 @@ pub struct BatteryReading {
 pub const SONY_VENDOR: u16 = 0x054C;
 
 /// The level Windows keeps for a Bluetooth device, 0..100; None when it is out of range.
-pub fn from_bluetooth(level: u8) -> Option<u8> { (level <= 100).then_some(level) }
+pub fn from_bluetooth(level: u8) -> Option<u8> {
+    (level <= 100).then_some(level)
+}
 
 /// SDL's readings with Windows' Bluetooth ones (1.7.1 `ControllerBattery.Combine`, issue #224): a
 /// Bluetooth reading replaces SDL's reading of the same pad (same vendor and product id), which some
@@ -33,9 +35,8 @@ pub fn from_bluetooth(level: u8) -> Option<u8> { (level <= 100).then_some(level)
 /// and stands alone for a pad SDL gives no level for. SDL still wins for PlayStation pads.
 pub fn combine(sdl: Vec<BatteryReading>, bluetooth: Vec<BatteryReading>) -> Vec<BatteryReading> {
     let same = |a: &BatteryReading, b: &BatteryReading| a.vendor != 0 && a.vendor == b.vendor && a.product == b.product;
-    let bluetooth: Vec<BatteryReading> = bluetooth.into_iter()
-        .filter(|b| !(b.vendor == SONY_VENDOR && sdl.iter().any(|s| same(s, b))))
-        .collect();
+    let bluetooth: Vec<BatteryReading> =
+        bluetooth.into_iter().filter(|b| !(b.vendor == SONY_VENDOR && sdl.iter().any(|s| same(s, b)))).collect();
     let mut out: Vec<BatteryReading> = sdl.into_iter().filter(|s| !bluetooth.iter().any(|b| same(b, s))).collect();
     out.extend(bluetooth);
     out
@@ -43,7 +44,13 @@ pub fn combine(sdl: Vec<BatteryReading>, bluetooth: Vec<BatteryReading>) -> Vec<
 
 /// SDL's `SDL_PowerState`, without the SDL types (so this stays testable anywhere).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Power { Unknown, OnBattery, NoBattery, Charging, Charged }
+pub enum Power {
+    Unknown,
+    OnBattery,
+    NoBattery,
+    Charging,
+    Charged,
+}
 
 /// A pad's `(percent, charging)` from SDL's power state and percentage (-1 when SDL doesn't know it).
 /// None for a wired pad, an unknown state, or a level SDL can't tell (nothing to show).
@@ -62,7 +69,9 @@ pub fn from_power(state: Power, percent: i32) -> Option<(u8, bool)> {
 /// SDL reports an Xbox pad on a cable as full and charged, though it has no battery to show (1.7 showed
 /// nothing for them); a PlayStation pad on a cable does charge, and its level is shown.
 pub fn reading_for(state: Power, percent: i32, wired: bool, playstation: bool) -> Option<(u8, bool)> {
-    if wired && !playstation { return None; }
+    if wired && !playstation {
+        return None;
+    }
     from_power(state, percent)
 }
 
@@ -72,10 +81,14 @@ pub fn lowest(readings: &[BatteryReading]) -> Option<&BatteryReading> {
 }
 
 /// "65%".
-pub fn format(r: &BatteryReading) -> String { format!("{}%", r.percent) }
+pub fn format(r: &BatteryReading) -> String {
+    format!("{}%", r.percent)
+}
 
 /// For the diagnostics report (English on purpose): "battery 80%", "battery 65%, charging".
-pub fn describe(r: &BatteryReading) -> String { format!("battery {}{}", format(r), if r.charging { ", charging" } else { "" }) }
+pub fn describe(r: &BatteryReading) -> String {
+    format!("battery {}{}", format(r), if r.charging { ", charging" } else { "" })
+}
 
 /// The battery icon step for a level: 0 (empty) to 7 (full), the seven icons of the font.
 pub fn icon_step(percent: u8) -> u8 {
@@ -104,7 +117,9 @@ impl LowBatteryAlarm {
     pub const CRITICAL: u8 = 5;
     const RESET_ABOVE: u8 = 25;
 
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     /// The threshold just crossed (15 or 5) when a warning is due.
     pub fn update(&mut self, percent: u8, charging: bool) -> Option<u8> {

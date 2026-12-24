@@ -22,8 +22,8 @@ use crate::borrowed::{HdrSession, LimitSession, PowerSession, QuietSession, VrrS
 use crate::config::Config;
 use crate::desk::{Desk, Launched};
 use crate::display::Rect;
-use crate::games::{Baseline, GameKey};
 use crate::game_screen::Cancelled;
+use crate::games::{Baseline, GameKey};
 use crate::journal::{Journal, JournalStore, Leftover};
 use crate::launcher::Presence;
 use crate::log;
@@ -64,14 +64,20 @@ struct Shared {
 }
 
 impl Shared {
-    fn lock(&self) -> MutexGuard<'_, Requests> { self.requests.lock().unwrap_or_else(|e| e.into_inner()) }
+    fn lock(&self) -> MutexGuard<'_, Requests> {
+        self.requests.lock().unwrap_or_else(|e| e.into_inner())
+    }
 
-    fn is_called_off(&self) -> bool { self.called_off.load(Ordering::Acquire) }
+    fn is_called_off(&self) -> bool {
+        self.called_off.load(Ordering::Acquire)
+    }
 
     fn finish(&self, change: impl FnOnce(&mut Requests)) {
         let mut requests = self.lock();
         change(&mut requests);
-        if !requests.back { self.called_off.store(false, Ordering::Release); }
+        if !requests.back {
+            self.called_off.store(false, Ordering::Release);
+        }
         drop(requests);
         self.changed.notify_all();
     }
@@ -85,38 +91,54 @@ pub struct Handle {
 }
 
 impl Handle {
-    pub fn view(&self) -> View { self.shared.lock().view.clone() }
+    pub fn view(&self) -> View {
+        self.shared.lock().view.clone()
+    }
 
     /// Asks for something new. False: a start, a test or the way back is under way, and this one is dropped.
     pub fn forward(&self, command: Command) -> bool {
         let mut requests = self.shared.lock();
-        if requests.forward || requests.back { return false; }
+        if requests.forward || requests.back {
+            return false;
+        }
         requests.forward = true;
         self.shared.called_off.store(false, Ordering::Release);
         drop(requests);
         let sent = self.commands.try_send(command).is_ok();
-        if !sent { self.shared.finish(|r| r.forward = false); }
+        if !sent {
+            self.shared.finish(|r| r.forward = false);
+        }
         sent
     }
 
     /// Back to the desktop. Asking twice is asking once, and a start still under way is called off.
-    pub fn back(&self) { self.restore(Command::Stop); }
+    pub fn back(&self) {
+        self.restore(Command::Stop);
+    }
 
-    pub fn recover(&self, automatic: bool) { self.restore(Command::Recover { automatic }); }
+    pub fn recover(&self, automatic: bool) {
+        self.restore(Command::Recover { automatic });
+    }
 
     fn restore(&self, command: Command) {
         let mut requests = self.shared.lock();
-        if requests.back { return; }
+        if requests.back {
+            return;
+        }
         requests.back = true;
         self.shared.called_off.store(true, Ordering::Release);
         drop(requests);
         self.shared.changed.notify_all();
-        if self.commands.try_send(command).is_err() { self.shared.finish(|r| r.back = false); }
+        if self.commands.try_send(command).is_err() {
+            self.shared.finish(|r| r.back = false);
+        }
     }
 
     /// Stops a start that is under way, which then goes back. Used when the PC is locked or goes to sleep.
     pub fn call_off(&self) {
-        if self.shared.lock().forward { self.shared.called_off.store(true, Ordering::Release); }
+        if self.shared.lock().forward {
+            self.shared.called_off.store(true, Ordering::Release);
+        }
         self.shared.changed.notify_all();
     }
 
@@ -128,16 +150,22 @@ impl Handle {
 
     /// A small change during a session, done in turn.
     pub fn send(&self, command: Command) {
-        if let Err(TrySendError::Full(c)) = self.commands.try_send(command) { log!("Sessão: fila cheia, pedido ignorado: {c:?}"); }
+        if let Err(TrySendError::Full(c)) = self.commands.try_send(command) {
+            log!("Sessão: fila cheia, pedido ignorado: {c:?}");
+        }
     }
 
     /// Windows repeats its notices many times; only one waits in line.
     pub fn nudge(&self, nudge: Nudge) {
         let mut requests = self.shared.lock();
         let first = requests.nudges.is_empty();
-        if !requests.nudges.contains(&nudge) { requests.nudges.push(nudge); }
+        if !requests.nudges.contains(&nudge) {
+            requests.nudges.push(nudge);
+        }
         drop(requests);
-        if first && self.commands.try_send(Command::Look).is_err() { self.shared.lock().nudges.clear(); }
+        if first && self.commands.try_send(Command::Look).is_err() {
+            self.shared.lock().nudges.clear();
+        }
     }
 
     /// Waits until nothing is under way any more, for callers that report the outcome.
@@ -157,17 +185,26 @@ pub fn idle() -> Handle {
     let shared = Arc::new(Shared::default());
     let requests = shared.clone();
     let _ = std::thread::Builder::new().name("no engine".into()).spawn(move || {
-        while inbox.recv().is_ok() { requests.finish(|r| (r.forward, r.back) = (false, false)); }
+        while inbox.recv().is_ok() {
+            requests.finish(|r| (r.forward, r.back) = (false, false));
+        }
     });
     Handle { commands, shared }
 }
 
 /// Starts the engine. `desk` is made on its thread, because some of what it holds belongs to one thread.
-pub fn start<D: Desk>(data: PathBuf, documents: Option<PathBuf>, desk: impl FnOnce() -> D + Send + 'static, publish: impl Fn(Event) + Send + 'static) -> std::io::Result<(Handle, std::thread::JoinHandle<()>)> {
+pub fn start<D: Desk>(
+    data: PathBuf,
+    documents: Option<PathBuf>,
+    desk: impl FnOnce() -> D + Send + 'static,
+    publish: impl Fn(Event) + Send + 'static,
+) -> std::io::Result<(Handle, std::thread::JoinHandle<()>)> {
     let (commands, inbox) = sync_channel(64);
     let shared = Arc::new(Shared::default());
     let handle = Handle { commands, shared: shared.clone() };
-    let thread = std::thread::Builder::new().name("engine".into()).spawn(move || Engine::new(data, documents, desk(), shared, Box::new(publish)).run(&inbox))?;
+    let thread = std::thread::Builder::new()
+        .name("engine".into())
+        .spawn(move || Engine::new(data, documents, desk(), shared, Box::new(publish)).run(&inbox))?;
     Ok((handle, thread))
 }
 
@@ -233,22 +270,54 @@ struct Open {
 impl Active {
     fn new(config: Config, journal: Journal, focus: String) -> Self {
         Self {
-            config, journal, focus, area: None, sound: None, open: None, tv: None, proof: None, parks: 0, parked: None, moved: false,
-            curtains: Vec::new(), browser: false, limited: false, game: GameKey::None, baseline: None,
+            config,
+            journal,
+            focus,
+            area: None,
+            sound: None,
+            open: None,
+            tv: None,
+            proof: None,
+            parks: 0,
+            parked: None,
+            moved: false,
+            curtains: Vec::new(),
+            browser: false,
+            limited: false,
+            game: GameKey::None,
+            baseline: None,
         }
     }
 
     /// The sound may be changed only while there is a way back for it.
-    fn may_change_sound(&self) -> bool { self.journal.backup_audio_defaults.as_ref().is_some_and(|r| r.console.is_some()) }
+    fn may_change_sound(&self) -> bool {
+        self.journal.backup_audio_defaults.as_ref().is_some_and(|r| r.console.is_some())
+    }
 }
 
 impl<D: Desk> Engine<D> {
     fn new(data: PathBuf, documents: Option<PathBuf>, desk: D, shared: Arc<Shared>, publish: Box<dyn Fn(Event)>) -> Self {
         let snapshots = ["backup_monitores.cfg", "backup_monitores_meta.json", "backup_audio.txt"].map(|f| data.join(f)).to_vec();
         Self {
-            record: JournalStore::new(data.join("session.json"), snapshots), hdr: HdrSession::new(&data), vrr: VrrSession::new(&data), power: PowerSession::new(&data),
-            quiet: QuietSession::new(&data), limit: LimitSession::new(&data), rdr2: Rdr2Sync::new(&documents.unwrap_or_else(|| data.clone()), &data),
-            desk, data, shared, publish, view: View::default(), active: None, clock: Default::default(), questions: 0, resume: None, settings: Config::default(), pictures: Vec::new(), retry_game: None,
+            record: JournalStore::new(data.join("session.json"), snapshots),
+            hdr: HdrSession::new(&data),
+            vrr: VrrSession::new(&data),
+            power: PowerSession::new(&data),
+            quiet: QuietSession::new(&data),
+            limit: LimitSession::new(&data),
+            rdr2: Rdr2Sync::new(&documents.unwrap_or_else(|| data.clone()), &data),
+            desk,
+            data,
+            shared,
+            publish,
+            view: View::default(),
+            active: None,
+            clock: Default::default(),
+            questions: 0,
+            resume: None,
+            settings: Config::default(),
+            pictures: Vec::new(),
+            retry_game: None,
         }
     }
 
@@ -266,29 +335,61 @@ impl<D: Desk> Engine<D> {
                 Err(RecvTimeoutError::Timeout) => self.watch(),
             }
         }
-        if self.active.is_some() && self.desk.may_control() { self.go_back(); }
+        if self.active.is_some() && self.desk.may_control() {
+            self.go_back();
+        }
     }
 
     fn handle(&mut self, command: Command) {
         match command {
-            Command::Start { config, ask } => { self.enter(*config, ask); self.shared.finish(|r| r.forward = false); }
-            Command::Launch(config) => { self.launch_from_menu(*config); self.shared.finish(|r| r.forward = false); }
-            Command::Try { screen, mode, hdr } => { self.try_on_request(&screen, mode, hdr); self.shared.finish(|r| r.forward = false); }
+            Command::Start { config, ask } => {
+                self.enter(*config, ask);
+                self.shared.finish(|r| r.forward = false);
+            }
+            Command::Launch(config) => {
+                self.launch_from_menu(*config);
+                self.shared.finish(|r| r.forward = false);
+            }
+            Command::Try { screen, mode, hdr } => {
+                self.try_on_request(&screen, mode, hdr);
+                self.shared.finish(|r| r.forward = false);
+            }
             // the way back may have run already since this was asked for, because the launcher closed too
             Command::Stop | Command::Recover { .. } if !self.shared.lock().back => {}
             Command::Stop => self.go_back(),
-            Command::Recover { automatic } => { self.recover(automatic); self.shared.finish(|r| r.back = false); }
+            Command::Recover { automatic } => {
+                self.recover(automatic);
+                self.shared.finish(|r| r.back = false);
+            }
             Command::KeepDesktop => self.keep_desktop(),
-            Command::TurnOnScreens => { if self.active.is_none() && self.desk.may_control() { let code = self.desk.displays().extend_all(); log!("Telas: todas ligadas a pedido (código {code})"); } }
+            Command::TurnOnScreens => {
+                if self.active.is_none() && self.desk.may_control() {
+                    let code = self.desk.displays().extend_all();
+                    log!("Telas: todas ligadas a pedido (código {code})");
+                }
+            }
             Command::Output(endpoint) => self.use_output(&endpoint),
-            Command::Limit(fps) => if self.active.is_some() && let Err(e) = self.set_limit(fps, false) { log!("RTSS: {e}"); self.tell(Event::Skipped(Part::FrameLimit)); },
-            Command::Counter(style, layout) => if let Some(active) = &mut self.active {
-                active.config.fps_overlay = style;
-                active.config.fps_overlay_layout = layout;
-                self.desk.show_counter(&active.config, &active.config.fps_overlay, &active.config.fps_overlay_layout);
-            },
+            Command::Limit(fps) => {
+                if self.active.is_some()
+                    && let Err(e) = self.set_limit(fps, false)
+                {
+                    log!("RTSS: {e}");
+                    self.tell(Event::Skipped(Part::FrameLimit));
+                }
+            }
+            Command::Counter(style, layout) => {
+                if let Some(active) = &mut self.active {
+                    active.config.fps_overlay = style;
+                    active.config.fps_overlay_layout = layout;
+                    self.desk.show_counter(&active.config, &active.config.fps_overlay, &active.config.fps_overlay_layout);
+                }
+            }
             Command::Settings(config) => self.take_settings(*config),
-            Command::BrowserOpened => if let Some(active) = &mut self.active { active.browser = true; },
+            Command::BrowserOpened => {
+                if let Some(active) = &mut self.active {
+                    active.browser = true;
+                }
+            }
             Command::Look => self.look_again(),
             Command::Quit => {}
         }
@@ -296,11 +397,15 @@ impl<D: Desk> Engine<D> {
 
     // ── what the interface sees ────────────────────────────────────────────────────────────────
 
-    fn tell(&self, event: Event) { (self.publish)(event); }
+    fn tell(&self, event: Event) {
+        (self.publish)(event);
+    }
 
     fn show(&self) {
         let mut requests = self.shared.lock();
-        if requests.told && requests.view == self.view { return; }
+        if requests.told && requests.view == self.view {
+            return;
+        }
         requests.told = true;
         requests.view = self.view.clone();
         drop(requests);
@@ -311,7 +416,9 @@ impl<D: Desk> Engine<D> {
     fn move_to(&mut self, next: Phase) {
         let now = self.view.phase;
         if now != next {
-            if !now.can_become(next) { log!("Sessão: passagem inesperada de {now:?} para {next:?}"); }
+            if !now.can_become(next) {
+                log!("Sessão: passagem inesperada de {now:?} para {next:?}");
+            }
             log!("evento=sessao anterior={now:?} fase={next:?}");
         }
         if matches!(next, Phase::Desktop | Phase::Recovery) {
@@ -333,16 +440,24 @@ impl<D: Desk> Engine<D> {
     fn pause(&self, time: Duration) -> Result<(), Cancelled> {
         let until = Instant::now() + time;
         loop {
-            if self.shared.is_called_off() || !self.desk.may_control() { return Err(Cancelled); }
+            if self.shared.is_called_off() || !self.desk.may_control() {
+                return Err(Cancelled);
+            }
             let left = until.saturating_duration_since(Instant::now());
-            if left.is_zero() { return Ok(()); }
+            if left.is_zero() {
+                return Ok(());
+            }
             drop(self.shared.changed.wait_timeout(self.shared.lock(), left.min(Duration::from_millis(200))));
         }
     }
 
-    fn go_on(&self) -> Result<(), Problem> { self.pause(Duration::ZERO).map_err(|_| self.stopped()) }
+    fn go_on(&self) -> Result<(), Problem> {
+        self.pause(Duration::ZERO).map_err(|_| self.stopped())
+    }
 
-    fn stopped(&self) -> Problem { if self.desk.may_control() { Problem::CalledOff } else { Problem::NotAtThePc } }
+    fn stopped(&self) -> Problem {
+        if self.desk.may_control() { Problem::CalledOff } else { Problem::NotAtThePc }
+    }
 
     /// Asks on the screen in question. No answer in time counts as no: whoever can't see it can't answer.
     fn ask(&mut self, area: Rect, asked: Asked) -> bool {
@@ -353,8 +468,12 @@ impl<D: Desk> Engine<D> {
         self.show();
         let until = Instant::now() + Duration::from_secs(seconds.into());
         let yes = loop {
-            if let Some((_, yes)) = self.shared.lock().answer.take_if(|(question, _)| *question == id) { break yes; }
-            if Instant::now() >= until || self.pause(Duration::from_millis(50)).is_err() { break false; }
+            if let Some((_, yes)) = self.shared.lock().answer.take_if(|(question, _)| *question == id) {
+                break yes;
+            }
+            if Instant::now() >= until || self.pause(Duration::from_millis(50)).is_err() {
+                break false;
+            }
         };
         self.view.question = None;
         self.show();
@@ -363,31 +482,48 @@ impl<D: Desk> Engine<D> {
 
     // ── what is left from before ───────────────────────────────────────────────────────────────
 
-    fn trial_file(&self) -> PathBuf { self.data.join("display-trial.json") }
+    fn trial_file(&self) -> PathBuf {
+        self.data.join("display-trial.json")
+    }
 
     /// The saved desktop that still has to be put back, if there is one.
     fn unfinished(&self) -> Option<Unfinished> {
         match self.record.read() {
             Leftover::Session(journal) => Some(Unfinished { started_at: journal.started_at, readable: true }),
-            Leftover::Unreadable(why) => { log!("Recuperação: {why}"); Some(Unfinished { started_at: String::new(), readable: false }) }
+            Leftover::Unreadable(why) => {
+                log!("Recuperação: {why}");
+                Some(Unfinished { started_at: String::new(), readable: false })
+            }
             Leftover::None => self.trial_file().exists().then(|| Unfinished { started_at: String::new(), readable: true }),
         }
     }
 
     fn pending(&self) -> Vec<Part> {
         [
-            (self.hdr.pending(), Part::Hdr), (self.vrr.pending(), Part::RefreshRate), (self.limit.pending(), Part::FrameLimit), (self.power.pending(), Part::PowerPlan),
-            (self.quiet.pending(), Part::Notifications), (self.rdr2.pending(), Part::GameSettings), (self.trial_file().exists(), Part::PictureTest),
-        ].into_iter().filter_map(|(pending, part)| pending.then_some(part)).collect()
+            (self.hdr.pending(), Part::Hdr),
+            (self.vrr.pending(), Part::RefreshRate),
+            (self.limit.pending(), Part::FrameLimit),
+            (self.power.pending(), Part::PowerPlan),
+            (self.quiet.pending(), Part::Notifications),
+            (self.rdr2.pending(), Part::GameSettings),
+            (self.trial_file().exists(), Part::PictureTest),
+        ]
+        .into_iter()
+        .filter_map(|(pending, part)| pending.then_some(part))
+        .collect()
     }
 
-    fn has_leftovers(&self) -> bool { self.view.phase == Phase::Recovery || !self.pending().is_empty() }
+    fn has_leftovers(&self) -> bool {
+        self.view.phase == Phase::Recovery || !self.pending().is_empty()
+    }
 }
 
 /// Sets the session's outputs, with the intent on record first.
 fn change_sound(journal: &mut Journal, path: &std::path::Path, audio: &dyn crate::audio::AudioPort, roles: &Roles) -> Result<(), String> {
     journal.apply_audio(audio, roles, &|j| j.write(path))?;
     // the change itself is done; only its receipt is missing
-    if let Err(e) = journal.write(path) { log!("Diário de áudio: falha ao registrar a saída ({e})"); }
+    if let Err(e) = journal.write(path) {
+        log!("Diário de áudio: falha ao registrar a saída ({e})");
+    }
     Ok(())
 }

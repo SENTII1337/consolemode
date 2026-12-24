@@ -26,7 +26,17 @@ fn enumerate(filter: u32) -> Vec<String> {
         let mut buffer = [0u16; 2048];
         let mut size = size_of_val(&buffer) as u32;
         // SAFETY: the size is passed in bytes with the buffer.
-        if !unsafe { DevicePowerEnumDevices(index, DEVICEPOWER_HARDWAREID | DEVICEPOWER_FILTER_DEVICES_PRESENT | filter, 0, Some(buffer.as_mut_ptr().cast()), &mut size) } { break; }
+        if !unsafe {
+            DevicePowerEnumDevices(
+                index,
+                DEVICEPOWER_HARDWAREID | DEVICEPOWER_FILTER_DEVICES_PRESENT | filter,
+                0,
+                Some(buffer.as_mut_ptr().cast()),
+                &mut size,
+            )
+        } {
+            break;
+        }
         ids.push(from_wide(&buffer));
     }
     ids
@@ -65,18 +75,29 @@ pub enum Outcome {
 /// Lets a device wake the PC. Blocks while Windows asks for permission; the change is read back.
 pub fn allow(id: &str) -> Outcome {
     let Ok(program) = std::env::current_exe() else { return Outcome::Failed };
-    if id.contains('"') { return Outcome::Failed; }
+    if id.contains('"') {
+        return Outcome::Failed;
+    }
     let (program, arguments) = (wide(&program.to_string_lossy()), wide(&format!("{ARGUMENT} \"{id}\"")));
     let mut info = SHELLEXECUTEINFOW {
-        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32, fMask: SEE_MASK_NOCLOSEPROCESS, lpVerb: w!("runas"),
-        lpFile: PCWSTR(program.as_ptr()), lpParameters: PCWSTR(arguments.as_ptr()), nShow: SW_HIDE.0, ..Default::default()
+        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_NOCLOSEPROCESS,
+        lpVerb: w!("runas"),
+        lpFile: PCWSTR(program.as_ptr()),
+        lpParameters: PCWSTR(arguments.as_ptr()),
+        nShow: SW_HIDE.0,
+        ..Default::default()
     };
     let mut code = 1;
     // SAFETY: a complete structure whose texts outlive the call; the process handle is owned.
     unsafe {
-        if let Err(e) = ShellExecuteExW(&mut info) { return if e.code() == ERROR_CANCELLED.to_hresult() { Outcome::Declined } else { Outcome::Failed }; }
+        if let Err(e) = ShellExecuteExW(&mut info) {
+            return if e.code() == ERROR_CANCELLED.to_hresult() { Outcome::Declined } else { Outcome::Failed };
+        }
         let process = Owned(info.hProcess);
-        if WaitForSingleObject(process.0, 30_000) != WAIT_OBJECT_0 || GetExitCodeProcess(process.0, &mut code).is_err() { return Outcome::Failed; }
+        if WaitForSingleObject(process.0, 30_000) != WAIT_OBJECT_0 || GetExitCodeProcess(process.0, &mut code).is_err() {
+            return Outcome::Failed;
+        }
     }
     log!("Acordar pelo controle: código {code}");
     match code as i32 {
@@ -88,7 +109,9 @@ pub fn allow(id: &str) -> Outcome {
 
 /// The elevated side. Only a device `read` lists can be changed, whatever the command line says.
 pub fn allow_here(id: &str) -> i32 {
-    if !read().iter().any(|d| d.id == id) { return GONE; }
+    if !read().iter().any(|d| d.id == id) {
+        return GONE;
+    }
     let id = wide(id);
     // SAFETY: a null-terminated id; this flag takes no data.
     unsafe {

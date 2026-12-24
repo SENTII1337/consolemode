@@ -14,7 +14,9 @@ pub const MAX_NOTCHES_PER_SECOND: f64 = 16.;
 /// Input and output in -1..1; the direction is kept.
 pub fn curve(x: f64, y: f64, dead_zone: f64) -> (f64, f64) {
     let magnitude = (x * x + y * y).sqrt();
-    if magnitude <= dead_zone { return (0., 0.); }
+    if magnitude <= dead_zone {
+        return (0., 0.);
+    }
     let scaled = ((magnitude - dead_zone) / (1. - dead_zone)).min(1.);
     let factor = scaled * scaled / magnitude;
     (x * factor, y * factor)
@@ -28,7 +30,9 @@ pub struct PointerMotion {
 }
 
 impl PointerMotion {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     /// `x`, `y`: stick, -1..1, up positive (the screen's Y grows downward). `seconds`: time since the
     /// previous sample. `screen_height`: height of the screen in pixels.
@@ -52,7 +56,10 @@ impl PointerMotion {
         (dx as i32, dy as i32)
     }
 
-    pub fn reset(&mut self) { self.rest_x = 0.; self.rest_y = 0.; }
+    pub fn reset(&mut self) {
+        self.rest_x = 0.;
+        self.rest_y = 0.;
+    }
 }
 
 /// One right-stick axis to whole wheel notches (positive = up / right). Whole notches only, since some
@@ -64,7 +71,9 @@ pub struct WheelMotion {
 }
 
 impl WheelMotion {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn step(&mut self, axis: f64, seconds: f64) -> i32 {
         let magnitude = axis.abs();
@@ -100,15 +109,21 @@ pub struct MouseButton {
 }
 
 impl MouseButton {
-    pub fn new() -> Self { Self { waiting_release: true, down: false } }
+    pub fn new() -> Self {
+        Self { waiting_release: true, down: false }
+    }
 
     /// One sample. `Some(true)`: press the button; `Some(false)`: release it.
     pub fn update(&mut self, held: bool) -> Option<bool> {
         if self.waiting_release {
-            if !held { self.waiting_release = false; }
+            if !held {
+                self.waiting_release = false;
+            }
             return None;
         }
-        if held == self.down { return None; }
+        if held == self.down {
+            return None;
+        }
         self.down = held;
         Some(held)
     }
@@ -124,5 +139,7 @@ impl MouseButton {
 }
 
 impl Default for MouseButton {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }

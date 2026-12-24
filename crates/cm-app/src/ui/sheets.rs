@@ -19,9 +19,8 @@ use cm_ui::{
     theme::radius,
 };
 use gpui::{
-    AnyElement, App, ClipboardItem, Context, Entity, InteractiveElement, IntoElement, KeyDownEvent, ParentElement,
-    ScrollHandle, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, prelude::FluentBuilder,
-    relative, rems,
+    AnyElement, App, ClipboardItem, Context, Entity, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, ScrollHandle,
+    SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, prelude::FluentBuilder, relative, rems,
 };
 
 use crate::{
@@ -51,8 +50,15 @@ pub enum SheetKind {
     /// A longer text to read or copy.
     Read(SharedString, SharedString),
     Entry(Entry),
-    Search { field: Entity<TextField>, keys: Keys, _watch: Subscription },
-    Shortcut { slot: Slot, problem: Option<SharedString> },
+    Search {
+        field: Entity<TextField>,
+        keys: Keys,
+        _watch: Subscription,
+    },
+    Shortcut {
+        slot: Slot,
+        problem: Option<SharedString>,
+    },
     Test,
 }
 
@@ -99,7 +105,11 @@ pub struct Text {
 }
 
 impl Text {
-    pub fn new(title: impl Into<SharedString>, value: impl Into<String>, save: impl Fn(&mut Model, String, &mut Context<Model>) + 'static) -> Self {
+    pub fn new(
+        title: impl Into<SharedString>,
+        value: impl Into<String>,
+        save: impl Fn(&mut Model, String, &mut Context<Model>) + 'static,
+    ) -> Self {
         Self {
             title: title.into(),
             about: "".into(),
@@ -281,9 +291,7 @@ impl Root {
                 let (title, about) = (choices.title.clone(), choices.about.clone());
                 panel(draw, sheet, 36., title, about, || draw.choices(choices))
             }
-            SheetKind::Page(title, make) => {
-                panel(draw, sheet, 52., title.clone(), "".into(), || draw.sections(make(draw.model), None))
-            }
+            SheetKind::Page(title, make) => panel(draw, sheet, 52., title.clone(), "".into(), || draw.sections(make(draw.model), None)),
             SheetKind::Read(title, text) => {
                 let copied = text.clone();
                 let copy = draw.change(move |model, cx| {
@@ -291,7 +299,12 @@ impl Root {
                     model.say(Tone::Good, t("Copied"), cx);
                 });
                 panel(draw, sheet, 52., title.clone(), "".into(), || {
-                    div().px_4().flex().flex_col().items_start().gap_4()
+                    div()
+                        .px_4()
+                        .flex()
+                        .flex_col()
+                        .items_start()
+                        .gap_4()
                         .child(draw.button(Button::new("copy text", t("Copy"), copy).icon(Icon::COPY)))
                         .child(draw.ui.text("long text", text.clone()).w_full().text_color(theme.text))
                         .into_any_element()
@@ -303,10 +316,15 @@ impl Root {
                     root.close(window, cx);
                     run(root, window, cx);
                 });
-                let content = question(draw, ask.title.clone(), ask.text.clone(), vec![
-                    draw.button(Button::new("cancel", t("Cancel"), closes(draw)).first()),
-                    draw.button(Button::new("yes", ask.yes.clone(), yes).look(ask.look)),
-                ]);
+                let content = question(
+                    draw,
+                    ask.title.clone(),
+                    ask.text.clone(),
+                    vec![
+                        draw.button(Button::new("cancel", t("Cancel"), closes(draw)).first()),
+                        draw.button(Button::new("yes", ask.yes.clone(), yes).look(ask.look)),
+                    ],
+                );
                 draw.ui.dialog(sheet.id, content)
             }
             SheetKind::Entry(entry) => self.entry(sheet, entry, draw),
@@ -323,22 +341,42 @@ impl Root {
         let (ui, theme) = (&draw.ui, &draw.ui.theme);
         let with_pad = ui.device.is_pad();
         let submit = draw.act(|root, window, cx| root.submit(window, cx));
-        let field = ui.field(Spot::new(FIELD, entry.title.clone()).about(entry.about.clone()).first(!with_pad), None, &entry.field, draw.cx);
-        let content = div().flex().flex_col().gap_4()
+        let field =
+            ui.field(Spot::new(FIELD, entry.title.clone()).about(entry.about.clone()).first(!with_pad), None, &entry.field, draw.cx);
+        let content = div()
+            .flex()
+            .flex_col()
+            .gap_4()
             .child(ui.title("entry title", 1, entry.title.clone()))
             .children((!entry.about.is_empty()).then(|| ui.text("entry about", entry.about.clone())))
             .child(field)
             .children(entry.problem.clone().map(|problem| {
-                div().flex().items_start().gap_2().body().text_color(theme.error)
-                    .child(Icon::ERROR.sized(1.375)).child(div().min_w_0().child(problem.clone()))
-                    .id("entry problem").role(gpui::Role::Alert).aria_label(problem)
+                div()
+                    .flex()
+                    .items_start()
+                    .gap_2()
+                    .body()
+                    .text_color(theme.error)
+                    .child(Icon::ERROR.sized(1.375))
+                    .child(div().min_w_0().child(problem.clone()))
+                    .id("entry problem")
+                    .role(gpui::Role::Alert)
+                    .aria_label(problem)
             }))
-            .map(|content| if with_pad {
-                content.child(keyboard::keyboard(draw, entry.keys, Some(submit.clone())))
-            } else {
-                content.child(div().mt_2().flex().justify_end().gap_3()
-                    .child(draw.button(Button::new("cancel", t("Cancel"), closes(draw))))
-                    .child(draw.button(Button::new("save", t("Save"), submit.clone()).look(Look::Primary))))
+            .map(|content| {
+                if with_pad {
+                    content.child(keyboard::keyboard(draw, entry.keys, Some(submit.clone())))
+                } else {
+                    content.child(
+                        div()
+                            .mt_2()
+                            .flex()
+                            .justify_end()
+                            .gap_3()
+                            .child(draw.button(Button::new("cancel", t("Cancel"), closes(draw))))
+                            .child(draw.button(Button::new("save", t("Save"), submit.clone()).look(Look::Primary))),
+                    )
+                }
             });
         ui.dialog(sheet.id, takes_typing(draw, FIELD, Some(submit), content))
     }
@@ -361,7 +399,9 @@ fn takes_typing(draw: &Draw<Root>, name: &'static str, submit: Option<Act>, cont
                 return;
             }
             // Ctrl + Alt is AltGr, which writes letters.
-            let Some(typed) = key.key_char.clone().filter(|typed| !typed.trim().is_empty() && !typed.chars().any(char::is_control)) else { return };
+            let Some(typed) = key.key_char.clone().filter(|typed| !typed.trim().is_empty() && !typed.chars().any(char::is_control)) else {
+                return;
+            };
             if in_field || held.platform || held.control != held.alt {
                 return;
             }
@@ -379,11 +419,26 @@ pub fn closes(draw: &Draw<Root>) -> Act {
 }
 
 /// A sheet from the right with its title, a way out for the mouse, and content that scrolls.
-fn panel(draw: &Draw<Root>, sheet: &Sheet, width: f32, title: SharedString, about: SharedString, content: impl FnOnce() -> AnyElement) -> AnyElement {
+fn panel(
+    draw: &Draw<Root>,
+    sheet: &Sheet,
+    width: f32,
+    title: SharedString,
+    about: SharedString,
+    content: impl FnOnce() -> AnyElement,
+) -> AnyElement {
     let ui = &draw.ui;
-    let body = div().size_full().pt_6().pl_6().pr_4().flex().flex_col()
+    let body = div()
+        .size_full()
+        .pt_6()
+        .pl_6()
+        .pr_4()
+        .flex()
+        .flex_col()
         .child(head(draw, sheet.id, title, about))
-        .child(ui.scroll("sheet", &sheet.scroll, ui.theme.elevated, || div().px_1().pt_1().pb(rems(3.5)).child(content()).into_any_element()))
+        .child(
+            ui.scroll("sheet", &sheet.scroll, ui.theme.elevated, || div().px_1().pt_1().pb(rems(3.5)).child(content()).into_any_element()),
+        )
         .into_any_element();
     ui.sheet(sheet.id, width, closes(draw), body)
 }
@@ -391,13 +446,31 @@ fn panel(draw: &Draw<Root>, sheet: &Sheet, width: f32, title: SharedString, abou
 fn head(draw: &Draw<Root>, id: usize, title: SharedString, about: SharedString) -> AnyElement {
     let ui = &draw.ui;
     let hover = ui.theme.text.opacity(0.08);
-    let close = div().flex_none().size(rems(2.5)).flex().items_center().justify_center().rounded(radius::control())
-        .text_color(ui.theme.muted).child(Icon::CLOSE.sized(1.375));
+    let close = div()
+        .flex_none()
+        .size(rems(2.5))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(radius::control())
+        .text_color(ui.theme.muted)
+        .child(Icon::CLOSE.sized(1.375));
     let close = ui.control(Spot::new(format!("close {id}"), t("Close")).act(closes(draw)).passive(), close, draw.cx);
     let close = ui.under_mouse(close, |style| style.bg(hover));
-    div().flex_none().pb_4().flex().items_start().gap_3()
+    div()
+        .flex_none()
+        .pb_4()
+        .flex()
+        .items_start()
+        .gap_3()
         .child(
-            div().flex_1().min_w_0().pl_4().flex().flex_col().gap_1()
+            div()
+                .flex_1()
+                .min_w_0()
+                .pl_4()
+                .flex()
+                .flex_col()
+                .gap_1()
                 .child(ui.title("sheet title", 1, title))
                 .children((!about.is_empty()).then(|| ui.text("sheet about", about))),
         )
@@ -408,7 +481,10 @@ fn head(draw: &Draw<Root>, id: usize, title: SharedString, about: SharedString) 
 /// The inside of a dialog: what is asked, what follows from it, and the answers.
 pub fn question<V: Host>(draw: &Draw<V>, title: SharedString, text: SharedString, answers: Vec<AnyElement>) -> AnyElement {
     let ui = &draw.ui;
-    div().flex().flex_col().gap_3()
+    div()
+        .flex()
+        .flex_col()
+        .gap_3()
         .child(ui.title("question", 1, title))
         .children((!text.is_empty()).then(|| ui.text("question about", text)))
         .child(div().mt_4().flex().flex_wrap().justify_end().gap_3().children(answers))
@@ -437,17 +513,27 @@ fn search(sheet: &Sheet, field: &Entity<TextField>, keys: Keys, draw: &Draw<Root
         }
         let rows = found.iter().enumerate().map(|(index, found)| {
             let row = Row::new(format!("found {index}"), found.title.clone(), Control::Action("".into()))
-                .text(found.place.clone()).icon(found.category.icon).act(open(found));
+                .text(found.place.clone())
+                .icon(found.category.icon)
+                .act(open(found));
             ui.row(row, draw.window, draw.cx)
         });
         div().flex().flex_col().children(rows).into_any_element()
     };
     let spot = Spot::new(SEARCH, t("SearchPlaceholder")).first(!with_pad);
-    let body = div().size_full().pt_6().pl_6().pr_4().flex().flex_col()
+    let body = div()
+        .size_full()
+        .pt_6()
+        .pl_6()
+        .pr_4()
+        .flex()
+        .flex_col()
         .child(head(draw, sheet.id, t("Search"), "".into()))
         .child(div().flex_none().px_1().pb_4().child(ui.field(spot, Some(Icon::SEARCH), field, draw.cx)))
         .children(with_pad.then(|| div().flex_none().pb_4().child(keyboard::keyboard(draw, keys, None))))
-        .child(ui.scroll("sheet", &sheet.scroll, ui.theme.elevated, || div().px_1().pt_1().pb(rems(3.5)).child(results()).into_any_element()));
+        .child(
+            ui.scroll("sheet", &sheet.scroll, ui.theme.elevated, || div().px_1().pt_1().pb(rems(3.5)).child(results()).into_any_element()),
+        );
     ui.sheet(sheet.id, 42., closes(draw), takes_typing(draw, SEARCH, best, body))
 }
 
@@ -458,23 +544,47 @@ fn recording(sheet: &Sheet, slot: Slot, problem: Option<&SharedString>, draw: &D
     let theme = &ui.theme;
     let held = model.capturing;
     let shown = if held == 0 { t("ShortcutHold") } else { model.shortcut_text(held) };
-    let help = if model.pads.is_empty() { t("NoControllerAbout") } else { tf("ShortcutHoldAbout", &[&model.shortcut_text(cm_core::shortcuts::B)]) };
-    let content = div().flex().flex_col().gap_4()
+    let help = if model.pads.is_empty() {
+        t("NoControllerAbout")
+    } else {
+        tf("ShortcutHoldAbout", &[&model.shortcut_text(cm_core::shortcuts::B)])
+    };
+    let content = div()
+        .flex()
+        .flex_col()
+        .gap_4()
         .child(ui.title("shortcut title", 1, texts::shortcut(slot)))
         .child(ui.text("shortcut help", help))
         .child(
-            div().w_full().h(rems(6.)).flex().items_center().justify_center().gap_3().rounded(radius::control())
+            div()
+                .w_full()
+                .h(rems(6.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .gap_3()
+                .rounded(radius::control())
                 .bg(theme.surface)
                 .when(theme.light || theme.contrast, |well| well.border_1().border_color(theme.line))
                 .text_color(if held == 0 { theme.muted } else { theme.text })
                 .child(Icon::PAD.sized(1.75))
                 .child(div().title().child(shown.clone()))
-                .id("held").role(gpui::Role::Status).aria_label(shown),
+                .id("held")
+                .role(gpui::Role::Status)
+                .aria_label(shown),
         )
         .children(problem.cloned().map(|problem| {
-            div().flex().items_start().gap_2().body().text_color(theme.error)
-                .child(Icon::ERROR.sized(1.375)).child(div().min_w_0().child(problem.clone()))
-                .id("shortcut problem").role(gpui::Role::Alert).aria_label(problem)
+            div()
+                .flex()
+                .items_start()
+                .gap_2()
+                .body()
+                .text_color(theme.error)
+                .child(Icon::ERROR.sized(1.375))
+                .child(div().min_w_0().child(problem.clone()))
+                .id("shortcut problem")
+                .role(gpui::Role::Alert)
+                .aria_label(problem)
         }))
         .child(div().mt_2().flex().justify_end().child(draw.button(Button::new("cancel", t("Cancel"), closes(draw)).first())))
         .into_any_element();
@@ -489,7 +599,11 @@ fn test(draw: &Draw<Root>) -> AnyElement {
     // What the pads said last, or a pad at rest until it says something.
     let pads = model.pads.iter().map(|known| {
         let pad = model.tested.iter().find(|pad| pad.id == known.id).cloned().unwrap_or_default();
-        let mut facts = vec![t(match known.wireless { Some(true) => "PadWireless", Some(false) => "PadWired", None => "PadLinkUnknown" })];
+        let mut facts = vec![t(match known.wireless {
+            Some(true) => "PadWireless",
+            Some(false) => "PadWired",
+            None => "PadLinkUnknown",
+        })];
         if let Some(battery) = model.batteries.iter().find(|battery| battery.id == known.id.to_string()) {
             facts.push(tf(if battery.charging { "BatteryCharging" } else { "BatteryAt" }, &[&battery.percent]));
         }
@@ -498,7 +612,12 @@ fn test(draw: &Draw<Root>) -> AnyElement {
     });
     // Centre buttons that arrive through a device of their own.
     let centre = model.tested.iter().any(|pad| pad.id > u32::MAX / 2 && pad.buttons != 0);
-    div().px_4().flex().flex_col().gap_8().children(pads)
+    div()
+        .px_4()
+        .flex()
+        .flex_col()
+        .gap_8()
+        .children(pads)
         .children(centre.then(|| ui.text("centre button", tf("PadCentre", &[&model.shortcut_text(cm_core::shortcuts::GUIDE)]))))
         .into_any_element()
 }
@@ -509,32 +628,85 @@ fn one_pad(draw: &Draw<Root>, name: SharedString, facts: SharedString, pad: &Pad
     let held = pads::describe(pad, draw.model.playstation());
     let stick = |(x, y): (f32, f32), label: SharedString| {
         let place = |value: f32| relative(0.5 + value.clamp(-1., 1.) * 0.38);
-        div().flex_none().flex().flex_col().items_center().gap_1()
+        div()
+            .flex_none()
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap_1()
             .child(
                 div().relative().size(rems(5.)).rounded_full().border_1().border_color(theme.muted.opacity(0.6)).child(
-                    div().absolute().left(place(x)).top(place(-y)).ml(rems(-0.5)).mt(rems(-0.5)).size(rems(1.)).rounded_full()
+                    div()
+                        .absolute()
+                        .left(place(x))
+                        .top(place(-y))
+                        .ml(rems(-0.5))
+                        .mt(rems(-0.5))
+                        .size(rems(1.))
+                        .rounded_full()
                         .bg(if x.hypot(y) > 0.25 { theme.accent } else { theme.muted }),
                 ),
             )
             .child(div().caption().text_color(theme.muted).child(label))
     };
     let trigger = |share: f32, label: SharedString| {
-        div().w_full().flex().items_center().gap_3()
+        div()
+            .w_full()
+            .flex()
+            .items_center()
+            .gap_3()
             .child(div().w(rems(6.)).flex_none().caption().text_color(theme.muted).child(label))
-            .child(div().flex_1().h(rems(0.375)).rounded_full().bg(theme.line).child(div().h_full().rounded_full().bg(theme.accent).w(relative(share.clamp(0., 1.)))))
+            .child(
+                div()
+                    .flex_1()
+                    .h(rems(0.375))
+                    .rounded_full()
+                    .bg(theme.line)
+                    .child(div().h_full().rounded_full().bg(theme.accent).w(relative(share.clamp(0., 1.)))),
+            )
     };
-    div().flex().flex_col().gap_4()
-        .child(div().flex().items_center().gap_3()
-            .child(Icon::PAD.sized(1.75).text_color(theme.muted))
-            .child(div().flex_1().min_w_0().child(ui.title(("pad", id as usize), 2, name)).child(div().caption().text_color(theme.muted).child(facts))))
-        .child(div().h(rems(3.25)).px_4().flex().items_center().rounded(radius::control()).bg(theme.surface)
-            .heading().text_color(if held.is_empty() { theme.muted } else { theme.text })
-            .child(if held.is_empty() { t("PadPressAnything") } else { held.into() }))
-        .child(div().flex().items_center().gap_8()
-            .child(stick(pad.left, t("PadLeftStick")))
-            .child(stick(pad.right, t("PadRightStick")))
-            .child(div().flex_1().min_w_0().flex().flex_col().gap_4()
-                .child(trigger(pad.triggers.0, t("PadLeftTrigger")))
-                .child(trigger(pad.triggers.1, t("PadRightTrigger")))))
+    div()
+        .flex()
+        .flex_col()
+        .gap_4()
+        .child(
+            div().flex().items_center().gap_3().child(Icon::PAD.sized(1.75).text_color(theme.muted)).child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(ui.title(("pad", id as usize), 2, name))
+                    .child(div().caption().text_color(theme.muted).child(facts)),
+            ),
+        )
+        .child(
+            div()
+                .h(rems(3.25))
+                .px_4()
+                .flex()
+                .items_center()
+                .rounded(radius::control())
+                .bg(theme.surface)
+                .heading()
+                .text_color(if held.is_empty() { theme.muted } else { theme.text })
+                .child(if held.is_empty() { t("PadPressAnything") } else { held.into() }),
+        )
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_8()
+                .child(stick(pad.left, t("PadLeftStick")))
+                .child(stick(pad.right, t("PadRightStick")))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .flex_col()
+                        .gap_4()
+                        .child(trigger(pad.triggers.0, t("PadLeftTrigger")))
+                        .child(trigger(pad.triggers.1, t("PadRightTrigger"))),
+                ),
+        )
         .into_any_element()
 }

@@ -28,14 +28,18 @@ pub enum Stop {
 /// The stops, with the invite first when the tour is offered rather than asked for.
 pub fn stops(invite: bool) -> Vec<Stop> {
     let mut list = Vec::new();
-    if invite { list.push(Stop::Invite); }
+    if invite {
+        list.push(Stop::Invite);
+    }
     list.extend([Stop::BackToGame, Stop::Windows, Stop::Display, Stop::Volume, Stop::Fps, Stop::TaskView, Stop::Apps, Stop::Exit]);
     list
 }
 
 /// "3 of 8": the position among the real stops (the invite doesn't count); None on the invite.
 pub fn progress(stops: &[Stop], index: usize) -> Option<(usize, usize)> {
-    if index >= stops.len() || stops[index] == Stop::Invite { return None; }
+    if index >= stops.len() || stops[index] == Stop::Invite {
+        return None;
+    }
     let offset = usize::from(stops.first() == Some(&Stop::Invite));
     Some((index - offset + 1, stops.len() - offset))
 }

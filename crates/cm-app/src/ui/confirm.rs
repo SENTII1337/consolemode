@@ -10,8 +10,8 @@ use cm_ui::{
     pad::Press,
 };
 use gpui::{
-    App, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, StatefulInteractiveElement, Styled,
-    Subscription, Window, div, relative, rems,
+    App, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, StatefulInteractiveElement, Styled, Subscription, Window,
+    div, relative, rems,
 };
 
 use crate::{
@@ -58,20 +58,54 @@ impl Confirm {
         };
         let yes = draw.act(|confirm, _, cx| confirm.answer(true, cx));
         let no = draw.act(|confirm, _, cx| confirm.answer(false, cx));
-        let hints: Vec<_> = [(Press::Confirm, t("HintSelect")), (Press::Back, t("ConfirmNo"))].into_iter().filter_map(|(press, label)| ui.hint(press, label)).collect();
-        div().bg(theme.background).flex().flex_col().items_center().justify_center()
+        let hints: Vec<_> = [(Press::Confirm, t("HintSelect")), (Press::Back, t("ConfirmNo"))]
+            .into_iter()
+            .filter_map(|(press, label)| ui.hint(press, label))
+            .collect();
+        div()
+            .bg(theme.background)
+            .flex()
+            .flex_col()
+            .items_center()
+            .justify_center()
             .child(
-                div().w(rems(46.)).max_w(relative(0.9)).flex().flex_col().gap_4()
+                div()
+                    .w(rems(46.))
+                    .max_w(relative(0.9))
+                    .flex()
+                    .flex_col()
+                    .gap_4()
                     .child(Icon::TV.sized(3.).text_color(theme.accent))
                     .child(ui.title("confirm", 1, title).hero())
                     .child(ui.text("confirm about", about).text_size(rems(1.125)).line_height(rems(1.625)))
-                    .child(div().mt_4().flex().gap_3()
-                        .child(draw.button(Button::new("yes", t("ConfirmYes"), yes).look(Look::Primary).large().icon(Icon::CHECK).first()))
-                        .child(draw.button(Button::new("no", t("ConfirmNo"), no).large().icon(Icon::UNDO))))
-                    .child(div().mt_4().w_full().h(rems(0.25)).rounded_full().bg(theme.line)
-                        .child(div().h_full().rounded_full().bg(theme.accent).w(relative(share))))
-                    .child(div().body().text_color(theme.muted).child(tf("ConfirmLeft", &[&left]))
-                        .id("left").role(gpui::Role::Timer).aria_label(tf("ConfirmLeft", &[&left]))),
+                    .child(
+                        div()
+                            .mt_4()
+                            .flex()
+                            .gap_3()
+                            .child(
+                                draw.button(Button::new("yes", t("ConfirmYes"), yes).look(Look::Primary).large().icon(Icon::CHECK).first()),
+                            )
+                            .child(draw.button(Button::new("no", t("ConfirmNo"), no).large().icon(Icon::UNDO))),
+                    )
+                    .child(
+                        div()
+                            .mt_4()
+                            .w_full()
+                            .h(rems(0.25))
+                            .rounded_full()
+                            .bg(theme.line)
+                            .child(div().h_full().rounded_full().bg(theme.accent).w(relative(share))),
+                    )
+                    .child(
+                        div()
+                            .body()
+                            .text_color(theme.muted)
+                            .child(tf("ConfirmLeft", &[&left]))
+                            .id("left")
+                            .role(gpui::Role::Timer)
+                            .aria_label(tf("ConfirmLeft", &[&left])),
+                    ),
             )
             .child(div().absolute().bottom_0().left_0().h(rems(3.)).px(rems(3.)).flex().items_center().gap_6().children(hints))
     }

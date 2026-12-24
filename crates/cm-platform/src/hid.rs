@@ -13,7 +13,9 @@ use cm_core::hid_usage::{self, Usage};
 use cm_core::log;
 use windows::Win32::Devices::HumanInterfaceDevice::*;
 use windows::Win32::Foundation::{DEVPROPKEY, GENERIC_READ};
-use windows::Win32::Storage::FileSystem::{CreateFileW, FILE_FLAGS_AND_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING, ReadFile};
+use windows::Win32::Storage::FileSystem::{
+    CreateFileW, FILE_FLAGS_AND_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING, ReadFile,
+};
 use windows::core::{GUID, PCWSTR};
 
 use crate::devices::{self, Device};
@@ -31,7 +33,19 @@ fn paths() -> Vec<String> {
 fn open(path: &str, access: u32) -> Option<Owned> {
     let path = wide(path);
     // SAFETY: a null-terminated path; the handle is owned from here on.
-    unsafe { CreateFileW(PCWSTR(path.as_ptr()), access, FILE_SHARE_READ | FILE_SHARE_WRITE, None, OPEN_EXISTING, FILE_FLAGS_AND_ATTRIBUTES(0), None) }.ok().map(Owned)
+    unsafe {
+        CreateFileW(
+            PCWSTR(path.as_ptr()),
+            access,
+            FILE_SHARE_READ | FILE_SHARE_WRITE,
+            None,
+            OPEN_EXISTING,
+            FILE_FLAGS_AND_ATTRIBUTES(0),
+            None,
+        )
+    }
+    .ok()
+    .map(Owned)
 }
 
 /// A collection's parsed report description.
@@ -54,7 +68,9 @@ impl Description {
             unsafe {
                 let mut caps: [HIDP_BUTTON_CAPS; 8] = std::mem::zeroed();
                 let mut length = caps.len() as u16;
-                HidP_GetSpecificButtonCaps(HidP_Input, Some(*page), Some(0), Some(*id), caps.as_mut_ptr(), &mut length, self.0) == HIDP_STATUS_SUCCESS && length > 0
+                HidP_GetSpecificButtonCaps(HidP_Input, Some(*page), Some(0), Some(*id), caps.as_mut_ptr(), &mut length, self.0)
+                    == HIDP_STATUS_SUCCESS
+                    && length > 0
             }
         })
     }
@@ -72,11 +88,19 @@ impl Description {
 impl Drop for Description {
     fn drop(&mut self) {
         // SAFETY: from HidD_GetPreparsedData.
-        unsafe { let _ = HidD_FreePreparsedData(self.0); }
+        unsafe {
+            let _ = HidD_FreePreparsedData(self.0);
+        }
     }
 }
 
-struct Info { vendor: u16, product: u16, usage: Usage, report: usize, home: Option<Usage> }
+struct Info {
+    vendor: u16,
+    product: u16,
+    usage: Usage,
+    report: usize,
+    home: Option<Usage>,
+}
 
 fn query(path: &str) -> Option<Info> {
     let device = open(path, 0)?;
@@ -85,61 +109,103 @@ fn query(path: &str) -> Option<Info> {
     let description = Description::of(&device)?;
     // SAFETY: complete structures for an open device.
     let known = unsafe { HidD_GetAttributes(device.0, &mut ids) && HidP_GetCaps(description.0, &mut caps) == HIDP_STATUS_SUCCESS };
-    known.then(|| Info { vendor: ids.VendorID, product: ids.ProductID, usage: (caps.UsagePage, caps.Usage), report: caps.InputReportByteLength as usize, home: description.home() })
+    known.then(|| Info {
+        vendor: ids.VendorID,
+        product: ids.ProductID,
+        usage: (caps.UsagePage, caps.Usage),
+        report: caps.InputReportByteLength as usize,
+        home: description.home(),
+    })
 }
 
 /// The battery of each controller paired over Bluetooth. Its level sits a few steps above the collection
 /// the input comes from; pads on a cable or a dongle have none. Takes a moment: not for the UI thread.
 pub fn bluetooth_batteries() -> Vec<BatteryReading> {
     let mut seen = HashSet::new();
-    paths().iter().filter_map(|path| {
-        let info = query(path).filter(|i| hid_usage::is_game_controller(i.usage.0, i.usage.1))?;
-        let (device, level) = std::iter::successors(Device::from_interface(path), |d| d.parent()).take(6).find_map(|d| Some((d, d.byte(&BLUETOOTH_BATTERY)?)))?;
-        if !seen.insert(device) { return None; }
-        Some(BatteryReading {
-            id: format!("bt:{}", device.instance_id()?), name: device.name().unwrap_or_else(|| "Bluetooth".into()), percent: controller_battery::from_bluetooth(level)?,
-            charging: false, vendor: info.vendor, product: info.product, bluetooth: true,
+    paths()
+        .iter()
+        .filter_map(|path| {
+            let info = query(path).filter(|i| hid_usage::is_game_controller(i.usage.0, i.usage.1))?;
+            let (device, level) = std::iter::successors(Device::from_interface(path), |d| d.parent())
+                .take(6)
+                .find_map(|d| Some((d, d.byte(&BLUETOOTH_BATTERY)?)))?;
+            if !seen.insert(device) {
+                return None;
+            }
+            Some(BatteryReading {
+                id: format!("bt:{}", device.instance_id()?),
+                name: device.name().unwrap_or_else(|| "Bluetooth".into()),
+                percent: controller_battery::from_bluetooth(level)?,
+                charging: false,
+                vendor: info.vendor,
+                product: info.product,
+                bluetooth: true,
+            })
         })
-    }).collect()
+        .collect()
 }
 
 // ── the centre button ──────────────────────────────────────────────────────────────────────────
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum State { Ignored, Refused, Read { held: bool } }
+enum State {
+    Ignored,
+    Refused,
+    Read { held: bool },
+}
 
-struct Collection { info: Info, state: State }
+struct Collection {
+    info: Info,
+    state: State,
+}
 
 /// The separate centre buttons of the connected controllers.
 #[derive(Clone, Default)]
 pub struct HomeButtons(Arc<Mutex<HashMap<String, Collection>>>);
 
 impl HomeButtons {
-    fn with<T>(&self, work: impl FnOnce(&mut HashMap<String, Collection>) -> T) -> T { work(&mut self.0.lock().unwrap_or_else(|e| e.into_inner())) }
+    fn with<T>(&self, work: impl FnOnce(&mut HashMap<String, Collection>) -> T) -> T {
+        work(&mut self.0.lock().unwrap_or_else(|e| e.into_inner()))
+    }
 
     /// Looks for controllers that came or went. Call it when Windows reports a change of devices.
     pub fn refresh(&self) {
         let paths = paths();
         // a reader ends on its own when its pad goes, and removes its entry
         self.with(|all| all.retain(|path, c| matches!(c.state, State::Read { .. }) || paths.contains(path)));
-        let new: Vec<_> = paths.into_iter().filter(|p| self.with(|all| !all.contains_key(p))).filter_map(|p| query(&p).map(|i| (p, i))).collect();
+        let new: Vec<_> =
+            paths.into_iter().filter(|p| self.with(|all| !all.contains_key(p))).filter_map(|p| query(&p).map(|i| (p, i))).collect();
         self.with(|all| all.extend(new.into_iter().map(|(path, info)| (path, Collection { info, state: State::Ignored }))));
         let wanted: Vec<(String, usize)> = self.with(|all| {
             // the button may sit in another collection of the same device
-            let pads: HashSet<_> = all.values().filter(|c| hid_usage::is_game_controller(c.info.usage.0, c.info.usage.1) && hid_usage::reads_home_from_hid(c.info.vendor))
-                .map(|c| (c.info.vendor, c.info.product)).collect();
-            all.iter().filter(|(_, c)| c.state == State::Ignored && c.info.home.is_some() && pads.contains(&(c.info.vendor, c.info.product))).map(|(p, c)| (p.clone(), c.info.report)).collect()
+            let pads: HashSet<_> = all
+                .values()
+                .filter(|c| hid_usage::is_game_controller(c.info.usage.0, c.info.usage.1) && hid_usage::reads_home_from_hid(c.info.vendor))
+                .map(|c| (c.info.vendor, c.info.product))
+                .collect();
+            all.iter()
+                .filter(|(_, c)| c.state == State::Ignored && c.info.home.is_some() && pads.contains(&(c.info.vendor, c.info.product)))
+                .map(|(p, c)| (p.clone(), c.info.report))
+                .collect()
         });
         for (path, length) in wanted {
             let reader = open(&path, GENERIC_READ.0).filter(|_| length > 0).and_then(|d| Description::of(&d).map(|t| (d, t)));
             let state = if reader.is_some() { State::Read { held: false } } else { State::Refused };
-            self.with(|all| if let Some(c) = all.get_mut(&path) {
-                c.state = state;
-                log!("Controle: botão central pelo HID ({:04X}:{:04X}): {}", c.info.vendor, c.info.product, if state == State::Refused { "o Windows não deixa ler" } else { "lendo" });
+            self.with(|all| {
+                if let Some(c) = all.get_mut(&path) {
+                    c.state = state;
+                    log!(
+                        "Controle: botão central pelo HID ({:04X}:{:04X}): {}",
+                        c.info.vendor,
+                        c.info.product,
+                        if state == State::Refused { "o Windows não deixa ler" } else { "lendo" }
+                    );
+                }
             });
             if let Some((device, description)) = reader {
                 let all = self.clone();
-                let _ = std::thread::Builder::new().name("home-button".into()).spawn(move || all.read(&path, &device, &description, length));
+                let _ =
+                    std::thread::Builder::new().name("home-button".into()).spawn(move || all.read(&path, &device, &description, length));
             }
         }
     }
@@ -150,22 +216,41 @@ impl HomeButtons {
         while unsafe { ReadFile(device.0, Some(&mut report), Some(&mut count), None) }.is_ok() && count > 0 {
             if let Some(pressed) = description.pressed(&mut report[..count as usize]) {
                 let held = hid_usage::holds_home(&pressed);
-                self.with(|all| if let Some(c) = all.get_mut(path) { c.state = State::Read { held }; });
+                self.with(|all| {
+                    if let Some(c) = all.get_mut(path) {
+                        c.state = State::Read { held };
+                    }
+                });
             }
         }
         self.with(|all| all.remove(path));
     }
 
     /// For each separate centre button, whether it is down.
-    pub fn held(&self) -> Vec<bool> { self.with(|all| all.values().filter_map(|c| if let State::Read { held } = c.state { Some(held) } else { None }).collect()) }
+    pub fn held(&self) -> Vec<bool> {
+        self.with(|all| all.values().filter_map(|c| if let State::Read { held } = c.state { Some(held) } else { None }).collect())
+    }
 
     /// One line per collection of the pads concerned, for the report.
     pub fn describe(&self) -> Vec<String> {
         self.with(|all| {
-            let mut lines: Vec<String> = all.values().filter(|c| c.state != State::Ignored).map(|c| {
-                let state = match c.state { State::Refused => "not readable", State::Read { held: true } => "read, held", _ => "read" };
-                format!("HID {:04X}:{:04X} {}: {state}", c.info.vendor, c.info.product, c.info.home.map(hid_usage::describe).unwrap_or_default())
-            }).collect();
+            let mut lines: Vec<String> = all
+                .values()
+                .filter(|c| c.state != State::Ignored)
+                .map(|c| {
+                    let state = match c.state {
+                        State::Refused => "not readable",
+                        State::Read { held: true } => "read, held",
+                        _ => "read",
+                    };
+                    format!(
+                        "HID {:04X}:{:04X} {}: {state}",
+                        c.info.vendor,
+                        c.info.product,
+                        c.info.home.map(hid_usage::describe).unwrap_or_default()
+                    )
+                })
+                .collect();
             lines.sort();
             lines
         })

@@ -5,11 +5,10 @@
 use std::ops::Range;
 
 use gpui::{
-    App, AppContext, Bounds, ClipboardItem, Context, ElementId, ElementInputHandler, Entity, EntityInputHandler,
-    FocusHandle, GlobalElementId, Hsla, InspectorElementId, InteractiveElement, KeyDownEvent, LayoutId,
-    MouseButton, MouseDownEvent, MouseMoveEvent, PaintQuad, ParentElement, Pixels, Point, Role, ShapedLine,
-    SharedString, Stateful, StatefulInteractiveElement, Style, Styled, TextAlign, TextRun, UTF16Selection,
-    UnderlineStyle, Window, div, fill, point, px, relative, rems, size,
+    App, AppContext, Bounds, ClipboardItem, Context, ElementId, ElementInputHandler, Entity, EntityInputHandler, FocusHandle,
+    GlobalElementId, Hsla, InspectorElementId, InteractiveElement, KeyDownEvent, LayoutId, MouseButton, MouseDownEvent, MouseMoveEvent,
+    PaintQuad, ParentElement, Pixels, Point, Role, ShapedLine, SharedString, Stateful, StatefulInteractiveElement, Style, Styled,
+    TextAlign, TextRun, UTF16Selection, UnderlineStyle, Window, div, fill, point, px, relative, rems, size,
 };
 
 use crate::{
@@ -36,7 +35,14 @@ pub struct TextField {
 
 impl TextField {
     /// `name`: the control's name in this window (see [`Ui::field`]).
-    pub fn new(ui: &crate::Nav, name: &'static str, text: &str, placeholder: impl Into<SharedString>, longest: usize, cx: &mut App) -> Entity<Self> {
+    pub fn new(
+        ui: &crate::Nav,
+        name: &'static str,
+        text: &str,
+        placeholder: impl Into<SharedString>,
+        longest: usize,
+        cx: &mut App,
+    ) -> Entity<Self> {
         let focus = ui.handle(&name.into(), cx);
         let text = SharedString::from(text.to_owned());
         let end = text.len();
@@ -179,7 +185,13 @@ impl TextField {
 }
 
 impl EntityInputHandler for TextField {
-    fn text_for_range(&mut self, range: Range<usize>, actual: &mut Option<Range<usize>>, _: &mut Window, _: &mut Context<Self>) -> Option<String> {
+    fn text_for_range(
+        &mut self,
+        range: Range<usize>,
+        actual: &mut Option<Range<usize>>,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> Option<String> {
         let range = self.range_from_utf16(&range);
         actual.replace(self.range_to_utf16(&range));
         Some(self.text[range].to_owned())
@@ -211,10 +223,8 @@ impl EntityInputHandler for TextField {
     }
 
     fn replace_text_in_range(&mut self, range: Option<Range<usize>>, new: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let range = range
-            .map(|range| self.range_from_utf16(&range))
-            .or_else(|| self.marked.take())
-            .unwrap_or_else(|| self.selection.clone());
+        let range =
+            range.map(|range| self.range_from_utf16(&range)).or_else(|| self.marked.take()).unwrap_or_else(|| self.selection.clone());
         // One line, and never longer than its setting can be.
         let room = self.longest.saturating_sub(self.text.chars().count() - self.text[range.clone()].chars().count());
         let new: String = new.chars().filter(|c| !c.is_control()).take(room).collect();
@@ -235,10 +245,8 @@ impl EntityInputHandler for TextField {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let range = range
-            .map(|range| self.range_from_utf16(&range))
-            .or_else(|| self.marked.clone())
-            .unwrap_or_else(|| self.selection.clone());
+        let range =
+            range.map(|range| self.range_from_utf16(&range)).or_else(|| self.marked.clone()).unwrap_or_else(|| self.selection.clone());
         self.text = format!("{}{new}{}", &self.text[..range.start], &self.text[range.end..]).into();
         let end = range.start + new.len();
         self.marked = (!new.is_empty()).then_some(range.start..end);
@@ -252,7 +260,13 @@ impl EntityInputHandler for TextField {
         cx.notify();
     }
 
-    fn bounds_for_range(&mut self, range: Range<usize>, bounds: Bounds<Pixels>, _: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {
+    fn bounds_for_range(
+        &mut self,
+        range: Range<usize>,
+        bounds: Bounds<Pixels>,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> Option<Bounds<Pixels>> {
         let line = self.line.as_ref().filter(|line| line.text == self.text)?;
         let range = self.range_from_utf16(&range);
         let x = |at| bounds.left() + line.x_for_index(at) - self.shift;
@@ -291,7 +305,13 @@ impl gpui::Element for Line {
         None
     }
 
-    fn request_layout(&mut self, _: Option<&GlobalElementId>, _: Option<&InspectorElementId>, window: &mut Window, cx: &mut App) -> (LayoutId, ()) {
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, ()) {
         let mut style = Style::default();
         style.size.width = relative(1.).into();
         style.size.height = window.line_height().into();

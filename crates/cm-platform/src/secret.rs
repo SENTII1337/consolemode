@@ -8,9 +8,13 @@ use windows::core::w;
 
 const PREFIX: &str = "dpapi:";
 
-pub fn is_protected(stored: &str) -> bool { stored.trim_start().starts_with(PREFIX) }
+pub fn is_protected(stored: &str) -> bool {
+    stored.trim_start().starts_with(PREFIX)
+}
 
-fn blob(bytes: &[u8]) -> CRYPT_INTEGER_BLOB { CRYPT_INTEGER_BLOB { cbData: bytes.len() as u32, pbData: bytes.as_ptr().cast_mut() } }
+fn blob(bytes: &[u8]) -> CRYPT_INTEGER_BLOB {
+    CRYPT_INTEGER_BLOB { cbData: bytes.len() as u32, pbData: bytes.as_ptr().cast_mut() }
+}
 
 /// Copies what Windows allocated, wipes it and gives it back.
 fn take(out: CRYPT_INTEGER_BLOB) -> Vec<u8> {
@@ -27,7 +31,8 @@ fn take(out: CRYPT_INTEGER_BLOB) -> Vec<u8> {
 pub fn protect(secret: &[u8]) -> Result<String, String> {
     let mut out = CRYPT_INTEGER_BLOB::default();
     // SAFETY: Windows only reads the input, which outlives the call.
-    unsafe { CryptProtectData(&blob(secret), w!("Console Mode"), None, None, None, CRYPTPROTECT_UI_FORBIDDEN, &mut out) }.map_err(|e| format!("DPAPI: {}", e.message()))?;
+    unsafe { CryptProtectData(&blob(secret), w!("Console Mode"), None, None, None, CRYPTPROTECT_UI_FORBIDDEN, &mut out) }
+        .map_err(|e| format!("DPAPI: {}", e.message()))?;
     Ok(format!("{PREFIX}{}", base64_encode(&take(out))))
 }
 

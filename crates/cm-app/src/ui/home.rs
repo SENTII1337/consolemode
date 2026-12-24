@@ -17,9 +17,9 @@ use cm_ui::{
     theme::radius,
 };
 use gpui::{
-    AnimationExt, AnyElement, Context, ImageSource, InteractiveElement, IntoElement, ObjectFit, ParentElement, Role,
-    SharedString, StatefulInteractiveElement, Styled, StyledImage, Window, div, img, linear_color_stop, linear_gradient,
-    prelude::FluentBuilder, relative, rems,
+    AnimationExt, AnyElement, Context, ImageSource, InteractiveElement, IntoElement, ObjectFit, ParentElement, Role, SharedString,
+    StatefulInteractiveElement, Styled, StyledImage, Window, div, img, linear_color_stop, linear_gradient, prelude::FluentBuilder,
+    relative, rems,
 };
 
 use crate::{
@@ -52,7 +52,13 @@ impl Root {
     pub(super) fn home(&self, draw: &Draw<Self>) -> AnyElement {
         let clear = draw.ui.theme.background.opacity(0.);
         let content = || {
-            div().min_h_full().px(rems(margin(draw.window))).pt(rems(0.5)).pb(rems(0.375)).flex().flex_col()
+            div()
+                .min_h_full()
+                .px(rems(margin(draw.window)))
+                .pt(rems(0.5))
+                .pb(rems(0.375))
+                .flex()
+                .flex_col()
                 .child(div().flex_1().min_h(rems(0.5)))
                 .child(self.hero(draw))
                 .children(draw.ui.zone("tiles", || self.tiles(draw)))
@@ -60,7 +66,12 @@ impl Root {
                 .into_any_element()
         };
         // Room for the scroll bar, which lies just outside what scrolls.
-        div().flex_1().min_h_0().pr(rems(0.625)).flex().flex_col()
+        div()
+            .flex_1()
+            .min_h_0()
+            .pr(rems(0.625))
+            .flex()
+            .flex_col()
             .child(draw.ui.scroll("home", &self.scroll("home"), clear, content))
             .into_any_element()
     }
@@ -91,16 +102,31 @@ impl Root {
         let Hero { icon, mode, title, text, banner, buttons } = hero;
         let banner = file_banner(draw.model).or(banner);
         let has_banner = banner.is_some();
-        div().flex_none().w_full().max_w(rems(58.)).flex().flex_col()
+        div()
+            .flex_none()
+            .w_full()
+            .max_w(rems(58.))
+            .flex()
+            .flex_col()
             .child(
-                div().flex().items_center().gap(rems(0.625)).text_color(theme.muted)
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(rems(0.625))
+                    .text_color(theme.muted)
                     .child(icon.sized(1.375))
                     .child(div().heading().child(mode.clone()))
-                    .id("mode").role(Role::Status).aria_label(mode),
+                    .id("mode")
+                    .role(Role::Status)
+                    .aria_label(mode),
             )
             .child(ui.title("hero", 1, title).hero().line_clamp(2).mt(rems(0.375)))
             .children((!has_banner && !text.is_empty()).then(|| {
-                ui.text("plan", text).mt(rems(0.625)).max_w(rems(46.)).text_size(rems(1.125)).line_height(rems(1.625))
+                ui.text("plan", text)
+                    .mt(rems(0.625))
+                    .max_w(rems(46.))
+                    .text_size(rems(1.125))
+                    .line_height(rems(1.625))
                     .text_color(theme.text.opacity(if theme.contrast { 1. } else { 0.84 }))
             }))
             .children(banner.map(|banner| div().mt(rems(1.)).max_w(rems(48.)).child(draw.banner(banner))))
@@ -116,7 +142,8 @@ impl Root {
             let id = subject.clone();
             Button::new("primary", t("EnterConsoleMode"), draw.act(move |root, _, cx| root.start(&id, cx))).icon(Icon::SOFA)
         } else {
-            Button::new("primary", t("ChooseScreen"), draw.act(|root, window, cx| root.choose_from(lists::screens, window, cx))).icon(Icon::TV)
+            Button::new("primary", t("ChooseScreen"), draw.act(|root, window, cx| root.choose_from(lists::screens, window, cx)))
+                .icon(Icon::TV)
         };
         let id = subject.key();
         let options = draw.act(move |root, window, cx| root.launcher_options(&id, window, cx));
@@ -146,8 +173,10 @@ impl Root {
         };
         let banner = if model.launcher_lost {
             let lost = texts::launcher(&model.config.launcher(), &model.config);
-            Some(Banner::new(Tone::Bad, tf("LauncherLost", &[&lost]), t("LauncherLostAbout"))
-                .action("TryAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.enter(None, cx))))
+            Some(
+                Banner::new(Tone::Bad, tf("LauncherLost", &[&lost]), t("LauncherLostAbout"))
+                    .action("TryAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.enter(None, cx))),
+            )
         } else if view.screen_lost {
             Some(Banner::new(Tone::Caution, tf("ScreenLost", &[&place]), t("ScreenLostAbout")))
         } else {
@@ -179,8 +208,19 @@ impl Root {
         let default = model.config.launcher();
         let in_menu = phase == Phase::Console && model.session.launcher.is_none();
         if model.launchers.is_empty() && !model.knows(Read::Launchers) {
-            return Some(div().flex_none().mt(rems(2.5)).h(rems(7.25)).flex().items_center().gap_3().text_color(ui.theme.muted)
-                .child(ui.spinner("looking", 1.25, ui.theme.muted)).child(div().body().child(t("LookingForLaunchers"))).into_any_element());
+            return Some(
+                div()
+                    .flex_none()
+                    .mt(rems(2.5))
+                    .h(rems(7.25))
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .text_color(ui.theme.muted)
+                    .child(ui.spinner("looking", 1.25, ui.theme.muted))
+                    .child(div().body().child(t("LookingForLaunchers")))
+                    .into_any_element(),
+            );
         }
         let room = f32::from(draw.window.viewport_size().width / draw.window.rem_size()) - 2. * margin(draw.window);
         let count = model.launchers.len() + 2;
@@ -198,13 +238,30 @@ impl Root {
             let icon = Icon::HOME.sized(2.25).text_color(ui.theme.muted).into_any_element();
             tiles.push(self.tile(draw, width, &LauncherId::Menu, t("LauncherNone"), icon, default == LauncherId::Menu, ready, false));
             let add = draw.act(|root, window, cx| root.choose_from(ways_to_add, window, cx));
-            tiles.push(self.plate(draw, width, Spot::new("add", t("AddLauncher")).act(add), t("AddLauncher"), Icon::ADD.sized(2.25).text_color(ui.theme.muted).into_any_element(), false));
+            tiles.push(self.plate(
+                draw,
+                width,
+                Spot::new("add", t("AddLauncher")).act(add),
+                t("AddLauncher"),
+                Icon::ADD.sized(2.25).text_color(ui.theme.muted).into_any_element(),
+                false,
+            ));
         }
         Some(div().flex_none().mt(rems(2.5)).flex().flex_wrap().gap(rems(0.75)).children(tiles).into_any_element())
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn tile(&self, draw: &Draw<Self>, width: f32, id: &LauncherId, title: SharedString, icon: AnyElement, default: bool, ready: bool, first: bool) -> AnyElement {
+    fn tile(
+        &self,
+        draw: &Draw<Self>,
+        width: f32,
+        id: &LauncherId,
+        title: SharedString,
+        icon: AnyElement,
+        default: bool,
+        ready: bool,
+        first: bool,
+    ) -> AnyElement {
         let label = if default { tf("OpensByDefault", &[&title]) } else { title.clone() };
         let mut spot = Spot::new(format!("tile {}", id.key()), label).first(first);
         let id = id.clone();
@@ -224,7 +281,15 @@ impl Root {
         let (ui, theme) = (&draw.ui, &draw.ui.theme);
         let (hover, pressed) = (theme.elevated.blend(theme.text.opacity(0.06)), theme.pressed);
         let changing = draw.model.session.phase.is_changing();
-        let body = div().relative().flex_none().w(rems(width)).h(rems(7.25)).p(rems(0.875)).flex().flex_col().justify_between()
+        let body = div()
+            .relative()
+            .flex_none()
+            .w(rems(width))
+            .h(rems(7.25))
+            .p(rems(0.875))
+            .flex()
+            .flex_col()
+            .justify_between()
             .rounded(radius::tile())
             .bg(theme.elevated.opacity(if theme.light || theme.contrast { 1. } else { 0.9 }))
             .when(theme.light || theme.contrast, |tile| tile.border_1().border_color(theme.line))
@@ -258,28 +323,54 @@ impl Root {
             return None;
         }
         let picture = match &backdrop.picture {
-            Some(picture) => div().absolute().inset_0()
+            Some(picture) => div()
+                .absolute()
+                .inset_0()
                 .children(backdrop.previous.as_ref().map(cover))
                 .child(div().absolute().inset_0().child(cover(picture)).with_animation(
-                    ("backdrop", backdrop.count), motion::enter(Duration::from_millis(420)), |picture, t| picture.opacity(t),
+                    ("backdrop", backdrop.count),
+                    motion::enter(Duration::from_millis(420)),
+                    |picture, t| picture.opacity(t),
                 ))
                 .into_any_element(),
             // The covers of the user's own games, small and to the right, where no text is.
-            None => div().absolute().top(rems(4.5)).right(rems(2.)).w(relative(0.42)).flex().flex_wrap().justify_end().gap(rems(0.75)).opacity(0.75)
+            None => div()
+                .absolute()
+                .top(rems(4.5))
+                .right(rems(2.))
+                .w(relative(0.42))
+                .flex()
+                .flex_wrap()
+                .justify_end()
+                .gap(rems(0.75))
+                .opacity(0.75)
                 .children(backdrop.covers.iter().map(|cover| {
-                    img(ImageSource::Render(cover.clone())).w(rems(5.25)).h(rems(7.875)).rounded(radius::control()).object_fit(ObjectFit::Cover)
+                    img(ImageSource::Render(cover.clone()))
+                        .w(rems(5.25))
+                        .h(rems(7.875))
+                        .rounded(radius::control())
+                        .object_fit(ObjectFit::Cover)
                 }))
                 .into_any_element(),
         };
         let behind = theme.background;
         let shade = |angle: f32, strong: f32, weak: f32| {
-            div().absolute().inset_0().bg(linear_gradient(angle, linear_color_stop(behind.opacity(strong), 0.), linear_color_stop(behind.opacity(weak), 1.)))
+            div().absolute().inset_0().bg(linear_gradient(
+                angle,
+                linear_color_stop(behind.opacity(strong), 0.),
+                linear_color_stop(behind.opacity(weak), 1.),
+            ))
         };
-        Some(div().absolute().inset_0().overflow_hidden()
-            .child(picture)
-            .child(shade(90., 0.9, 0.05))
-            .child(shade(0., 0.96, 0.12))
-            .into_any_element())
+        Some(
+            div()
+                .absolute()
+                .inset_0()
+                .overflow_hidden()
+                .child(picture)
+                .child(shade(90., 0.9, 0.05))
+                .child(shade(0., 0.96, 0.12))
+                .into_any_element(),
+        )
     }
 }
 
@@ -353,9 +444,12 @@ fn unfinished(draw: &Draw<Root>) -> Hero {
         text = format!("{text} {}", tf("UnfinishedSince", &[&since])).into();
     }
     let keep = draw.act(|root, _, cx| {
-        root.ask(Ask::new("KeepDesktop", |root, _, cx| {
-            root.model().clone().update(cx, |model, _| model.engine.send(Command::KeepDesktop));
-        }), cx);
+        root.ask(
+            Ask::new("KeepDesktop", |root, _, cx| {
+                root.model().clone().update(cx, |model, _| model.engine.send(Command::KeepDesktop));
+            }),
+            cx,
+        );
     });
     let restore = Button::new("primary", t("RestoreDesktop"), draw.change(|model, cx| model.recover(cx)));
     Hero {
@@ -366,7 +460,9 @@ fn unfinished(draw: &Draw<Root>) -> Hero {
         banner: problem(model),
         buttons: vec![
             draw.button(restore.look(Look::Primary).large().icon(Icon::RESTORE).first()),
-            draw.button(Button::new("all screens", t("TurnOnScreens"), draw.change(|model, _| model.engine.send(Command::TurnOnScreens))).large()),
+            draw.button(
+                Button::new("all screens", t("TurnOnScreens"), draw.change(|model, _| model.engine.send(Command::TurnOnScreens))).large(),
+            ),
             draw.button(Button::new("keep", t("KeepDesktop"), keep).look(Look::Quiet).large()),
         ],
     }
@@ -392,7 +488,9 @@ fn file_banner(model: &Model) -> Option<Banner> {
     let problem = model.unsaved.as_ref()?;
     let banner = Banner::new(Tone::Bad, t("SettingsNotSaved"), texts::save_problem(problem));
     Some(match problem {
-        SaveError::Changed => banner.action("ReadAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.reload_settings(cx))),
+        SaveError::Changed => {
+            banner.action("ReadAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.reload_settings(cx)))
+        }
         _ => folder(banner.action("TryAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.save(cx)))),
     })
 }
@@ -401,7 +499,8 @@ fn file_banner(model: &Model) -> Option<Banner> {
 fn problem(model: &Model) -> Option<Banner> {
     let problem = model.problem.as_ref()?;
     let (title, text) = texts::problem(problem, model);
-    let again = |banner: Banner| banner.action("TryAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.enter(None, cx)));
+    let again =
+        |banner: Banner| banner.action("TryAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.enter(None, cx)));
     let screens = |banner: Banner| banner.action("ChooseOtherScreen", |root, window, cx| root.choose_from(lists::screens, window, cx));
     let tv = |banner: Banner| banner.action("TvSettings", |root, _, cx| root.open_category("Tv", cx));
     let mut banner = Banner::new(Tone::Bad, title, text);
@@ -409,11 +508,19 @@ fn problem(model: &Model) -> Option<Banner> {
         Problem::NoScreenChosen => screens(banner),
         Problem::ScreenMissing | Problem::ScreenDidNotTurnOn if model.config.tv.is_enabled() => tv(screens(again(banner))),
         Problem::ScreenMissing | Problem::ScreenDidNotTurnOn | Problem::NotConfirmed => screens(again(banner)),
-        Problem::ModeRefused(_) => again(banner.action("ChooseOtherPicture", |root, window, cx| root.open_setting("Screens", "Resolution".into(), window, cx))),
-        Problem::CurtainsRefused => again(banner.action("ScreenSettings", |root, window, cx| root.open_setting("Screens", "HideStrategy".into(), window, cx))),
+        Problem::ModeRefused(_) => {
+            again(banner.action("ChooseOtherPicture", |root, window, cx| root.open_setting("Screens", "Resolution".into(), window, cx)))
+        }
+        Problem::CurtainsRefused => {
+            again(banner.action("ScreenSettings", |root, window, cx| root.open_setting("Screens", "HideStrategy".into(), window, cx)))
+        }
         Problem::Television(_) => tv(again(banner)),
-        Problem::Launcher(..) => again(banner.action("ChooseOtherLauncher", |root, window, cx| root.choose_from(lists::launchers, window, cx))),
-        Problem::RestoreFirst => banner.action("RestoreDesktop", |root, _, cx| root.model().clone().update(cx, |model, cx| model.recover(cx))),
+        Problem::Launcher(..) => {
+            again(banner.action("ChooseOtherLauncher", |root, window, cx| root.choose_from(lists::launchers, window, cx)))
+        }
+        Problem::RestoreFirst => {
+            banner.action("RestoreDesktop", |root, _, cx| root.model().clone().update(cx, |model, cx| model.recover(cx)))
+        }
         _ => again(banner),
     };
     if let Some(details) = texts::details(problem) {
@@ -434,9 +541,11 @@ fn missing(model: &Model, subject: &LauncherId) -> Option<Banner> {
         return None;
     }
     if model.knows(Read::Displays) && model.game_screen().is_none() && !config.tv.is_enabled() {
-        return Some(Banner::new(Tone::Caution, t("GameScreenAway"), t("GameScreenAwayAbout"))
-            .action("ChooseOtherScreen", |root, window, cx| root.choose_from(lists::screens, window, cx))
-            .action("LookAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.look(Read::Displays, cx))));
+        return Some(
+            Banner::new(Tone::Caution, t("GameScreenAway"), t("GameScreenAwayAbout"))
+                .action("ChooseOtherScreen", |root, window, cx| root.choose_from(lists::screens, window, cx))
+                .action("LookAgain", |root, _, cx| root.model().clone().update(cx, |model, cx| model.look(Read::Displays, cx))),
+        );
     }
     let known = model.knows(Read::Launchers) && *subject != LauncherId::Menu;
     (known && model.launcher(subject).is_none()).then(|| {
@@ -462,9 +571,12 @@ fn options(model: &Model, id: &LauncherId) -> Choices {
 }
 
 fn ways_to_add(_: &Model) -> Choices {
-    Choices::new(t("AddLauncher")).about(t("AddLauncherAbout"))
-        .opens(t("AddProgram"), false, |root, window, cx| root.add_program(window, cx)).with(t("AddProgramAbout"))
-        .opens(t("AddShortcut"), false, |root, window, cx| root.add_shortcut(window, cx)).with(t("AddShortcutAbout"))
+    Choices::new(t("AddLauncher"))
+        .about(t("AddLauncherAbout"))
+        .opens(t("AddProgram"), false, |root, window, cx| root.add_program(window, cx))
+        .with(t("AddProgramAbout"))
+        .opens(t("AddShortcut"), false, |root, window, cx| root.add_shortcut(window, cx))
+        .with(t("AddShortcutAbout"))
         .without_marks()
 }
 

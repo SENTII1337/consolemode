@@ -11,7 +11,10 @@ use crate::update::{Asset, check_asset};
 
 /// One of the two apps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum App { ControlFs, JoyChromium }
+pub enum App {
+    ControlFs,
+    JoyChromium,
+}
 
 pub const APPS: [App; 2] = [App::ControlFs, App::JoyChromium];
 
@@ -29,12 +32,24 @@ pub const JOYCHROMIUM_WINDOW_ARG: &str = "--window";
 
 impl App {
     /// The name in logs and in the diagnostic report.
-    pub fn name(self) -> &'static str { match self { App::ControlFs => "ControlFS", App::JoyChromium => "JoyChromium" } }
+    pub fn name(self) -> &'static str {
+        match self {
+            App::ControlFs => "ControlFS",
+            App::JoyChromium => "JoyChromium",
+        }
+    }
 
     /// The process to look for (exe name without `.exe`).
-    pub fn process(self) -> &'static str { self.name() }
+    pub fn process(self) -> &'static str {
+        self.name()
+    }
 
-    pub fn repository(self) -> &'static str { match self { App::ControlFs => "nextestudios/ControlFS", App::JoyChromium => "lippdev/joychromium" } }
+    pub fn repository(self) -> &'static str {
+        match self {
+            App::ControlFs => "nextestudios/ControlFS",
+            App::JoyChromium => "lippdev/joychromium",
+        }
+    }
 
     /// What opens in the browser when it can't be installed from the menu.
     pub fn releases_page(self) -> String {
@@ -45,21 +60,34 @@ impl App {
     }
 
     /// GitHub's list of its releases, newest first.
-    pub fn releases_api(self) -> String { format!("https://api.github.com/repos/{}/releases?per_page=10", self.repository()) }
+    pub fn releases_api(self) -> String {
+        format!("https://api.github.com/repos/{}/releases?per_page=10", self.repository())
+    }
 
     /// How it starts from the menu: ControlFS opens (or comes to the front, one instance per user);
     /// JoyChromium opens full screen for this run only, or hands that to the open one.
-    pub fn open_args(self) -> &'static [&'static str] { match self { App::ControlFs => &["--start"], App::JoyChromium => &["--tv"] } }
+    pub fn open_args(self) -> &'static [&'static str] {
+        match self {
+            App::ControlFs => &["--start"],
+            App::JoyChromium => &["--tv"],
+        }
+    }
 
     /// Silent, per user, no reboot: Inno Setup for ControlFS, NSIS one-click for JoyChromium.
     pub fn silent_args(self) -> &'static [&'static str] {
-        match self { App::ControlFs => &["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], App::JoyChromium => &["/S"] }
+        match self {
+            App::ControlFs => &["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"],
+            App::JoyChromium => &["/S"],
+        }
     }
 
     /// A process of a setup still at work (Inno's child is "ControlFS-Setup-x64.tmp"; JoyChromium's
     /// setup is "JoyChromium-0.1.3-alpha-win-x64", the browser itself has no dash): never a second one.
     pub fn is_setup_process(self, exe: &str) -> bool {
-        let prefix = match self { App::ControlFs => "controlfs-setup", App::JoyChromium => "joychromium-" };
+        let prefix = match self {
+            App::ControlFs => "controlfs-setup",
+            App::JoyChromium => "joychromium-",
+        };
         exe.to_ascii_lowercase().starts_with(prefix)
     }
 
@@ -80,13 +108,17 @@ pub fn pick_setup(app: App, releases_json: &str, arm64: bool) -> Option<Asset> {
     for release in list.as_array()?.iter().filter(|r| r.get("draft").and_then(Value::as_bool) != Some(true)) {
         let assets = release.get("assets").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
         let found = assets.iter().find(|a| a.get("name").and_then(Value::as_str).is_some_and(|n| app.is_setup_asset(n, arm64)));
-        if let Some(asset) = found { return check_asset(asset, app.repository(), release.get("tag_name").and_then(Value::as_str).unwrap_or("")); }
+        if let Some(asset) = found {
+            return check_asset(asset, app.repository(), release.get("tag_name").and_then(Value::as_str).unwrap_or(""));
+        }
     }
     None
 }
 
 /// A path as typed or stored: no blanks, no quotes around it.
-fn clean(path: &str) -> &str { path.trim().trim_matches('"').trim() }
+fn clean(path: &str) -> &str {
+    path.trim().trim_matches('"').trim()
+}
 
 /// Where ControlFS may be, most reliable first (its uninstall entry's InstallLocation, then the per-user
 /// and the machine-wide folders), without blanks or repeats.
@@ -95,7 +127,9 @@ pub fn controlfs_folders(install_location: Option<&str>, local_app_data: Option<
     let mut add = |path: Option<String>| {
         let Some(path) = path else { return };
         let c = clean(&path).trim_end_matches(['\\', '/']);
-        if !c.is_empty() && !folders.iter().any(|f| f.eq_ignore_ascii_case(c)) { folders.push(c.to_string()); }
+        if !c.is_empty() && !folders.iter().any(|f| f.eq_ignore_ascii_case(c)) {
+            folders.push(c.to_string());
+        }
     };
     add(install_location.map(str::to_string));
     add(local_app_data.filter(|l| !l.trim().is_empty()).map(|l| format!(r"{}\Programs\ControlFS", l.trim_end_matches(['\\', '/']))));
@@ -117,10 +151,14 @@ pub fn joychromium_default_path(local_app_data: &str) -> String {
 /// empty, so the icon is the path to trust. None when it isn't an exe.
 pub fn exe_from_display_icon(display_icon: &str) -> Option<String> {
     let mut value = display_icon.trim();
-    if value.is_empty() { return None; }
+    if value.is_empty() {
+        return None;
+    }
     // an icon index after the path (",0", ",-101"), outside the quotes when there are any
     if let Some(comma) = value.rfind(',') {
-        if comma > 0 && value[comma + 1..].trim().parse::<i32>().is_ok() { value = &value[..comma]; }
+        if comma > 0 && value[comma + 1..].trim().parse::<i32>().is_ok() {
+            value = &value[..comma];
+        }
     }
     let value = clean(value);
     value.to_ascii_lowercase().ends_with(".exe").then(|| value.to_string())
@@ -135,14 +173,19 @@ pub fn joychromium_exe(default_path: Option<&str>, display_icon: Option<&str>, e
 /// Full screen is exactly the screen: a maximized window hangs about 8 px over each edge, so it does
 /// not count. A pixel of tolerance for rounding. Rects are (x, y, width, height).
 pub fn is_full_screen(window: (i32, i32, i32, i32), screen: (i32, i32, i32, i32)) -> bool {
-    screen.2 > 0 && screen.3 > 0
-        && (window.0 - screen.0).abs() <= 1 && (window.1 - screen.1).abs() <= 1
-        && (window.2 - screen.2).abs() <= 1 && (window.3 - screen.3).abs() <= 1
+    screen.2 > 0
+        && screen.3 > 0
+        && (window.0 - screen.0).abs() <= 1
+        && (window.1 - screen.1).abs() <= 1
+        && (window.2 - screen.2).abs() <= 1
+        && (window.3 - screen.3).abs() <= 1
 }
 
 /// Going back to the PC with the JoyChromium the menu opened still running: it leaves full screen and
 /// stays (tabs and all). One the user had open on the desk on their own is left alone.
-pub fn should_return_to_window(opened_from_menu: bool, running: bool) -> bool { opened_from_menu && running }
+pub fn should_return_to_window(opened_from_menu: bool, running: bool) -> bool {
+    opened_from_menu && running
+}
 
 /// What a press on the app's row does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -188,37 +231,69 @@ impl Row {
     /// The menu opened: installed or not is read again, and a failed install is offered again.
     pub fn menu_opened(&mut self, installed: bool) {
         self.installed = installed;
-        if !self.installing { self.failed = false; }
+        if !self.installing {
+            self.failed = false;
+        }
         self.just_installed = false;
     }
 
     /// A press, with `installed` read right now.
     pub fn press(&mut self, installed: bool) -> Press {
-        if self.installing { return Press::Busy; }
+        if self.installing {
+            return Press::Busy;
+        }
         self.installed = installed;
-        if installed { Press::Open } else if self.failed { Press::ReleasePage } else { Press::Install }
+        if installed {
+            Press::Open
+        } else if self.failed {
+            Press::ReleasePage
+        } else {
+            Press::Install
+        }
     }
 
-    pub fn install_started(&mut self) { self.installing = true; self.progress = 0.; self.setup_running = false; }
+    pub fn install_started(&mut self) {
+        self.installing = true;
+        self.progress = 0.;
+        self.setup_running = false;
+    }
 
     /// Download progress (0..1), or None once the setup itself runs. A late report after the end is ignored.
     pub fn install_progress(&mut self, progress: Option<f32>) {
-        if !self.installing { return; }
-        match progress { Some(p) => self.progress = p.clamp(0., 1.), None => self.setup_running = true }
+        if !self.installing {
+            return;
+        }
+        match progress {
+            Some(p) => self.progress = p.clamp(0., 1.),
+            None => self.setup_running = true,
+        }
     }
 
     pub fn install_finished(&mut self, ok: bool) {
         self.installing = false;
         self.setup_running = false;
-        if ok { self.installed = true; self.just_installed = true; self.failed = false; } else { self.failed = true; }
+        if ok {
+            self.installed = true;
+            self.just_installed = true;
+            self.failed = false;
+        } else {
+            self.failed = true;
+        }
     }
 
     pub fn status(&self) -> Status {
-        if self.setup_running { Status::Installing }
-        else if self.installing { Status::Downloading((self.progress * 100.) as u32) }
-        else if self.just_installed { Status::JustInstalled }
-        else if self.installed { Status::Ready }
-        else if self.failed { Status::Failed }
-        else { Status::Missing }
+        if self.setup_running {
+            Status::Installing
+        } else if self.installing {
+            Status::Downloading((self.progress * 100.) as u32)
+        } else if self.just_installed {
+            Status::JustInstalled
+        } else if self.installed {
+            Status::Ready
+        } else if self.failed {
+            Status::Failed
+        } else {
+            Status::Missing
+        }
     }
 }

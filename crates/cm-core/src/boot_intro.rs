@@ -29,8 +29,12 @@ pub fn normalize(style: Option<&str>) -> &'static str {
 /// The style to show: the one picked in Sistema; with none picked, the app's own, or a console-inspired
 /// one when the roll (0 to 1) falls in the surprise share, each as likely.
 pub fn pick_for_opening(chosen: Option<&str>, roll: f64) -> &'static str {
-    if chosen.is_some_and(|c| !c.trim().is_empty()) { return normalize(chosen); }
-    if roll >= SURPRISE_SHARE { return CONSOLE; }
+    if chosen.is_some_and(|c| !c.trim().is_empty()) {
+        return normalize(chosen);
+    }
+    if roll >= SURPRISE_SHARE {
+        return CONSOLE;
+    }
     INSPIRED[((roll / SURPRISE_SHARE * INSPIRED.len() as f64) as usize).min(INSPIRED.len() - 1)]
 }
 
@@ -45,13 +49,19 @@ pub fn minimum_shown(style: Option<&str>) -> Duration {
 }
 
 /// Only when the window opens to be used: a start that keeps it hidden (--tray, --start) skips it.
-pub fn should_show(enabled: bool, window_shown: bool) -> bool { enabled && window_shown }
+pub fn should_show(enabled: bool, window_shown: bool) -> bool {
+    enabled && window_shown
+}
 
 /// The sound has its own setting, and plays only with the opening itself.
-pub fn should_play_sound(shown: bool, sound_enabled: bool) -> bool { shown && sound_enabled }
+pub fn should_play_sound(shown: bool, sound_enabled: bool) -> bool {
+    shown && sound_enabled
+}
 
 /// The picker's value for a saved config: "none" when the opening is off, else the style in effect.
-pub fn picker_value(animation: bool, style: Option<&str>) -> &'static str { if animation { normalize(style) } else { NONE } }
+pub fn picker_value(animation: bool, style: Option<&str>) -> &'static str {
+    if animation { normalize(style) } else { NONE }
+}
 
 /// What the config holds after the picker chose `value`: `(introAnimation, introStyle)`. "None" turns the
 /// opening off and keeps the style that was there; any style turns it on and counts as a choice (no more surprises).

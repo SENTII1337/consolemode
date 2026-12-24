@@ -20,14 +20,18 @@ pub enum GameKey {
 }
 
 impl GameKey {
-    pub fn steam(id: u32) -> Self { if id > 0 { Self::Steam(id) } else { Self::None } }
+    pub fn steam(id: u32) -> Self {
+        if id > 0 { Self::Steam(id) } else { Self::None }
+    }
 
     /// From the full path Windows reports for a running process.
     pub fn program(image: &str) -> Self {
         let path = image.replace('/', "\\");
         let b = path.as_bytes();
         let absolute = (b.len() > 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\') || path.starts_with(r"\\");
-        if !absolute || !path.to_ascii_lowercase().ends_with(".exe") { return Self::None; }
+        if !absolute || !path.to_ascii_lowercase().ends_with(".exe") {
+            return Self::None;
+        }
         Self::Program(Sha256::digest(path.to_uppercase()).iter().map(|b| format!("{b:02X}")).collect())
     }
 
@@ -39,11 +43,19 @@ impl GameKey {
         }
     }
 
-    pub fn is_none(&self) -> bool { *self == Self::None }
-    pub fn is_program(&self) -> bool { matches!(self, Self::Program(_)) }
+    pub fn is_none(&self) -> bool {
+        *self == Self::None
+    }
+    pub fn is_program(&self) -> bool {
+        matches!(self, Self::Program(_))
+    }
 
     pub fn record_id(&self) -> String {
-        match self { Self::Program(id) => format!("exe:{id}"), Self::Steam(id) => format!("steam:{id}"), Self::None => String::new() }
+        match self {
+            Self::Program(id) => format!("exe:{id}"),
+            Self::Steam(id) => format!("steam:{id}"),
+            Self::None => String::new(),
+        }
     }
 
     /// The running game. Steam's answer comes first, even when a custom launcher started it. `steam`
@@ -57,7 +69,9 @@ impl GameKey {
     }
 }
 
-fn is_program_id(id: &str) -> bool { id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()) }
+fn is_program_id(id: &str) -> bool {
+    id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit())
+}
 
 /// One game's own settings. What is None keeps the session's value.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -86,10 +100,15 @@ pub struct GameProfile {
 }
 
 impl GameProfile {
-    pub fn output(&self) -> Option<&str> { self.audio_device_id.as_deref().filter(|s| !s.trim().is_empty()) }
+    pub fn output(&self) -> Option<&str> {
+        self.audio_device_id.as_deref().filter(|s| !s.trim().is_empty())
+    }
 
     pub fn is_empty(&self) -> bool {
-        self.mode.is_none() && self.hdr.is_none() && self.fps_limit.is_none() && self.output().is_none()
+        self.mode.is_none()
+            && self.hdr.is_none()
+            && self.fps_limit.is_none()
+            && self.output().is_none()
             && self.launch_arguments.as_deref().is_none_or(|a| a.trim().is_empty())
     }
 }
@@ -100,16 +119,22 @@ pub fn clean_arguments(raw: &str) -> Option<String> {
 }
 
 pub fn find_profile<'a>(profiles: &'a [GameProfile], game: &GameKey) -> Option<&'a GameProfile> {
-    if game.is_none() { return None; }
+    if game.is_none() {
+        return None;
+    }
     profiles.iter().find(|p| GameKey::of(p) == *game)
 }
 
 /// Adds or replaces a game's profile, sorted by name. An empty one is removed instead.
 pub fn put_profile(profiles: &mut Vec<GameProfile>, profile: GameProfile) {
     let key = GameKey::of(&profile);
-    if key.is_none() { return; }
+    if key.is_none() {
+        return;
+    }
     remove_profile(profiles, &key);
-    if !profile.is_empty() { profiles.push(profile); }
+    if !profile.is_empty() {
+        profiles.push(profile);
+    }
     profiles.sort_by_key(|p| p.name.to_lowercase());
 }
 
@@ -161,7 +186,9 @@ impl Baseline {
         now
     }
 
-    pub fn needs_limit(&self, requested: i32) -> bool { self.fps_limit != requested || (!self.limiter_used && requested == 0) }
+    pub fn needs_limit(&self, requested: i32) -> bool {
+        self.fps_limit != requested || (!self.limiter_used && requested == 0)
+    }
 
     /// What to undo: the applied settings that are still in effect. `None` readings leave that part alone.
     pub fn still_owned(&self, mode: Option<&Mode>, hdr: Option<bool>, fps_limit: i32, output: Option<&str>) -> Applied {
@@ -202,8 +229,11 @@ impl PlayRecord {
             Some(("exe", id)) => is_program_id(id),
             _ => false,
         };
-        key_ok && (1..253_402_214_400).contains(&self.started_utc) && (1..=31_536_000).contains(&self.seconds)
-            && [self.cpu_percent, self.gpu_percent].iter().flatten().all(|p| *p <= 100) && safe_title(&self.name).is_some()
+        key_ok
+            && (1..253_402_214_400).contains(&self.started_utc)
+            && (1..=31_536_000).contains(&self.seconds)
+            && [self.cpu_percent, self.gpu_percent].iter().flatten().all(|p| *p <= 100)
+            && safe_title(&self.name).is_some()
     }
 }
 
@@ -219,12 +249,16 @@ pub fn read_history(path: &std::path::Path) -> Result<Vec<PlayRecord>, String> {
         other => other.map_err(|e| e.to_string())?,
     };
     let records: Vec<PlayRecord> = serde_json::from_str(&text).map_err(|e| e.to_string())?;
-    if records.len() > HISTORY_LIMIT || !records.iter().all(PlayRecord::is_valid) { return Err("histórico danificado".into()); }
+    if records.len() > HISTORY_LIMIT || !records.iter().all(PlayRecord::is_valid) {
+        return Err("histórico danificado".into());
+    }
     Ok(records)
 }
 
 pub fn write_history(path: &std::path::Path, records: &[PlayRecord]) -> Result<(), String> {
-    if records.is_empty() { return storage::remove(path).map_err(|e| e.to_string()); }
+    if records.is_empty() {
+        return storage::remove(path).map_err(|e| e.to_string());
+    }
     // 1.x reads these with .NET's own names
     let json = storage::pascal_keys(serde_json::to_value(records).map_err(|e| e.to_string())?);
     storage::write(path, json.to_string().as_bytes(), false).map_err(|e| e.to_string())
@@ -249,13 +283,21 @@ struct Span {
 }
 
 #[derive(Default)]
-struct Average { sum: f64, count: u32 }
+struct Average {
+    sum: f64,
+    count: u32,
+}
 
 impl Average {
     fn add(&mut self, sample: Option<f64>) {
-        if let Some(s) = sample.filter(|s| (0. ..=100.).contains(s)) { self.sum += s; self.count += 1; }
+        if let Some(s) = sample.filter(|s| (0. ..=100.).contains(s)) {
+            self.sum += s;
+            self.count += 1;
+        }
     }
-    fn value(&self) -> Option<u8> { (self.count > 0).then(|| (self.sum / self.count as f64).round() as u8) }
+    fn value(&self) -> Option<u8> {
+        (self.count > 0).then(|| (self.sum / self.count as f64).round() as u8)
+    }
 }
 
 impl PlayClock {
@@ -263,18 +305,39 @@ impl PlayClock {
 
     /// One observation. `game` None: unknown right now, so this stretch isn't counted. Returns a finished
     /// record when the game changed.
-    pub fn observe(&mut self, game: Option<&GameKey>, now_ms: u64, utc: i64, name: impl FnOnce() -> Option<String>, cpu: Option<f64>, gpu: Option<f64>) -> Option<PlayRecord> {
+    pub fn observe(
+        &mut self,
+        game: Option<&GameKey>,
+        now_ms: u64,
+        utc: i64,
+        name: impl FnOnce() -> Option<String>,
+        cpu: Option<f64>,
+        gpu: Option<f64>,
+    ) -> Option<PlayRecord> {
         let Some(game) = game else {
-            if let Some(c) = &mut self.current { c.last = None; }
+            if let Some(c) = &mut self.current {
+                c.last = None;
+            }
             return None;
         };
         let ended = self.current.as_ref().is_some_and(|c| c.game != *game || now_ms.saturating_sub(c.confirmed) > 120_000);
         let finished = if ended { self.finish() } else { None };
-        if game.is_none() { return finished; }
+        if game.is_none() {
+            return finished;
+        }
         match &mut self.current {
             None => {
                 let title = name().and_then(|n| safe_title(&n)).unwrap_or_else(|| game.record_id());
-                self.current = Some(Span { game: game.clone(), title, started_utc: utc, last: Some(now_ms), confirmed: now_ms, milliseconds: 0, cpu: Average::default(), gpu: Average::default() });
+                self.current = Some(Span {
+                    game: game.clone(),
+                    title,
+                    started_utc: utc,
+                    last: Some(now_ms),
+                    confirmed: now_ms,
+                    milliseconds: 0,
+                    cpu: Average::default(),
+                    gpu: Average::default(),
+                });
             }
             Some(c) => {
                 if let Some(gap) = c.last.and_then(|l| now_ms.checked_sub(l)).filter(|g| *g > 0 && *g <= Self::MAX_GAP) {
@@ -291,7 +354,14 @@ impl PlayClock {
 
     pub fn finish(&mut self) -> Option<PlayRecord> {
         let c = self.current.take()?;
-        let record = PlayRecord { key: c.game.record_id(), name: c.title, started_utc: c.started_utc, seconds: (c.milliseconds / 1000) as i64, cpu_percent: c.cpu.value(), gpu_percent: c.gpu.value() };
+        let record = PlayRecord {
+            key: c.game.record_id(),
+            name: c.title,
+            started_utc: c.started_utc,
+            seconds: (c.milliseconds / 1000) as i64,
+            cpu_percent: c.cpu.value(),
+            gpu_percent: c.gpu.value(),
+        };
         record.is_valid().then_some(record)
     }
 }
@@ -308,15 +378,25 @@ pub struct WindowIdentity {
 }
 
 impl WindowIdentity {
-    fn is_valid(&self) -> bool { self.handle != 0 && self.process_id != 0 && self.started != 0 }
+    fn is_valid(&self) -> bool {
+        self.handle != 0 && self.process_id != 0 && self.started != 0
+    }
     /// A game may replace its window; it is still the same game while the process instance is.
     pub fn same_process(&self, other: &Self) -> bool {
-        self.is_valid() && other.is_valid() && self.process_id == other.process_id && self.started == other.started && self.process.eq_ignore_ascii_case(&other.process)
+        self.is_valid()
+            && other.is_valid()
+            && self.process_id == other.process_id
+            && self.started == other.started
+            && self.process.eq_ignore_ascii_case(&other.process)
     }
-    pub fn same_window(&self, other: &Self) -> bool { self.handle == other.handle && self.same_process(other) }
+    pub fn same_window(&self, other: &Self) -> bool {
+        self.handle == other.handle && self.same_process(other)
+    }
 }
 
-pub fn is_steam_overlay(process: &str) -> bool { process.eq_ignore_ascii_case("GameOverlayUI") || process.eq_ignore_ascii_case("GameOverlayUI64") }
+pub fn is_steam_overlay(process: &str) -> bool {
+    process.eq_ignore_ascii_case("GameOverlayUI") || process.eq_ignore_ascii_case("GameOverlayUI64")
+}
 
 fn is_rockstar_launcher(process: &str) -> bool {
     ["PlayRDR2", "Launcher", "LauncherPatcher", "SocialClubHelper"].iter().any(|n| process.eq_ignore_ascii_case(n))
@@ -327,9 +407,13 @@ fn is_rockstar_launcher(process: &str) -> bool {
 pub fn resume_target(windows: &[WindowIdentity], foreground: isize, own_process: u32) -> Option<WindowIdentity> {
     let candidates = || windows.iter().filter(|w| w.is_valid() && w.process_id != own_process && !is_steam_overlay(&w.process));
     let front = candidates().find(|w| w.handle == foreground)?;
-    if !is_rockstar_launcher(&front.process) { return Some(front.clone()); }
+    if !is_rockstar_launcher(&front.process) {
+        return Some(front.clone());
+    }
     candidates().find(|w| w.process.eq_ignore_ascii_case("RDR2")).cloned()
 }
 
 /// Whether the front window needs the game search above.
-pub fn hides_a_game(process: &str) -> bool { is_rockstar_launcher(process) }
+pub fn hides_a_game(process: &str) -> bool {
+    is_rockstar_launcher(process)
+}

@@ -167,7 +167,9 @@ pub enum OpenAs {
 }
 
 impl Default for Startup {
-    fn default() -> Self { Self { open_as: OpenAs::Tray, enter_automatically: false, recover_automatically: true, other: Map::new() } }
+    fn default() -> Self {
+        Self { open_as: OpenAs::Tray, enter_automatically: false, recover_automatically: true, other: Map::new() }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -188,7 +190,14 @@ pub struct Appearance {
 
 impl Default for Appearance {
     fn default() -> Self {
-        Self { theme: "graphite".into(), accent: "blue".into(), reduce_motion: "system".into(), high_contrast: "system".into(), text_scale: 100, other: Map::new() }
+        Self {
+            theme: "graphite".into(),
+            accent: "blue".into(),
+            reduce_motion: "system".into(),
+            high_contrast: "system".into(),
+            text_scale: 100,
+            other: Map::new(),
+        }
     }
 }
 
@@ -208,7 +217,9 @@ pub struct Controls {
 }
 
 impl Default for Controls {
-    fn default() -> Self { Self { swap_confirm: false, pointer_speed: 100, other: Map::new() } }
+    fn default() -> Self {
+        Self { swap_confirm: false, pointer_speed: 100, other: Map::new() }
+    }
 }
 
 impl Default for Config {
@@ -216,27 +227,73 @@ impl Default for Config {
         Self {
             version: VERSION,
             app_language: String::new(),
-            focus_monitor: String::new(), focus_monitor_cleared: false,
-            hide_monitors: Vec::new(), hide_strategy: crate::desktop::DISCONNECT.into(),
-            fullscreen_mode: launcher::BIG_PICTURE.into(), launcher: String::new(),
-            rtss_path: String::new(), playnite_path: String::new(),
-            custom_app_path: String::new(), custom_app_working_directory: String::new(), custom_app_launcher_mouse: false, steam_launcher_mouse: true,
-            custom_app_arguments: String::new(), custom_app_watch_process: String::new(),
-            custom_apps: Vec::new(), library: Library::default(), custom_app_id: String::new(),
-            audio_device_id: String::new(), audio_device_name: String::new(), audio_auto_switch: false,
-            fps_limit: 0, fps_overlay: rtss_overlay::EXTERNAL.into(), fps_overlay_layout: FpsOverlayLayout::default(),
-            monitor_modes: BTreeMap::new(), hdr_enable: false, vrr_enable: false, low_resource_mode: false, session_power_plan: None, focus_mode_enabled: true,
+            focus_monitor: String::new(),
+            focus_monitor_cleared: false,
+            hide_monitors: Vec::new(),
+            hide_strategy: crate::desktop::DISCONNECT.into(),
+            fullscreen_mode: launcher::BIG_PICTURE.into(),
+            launcher: String::new(),
+            rtss_path: String::new(),
+            playnite_path: String::new(),
+            custom_app_path: String::new(),
+            custom_app_working_directory: String::new(),
+            custom_app_launcher_mouse: false,
+            steam_launcher_mouse: true,
+            custom_app_arguments: String::new(),
+            custom_app_watch_process: String::new(),
+            custom_apps: Vec::new(),
+            library: Library::default(),
+            custom_app_id: String::new(),
+            audio_device_id: String::new(),
+            audio_device_name: String::new(),
+            audio_auto_switch: false,
+            fps_limit: 0,
+            fps_overlay: rtss_overlay::EXTERNAL.into(),
+            fps_overlay_layout: FpsOverlayLayout::default(),
+            monitor_modes: BTreeMap::new(),
+            hdr_enable: false,
+            vrr_enable: false,
+            low_resource_mode: false,
+            session_power_plan: None,
+            focus_mode_enabled: true,
             controller_layout: "auto".into(),
-            console_tour_done: false, setup_wizard_done: false, session_menu_tour_done: false, confirmed_setup: String::new(), confirmed_pictures: Vec::new(),
-            check_updates: true, beta_updates: false, skipped_update_version: String::new(),
-            home_shortcut: 0, home_shortcut_action: "start".into(), menu_shortcut: 0, menu_shortcut_offered: false, exit_shortcut: 0,
-            task_view_shortcut: 0x0020 | 0x4000, task_view_play_station: true, task_view_hints_shown: 0, shortcuts_onboarding_done: false,
-            home_button_short_press: false, guide_button_gestures: true,
-            close_steam_on_restore: true, restore_desktop_icons: true, hide_desktop_icons: false, park_pointer: true, auto_start_on_controller: false,
-            interface_sounds: true, intro_animation: true, intro_sound: true, intro_style: None,
-            minimize_to_tray: false, menu_outside_session: true, console_background: "auto".into(), console_background_image: String::new(),
-            tv: TvControl::default(), game_profiles: Vec::new(),
-            startup: Startup::default(), appearance: Appearance::default(), controls: Controls::default(),
+            console_tour_done: false,
+            setup_wizard_done: false,
+            session_menu_tour_done: false,
+            confirmed_setup: String::new(),
+            confirmed_pictures: Vec::new(),
+            check_updates: true,
+            beta_updates: false,
+            skipped_update_version: String::new(),
+            home_shortcut: 0,
+            home_shortcut_action: "start".into(),
+            menu_shortcut: 0,
+            menu_shortcut_offered: false,
+            exit_shortcut: 0,
+            task_view_shortcut: 0x0020 | 0x4000,
+            task_view_play_station: true,
+            task_view_hints_shown: 0,
+            shortcuts_onboarding_done: false,
+            home_button_short_press: false,
+            guide_button_gestures: true,
+            close_steam_on_restore: true,
+            restore_desktop_icons: true,
+            hide_desktop_icons: false,
+            park_pointer: true,
+            auto_start_on_controller: false,
+            interface_sounds: true,
+            intro_animation: true,
+            intro_sound: true,
+            intro_style: None,
+            minimize_to_tray: false,
+            menu_outside_session: true,
+            console_background: "auto".into(),
+            console_background_image: String::new(),
+            tv: TvControl::default(),
+            game_profiles: Vec::new(),
+            startup: Startup::default(),
+            appearance: Appearance::default(),
+            controls: Controls::default(),
             other: Map::new(),
         }
     }
@@ -247,7 +304,9 @@ impl Config {
     fn first_run() -> Self {
         Self {
             menu_shortcut: crate::shortcuts::suggested(crate::shortcuts::Slot::Menu) as i32,
-            menu_outside_session: false, menu_shortcut_offered: true, ..Self::default()
+            menu_outside_session: false,
+            menu_shortcut_offered: true,
+            ..Self::default()
         }
     }
 
@@ -255,7 +314,13 @@ impl Config {
         let value = strip_nulls(serde_json::from_str(json).map_err(|e| e.to_string())?);
         let Value::Object(map) = value else { return Err("configuração sem objeto".into()) };
         // 1.7 reads names in any case, so files edited by hand may have them
-        let known = serde_json::to_value(Self { session_power_plan: Some(String::new()), intro_style: Some(String::new()), focus_monitor_cleared: true, ..Self::default() }).map_err(|e| e.to_string())?;
+        let known = serde_json::to_value(Self {
+            session_power_plan: Some(String::new()),
+            intro_style: Some(String::new()),
+            focus_monitor_cleared: true,
+            ..Self::default()
+        })
+        .map_err(|e| e.to_string())?;
         let known: Vec<&String> = known.as_object().map(|m| m.keys().collect()).unwrap_or_default();
         let mut named = Map::new();
         for (key, value) in map {
@@ -274,21 +339,29 @@ impl Config {
         self.monitor_modes.retain(|k, _| !k.trim().is_empty());
         self.tv.samsung_profiles = crate::samsung::normalize_profiles(std::mem::take(&mut self.tv.samsung_profiles));
         self.session_power_plan = self.session_power_plan.filter(|p| is_guid(p));
-        if !Appearance::TEXT_SCALES.contains(&self.appearance.text_scale) { self.appearance.text_scale = 100; }
+        if !Appearance::TEXT_SCALES.contains(&self.appearance.text_scale) {
+            self.appearance.text_scale = 100;
+        }
         self.controls.pointer_speed = self.controls.pointer_speed.clamp(25, 300);
         // versions with a single custom program had no list
         if self.custom_apps.is_empty() && !self.custom_app_path.trim().is_empty() {
             self.custom_apps.push(CustomApp {
-                id: "1".into(), path: self.custom_app_path.clone(), arguments: self.custom_app_arguments.clone(),
-                working_directory: self.custom_app_working_directory.clone(), launcher_mouse: self.custom_app_launcher_mouse,
-                watch_process: self.custom_app_watch_process.clone(), ..CustomApp::default()
+                id: "1".into(),
+                path: self.custom_app_path.clone(),
+                arguments: self.custom_app_arguments.clone(),
+                working_directory: self.custom_app_working_directory.clone(),
+                launcher_mouse: self.custom_app_launcher_mouse,
+                watch_process: self.custom_app_watch_process.clone(),
+                ..CustomApp::default()
             });
             self.custom_app_id = "1".into();
         }
         self
     }
 
-    pub fn to_json(&self) -> Result<String, String> { serde_json::to_string_pretty(self).map_err(|e| e.to_string()) }
+    pub fn to_json(&self) -> Result<String, String> {
+        serde_json::to_string_pretty(self).map_err(|e| e.to_string())
+    }
 
     // ── launcher ──
 
@@ -314,7 +387,9 @@ impl Config {
         }
     }
 
-    pub fn custom_app(&self, id: &str) -> Option<&CustomApp> { self.custom_apps.iter().find(|a| a.id == id) }
+    pub fn custom_app(&self, id: &str) -> Option<&CustomApp> {
+        self.custom_apps.iter().find(|a| a.id == id)
+    }
 
     /// Copies the selected program into the fields 1.7 starts it from.
     pub fn refresh_selected_app(&mut self) {
@@ -328,7 +403,9 @@ impl Config {
 
     /// Removes a program. A deleted launcher leaves no launcher selected instead of a random one.
     pub fn remove_custom_app(&mut self, id: &str) {
-        if self.launcher() == LauncherId::Custom(id.into()) { self.set_launcher(&LauncherId::Menu); }
+        if self.launcher() == LauncherId::Custom(id.into()) {
+            self.set_launcher(&LauncherId::Menu);
+        }
         self.custom_apps.retain(|a| a.id != id);
         if self.custom_app_id == id {
             self.custom_app_id.clear();
@@ -348,7 +425,9 @@ impl Config {
 
     pub fn set_mode(&mut self, screen: &str, mode: Option<Mode>) {
         self.monitor_modes.retain(|k, _| !crate::display::same(k, screen));
-        if let Some(mode) = mode { self.monitor_modes.insert(screen.to_string(), mode); }
+        if let Some(mode) = mode {
+            self.monitor_modes.insert(screen.to_string(), mode);
+        }
     }
 
     /// Choosing the game screen also takes it off the list of screens to hide.
@@ -367,13 +446,19 @@ impl Config {
     /// Old files name screens `\\.\DISPLAYn`. Names of screens that aren't listed now stay as they are
     /// and the version isn't raised, so the next start tries again.
     pub fn adopt_stable_ids(&mut self, screens: &[Screen]) {
-        if self.version >= STABLE_IDS || screens.is_empty() { return; }
+        if self.version >= STABLE_IDS || screens.is_empty() {
+            return;
+        }
         let stable = |id: &str| screens.iter().find(|s| s.matches(id)).map_or_else(|| id.to_string(), Screen::stable_id);
         self.focus_monitor = stable(&self.focus_monitor);
-        for id in &mut self.hide_monitors { *id = stable(id); }
+        for id in &mut self.hide_monitors {
+            *id = stable(id);
+        }
         self.monitor_modes = std::mem::take(&mut self.monitor_modes).into_iter().map(|(k, m)| (stable(&k), m)).collect();
         let leftover = |id: &String| crate::display::is_temporary_name(id);
-        if !leftover(&self.focus_monitor) && !self.hide_monitors.iter().any(leftover) { self.version = VERSION; }
+        if !leftover(&self.focus_monitor) && !self.hide_monitors.iter().any(leftover) {
+            self.version = VERSION;
+        }
     }
 }
 
@@ -431,9 +516,13 @@ pub struct ConfigStore {
 }
 
 impl ConfigStore {
-    pub fn new(path: PathBuf) -> Self { Self { path, last: None, invalid: false, failure: None } }
+    pub fn new(path: PathBuf) -> Self {
+        Self { path, last: None, invalid: false, failure: None }
+    }
 
-    pub fn path(&self) -> &Path { &self.path }
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
 
     pub fn load(&mut self) -> Loaded {
         (self.last, self.invalid, self.failure) = (None, false, None);
@@ -448,7 +537,13 @@ impl ConfigStore {
                         crate::log!("Configuração: arquivo inválido ({e}), tentando a cópia anterior");
                         match read(&sibling(&self.path, ".bak")).map_err(|e| e.to_string()).and_then(|t| Config::parse(&t)) {
                             // the picture that worked may not be this older one
-                            Ok(config) => return Loaded { config: Config { confirmed_setup: String::new(), ..config }, warning: Some(ConfigWarning::BackupLoaded), first_run: false },
+                            Ok(config) => {
+                                return Loaded {
+                                    config: Config { confirmed_setup: String::new(), ..config },
+                                    warning: Some(ConfigWarning::BackupLoaded),
+                                    first_run: false,
+                                };
+                            }
                             Err(e) => crate::log!("Configuração: cópia anterior indisponível ({e})"),
                         }
                     }
@@ -468,23 +563,34 @@ impl ConfigStore {
 
     /// Saves the settings. Never replaces a file that failed to load or that someone else changed.
     pub fn save(&mut self, config: &Config) -> Result<(), SaveError> {
-        if let Some(failure) = &self.failure { return Err(failure.clone()); }
+        if let Some(failure) = &self.failure {
+            return Err(failure.clone());
+        }
         // files from 1.7 become version 3 here, once their screens have stable ids
         let config = if config.version == STABLE_IDS { &Config { version: VERSION, ..config.clone() } } else { config };
         let json = config.to_json().map_err(SaveError::Io)?;
-        if json.len() as u64 > MAX_BYTES { return Err(SaveError::TooLarge); }
+        if json.len() as u64 > MAX_BYTES {
+            return Err(SaveError::TooLarge);
+        }
         let io_error = |e: io::Error| SaveError::Io(e.to_string());
         match &self.last {
             None => storage::write_new(&self.path, json.as_bytes(), false)
                 .map_err(|e| if e.kind() == io::ErrorKind::AlreadyExists { SaveError::Changed } else { io_error(e) })?,
             Some(last) => {
                 // held open so nobody writes into the file between the check and the replacement
-                let mut current = open(&self.path).map_err(|e| if e.kind() == io::ErrorKind::NotFound { SaveError::Changed } else { io_error(e) })?;
+                let mut current =
+                    open(&self.path).map_err(|e| if e.kind() == io::ErrorKind::NotFound { SaveError::Changed } else { io_error(e) })?;
                 let mut now = String::new();
                 current.by_ref().take(MAX_BYTES + 1).read_to_string(&mut now).map_err(io_error)?;
-                if now != *last { return Err(SaveError::Changed); }
-                if !self.invalid && json == *last { return Ok(()); }
-                let copy = if self.invalid { sibling(&self.path, &format!(".invalid-{}", stamp())) } else {
+                if now != *last {
+                    return Err(SaveError::Changed);
+                }
+                if !self.invalid && json == *last {
+                    return Ok(());
+                }
+                let copy = if self.invalid {
+                    sibling(&self.path, &format!(".invalid-{}", stamp()))
+                } else {
                     self.keep_original(last)?;
                     sibling(&self.path, ".bak")
                 };
@@ -503,9 +609,13 @@ impl ConfigStore {
 
     /// Before the first save of a file from an older version: a copy that is never written again.
     fn keep_original(&self, text: &str) -> Result<(), SaveError> {
-        let version = serde_json::from_str::<Value>(text).ok()
-            .and_then(|v| v.as_object()?.iter().find(|(k, _)| k.eq_ignore_ascii_case("version"))?.1.as_u64()).unwrap_or(0);
-        if version >= VERSION as u64 { return Ok(()); }
+        let version = serde_json::from_str::<Value>(text)
+            .ok()
+            .and_then(|v| v.as_object()?.iter().find(|(k, _)| k.eq_ignore_ascii_case("version"))?.1.as_u64())
+            .unwrap_or(0);
+        if version >= VERSION as u64 {
+            return Ok(());
+        }
         match storage::write_new(&self.path.with_file_name(format!("config.v{version}-original.json")), text.as_bytes(), true) {
             Err(e) if e.kind() != io::ErrorKind::AlreadyExists => Err(SaveError::Io(e.to_string())),
             _ => Ok(()),
@@ -534,7 +644,9 @@ fn open(path: &Path) -> io::Result<File> {
         options.share_mode(0x1 | 0x4); // FILE_SHARE_READ | FILE_SHARE_DELETE
     }
     let file = options.open(path)?;
-    if file.metadata()?.len() > MAX_BYTES { return Err(storage::too_large()); }
+    if file.metadata()?.len() > MAX_BYTES {
+        return Err(storage::too_large());
+    }
     Ok(file)
 }
 

@@ -17,12 +17,20 @@ pub type Remembered = BTreeMap<String, Vec<Mode>>;
 
 fn mode(value: &Value) -> Option<Mode> {
     let object = value.as_object()?;
-    let number = |name: &str| object.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).and_then(|(_, v)| v.as_u64()).and_then(|n| u32::try_from(n).ok()).filter(|n| *n > 0);
+    let number = |name: &str| {
+        object
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .and_then(|(_, v)| v.as_u64())
+            .and_then(|n| u32::try_from(n).ok())
+            .filter(|n| *n > 0)
+    };
     Some(Mode { width: number("width")?, height: number("height")?, frequency: number("frequency")?, exact_rate: None })
 }
 
 fn tidy(modes: impl IntoIterator<Item = Mode>) -> Vec<Mode> {
-    let mut list: Vec<Mode> = modes.into_iter().filter(|m| m.width > 0 && m.height > 0 && m.frequency > 0).map(|m| Mode { exact_rate: None, ..m }).collect();
+    let mut list: Vec<Mode> =
+        modes.into_iter().filter(|m| m.width > 0 && m.height > 0 && m.frequency > 0).map(|m| Mode { exact_rate: None, ..m }).collect();
     list.sort_by_key(|m| (m.width, m.height, m.frequency));
     list.dedup();
     list
@@ -35,15 +43,23 @@ pub fn read(path: &Path) -> Remembered {
     entries.filter_map(|(key, list)| Some((key.clone(), tidy(list.as_array()?.iter().filter_map(mode))))).collect()
 }
 
-pub fn find<'a>(all: &'a Remembered, key: &str) -> &'a [Mode] { all.iter().find(|(k, _)| same(k, key)).map_or(&[], |(_, modes)| modes) }
+pub fn find<'a>(all: &'a Remembered, key: &str) -> &'a [Mode] {
+    all.iter().find(|(k, _)| same(k, key)).map_or(&[], |(_, modes)| modes)
+}
 
 pub fn remember(path: &Path, key: &str, modes: &[Mode]) -> io::Result<()> {
     let modes = tidy(modes.iter().copied());
     let mut all = read(path);
-    if modes.is_empty() || find(&all, key) == modes { return Ok(()); }
+    if modes.is_empty() || find(&all, key) == modes {
+        return Ok(());
+    }
     all.retain(|k, _| !same(k, key));
     all.insert(key.into(), modes);
-    let file: serde_json::Map<String, Value> = all.into_iter()
-        .map(|(key, modes)| (key, modes.iter().map(|m| json!({ "width": m.width, "height": m.height, "frequency": m.frequency })).collect())).collect();
+    let file: serde_json::Map<String, Value> = all
+        .into_iter()
+        .map(|(key, modes)| {
+            (key, modes.iter().map(|m| json!({ "width": m.width, "height": m.height, "frequency": m.frequency })).collect())
+        })
+        .collect();
     storage::write(path, serde_json::to_string_pretty(&file)?.as_bytes(), false)
 }

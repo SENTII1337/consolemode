@@ -134,7 +134,9 @@ pub fn problem(problem: &Problem, model: &Model) -> (SharedString, SharedString)
 /// The technical side of a problem, for whoever wants to look into it.
 pub fn details(problem: &Problem) -> Option<String> {
     match problem {
-        Problem::RecordNotSaved(details) | Problem::Failed(details) | Problem::Launcher(_, LaunchError::Failed(details)) => Some(details.clone()),
+        Problem::RecordNotSaved(details) | Problem::Failed(details) | Problem::Launcher(_, LaunchError::Failed(details)) => {
+            Some(details.clone())
+        }
         Problem::Television(problem) => Some(problem.describe()),
         _ => None,
     }

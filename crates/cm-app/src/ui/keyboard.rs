@@ -1,17 +1,8 @@
 //! Letters to pick with a controller. A real keyboard types straight into the field, so this shows only
 //! while a controller is in the user's hands.
 
-use cm_ui::{
-    Icon, Type,
-    focus::Act,
-    kit::Spot,
-    pad::Press,
-    theme::radius,
-};
-use gpui::{
-    AnyElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled, div,
-    prelude::FluentBuilder, rems,
-};
+use cm_ui::{Icon, Type, focus::Act, kit::Spot, pad::Press, theme::radius};
+use gpui::{AnyElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled, div, prelude::FluentBuilder, rems};
 
 use crate::{
     i18n::{language, t},
@@ -59,26 +50,42 @@ pub fn keyboard(draw: &Draw<Root>, keys: Keys, done: Option<Act>) -> AnyElement 
     let key = |name: SharedString, spoken: SharedString, wide: f32, face: AnyElement, act: Act, lit: bool, first: bool| {
         let theme = &draw.ui.theme;
         let (hover, pressed) = (theme.pressed, theme.line);
-        let body = div().flex_none().w(rems(wide)).h(rems(2.625)).flex().items_center().justify_center().rounded(radius::control())
+        let body = div()
+            .flex_none()
+            .w(rems(wide))
+            .h(rems(2.625))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(radius::control())
             .bg(if lit { theme.accent } else { theme.surface })
             .text_color(if lit { theme.on_accent } else { theme.text })
             .when(theme.light || theme.contrast, |key| key.border_1().border_color(theme.line))
             .strong()
             .child(face);
-        draw.ui.control(Spot::new(name, spoken).act(act).first(first), body, draw.cx)
+        draw.ui
+            .control(Spot::new(name, spoken).act(act).first(first), body, draw.cx)
             .when(!lit, |key| draw.ui.under_mouse(key, |style| style.bg(hover)).active(move |style| style.bg(pressed)))
             .into_any_element()
     };
-    let mut lines: Vec<AnyElement> = rows.iter().enumerate().map(|(row, letters)| {
-        let keys = letters.chars().enumerate().map(|(at, letter)| {
-            let text: SharedString = if keys.shift { letter.to_uppercase().to_string() } else { letter.to_string() }.into();
-            let typed = text.clone();
-            let act = draw.act(move |root, window, cx| root.type_text(&typed, window, cx));
-            // The place, not the letter, names a key, so the focus stays when the letters change.
-            key(format!("key {row} {at}").into(), text.clone(), 2.625, text.into_any_element(), act, false, row == 0 && at == 0)
-        }).collect::<Vec<_>>();
-        div().flex().justify_center().gap(rems(0.375)).children(keys).into_any_element()
-    }).collect();
+    let mut lines: Vec<AnyElement> = rows
+        .iter()
+        .enumerate()
+        .map(|(row, letters)| {
+            let keys = letters
+                .chars()
+                .enumerate()
+                .map(|(at, letter)| {
+                    let text: SharedString = if keys.shift { letter.to_uppercase().to_string() } else { letter.to_string() }.into();
+                    let typed = text.clone();
+                    let act = draw.act(move |root, window, cx| root.type_text(&typed, window, cx));
+                    // The place, not the letter, names a key, so the focus stays when the letters change.
+                    key(format!("key {row} {at}").into(), text.clone(), 2.625, text.into_any_element(), act, false, row == 0 && at == 0)
+                })
+                .collect::<Vec<_>>();
+            div().flex().justify_center().gap(rems(0.375)).children(keys).into_any_element()
+        })
+        .collect();
     let shift = draw.act(|root, _, cx| root.change_keys(|keys| keys.shift = !keys.shift, cx));
     let turn = draw.act(|root, _, cx| root.change_keys(Keys::turn, cx));
     let space = draw.act(|root, window, cx| root.type_text(" ", window, cx));

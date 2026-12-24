@@ -29,10 +29,7 @@ use cm_ui::{
     pad::Device,
     theme::{self, Type},
 };
-use gpui::{
-    AnyElement, App, Context, Div, Entity, InteractiveElement, IntoElement, KeyDownEvent, Render, Styled, WeakEntity, Window,
-    px,
-};
+use gpui::{AnyElement, App, Context, Div, Entity, InteractiveElement, IntoElement, KeyDownEvent, Render, Styled, WeakEntity, Window, px};
 
 use crate::{model::Model, sound::Sound};
 use rows::MakeChoices;
@@ -192,7 +189,9 @@ pub fn press<V: Host>(view: &Entity<V>, action: Action, window: &mut Window, cx:
     let nav = view.read(cx).nav().clone();
     // Whoever presses has to see where they are, also right after a change of page.
     nav.set_ring(true);
-    let on_view = |run: fn(&mut V, &mut Window, &mut Context<V>), window: &mut Window, cx: &mut App| view.update(cx, |view, cx| run(view, window, cx));
+    let on_view = |run: fn(&mut V, &mut Window, &mut Context<V>), window: &mut Window, cx: &mut App| {
+        view.update(cx, |view, cx| run(view, window, cx))
+    };
     let sound = match action {
         Action::Confirm => nav.press(window, cx).then_some(Sound::Confirm),
         Action::Up => step(view, &nav, Direction::Up, window, cx),

@@ -23,7 +23,9 @@ impl<D: Desk> Engine<D> {
     pub(super) fn next_look(&self) -> Option<Duration> {
         let retry = self.retry_game.map(|(at, _)| at.saturating_sub(self.desk.clock()));
         // Windows announces unlocking; this is the safety net in case that is missed
-        if self.resume.is_some() { return Some(Duration::from_secs(5)); }
+        if self.resume.is_some() {
+            return Some(Duration::from_secs(5));
+        }
         let Some(active) = self.active.as_ref().filter(|_| self.view.phase == Phase::Console) else { return retry };
         let launcher = active.open.as_ref().map(|o| if o.placed { o.presence.poll_after() } else { Duration::from_millis(1500) });
         let sound = active.sound.is_some().then_some(Duration::from_secs(4));
@@ -35,23 +37,41 @@ impl<D: Desk> Engine<D> {
         let nudges = std::mem::take(&mut self.shared.lock().nudges);
         if self.view.phase == Phase::Console && self.desk.may_control() {
             let now = self.desk.clock();
-            if nudges.contains(&Nudge::Sound) && let Some(sound) = self.active.as_mut().and_then(|a| a.sound.as_mut()) { sound.device_changed(now); }
-            if nudges.iter().any(|n| matches!(n, Nudge::Displays | Nudge::Back)) { self.check_screen(); }
+            if nudges.contains(&Nudge::Sound)
+                && let Some(sound) = self.active.as_mut().and_then(|a| a.sound.as_mut())
+            {
+                sound.device_changed(now);
+            }
+            if nudges.iter().any(|n| matches!(n, Nudge::Displays | Nudge::Back)) {
+                self.check_screen();
+            }
         }
         self.watch();
     }
 
     pub(super) fn watch(&mut self) {
-        if !self.desk.may_control() { return; }
+        if !self.desk.may_control() {
+            return;
+        }
         if let Some(automatic) = self.resume.take() {
             self.shared.lock().back = true;
-            if self.active.is_some() { self.leave(); } else { self.recover(automatic); }
+            if self.active.is_some() {
+                self.leave();
+            } else {
+                self.recover(automatic);
+            }
             return self.shared.finish(|r| r.back = false);
         }
-        if self.retry_game.is_some_and(|(at, _)| self.desk.clock() >= at) { self.settle_rdr2(); }
-        if self.view.phase != Phase::Console { return; }
+        if self.retry_game.is_some_and(|(at, _)| self.desk.clock() >= at) {
+            self.settle_rdr2();
+        }
+        if self.view.phase != Phase::Console {
+            return;
+        }
         self.tick_sound();
-        if !self.follow_launcher() { return; }
+        if !self.follow_launcher() {
+            return;
+        }
         self.follow_game();
         self.park_pointer();
         self.show();
@@ -68,20 +88,31 @@ impl<D: Desk> Engine<D> {
         let area = active.area;
         let Some(open) = active.open.as_mut() else { return true };
         let look = open.running.look(now);
-        if !open.placed && let (Some(window), Some(area)) = (look.window, area) {
+        if !open.placed
+            && let (Some(window), Some(area)) = (look.window, area)
+        {
             open.placed = open.running.place(window, area);
             open.moves += 1;
             if !open.placed && open.moves >= MOVES {
                 log!("Sessão: a janela do launcher não chegou à tela de jogo; acompanhando onde está");
                 open.placed = true;
             }
-            if open.placed && open.running.needs_focus() { self.desk.bring_forward(window); }
+            if open.placed && open.running.needs_focus() {
+                self.desk.bring_forward(window);
+            }
         }
         self.view.pointer = open.running.pointer().or(steam);
         match open.presence.note(look, now) {
             Change::None => true,
-            Change::Appeared => { (self.view.opening, self.view.overdue) = (false, false); true }
-            Change::Overdue => { self.view.overdue = true; log!("Sessão: o launcher demora mais que o normal"); true }
+            Change::Appeared => {
+                (self.view.opening, self.view.overdue) = (false, false);
+                true
+            }
+            Change::Overdue => {
+                self.view.overdue = true;
+                log!("Sessão: o launcher demora mais que o normal");
+                true
+            }
             change => self.launcher_ended(change == Change::Lost),
         }
     }
@@ -89,7 +120,10 @@ impl<D: Desk> Engine<D> {
     fn launcher_ended(&mut self, lost: bool) -> bool {
         log!("Sessão: launcher encerrado (antes da janela={lost})");
         // nothing was ever shown: the menu offers trying again, another launcher, or the desktop
-        if lost || self.view.menu { self.back_to_menu(lost); return true; }
+        if lost || self.view.menu {
+            self.back_to_menu(lost);
+            return true;
+        }
         self.tell(Event::LauncherClosed { lost });
         self.go_back();
         false
@@ -101,9 +135,14 @@ impl<D: Desk> Engine<D> {
         let xbox = self.view.launcher == Some(LauncherId::Xbox);
         let Some(active) = self.active.as_mut() else { return };
         let ready = active.open.as_ref().is_some_and(|o| o.presence.appeared() && (!xbox || now.saturating_sub(o.since) >= XBOX_DELAY));
-        if !is_due(active.config.park_pointer, active.parks, ready, active.parked.map(|t| now.saturating_sub(t))) { return; }
+        if !is_due(active.config.park_pointer, active.parks, ready, active.parked.map(|t| now.saturating_sub(t))) {
+            return;
+        }
         // a late jump after the screen went away would only be in the way
-        let Some(area) = active.area else { active.parks = PARKS; return };
+        let Some(area) = active.area else {
+            active.parks = PARKS;
+            return;
+        };
         let to = bottom_right((area.x, area.y, area.x + area.width as i32, area.y + area.height as i32));
         let moved = self.desk.move_pointer(to);
         log!("Ponteiro: {} {},{}", if moved { "estacionado em" } else { "não foi possível mover para" }, to.0, to.1);
@@ -124,7 +163,13 @@ impl<D: Desk> Engine<D> {
             WatchStep::Switch(output) => {
                 let result = change_sound(&mut active.journal, self.record.path(), self.desk.audio(), &Roles::all(&output.endpoint));
                 sound.done(now, result.is_ok());
-                match result { Ok(()) => Some(output), Err(e) => { log!("Áudio: não foi possível trocar a saída ({e})"); None } }
+                match result {
+                    Ok(()) => Some(output),
+                    Err(e) => {
+                        log!("Áudio: não foi possível trocar a saída ({e})");
+                        None
+                    }
+                }
             }
         };
         let waiting = found.is_none();
@@ -141,22 +186,34 @@ impl<D: Desk> Engine<D> {
         let Some(roles) = self.desk.audio().roles() else { return };
         let Some(active) = self.active.as_mut() else { return };
         let journal = &mut active.journal;
-        if journal.pending_audio.is_some() || journal.session_audio.as_ref() == Some(&roles) { return; }
+        if journal.pending_audio.is_some() || journal.session_audio.as_ref() == Some(&roles) {
+            return;
+        }
         journal.session_audio = Some(roles);
-        if let Err(e) = journal.write(self.record.path()) { log!("Diário de áudio: falha ao registrar a saída ({e})"); }
+        if let Err(e) = journal.write(self.record.path()) {
+            log!("Diário de áudio: falha ao registrar a saída ({e})");
+        }
     }
 
     /// A choice made by hand, or by a game's own settings, ends the automatic one.
     pub(super) fn use_output(&mut self, endpoint: &str) {
         let result = if !self.desk.may_control() { Err("o PC está bloqueado".into()) } else { self.set_output(endpoint) };
-        if let Err(e) = result { log!("Áudio: {e}"); self.tell(Event::Skipped(Part::Sound)); }
+        if let Err(e) = result {
+            log!("Áudio: {e}");
+            self.tell(Event::Skipped(Part::Sound));
+        }
     }
 
     pub(super) fn set_output(&mut self, endpoint: &str) -> Result<(), String> {
         let audio = self.desk.audio();
         let Some(active) = self.active.as_mut() else { return apply_roles(audio, &Roles::all(endpoint)) };
-        if !active.may_change_sound() { return Err("as saídas de antes da sessão não são conhecidas".into()); }
-        let id = audio.inventory().and_then(|i| i.by_endpoint(endpoint).filter(|o| o.active).map(|o| o.id.clone())).ok_or("a saída escolhida não está disponível")?;
+        if !active.may_change_sound() {
+            return Err("as saídas de antes da sessão não são conhecidas".into());
+        }
+        let id = audio
+            .inventory()
+            .and_then(|i| i.by_endpoint(endpoint).filter(|o| o.active).map(|o| o.id.clone()))
+            .ok_or("a saída escolhida não está disponível")?;
         change_sound(&mut active.journal, self.record.path(), audio, &Roles::all(endpoint))?;
         active.sound = None;
         (self.view.output, self.view.waiting_for_sound) = (Some(id), false);
@@ -172,27 +229,43 @@ impl<D: Desk> Engine<D> {
         let displays = self.desk.displays();
         let screens = displays.screens();
         let Some(active) = self.active.as_mut() else { return };
-        let power = |on: bool| if active.config.hide_strategy == TURN_OFF {
-            for id in &active.config.hide_monitors { if let Some(s) = unique(&screens, id).filter(|s| s.active && !s.primary) { displays.set_power(&s.name, on); } }
+        let power = |on: bool| {
+            if active.config.hide_strategy == TURN_OFF {
+                for id in &active.config.hide_monitors {
+                    if let Some(s) = unique(&screens, id).filter(|s| s.active && !s.primary) {
+                        displays.set_power(&s.name, on);
+                    }
+                }
+            }
         };
         let Some(screen) = unique(&screens, &active.focus).filter(|s| s.is_running()).cloned() else {
-            if self.view.screen_lost { return; }
+            if self.view.screen_lost {
+                return;
+            }
             log!("Telas: a tela de jogo saiu da mesa; as outras voltam a aparecer");
             power(true);
             active.area = None;
-            if !active.curtains.is_empty() { self.desk.close_curtains(); }
+            if !active.curtains.is_empty() {
+                self.desk.close_curtains();
+            }
             active.curtains.clear();
             self.view.screen_lost = true;
             return self.show();
         };
         // Windows is still moving things, and says so again when it is done
         let Some(area) = verified_bounds(&screen, |n| displays.bounds(n)) else { return };
-        if self.view.screen_lost { log!("Telas: a tela de jogo voltou"); power(false); }
+        if self.view.screen_lost {
+            log!("Telas: a tela de jogo voltou");
+            power(false);
+        }
         let covers = active.config.hide_strategy == CURTAIN && !active.config.hide_monitors.is_empty() && screen.primary;
         let ready = crate::game_screen::ReadyScreen { screens, screen, bounds: area };
         self.note_screen(&ready);
         // also after a game changed the mode: the other screens may have moved
-        if covers && let Err(e) = self.cover(&ready) { log!("Telas: {e:?}"); self.tell(Event::Skipped(Part::Curtains)); }
+        if covers && let Err(e) = self.cover(&ready) {
+            log!("Telas: {e:?}");
+            self.tell(Event::Skipped(Part::Curtains));
+        }
     }
 
     // ── settings changed on the way ────────────────────────────────────────────────────────────
@@ -200,17 +273,25 @@ impl<D: Desk> Engine<D> {
     pub(super) fn take_settings(&mut self, config: Config) {
         self.pictures.extend(config.confirmed_pictures.iter().cloned());
         if let Some(active) = self.active.as_mut() {
-            let changed = find_profile(&config.game_profiles, &active.game).filter(|p| find_profile(&active.config.game_profiles, &active.game) != Some(*p)).cloned();
+            let changed = find_profile(&config.game_profiles, &active.game)
+                .filter(|p| find_profile(&active.config.game_profiles, &active.game) != Some(*p))
+                .cloned();
             // saved while its game runs: closing the game undoes these too
-            if let (Some(profile), Some(before)) = (&changed, active.baseline.as_mut()) { before.track(profile); }
+            if let (Some(profile), Some(before)) = (&changed, active.baseline.as_mut()) {
+                before.track(profile);
+            }
             let now = &mut active.config;
             now.steam_launcher_mouse = config.steam_launcher_mouse;
             now.close_steam_on_restore = config.close_steam_on_restore;
             now.library = config.library.clone();
             now.game_profiles = config.game_profiles.clone();
             now.rtss_path = config.rtss_path.clone();
-            if let Some(game) = &mut self.view.game { game.has_profile = find_profile(&config.game_profiles, &game.key).is_some_and(|p| !p.is_empty()); }
-            if !config.library.history_enabled { self.clock = Default::default(); }
+            if let Some(game) = &mut self.view.game {
+                game.has_profile = find_profile(&config.game_profiles, &game.key).is_some_and(|p| !p.is_empty());
+            }
+            if !config.library.history_enabled {
+                self.clock = Default::default();
+            }
             self.show();
         }
         self.settings = config;

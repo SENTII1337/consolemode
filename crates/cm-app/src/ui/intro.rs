@@ -6,8 +6,8 @@ use std::{f32::consts::TAU, time::Duration};
 use cm_core::boot_intro::{self, PS4, X360};
 use cm_ui::{Type, motion::ease_out};
 use gpui::{
-    Animation, AnimationExt, AnyElement, Bounds, Context, Hsla, InteractiveElement, IntoElement, ParentElement, PathBuilder, Pixels,
-    Point, Styled, Window, canvas, div, hsla, linear_color_stop, linear_gradient, point, px, quad, rems, size, transparent_black,
+    Animation, AnimationExt, AnyElement, Bounds, Context, Hsla, InteractiveElement, IntoElement, ParentElement, PathBuilder, Pixels, Point,
+    Styled, Window, canvas, div, hsla, linear_color_stop, linear_gradient, point, px, quad, rems, size, transparent_black,
 };
 
 use crate::{
@@ -66,8 +66,17 @@ impl Intro {
             PS4 => (hsla(0.6, 0.75, 0.16, 1.), hsla(0., 0., 1., 1.)),
             _ => (theme.background, theme.text),
         };
-        let page = div().id(("intro", self.id)).occlude().absolute().inset_0().bg(behind).text_color(text)
-            .flex().flex_col().items_center().justify_center();
+        let page = div()
+            .id(("intro", self.id))
+            .occlude()
+            .absolute()
+            .inset_0()
+            .bg(behind)
+            .text_color(text)
+            .flex()
+            .flex_col()
+            .items_center()
+            .justify_center();
         let page = if style == PS4 {
             page.bg(linear_gradient(200., linear_color_stop(hsla(0.59, 0.8, 0.3, 1.), 0.), linear_color_stop(hsla(0.63, 0.8, 0.1, 1.), 1.)))
         } else {
@@ -77,14 +86,26 @@ impl Intro {
             // Standing still, it shows the moment everything is there.
             let now = if still { total - FADE.as_secs_f32() } else { share * total };
             let gone = if still { 1. } else { ((total - now) / FADE.as_secs_f32()).clamp(0., 1.) };
-            let name_at = match style { X360 => 3.8, PS4 => 1.4, _ => 0.6 };
+            let name_at = match style {
+                X360 => 3.8,
+                PS4 => 1.4,
+                _ => 0.6,
+            };
             let name = part(now, name_at, 0.6);
             page.opacity(gone)
-                .child(canvas(|_, _, _| (), move |bounds, (), window, _| match style {
-                    X360 => orb(bounds, now, window),
-                    PS4 => waves(bounds, now, window),
-                    _ => screen(bounds, now, accent, text, window),
-                }).absolute().inset_0().size_full())
+                .child(
+                    canvas(
+                        |_, _, _| (),
+                        move |bounds, (), window, _| match style {
+                            X360 => orb(bounds, now, window),
+                            PS4 => waves(bounds, now, window),
+                            _ => screen(bounds, now, accent, text, window),
+                        },
+                    )
+                    .absolute()
+                    .inset_0()
+                    .size_full(),
+                )
                 .child(div().mt(rems(20.)).hero().opacity(name).child("Console Mode"))
         })
         .into_any_element()
@@ -115,7 +136,14 @@ fn screen(bounds: Bounds<Pixels>, now: f32, accent: Hsla, text: Hsla, window: &m
     let area = Bounds::centered_at(center, size(width, height));
     let glow = Bounds::centered_at(center, size(width + unit * 10. * high, height + unit * 10. * high));
     window.paint_quad(quad(glow, unit * 6., accent.opacity(0.1 * high), px(0.), transparent_black(), gpui::BorderStyle::Solid));
-    window.paint_quad(quad(area, unit * 1.6 * high, accent.opacity(0.22 + 0.5 * (1. - high)), unit * 0.5, accent, gpui::BorderStyle::Solid));
+    window.paint_quad(quad(
+        area,
+        unit * 1.6 * high,
+        accent.opacity(0.22 + 0.5 * (1. - high)),
+        unit * 0.5,
+        accent,
+        gpui::BorderStyle::Solid,
+    ));
     let foot = part(now, 0.75, 0.4);
     if foot > 0. {
         let stand = Bounds::centered_at(point(center.x, center.y + unit * 15.5), size(unit * 16. * foot, unit * 0.7));
