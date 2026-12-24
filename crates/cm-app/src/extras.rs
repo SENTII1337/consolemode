@@ -11,7 +11,6 @@ use std::{
 };
 
 use cm_core::{
-    config::ConfigWarning,
     controller_battery,
     controller_wake::WakeDevice,
     diagnostics::{self, AppInfo, AudioInfo, ControllerInfo, DisplayInfo, Report, SystemInfo},
@@ -21,7 +20,6 @@ use cm_core::{
     pads::{GuideAction, PadKind},
     samsung::{self, SamsungTv},
     session::{Command, Part, Phase},
-    shortcuts::GUIDE,
     steam::InstalledGame,
     tv::{TvError, TvStage},
     update::{Package, REPOSITORY, Update},

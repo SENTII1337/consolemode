@@ -48,3 +48,20 @@ jobs:
       - name: Build the optional controller sign-in component
         shell: pwsh
         run: ./tools/ConsoleMode.ControllerAccess/Build.ps1 -OutputDirectory artifacts/controller-access-ci
+
+  rust:
+    name: Build the Rust version
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Rust
+        shell: pwsh
+        run: rustup update stable --no-self-update; rustup default stable
+
+      - name: Build the app
+        shell: pwsh
+        # The build also fails when a catalog of texts lacks a key or a placeholder.
+        run: cargo build -p cm-app --locked
