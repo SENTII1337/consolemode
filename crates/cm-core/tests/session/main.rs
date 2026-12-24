@@ -522,10 +522,18 @@ fn requests_from_everywhere_never_leave_anything_behind() {
             let (handle, pc) = (console.handle.clone(), pc.clone());
             scope.spawn(move || {
                 let mut dice = hand.wrapping_mul(0x9E37_79B9_7F4A_7C15);
-                for _ in 0..400 {
-                    // Every other quarter of a second nobody goes back, or no start would ever get through on
-                    // a slow PC.
-                    let calm = started.elapsed().as_millis() / 250 % 2 == 1;
+                let mut through = (0, Instant::now());
+                for step in 0.. {
+                    let launched = pc.state().launched;
+                    if step >= 400 && launched >= 3 || started.elapsed() > Duration::from_secs(60) {
+                        break;
+                    }
+                    // A quarter of a second after a session got through, the next one is let through, however
+                    // long the disk takes to record it. Otherwise none ever would be on a slow PC.
+                    if launched != through.0 {
+                        through = (launched, Instant::now());
+                    }
+                    let calm = through.1.elapsed() > Duration::from_millis(250) && handle.view().phase != Phase::Console;
                     // xorshift: the same order every time, as far as the threads allow
                     dice ^= dice << 13;
                     dice ^= dice >> 7;
