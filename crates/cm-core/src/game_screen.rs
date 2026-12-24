@@ -35,6 +35,27 @@ pub enum Hdr {
     On,
 }
 
+impl Hdr {
+    /// From the flags of `DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO`. A screen with Windows' automatic color
+    /// management on also counts as "enabled" there, told apart only by its wide color flag.
+    pub fn from_color_flags(flags: u32) -> Self {
+        match (flags & 1 != 0, flags & 2 != 0, flags & 4 != 0) {
+            (false, ..) => Self::Unsupported,
+            (true, true, false) => Self::On,
+            _ => Self::Off,
+        }
+    }
+
+    /// From the flags of `DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2`, which knows HDR by itself.
+    pub fn from_color_flags_2(flags: u32) -> Self {
+        match (flags & 1 << 4 != 0, flags & 1 << 5 != 0) {
+            (false, _) => Self::Unsupported,
+            (true, false) => Self::Off,
+            (true, true) => Self::On,
+        }
+    }
+}
+
 /// Everything the rules need from Windows' display stack. Names are current GDI names. Codes are
 /// Windows' own: 0 is success.
 pub trait Displays {

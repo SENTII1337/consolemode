@@ -541,45 +541,62 @@ impl Displays for WindowsDisplays {
     }
 
     fn hdr(&self, name: &str, device_path: &str) -> Hdr {
-        let Some((adapter, id)) = hdr_target(name, device_path) else { return Hdr::Unknown };
-        let mut info = DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO {
-            header: header(
-                DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO,
-                size_of::<DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO>(),
-                adapter,
-                id,
-            ),
-            ..Default::default()
-        };
-        // SAFETY: the header describes the struct it starts; its flags are plain bits.
-        let value = unsafe {
-            if DisplayConfigGetDeviceInfo(&mut info.header) != 0 {
-                return Hdr::Unknown;
-            }
-            info.Anonymous.value
-        };
-        match (value & 1 != 0, value & 2 != 0) {
-            (false, _) => Hdr::Unsupported,
-            (true, false) => Hdr::Off,
-            (true, true) => Hdr::On,
-        }
+        hdr_target(name, device_path).map_or(Hdr::Unknown, |target| match color_flags_2(target) {
+            Some(flags) => Hdr::from_color_flags_2(flags),
+            None => color_flags(target).map_or(Hdr::Unknown, Hdr::from_color_flags),
+        })
     }
 
     fn set_hdr(&self, name: &str, device_path: &str, on: bool) -> i32 {
-        let Some((adapter, id)) = hdr_target(name, device_path) else { return -1 };
+        let Some(target) = hdr_target(name, device_path) else { return -1 };
+        // the older request would also change automatic color management where Windows has both
+        let kind = if color_flags_2(target).is_some() { SET_HDR_STATE } else { DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE };
+        // both requests are a header and one flag
         let mut state = DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE {
-            header: header(
-                DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE,
-                size_of::<DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE>(),
-                adapter,
-                id,
-            ),
+            header: header(kind, size_of::<DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE>(), target.0, target.1),
             ..Default::default()
         };
         state.Anonymous.value = on as u32;
         // SAFETY: the header describes the struct it starts.
         unsafe { DisplayConfigSetDeviceInfo(&state.header) }
     }
+}
+
+// ── HDR ────────────────────────────────────────────────────────────────────────────────────────
+
+/// Windows 11 24H2 tells HDR and automatic color management apart. From wingdi.h; not in the bindings yet.
+const GET_ADVANCED_COLOR_INFO_2: DISPLAYCONFIG_DEVICE_INFO_TYPE = DISPLAYCONFIG_DEVICE_INFO_TYPE(15);
+const SET_HDR_STATE: DISPLAYCONFIG_DEVICE_INFO_TYPE = DISPLAYCONFIG_DEVICE_INFO_TYPE(16);
+
+/// `DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2`.
+#[repr(C)]
+#[derive(Default)]
+struct AdvancedColorInfo2 {
+    header: DISPLAYCONFIG_DEVICE_INFO_HEADER,
+    flags: u32,
+    color_encoding: u32,
+    bits_per_channel: u32,
+    active_mode: u32,
+}
+
+/// None: this Windows doesn't know the request.
+fn color_flags_2((adapter, id): (LUID, u32)) -> Option<u32> {
+    let mut info = AdvancedColorInfo2 {
+        header: header(GET_ADVANCED_COLOR_INFO_2, size_of::<AdvancedColorInfo2>(), adapter, id),
+        ..Default::default()
+    };
+    // SAFETY: the header describes the struct it starts.
+    (unsafe { DisplayConfigGetDeviceInfo(&mut info.header) } == 0).then_some(info.flags)
+}
+
+fn color_flags((adapter, id): (LUID, u32)) -> Option<u32> {
+    let size = size_of::<DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO>();
+    let mut info = DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO {
+        header: header(DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO, size, adapter, id),
+        ..Default::default()
+    };
+    // SAFETY: the header describes the struct it starts; its flags are plain bits.
+    unsafe { (DisplayConfigGetDeviceInfo(&mut info.header) == 0).then_some(info.Anonymous.value) }
 }
 
 /// The screen now behind a GDI name, only while it is still the expected device.
