@@ -134,12 +134,8 @@ impl<V: Host> Draw<'_, V> {
                 }
             })
             .on_mouse_move(move |event, window, cx| {
-                // Windows repeats the last position when a window opens under the pointer.
-                if moved.read(cx).pointer.get() != Some(event.position) {
-                    let first = moved.read(cx).pointer.replace(Some(event.position)).is_none();
-                    if !first {
-                        mouse(&nav, &moved, window, cx);
-                    }
+                if nav.is_hand_moving(event.position) {
+                    mouse(&nav, &moved, window, cx);
                 }
             })
             .on_any_mouse_down(move |_, window, cx| mouse(&nav_down, &down, window, cx))

@@ -70,6 +70,9 @@ struct State {
     /// Has the focus only because its page had no better place yet, such as while a list is being read.
     stand_in: Option<SharedString>,
     glides: Vec<Glide>,
+    /// Where the pointer is, and when it last moved.
+    pointer: Option<Point<Pixels>>,
+    moved: Option<Instant>,
 }
 
 /// The controls of one window. Cloning gives another handle to the same window.
@@ -202,6 +205,16 @@ impl Nav {
     /// The control with the focus.
     pub fn current(&self, window: &Window) -> Option<SharedString> {
         self.focused(window).map(|item| item.name)
+    }
+
+    /// Whether a hand is on the mouse. Windows repeats the pointer's place to a window that opens under
+    /// it, and console mode itself puts the pointer out of the way. Those come alone, a hand makes many.
+    pub fn is_hand_moving(&self, to: Point<Pixels>) -> bool {
+        let mut state = self.0.borrow_mut();
+        if state.pointer.replace(to).is_none_or(|before| before == to) {
+            return false;
+        }
+        state.moved.replace(Instant::now()).is_some_and(|before| before.elapsed() < Duration::from_millis(500))
     }
 
     /// Whether the ring is drawn. Moving the mouse hides it, a key or a button brings it back.

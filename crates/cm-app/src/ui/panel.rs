@@ -15,7 +15,7 @@ use cm_platform::{system, thumbnails::Thumbnails, windows_list::Switchable};
 use cm_ui::{
     Icon, Nav, Type,
     kit::{Button, Control, Look, Row, Spot, Tone},
-    pad::Press,
+    pad::{Device, Press},
     theme::radius,
 };
 use gpui::{
@@ -66,6 +66,8 @@ pub struct Panel {
 
 /// How wide the panel is, in rems.
 const WIDTH: f32 = 33.;
+/// Height of the line that says what the buttons do, in rems.
+const HINTS: f32 = 3.25;
 
 impl Panel {
     pub fn new(model: Entity<Model>, screen: Rect, window: &Window, cx: &mut Context<Self>) -> Self {
@@ -421,7 +423,7 @@ impl Panel {
             vec![(Press::Confirm, t("HintSelect")), (Press::Back, t("Close"))]
         };
         let hints: Vec<_> = list.into_iter().filter_map(|(press, label)| draw.ui.hint(press, label)).collect();
-        (!hints.is_empty()).then(|| div().flex_none().h(rems(3.25)).px_6().flex().items_center().gap_6().children(hints).into_any_element())
+        (!hints.is_empty()).then(|| div().flex_none().h(rems(HINTS)).px_6().flex().items_center().gap_6().children(hints).into_any_element())
     }
 
     fn over(&self, at: usize, draw: &Draw<Self>) -> Option<AnyElement> {
@@ -433,6 +435,7 @@ impl Panel {
                     let choices = make(draw.model);
                     let (title, about) = (choices.title.clone(), choices.about.clone());
                     div().size_full().bg(ui.theme.elevated).px_5().pt_5().flex().flex_col()
+                        .when(ui.device != Device::Mouse, |list| list.pb(rems(HINTS)))
                         .child(div().flex_none().px_4().pb_4().flex().flex_col().gap_1()
                             .child(ui.title("list title", 1, title))
                             .children((!about.is_empty()).then(|| ui.text("list about", about))))
@@ -615,8 +618,8 @@ impl Render for Panel {
                 .flex_col()
                 .child(panel.head(draw))
                 .child(div().flex_1().min_h_0().px_4().flex().flex_col().child(scroll))
-                .children(panel.hints(draw))
                 .children(panel.over(0, draw))
+                .children(panel.hints(draw))
                 .children((!toasts.is_empty()).then(|| {
                     div().absolute().bottom(rems(3.5)).left_0().right_0().px_4().flex().flex_col().items_center().gap_2()
                         .children(toasts.iter().map(|toast| draw.ui.toast(toast.id, toast.tone, toast.text.clone())))

@@ -5,7 +5,6 @@
 //! shows its state and passes on requests.
 
 use std::{
-    cell::Cell,
     collections::{BTreeMap, HashSet},
     path::PathBuf,
     sync::{Arc, Mutex, PoisonError},
@@ -40,7 +39,7 @@ use cm_ui::{
     pad::{Device, Face},
 };
 use futures::channel::oneshot;
-use gpui::{AsyncApp, Context, Pixels, Point, RenderImage, SharedString, WeakEntity};
+use gpui::{AsyncApp, Context, RenderImage, SharedString, WeakEntity};
 
 use crate::{
     extras::{Extras, Updating},
@@ -151,8 +150,6 @@ pub struct Model {
     pub tested: Vec<Pad>,
     pub pad_mouse: bool,
     pub pointer_hidden: bool,
-    /// Where the mouse was last seen in one of our windows.
-    pub pointer: Cell<Option<Point<Pixels>>>,
 
     pub toasts: Vec<Toast>,
     next_toast: usize,
@@ -231,7 +228,6 @@ impl Model {
             game_window: 0,
             pad_mouse: false,
             pointer_hidden: false,
-            pointer: Cell::new(None),
             toasts: Vec::new(),
             next_toast: 0,
             panel: false,
