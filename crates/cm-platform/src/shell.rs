@@ -270,10 +270,15 @@ impl State {
             // SAFETY: the class is registered. A curtain needs no data of its own: Esc goes to the owner thread's window.
             let window = unsafe {
                 let module = GetModuleHandleW(None).unwrap_or_default();
-                CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, CURTAIN_CLASS, w!(""), WS_POPUP | WS_VISIBLE, area.x, area.y, area.width as i32, area.height as i32, None, None, Some(module.into()), None)
+                CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, CURTAIN_CLASS, w!(""), WS_POPUP, area.x, area.y, area.width as i32, area.height as i32, None, None, Some(module.into()), None)
             };
             match window {
-                Ok(window) => self.curtains.push(window),
+                Ok(window) => {
+                    // The game or the panel keeps the keyboard: curtains are also drawn again in the middle of a session.
+                    // SAFETY: the window made above.
+                    let _ = unsafe { ShowWindow(window, SW_SHOWNOACTIVATE) };
+                    self.curtains.push(window);
+                }
                 Err(e) => { log!("Cortina: {e}"); self.close_curtains(); return false; }
             }
         }

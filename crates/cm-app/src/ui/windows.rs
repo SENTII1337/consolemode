@@ -691,16 +691,17 @@ impl Windows {
         });
     }
 
-    /// The screen the panel belongs on: the game screen, and without a session the main one.
-    fn panel_screen(model: &Model) -> Option<Rect> {
+    /// The screen the user looks at: the game screen, and the main one without a session or while that one is gone.
+    fn screen_in_use(model: &Model) -> Option<Rect> {
         let primary = || model.displays.iter().filter_map(|display| display.screen.layout.as_ref().map(|layout| (display.screen.primary, layout)))
             .max_by_key(|(primary, _)| *primary)
             .and_then(|(_, layout)| layout.position.map(|(x, y)| Rect { x, y, width: layout.width, height: layout.height }));
-        model.session.screen.as_ref().map(|screen| screen.area).or_else(primary).filter(|area| area.width > 0 && area.height > 0)
+        let game = model.session.screen.as_ref().filter(|_| !model.session.screen_lost).map(|screen| screen.area);
+        game.or_else(primary).filter(|area| area.width > 0 && area.height > 0)
     }
 
     fn open_panel(&mut self, cx: &mut Context<Self>) {
-        let Some(screen) = Self::panel_screen(self.model.read(cx)) else {
+        let Some(screen) = Self::screen_in_use(self.model.read(cx)) else {
             log!("Painel: tela desconhecida, não aberto");
             return self.model.update(cx, |model, _| model.panel = false);
         };
@@ -724,18 +725,18 @@ impl Windows {
         panel.put(Panel::place(screen, text, scale.unwrap_or(1.)), cx);
     }
 
-    /// The game screen got another resolution while one of our windows lies on it.
+    /// The game screen got another resolution, went away or came back while one of our windows lies on it.
     fn follow_screen(&mut self, cx: &mut Context<Self>) {
         let model = self.model.read(cx);
-        let (game, panel) = (model.session.screen.as_ref().map(|screen| screen.area), Self::panel_screen(model));
-        if let (Place::Screen(before), Some(now)) = (self.place, game)
-            && before != now && now.width > 0
+        let Some(now) = Self::screen_in_use(model) else { return };
+        if let Place::Screen(before) = self.place
+            && before != now && model.session.screen.is_some()
             && let Some(main) = self.main.get()
         {
             main.put(now, cx);
             self.place = Place::Screen(now);
         }
-        if let (Some(opened), Some(now)) = (self.panel.get(), panel)
+        if let Some(opened) = self.panel.get()
             && opened.view.read(cx).screen != now
         {
             self.place_panel(opened, now, cx);
@@ -753,8 +754,7 @@ impl Windows {
         if !self.notice.is_closed() {
             return;
         }
-        let area = model.session.screen.as_ref().map(|screen| screen.area).filter(|area| area.width > 0);
-        let Some(screen) = area else {
+        let Some(screen) = Self::screen_in_use(model).filter(|_| model.session.screen.is_some()) else {
             // On the desk Windows has its own place for news.
             if let (Some(shell), Some(toast)) = (&model.shell, model.toasts.last()) {
                 shell.notice("Console Mode", &toast.text);
