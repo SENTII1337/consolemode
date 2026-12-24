@@ -161,7 +161,7 @@ impl Root {
         let back = Button::new("primary", t("BackToDesktop"), leave).look(Look::Primary).large().icon(Icon::DESK);
         let mut buttons = vec![draw.button(if name.is_some() || model.launchers.is_empty() { back.first() } else { back })];
         if let Some(name) = name.filter(|_| !view.opening) {
-            let act = draw.change(|model, _| model.return_to_game());
+            let act = draw.change(|model, cx| model.return_to_game(cx));
             buttons.push(draw.button(Button::new("return", tf("ReturnTo", &[&name]), act).large().icon(Icon::RETURN)));
         }
         Hero { icon: Icon::SOFA, mode: texts::phase(Phase::Console), title: name_or_menu(model), text, banner, buttons }

@@ -162,6 +162,8 @@ pub struct Model {
     pub panel: bool,
     /// Something asked for the main window, which `ui::windows` then opens.
     pub wants_window: bool,
+    /// The user went back to the game. A window of ours on its screen has nothing left to show.
+    pub returned: bool,
     /// The counter chosen in the panel, until the session ends.
     pub counter: Option<&'static str>,
     pub quitting: bool,
@@ -234,6 +236,7 @@ impl Model {
             next_toast: 0,
             panel: false,
             wants_window: false,
+            returned: false,
             counter: None,
             quitting: false,
             windows_reduce_motion: !cm_platform::system::animations_enabled(),
@@ -676,13 +679,17 @@ impl Model {
         }
     }
 
-    /// Brings back the window the user was in, else the one on top of the game screen.
-    pub fn return_to_game(&self) {
+    /// Brings back the window the user was in, else the one on top of the game screen. Ours closes then.
+    pub fn return_to_game(&mut self, cx: &mut Context<Self>) {
         if self.pc.is_pretend() {
             return;
         }
+        if self.session.in_session() && self.session.launcher.is_none() {
+            // Console Mode's own menu was in front, not a game.
+            return self.show_window(cx);
+        }
         let (pc, before, area) = (self.pc.clone(), self.game_window, self.session.screen.as_ref().map(|screen| screen.area));
-        drop(work("return to game", move || {
+        let done = work("return to game", move || {
             use cm_platform::windows_list;
             if before != 0 && windows_list::activate(before) {
                 return;
@@ -691,7 +698,15 @@ impl Model {
             if let Some(window) = pc.windows().iter().find(|window| windows_list::is_on(window.identity.handle, area)) {
                 pc.switch_to(window);
             }
-        }));
+        });
+        cx.spawn(async move |model, cx| {
+            let _ = done.await;
+            let _ = model.update(cx, |model, cx| {
+                model.returned = true;
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     pub fn show_window(&mut self, cx: &mut Context<Self>) {

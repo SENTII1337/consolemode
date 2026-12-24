@@ -113,7 +113,7 @@ impl Panel {
         self.model.update(cx, |model, cx| {
             model.panel = false;
             if to_game {
-                model.return_to_game();
+                model.return_to_game(cx);
             }
             cx.notify();
         });
@@ -504,7 +504,7 @@ fn picture(model: &Model) -> Section<Panel> {
         }))
         .row(match hdr {
             Some(on) => Setting::switch_with("Hdr", on, move |model, on, _| model.engine.send(Command::Try { screen: id.clone(), mode: None, hdr: Some(on) })),
-            None => Setting::info("Hdr", t("HdrMissing")),
+            None => Setting::info("Hdr", "").text(t("HdrMissing")),
         })
 }
 

@@ -240,6 +240,17 @@ pub fn set_topmost(handle: isize, on: bool) {
     unsafe { let _ = SetWindowPos(raw(handle), Some(if on { HWND_TOPMOST } else { HWND_NOTOPMOST }), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }
 }
 
+/// Takes the frame off one of our windows, so what it draws reaches the edges of the area it is given.
+/// Windows adds a caption to every window made without a style, and with it a border on three sides.
+pub fn remove_frame(handle: isize) {
+    // SAFETY: as above.
+    unsafe {
+        let visible = GetWindowLongPtrW(raw(handle), GWL_STYLE) as u32 & WS_VISIBLE.0;
+        SetWindowLongPtrW(raw(handle), GWL_STYLE, (WS_POPUP.0 | visible) as isize);
+        let _ = SetWindowPos(raw(handle), None, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+}
+
 /// Puts one of our windows on an area of the desktop, in real pixels.
 pub fn set_bounds(handle: isize, area: Rect) {
     // SAFETY: as above.

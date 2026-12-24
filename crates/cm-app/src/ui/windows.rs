@@ -399,7 +399,7 @@ impl Windows {
         if model.quitting {
             return self.quit(cx);
         }
-        let (stage, question, panel, wants_window) = (Self::stage(model), model.session.question, model.panel, model.wants_window);
+        let (stage, question, panel, wants_window, returned) = (Self::stage(model), model.session.question, model.panel, model.wants_window, model.returned);
         let area = model.session.screen.as_ref().map(|screen| screen.area);
         if stage != self.stage {
             let before = std::mem::replace(&mut self.stage, stage);
@@ -412,6 +412,7 @@ impl Windows {
                 let model = self.model.clone();
                 self.open(popup(), |windows| &mut windows.confirm, move |_, cx| Confirm::new(model, question, cx), move |windows, opened, cx| {
                     lay_over(opened, question.area, cx);
+                    windows_list::show(opened.number, true);
                     windows_list::activate(opened.number);
                     windows.watch_front(cx);
                 }, cx);
@@ -423,6 +424,12 @@ impl Windows {
             self.panel_was_active = false;
             self.panel.close(cx);
             self.watch_front(cx);
+        }
+        if returned {
+            self.model.update(cx, |model, _| model.returned = false);
+            if self.stage == Stage::Playing {
+                self.close_main(cx);
+            }
         }
         if wants_window {
             self.model.update(cx, |model, _| model.wants_window = false);
@@ -482,9 +489,15 @@ impl Windows {
         let model = self.model.clone();
         let on_desk = place == Place::Desk;
         let normal = Bounds::centered(None, size(px(1240.), px(780.)), cx);
-        let bounds = self.desk.filter(|_| on_desk).unwrap_or(WindowBounds::Maximized(normal));
+        let bounds = if on_desk {
+            self.desk.unwrap_or(WindowBounds::Maximized(normal))
+        } else {
+            // The game screen is the primary one during a session. Opening at its size, the window doesn't
+            // jump when it goes to full screen.
+            WindowBounds::Windowed(cx.primary_display().map_or(normal, |display| display.bounds()))
+        };
         let options = WindowOptions {
-            window_bounds: Some(if on_desk { bounds } else { WindowBounds::Windowed(normal) }),
+            window_bounds: Some(bounds),
             titlebar: Some(TitlebarOptions { title: Some("Console Mode".into()), appears_transparent: true, traffic_light_position: None }),
             window_min_size: Some(size(px(880.), px(600.))),
             ..Default::default()
@@ -607,7 +620,7 @@ impl Windows {
             };
             if model.panel {
                 model.panel = false;
-                model.return_to_game();
+                model.return_to_game(cx);
             } else if allowed {
                 model.remember_game();
                 model.panel = true;
@@ -633,6 +646,7 @@ impl Windows {
             // Only on its screen is the scale known, which the width depends on.
             let scale = opened.update(cx, |_, window, _| window.scale_factor()).unwrap_or(1.);
             windows_list::set_bounds(opened.number, Panel::place(screen, text, scale));
+            windows_list::show(opened.number, true);
             windows_list::activate(opened.number);
             windows.watch_front(cx);
         }, cx);
@@ -661,6 +675,7 @@ impl Windows {
         let options = WindowOptions { window_background: WindowBackgroundAppearance::Transparent, ..popup() };
         self.open(options, |windows| &mut windows.notice, move |_, cx| Notice::new(model, screen, cx), move |_, opened, _| {
             let area = Notice::place(screen);
+            windows_list::remove_frame(opened.number);
             windows_list::set_bounds(opened.number, area);
             windows_list::set_bounds(opened.number, area);
             windows_list::show_as_notice(opened.number);
@@ -767,7 +782,7 @@ impl Windows {
     }
 }
 
-/// A window over a game: no frame, above everything, and not in the taskbar.
+/// A window over a game: no frame, above everything, and not in the taskbar. It is shown once it has its place.
 fn popup() -> WindowOptions {
     WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds { origin: Default::default(), size: size(px(640.), px(480.)) })),
@@ -785,6 +800,7 @@ fn popup() -> WindowOptions {
 
 /// Puts a window over an area of the desktop, above everything there.
 fn lay_over<V: Host>(opened: &Opened<V>, area: Rect, cx: &mut Context<Windows>) {
+    windows_list::remove_frame(opened.number);
     // The first move can bring the window to a screen with another scale, and Windows then resizes it.
     windows_list::set_bounds(opened.number, area);
     windows_list::set_bounds(opened.number, area);
