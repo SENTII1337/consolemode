@@ -59,9 +59,21 @@ jobs:
 
       - name: Setup Rust
         shell: pwsh
-        run: rustup update stable --no-self-update; rustup default stable
+        run: rustup update stable --no-self-update; rustup default stable; rustup component add rustfmt clippy
+
+      - name: Check the formatting
+        shell: pwsh
+        run: cargo fmt --all -- --check
 
       - name: Build the app
         shell: pwsh
         # The build also fails when a catalog of texts lacks a key or a placeholder.
         run: cargo build -p cm-app --locked
+
+      - name: Run the tests
+        shell: pwsh
+        run: cargo test --workspace --locked
+
+      - name: Look for warnings
+        shell: pwsh
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
