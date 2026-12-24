@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use cm_core::samsung::{self as rules, CallError, PeerCertificate, SamsungTv, WakeProof};
 use cm_core::storage;
-use cm_core::tv::{PAIRING_TIMEOUT, TurnedOn, TvControl, TvError, TvStage, parse_mac};
+use cm_core::tv::{Answer, PAIRING_TIMEOUT, TurnedOn, TvControl, TvError, TvStage, parse_mac};
 use cm_core::log;
 use serde_json::Value;
 use windows::Win32::NetworkManagement::IpHelper::{GetIpNetTable, MIB_IPNETROW_LH, MIB_IPNETTABLE};
@@ -35,7 +35,7 @@ pub(crate) fn turn_on(request: &Request, limit: &Limit) -> Result<TurnedOn, TvEr
     }
     if !sent { return Err(TvError::Other("Wake-on-LAN não enviado".into())); }
     (request.stage)(TvStage::Waking);
-    if before.samsung_host.trim().is_empty() { return Ok(TurnedOn::default()); }
+    if before.samsung_host.trim().is_empty() { return Ok(TurnedOn { answer: Answer::Silence, ..TurnedOn::default() }); }
 
     let _gate = GATE.lock().unwrap_or_else(|e| e.into_inner());
     let found = find_again(before, limit)?.ok_or(TvError::SamsungNotFound)?;
@@ -83,7 +83,7 @@ pub(crate) fn turn_on(request: &Request, limit: &Limit) -> Result<TurnedOn, TvEr
     let proof = WakeProof::new(&now, request.screen, &found.device_id, peer.fingerprint(), input, woken);
     if options.standby_after_wake && proof.is_none() { log!("TV Samsung: ficará ligada, não foi esta sessão que a ligou"); }
     log!("TV Samsung: entrada HDMI{input} confirmada ({})", if options.hdmi_override > 0 { "manual" } else { "EDID" });
-    Ok(TurnedOn { settings: (now != *before).then_some(now), proof })
+    Ok(TurnedOn { answer: Answer::Input(input), settings: (now != *before).then_some(now), proof })
 }
 
 /// Puts the TV this session turned on in standby. False: it stays on, because something no longer

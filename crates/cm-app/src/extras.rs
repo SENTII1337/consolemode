@@ -21,7 +21,7 @@ use cm_core::{
     samsung::{self, SamsungTv},
     session::{Command, Part, Phase},
     steam::InstalledGame,
-    tv::{TvError, TvStage},
+    tv::{Answer, SAMSUNG, TvError, TvStage},
     update::{Package, REPOSITORY, Update},
 };
 use cm_platform::{update::UpdateError, wake::Outcome, windows_list::Switchable};
@@ -55,7 +55,7 @@ pub struct TvWork {
     pub found: Option<Vec<SamsungTv>>,
     /// A test is running, and how far it got.
     pub testing: Option<Option<TvStage>>,
-    pub outcome: Option<Result<(), TvError>>,
+    pub outcome: Option<Result<Answer, TvError>>,
     stop: Arc<AtomicBool>,
 }
 
@@ -89,6 +89,10 @@ impl Model {
     // ── TVs ────────────────────────────────────────────────────────────────────────────────────
 
     pub fn find_tvs(&mut self, cx: &mut Context<Self>) {
+        self.search_tvs(false, cx);
+    }
+
+    fn search_tvs(&mut self, then_test: bool, cx: &mut Context<Self>) {
         if self.extras.tv.searching || self.extras.tv.testing.is_some() {
             return;
         }
@@ -107,6 +111,9 @@ impl Model {
                         this.extras.tv.found = Some(found);
                         if let Some(chosen) = chosen {
                             this.change(cx, |config| config.tv.select_samsung(&chosen));
+                            if then_test {
+                                this.test_tv(cx);
+                            }
                         }
                     }
                     Err(TvError::Cancelled) => {}
@@ -126,6 +133,10 @@ impl Model {
     pub fn test_tv(&mut self, cx: &mut Context<Self>) {
         if self.extras.tv.testing.is_some() || self.extras.tv.searching {
             return;
+        }
+        if self.config.tv.provider == SAMSUNG && self.config.tv.mac_address.trim().is_empty() {
+            // Nothing is known yet that could be woken.
+            return self.search_tvs(true, cx);
         }
         let stop = Arc::new(AtomicBool::new(false));
         self.extras.tv = TvWork { testing: Some(None), stop: stop.clone(), found: self.extras.tv.found.take(), ..TvWork::default() };
@@ -149,7 +160,7 @@ impl Model {
                         if let Some(settings) = turned_on.settings {
                             this.change(cx, |config| config.tv = settings);
                         }
-                        Ok(())
+                        Ok(turned_on.answer)
                     }
                     Err(problem) => {
                         log!("TV: teste falhou ({})", problem.describe());

@@ -558,7 +558,9 @@ fn check_mac(text: &str) -> Option<SharedString> {
 fn television(model: &Model) -> Vec<Section> {
     let (settings, work) = (&model.config.tv, &model.extras.tv);
     let banner = match &work.outcome {
-        Some(Ok(())) => Some(Banner::new(Tone::Good, t("TvAnswered"), t("TvAnsweredAbout"))),
+        Some(Ok(tv::Answer::Heard)) => Some(Banner::new(Tone::Good, t("TvAnswered"), t("TvAnsweredAbout"))),
+        Some(Ok(tv::Answer::Input(input))) => Some(Banner::new(Tone::Good, t("TvAnswered"), tf("TvAnsweredInput", &[input]))),
+        Some(Ok(tv::Answer::Silence)) => Some(Banner::new(Tone::Caution, t("TvWakeSent"), t("TvWakeSentAbout"))),
         Some(Err(problem)) => Some(Banner::new(Tone::Bad, t("ProblemTv"), texts::tv_problem(problem))),
         None => None,
     };

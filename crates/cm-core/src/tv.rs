@@ -133,9 +133,21 @@ pub enum TvStage {
     Input,
 }
 
+/// How much the TV said about it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Answer {
+    #[default]
+    Heard,
+    /// It confirms that it shows this HDMI input.
+    Input(u8),
+    /// Nothing: only the packet that wakes it went out, because there is no address to ask at.
+    Silence,
+}
+
 /// What turning a TV on found out.
 #[derive(Default)]
 pub struct TurnedOn {
+    pub answer: Answer,
     /// The known TV has a new address: these are its settings now.
     pub settings: Option<TvControl>,
     pub proof: Option<crate::samsung::WakeProof>,
