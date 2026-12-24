@@ -6,7 +6,7 @@ English · [Português (Brasil)](GUIDE.pt-BR.md) · [Español](GUIDE.es-ES.md) �
 
 ## Home and controller shortcuts
 
-On **Home**, select **Play now** to start with the usual display checks. The **…** button opens session settings. Test the TV connection separately under **System → TV**. Opening the app does not run that test. Select a shortcut card to edit the assignment shown.
+On **Home**, press **A / ✕** on a launcher (or click it) to start with the usual display checks. Screens and settings for the session are on the **Session** tab. Test the TV connection separately under **System → TV**. Opening the app does not run that test. Controller shortcuts are under **System → Controller**.
 
 New profiles use the panel shortcut only during a session. After an update, an unassigned menu gets a one-time offer. Existing assignments are kept. Set or remove shortcuts in **System → Controller**. Conflicts are shown. **Select + X / Create + □** opens Task View by default.
 
@@ -29,7 +29,7 @@ If Windows reported no displays while the PC was locked, bring Console Mode to t
 
 Console Mode opens on **Home**. Existing shortcuts and the default launcher keep their actions. A result in **Search settings** moves focus to the setting and leaves its value unchanged.
 
-To open the main window from the tray, set **Home button action** to **Open Console Mode menu** and use your Home shortcut. The separate **Session menu** shortcut opens the overlay. There, the shoulder buttons switch between quick and full settings.
+To open the main window from the tray, set **Home button action** to **Open Console Mode menu** and use your Home shortcut. The separate **Session menu** shortcut opens the overlay. There, the shoulder buttons switch between the **Quick**, **Windows** and **Tools** tabs.
 
 Switch between **Home**, **Session** and **System** with **LB / RB** or **L1 / R1**. Launch a game from your chosen launcher. In **System**, press **X / □** or **Ctrl+F** to search settings.
 
@@ -43,7 +43,7 @@ Under **System → When entering console mode → Play history**, enable recordi
 
 ### Quick settings and recovery
 
-- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu to switch windows.
+- **LB / RB**, **L1 / R1** or **F2** move through the session menu's three tabs: **Quick** (volume, screen, sound, FPS, game profile), **Windows** and **Tools**. On the volume, **◀ ▶** change it and **A / ✕** mutes. **Back to the PC** stays at the bottom of every tab.
 - In the controller test, press a button to identify the active device and review shortcut conflicts. Some devices report neither battery nor connection type. After reconnecting, release the buttons before using a shortcut.
 - Under **System → Optional extras**, **Session power plan** temporarily selects an existing Windows plan. This experimental option is off by default. A later manual choice of plan or RTSS limit takes priority during recovery.
 - Cancel preparation with **B / ○** or **Esc**. For an emergency return use **Ctrl+Alt+Shift+R**. If Windows has reserved the shortcut, choose **Restore setup** from the tray. Reconnect missing displays and retry there. Under **System → Shortcut, help, and data** choose **Save diagnostics as a text file** to save a report with up to 50 log lines. Known credentials and Windows profile names in paths are masked. Review the report before sharing. It stays local.
@@ -52,10 +52,10 @@ Under **System → When entering console mode → Play history**, enable recordi
 
 1. For optional full-screen Home access, assign a separate shortcut in **System → Controller** and choose **Open Console Mode menu** as the Home button action.
 2. By default, PS / Xbox Guide remains available to Steam during play. If you assign it, **Guide button focuses Steam** can bring up Steam too. Choose another combination if both respond.
-3. On Home, choose **Console Mode menu** as the launcher and press **Play now**. Console Mode prepares the TV and moves its own menu to the TV in full screen; it does not start an external launcher yet.
+3. On Home, select **Console Mode menu**. Console Mode prepares the TV and moves its own menu to the TV in full screen; it does not start an external launcher yet.
 4. Choose Steam Big Picture, Playnite, Xbox or a custom app and press **Open selected launcher** when ready. Closing Steam Big Picture, Playnite or the watched custom app returns to the Console Mode menu on the TV, keeping the TV session active.
 
-**Back to the PC** restores the desktop setup and returns the Console Mode window from the TV to its previous desktop state. Selecting Steam, Playnite or another launcher directly before **Play now** keeps the original direct-start behavior; this menu-first flow is optional.
+**Back to the PC** restores the desktop setup and returns the Console Mode window from the TV to its previous desktop state. Selecting Steam, Playnite or another launcher directly keeps the original direct-start behavior; this menu-first flow is optional.
 
 With the Home action set to show the menu and its shortcut configured, closing the main window with **X** keeps Console Mode in the tray, so PS / Xbox can reopen it. **Exit** in the tray menu closes the app completely.
 
@@ -92,17 +92,17 @@ After an interruption, Console Mode tries to restore the displays, audio, RTSS s
 
 If the hardware has changed permanently, start a session in the main window and choose **Use current desktop**. The app preserves the previous files in a `recovery-…` subfolder of the data folder and asks you to confirm the new game display. Automatic starts cannot make this choice.
 
-**Custom app** opens any `.exe` you pick (RetroArch, another launcher…) from its own folder, with optional arguments, and moves its window to the game screen. The session ends a few seconds after that process closes. You can add as many as you like: each one is a tile on Home with its program's icon (**+ Add app** at the end of the row), and System changes or removes the selected one. If the exe only starts another program and exits (a launcher stub), Console Mode follows that program by itself; **Process to watch** is only needed when it guesses wrong (type the real program's process name there). If the watched process never shows up, the session stays until you end it (hold Start + Select, the session menu or the tray).
+**Custom app** opens any `.exe` you pick (RetroArch, another launcher…) from its own folder, with optional arguments, and moves its window to the game screen. The session ends a few seconds after that process closes. You can add as many as you like: each one is on Home with its program's icon (**Add app** at the end of the list), and System changes or removes the selected one. If the exe only starts another program and exits (a launcher stub), Console Mode follows that program by itself; **Process to watch** is only needed when it guesses wrong (type the real program's process name there). If the watched process never shows up, the session stays until you end it (hold Start + Select, the session menu or the tray).
 
 When several processes look like the game, enter its executable name in **Process to watch**. Console Mode only moves an identified window and limits automatic searches for a launcher’s child. You can always return manually from the session menu or tray.
 
-**Browser (JoyChromium)** is pinned in the session menu, right under the ControlFS file explorer: [JoyChromium](https://github.com/lippdev/joychromium), the team's TV browser driven with a controller, opens full screen over the game on the session screen. If it isn't installed, the first press downloads its newest release (checked against GitHub's SHA-256) and installs it, and the next press opens it. Going back to the PC while it's still open takes it out of full screen and leaves it as a window, tabs and all.
+**Browser (JoyChromium)** is on the **Tools** tab of the session menu, right under the ControlFS file explorer: [JoyChromium](https://github.com/lippdev/joychromium), the team's TV browser driven with a controller, opens full screen over the game on the session screen. If it isn't installed, the first press downloads its newest release (checked against GitHub's SHA-256) and installs it, and the next press opens it. Going back to the PC while it's still open takes it out of full screen and leaves it as a window, tabs and all.
 
 You can also restore anytime from the tray (*Restore setup* / *Show window*). With black overlays, **ESC** dismisses the curtains.
 
 The black screen option checks the monitor layout again after switching resolution and HDR. If a black window could cover the game display or Windows cannot create it, Console Mode cancels the start and attempts to restore the desktop.
 
-In the full menu, **Back to the PC** restores the desktop. **Exit Console Mode** also closes the app. **Y / △** or **F1** starts the tour.
+In the session menu, **Back to the PC** restores the desktop. **Exit Console Mode**, on the **Tools** tab, also closes the app. **Y / △** or **F1** starts the tour.
 
 If the TV disconnects **during a session**, open the menu on the remaining display and choose **Back to the PC**. Resolution and HDR stay unavailable until you reconnect the game display and reopen the menu.
 
@@ -114,9 +114,9 @@ The **Task View shortcut** does from the controller what Win + Tab does: it open
 
 ## The interface
 
-Console Mode has one interface, made like a console's: it fills the screen and works with an Xbox or PlayStation controller, the mouse or the keyboard (click a tab or use Page Up / Page Down; Enter and Esc work as A and B). The first time you open it, a guided tour walks through the tabs, the launchers, the play button, the screens, the quick settings and the controller shortcuts; each stop moves on by itself once there has been time to read it (the bar under the card shows how long is left), **A** goes on at once, **B** skips it. To see it again: **System → App → Tutorial**. While the app loads it shows an opening with its logo and an entrance sound; any button skips it, now and then it is, as a surprise, one inspired by the Xbox 360 or the PS4, with that console's sound; **System → App** picks a style (which ends the surprises), plays it right away, and turns it off, or just its sound.
+Console Mode has one interface, made like a console's: it fills the screen and works with an Xbox or PlayStation controller, the mouse or the keyboard (click a tab or use Page Up / Page Down; Enter and Esc work as A and B). The first time you open it, a guided tour walks through the tabs, the launchers, the screens, the quick settings and the controller shortcuts; each stop moves on by itself once there has been time to read it (the bar under the card shows how long is left), **A** goes on at once, **B** skips it. To see it again: **System → App → Tutorial**. While the app loads it shows an opening with its logo and an entrance sound; any button skips it, now and then it is, as a surprise, one inspired by the Xbox 360 or the PS4, with that console's sound; **System → App** picks a style (which ends the surprises), plays it right away, and turns it off, or just its sound.
 
-**Home** puts your launchers in a row at the top (Steam Big Picture, Playnite, Xbox mode): **A** on one picks what opens, and **Play now** below starts it. The **+** tile at the end adds an app of your own; on one of those, **☰** (OPTIONS on PlayStation) or a right click opens its menu, with **Remove from Home**. The line under the name says where you will play and what changes (audio, resolution, FPS, HDR, VRR); the round button next to Play now opens **Session**, with the screens and quick settings.
+**Home** lists your launchers (Steam Big Picture, Playnite, Xbox mode), with the one used last already selected: **A** starts it. The screen beside the list shows the launcher in focus, where you will play and what changes (audio, resolution, FPS, HDR, VRR). **Add app**, at the end, adds an app of your own; on one of those, **☰** (OPTIONS on PlayStation) or a right click opens its menu, with **Remove from Home**. **Session** has the screens and the settings for playing.
 
 The **System** tab lists its categories on the left (Gaming display, When entering console mode, Controller, TV, Optional extras, App, Shortcut, help, and data, More apps from the developer). Moving over a category shows its options on the right; **A** or right goes into them, and **B** or left goes back to the categories.
 
@@ -136,7 +136,7 @@ Changing the main display can make Windows reshuffle the desktop icons. **Put de
 
 **Per-game profiles** give each Steam game its own resolution, HDR, FPS limit and audio output. With the game running, open the session menu and pick **Game profile → Save the current settings for…**: whatever the game screen uses at that moment is saved. Next time that game starts during a session, Console Mode applies it, and when the game closes the screen goes back to how it was. The game is detected from Steam, whether it was opened from Big Picture, Playnite or the Xbox app. The saved profiles are listed in System → When entering console mode → **Per-game profiles**, where you can edit them or confirm deletion.
 
-For a game outside Steam, add its `.exe` or launcher as a **Custom app**. For example, add Epic Games Launcher and set **Process to watch** to the game's executable name, such as `Game.exe`. Launch that tile, start the game and save its profile from the session menu. The process must be unambiguous and accessible to Windows. The profile follows the executable's full path, so games sharing an executable share a profile and moving a game requires saving it again. A detected Steam game takes precedence. Closing the watched game returns you to the native menu or PC even if the launcher stays open.
+For a game outside Steam, add its `.exe` or launcher as a **Custom app**. For example, add Epic Games Launcher and set **Process to watch** to the game's executable name, such as `Game.exe`. Launch it, start the game and save its profile from the session menu. The process must be unambiguous and accessible to Windows. The profile follows the executable's full path, so games sharing an executable share a profile and moving a game requires saving it again. A detected Steam game takes precedence. Closing the watched game returns you to the native menu or PC even if the launcher stays open.
 
 A profile only restores settings it covers and for which the original value was available. For example, an FPS-only profile leaves a manual change of audio output in place when you quit the game. If the game was the first to set an RTSS limit in this session, closing it restores the prior global limiter settings.
 
@@ -207,7 +207,7 @@ When the desk comes back, **Command when going back to the PC** (optional) is se
 
 ## Optional extras
 
-Enable **System → Optional extras → Low resource mode** to release Home covers, a custom background and tile logos when the main window loses focus during a session. They reload on return. After the first second, hardware data in the overlay refreshes every 3 s. Controller batteries are checked once a minute while playing and every 30 s with a menu in front. FPS, frame time and controller shortcuts keep their usual timing. This setting is off by default.
+Enable **System → Optional extras → Low resource mode** to release Home covers, a custom background and launcher logos when the main window loses focus during a session. They reload on return. After the first second, hardware data in the overlay refreshes every 3 s. Controller batteries are checked once a minute while playing and every 30 s with a menu in front. FPS, frame time and controller shortcuts keep their usual timing. This setting is off by default.
 
 ### HDR
 

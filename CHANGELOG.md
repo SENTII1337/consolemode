@@ -4,6 +4,21 @@ Notas em português do Brasil; a versão em inglês (Estados Unidos) fica em `CH
 
 ## [Unreleased]
 
+- A interface tem um desenho novo, do Início aos diálogos, com o item em foco contornado de branco, fácil de ver do sofá.
+- No Início, o iniciador em foco ocupa a tela: uma paisagem própria, o nome grande e, embaixo, a fileira de iniciadores. O fundo Aurora virou Paisagem. Capas do Steam e imagem própria continuam disponíveis.
+- No Início, A / ✕ num iniciador já começa a sessão, com o último usado selecionado. O botão Jogar agora e os cartões de atalho saíram. ☰ continua valendo, e os atalhos ficam em Sistema → Controle.
+- O menu da sessão é sempre um painel ao lado do jogo, com três abas no LB / RB: Rápido, Janelas e Ferramentas. Voltar ao PC fica embaixo em todas elas.
+- No volume, ◀ ▶ ajustam na hora e A / ✕ deixa no mudo, sem entrar num modo de ajuste.
+- Ao fechar uma janela pelo menu da sessão, o contorno branco mostra a opção em foco na pergunta e a janela em foco na volta.
+- As descrições do explorador de arquivos e do navegador no menu da sessão aparecem inteiras e acompanham a troca de idioma.
+- Textos longos não aparecem mais cortados nos botões do tour do menu da sessão nem nos valores da aba Sessão.
+- Leitores de tela anunciam o nome das categorias e dos ajustes de Sistema e das linhas do menu da sessão.
+- O último passo do tour do menu da sessão mostra o texto do botão, e não mais `[GotIt]`.
+- Se o Windows for bloqueado ou mostrar um aviso do UAC durante o início da sessão, o Console Mode volta à mesa ao desbloquear, em vez de deixar as telas trocadas sem um jeito de voltar.
+- Uma restauração recusada pelo Windows durante o bloqueio é tentada de novo, e a sessão continua sendo acompanhada. Os atalhos do controle voltam sozinhos depois de um aviso do UAC.
+- As versões do instalador e do ZIP abrem mais rápido porque o código já vem compilado. Em um PC de teste, a inicialização oculta caiu de 587 para 464 ms e a primeira abertura do Início de 224 para 142 ms. Esses downloads ficam cerca de 20% maiores. O EXE portátil único não mudou.
+- Os gestos PS / Guide e o mouse pelo controle usam menos CPU quando há entradas de controle vazias. Eles podem levar até um segundo a mais para reconhecer um controle Xbox recém-conectado.
+
 ## [1.7.5]
 
 - Os perfis e o histórico ficam em Sistema → Ao entrar no modo console. A aba Biblioteca foi removida. (#4)

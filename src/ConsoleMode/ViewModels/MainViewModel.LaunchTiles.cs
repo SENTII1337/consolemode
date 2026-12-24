@@ -19,6 +19,7 @@ public sealed partial class LaunchTile : ObservableObject
     public required ComboOption Option { get; init; }
     /// <summary>The "+" tile after the launchers: A on it adds a custom app; the focus on it picks nothing.</summary>
     public bool IsAdd { get; init; }
+    public bool IsLauncher => !IsAdd;
     public string Text => Option.Text;
     internal void UpdateName(string name)
     {
@@ -28,6 +29,8 @@ public sealed partial class LaunchTile : ObservableObject
     }
     public string Glyph { get; init; } = "";
     public Brush Background { get; init; } = null!;
+    /// <summary>The landscape on the tile; the gradient above shows until it is read, and on "+".</summary>
+    [ObservableProperty] private ImageSource? _scene;
     /// <summary>The launcher's own logo (Steam's, Playnite's, the Xbox app's, the custom app's); until then, or without it, the glyph.</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasLogo), nameof(ShowGlyph))] private ImageSource? _logo;
     public bool HasLogo => Logo is not null;
@@ -35,16 +38,19 @@ public sealed partial class LaunchTile : ObservableObject
     public string? LogoKey { get; init; }
     internal int DrawnAt { get; set; }
     public bool ShowGlyph => Logo is null;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Opacity))] private bool _isSelected;
-    /// <summary>The other launchers fade back, so the one that opens stands out.</summary>
-    public double Opacity => IsSelected ? 1 : 0.6;
+    [ObservableProperty] private bool _isSelected;
 }
 
-// The console Home is a row of launchers over the game art, like a console's game row:
-// moving the focus onto a tile picks what opens (see ConsoleHomeView), and A on it plays it.
+// The console Home is a row of launchers: the focus only shows a launcher's name and landscape
+// (see ConsoleHomeView); A or a click plays.
 public partial class MainViewModel
 {
     public ObservableCollection<LaunchTile> LaunchTiles { get; } = [];
+
+    /// <summary>The tile with the focus, "+" included; null while the focus is elsewhere.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShownTile))] private LaunchTile? _pointedTile;
+    /// <summary>What Home shows large: the tile in focus, else the launcher used last.</summary>
+    public LaunchTile? ShownTile => PointedTile ?? LaunchTiles.FirstOrDefault(t => t.IsSelected);
 
     /// <summary>The line under the launcher name: audio, FPS, HDR, VRR (the launcher itself is the title).</summary>
     [ObservableProperty] private string _homeMetaText = "";
@@ -55,6 +61,7 @@ public partial class MainViewModel
         foreach (var app in _customApps) paths.TryAdd(app.Id, CustomApp.CleanPath(app.Path));
         var keep = paths.Values.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var old in _customDetails.Keys.Where(k => !keep.Contains(k)).ToArray()) _customDetails.Remove(old);
+        PointedTile = null;
         LaunchTiles.Clear();
         foreach (var option in LaunchOptions)
         {
@@ -76,7 +83,26 @@ public partial class MainViewModel
             Background = TileGradient(add.From, add.To),
             IsAdd = true
         });
+        UpdateTileScenes();
+        OnPropertyChanged(nameof(ShownTile));
         ScheduleLaunchLogos();
+    }
+
+    /// <summary>The landscapes are on: the built-in wallpaper is chosen and no game needs their memory.</summary>
+    public bool ShowHomeScenes => ShowBackgroundWallpaper && !GamingPolicy.ReleaseHomeArt(Activity);
+
+    internal static Uri SceneUri(string scene) => new($"ms-appx:///Assets/Home/{scene}.jpg");
+
+    private void UpdateTileScenes()
+    {
+        var release = GamingPolicy.ReleaseHomeArt(Activity);
+        foreach (var tile in LaunchTiles)
+        {
+            if (release || tile.IsAdd) tile.Scene = null;
+            // Twice the tile's height, for a 4K TV.
+            else tile.Scene ??= new BitmapImage { DecodePixelHeight = 424, UriSource = SceneUri(LaunchArt.For(tile.Option.Value).Scene) };
+        }
+        OnPropertyChanged(nameof(ShowHomeScenes));
     }
 
     /// <summary>Read at this size (pixels), enough for a 4K TV; each tile then gets it shrunk to what it draws.</summary>
@@ -248,14 +274,16 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// A (or a click) on a tile picks that launcher and nothing opens yet: Play now does that, so picking one never
-    /// looks like it starts on its own. On "+", add a custom app.
+    /// A (or a click) on a tile makes that launcher the one used last and opens it. When it can't start (no game
+    /// screen, no Playnite...), StartCoreAsync says why. On "+", add a custom app.
     /// </summary>
     [RelayCommand]
     private async Task ChooseLaunchTile(LaunchTile? tile)
     {
         if (tile?.IsAdd == true) { await AddCustomAppAsync(); return; }
+        if (tile is null || !StartCommand.CanExecute(null)) return;
         SelectLaunchTile(tile);
+        await StartCommand.ExecuteAsync(null);
     }
 
     private void UpdateHomeMeta()

@@ -25,6 +25,14 @@ public class SessionMenuTourTests
     }
 
     [Fact]
+    public void Every_stop_opens_the_tab_that_has_its_rows()
+    {
+        Assert.Equal([null, SessionMenuTab.Quick, SessionMenuTab.Quick, SessionMenuTab.Quick, SessionMenuTab.Quick,
+                SessionMenuTab.Windows, SessionMenuTab.Tools, null, SessionMenuTab.Tools],
+            SessionMenuTour.Stops(invite: true, fpsRows: true).Select(SessionMenuTour.TabFor));
+    }
+
+    [Fact]
     public void Progress_counts_the_real_stops_only()
     {
         var offered = SessionMenuTour.Stops(invite: true, fpsRows: true);

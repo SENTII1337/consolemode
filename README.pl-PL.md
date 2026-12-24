@@ -63,7 +63,7 @@ W **System → Dodatkowe opcje** możesz wykryć RTSS lub zainstalować go przez
 
 1. Uruchom Console Mode. Konfigurator pomoże wybrać telewizor, ekran do grania, rozdzielczość i odświeżanie oraz launcher.
 2. Wskaż ekran, na którym chcesz grać, i sposób obsługi pozostałych ekranów. Samo zapisanie konfiguracji nie zmienia jeszcze układu ekranów Windows.
-3. Przetestuj połączenie z TV, a następnie wybierz **Graj teraz**, aby rozpocząć sesję.
+3. Przetestuj połączenie z TV, a następnie wybierz launcher na karcie **Start**, aby rozpocząć sesję.
 4. Przy nowej konfiguracji obrazu potwierdź na ekranie do grania, że widzisz obraz. Bez potwierdzenia aplikacja automatycznie przywróci poprzedni układ.
 
 Konfigurator otworzysz ponownie w **System → Aplikacja → Pierwsza konfiguracja**. Język zmienisz w **System → Aplikacja → Język**. Aplikacja i instalator obsługują język polski; polski Windows lub wybór polskiego w instalatorze ustawia go automatycznie.
@@ -72,7 +72,7 @@ Konfigurator otworzysz ponownie w **System → Aplikacja → Pierwsza konfigurac
 
 - Przyciskami **LB / RB** lub **L1 / R1** przechodzisz między kartami **Start**, **Sesja** i **System**. Grę uruchom w wybranym launcherze. Na karcie **System** naciśnij **X / □** lub **Ctrl+F**, aby wyszukać ustawienie.
 - Zapisane profile możesz edytować i usuwać w **System → Przy wchodzeniu w tryb konsoli → Profile gier**. Aby włączyć lub przejrzeć lokalną historię, otwórz **System → Przy wchodzeniu w tryb konsoli → Historia gry**.
-- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna.
+- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają trzy karty menu sesji: **Szybkie** (głośność, obraz, dźwięk, FPS, profil gry), **Okna** i **Narzędzia**. Na wierszu głośności **◀ ▶** zmieniają ją, a **A / ✕** wycisza. **Wróć do PC** jest na dole każdej karty.
 - Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Pulpit przywrócisz skrótem **Ctrl+Alt+Shift+R**, jeśli jest dostępny, albo opcją **Przywróć konfigurację** w zasobniku.
 
 [Poradnik obsługi i odzyskiwania](docs/GUIDE.pl-PL.md) opisuje również lokalną historię gry, zmianę planu zasilania oraz eksperymentalne czuwanie Samsunga. Wszystkie trzy funkcje są domyślnie wyłączone.
@@ -102,7 +102,7 @@ Obsługa zależy od funkcji sieciowych danego modelu i jego oprogramowania. Prot
 1. Jeśli chcesz otwierać kartę Start na pełnym ekranie za pomocą pada, przypisz skrót Home w **System → Pad**.
 2. Ustaw **Działanie przycisku Home → Otwórz menu Console Mode**. Włącz **Krótkie naciśnięcie przycisku PS / Xbox**, jeśli chcesz otwierać menu pojedynczym naciśnięciem zamiast przytrzymania.
 3. Ten skrót otwiera ekran Start przed sesją na PC, a w sesji na telewizorze.
-4. Na karcie **Start** wybierz kafelek **Menu Console Mode**, a następnie **Graj teraz**. Aplikacja przygotuje TV i przeniesie na niego swoje menu.
+4. Na karcie **Start** wybierz **Menu Console Mode**. Aplikacja przygotuje TV i przeniesie na niego swoje menu.
 5. Wybierz Steam Big Picture, Playnite, Xbox lub własną aplikację i użyj **Uruchom wybrany launcher**.
 
 Podczas gry domyślnie możesz używać **PS / Xbox Guide** w Steamie. Jeśli przypiszesz ten przycisk do Console Mode, opcja **Guide button focuses Steam** może równocześnie otworzyć Steam. W razie konfliktu wybierz inny skrót w Console Mode.
@@ -113,7 +113,7 @@ Jeśli skrót Home otwiera menu, zamknięcie okna krzyżykiem **X** pozostawia a
 
 ## Skróty pada i przełączanie okien
 
-Na karcie **Start** przycisk **Graj teraz** uruchamia sesję ze sprawdzeniem wybranego ekranu. Przycisk **…** otwiera ustawienia sesji. Test połączenia z telewizorem uruchamiasz osobno w **System → TV**.
+Na karcie **Start** naciśnij **A / ✕** na launcherze (lub kliknij go), aby uruchomić sesję ze sprawdzeniem wybranego ekranu. Ekrany i ustawienia sesji są na karcie **Sesja**. Test połączenia z telewizorem uruchamiasz osobno w **System → TV**.
 
 W nowym profilu skrót menu działa tylko podczas sesji. Po aktualizacji, jeśli skrót nie był przypisany, aplikacja zaproponuje go jeden raz. Zachowa własne kombinacje i ostrzeże o konflikcie. Aktualne przypisania widać na karcie **Start**. Aby zmienić lub usunąć skrót, wybierz jego kartę albo otwórz **System → Pad**.
 
@@ -159,10 +159,10 @@ Tylko wybrane opcje wymagają zatwierdzenia uprawnień administratora. Instalato
 
 - Wyłączanie innych ekranów przez odłączenie w Windows, czarne zasłony lub DDC/CI.
 - Rozdzielczość, odświeżanie, HDR, VRR, dźwięk i opcjonalny limit FPS na czas sesji.
-- Profile dla gier Steam i wskazanych procesów oraz nakładka FPS przez RTSS. Dla gier z Epic dodaj Epic Games Launcher jako własną aplikację, a w polu **Obserwowany proces** wpisz nazwę pliku gry, np. `Gra.exe`. Uruchom ten kafelek i grę, a następnie zapisz jej ustawienia w menu sesji.
+- Profile dla gier Steam i wskazanych procesów oraz nakładka FPS przez RTSS. Dla gier z Epic dodaj Epic Games Launcher jako własną aplikację, a w polu **Obserwowany proces** wpisz nazwę pliku gry, np. `Gra.exe`. Uruchom tę pozycję i grę, a następnie zapisz jej ustawienia w menu sesji.
 - **System → Dodatkowe opcje → Oszczędzanie zasobów** zwalnia grafiki nieaktywnego ekranu głównego i odświeża dane sprzętowe co 3 s. Licznik FPS, czas klatki i skróty pada działają jak zwykle.
 - Obsługa myszy padem, przywracanie kursora i układu ikon pulpitu.
-- Własne pliki `.exe` jako kafelki launcherów.
+- Własne pliki `.exe` na liście launcherów.
 - Eksplorator plików [ControlFS](https://github.com/nextestudios/ControlFS) i przeglądarka [JoyChromium](https://github.com/lippdev/joychromium) dostępne z menu sesji.
 - **Wybudzaj PC za pomocą pada** sprawdza urządzenia udostępnione przez Windows po otwarciu ustawień pada. Wybierz jedno urządzenie i potwierdź zgodę administratora. Aplikacja ponownie odczyta jego stan. Uśpij PC i spróbuj wybudzić go padem. Sprawdź `powercfg /lastwake`. Pusty wynik nie rozstrzyga, co wybudziło komputer. Funkcja jest niezależna od Wake-on-LAN telewizora, hibernacji i włączania wyłączonego PC.
 - [Przywracanie konfiguracji po przerwaniu sesji lub awarii aplikacji](docs/GUIDE.pl-PL.md#odzyskiwanie-pulpitu).

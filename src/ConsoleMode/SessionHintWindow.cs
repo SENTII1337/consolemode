@@ -60,9 +60,10 @@ public sealed class SessionHintWindow : Window
         }
 
         var icon = new FontIcon { Glyph = glyph ?? "", FontSize = 30, VerticalAlignment = VerticalAlignment.Center };
+        var font = (FontFamily)Application.Current.Resources["ConsoleFontFamily"];
         var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock { Text = title, FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        text.Children.Add(new TextBlock { Text = body, FontSize = 15, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, Opacity = 0.85 });
+        text.Children.Add(new TextBlock { Text = title, FontFamily = font, FontSize = 19, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        text.Children.Add(new TextBlock { Text = body, FontFamily = font, FontSize = 16, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, Opacity = 0.85 });
         var row = new Grid { ColumnSpacing = 16 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -90,10 +91,8 @@ public sealed class SessionHintWindow : Window
             Width = CardWidth,
             Height = CardHeight,
             HorizontalAlignment = HorizontalAlignment.Left,
-            CornerRadius = new CornerRadius(_slides ? 14 : 0),
-            Background = new SolidColorBrush(ColorHelper.FromArgb(0xFF, 0x0F, 0x14, 0x18)),
-            BorderBrush = new SolidColorBrush(ColorHelper.FromArgb(0x40, 0xFF, 0xFF, 0xFF)),
-            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(_slides ? 18 : 0),
+            Background = (Brush)Application.Current.Resources["PanelBrush"],
             Padding = new Thickness(20, 12, 20, 12),
             Child = inside
         };

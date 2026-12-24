@@ -14,6 +14,8 @@ public sealed class ControllerHoldWatcher : IDisposable
     private readonly ShortcutHolds _holds = new();
     private readonly GuideButtonGesture _guide = new();
     private readonly List<GuideButtonSample> _guideSamples = new(8);
+    private readonly XInputSlots _slots = new();
+    private readonly Func<uint, ushort?> _readSlot;
     private bool _guideEnabled;
     private bool _readingHome;
     private bool _running;
@@ -24,6 +26,7 @@ public sealed class ControllerHoldWatcher : IDisposable
 
     public ControllerHoldWatcher(DispatcherQueue dispatcher)
     {
+        _readSlot = ReadDueSlot;
         _timer = dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(100);
         _timer.Tick += Poll;
@@ -32,6 +35,7 @@ public sealed class ControllerHoldWatcher : IDisposable
     internal void OnResume()
     {
         ConsoleMode.Native.HidDevices.Inventory.Invalidate();
+        _slots.Reset();
         _holds.Reset();
         _guide.Reset();
     }
@@ -89,7 +93,7 @@ public sealed class ControllerHoldWatcher : IDisposable
     {
         if (_disposed || !_running) return;
         if (!ConsoleMode.Native.WindowsSession.IsInteractive) { _holds.Reset(); _guide.Reset(); return; }
-        _holds.BeginSample(ReadButtonsWithGuide, _guideEnabled);
+        _holds.BeginSample(_readSlot, _guideEnabled);
         SonyHidReader.AddShortcutStates(_holds);
         if (_readingHome) HidHomeButtonReader.AddShortcutStates(_holds);
         var now = Environment.TickCount64;
@@ -101,6 +105,15 @@ public sealed class ControllerHoldWatcher : IDisposable
         }
         foreach (var slot in ControllerShortcuts.Slots)
             if (_holds.Fired(slot, now)) Held?.Invoke(slot);
+    }
+
+    private ushort? ReadDueSlot(uint slot)
+    {
+        var now = Environment.TickCount64;
+        if (!_slots.IsDue(slot, now)) return null;
+        var buttons = ReadButtonsWithGuide(slot);
+        _slots.Record(slot, buttons is not null, now);
+        return buttons;
     }
 
     /// <summary>Buttons held per XInput slot or Sony HID path, for shortcut capture.</summary>

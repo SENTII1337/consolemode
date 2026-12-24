@@ -34,7 +34,7 @@ public partial class MainViewModel
             {
                 SessionTourStop.Invite => LocalizationService.Get(key, HintAlt),
                 SessionTourStop.BackToGame => LocalizationService.Get(key, HintBack),
-                SessionTourStop.Volume => LocalizationService.Get(key, HintConfirm, HintOption, HintBack),
+                SessionTourStop.Volume => LocalizationService.Get(key, HintConfirm),
                 SessionTourStop.Windows => LocalizationService.Get(key, HintConfirm, HintOption),
                 _ => LocalizationService.Get(key)
             };
@@ -45,7 +45,7 @@ public partial class MainViewModel
         ? LocalizationService.Get("SessionTourProgress", progress.Number, progress.Total)
         : "";
 
-    public string SessionTourPrimaryText => LocalizationService.Get(IsSessionTourInvite ? "SessionTourStart" : IsSessionTourLastStop ? "GotIt" : "Next");
+    public string SessionTourPrimaryText => LocalizationService.Get(IsSessionTourInvite ? "SessionTourStart" : IsSessionTourLastStop ? "ConsoleTourFinish" : "Next");
     public string SessionTourSecondaryText => LocalizationService.Get(IsSessionTourInvite ? "SessionTourNotNow" : "SkipTour");
 
     partial void OnSessionTourIndexChanged(int value)
@@ -53,6 +53,8 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(IsSessionTourOpen));
         OnPropertyChanged(nameof(SessionTourStop));
         OnPropertyChanged(nameof(IsSessionTourInvite));
+        if (IsSessionTourOpen) SessionMenuTab = SessionMenuTour.TabFor(SessionTourStop) ?? SessionMenuTab;
+        RefreshQuickRows();
         RefreshSessionTourTexts();
     }
 
@@ -81,7 +83,6 @@ public partial class MainViewModel
     {
         if (!IsSessionMenuOpen || IsSessionTourOpen || IsSessionMenuBusy) return;
         IsSessionPickerOpen = false;
-        IsQuickMenu = false;
         // The entrance animation can end before the first background read.
         var fpsRows = IsSessionMenuLive && (_menuFps?.Overlay ?? _rtss.Installed);
         _sessionTourStops = SessionMenuTour.Stops(invite, fpsRows);
@@ -119,6 +120,7 @@ public partial class MainViewModel
         AppLog.Write(IsSessionTourInvite ? "Menu da sessão: tour recusado"
             : IsSessionTourLastStop ? "Menu da sessão: tour concluído"
             : $"Menu da sessão: tour encerrado em {SessionTourStop}");
+        SessionMenuTab = SessionMenuTab.Quick;
         SessionTourIndex = -1;
         if (_loadedConfig.SessionMenuTourDone) return;
         var config = BuildConfig();

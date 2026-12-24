@@ -128,9 +128,9 @@ def run(root, out, sdk):
         try:
             result = subprocess.run([str(exe)],cwd=d,env=env,timeout=90,creationflags=subprocess.CREATE_NO_WINDOW)
         finally:
-            for name in ("audit.out","settings-pl.png"):
-                if (d/name).is_file():
-                    shutil.copyfile(d/name,out/name)
+            for file in [d/"audit.out", *d.glob("*-??.png")]:
+                if file.is_file():
+                    shutil.copyfile(file,out/file.name)
         require(result.returncode == 0 and (out/"audit.out").is_file(), "No successful probe exit")
         lines = (out/"audit.out").read_text(encoding="utf-8-sig").splitlines()
         bad = [x for x in lines if x.startswith(("FAIL ","ERROR"))]

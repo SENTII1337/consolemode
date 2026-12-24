@@ -57,6 +57,7 @@ public partial class MainViewModel
     private void NotifyBackground()
     {
         OnPropertyChanged(nameof(ShowBackgroundWallpaper));
+        OnPropertyChanged(nameof(ShowHomeScenes));
         OnPropertyChanged(nameof(ShowBackgroundCovers));
         OnPropertyChanged(nameof(IsBackgroundImageMode));
         OnPropertyChanged(nameof(ShowBackgroundCustom));
@@ -91,6 +92,7 @@ public partial class MainViewModel
     private void UpdateHomeArt()
     {
         ScheduleLaunchLogos();
+        UpdateTileScenes();
         if (!GamingPolicy.ReleaseHomeArt(Activity))
         {
             if (IsMainWindowActive) _ = EnsureBackgroundAsync();

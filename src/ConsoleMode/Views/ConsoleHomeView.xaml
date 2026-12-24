@@ -8,7 +8,7 @@
     xmlns:controls="using:ConsoleMode.Controls"
     xmlns:media="using:Microsoft.UI.Xaml.Media"
     XYFocusKeyboardNavigation="Enabled"
-    RequestedTheme="Dark"
+    RequestedTheme="Dark" Foreground="{ThemeResource TextFillColorPrimaryBrush}"
     FontFamily="{StaticResource ConsoleFontFamily}">
     <UserControl.Resources>
         <!-- Buttons and other controls take their font from this key, not from the parent. -->
@@ -19,7 +19,7 @@
 
     <!-- 10-foot layout: big cards, thick focus ring, no mouse needed. Solid background instead of Mica. The view also
          fills the title bar (the top padding leaves its 48 px free), so the background runs up to the window edge. -->
-    <Grid x:Name="Root" Background="#07090D" Padding="56,48,56,32">
+    <Grid x:Name="Root" Background="{ThemeResource RoomBrush}" Padding="56,48,56,32">
         <Grid.Resources>
             <!-- Containers of cards are not focus stops: the focus lands on the cards themselves. -->
             <Style TargetType="ItemsControl">
@@ -31,86 +31,51 @@
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}"/>
                 <Setter Property="Margin" Value="4,0,0,12"/>
             </Style>
-            <Style x:Key="HintBadge" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}"/>
-                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="16"/>
-                <Setter Property="MinWidth" Value="32"/>
-                <Setter Property="Height" Value="32"/>
-                <Setter Property="Padding" Value="10,0"/>
-                <Setter Property="VerticalAlignment" Value="Center"/>
+            <!-- A launcher on Home: a picture that grows with the focus, inside its outline. -->
+            <Style x:Key="ConsolePoster" TargetType="Button" BasedOn="{StaticResource ConsoleRow}">
+                <Setter Property="VerticalAlignment" Value="Bottom"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid x:Name="Poster" Width="236" Height="140">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal"/>
+                                        <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Target="Hover.Opacity" Value="1"/></VisualState.Setters></VisualState>
+                                        <VisualState x:Name="Pressed"><VisualState.Setters><Setter Target="Hover.Opacity" Value="1"/></VisualState.Setters></VisualState>
+                                        <VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="Art.Opacity" Value="0.4"/></VisualState.Setters></VisualState>
+                                    </VisualStateGroup>
+                                    <VisualStateGroup x:Name="FocusStates">
+                                        <VisualState x:Name="Unfocused"/>
+                                        <VisualState x:Name="PointerFocused"/>
+                                        <VisualState x:Name="Focused">
+                                            <VisualState.Setters>
+                                                <Setter Target="Poster.Width" Value="358"/>
+                                                <Setter Target="Poster.Height" Value="212"/>
+                                                <Setter Target="Art.Margin" Value="10"/>
+                                                <Setter Target="Ring.Opacity" Value="1"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Grid x:Name="Art" CornerRadius="{TemplateBinding CornerRadius}">
+                                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.AccessibilityView="Raw"/>
+                                    <Border x:Name="Hover" Opacity="0" Background="{ThemeResource FocusFillBrush}" IsHitTestVisible="False"/>
+                                </Grid>
+                                <Border x:Name="Ring" Opacity="0" BorderBrush="{ThemeResource FocusRingBrush}" BorderThickness="5" CornerRadius="24" IsHitTestVisible="False"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
         </Grid.Resources>
 
         <!-- Background: the built-in wallpaper, covers of your installed Steam games or your picture, under a solid-colour gradient -->
         <Grid x:Name="BackgroundLayer" IsHitTestVisible="False" Margin="-56,-48,-56,-32">
-            <!-- Built-in wallpaper ("Aurora"): soft green and blue glows over a deep blue-black with a few faint
-                 orbit lines, all on the right, where the gradients below leave the art visible -->
-            <Grid Visibility="{x:Bind ViewModel.ShowBackgroundWallpaper, Mode=OneWay}">
-                <Rectangle>
-                    <Rectangle.Fill>
-                        <LinearGradientBrush StartPoint="1,0" EndPoint="0,1">
-                            <GradientStop Color="#FF0C1828" Offset="0"/>
-                            <GradientStop Color="#FF080E17" Offset="0.5"/>
-                            <GradientStop Color="#FF07090D" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Rectangle>
-                    <Rectangle.Fill>
-                        <RadialGradientBrush Center="0.82,0.12" GradientOrigin="0.82,0.12" RadiusX="0.5" RadiusY="0.85">
-                            <GradientStop Color="#A62FB88C" Offset="0"/>
-                            <GradientStop Color="#3D1E9C74" Offset="0.45"/>
-                            <GradientStop Color="#001E9C74" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Rectangle>
-                    <Rectangle.Fill>
-                        <RadialGradientBrush Center="1.04,0.78" GradientOrigin="1.04,0.78" RadiusX="0.42" RadiusY="0.7">
-                            <GradientStop Color="#A62F6FE0" Offset="0"/>
-                            <GradientStop Color="#382F6FE0" Offset="0.5"/>
-                            <GradientStop Color="#002F6FE0" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Rectangle>
-                    <Rectangle.Fill>
-                        <RadialGradientBrush Center="0.66,-0.06" GradientOrigin="0.66,-0.06" RadiusX="0.32" RadiusY="0.55">
-                            <GradientStop Color="#666A4FE0" Offset="0"/>
-                            <GradientStop Color="#006A4FE0" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Ellipse Width="1300" Height="1300" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-440,-460,0" StrokeThickness="1.5">
-                    <Ellipse.Stroke>
-                        <LinearGradientBrush StartPoint="1,0" EndPoint="0,1">
-                            <GradientStop Color="#00FFFFFF" Offset="0.55"/>
-                            <GradientStop Color="#59FFFFFF" Offset="0.85"/>
-                            <GradientStop Color="#14FFFFFF" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Ellipse.Stroke>
-                </Ellipse>
-                <Ellipse Width="1800" Height="1800" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-660,-700,0" StrokeThickness="1">
-                    <Ellipse.Stroke>
-                        <LinearGradientBrush StartPoint="1,0" EndPoint="0,1">
-                            <GradientStop Color="#009BEACF" Offset="0.55"/>
-                            <GradientStop Color="#479BEACF" Offset="0.85"/>
-                            <GradientStop Color="#109BEACF" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Ellipse.Stroke>
-                </Ellipse>
-                <Ellipse Width="2400" Height="2400" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-940,-1000,0" StrokeThickness="1">
-                    <Ellipse.Stroke>
-                        <LinearGradientBrush StartPoint="1,0" EndPoint="0,1">
-                            <GradientStop Color="#00FFFFFF" Offset="0.6"/>
-                            <GradientStop Color="#2EFFFFFF" Offset="0.85"/>
-                            <GradientStop Color="#0AFFFFFF" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Ellipse.Stroke>
-                </Ellipse>
-            </Grid>
+            <!-- Built-in wallpaper: the landscape of the launcher in focus; the next one fades in over it (ShowScene in code) -->
+            <Image x:Name="SceneBelow" Stretch="UniformToFill"/>
+            <Image x:Name="SceneAbove" Stretch="UniformToFill" ImageOpened="OnSceneOpened"/>
             <Grid Visibility="{x:Bind ViewModel.ShowBackgroundCovers, Mode=OneWay}" Opacity="0.55">
                 <ItemsControl ItemsSource="{x:Bind ViewModel.BackgroundCovers, Mode=OneWay}">
                     <ItemsControl.ItemsPanel>
@@ -127,27 +92,31 @@
             </Grid>
             <Image Source="{x:Bind ViewModel.BackgroundCustomImage, Mode=OneWay}" Stretch="UniformToFill" Opacity="0.7"
                    Visibility="{x:Bind ViewModel.ShowBackgroundCustom, Mode=OneWay}"/>
-            <!-- Like a console home: the art shows on the right and fades to black on the left (where the text is)
-                 and at the bottom, so the text stays readable over any picture -->
+            <!-- The picture is bright in the middle and dark at the edges, where the tabs, the title and the tiles are,
+                 so the text stays readable over any picture -->
             <Rectangle>
                 <Rectangle.Fill>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#F507090D" Offset="0"/>
-                        <GradientStop Color="#C707090D" Offset="0.4"/>
-                        <GradientStop Color="#4D07090D" Offset="1"/>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#A607161C" Offset="0"/>
+                        <GradientStop Color="#0007161C" Offset="0.24"/>
+                        <GradientStop Color="#0007161C" Offset="0.32"/>
+                        <GradientStop Color="#9907161C" Offset="0.66"/>
+                        <GradientStop Color="#F207161C" Offset="1"/>
                     </LinearGradientBrush>
                 </Rectangle.Fill>
             </Rectangle>
-            <Rectangle>
+            <!-- Session tab: its list runs down the whole left side -->
+            <Rectangle Opacity="{x:Bind ViewModel.ShownOpacity(ViewModel.IsSessionTab), Mode=OneWay}" OpacityTransition="{StaticResource ConsoleFade}">
                 <Rectangle.Fill>
-                    <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                        <GradientStop Color="#F207090D" Offset="0"/>
-                        <GradientStop Color="#0007090D" Offset="0.55"/>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#E607161C" Offset="0"/>
+                        <GradientStop Color="#B307161C" Offset="0.45"/>
+                        <GradientStop Color="#4D07161C" Offset="1"/>
                     </LinearGradientBrush>
                 </Rectangle.Fill>
             </Rectangle>
             <!-- System tab: the art dims much more, so the rows of options stay readable over any cover or picture -->
-            <Rectangle Fill="#D207090D" Opacity="{x:Bind ViewModel.ShownOpacity(ViewModel.IsConsoleSettingsOpen), Mode=OneWay}"
+            <Rectangle Fill="#D207161C" Opacity="{x:Bind ViewModel.ShownOpacity(ViewModel.IsConsoleSettingsOpen), Mode=OneWay}"
                        OpacityTransition="{StaticResource ConsoleFade}"/>
         </Grid>
 
@@ -161,32 +130,25 @@
             </Grid.RowDefinitions>
 
             <!-- Top bar: the tabs on the left like a console's (LB / RB switch them), the status and clock on the right -->
-            <Grid Grid.Row="0" Height="56">
+            <Grid Grid.Row="0" Height="72">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel x:Name="TabBar" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Left">
-                    <Border Width="40" Height="40" CornerRadius="20" Margin="0,0,14,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
-                            AutomationProperties.Name="{x:Bind ViewModel.Texts.Brand, Mode=OneWay}">
-                        <FontIcon Glyph="&#xE7FC;" FontSize="20" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
-                    </Border>
                     <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintLb, Mode=OneWay}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/></Border>
                     <Button Style="{StaticResource ConsoleTab}" Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="0"
                             Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.ConsoleTabIndex, 0), Mode=OneWay}">
-                        <Grid><TextBlock Text="{x:Bind ViewModel.Texts.TabHome, Mode=OneWay}"/>
-                            <Border Style="{StaticResource TabUnderline}" Visibility="{x:Bind ViewModel.IsHomeTab, Mode=OneWay}"/></Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Texts.TabHome, Mode=OneWay}"/>
                     </Button>
                     <Button Style="{StaticResource ConsoleTab}" Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="1"
                             Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.ConsoleTabIndex, 1), Mode=OneWay}">
-                        <Grid><TextBlock Text="{x:Bind ViewModel.Texts.TabSession, Mode=OneWay}"/>
-                            <Border Style="{StaticResource TabUnderline}" Visibility="{x:Bind ViewModel.IsSessionTab, Mode=OneWay}"/></Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Texts.TabSession, Mode=OneWay}"/>
                     </Button>
                     <Button Style="{StaticResource ConsoleTab}" Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="2"
                             Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.ConsoleTabIndex, 2), Mode=OneWay}">
-                        <Grid><TextBlock Text="{x:Bind ViewModel.Texts.TabSystem, Mode=OneWay}"/>
-                            <Border Style="{StaticResource TabUnderline}" Visibility="{x:Bind ViewModel.IsSystemTab, Mode=OneWay}"/></Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Texts.TabSystem, Mode=OneWay}"/>
                     </Button>
                     <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintRb, Mode=OneWay}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/></Border>
                 </StackPanel>
@@ -197,15 +159,14 @@
                         <FontIcon Glyph="{x:Bind ViewModel.ControllerBatteryGlyph, Mode=OneWay}" FontSize="20" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         <TextBlock Text="{x:Bind ViewModel.ControllerBatteryText, Mode=OneWay}" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     </StackPanel>
-                    <TextBlock x:Name="ClockText" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ClockText" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
             </Grid>
 
             <!-- Recovery and error messages must stay visible alongside a pending update. -->
             <StackPanel Grid.Row="1" Spacing="8">
-            <Border Visibility="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}" CornerRadius="12" Padding="20,14"
-                    Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderThickness="1"
-                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
+            <Border Visibility="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}" CornerRadius="18" Padding="24,16"
+                    Background="{ThemeResource PanelHighBrush}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -222,8 +183,8 @@
 
             <!-- Update notice: HomeView's InfoBar isn't on this screen, so the console interface
                  needs its own way to actually install an update, not just find one (issue #49). -->
-            <Border Visibility="{x:Bind ViewModel.IsUpdateOpen, Mode=OneWay}" CornerRadius="14" Padding="24,20"
-                    Background="{ThemeResource AccentFillColorDefaultBrush}" Margin="0,0,0,4">
+            <Border Visibility="{x:Bind ViewModel.IsUpdateOpen, Mode=OneWay}" CornerRadius="18" Padding="24,16"
+                    Background="{ThemeResource PanelBrush}" Margin="0,0,0,4">
                 <Grid ColumnSpacing="24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -231,13 +192,11 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center" Spacing="2">
-                        <TextBlock Text="{x:Bind ViewModel.UpdateTitle, Mode=OneWay}" FontSize="20" FontWeight="SemiBold"
-                                   Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
-                        <TextBlock Text="{x:Bind ViewModel.UpdateMessage, Mode=OneWay}" FontSize="15" TextWrapping="Wrap" MaxWidth="720"
-                                   Foreground="{ThemeResource TextOnAccentFillColorSecondaryBrush}"/>
+                        <TextBlock Text="{x:Bind ViewModel.UpdateTitle, Mode=OneWay}" FontSize="22" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Bind ViewModel.UpdateMessage, Mode=OneWay}" FontSize="18" TextWrapping="Wrap" MaxWidth="900"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     </StackPanel>
-                    <!-- Black focus ring: the default accent ring vanishes on this accent background. -->
-                    <Button x:Name="UpdateNowButton" Grid.Column="1" Style="{StaticResource ConsoleSmallButton}" Height="48" Padding="20,0" FocusVisualPrimaryBrush="Black"
+                    <Button x:Name="UpdateNowButton" Grid.Column="1" Style="{StaticResource ConsoleSmallButton}"
                             Command="{x:Bind ViewModel.ApplyUpdateCommand}" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsUpdating, Mode=OneWay}"
@@ -245,7 +204,7 @@
                             <TextBlock Text="{x:Bind ViewModel.UpdateActionText, Mode=OneWay}"/>
                         </StackPanel>
                     </Button>
-                    <Button Grid.Column="2" Style="{StaticResource ConsoleSmallButton}" Height="48" Padding="20,0" FocusVisualPrimaryBrush="Black"
+                    <Button Grid.Column="2" Style="{StaticResource ConsoleSmallButton}"
                             Command="{x:Bind ViewModel.SkipUpdateCommand}" VerticalAlignment="Center">
                         <TextBlock Text="{x:Bind ViewModel.Texts.IgnoreUpdate, Mode=OneWay}"/>
                     </Button>
@@ -255,309 +214,198 @@
 
             <!-- Pages: one per tab -->
             <Grid Grid.Row="2">
-                <!-- Home: the launchers in a row over the game art, then what will open and one button to play it -->
-                <Grid x:Name="HomePanel" Visibility="{x:Bind ViewModel.IsHomeTab, Mode=OneWay}" RowSpacing="0">
+                <!-- Home: the launcher in focus fills the screen, its name large over the row of tiles. -->
+                <Grid x:Name="HomePanel" Visibility="{x:Bind ViewModel.IsHomeTab, Mode=OneWay}">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <ItemsControl x:Name="LaunchRow" ItemsSource="{x:Bind ViewModel.LaunchTiles, Mode=OneWay}" Margin="8,28,8,0" HorizontalAlignment="Left">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="22"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:LaunchTile">
-                                <!-- The focus only points at a tile (it grows); A or a click marks the launcher (the check and the bar) and Play now opens it. -->
-                                <StackPanel Spacing="18" Opacity="{x:Bind Opacity, Mode=OneWay}">
-                                    <StackPanel.OpacityTransition><ScalarTransition Duration="0:0:0.14"/></StackPanel.OpacityTransition>
-                                    <Button Style="{StaticResource LaunchTileButton}" Background="{x:Bind Background}"
+                    <!-- Shrinks if the notices above leave it little room -->
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                        <StackPanel MaxWidth="1700" Spacing="10">
+                            <TextBlock Text="{x:Bind ViewModel.ShownTile.Text, Mode=OneWay}" FontSize="112" FontWeight="Medium" CharacterSpacing="-35" Foreground="White"
+                                       LineHeight="124" LineStackingStrategy="BlockLineHeight" TextTrimming="CharacterEllipsis" Margin="-6,0,0,0"/>
+                            <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.ShownTile.IsLauncher, Mode=OneWay, FallbackValue=Collapsed}">
+                                <TextBlock Text="{x:Bind ViewModel.SummaryTitle, Mode=OneWay}" FontSize="30" Foreground="White" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock FontSize="22" Foreground="#CCFFFFFF" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{x:Bind ViewModel.FocusRow.SelectedMode.Text, Mode=OneWay}"/><Run Text="{x:Bind ViewModel.HomeMetaText, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Viewbox>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="HomeResumeButton" Style="{StaticResource ConsoleSmallButton}" Height="60" Margin="0,24,0,0"
+                                Visibility="{x:Bind ViewModel.CanResumeGame, Mode=OneWay}"
+                                Command="{x:Bind ViewModel.ResumeGameCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE768;" FontSize="22"/>
+                                <TextBlock Text="{x:Bind ViewModel.Texts.ResumeGame, Mode=OneWay}" FontSize="22" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ConsoleSmallButton}" Height="60" Margin="0,24,0,0"
+                                Visibility="{x:Bind ViewModel.IsNativeConsoleMenu, Mode=OneWay}"
+                                Command="{x:Bind ViewModel.RestoreNowCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE7A7;" FontSize="22"/>
+                                <TextBlock Text="{x:Bind ViewModel.Texts.BackToPc, Mode=OneWay}" FontSize="22" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="2" Height="212" Margin="0,32,0,16" IsTabStop="False" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled"
+                                  HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Hidden">
+                        <ItemsControl x:Name="LaunchRow" ItemsSource="{x:Bind ViewModel.LaunchTiles, Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="24"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LaunchTile">
+                                    <!-- A or a click opens the launcher; the check marks the one used last. Its name is the page's title
+                                         while it has the focus; the mouse gets it as a tip. -->
+                                    <Button Style="{StaticResource ConsolePoster}"
                                             Command="{Binding ViewModel.ChooseLaunchTileCommand, ElementName=Page}" CommandParameter="{x:Bind}"
-                                            Click="OnLaunchTileClick" RightTapped="OnLaunchTileRightTapped"
+                                            RightTapped="OnLaunchTileRightTapped" ToolTipService.ToolTip="{x:Bind Text, Mode=OneWay}"
                                             AutomationProperties.Name="{x:Bind Text, Mode=OneWay}">
-                                        <Grid>
-                                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="48" Margin="0,0,0,20" Visibility="{x:Bind ShowGlyph, Mode=OneWay}"/>
-                                            <!-- The launcher's own logo, from the installed app -->
-                                            <Image Source="{x:Bind Logo, Mode=OneWay}" Width="64" Height="64" Margin="0,0,0,24" Stretch="Uniform"
-                                                   Visibility="{x:Bind HasLogo, Mode=OneWay}"/>
-                                            <TextBlock Text="{x:Bind Text, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Bottom" HorizontalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis" MaxLines="1" Foreground="#E6FFFFFF"/>
-                                            <!-- What opens: a check in the corner -->
-                                            <Grid Width="26" Height="26" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-2,0"
-                                                  Visibility="{x:Bind IsSelected, Mode=OneWay}">
-                                                <Ellipse Fill="{ThemeResource AccentFillColorDefaultBrush}"/>
-                                                <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
-                                            </Grid>
+                                        <Grid Background="{x:Bind Background}">
+                                            <Grid.RowDefinitions><RowDefinition Height="3*"/><RowDefinition Height="4*"/><RowDefinition Height="3*"/></Grid.RowDefinitions>
+                                            <Image Grid.RowSpan="3" Source="{x:Bind Scene, Mode=OneWay}" Stretch="UniformToFill"/>
+                                            <Viewbox Grid.Row="1">
+                                                <Grid Width="80" Height="80">
+                                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="72" Foreground="White" Visibility="{x:Bind ShowGlyph, Mode=OneWay}"/>
+                                                    <!-- The launcher's own logo, from the installed app -->
+                                                    <Image Source="{x:Bind Logo, Mode=OneWay}" Stretch="Uniform" Visibility="{x:Bind HasLogo, Mode=OneWay}"/>
+                                                </Grid>
+                                            </Viewbox>
+                                            <FontIcon Glyph="&#xE73E;" FontSize="18" Foreground="White" HorizontalAlignment="Right" Margin="0,10,12,0"
+                                                      Visibility="{x:Bind IsSelected, Mode=OneWay}"/>
                                         </Grid>
                                     </Button>
-                                    <!-- ...and a short bar under the tile, like the "now playing" mark on a console's game row -->
-                                    <Border Width="32" Height="4" CornerRadius="2" Background="{ThemeResource AccentFillColorDefaultBrush}"
-                                            Visibility="{x:Bind IsSelected, Mode=OneWay}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <StackPanel x:Name="HomeSummary" Grid.Row="1" VerticalAlignment="Bottom" Spacing="10" Margin="4,0,0,48" MaxWidth="1000" HorizontalAlignment="Left">
-                        <TextBlock Text="{x:Bind ViewModel.SelectedLaunch.Text, Mode=OneWay}" FontSize="60" FontWeight="Bold" CharacterSpacing="-20"
-                                   TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                        <TextBlock Text="{x:Bind ViewModel.SummaryTitle, Mode=OneWay}" FontSize="24" Foreground="#E6FFFFFF"
-                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock FontSize="19" Foreground="#99FFFFFF" TextTrimming="CharacterEllipsis" MaxLines="1">
-                            <Run Text="{x:Bind ViewModel.FocusRow.SelectedMode.Text, Mode=OneWay}"/><Run Text="{x:Bind ViewModel.HomeMetaText, Mode=OneWay}"/>
-                        </TextBlock>
-                        <StackPanel x:Name="PlayRow" Orientation="Horizontal" Spacing="18" Margin="0,18,0,0" HorizontalAlignment="Left">
-                            <Button x:Name="HomeResumeButton" Style="{StaticResource ConsolePlayButton}"
-                                    Visibility="{x:Bind ViewModel.CanResumeGame, Mode=OneWay}"
-                                    Command="{x:Bind ViewModel.ResumeGameCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="14">
-                                    <FontIcon Glyph="&#xE768;" FontSize="24"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.ResumeGame, Mode=OneWay}" FontSize="24" FontWeight="Bold"/>
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="PlayButton" Style="{StaticResource ConsolePlayButton}"
-                                    Command="{x:Bind ViewModel.StartCommand}" IsEnabled="{x:Bind ViewModel.CanStart, Mode=OneWay}">
-                                <StackPanel Orientation="Horizontal" Spacing="14">
-                                    <FontIcon Glyph="&#xE768;" FontSize="24"/>
-                                    <TextBlock Text="{x:Bind ViewModel.StartButtonText, Mode=OneWay}" FontSize="24" FontWeight="Bold"/>
-                                </StackPanel>
-                            </Button>
-                            <Button Style="{StaticResource ConsoleSmallButton}" Height="64" Padding="22,0"
-                                    Visibility="{x:Bind ViewModel.IsNativeConsoleMenu, Mode=OneWay}"
-                                    Command="{x:Bind ViewModel.RestoreNowCommand}">
-                                <TextBlock Text="{x:Bind ViewModel.Texts.BackToPc, Mode=OneWay}"/>
-                            </Button>
-                            <!-- Screens, audio and quick settings live one tab over -->
-                            <Button Style="{StaticResource ConsoleNavButton}" Width="64" Height="64" CornerRadius="32" Background="#26FFFFFF"
-                                    Command="{x:Bind ViewModel.SelectConsoleTabCommand}" CommandParameter="1"
-                                    AutomationProperties.Name="{x:Bind ViewModel.Texts.TabSession, Mode=OneWay}"
-                                    ToolTipService.ToolTip="{x:Bind ViewModel.Texts.TabSession, Mode=OneWay}">
-                                <FontIcon Glyph="&#xE712;" FontSize="24"/>
-                            </Button>
-                        </StackPanel>
-                    </StackPanel>
-                    <StackPanel Grid.Row="2" Spacing="8" Margin="8,16,8,12">
-                        <TextBlock Text="{x:Bind ViewModel.Texts.ConsoleTourShortcutsTitle, Mode=OneWay}" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                        <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" IsTabStop="False">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Button x:Name="HomeOpenShortcutCard" Style="{StaticResource ConsoleSmallButton}" Height="Auto" MinHeight="76" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="home" AutomationProperties.Name="{x:Bind ViewModel.HomeShortcutActionText, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.HomeShortcutText, Mode=OneWay}">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="{x:Bind ViewModel.HomeShortcutActionText, Mode=OneWay}" FontSize="14"/>
-                                        <TextBlock Text="{x:Bind ViewModel.HomeShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="HomeMenuShortcutCard" Style="{StaticResource ConsoleSmallButton}" Height="Auto" MinHeight="76" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="menu" AutomationProperties.Name="{x:Bind ViewModel.Texts.ShortcutMenu, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.MenuHoldText, Mode=OneWay}">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="{x:Bind ViewModel.Texts.ShortcutMenu, Mode=OneWay}" FontSize="14"/>
-                                        <TextBlock Text="{x:Bind ViewModel.MenuHoldText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" MaxWidth="310" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="HomeTaskViewShortcutCard" Style="{StaticResource ConsoleSmallButton}" Height="Auto" MinHeight="76" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="taskview" AutomationProperties.Name="{x:Bind ViewModel.Texts.ShortcutTaskView, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.TaskViewShortcutText, Mode=OneWay}">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="{x:Bind ViewModel.Texts.ShortcutTaskView, Mode=OneWay}" FontSize="14"/>
-                                        <TextBlock Text="{x:Bind ViewModel.TaskViewShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="HomeExitShortcutCard" Style="{StaticResource ConsoleSmallButton}" Height="Auto" MinHeight="76" MinWidth="210" Padding="16,10" Command="{x:Bind ViewModel.OpenShortcutEditorCommand}" CommandParameter="exit" AutomationProperties.Name="{x:Bind ViewModel.Texts.ShortcutExit, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.ExitShortcutText, Mode=OneWay}">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="{x:Bind ViewModel.Texts.ShortcutExit, Mode=OneWay}" FontSize="14"/>
-                                        <TextBlock Text="{x:Bind ViewModel.ExitShortcutText, Mode=OneWay}" FontSize="18" FontWeight="SemiBold"/>
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </Grid>
 
-                <!-- Session: the screens and the quick settings -->
-                <ScrollViewer x:Name="SessionPanel" Visibility="{x:Bind ViewModel.IsSessionTab, Mode=OneWay}" VerticalScrollBarVisibility="Hidden">
-                        <StackPanel Spacing="10">
-                        <StackPanel>
-                            <TextBlock Text="{x:Bind ViewModel.Texts.ConsoleScreensHeading, Mode=OneWay}" Style="{StaticResource ConsoleHeading}"/>
-                            <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled">
-                                <!-- The screens laid out as in Windows' display settings: where each one sits on the desk, at its real
-                                     proportions (a screen standing up shows standing up), lit by what will happen to it -->
-                                <ItemsControl x:Name="ScreenCards" Margin="8,16,8,16" HorizontalAlignment="Left" ItemsSource="{x:Bind ViewModel.Monitors, Mode=OneWay}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <controls:MonitorLayoutPanel/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:MonitorRowViewModel">
-                                            <Button Style="{StaticResource ConsoleCard}" Width="{x:Bind TileWidth, Mode=OneWay}" Height="{x:Bind TileHeight, Mode=OneWay}" MinWidth="0" MinHeight="0" Padding="0" CornerRadius="12" Tag="ScreenTile"
-                                                    Background="{x:Bind ConsoleTileBackground, Mode=OneWay}" Opacity="{x:Bind TileOpacity, Mode=OneWay}"
-                                                    Command="{Binding ViewModel.OpenRolePanelCommand, ElementName=Page}" CommandParameter="{x:Bind}"
-                                                    AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
-                                                <Grid>
-                                                    <!-- Dashed while the screen is off in Windows right now (no bezel otherwise: the focus ring is the only outline) -->
-                                                    <Rectangle RadiusX="12" RadiusY="12" StrokeThickness="2" StrokeDashArray="3,2" Stroke="#80E6EBEF" Visibility="{x:Bind IsOff}"/>
-                                                    <!-- Shrinks to fit small and standing screens, never grows past its size -->
-                                                    <Viewbox StretchDirection="DownOnly" Margin="14,10">
-                                                        <StackPanel Spacing="8" HorizontalAlignment="Center" MaxWidth="320">
-                                                            <Grid Width="48" Height="48" HorizontalAlignment="Center">
-                                                                <Ellipse Fill="{x:Bind ScreenFill, Mode=OneWay}"/>
-                                                                <FontIcon Glyph="&#xE768;" FontSize="22" Foreground="#FF0B1F18" Visibility="{x:Bind IsFocus, Mode=OneWay}"/>
-                                                                <FontIcon Glyph="&#xE7E8;" FontSize="20" Foreground="#99FFFFFF" Visibility="{x:Bind IsHide, Mode=OneWay}"/>
-                                                                <FontIcon Glyph="&#xE7F4;" FontSize="20" Foreground="#E6FFFFFF" Visibility="{x:Bind IsKeep, Mode=OneWay}"/>
-                                                            </Grid>
-                                                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" TextAlignment="Center"
-                                                                       TextWrapping="WrapWholeWords" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                                                            <Border CornerRadius="11" Padding="11,3" HorizontalAlignment="Center" Background="{x:Bind RolePillBackground, Mode=OneWay}">
-                                                                <TextBlock Text="{x:Bind RoleLabel, Mode=OneWay}" FontSize="15" FontWeight="SemiBold"
-                                                                           Foreground="{x:Bind RolePillForeground, Mode=OneWay}"/>
-                                                            </Border>
-                                                            <TextBlock Text="{x:Bind Details, Mode=OneWay}" FontSize="15" TextAlignment="Center" Foreground="#B3FFFFFF"
-                                                                       TextWrapping="WrapWholeWords" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                                                        </StackPanel>
-                                                    </Viewbox>
-                                                </Grid>
-                                            </Button>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="{x:Bind ViewModel.Texts.ConsoleQuickHeading, Mode=OneWay}" Style="{StaticResource ConsoleHeading}"/>
-                            <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled">
-                            <StackPanel x:Name="QuickCards" Orientation="Horizontal" Spacing="16" Margin="8,16,8,16" HorizontalAlignment="Left">
-                                <Button Style="{StaticResource ConsoleCard}" Width="208" Height="208" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="launch"
-                                        AutomationProperties.Name="{x:Bind ViewModel.Texts.LaunchCard, Mode=OneWay}">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                        </Grid.RowDefinitions>
-                                        <Border Width="42" Height="42" CornerRadius="21" Background="#26FFFFFF" HorizontalAlignment="Left">
-                                            <FontIcon Glyph="&#xE768;" FontSize="19"/>
-                                        </Border>
-                                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.Texts.LaunchCard, Mode=OneWay}" FontSize="14" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
-                                            <TextBlock Text="{x:Bind ViewModel.SelectedLaunch.Text, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-                                <Button Style="{StaticResource ConsoleCard}" Width="208" Height="208" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="audio"
-                                        AutomationProperties.Name="{x:Bind ViewModel.Texts.AudioOutputCard, Mode=OneWay}">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                        </Grid.RowDefinitions>
-                                        <Border Width="42" Height="42" CornerRadius="21" Background="#26FFFFFF" HorizontalAlignment="Left">
-                                            <FontIcon Glyph="&#xE767;" FontSize="19"/>
-                                        </Border>
-                                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.Texts.AudioOutputCard, Mode=OneWay}" FontSize="14" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
-                                            <TextBlock Text="{x:Bind ViewModel.SelectedAudio.Text, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-                                <Button Style="{StaticResource ConsoleCard}" Width="208" Height="208" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="mode"
-                                        IsEnabled="{x:Bind ViewModel.HasFocusRow, Mode=OneWay}"
-                                        AutomationProperties.Name="{x:Bind ViewModel.Texts.ResolutionRefreshCard, Mode=OneWay}">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                        </Grid.RowDefinitions>
-                                        <Border Width="42" Height="42" CornerRadius="21" Background="#26FFFFFF" HorizontalAlignment="Left">
-                                            <FontIcon Glyph="&#xE7F4;" FontSize="19"/>
-                                        </Border>
-                                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.Texts.ResolutionRefreshCard, Mode=OneWay}" FontSize="14" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
-                                            <TextBlock Text="{x:Bind ViewModel.FocusRow.SelectedMode.Text, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-                                <Button Style="{StaticResource ConsoleCard}" Width="208" Height="208" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="hdr"
-                                        AutomationProperties.Name="{x:Bind ViewModel.Texts.HdrCard, Mode=OneWay}">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                        </Grid.RowDefinitions>
-                                        <Border Width="42" Height="42" CornerRadius="21" Background="#26FFFFFF" HorizontalAlignment="Left">
-                                            <FontIcon Glyph="&#xE706;" FontSize="19"/>
-                                        </Border>
-                                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.Texts.HdrCard, Mode=OneWay}" FontSize="14" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
-                                            <TextBlock Text="{x:Bind ViewModel.HdrText, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-                                <Button Style="{StaticResource ConsoleCard}" Width="208" Height="208" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="vrr"
-                                        AutomationProperties.Name="{x:Bind ViewModel.Texts.VrrCard, Mode=OneWay}">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                        </Grid.RowDefinitions>
-                                        <Border Width="42" Height="42" CornerRadius="21" Background="#26FFFFFF" HorizontalAlignment="Left">
-                                            <FontIcon Glyph="&#xE895;" FontSize="19"/>
-                                        </Border>
-                                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.Texts.VrrCard, Mode=OneWay}" FontSize="14" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
-                                            <TextBlock Text="{x:Bind ViewModel.VrrText, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-                                <Button Style="{StaticResource ConsoleCard}" Width="208" Height="208" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="fps"
-                                        IsEnabled="{x:Bind ViewModel.IsFpsAvailable, Mode=OneWay}"
-                                        AutomationProperties.Name="{x:Bind ViewModel.Texts.FpsCard, Mode=OneWay}">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                        </Grid.RowDefinitions>
-                                        <Border Width="42" Height="42" CornerRadius="21" Background="#26FFFFFF" HorizontalAlignment="Left">
-                                            <FontIcon Glyph="&#xE916;" FontSize="19"/>
-                                        </Border>
-                                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.Texts.FpsCard, Mode=OneWay}" FontSize="14" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2"/>
-                                            <TextBlock Text="{x:Bind ViewModel.SelectedFps.Text, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-                            </StackPanel>
-                            </ScrollViewer>
-                        </StackPanel>
-                        </StackPanel>
-                </ScrollViewer>
+                <!-- Session: the quick settings on the left, the screens on the right -->
+                <Grid x:Name="SessionPanel" Visibility="{x:Bind ViewModel.IsSessionTab, Mode=OneWay}" ColumnSpacing="72">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="600"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Hidden" IsTabStop="False">
+                    <StackPanel x:Name="QuickCards" Spacing="4">
+                        <Button Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="mode"
+                                IsEnabled="{x:Bind ViewModel.HasFocusRow, Mode=OneWay}"
+                                AutomationProperties.Name="{x:Bind ViewModel.Texts.ResolutionRefreshCard, Mode=OneWay}">
+                            <Grid ColumnSpacing="22">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE7F4;" FontSize="28"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.ResolutionRefreshCard, Mode=OneWay}" FontSize="18" Opacity="0.72" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind ViewModel.FocusRow.SelectedMode.Text, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="audio"
+                                AutomationProperties.Name="{x:Bind ViewModel.Texts.AudioOutputCard, Mode=OneWay}">
+                            <Grid ColumnSpacing="22">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE767;" FontSize="28"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.AudioOutputCard, Mode=OneWay}" FontSize="18" Opacity="0.72" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedAudio.Text, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="hdr"
+                                AutomationProperties.Name="{x:Bind ViewModel.Texts.HdrCard, Mode=OneWay}">
+                            <Grid ColumnSpacing="22">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE706;" FontSize="28"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.HdrCard, Mode=OneWay}" FontSize="18" Opacity="0.72" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind ViewModel.HdrText, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="vrr"
+                                AutomationProperties.Name="{x:Bind ViewModel.Texts.VrrCard, Mode=OneWay}">
+                            <Grid ColumnSpacing="22">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE895;" FontSize="28"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.VrrCard, Mode=OneWay}" FontSize="18" Opacity="0.72" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind ViewModel.VrrText, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="fps"
+                                IsEnabled="{x:Bind ViewModel.IsFpsAvailable, Mode=OneWay}"
+                                AutomationProperties.Name="{x:Bind ViewModel.Texts.FpsCard, Mode=OneWay}">
+                            <Grid ColumnSpacing="22">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE916;" FontSize="28"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.FpsCard, Mode=OneWay}" FontSize="18" Opacity="0.72" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedFps.Text, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                    </ScrollViewer>
+                    <!-- Laid out as in Windows' display settings: where each one sits on the desk, at its real proportions
+                         (a screen standing up shows standing up), lit by what will happen to it -->
+                    <Viewbox Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Left" StretchDirection="DownOnly">
+                        <ItemsControl x:Name="ScreenCards" ItemsSource="{x:Bind ViewModel.Monitors, Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:MonitorLayoutPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MonitorRowViewModel">
+                                    <Button Style="{StaticResource ConsoleScreen}" Width="{x:Bind TileWidth, Mode=OneWay}" Height="{x:Bind TileHeight, Mode=OneWay}"
+                                            Background="{x:Bind ConsoleTileBackground, Mode=OneWay}" Opacity="{x:Bind TileOpacity, Mode=OneWay}"
+                                            Command="{Binding ViewModel.OpenRolePanelCommand, ElementName=Page}" CommandParameter="{x:Bind}"
+                                            AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
+                                        <Grid>
+                                            <!-- Dashed while the screen is off in Windows right now -->
+                                            <Rectangle RadiusX="20" RadiusY="20" StrokeThickness="2" StrokeDashArray="3,2" Stroke="#80A9BDC4" Visibility="{x:Bind IsOff}"/>
+                                            <!-- Shrinks to fit small and standing screens, never grows past its size -->
+                                            <Viewbox StretchDirection="DownOnly" Margin="20,14">
+                                                <StackPanel Spacing="10" HorizontalAlignment="Center" MaxWidth="460">
+                                                    <Grid Width="76" Height="76" HorizontalAlignment="Center">
+                                                        <Ellipse Fill="{x:Bind ScreenFill, Mode=OneWay}"/>
+                                                        <FontIcon Glyph="&#xE768;" FontSize="34" Foreground="#FF0B1F18" Visibility="{x:Bind IsFocus, Mode=OneWay}"/>
+                                                        <FontIcon Glyph="&#xE7E8;" FontSize="32" Foreground="#99FFFFFF" Visibility="{x:Bind IsHide, Mode=OneWay}"/>
+                                                        <FontIcon Glyph="&#xE7F4;" FontSize="32" Foreground="#E6FFFFFF" Visibility="{x:Bind IsKeep, Mode=OneWay}"/>
+                                                    </Grid>
+                                                    <TextBlock Text="{x:Bind RoleLabel, Mode=OneWay}" FontSize="34" FontWeight="SemiBold" CharacterSpacing="-10" TextAlignment="Center"/>
+                                                    <TextBlock Text="{x:Bind Name, Mode=OneWay}" FontSize="24" TextAlignment="Center"
+                                                               TextWrapping="WrapWholeWords" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{x:Bind Details, Mode=OneWay}" FontSize="20" TextAlignment="Center" Opacity="0.72"
+                                                               TextWrapping="WrapWholeWords" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </Viewbox>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Viewbox>
+                </Grid>
 
                 <!-- System tab: every setting, as rows -->
                 <Grid x:Name="SettingsPanel" Visibility="{x:Bind ViewModel.IsConsoleSettingsOpen, Mode=OneWay}">
-                    <Grid.Resources>
-                        <!-- Row content: label + value -->
-                        <Style x:Key="RowLabel" TargetType="TextBlock">
-                            <Setter Property="FontSize" Value="20"/>
-                            <Setter Property="VerticalAlignment" Value="Center"/>
-                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                            <Setter Property="TextWrapping" Value="Wrap"/>
-                            <Setter Property="MaxLines" Value="2"/>
-                        </Style>
-                        <Style x:Key="RowValue" TargetType="TextBlock">
-                            <Setter Property="FontSize" Value="20"/>
-                            <Setter Property="FontWeight" Value="SemiBold"/>
-                            <Setter Property="VerticalAlignment" Value="Center"/>
-                            <Setter Property="HorizontalAlignment" Value="Right"/>
-                            <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
-                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                            <Setter Property="TextWrapping" Value="Wrap"/>
-                            <Setter Property="MaxLines" Value="2"/>
-                            <Setter Property="MaxWidth" Value="420"/>
-                        </Style>
-                    </Grid.Resources>
                     <!-- Categories on the left (moving over one shows its options), only that category's options on the right -->
                     <Grid ColumnSpacing="40">
                         <Grid.ColumnDefinitions>
                             <!-- Wide enough for the longest names (German, French: ~34 characters); longer ones wrap to a second line (issue #219) -->
                             <ColumnDefinition Width="400"/>
                             <!-- Capped here, not on the list: the options stay right next to the categories on a wide TV -->
-                            <ColumnDefinition Width="*" MaxWidth="1100"/>
+                            <ColumnDefinition Width="*" MaxWidth="1240"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel x:Name="CategoryRail" Spacing="4" Padding="14,4,0,0">
                             <Button x:Name="FindSettingButton" Style="{StaticResource ConsoleCategory}" Click="OnFindSetting"
@@ -574,7 +422,7 @@
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Opacity="{x:Bind ViewModel.IndicatorOpacity(ViewModel.SystemCategory, 0), Mode=OneWay}"
                                             OpacityTransition="{StaticResource ConsoleFade}"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.GameScreenSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.GameScreenSection, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 0), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
@@ -584,7 +432,7 @@
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Opacity="{x:Bind ViewModel.IndicatorOpacity(ViewModel.SystemCategory, 1), Mode=OneWay}"
                                             OpacityTransition="{StaticResource ConsoleFade}"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.EnteringConsoleSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.EnteringConsoleSection, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 1), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
@@ -594,7 +442,7 @@
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Opacity="{x:Bind ViewModel.IndicatorOpacity(ViewModel.SystemCategory, 2), Mode=OneWay}"
                                             OpacityTransition="{StaticResource ConsoleFade}"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.ControllerSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.ControllerSection, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 2), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
@@ -604,7 +452,7 @@
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Opacity="{x:Bind ViewModel.IndicatorOpacity(ViewModel.SystemCategory, 3), Mode=OneWay}"
                                             OpacityTransition="{StaticResource ConsoleFade}"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.TvSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.TvSection, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 3), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
@@ -614,7 +462,7 @@
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Opacity="{x:Bind ViewModel.IndicatorOpacity(ViewModel.SystemCategory, 4), Mode=OneWay}"
                                             OpacityTransition="{StaticResource ConsoleFade}"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.OptionalExtrasSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.OptionalExtrasSection, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 4), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
@@ -624,7 +472,7 @@
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Opacity="{x:Bind ViewModel.IndicatorOpacity(ViewModel.SystemCategory, 5), Mode=OneWay}"
                                             OpacityTransition="{StaticResource ConsoleFade}"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.AppSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.AppSection, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 5), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
@@ -634,7 +482,7 @@
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Opacity="{x:Bind ViewModel.IndicatorOpacity(ViewModel.SystemCategory, 6), Mode=OneWay}"
                                             OpacityTransition="{StaticResource ConsoleFade}"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.HelpDataSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.HelpDataSection, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 6), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
@@ -644,7 +492,7 @@
                                     <Border Width="4" Height="28" CornerRadius="2" HorizontalAlignment="Left" Margin="-14,0,0,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Opacity="{x:Bind ViewModel.IndicatorOpacity(ViewModel.SystemCategory, 7), Mode=OneWay}"
                                             OpacityTransition="{StaticResource ConsoleFade}"/>
-                                    <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsSection, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" MaxLines="2" LineHeight="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsSection, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                Opacity="{x:Bind ViewModel.TabOpacity(ViewModel.SystemCategory, 7), Mode=OneWay}"
                                                OpacityTransition="{StaticResource ConsoleFade}"/>
                                 </Grid>
@@ -658,10 +506,11 @@
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <ScrollViewer x:Name="SettingsRows" VerticalScrollBarVisibility="Hidden"
+                            <Border CornerRadius="24" Background="{ThemeResource PanelBrush}"/>
+                            <ScrollViewer x:Name="SettingsRows" Margin="12,0" VerticalScrollBarVisibility="Hidden"
                                           HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
-                                <Grid Padding="0,4,0,24">
-                                    <StackPanel x:Name="SystemSection0" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 0), Mode=OneWay}">
+                                <Grid Padding="0,12,0,12">
+                                    <StackPanel x:Name="SystemSection0" Spacing="2" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 0), Mode=OneWay}">
                                         <Button x:Name="FirstSettingsRow" Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="mode" IsEnabled="{x:Bind ViewModel.HasFocusRow, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.ResolutionRefreshCard, Mode=OneWay}"/>
@@ -682,7 +531,7 @@
                                             </Grid>
                                         </Button>
                                     </StackPanel>
-                                    <StackPanel x:Name="SystemSection1" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 1), Mode=OneWay}">
+                                    <StackPanel x:Name="SystemSection1" Spacing="2" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 1), Mode=OneWay}">
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="focusmode"
                                                 IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.FocusModeDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
@@ -774,7 +623,7 @@
                                             </Grid>
                                         </Button>
                                     </StackPanel>
-                                    <StackPanel x:Name="SystemSection2" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 2), Mode=OneWay}">
+                                    <StackPanel x:Name="SystemSection2" Spacing="2" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 2), Mode=OneWay}">
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="controllerlayout" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.ControllerLayoutDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.ControllerLayoutCard, Mode=OneWay}"/>
@@ -865,7 +714,7 @@
                                         <TextBlock Text="{x:Bind ViewModel.HomeButtonHint, Mode=OneWay}" TextWrapping="Wrap"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="16" Margin="16,0,16,6"/>
                                     </StackPanel>
-                                    <StackPanel x:Name="SystemSection3" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 3), Mode=OneWay}">
+                                    <StackPanel x:Name="SystemSection3" Spacing="2" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 3), Mode=OneWay}">
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenPickerCommand}" CommandParameter="tvprovider" AutomationProperties.HelpText="{x:Bind ViewModel.TvProviderDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.TvControlCard, Mode=OneWay}"/>
@@ -937,7 +786,7 @@
                                             <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.Cancel, Mode=OneWay}"/>
                                         </Button>
                                     </StackPanel>
-                                    <StackPanel x:Name="SystemSection4" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 4), Mode=OneWay}">
+                                    <StackPanel x:Name="SystemSection4" Spacing="2" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 4), Mode=OneWay}">
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="hdr" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.HdrDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.HdrCard, Mode=OneWay}"/>
@@ -1087,7 +936,7 @@
                                             </Grid>
                                         </Button>
                                     </StackPanel>
-                                    <StackPanel x:Name="SystemSection5" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 5), Mode=OneWay}">
+                                    <StackPanel x:Name="SystemSection5" Spacing="2" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 5), Mode=OneWay}">
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CycleSettingCommand}" CommandParameter="background" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.BackgroundDescription, Mode=OneWay}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.BackgroundCard, Mode=OneWay}"/>
@@ -1157,7 +1006,7 @@
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.CheckNowCommand}">
                                             <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.CheckNow, Mode=OneWay}"/>
-                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.UpdateStatusText, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontWeight="Normal" FontSize="16"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource RowValue}" Text="{x:Bind ViewModel.UpdateStatusText, Mode=OneWay}" FontWeight="Normal" FontSize="16"/>
                                             </Grid>
                                         </Button>
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.StartTourCommand}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.TutorialDescription, Mode=OneWay}">
@@ -1170,7 +1019,7 @@
                                             <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.DataFolderCard, Mode=OneWay}"/>
                                         </Button>
                                     </StackPanel>
-                                    <StackPanel x:Name="SystemSection6" Spacing="10" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 6), Mode=OneWay}">
+                                    <StackPanel x:Name="SystemSection6" Spacing="2" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 6), Mode=OneWay}">
                                         <Button Style="{StaticResource ConsoleRow}" Command="{x:Bind ViewModel.OpenControllerTestCommand}" AutomationProperties.HelpText="{x:Bind ViewModel.Texts.ControllerTestDescription, Mode=OneWay}">
                                             <TextBlock Style="{StaticResource RowLabel}" Text="{x:Bind ViewModel.Texts.ControllerTestCard, Mode=OneWay}"/>
                                         </Button>
@@ -1198,24 +1047,24 @@
                                     <!-- The developer's other apps: cards with their art on top, like the games on a console home -->
                                     <Grid x:Name="SystemSection7" ColumnSpacing="24" Padding="20,20,20,20" VerticalAlignment="Top" Visibility="{x:Bind ViewModel.CategoryVisibility(ViewModel.SystemCategory, 7), Mode=OneWay}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <Button Style="{StaticResource ConsoleCard}" Padding="0" Height="320" HorizontalAlignment="Stretch" VerticalContentAlignment="Top"
+                                        <Button Style="{StaticResource ConsoleCard}" Padding="0" Height="360" HorizontalAlignment="Stretch" VerticalContentAlignment="Top"
                                                 Command="{x:Bind ViewModel.OpenLinkCommand}" CommandParameter="https://github.com/nextestudios/ControlFS">
                                             <Grid><Grid.RowDefinitions><RowDefinition Height="180"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                                 <Border CornerRadius="18,18,0,0" Background="Black">
                                                     <Image Source="{x:Bind ViewModel.ControlFsLogo}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel Grid.Row="1" Spacing="8" Padding="22,18,22,0">
-                                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                                    <StackPanel Spacing="6">
                                                         <TextBlock Style="{StaticResource RowLabel}" Text="ControlFS"/>
-                                                        <Border CornerRadius="10" Padding="9,2" VerticalAlignment="Center" Background="#2633D69F">
-                                                            <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsStageAlpha, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                                                        <Border CornerRadius="10" Padding="9,2" HorizontalAlignment="Left" Background="#2633D69F">
+                                                            <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsStageAlpha, Mode=OneWay}" FontSize="15" FontWeight="SemiBold"/>
                                                         </Border>
                                                     </StackPanel>
-                                                    <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsControlFsDescription, Mode=OneWay}" FontSize="16" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                    <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsControlFsDescription, Mode=OneWay}" FontSize="16" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Opacity="0.72"/>
                                                 </StackPanel>
                                             </Grid>
                                         </Button>
-                                        <Button Grid.Column="1" Style="{StaticResource ConsoleCard}" Padding="0" Height="320" HorizontalAlignment="Stretch" VerticalContentAlignment="Top"
+                                        <Button Grid.Column="1" Style="{StaticResource ConsoleCard}" Padding="0" Height="360" HorizontalAlignment="Stretch" VerticalContentAlignment="Top"
                                                 Command="{x:Bind ViewModel.OpenLinkCommand}" CommandParameter="https://github.com/lippdev/tako-launcher">
                                             <Grid><Grid.RowDefinitions><RowDefinition Height="180"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                                 <Border CornerRadius="18,18,0,0">
@@ -1228,17 +1077,17 @@
                                                     <Image Source="{x:Bind ViewModel.TakoLogo}" Width="112" Height="112" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel Grid.Row="1" Spacing="8" Padding="22,18,22,0">
-                                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                                    <StackPanel Spacing="6">
                                                         <TextBlock Style="{StaticResource RowLabel}" Text="Tako Launcher"/>
-                                                        <Border CornerRadius="10" Padding="9,2" VerticalAlignment="Center" Background="#2633D69F">
-                                                            <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsStageClosedAlpha, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                                                        <Border CornerRadius="10" Padding="9,2" HorizontalAlignment="Left" Background="#2633D69F">
+                                                            <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsStageClosedAlpha, Mode=OneWay}" FontSize="15" FontWeight="SemiBold"/>
                                                         </Border>
                                                     </StackPanel>
-                                                    <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsTakoDescription, Mode=OneWay}" FontSize="16" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                    <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsTakoDescription, Mode=OneWay}" FontSize="16" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Opacity="0.72"/>
                                                 </StackPanel>
                                             </Grid>
                                         </Button>
-                                        <Button Grid.Column="2" Style="{StaticResource ConsoleCard}" Padding="0" Height="320" HorizontalAlignment="Stretch" VerticalContentAlignment="Top"
+                                        <Button Grid.Column="2" Style="{StaticResource ConsoleCard}" Padding="0" Height="360" HorizontalAlignment="Stretch" VerticalContentAlignment="Top"
                                                 Command="{x:Bind ViewModel.OpenLinkCommand}" CommandParameter="https://github.com/lippdev/joychromium">
                                             <Grid><Grid.RowDefinitions><RowDefinition Height="180"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                                 <Border CornerRadius="18,18,0,0">
@@ -1251,13 +1100,13 @@
                                                     <Image Source="{x:Bind ViewModel.JoyChromiumBrandLogo}" Width="112" Height="112" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel Grid.Row="1" Spacing="8" Padding="22,18,22,0">
-                                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                                    <StackPanel Spacing="6">
                                                         <TextBlock Style="{StaticResource RowLabel}" Text="JoyChromium"/>
-                                                        <Border CornerRadius="10" Padding="9,2" VerticalAlignment="Center" Background="#2633D69F">
-                                                            <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsStageBeta, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                                                        <Border CornerRadius="10" Padding="9,2" HorizontalAlignment="Left" Background="#2633D69F">
+                                                            <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsStageBeta, Mode=OneWay}" FontSize="15" FontWeight="SemiBold"/>
                                                         </Border>
                                                     </StackPanel>
-                                                    <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsJoyChromiumDescription, Mode=OneWay}" FontSize="16" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                    <TextBlock Text="{x:Bind ViewModel.Texts.OtherAppsJoyChromiumDescription, Mode=OneWay}" FontSize="16" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Opacity="0.72"/>
                                                 </StackPanel>
                                             </Grid>
                                         </Button>
@@ -1266,32 +1115,32 @@
                             </ScrollViewer>
                             <!-- The list fades into the background at an edge with more rows past it, instead of being cut
                                  (shown from code, ConsoleHomeView.UpdateRowsScroll) -->
-                            <Rectangle x:Name="RowsFadeTop" Height="64" VerticalAlignment="Top" IsHitTestVisible="False" Opacity="0"
+                            <Border CornerRadius="24,24,0,0" x:Name="RowsFadeTop" Height="64" VerticalAlignment="Top" IsHitTestVisible="False" Opacity="0"
                                        OpacityTransition="{StaticResource ConsoleFade}">
-                                <Rectangle.Fill>
+                                <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#F507090D" Offset="0"/>
-                                        <GradientStop Color="#0007090D" Offset="1"/>
+                                        <GradientStop Color="#FF10262E" Offset="0"/>
+                                        <GradientStop Color="#0010262E" Offset="1"/>
                                     </LinearGradientBrush>
-                                </Rectangle.Fill>
-                            </Rectangle>
-                            <Rectangle x:Name="RowsFadeBottom" Height="150" VerticalAlignment="Bottom" IsHitTestVisible="False" Opacity="0"
+                                </Border.Background>
+                            </Border>
+                            <Border CornerRadius="0,0,24,24" x:Name="RowsFadeBottom" Height="150" VerticalAlignment="Bottom" IsHitTestVisible="False" Opacity="0"
                                        OpacityTransition="{StaticResource ConsoleFade}">
-                                <Rectangle.Fill>
+                                <Border.Background>
                                     <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                                        <GradientStop Color="#F507090D" Offset="0"/>
-                                        <GradientStop Color="#0007090D" Offset="1"/>
+                                        <GradientStop Color="#FF10262E" Offset="0"/>
+                                        <GradientStop Color="#0010262E" Offset="1"/>
                                     </LinearGradientBrush>
-                                </Rectangle.Fill>
-                            </Rectangle>
+                                </Border.Background>
+                            </Border>
                             <!-- Where the list is: a thin track with its thumb, right of the rows, only when it scrolls -->
-                            <Grid x:Name="RowsScrollTrack" Width="5" HorizontalAlignment="Right" Margin="0,6,-22,6" IsHitTestVisible="False"
+                            <Grid x:Name="RowsScrollTrack" Width="5" HorizontalAlignment="Right" Margin="0,24,-18,24" IsHitTestVisible="False"
                                   Opacity="0" OpacityTransition="{StaticResource ConsoleFade}">
                                 <Border CornerRadius="3" Background="#1FFFFFFF"/>
                                 <Border x:Name="RowsScrollThumb" CornerRadius="3" Background="#A6FFFFFF" VerticalAlignment="Top" Height="40"/>
                             </Grid>
                             <TextBlock x:Name="RowHelp" Grid.Row="1" FontSize="18" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="12,0,12,4"/>
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="24,12,24,0"/>
                         </Grid>
                     </Grid>
                 </Grid>
@@ -1321,69 +1170,59 @@
         </Grid>
 
 
-        <!-- ───────────── Role panel (overlay) ───────────── -->
-        <Grid x:Name="RolePanel" Visibility="{x:Bind ViewModel.IsRolePanelOpen, Mode=OneWay}" Background="#CC07090D">
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="24" MaxWidth="900">
-                <TextBlock Text="{x:Bind ViewModel.RolePanelTitle, Mode=OneWay}" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center">
-                    <Button x:Name="RolePlay" Style="{StaticResource ConsoleCard}" Width="240" Height="150"
-                            Command="{x:Bind ViewModel.SetRoleCommand}" CommandParameter="0">
-                        <StackPanel Spacing="12"><FontIcon Glyph="&#xE7FC;" FontSize="34"/><TextBlock Text="{x:Bind ViewModel.Texts.RolePlayHere, Mode=OneWay}" FontSize="22" FontWeight="SemiBold"/></StackPanel>
+        <!-- ───────────── Sheets: a full-height list over the right side, with the page still visible beside it ───────────── -->
+        <Grid x:Name="RolePanel" Visibility="{x:Bind ViewModel.IsRolePanelOpen, Mode=OneWay}" Background="{ThemeResource VeilBrush}" Margin="-56,-48,-56,-32">
+            <Grid Width="760" HorizontalAlignment="Right" Background="{ThemeResource PanelBrush}" Padding="40,72,40,40" RowSpacing="28">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock Text="{x:Bind ViewModel.RolePanelTitle, Mode=OneWay}" Style="{StaticResource SheetTitle}" Margin="24,0"/>
+                <StackPanel Grid.Row="1" Spacing="4">
+                    <Button x:Name="RolePlay" Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.SetRoleCommand}" CommandParameter="0">
+                        <StackPanel Orientation="Horizontal" Spacing="22"><FontIcon Glyph="&#xE768;" FontSize="28" Width="40"/><TextBlock Text="{x:Bind ViewModel.Texts.RolePlayHere, Mode=OneWay}" FontWeight="SemiBold"/></StackPanel>
                     </Button>
-                    <Button Style="{StaticResource ConsoleCard}" Width="240" Height="150"
-                            Command="{x:Bind ViewModel.SetRoleCommand}" CommandParameter="1">
-                        <StackPanel Spacing="12"><FontIcon Glyph="&#xE7E8;" FontSize="34"/><TextBlock Text="{x:Bind ViewModel.Texts.RoleTurnOff, Mode=OneWay}" FontSize="22" FontWeight="SemiBold"/></StackPanel>
+                    <Button Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.SetRoleCommand}" CommandParameter="1">
+                        <StackPanel Orientation="Horizontal" Spacing="22"><FontIcon Glyph="&#xE7E8;" FontSize="28" Width="40"/><TextBlock Text="{x:Bind ViewModel.Texts.RoleTurnOff, Mode=OneWay}" FontWeight="SemiBold"/></StackPanel>
                     </Button>
-                    <Button Style="{StaticResource ConsoleCard}" Width="240" Height="150"
-                            Command="{x:Bind ViewModel.SetRoleCommand}" CommandParameter="2">
-                        <StackPanel Spacing="12"><FontIcon Glyph="&#xE7F4;" FontSize="34"/><TextBlock Text="{x:Bind ViewModel.Texts.RoleKeepOn, Mode=OneWay}" FontSize="22" FontWeight="SemiBold"/></StackPanel>
+                    <Button Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.SetRoleCommand}" CommandParameter="2">
+                        <StackPanel Orientation="Horizontal" Spacing="22"><FontIcon Glyph="&#xE7F4;" FontSize="28" Width="40"/><TextBlock Text="{x:Bind ViewModel.Texts.RoleKeepOn, Mode=OneWay}" FontWeight="SemiBold"/></StackPanel>
                     </Button>
                 </StackPanel>
-                <Button Style="{StaticResource ConsoleSmallButton}" HorizontalAlignment="Center" Command="{x:Bind ViewModel.CloseRolePanelCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold" VerticalAlignment="Center"/></Border>
+                <Button Grid.Row="2" Style="{StaticResource ConsoleSmallButton}" Command="{x:Bind ViewModel.CloseRolePanelCommand}" AutomationProperties.Name="{x:Bind ViewModel.Texts.Back, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold"/>
                         <TextBlock Text="{x:Bind ViewModel.Texts.Back, Mode=OneWay}"/>
                     </StackPanel>
                 </Button>
-            </StackPanel>
+            </Grid>
         </Grid>
 
-        <!-- ───────────── Option picker (modal) ───────────── -->
-        <Grid x:Name="PickerPanel" Visibility="{x:Bind ViewModel.IsPickerOpen, Mode=OneWay}" Background="#E607090D">
-            <Grid MaxWidth="820" VerticalAlignment="Center" RowSpacing="20">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <TextBlock Text="{x:Bind ViewModel.PickerTitle, Mode=OneWay}" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                <ScrollViewer Grid.Row="1" MaxHeight="560" VerticalScrollBarVisibility="Hidden">
+        <Grid x:Name="PickerPanel" Visibility="{x:Bind ViewModel.IsPickerOpen, Mode=OneWay}" Background="{ThemeResource VeilBrush}" Margin="-56,-48,-56,-32">
+            <Grid Width="760" HorizontalAlignment="Right" Background="{ThemeResource PanelBrush}" Padding="40,72,40,40" RowSpacing="28">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock Text="{x:Bind ViewModel.PickerTitle, Mode=OneWay}" Style="{StaticResource SheetTitle}" Margin="24,0"/>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
                     <ItemsControl x:Name="PickerList" ItemsSource="{x:Bind ViewModel.PickerOptions, Mode=OneWay}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Spacing="10"/>
+                                <StackPanel Spacing="2"/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:PickerItem">
-                                <Button Style="{StaticResource ConsoleRow}" Width="760"
+                                <Button Style="{StaticResource ConsoleRow}" Width="680"
                                         Command="{Binding ViewModel.PickOptionCommand, ElementName=Page}" CommandParameter="{x:Bind}">
                                     <Grid ColumnSpacing="16">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <Border Width="24">
-                                            <FontIcon Glyph="&#xE73E;" FontSize="20" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                      Visibility="{x:Bind IsSelected}"/>
-                                        </Border>
-                                        <TextBlock Grid.Column="1" Text="{x:Bind Text}" FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Text}" Style="{StaticResource RowLabel}"/>
+                                        <FontIcon Grid.Column="1" Glyph="&#xE73E;" FontSize="22" Visibility="{x:Bind IsSelected}"/>
                                     </Grid>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
-                <Button Grid.Row="2" Style="{StaticResource ConsoleSmallButton}" HorizontalAlignment="Center" Command="{x:Bind ViewModel.ClosePickerCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold" VerticalAlignment="Center"/></Border>
+                <Button Grid.Row="2" Style="{StaticResource ConsoleSmallButton}" Command="{x:Bind ViewModel.ClosePickerCommand}" AutomationProperties.Name="{x:Bind ViewModel.Texts.Back, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold"/>
                         <TextBlock Text="{x:Bind ViewModel.Texts.Back, Mode=OneWay}"/>
                     </StackPanel>
                 </Button>
@@ -1395,19 +1234,19 @@
              ConsoleHomeView.PlaceTour), a ring around the hole and a card with the texts beside it. -->
         <Grid x:Name="ConsoleTourPanel" Visibility="{x:Bind ViewModel.IsConsoleTourOpen, Mode=OneWay}" Margin="-56,-48,-56,-32"
               TabFocusNavigation="Cycle" SizeChanged="OnTourPanelSizeChanged">
-            <Path x:Name="TourVeil" Fill="#D907090D"/>
+            <Path x:Name="TourVeil" Fill="#D907161C"/>
             <Border x:Name="TourRing" HorizontalAlignment="Left" VerticalAlignment="Top" BorderThickness="3" CornerRadius="20"
-                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False"/>
-            <Border x:Name="TourCard" HorizontalAlignment="Left" VerticalAlignment="Top" Width="600" CornerRadius="22" Padding="36,30"
-                    Background="#F2121826" BorderBrush="#33FFFFFF" BorderThickness="1">
+                    BorderBrush="{ThemeResource FocusRingBrush}" IsHitTestVisible="False"/>
+            <Border x:Name="TourCard" HorizontalAlignment="Left" VerticalAlignment="Top" Width="600" CornerRadius="24" Padding="36,30"
+                    Background="{ThemeResource PanelBrush}">
                 <StackPanel Spacing="14">
-                    <TextBlock Text="{x:Bind ViewModel.ConsoleTourProgress, Mode=OneWay}" FontSize="16" FontWeight="SemiBold"
-                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                    <TextBlock Text="{x:Bind ViewModel.ConsoleTourProgress, Mode=OneWay}" FontSize="18"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     <TextBlock Text="{x:Bind ViewModel.ConsoleTourTitle, Mode=OneWay}" FontSize="32" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock Text="{x:Bind ViewModel.ConsoleTourBody, Mode=OneWay}" FontSize="20" TextWrapping="Wrap" LineHeight="30"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
-                        <Button x:Name="ConsoleTourNextButton" Style="{StaticResource ConsolePlayButton}" Padding="30,12" MinWidth="180" Height="52"
+                        <Button x:Name="ConsoleTourNextButton" Style="{StaticResource ConsoleSmallButton}" MinWidth="180" Height="52"
                                 Command="{x:Bind ViewModel.ConsoleTourNextCommand}">
                             <TextBlock Text="{x:Bind ViewModel.ConsoleTourNextText, Mode=OneWay}" FontSize="20" FontWeight="SemiBold"/>
                         </Button>
@@ -1439,35 +1278,35 @@
             </Border>
         </Grid>
 
-        <Grid x:Name="ShortcutEditorPanel" Visibility="{x:Bind ViewModel.IsShortcutEditorOpen, Mode=OneWay}" Background="#E607090D" TabFocusNavigation="Cycle">
+        <Grid x:Name="ShortcutEditorPanel" Visibility="{x:Bind ViewModel.IsShortcutEditorOpen, Mode=OneWay}" Background="{ThemeResource RoomBrush}" Margin="-56,-48,-56,-32" Padding="56,48,56,32" TabFocusNavigation="Cycle">
             <Grid MaxWidth="1320" VerticalAlignment="Center" RowSpacing="18">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <TextBlock Text="{x:Bind ViewModel.ShortcutEditorTitle, Mode=OneWay}" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                <TextBlock Text="{x:Bind ViewModel.ShortcutEditorTitle, Mode=OneWay}" Style="{StaticResource SheetTitle}" Margin="4,0"/>
                 <ScrollViewer Grid.Row="1" IsTabStop="False" MaxHeight="560" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <Grid ColumnSpacing="16" Margin="4">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <Border Background="#FF20292E" BorderBrush="#30FFFFFF" BorderThickness="1" CornerRadius="14" Padding="16">
+                        <Border Background="{ThemeResource PanelBrush}" CornerRadius="24" Padding="22">
                             <StackPanel Spacing="12"><TextBlock Text="{x:Bind ViewModel.Texts.HomeButtonCard, Mode=OneWay}" FontSize="19" MinHeight="52" FontWeight="SemiBold" TextWrapping="Wrap"/><ContentControl x:Name="HomeShortcutPickerHost" IsTabStop="False" HorizontalContentAlignment="Stretch"/></StackPanel>
                         </Border>
-                        <Border Grid.Column="1" Background="#FF20292E" BorderBrush="#30FFFFFF" BorderThickness="1" CornerRadius="14" Padding="16">
+                        <Border Grid.Column="1" Background="{ThemeResource PanelBrush}" CornerRadius="24" Padding="22">
                             <StackPanel Spacing="12"><TextBlock Text="{x:Bind ViewModel.Texts.SessionMenuCard, Mode=OneWay}" FontSize="19" MinHeight="52" FontWeight="SemiBold" TextWrapping="Wrap"/><ContentControl x:Name="MenuShortcutPickerHost" IsTabStop="False" HorizontalContentAlignment="Stretch"/></StackPanel>
                         </Border>
-                        <Border Grid.Column="2" Background="#FF20292E" BorderBrush="#30FFFFFF" BorderThickness="1" CornerRadius="14" Padding="16">
+                        <Border Grid.Column="2" Background="{ThemeResource PanelBrush}" CornerRadius="24" Padding="22">
                             <StackPanel Spacing="12"><TextBlock Text="{x:Bind ViewModel.Texts.ExitShortcutCard, Mode=OneWay}" FontSize="19" MinHeight="52" FontWeight="SemiBold" TextWrapping="Wrap"/><ContentControl x:Name="ExitShortcutPickerHost" IsTabStop="False" HorizontalContentAlignment="Stretch"/></StackPanel>
                         </Border>
-                        <Border Grid.Column="3" Background="#FF20292E" BorderBrush="#30FFFFFF" BorderThickness="1" CornerRadius="14" Padding="16">
+                        <Border Grid.Column="3" Background="{ThemeResource PanelBrush}" CornerRadius="24" Padding="22">
                             <StackPanel Spacing="12"><TextBlock Text="{x:Bind ViewModel.Texts.TaskViewShortcutCard, Mode=OneWay}" FontSize="19" MinHeight="52" FontWeight="SemiBold" TextWrapping="Wrap"/><ContentControl x:Name="TaskViewShortcutPickerHost" IsTabStop="False" HorizontalContentAlignment="Stretch"/></StackPanel>
                         </Border>
                     </Grid>
                 </ScrollViewer>
-                <Button Grid.Row="2" Style="{StaticResource ConsoleSmallButton}" HorizontalAlignment="Center" Command="{x:Bind ViewModel.CloseShortcutEditorCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="10"><Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold" VerticalAlignment="Center"/></Border><TextBlock Text="{x:Bind ViewModel.Texts.Back, Mode=OneWay}"/></StackPanel>
+                <Button Grid.Row="2" Style="{StaticResource ConsoleSmallButton}" Command="{x:Bind ViewModel.CloseShortcutEditorCommand}" AutomationProperties.Name="{x:Bind ViewModel.Texts.Back, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="12"><TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold"/><TextBlock Text="{x:Bind ViewModel.Texts.Back, Mode=OneWay}"/></StackPanel>
                 </Button>
             </Grid>
         </Grid>
 
         <!-- ───────────── Controller test (overlay) ───────────── -->
-        <Grid x:Name="ControllerTestPanel" Visibility="{x:Bind ViewModel.IsControllerTestOpen, Mode=OneWay}" Background="#07090D" RowSpacing="14">
+        <Grid x:Name="ControllerTestPanel" Visibility="{x:Bind ViewModel.IsControllerTestOpen, Mode=OneWay}" Background="{ThemeResource RoomBrush}" Margin="-56,-48,-56,-32" Padding="56,64,56,32" RowSpacing="14">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -1475,7 +1314,7 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <StackPanel Spacing="4">
-                <TextBlock Text="{x:Bind ViewModel.Texts.ControllerTestCard, Mode=OneWay}" FontSize="36" FontWeight="SemiBold"/>
+                <TextBlock Text="{x:Bind ViewModel.Texts.ControllerTestCard, Mode=OneWay}" Style="{StaticResource SheetTitle}"/>
                 <TextBlock Text="{x:Bind ViewModel.Texts.ControllerTestSteamHint, Mode=OneWay}" FontSize="17" TextWrapping="Wrap" MaxWidth="1100" HorizontalAlignment="Left"
                            Foreground="{ThemeResource SystemFillColorCautionBrush}"/>
             </StackPanel>
@@ -1495,9 +1334,9 @@
                 <Button x:Name="CopyDiagnosticsButton" Style="{StaticResource ConsoleSmallButton}" Height="56" Padding="24,0" Command="{x:Bind ViewModel.CopyControllerDiagnosticsCommand}">
                     <TextBlock Text="{x:Bind ViewModel.Texts.CopyDiagnostics, Mode=OneWay}"/>
                 </Button>
-                <Button Style="{StaticResource ConsoleSmallButton}" Height="56" Padding="24,0" Command="{x:Bind ViewModel.CloseControllerTestCommand}">
+                <Button Style="{StaticResource ConsoleSmallButton}" Height="56" Padding="24,0" Command="{x:Bind ViewModel.CloseControllerTestCommand}" AutomationProperties.Name="{x:Bind ViewModel.Texts.Back, Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Border Style="{StaticResource HintBadge}"><TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold" VerticalAlignment="Center"/></Border>
+                        <TextBlock Text="{x:Bind ViewModel.HintBack, Mode=OneWay}" FontWeight="Bold"/>
                         <TextBlock Text="{x:Bind ViewModel.Texts.Back, Mode=OneWay}"/>
                     </StackPanel>
                 </Button>
@@ -1505,48 +1344,45 @@
         </Grid>
 
         <!-- ───────────── Active session ───────────── -->
-        <StackPanel x:Name="ActiveSessionPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" MaxWidth="720"
+        <StackPanel x:Name="ActiveSessionPanel" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="18" Width="640"
                     Visibility="{x:Bind ViewModel.ShowActiveSession, Mode=OneWay}">
-            <Border Width="120" Height="120" CornerRadius="60" HorizontalAlignment="Center"
-                    Background="{ThemeResource AccentFillColorDefaultBrush}">
-                <FontIcon Glyph="&#xE7FC;" FontSize="52" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
-            </Border>
-            <TextBlock Text="{x:Bind ViewModel.Texts.ActiveTitle, Mode=OneWay}" FontSize="36" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-            <TextBlock Text="{x:Bind ViewModel.ActiveDescText, Mode=OneWay}" FontSize="20" TextAlignment="Center" TextWrapping="Wrap"
+            <TextBlock Text="{x:Bind ViewModel.Texts.ActiveTitle, Mode=OneWay}" FontSize="56" FontWeight="SemiBold" CharacterSpacing="-20" TextWrapping="Wrap" Margin="20,0"/>
+            <TextBlock Text="{x:Bind ViewModel.ActiveDescText, Mode=OneWay}" FontSize="24" TextWrapping="Wrap" Margin="20,0,20,16"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-            <Button x:Name="ActiveResumeButton" Style="{StaticResource ConsolePlayButton}" HorizontalAlignment="Center"
-                    Visibility="{x:Bind ViewModel.CanResumeGame, Mode=OneWay}" Command="{x:Bind ViewModel.ResumeGameCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="14">
-                    <FontIcon Glyph="&#xE768;" FontSize="24"/>
-                    <TextBlock Text="{x:Bind ViewModel.Texts.ResumeGame, Mode=OneWay}" FontSize="24" FontWeight="SemiBold"/>
-                </StackPanel>
-            </Button>
-            <Button x:Name="RestoreButton" Style="{StaticResource ConsolePlayButton}" HorizontalAlignment="Center" Margin="0,12,0,0"
-                    Command="{x:Bind ViewModel.RestoreNowCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="14">
-                    <FontIcon Glyph="&#xE7A7;" FontSize="24"/>
-                    <TextBlock Text="{x:Bind ViewModel.Texts.BackToPc, Mode=OneWay}" FontSize="24" FontWeight="SemiBold"/>
-                </StackPanel>
-            </Button>
-            <ProgressBar IsIndeterminate="True" Width="220" Visibility="{x:Bind ViewModel.IsRestoring, Mode=OneWay}"/>
-            <TextBlock Text="{x:Bind ViewModel.ConsoleActiveHintText, Mode=OneWay}" FontSize="17" TextAlignment="Center"
-                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
-            <TextBlock Text="{x:Bind ViewModel.EmergencyHint, Mode=OneWay}" FontSize="17" TextAlignment="Center" TextWrapping="Wrap"/>
+            <StackPanel Spacing="4">
+                <Button x:Name="ActiveResumeButton" Style="{StaticResource ConsoleBigRow}"
+                        Visibility="{x:Bind ViewModel.CanResumeGame, Mode=OneWay}" Command="{x:Bind ViewModel.ResumeGameCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="22">
+                        <FontIcon Glyph="&#xE768;" FontSize="28"/>
+                        <TextBlock Text="{x:Bind ViewModel.Texts.ResumeGame, Mode=OneWay}" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="RestoreButton" Style="{StaticResource ConsoleBigRow}" Command="{x:Bind ViewModel.RestoreNowCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="22">
+                        <FontIcon Glyph="&#xE7A7;" FontSize="28"/>
+                        <TextBlock Text="{x:Bind ViewModel.Texts.BackToPc, Mode=OneWay}" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <ProgressBar IsIndeterminate="True" Margin="20,0" Visibility="{x:Bind ViewModel.IsRestoring, Mode=OneWay}"/>
+            <TextBlock Text="{x:Bind ViewModel.ConsoleActiveHintText, Mode=OneWay}" FontSize="18" TextWrapping="Wrap" Margin="20,0"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <TextBlock Text="{x:Bind ViewModel.EmergencyHint, Mode=OneWay}" FontSize="18" TextWrapping="Wrap" Margin="20,0"/>
             <InfoBar IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=TwoWay}" IsClosable="True" MaxWidth="800"
                      Message="{x:Bind ViewModel.StatusText, Mode=OneWay}" Severity="{x:Bind ViewModel.StatusSeverity, Mode=OneWay}"/>
         </StackPanel>
 
         <Border x:Name="LoadingNotice" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                 HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720" Padding="32,20"
-                Background="#FA161C2C" BorderBrush="#52FFFFFF" BorderThickness="1" CornerRadius="16">
+                Background="{ThemeResource PanelBrush}" CornerRadius="24">
             <TextBlock Text="{x:Bind ViewModel.Texts.SettingsLoading, Mode=OneWay}" FontSize="23" FontWeight="SemiBold"
-                       TextAlignment="Center" TextWrapping="Wrap" Foreground="White" AutomationProperties.LiveSetting="Polite"/>
+                       TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
         </Border>
 
         <!-- ───────────── Opening (over everything while the app loads) ─────────────
              "Aproximação": the logo comes from close to the camera, big and blurred, and settles sharp in the middle, then
              the name; shown and faded out from code (ConsoleHomeView.ShowIntro / HideIntro), skipped by any press, click or key. -->
-        <Grid x:Name="IntroPanel" Visibility="Collapsed" Margin="-56,-48,-56,-32" Background="#07090D" Tapped="OnIntroTapped">
+        <Grid x:Name="IntroPanel" Visibility="Collapsed" Margin="-56,-48,-56,-32" Background="#07161C" Tapped="OnIntroTapped">
             <!-- Console Mode's own, "Liga o PC": the logo drawn as vectors (viewBox 256, like assets/icon.ico) so each part can
                  come on by itself: the power light, the base, the screen drawing itself, a green flash, the >_ typed, the name.
                  Opacities that start at 0 are set from code (ConsoleHomeView.ShowConsoleIntro). -->
@@ -1556,7 +1392,7 @@
                         <RadialGradientBrush>
                             <GradientStop Color="#552FD3A0" Offset="0"/>
                             <GradientStop Color="#1A2F6FD3" Offset="0.45"/>
-                            <GradientStop Color="#0007090D" Offset="1"/>
+                            <GradientStop Color="#0007161C" Offset="1"/>
                         </RadialGradientBrush>
                     </Ellipse.Fill>
                 </Ellipse>

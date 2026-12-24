@@ -137,6 +137,10 @@ function Invoke-Publish([string]$OutDir, [bool]$SingleFile) {
     if ($SingleFile) {
         $pubArgs += "-p:IncludeAllContentForSelfExtract=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:EnableCompressionInSingleFile=true", "-p:DebugType=embedded"
     }
+    else {
+        # Codigo pre-compilado: a pasta abre mais rapido. O EXE unico fica de fora para nao crescer.
+        $pubArgs += "-p:PublishReadyToRun=true"
+    }
     & $dotnet @pubArgs
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou ($OutDir)" }
     if (-not (Test-Path -LiteralPath (Join-Path $OutDir "ConsoleMode.exe"))) {
@@ -184,7 +188,7 @@ if ($Target -in "All", "PortableZip") {
         throw "Pasta inadequada para o ZIP portatil: $appDir"
     }
 
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
     $portableZip = Join-Path $distDir "ConsoleMode-Portable-$arch.zip"
     $tempZip = Join-Path $distDir ([IO.Path]::GetRandomFileName())
     try {

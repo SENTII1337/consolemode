@@ -89,6 +89,7 @@ public sealed class ControllerMouse : IDisposable
         var leftDown = false;
         var owner = new ControllerPointerOwner();
         var samples = new List<ControllerPointerSample>(8);
+        var slots = new XInputSlots();
         try
         {
             while (true)
@@ -122,7 +123,7 @@ public sealed class ControllerMouse : IDisposable
                     continue;
                 }
                 samples.Clear();
-                Read(samples);
+                Read(samples, slots);
                 var pad = owner.Select(samples);
                 if (!sampler.CanApplySample) continue;
                 if (pad.Source is null)
@@ -175,16 +176,20 @@ public sealed class ControllerMouse : IDisposable
 
     private static readonly string[] XInputSources = ["xinput:0", "xinput:1", "xinput:2", "xinput:3"];
 
-    private static void Read(List<ControllerPointerSample> samples)
+    private static void Read(List<ControllerPointerSample> samples, XInputSlots slots)
     {
         // Prefer native Sony input if it and a Steam Input mirror become active together.
         SonyHidReader.AddMouseSamples(samples);
         if (_xinputMissing) return;
         try
         {
+            var now = Environment.TickCount64;
             for (uint i = 0; i < 4; i++)
             {
-                if (XInputGetState(i, out var state) != 0) continue;
+                if (!slots.IsDue(i, now)) continue;
+                var connected = XInputGetState(i, out var state) == 0;
+                slots.Record(i, connected, now);
+                if (!connected) continue;
                 var g = state.Gamepad;
                 samples.Add(new ControllerPointerSample(XInputSources[i],
                     ControllerMouseMath.FromXInput(g.sThumbLX), ControllerMouseMath.FromXInput(g.sThumbLY),

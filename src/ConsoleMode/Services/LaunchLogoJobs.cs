@@ -12,9 +12,9 @@ internal sealed class LaunchLogoJobs
 
     internal static int PixelSize(double scale)
     {
-        // The 64 px tile logo grows by 1.14 when focused. Its source is at most 256 px.
+        // 80 px on the tile in focus, the largest place a logo is drawn. Its source is at most 256 px.
         if (!double.IsFinite(scale) || scale <= 0) return 0;
-        return (int)Math.Clamp(Math.Ceiling(64 * 1.14 * scale), 1, 256);
+        return (int)Math.Clamp(Math.Ceiling(80 * scale), 1, 256);
     }
 
     public Task RunAsync<T>(int version, IReadOnlyList<T> jobs, Func<T, Task> run)

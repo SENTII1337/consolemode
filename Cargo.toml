@@ -1,0 +1,58 @@
+# Console Mode in native Rust. The C#/WinUI app in src/ is kept as the recoverable 1.x
+# implementation and is not part of this workspace.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["vendor", "src", "tests", "tools"]
+
+[workspace.package]
+version = "2.0.0-alpha.1"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "AGPL-3.0-only"
+repository = "https://github.com/SENTII1337/consolemode"
+
+[workspace.dependencies]
+cm-core = { path = "crates/cm-core" }
+cm-platform = { path = "crates/cm-platform" }
+cm-ui = { path = "crates/cm-ui" }
+
+# The UI framework. Pinned exactly: its Windows backend is patched below, so an update is a
+# deliberate change (vendor/gpui_platform_windows/CHANGES-CONSOLE-MODE.md).
+gpui = "=0.3.0"
+gpui_platform = "=0.3.0"
+
+futures = "0.3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "ico", "bmp", "webp"] }
+raw-window-handle = "0.6"
+regex = "1"
+rodio = { version = "0.23", default-features = false, features = ["playback", "wav"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+# Controllers. SDL3 is C, linked statically, so nothing extra ships with the app. Building it
+# needs CMake (Visual Studio 2022 includes one).
+sdl3 = { version = "0.22", features = ["build-from-source-static"] }
+windows-core = "0.62"
+windows = "0.62"
+winreg = "0.55"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+[profile.release]
+# One small self-contained executable that starts quickly. Unwinding stays on so a panic in a
+# worker still runs the recovery guards.
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[patch.crates-io]
+gpui_platform_windows = { path = "vendor/gpui_platform_windows" }

@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Console Mode">
 
-    <Grid x:Name="Root" Padding="32,28" RowSpacing="12" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+    <Grid x:Name="Root" Padding="32,28" RowSpacing="12" Background="{ThemeResource PanelBrush}" RequestedTheme="Dark">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -14,20 +14,15 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Orientation="Horizontal" Spacing="12">
-            <Border Width="40" Height="40" CornerRadius="20" Background="{ThemeResource AccentFillColorDefaultBrush}">
-                <FontIcon Glyph="&#xE7F4;" FontSize="18" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
-            </Border>
-            <TextBlock x:Name="ConfirmTitle" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center"/>
-        </StackPanel>
+        <TextBlock x:Name="ConfirmTitle" FontFamily="{StaticResource ConsoleFontFamily}" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap"/>
         <TextBlock Grid.Row="1" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                   x:Name="ConfirmDescription"/>
+                   FontFamily="{StaticResource ConsoleFontFamily}" FontSize="18" x:Name="ConfirmDescription"/>
         <ProgressBar x:Name="CountdownBar" Grid.Row="2" Margin="0,8,0,0" Minimum="0"/>
-        <TextBlock x:Name="CountdownText" Grid.Row="3" Style="{StaticResource CaptionTextBlockStyle}"
-                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+        <TextBlock x:Name="CountdownText" Grid.Row="3" FontFamily="{StaticResource ConsoleFontFamily}" FontSize="16"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
         <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button x:Name="RevertButton" Click="OnRevert" Padding="12,6">
+            <Button x:Name="RevertButton" Style="{StaticResource ConsoleSmallButton}" Click="OnRevert">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <!-- Controller hint: B on Xbox, Circle on PlayStation. -->
                     <FontIcon x:Name="BackXboxGlyph" Glyph="&#xF094;" FontSize="16" Visibility="Collapsed"/>
@@ -35,7 +30,7 @@
                     <TextBlock x:Name="RevertLabel" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="KeepButton" Style="{StaticResource AccentButtonStyle}" Click="OnKeep" Padding="12,6">
+            <Button x:Name="KeepButton" Style="{StaticResource ConsoleSmallButton}" Click="OnKeep">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon x:Name="KeepXboxGlyph" Glyph="&#xF093;" FontSize="16" Visibility="Collapsed"/>
                     <TextBlock x:Name="KeepPsGlyph" Text="✕" FontSize="16" VerticalAlignment="Center" Visibility="Collapsed"/>

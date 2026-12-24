@@ -10,7 +10,7 @@ Até a versão 1.5, o Console Mode embutia o [MultiMonitorTool](https://www.nirs
 
 | Fonte | Site | Uso no projeto |
 |-------|------|----------------|
-| [Inter](https://rsms.me/inter/) 4.1 | GitHub (SIL Open Font License 1.1) | Embarcada (`src/ConsoleMode/Assets/Fonts/InterVariable.ttf`) como fonte da interface Console. A licença vai junto, em `Inter-OFL.txt` |
+| [Geologica](https://github.com/monokromskriftforlag/geologisk) | Google Fonts (SIL Open Font License 1.1) | Embarcada (`src/ConsoleMode/Assets/Fonts/Geologica.ttf`) como fonte da interface Console. A licença vai junto, em `Geologica-OFL.txt` |
 
 ## Sons da interface
 

@@ -33,7 +33,8 @@ public partial class MainViewModel
         {
             IsStarting = false;
             NotifyStartState();
-            if (Engine.State.IsActive && !token.IsCancellationRequested) StartLoop();
+            // Also after a lock cancelled the launch. A requested restore stops this loop itself.
+            if (Engine.State.IsActive) StartLoop();
         }
     }
 

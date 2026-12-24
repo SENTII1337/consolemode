@@ -169,6 +169,10 @@ Use uma cópia portátil com dados de teste. Feche outras instâncias antes de a
 
 ## Interrupção na preparação
 
+- [ ] Bloquear o Windows (Win+L) logo depois que as telas mudarem e antes de o launcher abrir. Ao desbloquear, a mesa deve voltar sozinha, uma única vez.
+- [ ] Em uma sessão ativa, abrir um aviso do UAC, esperar alguns segundos e fechar sem clicar no Console Mode. Os atalhos do controle devem voltar em cerca de um segundo.
+- [ ] Fechar o launcher com o aviso do UAC aberto e depois bloquear e desbloquear o Windows. A mesa deve voltar após o desbloqueio.
+- [ ] Iniciar um aplicativo personalizado que pede administrador e aceitar o UAC. Registrar se a sessão continua ou volta à mesa.
 - [ ] Iniciar com a janela visível e cancelar com Esc ou B/Círculo antes do fim da preparação. Conferir um único retorno. Durante a confirmação, usar apenas o comando da janela de confirmação.
 - [ ] Verificar que Ctrl+Alt+Shift+R aparece na sessão quando disponível. Em uma máquina de teste onde outro programa já o utiliza, conferir a dica da bandeja e a preservação do atalho existente.
 - [ ] Alterar HDR ou VRR depois de confirmar a mesma tela e frequência. A primeira sessão com a nova escolha solicita confirmação. Expirar o prazo e conferir o retorno.
@@ -1743,8 +1747,23 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Desativar a opção de mouse automático durante a leitura de metadados; não deve reaparecer um perfil antigo. Se Steam Input já controlar o mouse, desligar a opção e conferir ausência de movimento duplicado. Testar PS / Guide do Steam e o atalho separado do Console Mode.
 
 
+### Interface nova: Início e menu da sessão
+
+- [ ] Na TV, a cerca de 3 m, ler as três abas, os diálogos e o aviso "Está vendo esta tela?". Conferir o item em foco com HDR ligado e com o contraste alto do Windows.
+- [ ] No Início, passar pelos iniciadores com ◀ ▶, também segurando: o nome e a paisagem acompanham o foco sem piscar, e a fileira rola quando há muitos apps. No "+", o nome é o de adicionar app. Repetir com capas do Steam, só gradiente e uma imagem própria clara.
+- [ ] Com o modo de poucos recursos, iniciar um jogo e voltar: as paisagens somem da memória e reaparecem.
+- [ ] No Início, apertar A / ✕ num iniciador: a sessão começa nele. Repetir com ☰ e com o mouse. Um segundo toque durante a preparação não pode iniciar outra sessão.
+- [ ] Abrir o menu da sessão sobre um jogo em janela sem borda, em 1080p e 4K e com escalas do Windows diferentes. O painel fica à esquerda, inteiro, com cantos arredondados, e o jogo continua visível ao lado.
+- [ ] Passar pelas três abas com LB / RB e F2. Conferir que o foco cai na primeira linha e que "Voltar ao PC" nunca recebe o foco sozinho, nem com a lista de janelas vazia.
+- [ ] No volume, segurar ◀ ▶ e apertar A / ✕. Conferir o valor no Windows e o mudo.
+- [ ] Na aba Janelas, trocar para outra janela e fechar uma com X / □. Cancelar deve voltar à mesma linha.
+- [ ] Desligar a TV durante a sessão: o painel abre no monitor principal e "Voltar ao PC" restaura a mesa.
+- [ ] Fazer o tour do menu inteiro com o controle: ele troca de aba sozinho e o balão não cobre a linha explicada.
+
 ### Refatoração de amostras e atalhos
 
+- [ ] Com o aplicativo na bandeja, ligar um controle Xbox e esperar um segundo. Um novo toque no Guide deve funcionar. Repetir com o mouse pelo controle ligado e desconectar e reconectar durante o uso: o cursor deve voltar em até cerca de um segundo.
+- [ ] Em um ambiente de teste, instalar o pacote com código pré-compilado e extrair o ZIP. Abrir pela primeira vez e de novo, percorrer Início, Sessão e Sistema e atualizar a partir da versão anterior. Conferir que o tempo até a janela aparecer não piorou.
 - [ ] Na próxima rodada autorizada, repetir o mouse com um e dois controles: primeiro clique após repouso, troca de dono, reconexão com botão mantido, arraste e abertura/fechamento do menu. Conferir que os gestos e intervalos continuam iguais.
 - [ ] Em VM autorizada, conferir senha/PIN, movimento contínuo do direcional e troca do controle após reconstruir o módulo. O benchmark de amostras não substitui USB/Bluetooth nativos antes da entrada.
 - [ ] Em perfil de teste, usar um jogo Steam sem atalho correspondente e vários atalhos GOG. Alternar jogos e conta ativa; atualizar um atalho pelo Steam e confirmar nova leitura. Conferir um executável de teste indisponível que reaparece sem alterar o VDF.

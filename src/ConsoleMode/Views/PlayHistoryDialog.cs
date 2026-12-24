@@ -28,7 +28,7 @@ internal sealed class PlayHistoryDialog : ContentDialog
         CloseButtonText = LocalizationService.Get("Cancel");
         if (entries.Count > 0 || unavailable || enabled)
             SecondaryButtonText = LocalizationService.Get("PlayHistoryClear");
-        var body = new StackPanel { Spacing = 12 };
+        var body = new StackPanel { Spacing = 12, Padding = new Thickness(4) }; // room for the focus outline
         _optIn = new CheckBox { Content = Note(LocalizationService.Get("PlayHistoryEnable")), IsChecked = enabled };
         AutomationProperties.SetName(_optIn, LocalizationService.Get("PlayHistoryEnable"));
         body.Children.Add(_optIn);

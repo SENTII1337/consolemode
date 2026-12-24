@@ -39,4 +39,18 @@ public sealed class QuickMenuProbeTests
         var result = QuickMenuOptions.Probe(true, true, () => false, () => false, ex => throw ex);
         Assert.Equal((false, false), result);
     }
+
+    [Theory]
+    [InlineData(true, false, false, false, false, -1, false, false, false, false)]
+    [InlineData(true, false, true, true, true, 0, false, false, true, true)]
+    [InlineData(true, true, true, false, false, 101, true, false, false, false)]
+    [InlineData(true, true, false, true, true, 100, false, true, true, true)]
+    [InlineData(false, false, false, false, false, -1, true, true, true, true)]
+    public void Quick_view_only_shows_confirmed_controls(bool quick, bool display, bool modes, bool hdr, bool outputs,
+        int volume, bool showMode, bool showHdr, bool showAudio, bool showVolume)
+    {
+        var options = new QuickMenuOptions(quick, display, modes, hdr, outputs, volume);
+        Assert.Equal((showMode, showHdr, showAudio, showVolume),
+            (options.ShowMode, options.ShowHdr, options.ShowAudio, options.ShowVolume));
+    }
 }

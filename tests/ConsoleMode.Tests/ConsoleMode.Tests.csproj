@@ -27,7 +27,7 @@
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungWakeProof.cs" Link="Tv/SamsungWakeProof.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/SamsungPreferences.cs" Link="Tv/SamsungPreferences.cs" />
     <Compile Include="../../src/ConsoleMode/Services/Tv/TvWakeAddresses.cs" Link="Tv/TvWakeAddresses.cs" />
-    <Compile Include="../../src/ConsoleMode/Services/GameWindowRules.cs" Link="GameWindowRules.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/QuickMenuOptions.cs" Link="QuickMenuOptions.cs" />
     <Compile Include="../../src/ConsoleMode/Services/SteamLibrary.cs" Link="SteamLibrary.cs" />
     <Compile Include="../../src/ConsoleMode/Services/GameLibrary.cs" Link="GameLibrary.cs" />
     <Compile Include="../../src/ConsoleMode/Native/BlackCurtain.cs" Link="BlackCurtain.cs" />
@@ -106,6 +106,7 @@
     <Compile Include="../../src/ConsoleMode/Services/ControllerShortcuts.cs" Link="ControllerShortcuts.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ShortcutDiagnostics.cs" Link="ShortcutDiagnostics.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ShortcutHolds.cs" Link="ShortcutHolds.cs" />
+    <Compile Include="../../src/ConsoleMode/Services/XInputSlots.cs" Link="XInputSlots.cs" />
     <Compile Include="../../src/ConsoleMode/Native/HidInventory.cs" Link="HidInventory.cs" />
     <Compile Include="../../src/ConsoleMode/Native/HidButtonState.cs" Link="HidButtonState.cs" />
     <Compile Include="../../src/ConsoleMode/Services/ControllerHomeAction.cs" Link="ControllerHomeAction.cs" />
@@ -171,6 +172,7 @@
     <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.fr-FR.json" Link="Strings.fr-FR.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.fr-FR.json" />
     <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.ru-RU.json" Link="Strings.ru-RU.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.ru-RU.json" />
     <EmbeddedResource Include="../../src/ConsoleMode/Resources/Strings.pl-PL.json" Link="Strings.pl-PL.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.pl-PL.json" />
+    <None Include="../../src/ConsoleMode/Assets/Home/*.jpg" LinkBase="Home" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

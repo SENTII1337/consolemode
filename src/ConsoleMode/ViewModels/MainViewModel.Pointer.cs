@@ -126,6 +126,7 @@ public partial class MainViewModel
             if (_menuChange is { } change) _ = change.CancelAsync();
             CloseSessionMenu();
         }
+        if (interactive) ResumeInterruptedSession();
         if (interactive && IsConsoleActive)
         {
             Engine.Monitors.ClearCache();

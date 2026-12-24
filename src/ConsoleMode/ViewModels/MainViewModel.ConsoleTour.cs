@@ -32,7 +32,6 @@ public partial class MainViewModel
     {
         ConsoleTourStop.Tabs => [HintLb, HintRb],
         ConsoleTourStop.Launchers => [HintConfirm, HintMenu],
-        ConsoleTourStop.Play => [HintConfirm, HintMenu],
         ConsoleTourStop.Screens => [HintConfirm],
         ConsoleTourStop.System => [HintAlt],
         ConsoleTourStop.Done => [LocalizationService.Get("AppSection"), LocalizationService.Get("TutorialCard")],

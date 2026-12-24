@@ -6,7 +6,7 @@ Detalles que no caben en el [README](../README.es-ES.md).
 
 ## Inicio y atajos del mando
 
-En **Inicio**, **Jugar ahora** inicia la sesión con las comprobaciones de pantalla habituales. **…** abre los ajustes de la sesión. La prueba de conexión del televisor en **Sistema → TV** solo se ejecuta cuando la solicitas. Elige una tarjeta para editar el atajo que muestra.
+En **Inicio**, pulsa **A / ✕** en un lanzador (o haz clic) para iniciar la sesión con las comprobaciones de pantalla habituales. Las pantallas y los ajustes de la sesión están en la pestaña **Sesión**. La prueba de conexión del televisor en **Sistema → TV** solo se ejecuta cuando la solicitas. Los atajos del mando están en **Sistema → Mando**.
 
 En perfiles nuevos el atajo del panel solo funciona durante la sesión. Tras actualizar, si el menú no tiene atajo, se ofrece la combinación una vez. Se conservan las asignaciones existentes. Cambia o elimina atajos en **Sistema → Mando**. La aplicación avisa de conflictos. **Select + X / Create + □** abre por defecto la Vista de tareas.
 
@@ -29,7 +29,7 @@ Si Windows no detectó pantallas mientras el equipo estaba bloqueado, abre la ve
 
 Console Mode se abre en **Inicio**. El lanzador predeterminado y los atajos mantienen sus funciones. Al elegir un resultado en **Buscar en ajustes**, el foco pasa al ajuste sin cambiar su valor.
 
-Para abrir la ventana principal desde la bandeja, elige **Abrir menú de Console Mode** en **Acción del botón Home** y usa el atajo Home. El atajo **Menú de la sesión** abre la superposición. Allí los botones superiores alternan entre los ajustes rápidos y el menú completo.
+Para abrir la ventana principal desde la bandeja, elige **Abrir menú de Console Mode** en **Acción del botón Home** y usa el atajo Home. El atajo **Menú de la sesión** abre la superposición. Allí los botones superiores cambian entre las pestañas **Rápido**, **Ventanas** y **Herramientas**.
 
 Cambia entre **Inicio**, **Sesión** y **Sistema** con **LB / RB** o **L1 / R1**. Inicia el juego desde el lanzador elegido. En **Sistema**, pulsa **X / □** o **Ctrl+F** para buscar ajustes.
 
@@ -43,7 +43,7 @@ El registro está desactivado por defecto. Actívalo y guarda en **Sistema → A
 
 ### Ajustes rápidos y recuperación
 
-- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. El menú completo permite cambiar de ventana.
+- **LB / RB**, **L1 / R1** o **F2** recorren las tres pestañas del menú de la sesión: **Rápido** (volumen, pantalla, sonido, FPS, perfil del juego), **Ventanas** y **Herramientas**. En el volumen, **◀ ▶** lo cambian y **A / ✕** lo silencia. **Volver al PC** está siempre abajo.
 - En la prueba del mando, pulsa un botón para identificar el dispositivo activo y comprueba los conflictos entre atajos. La batería y la conexión pueden ser desconocidas. Tras reconectar, suelta los botones antes de usar un atajo.
 - En **Sistema → Extras opcionales**, **Plan de energía de la sesión** usa temporalmente un plan existente. Esta función experimental está desactivada por defecto. La restauración respeta cambios manuales posteriores del plan o del límite en RTSS.
 - Cancela la preparación con **B / ○** o **Esc**. Usa **Ctrl+Alt+Mayús+R** en caso de emergencia. Si el atajo está ocupado, elige **Restaurar pantallas** en la bandeja. Reconecta las pantallas y vuelve a intentarlo. En **Sistema → Acceso directo, ayuda y datos**, selecciona **Guardar diagnóstico en un archivo de texto**. El informe local incluye hasta 50 líneas de registro y oculta credenciales reconocidas y nombres de perfil en las rutas. Revísalo antes de compartirlo.
@@ -52,10 +52,10 @@ El registro está desactivado por defecto. Actívalo y guarda en **Sistema → A
 
 1. Si quieres abrir Inicio a pantalla completa, asigna un atajo independiente en **Sistema → Mando** y elige **Abrir menú de Console Mode** como acción del botón Home.
 2. Por defecto, PS / Xbox Guide queda libre para Steam durante la partida. Si lo asignas, **Guide button focuses Steam** también puede abrir Steam. Cambia la combinación si responden ambos.
-3. En Inicio, elige **Menú de Console Mode** como iniciador y pulsa **Jugar ahora**. La aplicación prepara la TV y mueve su propio menú a pantalla completa en ella, sin abrir todavía un iniciador externo.
+3. En Inicio, selecciona **Menú de Console Mode**. La aplicación prepara la TV y mueve su propio menú a pantalla completa en ella, sin abrir todavía un iniciador externo.
 4. Elige Steam Big Picture, Playnite, Xbox o una aplicación y pulsa **Abrir iniciador seleccionado**. Cerrar Big Picture, Playnite o la aplicación observada vuelve al menú de Console Mode en la TV y mantiene la sesión activa.
 
-**Volver al PC** restaura el escritorio y devuelve la ventana de Console Mode a su estado anterior. Elegir directamente Steam, Playnite u otro iniciador antes de **Jugar ahora** mantiene el inicio directo original; abrir primero el menú es opcional.
+**Volver al PC** restaura el escritorio y devuelve la ventana de Console Mode a su estado anterior. Elegir directamente Steam, Playnite u otro iniciador mantiene el inicio directo original; abrir primero el menú es opcional.
 
 Con la acción Home configurada para mostrar el menú y su atajo definido, cerrar la ventana principal con **X** mantiene Console Mode en la bandeja para que PS / Xbox pueda abrirla de nuevo. **Salir** en el menú de la bandeja cierra la aplicación por completo.
 
@@ -98,7 +98,7 @@ También puedes restaurar en cualquier momento desde la bandeja (*Restaurar pant
 
 Al usar las pantallas negras, la aplicación comprueba la posición de los monitores tras cambiar la resolución y el HDR. Si una ventana negra pudiera cubrir la pantalla de juego o Windows no pudiera crearla, Console Mode cancela el inicio e intenta restaurar el escritorio.
 
-En el menú completo, **Volver al PC** restaura el escritorio. **Salir de Console Mode** también cierra la aplicación. **Y / △** o **F1** abre la guía.
+En el menú de la sesión, **Volver al PC** restaura el escritorio. **Salir de Console Mode**, en la pestaña **Herramientas**, también cierra la aplicación. **Y / △** o **F1** abre la guía.
 
 Si el televisor se desconecta **durante la sesión**, abre el menú en la pantalla disponible y vuelve al PC. Para cambiar la resolución o el HDR, vuelve a conectar la pantalla de juego y abre de nuevo el menú.
 
@@ -110,7 +110,7 @@ El **atajo de la vista de tareas** hace desde el mando lo que hace Win + Tab: ab
 
 ## La interfaz
 
-Console Mode tiene una sola interfaz, hecha como la de una consola: ocupa toda la pantalla y funciona con un mando de Xbox o PlayStation, el ratón o el teclado (haz clic en una pestaña o usa Re Pág / Av Pág; Intro y Esc hacen de A y B). La primera vez que la abres, un recorrido guiado pasa por las pestañas, los lanzadores, el botón de jugar, las pantallas, los ajustes rápidos y los atajos del mando; cada parada avanza sola cuando ha habido tiempo de leerla (la barra bajo la tarjeta muestra cuánto falta), **A** avanza al momento y **B** lo salta. Para volver a verlo: **Sistema → Aplicación → Tutorial**. Mientras carga, la aplicación muestra una apertura con el logotipo y un sonido de entrada; cualquier botón la salta, de vez en cuando, por sorpresa, es una inspirada en la Xbox 360 o en la PS4, con el sonido de la consola; **Sistema → Aplicación** elige un estilo (lo que acaba con las sorpresas), la muestra al momento y desactiva la apertura o solo su sonido.
+Console Mode tiene una sola interfaz, hecha como la de una consola: ocupa toda la pantalla y funciona con un mando de Xbox o PlayStation, el ratón o el teclado (haz clic en una pestaña o usa Re Pág / Av Pág; Intro y Esc hacen de A y B). La primera vez que la abres, un recorrido guiado pasa por las pestañas, los lanzadores, las pantallas, los ajustes rápidos y los atajos del mando; cada parada avanza sola cuando ha habido tiempo de leerla (la barra bajo la tarjeta muestra cuánto falta), **A** avanza al momento y **B** lo salta. Para volver a verlo: **Sistema → Aplicación → Tutorial**. Mientras carga, la aplicación muestra una apertura con el logotipo y un sonido de entrada; cualquier botón la salta, de vez en cuando, por sorpresa, es una inspirada en la Xbox 360 o en la PS4, con el sonido de la consola; **Sistema → Aplicación** elige un estilo (lo que acaba con las sorpresas), la muestra al momento y desactiva la apertura o solo su sonido.
 
 En **Sistema → Mando**, elige el diseño de botones: **Automático**, **Xbox** o **PlayStation**. La vista previa y las etiquetas de los atajos siguen esa elección, que se guarda al cerrar la aplicación. Esto solo cambia los símbolos que se muestran; las entradas del mando mantienen su asignación.
 

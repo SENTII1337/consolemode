@@ -15,6 +15,8 @@ internal static class WindowsSession
     internal static readonly string UserSid = ReadSid();
     internal static string Suffix => SessionIdentity.Suffix(UserSid, Id);
     private static readonly object Gate = new();
+    // Windows announces a lock, but not the end of a UAC prompt: keep checking until the desktop is back.
+    private static readonly System.Threading.Timer Recheck = new(_ => Refresh());
     private static volatile bool _locked;
     private static volatile bool _interactive = ReadInteractive();
     internal static bool IsInteractive => _interactive;
@@ -28,9 +30,7 @@ internal static class WindowsSession
         {
             if (reason is 2 or 4 or 6 or 7) _locked = true;
             else if (reason is 1 or 3 or 5 or 8) _locked = false;
-            current = ReadInteractive();
-            changed = current != _interactive;
-            _interactive = current;
+            changed = Update(out current);
         }
         if (changed) Changed?.Invoke(current);
     }
@@ -39,14 +39,18 @@ internal static class WindowsSession
     {
         bool current;
         bool changed;
-        lock (Gate)
-        {
-            current = ReadInteractive();
-            changed = current != _interactive;
-            _interactive = current;
-        }
+        lock (Gate) changed = Update(out current);
         if (changed) Changed?.Invoke(current);
         return current;
+    }
+
+    private static bool Update(out bool current)
+    {
+        current = ReadInteractive();
+        var changed = current != _interactive;
+        _interactive = current;
+        Recheck.Change(current ? Timeout.Infinite : 1000, Timeout.Infinite);
+        return changed;
     }
 
     private static int ReadSessionId() { using var process = Process.GetCurrentProcess(); return process.SessionId; }

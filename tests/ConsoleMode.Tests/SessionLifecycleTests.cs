@@ -23,6 +23,32 @@ public sealed class SessionLifecycleTests
         Assert.False(ConsoleMenuSession.LostBeforeWindow(state, now, () => throw new Exception()));
     }
 
+    [Fact]
+    public async Task A_lock_during_start_leaves_a_rollback_that_no_restore_request_covers()
+    {
+        var operations = new SessionOperations();
+        var desktopChanged = false;
+        var start = operations.StartAsync(async token =>
+        {
+            desktopChanged = true;
+            await Task.Delay(Timeout.Infinite, token);
+        });
+        operations.Suspend();
+        await start.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(operations.Busy); // nobody queued a restore
+        Assert.Equal(InterruptedSession.RollBack, SessionLifecycle.AfterInterruption(false, desktopChanged, false, false));
+    }
+
+    [Theory]
+    [InlineData(true, true, false, false, InterruptedSession.None)]  // still starting or restoring
+    [InlineData(false, false, false, false, InterruptedSession.None)] // desktop untouched
+    [InlineData(false, true, true, true, InterruptedSession.None)]   // healthy session
+    [InlineData(false, true, true, false, InterruptedSession.Watch)] // refused restore stopped the loop
+    [InlineData(false, true, false, false, InterruptedSession.RollBack)]
+    internal void Interrupted_session_is_finished_once(bool changing, bool desktopChanged, bool consoleActive, bool watched,
+        InterruptedSession expected) =>
+        Assert.Equal(expected, SessionLifecycle.AfterInterruption(changing, desktopChanged, consoleActive, watched));
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

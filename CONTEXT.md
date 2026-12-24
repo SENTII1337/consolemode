@@ -1,18 +1,19 @@
 # Console Mode — kontekst projektu
 
-Stan na 21.12.2026 po wydaniu 1.7.5. Ten dokument służy do przejęcia pracy przez Claude, Codex lub Gemini. Zawiera decyzje i wyniki wcześniejszych etapów. Bieżące zlecenie podaje użytkownik. Rozmawiaj po polsku, krótko wyjaśniaj wyniki, ograniczenia i następny krok.
+Stan na 23.12.2026 po wydaniu 1.7.5. Ten dokument służy do przejęcia pracy przez Claude, Codex lub Gemini. Zawiera decyzje i wyniki wcześniejszych etapów. Bieżące zlecenie podaje użytkownik. Rozmawiaj po polsku, krótko wyjaśniaj wyniki, ograniczenia i następny krok.
 
 ## Gdzie jesteśmy
 
 - Projekt to [SENTII1337/consolemode](https://github.com/SENTII1337/consolemode), fork aplikacji Windows w C#, .NET 8 i WinUI 3 z CommunityToolkit.Mvvm. Przełącza komputer z biurka na telewizor, uruchamia wybrany launcher i przywraca układ ekranów, dźwięk oraz inne ustawienia po sesji.
 - Obsługuje Windows 10 i 11, Steam Big Picture, Playnite, eksperymentalny tryb Xbox i własną aplikację. Dostępne są m.in. wybudzanie TV, sterowanie Samsung Tizen i Android TV / Google TV, ustawienia HDMI, HDR, VRR, dźwięku oraz limitów FPS przez RTSS. Dostępność trybów obrazu zależy od sprzętu i sterownika.
 - [Stabilne 1.7.5](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5) jest już opublikowane. Tag `v1.7.5` i gałąź `main` przy wydaniu wskazywały `f58e3c5cec67b13de4d3d56c6efd5b49c7bac24f`. [PR #5](https://github.com/SENTII1337/consolemode/pull/5) zawiera zmiany #2, #3 i #4. Robocze #3 oraz #4 miały inne gałęzie bazowe i po wydaniu pozostawały otwarte. Sprawdź aktualne Git i GitHub przed kolejnymi pracami.
-- Na komputerze użytkownika ostatnio potwierdzono zainstalowaną wersję 1.7.4. Oficjalne pliki 1.7.5 umieszczono lokalnie w `dist`. Raport jest w `dist/1.7.5/verification.json`. Instalator i przenośny EXE nie mają podpisu Authenticode. ZIP aktualizuje się ręcznie.
+- Od 22.12.2026 w katalogu roboczym są niewydane zmiany bez commita: naprawa sesji przerwanej blokadą Windows lub UAC, szybszy start instalatora i ZIP (ReadyToRun) oraz rzadszy odczyt pustych gniazd pada. Od 23.12.2026 jest tam także nowy wygląd całej aplikacji (motyw Kino) i przebudowa obu menu. Wyniki i ograniczenia opisują najnowsze wpisy w `HANDOFF.md`.
+- 23.12.2026 odinstalowano z komputera użytkownika wersję 1.7.4 (ustawienia zostały). Do testów użytkownika jest instalator `dist/1.7.6-beta.2` z motywem Kino, zbudowany z niezacommitowanych zmian. `dist/1.7.6-beta.1` nie ma ostatnich poprawek. `dist/1.7.6-beta.0` ma jeszcze poprzedni wygląd. Oficjalne pliki 1.7.5 umieszczono lokalnie w `dist`. Raport jest w `dist/1.7.5/verification.json`. Instalator i przenośny EXE nie mają podpisu Authenticode. ZIP aktualizuje się ręcznie.
 - W starszym układzie pulpitu folder nadrzędny jest archiwalną kopią. Właściwe repozytorium jest w nim pod `artifacts/fork-prep/consolemode`. W czystym klonie pracuj bezpośrednio w katalogu Git. Pliki w `artifacts` i `dist` są lokalne i mogą być nieobecne w klonie.
 
 ## Decyzje użytkownika
 
-1. Zachowaj trzy karty **Start, Sesja, System**. Karta Biblioteka i widok gier zostały usunięte. Gry otwiera wybrany launcher. Dawne ustawienia strony startowej prowadzą na Start. Zachowaj istniejące profile, historię i starsze dane użytkownika.
+1. Zachowaj trzy karty **Start, Sesja, System**. Karta Biblioteka i widok gier zostały usunięte. Gry otwiera wybrany launcher. Dawne ustawienia strony startowej prowadzą na Start. Zachowaj istniejące profile, historię i starsze dane użytkownika. A / ✕ na launcherze na Starcie od razu uruchamia sesję. Menu w grze to boczny panel z kartami **Szybkie, Okna, Narzędzia** pod L1 / R1, a ControlFS i JoyChromium są w Narzędziach.
 2. **System → Przy wchodzeniu w tryb konsoli** zawiera Profile gier i Historię gry. Wyszukiwanie ustawień jest nad kategoriami. Po zamknięciu dialogu zaznaczenie wraca do ustawienia, które go otworzyło.
 3. **PS / Guide** przy włączonych gestach działa następująco. Jedno naciśnięcie na pulpicie wywołuje Steam Big Picture, w grze pozostaje przy nakładce Steam. Dwa naciśnięcia pokazują główne okno Console Mode. Przytrzymanie przez 5 sekund otwiera jego nakładkę. Steam obsługuje grę, Console Mode zarządza komputerem i sesją. Unikaj podwójnego sterowania.
 4. **Create + △** lub **View/Select + Y** przytrzymane przez sekundę otwiera panel sesji. W nowym profilu domyślnie działa tylko w sesji. Przy pierwszym uruchomieniu po aktualizacji profil bez przypisania dostaje jednorazową propozycję. Szanuj własne kombinacje.
@@ -29,7 +30,7 @@ Stan na 21.12.2026 po wydaniu 1.7.5. Ten dokument służy do przejęcia pracy pr
 
 ## Najważniejsze otwarte tematy
 
-**Próby ręczne są wstrzymane na życzenie użytkownika.** Jeśli użytkownik zleci dalszą pracę programistyczną, wartościowym pierwszym krokiem jest analiza rozpoznawania okna launchera na danych syntetycznych. Najpierw porównaj istniejące testy z przypadkami poniżej.
+**Próby ręczne są wstrzymane na życzenie użytkownika.** Jeśli użytkownik zleci dalszą pracę programistyczną, wartościowym pierwszym krokiem jest analiza rozpoznawania okna launchera na danych syntetycznych. Porównanie z istniejącymi testami wykonano 21.12.2026. Dopasowanie ścieżki, odczyt profilu Steam i spóźniony odczyt mają testy. Nie ma ich decyzja łącząca profil z oknem na pierwszym planie (`LauncherPointerTarget.Read` oraz `RefreshLauncherPointer` i `CanSend` w `MainViewModel.Pointer.cs`). Propozycja wydzielenia jej do czystej klasy z testami czeka na zgodę użytkownika.
 
 - Steam Big Picture → REDlauncher → gra → powrót. Odróżnij aktywną sesję i profil gry od fokusu okna. Sprawdź utratę fokusu, Alt+Tab, zmianę profilu podczas odczytu i przejęcie sterowania przez Steam Input. Mysz automatyczna może działać tylko w rozpoznanym oknie właściwego launchera i musi ustąpić po zmianie fokusu. Nie rozszerzaj dopasowania na wszystkie procesy o takiej samej nazwie.
 - Zweryfikuj oddzielnie skrót GOG/Galaxy dodany do Steam, Cyberpunka 2077 ze Steam (1091500) i Wiedźmina 3 ze Steam (292030). Pomiary na fizycznym komputerze wymagają osobnego wznowienia przez użytkownika.
@@ -43,6 +44,7 @@ Stan na 21.12.2026 po wydaniu 1.7.5. Ten dokument służy do przejęcia pracy pr
 | Steam i launchery | `Services/ConsoleEngine.LauncherPointer.cs`, `Native/SteamLauncherPointerReader.cs`, `Services/SteamLauncherProfiles.cs`, `Services/SteamShortcuts.cs`, `Services/LauncherPointerSession.cs`, `Native/LauncherPointerTarget.cs`, `Services/LauncherPointerPolicy.cs`, `ViewModels/MainViewModel.Pointer.cs`. Zacznij od testów SteamLauncherProfiles, SteamShortcuts, LauncherTracking i SessionIsolation. |
 | Gesty i mysz | `App.xaml.cs`, `Services/GuideButtonGesture.cs`, `Services/ControllerHoldWatcher.cs`, `Services/ControllerMouse.cs` i `Services/ControllerPointerOwner.cs`. Testy GuideButtonGesture i ControllerMouse. |
 | Ustawienia | `Views/ConsoleHomeView.xaml`, `ViewModels/MainViewModel.GameProfiles.cs`, `ViewModels/MainViewModel.History.cs`, `Views/ConsoleSearchDialog.cs`. Testy ConsoleNavigation, ConsoleSearch, PlayHistory i GameProfiles. |
+| Wygląd i menu w grze | Motyw Kino: kolory i style w `App.xaml`, krajobrazy launcherów w `Assets/Home` (`LaunchArt.Scene`). `SessionMenuView.xaml`, `ViewModels/MainViewModel.QuickMenu.cs`, `Services/SessionMenuTour.cs`, `Services/QuickMenuOptions.cs`. Testy SessionMenuTour i sonda `consolemode-winui`. |
 | Sprzęt i wydajność | `Services/Tv`, `Services/HdrSession.cs`, `Services/VrrSession.cs`, `Services/RtssLimitSession.cs` oraz `docs/PERFORMANCE.md`. Przyspieszono odczyty kontrolera i powtarzane wyszukiwanie skrótów Steam. |
 | Logowanie | Osobny projekt `tools/ConsoleMode.ControllerAccess`, jego README oraz `src/ConsoleMode/Services/ControllerAccessPolicy.cs`. Testy ControllerAccess. Aplikacja i jej instalator nie instalują tego modułu. |
 

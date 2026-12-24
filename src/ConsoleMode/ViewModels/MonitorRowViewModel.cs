@@ -66,15 +66,9 @@ public partial class MonitorRowViewModel : ObservableObject
             OnPropertyChanged(nameof(IsKeep));
             OnPropertyChanged(nameof(RoleLabel));
             OnPropertyChanged(nameof(RoleGlyph));
-            OnPropertyChanged(nameof(TileBackground));
-            OnPropertyChanged(nameof(TileBorder));
-            OnPropertyChanged(nameof(TileForeground));
-            OnPropertyChanged(nameof(TileSecondaryForeground));
             OnPropertyChanged(nameof(TileOpacity));
             OnPropertyChanged(nameof(ConsoleTileBackground));
             OnPropertyChanged(nameof(ScreenFill));
-            OnPropertyChanged(nameof(RolePillBackground));
-            OnPropertyChanged(nameof(RolePillForeground));
             _onRoleChanged(this);
         }
     }
@@ -141,20 +135,12 @@ public partial class MonitorRowViewModel : ObservableObject
         _ => ""
     };
 
-    // Fluent theme brushes: the game screen is the accent-filled tile, like the
-    // selected display in Windows settings.
-    public Brush TileBackground => Resource(IsFocus ? "AccentFillColorDefaultBrush" : "ControlFillColorDefaultBrush");
-    public Brush TileBorder => Resource(IsFocus ? "AccentFillColorDefaultBrush" : "ControlStrokeColorDefaultBrush");
-    public Brush TileForeground => Resource(IsFocus ? "TextOnAccentFillColorPrimaryBrush" : "TextFillColorPrimaryBrush");
-    public Brush TileSecondaryForeground => Resource(IsFocus ? "TextOnAccentFillColorSecondaryBrush" : "TextFillColorSecondaryBrush");
     public double TileOpacity => IsHide ? 0.55 : 1.0;
 
     // Console home tiles: the screen drawn as art, lit by what will happen to it (play = bright
-    // green, keep on = dim blue, turn off = dark), plus a role pill under the name.
-    public Brush ConsoleTileBackground => IsFocus ? Gradient(0xFF1F6B4A, 0xFF10362B) : Gradient(0xFF262D34, 0xFF151A1F);
+    // green, keep on = dim blue, turn off = dark).
+    public Brush ConsoleTileBackground => IsFocus ? Gradient(0xFF1F6B4A, 0xFF10362B) : Gradient(0xFF1D3A44, 0xFF10262E);
     public Brush ScreenFill => IsFocus ? Gradient(0xFF7DF0CB, 0xFF23A67F) : IsHide ? Solid(0xFF0A0D10u) : Gradient(0xFF48698D, 0xFF22344A);
-    public Brush RolePillBackground => Solid(IsFocus ? 0xFF6FDDB9u : 0x26FFFFFFu);
-    public Brush RolePillForeground => Solid(IsFocus ? 0xFF0B1F18u : 0xFFDDE3E8u);
 
     private static SolidColorBrush Solid(uint argb) => new(Argb(argb));
 
@@ -178,5 +164,5 @@ public partial class MonitorRowViewModel : ObservableObject
     /// <summary>Tile click in settings: pick the screen to edit.</summary>
     public void Select() => _onSelected(this);
 
-    private static Brush Resource(string key) => (Brush)Application.Current.Resources[key];
+
 }

@@ -61,7 +61,7 @@ public partial class MainViewModel
     private SessionFpsOptions? _menuFps;
     public bool IsFpsMenuAvailable => !IsSessionMenuPreview && _menuFps is { Limit: true };
     /// <summary>The FPS counter only needs RTSS itself (no rtss-cli); like the limit, it is a session thing.</summary>
-    public bool IsFpsOverlayAvailable => !IsSessionMenuPreview && IsFullMenu && _menuFps is { Overlay: true };
+    public bool IsFpsOverlayAvailable => !IsSessionMenuPreview && _menuFps is { Overlay: true };
     public bool IsSessionMenuLive => !IsSessionMenuPreview;
 
     private void ApplyMenuFps(SessionFpsOptions options)
@@ -102,6 +102,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(IsFpsOverlayAvailable));
         OnPropertyChanged(nameof(IsSessionMenuLive));
         OnPropertyChanged(nameof(BackToPcText));
+        OnPropertyChanged(nameof(SessionBackHint));
     }
     public string VolumeText => VolumePercent < 0 ? "—" : IsMuted ? LocalizationService.Get("Muted") : $"{VolumePercent}%";
 
@@ -111,6 +112,7 @@ public partial class MainViewModel
     /// <summary>Select + Y, the tray, or consolemode://menu.</summary>
     public void ToggleSessionMenu() => _ = ToggleSessionMenuAsync();
 
+    /// <summary>Opened over the game with the shortcut: its buttons are still held, and it isn't the moment for the tour.</summary>
     internal bool ShortcutMenuRoot { get; private set; }
 
     internal async Task ToggleSessionMenuAsync(bool fromShortcut = false)
@@ -195,8 +197,8 @@ public partial class MainViewModel
         _menuMonitorId = "";
         IsSessionMenuOpen = false;
         ShortcutMenuRoot = false;
-        IsQuickMenu = false;
-        _menuHasHdr = false;
+        SessionMenuTab = SessionMenuTab.Quick;
+        _menuHasHdr = _menuHasModes = _menuHasOutputs = false;
         IsSessionPickerOpen = false;
         SessionPickerOptions = [];
         DropSwitcher();
@@ -220,8 +222,7 @@ public partial class MainViewModel
     {
         if (!preview) CaptureResumeGameTarget();
         IsSessionMenuPreview = preview;
-        ShortcutMenuRoot = quick && target.Display is not null && target.Bounds is { Width: > 0, Height: > 0 };
-        IsQuickMenu = ShortcutMenuRoot;
+        ShortcutMenuRoot = quick;
         _menuMonitorId = target.Display?.StableId ?? "";
         _menuBounds = target.Bounds;
         var menu = _sessionMenu = CreateSessionMenu(target.Bounds);
@@ -249,8 +250,7 @@ public partial class MainViewModel
         if (!IsCurrentMenu(menu)) return;
         menu.BringToFront();
         _ = LoadSessionValuesAsync(target);
-        if (IsQuickMenu) _ = ReadQuickOptionsAsync();
-        else _ = RefreshSwitcherAsync();
+        _ = ReadQuickOptionsAsync();
         AppLog.Write(IsSessionMenuPreview ? "Menu da sessão: aberto (prévia, fora da sessão)" : "Menu da sessão: aberto");
     }
 
@@ -294,7 +294,6 @@ public partial class MainViewModel
     {
         if (IsSessionPickerOpen) IsSessionPickerOpen = false;
         else if (IsSessionMenuBusy) CloseSessionMenu(); // Cancels a pending display trial.
-        else if (IsQuickMenu != ShortcutMenuRoot) IsQuickMenu = ShortcutMenuRoot;
         else if (IsSessionMenuPreview) CloseSessionMenu();
         else DismissToGame();
     }
@@ -640,7 +639,7 @@ public partial class MainViewModel
         }
         finally { IsSessionMenuBusy = false; }
         if (IsCurrentMenu(menu)) await LoadSessionValuesAsync();
-        if (IsQuickMenu && IsCurrentMenu(menu)) await ReadQuickOptionsAsync();
+        if (IsCurrentMenu(menu)) await ReadQuickOptionsAsync();
     }
 
     /// <summary>Whether ControlFS is installed; decides what the pinned row says. Read each time the menu opens.</summary>

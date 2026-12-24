@@ -44,7 +44,7 @@ public class ConsoleTourTests
         Assert.Equal(2, ConsoleTour.Tab(ConsoleTourStop.Shortcuts));
         Assert.Equal(2, ConsoleTour.SystemCategory(ConsoleTourStop.Shortcuts));
         Assert.Equal(0, ConsoleTour.SystemCategory(ConsoleTourStop.System));
-        Assert.Null(ConsoleTour.SystemCategory(ConsoleTourStop.Play));
+        Assert.Null(ConsoleTour.SystemCategory(ConsoleTourStop.Launchers));
     }
 
     [Theory]
@@ -71,7 +71,6 @@ public class ConsoleTourTests
         {
             [ConsoleTourStop.Tabs] = 2,
             [ConsoleTourStop.Launchers] = 2,
-            [ConsoleTourStop.Play] = 2,
             [ConsoleTourStop.Screens] = 1,
             [ConsoleTourStop.System] = 1,
             [ConsoleTourStop.Done] = 2

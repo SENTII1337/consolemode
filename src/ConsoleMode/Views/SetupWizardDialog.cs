@@ -16,7 +16,7 @@ public sealed class SetupWizardDialog : ContentDialog
     private readonly IReadOnlyList<ComboOption> _launchers;
     private readonly Func<TvControlConfig, CancellationToken, Task> _test;
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly StackPanel _body = new() { Spacing = 16, MinWidth = 340, MaxWidth = 580 };
+    private readonly StackPanel _body = new() { Spacing = 16, Padding = new Thickness(4) }; // room for the focus outline
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
     private readonly TvControlConfig _tv;
     private readonly string _originalProvider;

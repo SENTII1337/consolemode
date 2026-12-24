@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Home and controller shortcuts
 
-On **Home**, select **Play now** to start with the usual display checks. The **…** button opens session settings. Test the TV connection separately under **System → TV**. Opening the app does not run that test. Select a shortcut card to edit the assignment shown.
+On **Home**, press **A / ✕** on a launcher (or click it) to start with the usual display checks. Screens and settings for the session are on the **Session** tab. Test the TV connection separately under **System → TV**. Opening the app does not run that test. Controller shortcuts are under **System → Controller**.
 
 ## Get this fork
 
@@ -53,7 +53,7 @@ On the first interactive launch, a three-step wizard helps you choose the TV, ga
 
 - Switch between **Home**, **Session** and **System** with **LB / RB** or **L1 / R1**. Launch a game from your chosen launcher. In **System**, press **X / □** or **Ctrl+F** to search settings.
 - Edit or delete saved profiles under **System → When entering console mode → Per-game profiles**. To enable or review local play history, open **System → When entering console mode → Play history**.
-- **LB / RB**, **L1 / R1** or **F2** switch between quick settings and the full session menu. Use the full menu to switch windows.
+- **LB / RB**, **L1 / R1** or **F2** move through the session menu's three tabs: **Quick** (volume, screen, sound, FPS, game profile), **Windows** and **Tools**. On the volume, **◀ ▶** change it and **A / ✕** mutes. **Back to the PC** stays at the bottom of every tab.
 - Cancel preparation with **B / ○** or **Esc**. To restore the desktop, press **Ctrl+Alt+Shift+R** if available or choose **Restore setup** in the tray.
 
 [Controller guide and recovery](docs/GUIDE.md) covers optional local play history, power plans and experimental Samsung standby. All three are off by default.
@@ -78,10 +78,10 @@ If DHCP changes the TV address, the app can search again and recover the same TV
 
 1. For optional full-screen Home access, assign a separate shortcut in **System → Controller** and choose **Open Console Mode menu** as the Home button action.
 2. By default, PS / Xbox Guide remains available to Steam during play. If you assign it, **Guide button focuses Steam** can bring up Steam too. Choose another combination if both respond.
-3. On Home, choose **Console Mode menu** as the launcher and press **Play now**. Console Mode prepares the TV and moves its own menu to the TV in full screen; it does not start an external launcher yet.
+3. On Home, select **Console Mode menu**. Console Mode prepares the TV and moves its own menu to the TV in full screen; it does not start an external launcher yet.
 4. Choose Steam Big Picture, Playnite, Xbox or a custom app and press **Open selected launcher** when ready. Closing Steam Big Picture, Playnite or the watched custom app returns to the Console Mode menu on the TV, keeping the TV session active.
 
-**Back to the PC** restores the desktop setup and returns the Console Mode window from the TV to its previous desktop state. Selecting Steam, Playnite or another launcher directly before **Play now** keeps the original direct-start behavior; this menu-first flow is optional.
+**Back to the PC** restores the desktop setup and returns the Console Mode window from the TV to its previous desktop state. Selecting Steam, Playnite or another launcher directly keeps the original direct-start behavior; this menu-first flow is optional.
 
 With the Home action set to show the menu and its shortcut configured, closing the main window with **X** keeps Console Mode in the tray, so PS / Xbox can reopen it. **Exit** in the tray menu closes the app completely.
 
@@ -104,7 +104,7 @@ Choose **Back to the PC** in Console Mode, or right-click its tray icon and choo
 ## How it works
 
 1. Choose your game display and what should happen to the other screens. Windows applies these choices when the session starts.
-2. Press **Play now**, or use the one-click desktop shortcut. The first time on a new screen, the TV asks "Can you see this screen?" and reverts on its own if nobody answers.
+2. Select a launcher on **Home**, or use the one-click desktop shortcut. The first time on a new screen, the TV asks "Can you see this screen?" and reverts on its own if nobody answers.
 3. Use **Back to the PC** to restore screens, audio and resolution. Closing a directly started Big Picture or Playnite also restores them; in Console Mode menu sessions, it returns to the TV menu instead.
 
 Prefer the couch? With the app in the tray, hold your controller shortcut and it starts from there.
@@ -132,7 +132,7 @@ After upgrading, turn off **Session menu outside console mode** to limit the sho
 - Launches **Steam Big Picture**, **Playnite fullscreen** or **Xbox** mode, and sends Steam to the tray when you go back to the PC
 - **Session menu** over the game: switch or close the open windows, change volume, resolution, audio, FPS and HDR, hide the mouse pointer or drive it with the controller, and browse your files with [ControlFS](https://github.com/nextestudios/ControlFS) and the web with [JoyChromium](https://github.com/lippdev/joychromium)
 - A console-style interface made for the TV that also works with the mouse and the keyboard (full screen, Xbox and PlayStation pads, LB/RB tabs, its own wallpaper or your Steam covers as the background), with a guided tour the first time you open it
-- **Your own apps** as launchers: any `.exe` (RetroArch, another launcher…) becomes a tile on Home
+- **Your own apps** as launchers: any `.exe` (RetroArch, another launcher…) joins the launchers on Home
 - **Per-game profiles** for Steam games and explicitly watched custom apps, including games opened through Epic Games Launcher. Save resolution, HDR, FPS limit and audio in the session menu. Controller battery levels are also shown.
 - Puts the **desktop icons** and the **mouse pointer** back where they were, can let the controller **wake the PC**, and restores the desk on the next start if a session was cut short
 - Automation with `consolemode://start` / `stop` / `menu` links (Stream Deck, scripts) and a [local control API](docs/GUIDE.md#local-control-api)

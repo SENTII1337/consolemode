@@ -186,6 +186,43 @@ public sealed class ShortcutHoldsTests
     }
 
     [Fact]
+    public void Empty_xinput_slots_are_read_once_a_second_and_a_connected_pad_on_every_poll()
+    {
+        var slots = new XInputSlots();
+        bool[] connected = [false, true, false, false];
+        var reads = new int[4];
+        void Poll(long now)
+        {
+            for (uint slot = 0; slot < 4; slot++)
+            {
+                if (!slots.IsDue(slot, now)) continue;
+                reads[slot]++;
+                slots.Record(slot, connected[slot], now);
+            }
+        }
+
+        for (var tick = 0; tick < 100; tick++) Poll(tick * 20); // two seconds of Guide gesture polling
+        Assert.Equal([2, 100, 2, 2], reads);
+
+        // Another pad joins right after a check: found within a second, then read on every poll.
+        Poll(2000);
+        connected[0] = true;
+        Array.Clear(reads);
+        for (var now = 2020; now <= 3100; now += 20) Poll(now);
+        Assert.Equal([6, 55, 1, 1], reads);
+
+        // Unplugged: one read notices it. After a resume every slot is checked at once.
+        connected[1] = false;
+        Array.Clear(reads);
+        Poll(3120);
+        Poll(3140);
+        Assert.Equal([2, 1, 0, 0], reads);
+        slots.Reset();
+        Poll(3160);
+        Assert.Equal([3, 2, 1, 1], reads);
+    }
+
+    [Fact]
     public void Polling_after_warmup_allocates_no_device_snapshots()
     {
         var state = Create();

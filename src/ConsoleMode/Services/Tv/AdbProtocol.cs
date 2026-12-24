@@ -72,7 +72,7 @@ public static class AdbProtocol
     public static void ValidatePayload(uint expectedChecksum, ReadOnlySpan<byte> data)
     {
         if (Checksum(data) != expectedChecksum)
-            throw new InvalidDataException("ADB: checksum do pacote invÃ¡lido");
+            throw new InvalidDataException("ADB: checksum do pacote inválido");
     }
 
     public static uint Checksum(ReadOnlySpan<byte> data)

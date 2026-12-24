@@ -6,7 +6,7 @@
     HorizontalAlignment="Center" VerticalAlignment="Bottom"
     RequestedTheme="Dark" FontFamily="{StaticResource ConsoleFontFamily}">
     <Button x:Name="CancelStart"
-            Background="#FF202A41" Foreground="White" FontSize="18" CornerRadius="12"
+            Style="{StaticResource ConsoleSmallButton}" Height="NaN"
             HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24" Padding="24,14"
             AutomationProperties.Name="{x:Bind ViewModel.Texts.StartCancelKey, Mode=OneWay}"
             AutomationProperties.HelpText="{x:Bind ViewModel.EmergencyHint, Mode=OneWay}"
