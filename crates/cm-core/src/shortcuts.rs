@@ -204,9 +204,10 @@ pub fn check_capture(slot: Slot, mask: u16, current: &[u16; 4]) -> Result<u16, C
     }
 }
 
-/// Captures one pad's buttons until that pad lets go, then reports the combo (1.7 `ShortcutCapture`).
-/// Each pad arms on its own after a poll with nothing held, so the A that started the capture (still
-/// down) or another pad being held never counts, and two pads are never mixed into one combo.
+/// Captures one pad's buttons until that pad lets go, then reports the most that were down at once
+/// (1.7 `ShortcutCapture`). Each pad arms on its own after a poll with nothing held, so the A that started
+/// the capture (still down) or another pad being held never counts, and two pads are never mixed into one
+/// combo.
 #[derive(Default)]
 pub struct Capture {
     released: std::collections::BTreeSet<u32>,
@@ -227,42 +228,25 @@ impl Capture {
 
     /// One poll of every pad: (id, buttons). Returns the combo when the captured pad lets go or leaves.
     pub fn feed(&mut self, devices: &[(u32, u16)]) -> Option<u16> {
-        self.held = 0;
         self.released.retain(|id| devices.iter().any(|(d, _)| d == id));
-        if let Some(device) = self.device {
-            let held = devices.iter().find(|(d, _)| *d == device).map(|(_, b)| b & ALLOWED);
-            match held {
-                Some(h) if h != 0 => {
-                    self.held = h;
-                    self.seen |= h;
-                    return None;
-                }
-                still => {
-                    self.device = None;
-                    if still.is_some() {
-                        self.released.insert(device);
-                    }
-                    let combo = std::mem::take(&mut self.seen);
-                    return (combo != 0).then_some(combo);
-                }
+        self.released.extend(devices.iter().filter(|(_, buttons)| buttons & ALLOWED == 0).map(|(id, _)| *id));
+        if !is_acceptable(self.seen) {
+            // One pad can show up as two, the copy a step behind: whichever has the whole combo counts.
+            let armed = || devices.iter().map(|(id, b)| (*id, b & ALLOWED)).filter(|(id, b)| *b != 0 && self.released.contains(id));
+            let whole = armed().filter(|(_, b)| is_acceptable(*b) && b & self.seen == self.seen).min();
+            if let Some((id, _)) = whole.or_else(|| armed().min().filter(|_| self.device.is_none())) {
+                self.device = Some(id);
             }
         }
-        let mut sorted: Vec<(u32, u16)> = devices.to_vec();
-        sorted.sort_by_key(|(id, _)| *id);
-        for (id, buttons) in sorted {
-            let held = buttons & ALLOWED;
-            if held == 0 {
-                self.released.insert(id);
-                continue;
+        let device = self.device?;
+        self.held = devices.iter().find(|(id, _)| *id == device).map_or(0, |(_, b)| b & ALLOWED);
+        if self.held != 0 {
+            if button_count(self.held) > button_count(self.seen) {
+                self.seen = self.held;
             }
-            if !self.released.contains(&id) {
-                continue;
-            }
-            self.device = Some(id);
-            self.held = held;
-            self.seen = held;
-            break;
+            return None;
         }
-        None
+        self.device = None;
+        Some(std::mem::take(&mut self.seen)).filter(|combo| *combo != 0)
     }
 }
