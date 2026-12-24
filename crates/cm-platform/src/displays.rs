@@ -262,8 +262,8 @@ fn current_settings(name: &str) -> Option<DEVMODEW> {
 fn gdi_modes(name: &str) -> Vec<Mode> {
     let (name, mut mode) = (wide(name), devmode());
     let mut out: Vec<Mode> = Vec::new();
-    // SAFETY: as in `current_settings`; the call fails past the last mode.
     for i in 0.. {
+        // SAFETY: as in `current_settings`; the call fails past the last mode.
         if !unsafe { EnumDisplaySettingsW(PCWSTR(name.as_ptr()), ENUM_DISPLAY_SETTINGS_MODE(i), &mut mode) }.as_bool() {
             break;
         }

@@ -331,8 +331,8 @@ impl Key {
 
     fn provider() -> Result<BCRYPT_ALG_HANDLE, String> {
         let mut algorithm = BCRYPT_ALG_HANDLE::default();
-        // SAFETY: a valid out pointer and a constant name.
         check(
+            // SAFETY: a valid out pointer and a constant name.
             unsafe { BCryptOpenAlgorithmProvider(&mut algorithm, BCRYPT_RSA_ALGORITHM, None, BCRYPT_OPEN_ALGORITHM_PROVIDER_FLAGS(0)) },
             "RSA",
         )?;
@@ -412,8 +412,8 @@ impl Key {
     fn sign(&self, token: &[u8]) -> Result<Vec<u8>, String> {
         let padding = BCRYPT_PKCS1_PADDING_INFO { pszAlgId: BCRYPT_SHA1_ALGORITHM };
         let (mut signature, mut size) = (vec![0u8; 256], 0);
-        // SAFETY: a signature of a 2048-bit key is 256 bytes long.
         check(
+            // SAFETY: a signature of a 2048-bit key is 256 bytes long.
             unsafe {
                 BCryptSignHash(self.handle, Some((&raw const padding).cast()), token, Some(&mut signature), &mut size, BCRYPT_PAD_PKCS1)
             },

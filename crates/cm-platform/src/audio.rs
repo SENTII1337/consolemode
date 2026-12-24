@@ -86,6 +86,7 @@ fn endpoint(device: &IMMDevice, active: bool) -> Result<Endpoint> {
 fn default_id(devices: &IMMDeviceEnumerator, role: ERole) -> Result<Option<String>> {
     // SAFETY: plain calls on live interfaces.
     match unsafe { devices.GetDefaultAudioEndpoint(eRender, role) } {
+        // SAFETY: Windows allocates the id for the caller.
         Ok(device) => Ok(Some(unsafe { take_string(device.GetId()?) })),
         // no output at all
         Err(e) if e.code() == ERROR_NOT_FOUND.to_hresult() => Ok(None),

@@ -1,7 +1,7 @@
 //! The real PC behind a session: connects [`cm_core::desk::Desk`] to Windows.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -9,7 +9,7 @@ use cm_core::audio::AudioPort;
 use cm_core::borrowed::{FrameLimiter, PowerPlans, TextSetting};
 use cm_core::config::Config;
 use cm_core::desk::{Desk, Launched};
-use cm_core::desktop_icons::{self as icon_rules, DesktopIcon};
+use cm_core::desktop_icons::DesktopIcon;
 use cm_core::display::{Mode, Rect};
 use cm_core::game_screen::{Displays, unique};
 use cm_core::launcher::{ExitRule, LaunchError, LauncherId, Look};
@@ -21,16 +21,14 @@ use cm_core::tv::{START_APPROVAL, STOP_TIMEOUT, TurnedOn, TvControl, TvError};
 
 use crate::audio::WindowsAudio;
 use crate::borrowed_settings::{QuietNotifications, VariableRefresh, WindowsPowerPlans};
+use crate::desktop_icons::{self, Returning};
 use crate::displays::{self, WindowsDisplays};
 use crate::guard::Guard;
 use crate::launchers::{self, Running};
 use crate::rtss::{Counter, Overlay, Rtss};
 use crate::session::{self, HardwareLock};
 use crate::shell::Shell;
-use crate::{desktop_icons, helper_apps, pointer, processes, registration, steam, system, tv, windows_list};
-
-/// Explorer may rearrange the icons for several seconds after a change of screens.
-const ICON_PAUSES: [Duration; 3] = [Duration::from_millis(1500), Duration::from_millis(2500), Duration::from_millis(4000)];
+use crate::{helper_apps, pointer, processes, registration, steam, system, tv, windows_list};
 
 /// Lives on the engine's thread: the hardware lock belongs to the thread that took it.
 pub struct WindowsDesk {
@@ -43,7 +41,7 @@ pub struct WindowsDesk {
     rtss: Option<(String, Arc<Rtss>)>,
     overlay: Overlay,
     steam: steam::PointerReader,
-    icons: Arc<(AtomicU64, Mutex<()>)>,
+    icons: Returning,
     name: Mutex<Option<(u32, Option<String>)>>,
 }
 
@@ -61,7 +59,7 @@ impl WindowsDesk {
             guard: None,
             rtss: None,
             steam: steam::PointerReader::default(),
-            icons: Arc::default(),
+            icons: Returning::default(),
             name: Mutex::default(),
         }
     }
@@ -174,37 +172,12 @@ impl Desk for WindowsDesk {
     }
 
     fn move_icons_back(&mut self, icons: Vec<DesktopIcon>) {
-        let state = self.icons.clone();
-        let mine = state.0.fetch_add(1, Ordering::AcqRel) + 1;
-        let work = move || {
-            let mut total = 0;
-            for pause in ICON_PAUSES {
-                std::thread::sleep(pause);
-                // a new session may be recording the desktop: then these icons are its business
-                let _held = state.1.lock().unwrap_or_else(|e| e.into_inner());
-                if state.0.load(Ordering::Acquire) != mine {
-                    return;
-                }
-                let moved = desktop_icons::read().and_then(|now| {
-                    let moves = icon_rules::moves(&icons, &now);
-                    if moves.is_empty() { Ok(0) } else { desktop_icons::move_icons(&moves) }
-                });
-                match moved {
-                    Ok(count) => total += count,
-                    Err(e) => {
-                        log!("Ícones da área de trabalho: {e}");
-                        break;
-                    }
-                }
-            }
-            log!("Ícones da área de trabalho: {total} reposicionados");
-        };
-        let _ = std::thread::Builder::new().name("icons".into()).spawn(work);
+        self.icons.stop();
+        self.icons = Returning::start(icons);
     }
 
     fn leave_icons(&mut self) {
-        let _held = self.icons.1.lock().unwrap_or_else(|e| e.into_inner());
-        self.icons.0.fetch_add(1, Ordering::AcqRel);
+        self.icons.stop();
     }
 
     fn pointer(&self) -> Option<(i32, i32)> {

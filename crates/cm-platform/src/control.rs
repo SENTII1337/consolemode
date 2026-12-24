@@ -40,11 +40,13 @@ fn event(name: Option<&str>) -> Option<Owned> {
     unsafe { CreateEventW(None, false, false, name.as_ref().map_or(PCWSTR::null(), |n| PCWSTR(n.as_ptr()))) }.ok().map(Owned)
 }
 
-// SAFETY (both): waits on live handles that the callers own.
 fn wait(handles: &[HANDLE], limit: u32) -> WAIT_EVENT {
+    // SAFETY: live handles that the caller owns.
     unsafe { WaitForMultipleObjects(handles, false, limit) }
 }
+
 fn is_set(handle: &Owned) -> bool {
+    // SAFETY: a live event.
     unsafe { WaitForSingleObject(handle.0, 0) == WAIT_OBJECT_0 }
 }
 

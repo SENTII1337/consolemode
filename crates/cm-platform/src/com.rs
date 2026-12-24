@@ -29,8 +29,8 @@ impl Apartment {
 
 impl Drop for Apartment {
     fn drop(&mut self) {
-        // SAFETY: matches the successful CoInitializeEx of this thread.
         if self.entered {
+            // SAFETY: matches the successful CoInitializeEx of this thread.
             unsafe { CoUninitialize() }
         }
     }

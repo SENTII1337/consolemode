@@ -30,8 +30,8 @@ serde_json.workspace = true
 # The interface on a pretend PC, for looking at it (see src/preview.rs). Never in a release.
 preview = ["gpui/test-support", "gpui_platform/test-support"]
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(rtss_cli)"] }
+[lints]
+workspace = true
 
 [build-dependencies]
 serde_json.workspace = true

@@ -34,8 +34,8 @@ unsafe impl Sync for Owned {}
 
 impl Drop for Owned {
     fn drop(&mut self) {
-        // SAFETY: this struct owns the handle.
         if !self.0.is_invalid() {
+            // SAFETY: this struct owns the handle.
             let _ = unsafe { CloseHandle(self.0) };
         }
     }

@@ -55,8 +55,8 @@ impl Thumbnails {
     pub fn keep(&mut self, sources: &[isize]) {
         self.shown.retain(|source, thumbnail| {
             let keep = sources.contains(source);
-            // SAFETY: registered by `place`, and forgotten here.
             if !keep {
+                // SAFETY: registered by `place`, and forgotten here.
                 let _ = unsafe { DwmUnregisterThumbnail(*thumbnail) };
             }
             keep
