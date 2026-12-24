@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use cm_core::controller_mouse::{Button, MouseEvent};
 use cm_core::log;
 use windows::Win32::Foundation::POINT;
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromPoint};
@@ -40,12 +41,6 @@ pub fn screen_height() -> Option<i32> {
     read.as_bool().then_some(info.rcMonitor.bottom - info.rcMonitor.top)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Button {
-    Left,
-    Right,
-}
-
 fn send(flags: MOUSE_EVENT_FLAGS, dx: i32, dy: i32, data: i32) {
     let input = INPUT {
         r#type: INPUT_MOUSE,
@@ -55,30 +50,26 @@ fn send(flags: MOUSE_EVENT_FLAGS, dx: i32, dy: i32, data: i32) {
     unsafe { SendInput(&[input], size_of::<INPUT>() as i32) };
 }
 
-pub fn press(button: Button, down: bool) {
-    send(
-        match (button, down) {
-            (Button::Left, true) => MOUSEEVENTF_LEFTDOWN,
-            (Button::Left, false) => MOUSEEVENTF_LEFTUP,
-            (Button::Right, true) => MOUSEEVENTF_RIGHTDOWN,
-            (Button::Right, false) => MOUSEEVENTF_RIGHTUP,
-        },
-        0,
-        0,
-        0,
-    );
-}
-
-pub fn move_by(dx: i32, dy: i32) {
-    if dx != 0 || dy != 0 {
-        send(MOUSEEVENTF_MOVE, dx, dy, 0);
-    }
-}
-
-/// `delta` in Windows' wheel units (120 = one notch).
-pub fn scroll(delta: i32, horizontal: bool) {
-    if delta != 0 {
-        send(if horizontal { MOUSEEVENTF_HWHEEL } else { MOUSEEVENTF_WHEEL }, 0, 0, delta);
+/// What a controller that is a mouse asks for.
+pub fn act(event: MouseEvent) {
+    /// Windows' own unit for a notch of the wheel.
+    const NOTCH: i32 = 120;
+    match event {
+        MouseEvent::Move(dx, dy) => send(MOUSEEVENTF_MOVE, dx, dy, 0),
+        MouseEvent::Wheel { notches, sideways } => {
+            send(if sideways { MOUSEEVENTF_HWHEEL } else { MOUSEEVENTF_WHEEL }, 0, 0, notches * NOTCH);
+        }
+        MouseEvent::Press(button, down) => send(
+            match (button, down) {
+                (Button::Left, true) => MOUSEEVENTF_LEFTDOWN,
+                (Button::Left, false) => MOUSEEVENTF_LEFTUP,
+                (Button::Right, true) => MOUSEEVENTF_RIGHTDOWN,
+                (Button::Right, false) => MOUSEEVENTF_RIGHTUP,
+            },
+            0,
+            0,
+            0,
+        ),
     }
 }
 

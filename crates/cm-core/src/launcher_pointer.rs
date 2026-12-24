@@ -91,31 +91,3 @@ impl SteamLease {
         self.profile.clone()
     }
 }
-
-/// Which pad moves the pointer: the first one touched after every pad was at rest, until the launcher
-/// is left. A pad that disconnects hands over to nobody, so its held click can't finish on another one.
-#[derive(Default)]
-pub struct PointerOwner {
-    ready: bool,
-    owner: Option<u32>,
-}
-
-impl PointerOwner {
-    pub fn select<'a>(&mut self, pads: &'a [crate::pads::Pad]) -> Option<&'a crate::pads::Pad> {
-        let moved = |p: &crate::pads::Pad| p.is_touched() || p.right.0.abs() > 0.3 || p.right.1.abs() > 0.3;
-        if !self.ready {
-            self.ready = !pads.is_empty() && !pads.iter().any(moved);
-            return None;
-        }
-        if let Some(owner) = self.owner {
-            let pad = pads.iter().find(|p| p.id == owner);
-            if pad.is_none() {
-                *self = Self::default();
-            }
-            return pad;
-        }
-        let pad = pads.iter().find(|p| moved(p))?;
-        self.owner = Some(pad.id);
-        Some(pad)
-    }
-}

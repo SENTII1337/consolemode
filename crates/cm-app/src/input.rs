@@ -15,8 +15,8 @@ use std::{
 
 use cm_core::{
     controller_battery::{self, BatteryReading, Power},
-    controller_mouse::{MouseButton, PointerMotion, WheelMotion},
-    launcher_pointer::{PointerOwner, PointerTarget},
+    controller_mouse::{Feel, PadMouse},
+    launcher_pointer::PointerTarget,
     log,
     pads::{Action, GuideAction, GuideGesture, Holds, Navigator, Pace, Pad, PadKind, Purpose},
     shortcuts::{self, A, ALLOWED, B, BACK, Capture, DPAD_DOWN, DPAD_LEFT, DPAD_RIGHT, DPAD_UP, GUIDE, LB, RB, START, Slot, X, Y},
@@ -571,16 +571,11 @@ impl State {
     }
 }
 
-/// The pad as a mouse: the left stick moves, the right one scrolls, A and B are the buttons.
+/// The pad as a mouse, wherever it may be one.
 #[derive(Default)]
 struct Mouse {
     running: bool,
-    owner: PointerOwner,
-    motion: PointerMotion,
-    wheel: (WheelMotion, WheelMotion),
-    left: MouseButton,
-    right: MouseButton,
-    last: Duration,
+    pad: PadMouse,
     height: Option<(i32, Duration)>,
     place: launchers::PointerPlace,
     /// Whether the launcher's window is in front, and when that was looked at.
@@ -590,18 +585,8 @@ struct Mouse {
 const LOOK_AGAIN: Duration = Duration::from_millis(100);
 
 impl Mouse {
-    /// Never leaves a mouse button down.
     fn stop(&mut self) {
-        if self.left.reset() {
-            pointer::press(pointer::Button::Left, false);
-        }
-        if self.right.reset() {
-            pointer::press(pointer::Button::Right, false);
-        }
-        self.motion.reset();
-        self.wheel.0.reset();
-        self.wheel.1.reset();
-        self.owner = PointerOwner::default();
+        self.pad.stop(pointer::act);
         self.running = false;
         self.allowed = None;
     }
@@ -626,37 +611,16 @@ impl Mouse {
             }
             return;
         }
-        if !self.running {
-            self.running = true;
-            self.last = now;
-        }
-        // A pause (sleep, a stall) must not throw the pointer across the screen.
-        let seconds = now.saturating_sub(self.last).as_secs_f64().min(0.05);
-        self.last = now;
-        let Some(pad) = self.owner.select(pads) else { return };
+        self.running = true;
         if self.height.is_none_or(|(_, at)| now.saturating_sub(at) > Duration::from_secs(1)) {
             self.height = Some((pointer::screen_height().unwrap_or(1080), now));
         }
-        let (height, speed) = (self.height.map_or(1080, |(height, _)| height), rules.pointer_speed.clamp(25, 400) as f64 / 100.);
-        let (dx, dy) = self.motion.step_scaled(pad.left.0 as f64, pad.left.1 as f64, seconds, height, speed);
-        if (dx, dy) != (0, 0) {
-            pointer::move_by(dx, dy);
-        }
-        let vertical = self.wheel.0.step(pad.right.1 as f64, seconds);
-        if vertical != 0 {
-            pointer::scroll(vertical * 120, false);
-        }
-        let sideways = self.wheel.1.step(pad.right.0 as f64, seconds);
-        if sideways != 0 {
-            pointer::scroll(sideways * 120, true);
-        }
-        let (confirm, back) = if rules.swap_confirm { (B, A) } else { (A, B) };
-        if let Some(down) = self.left.update(pad.buttons & confirm != 0) {
-            pointer::press(pointer::Button::Left, down);
-        }
-        if let Some(down) = self.right.update(pad.buttons & back != 0) {
-            pointer::press(pointer::Button::Right, down);
-        }
+        let feel = Feel {
+            screen: self.height.map_or(1080, |(height, _)| height),
+            speed: rules.pointer_speed.clamp(25, 400) as f64 / 100.,
+            swap_confirm: rules.swap_confirm,
+        };
+        self.pad.update(pads, now, &feel, pointer::act);
     }
 }
 
