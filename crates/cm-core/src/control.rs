@@ -2,6 +2,7 @@
 //! The words, the pipe and its answers are the ones Console Mode 1.7 has, so Stream Deck buttons, scripts
 //! and shortcuts keep working.
 
+use serde::Deserialize;
 use serde_json::{Map, Value};
 
 pub const SCHEME: &str = "consolemode";
@@ -91,17 +92,17 @@ pub enum Request {
     Do(Command),
 }
 
-/// `{"cmd":"start"}`, with the word given exactly once.
+/// `{"cmd":"start"}`. A command given twice, however its name is written, is none: two readers could see two
+/// different ones.
 pub fn parse_request(line: &[u8]) -> Option<Request> {
+    #[derive(Deserialize)]
+    struct Line {
+        cmd: String,
+    }
     if line.len() > MAX_REQUEST {
         return None;
     }
-    let text = std::str::from_utf8(line).ok()?;
-    // a repeated name would let two readers see two different commands
-    if text.matches("\"cmd\"").count() != 1 {
-        return None;
-    }
-    let word = serde_json::from_str::<Map<String, Value>>(text).ok()?.get("cmd")?.as_str()?.trim().to_ascii_lowercase();
+    let word = serde_json::from_str::<Line>(std::str::from_utf8(line).ok()?).ok()?.cmd.trim().to_ascii_lowercase();
     if word == "status" {
         return Some(Request::Status);
     }

@@ -97,11 +97,6 @@ pub fn button_count(mask: u16) -> u32 {
     mask.count_ones()
 }
 
-/// Whether any one device holds the full combo (the buttons of two pads are never combined).
-pub fn is_held_on_any_device(mask: u16, device_states: impl IntoIterator<Item = u16>) -> bool {
-    mask != 0 && device_states.into_iter().any(|buttons| buttons & mask == mask)
-}
-
 /// A combo of two or more buttons, or the Guide button alone. A single face button would fire
 /// in the middle of any game.
 pub fn is_acceptable(mask: u16) -> bool {
