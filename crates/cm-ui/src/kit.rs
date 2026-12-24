@@ -297,7 +297,8 @@ impl Ui {
         built
     }
 
-    /// Builds controls that belong together.
+    /// Builds controls that belong together. They have to be made inside `build`: a control notes its
+    /// zone, layer and scrolling area when it is made, not when it becomes a child.
     pub fn zone<T>(&self, zone: &'static str, build: impl FnOnce() -> T) -> T {
         let before = self.zone.replace(zone);
         let built = build();
@@ -459,7 +460,11 @@ impl Ui {
             .child(words)
             .child(side);
         if !interactive && enabled {
-            return body.into_any_element();
+            let label = match spoken {
+                Some(value) => format!("{}: {value}", spot.label).into(),
+                None => spot.label,
+            };
+            return body.id(ElementId::Name(spot.name)).role(Role::Label).aria_label(label).into_any_element();
         }
         let (hover, pressed) = (theme.surface, theme.pressed);
         self.control(spot, body, cx)

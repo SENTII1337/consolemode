@@ -2,10 +2,11 @@
 //!
 //! `ConsoleMode --preview [language] [page] [width]x[height] [picture.png] [key=value…]`
 //!
-//! With a picture's name it draws the page once, saves it and ends. Keys are fields of the settings
-//! file, such as `appearance.theme=light`.
+//! With a picture's name it draws the page, saves it and ends. Keys are fields of the settings file,
+//! such as `appearance.theme=light`, except for two: `press=down,confirm` presses the buttons of a
+//! pretend controller first, and `after=1200` takes the picture that many milliseconds later.
 
-use std::{process::ExitCode, time::Duration};
+use std::{cell::RefCell, process::ExitCode, rc::Rc, time::Duration};
 
 use cm_core::{
     audio::{Endpoint, Inventory, Roles},
@@ -16,28 +17,34 @@ use cm_core::{
     engine,
     games::{PlayRecord, WindowIdentity},
     launcher::LauncherId,
-    pads::PadKind,
+    pads::{Action, PadKind},
     samsung::SamsungTv,
-    session::{GameScreen, Phase, View},
+    session::{Asked, GameScreen, Part, Phase, Problem, Question, Step, Unfinished, View},
     steam::InstalledGame,
 };
 use cm_platform::{audio::Volume, windows_list::Switchable};
-use gpui::{App, AppContext, Bounds, QuitMode, TitlebarOptions, WindowBounds, WindowOptions, px, size};
+use cm_ui::kit::Tone;
+use gpui::{App, AppContext, Bounds, Entity, QuitMode, TitlebarOptions, Window, WindowBounds, WindowOptions, px, size};
 
 use crate::{
     model::{Look, Model, Parts},
     pc::{Display, Installed, Pc},
     sound::Sounds,
-    ui::{panel::Panel, root::{Root, Tab}},
+    ui::{self, Host, confirm::Confirm, notice::Notice, panel::Panel, root::{Root, Tab}},
 };
 
 pub const ARGUMENT: &str = "--preview";
 
 pub fn run(arguments: &[String]) -> ExitCode {
     let (mut page, mut picture, mut wide, mut high) = ("home".to_owned(), None, 1280., 720.);
+    let (mut presses, mut after) = (Vec::new(), 1600);
     let mut settings = serde_json::json!({ "appLanguage": "en-US", "setupWizardDone": true, "focusMonitor": "", "introAnimation": false });
     for argument in arguments {
-        if let Some((key, value)) = argument.split_once('=') {
+        if let Some(list) = argument.strip_prefix("press=") {
+            presses = list.split(',').filter_map(action).collect();
+        } else if let Some(time) = argument.strip_prefix("after=") {
+            after = time.parse().unwrap_or(after);
+        } else if let Some((key, value)) = argument.split_once('=') {
             let value = serde_json::from_str(value).unwrap_or_else(|_| value.into());
             match key.split_once('.') {
                 Some((group, key)) => settings[group][key] = value,
@@ -79,6 +86,16 @@ pub fn run(arguments: &[String]) -> ExitCode {
                 model.session = session();
                 model.read_windows(cx);
             }
+            match page.as_str() {
+                "entering" => model.session = View { phase: Phase::Entering, step: Some(Step::Picture), launcher: Some(LauncherId::BigPicture), ..View::default() },
+                "recovery" => model.session = View {
+                    phase: Phase::Recovery, pending: vec![Part::Screens, Part::Sound],
+                    unfinished: Some(Unfinished { started_at: "2026-12-24T18:00:00Z".into(), readable: true }), ..View::default()
+                },
+                "problem" => model.problem = Some(Problem::ScreenDidNotTurnOn),
+                "notice" => model.say(Tone::Good, crate::i18n::t("ConfirmPicture"), cx),
+                _ => {}
+            }
             model.pass_on(cx);
         });
         let options = WindowOptions {
@@ -86,37 +103,52 @@ pub fn run(arguments: &[String]) -> ExitCode {
             titlebar: Some(TitlebarOptions { title: Some("Console Mode".into()), appears_transparent: true, traffic_light_position: None }),
             ..Default::default()
         };
+        let screen = Rect { x: 0, y: 0, width: 1920, height: 1080 };
+        let pad: Rc<RefCell<Option<Press>>> = Rc::default();
+        let held = pad.clone();
         let opened: gpui::Task<Result<gpui::AnyWindowHandle, String>> = if let Some(tab) = page.strip_prefix("panel") {
             let steps = match tab { "-windows" => 1, "-tools" => 2, _ => 0 };
             cx.open_window(options, move |window, cx| {
-                let screen = Rect { x: 0, y: 0, width: 1920, height: 1080 };
-                cx.new(|cx| {
+                let view = cx.new(|cx| {
                     let mut panel = Panel::new(model, screen, window, cx);
                     for _ in 0..steps {
-                        crate::ui::Host::tab(&mut panel, 1, window, cx);
+                        panel.tab(1, window, cx);
                     }
                     panel
-                })
+                });
+                *held.borrow_mut() = Some(presses_on(&view));
+                view
             }).pipe(cx)
+        } else if page == "confirm" {
+            cx.open_window(options, move |_, cx| {
+                let view = cx.new(|cx| Confirm::new(model, Question { id: 1, seconds: 15, area: screen, asked: Asked::Setup }, cx));
+                *held.borrow_mut() = Some(presses_on(&view));
+                view
+            }).pipe(cx)
+        } else if page == "notice" {
+            cx.open_window(options, move |_, cx| cx.new(|cx| Notice::new(model, screen, cx))).pipe(cx)
         } else {
-            cx.open_window(options, move |window, cx| cx.new(|cx| {
-                let mut root = Root::new(model, cx);
-                match page.as_str() {
-                    "home" | "console" | "empty" => root.go(Tab::Home, cx),
-                    "setup" => root.open_setup(cx),
-                    "intro" => root.show_intro(cx),
-                    "search" => root.open_search(cx),
-                    "test" => root.test_pads(cx),
-                    category => {
-                        use crate::ui::settings::{SESSION, SYSTEM};
-                        if let Some(category) = SESSION.iter().chain(SYSTEM).find(|known| known.key.eq_ignore_ascii_case(category)) {
-                            root.open_category(category.key, cx);
+            cx.open_window(options, move |_, cx| {
+                let view = cx.new(|cx| {
+                    let mut root = Root::new(model, cx);
+                    match page.as_str() {
+                        "home" | "console" | "empty" | "entering" | "recovery" | "problem" => root.go(Tab::Home, cx),
+                        "setup" => root.open_setup(cx),
+                        "intro" => root.show_intro(cx),
+                        "search" => root.open_search(cx),
+                        "test" => root.test_pads(cx),
+                        category => {
+                            use crate::ui::settings::{SESSION, SYSTEM};
+                            if let Some(category) = SESSION.iter().chain(SYSTEM).find(|known| known.key.eq_ignore_ascii_case(category)) {
+                                root.open_category(category.key, cx);
+                            }
                         }
                     }
-                }
-                let _ = window;
-                root
-            })).pipe(cx)
+                    root
+                });
+                *held.borrow_mut() = Some(presses_on(&view));
+                view
+            }).pipe(cx)
         };
         cx.spawn(async move |cx| {
             let window = match opened.await {
@@ -126,8 +158,17 @@ pub fn run(arguments: &[String]) -> ExitCode {
                     return cx.update(|cx| cx.quit());
                 }
             };
+            // What a page reads first arrives a moment after it opens.
+            if !presses.is_empty() {
+                cx.background_executor().timer(Duration::from_millis(900)).await;
+            }
+            for action in presses {
+                let press = pad.borrow().clone();
+                let _ = window.update(cx, |_, window, cx| if let Some(press) = press { press(action, window, cx) });
+                cx.background_executor().timer(Duration::from_millis(250)).await;
+            }
             let Some(picture) = picture else { return };
-            cx.background_executor().timer(Duration::from_millis(2500)).await;
+            cx.background_executor().timer(Duration::from_millis(after)).await;
             let drawn = window.update(cx, |_, window, _| window.render_to_image());
             match drawn {
                 Ok(Ok(image)) => match image.save(&picture) {
@@ -141,6 +182,31 @@ pub fn run(arguments: &[String]) -> ExitCode {
         .detach();
     });
     ExitCode::SUCCESS
+}
+
+type Press = Rc<dyn Fn(Action, &mut Window, &mut App)>;
+
+/// Sends the presses of the pretend controller where a real one's would go.
+fn presses_on<V: Host>(view: &Entity<V>) -> Press {
+    let view = view.clone();
+    Rc::new(move |action, window, cx| ui::press(&view, action, window, cx))
+}
+
+fn action(name: &str) -> Option<Action> {
+    Some(match name {
+        "confirm" => Action::Confirm,
+        "back" => Action::Back,
+        "up" => Action::Up,
+        "down" => Action::Down,
+        "left" => Action::Left,
+        "right" => Action::Right,
+        "menu" => Action::Menu,
+        "option" => Action::Option,
+        "alt" => Action::Alt,
+        "previous" => Action::PreviousTab,
+        "next" => Action::NextTab,
+        _ => return None,
+    })
 }
 
 trait Pipe {

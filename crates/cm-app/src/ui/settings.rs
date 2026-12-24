@@ -81,9 +81,9 @@ impl Root {
     pub(super) fn settings_page(&self, open: &'static Category, draw: &Draw<Self>) -> AnyElement {
         let ui = &draw.ui;
         let all = if SESSION.iter().any(|category| category.key == open.key) { SESSION } else { SYSTEM };
-        let search = draw.act(|root, _, cx| root.open_search(cx));
-        let search = ui.category(Spot::new("search", t("Search")).act(search), Icon::SEARCH, false, draw.window, draw.cx);
         let rail = ui.zone("rail", || {
+            let search = draw.act(|root, _, cx| root.open_search(cx));
+            let search = ui.category(Spot::new("search", t("Search")).act(search), Icon::SEARCH, false, draw.window, draw.cx);
             let entries = all.iter().map(|category| {
                 let key = category.key;
                 let act = draw.act(move |root, window, cx| root.enter_category(key, window, cx));
@@ -113,8 +113,14 @@ impl Root {
     fn enter_category(&mut self, key: &'static str, window: &mut Window, cx: &mut Context<Self>) {
         let was_open = self.category().is_some_and(|open| open.key == key);
         self.open_category(key, cx);
-        if was_open && self.nav().ring() {
-            self.nav().clone().step(cm_ui::Direction::Right, window, cx);
+        if !was_open || !self.nav().ring() {
+            return;
+        }
+        let first = self.category().and_then(|open| {
+            (open.sections)(self.model().read(cx)).iter().flat_map(|section| &section.rows).find(|row| row.can_be_used()).map(|row| row.name.clone())
+        });
+        if let Some(first) = first {
+            self.nav().clone().focus(first, window, cx);
         }
     }
 }

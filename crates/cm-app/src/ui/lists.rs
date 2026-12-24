@@ -28,6 +28,7 @@ pub fn screens<V: Host>(model: &Model) -> Choices<V> {
         if let Some((best, reason)) = &suggested
             && best.screen.matches(&id)
         {
+            choices.start = choices.options.len();
             about = tf("Suggested", &[&about, &texts::suggestion(*reason)]);
         }
         let is_chosen = !chosen.is_empty() && screen.matches(chosen);

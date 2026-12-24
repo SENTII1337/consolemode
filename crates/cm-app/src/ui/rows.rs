@@ -117,6 +117,11 @@ impl<V: Host> Setting<V> {
         self.enabled = enabled;
         self
     }
+
+    /// Whether the focus can go to it and do something there.
+    pub fn can_be_used(&self) -> bool {
+        self.enabled && !matches!(self.kind, Kind::Info(_) | Kind::Busy(_))
+    }
 }
 
 impl Setting {
@@ -199,6 +204,8 @@ pub struct Choices<V: Host = Root> {
     pub several: bool,
     /// The options do something instead of being a choice, so none is marked as chosen.
     pub plain: bool,
+    /// Where the focus starts when none is chosen.
+    pub start: usize,
 }
 
 pub struct Choice<V: Host = Root> {
@@ -210,7 +217,7 @@ pub struct Choice<V: Host = Root> {
 
 impl<V: Host> Choices<V> {
     pub fn new(title: impl Into<SharedString>) -> Self {
-        Self { title: title.into(), about: "".into(), options: Vec::new(), empty: t("NothingToChoose"), several: false, plain: false }
+        Self { title: title.into(), about: "".into(), options: Vec::new(), empty: t("NothingToChoose"), several: false, plain: false, start: 0 }
     }
 
     pub fn about(mut self, text: impl Into<SharedString>) -> Self {
@@ -288,7 +295,7 @@ impl<V: Host> Draw<'_, V> {
 
     pub fn banner(&self, banner: Banner<V>) -> AnyElement {
         let Banner { tone, title, text, actions } = banner;
-        let actions = actions.into_iter().map(|(key, run)| self.button(Button::new(key, t(key), self.run(run)))).collect();
+        let actions = self.ui.zone("banner", || actions.into_iter().map(|(key, run)| self.button(Button::new(key, t(key), self.run(run)))).collect());
         self.ui.banner(tone, title, Some(text), actions).into_any_element()
     }
 
@@ -329,7 +336,7 @@ impl<V: Host> Draw<'_, V> {
         }
         // One list can lie over another, so each names its options after itself.
         let any = choices.options.iter().any(|option| option.chosen);
-        let (several, plain, title) = (choices.several, choices.plain, choices.title);
+        let (several, plain, start, title) = (choices.several, choices.plain, choices.start, choices.title);
         let rows = choices.options.into_iter().enumerate().map(|(index, option)| {
             let run = option.act;
             let act = self.act(move |view: &mut V, window, cx| {
@@ -341,7 +348,7 @@ impl<V: Host> Draw<'_, V> {
             let row = Row::new(format!("option {title} {index}"), option.label, if plain { Control::Action("".into()) } else { Control::Pick(option.chosen) })
                 .text(option.about)
                 .act(act)
-                .first(if any { option.chosen } else { index == 0 });
+                .first(if any { option.chosen } else { index == start });
             self.ui.row(row, self.window, self.cx)
         });
         div().flex().flex_col().children(rows).into_any_element()

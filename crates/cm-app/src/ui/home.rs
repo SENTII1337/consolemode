@@ -52,10 +52,10 @@ impl Root {
     pub(super) fn home(&self, draw: &Draw<Self>) -> AnyElement {
         let clear = draw.ui.theme.background.opacity(0.);
         let content = || {
-            div().min_h_full().px(rems(margin(draw.window))).pt(rems(0.5)).flex().flex_col()
+            div().min_h_full().px(rems(margin(draw.window))).pt(rems(0.5)).pb(rems(0.375)).flex().flex_col()
                 .child(div().flex_1().min_h(rems(0.5)))
                 .child(self.hero(draw))
-                .children(self.tiles(draw))
+                .children(draw.ui.zone("tiles", || self.tiles(draw)))
                 .child(div().flex_none().mt(rems(1.75)).ml(rems(-0.5)).child(self.route(draw)))
                 .into_any_element()
         };
@@ -81,12 +81,12 @@ impl Root {
     }
 
     fn hero(&self, draw: &Draw<Self>) -> AnyElement {
-        let hero = match draw.model.session.phase {
+        let hero = draw.ui.zone("buttons", || match draw.model.session.phase {
             Phase::Desktop => self.at_the_desk(draw),
             Phase::Entering | Phase::Restoring => on_the_way(draw),
             Phase::Console => self.in_console(draw),
             Phase::Recovery => unfinished(draw),
-        };
+        });
         let (ui, theme) = (&draw.ui, &draw.ui.theme);
         let Hero { icon, mode, title, text, banner, buttons } = hero;
         let banner = file_banner(draw.model).or(banner);
@@ -104,7 +104,7 @@ impl Root {
                     .text_color(theme.text.opacity(if theme.contrast { 1. } else { 0.84 }))
             }))
             .children(banner.map(|banner| div().mt(rems(1.)).max_w(rems(48.)).child(draw.banner(banner))))
-            .child(ui.zone("buttons", || div().mt(rems(1.5)).flex().flex_wrap().gap(rems(0.75)).children(buttons)))
+            .child(div().mt(rems(1.5)).flex().flex_wrap().gap(rems(0.75)).children(buttons))
             .into_any_element()
     }
 
@@ -200,7 +200,7 @@ impl Root {
             let add = draw.act(|root, window, cx| root.choose_from(ways_to_add, window, cx));
             tiles.push(self.plate(draw, width, Spot::new("add", t("AddLauncher")).act(add), t("AddLauncher"), Icon::ADD.sized(2.25).text_color(ui.theme.muted).into_any_element(), false));
         }
-        Some(ui.zone("tiles", || div().flex_none().mt(rems(2.5)).flex().flex_wrap().gap(rems(0.75)).children(tiles).into_any_element()))
+        Some(div().flex_none().mt(rems(2.5)).flex().flex_wrap().gap(rems(0.75)).children(tiles).into_any_element())
     }
 
     #[allow(clippy::too_many_arguments)]

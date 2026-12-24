@@ -67,6 +67,8 @@ struct State {
     reveal: bool,
     ring: bool,
     pressed: Option<(SharedString, Instant)>,
+    /// Has the focus only because its page had no better place yet, such as while a list is being read.
+    stand_in: Option<SharedString>,
     glides: Vec<Glide>,
 }
 
@@ -111,6 +113,13 @@ impl Nav {
             item.layer == layer && state.handles.get(&item.name).is_some_and(|handle| handle.is_focused(window))
         });
         if let Some(item) = focused.cloned() {
+            if state.stand_in.as_ref() == Some(&item.name)
+                && let Some(first) = state.items.iter().find(|item| item.layer == layer && item.first).map(|item| item.name.clone())
+            {
+                state.stand_in = None;
+                let nav = self.clone();
+                return window.defer(cx, move |window, cx| nav.go(first, window, cx));
+            }
             if state.last.as_ref().is_none_or(|(_, _, name, _)| *name != item.name) {
                 state.since = Some(Instant::now());
             }
@@ -128,24 +137,37 @@ impl Nav {
         let here = |item: &&Item| item.layer == layer;
         let remembered = state.places.get(&(page.clone(), layer));
         let stayed = state.last.as_ref().filter(|(at, of, _, _)| *at == page && *of == layer);
-        let next = state.items.iter().filter(here).find(|item| Some(&item.name) == remembered)
+        let place = state.items.iter().filter(here).find(|item| Some(&item.name) == remembered)
             // Its control went away while the page stayed: the nearest one that is left.
             .or_else(|| {
                 let (_, _, _, bounds) = stayed?;
                 state.items.iter().filter(here).filter(|item| !item.passive)
                     .min_by(|a, b| distance(bounds, &a.bounds).total_cmp(&distance(bounds, &b.bounds)))
             })
-            .or_else(|| state.items.iter().filter(here).find(|item| item.first))
+            .or_else(|| state.items.iter().filter(here).find(|item| item.first));
+        let next = place
             .or_else(|| state.items.iter().filter(here).find(|item| !item.passive))
             .or_else(|| state.items.iter().find(here));
+        let stands_in = place.is_none();
         if let Some(name) = next.map(|item| item.name.clone()) {
+            state.stand_in = stands_in.then(|| name.clone());
             let nav = self.clone();
-            window.defer(cx, move |window, cx| nav.focus(name, window, cx));
+            window.defer(cx, move |window, cx| nav.go(name, window, cx));
         }
     }
 
     /// Gives a control the focus and scrolls to it, also when it only appears in the next frame.
     pub fn focus(&self, name: impl Into<SharedString>, window: &mut Window, cx: &mut App) {
+        self.stay();
+        self.go(name, window, cx);
+    }
+
+    /// The user is here now, so the focus doesn't move by itself any more.
+    fn stay(&self) {
+        self.0.borrow_mut().stand_in = None;
+    }
+
+    fn go(&self, name: impl Into<SharedString>, window: &mut Window, cx: &mut App) {
         let handle = self.handle(&name.into(), cx);
         self.0.borrow_mut().reveal = true;
         window.focus(&handle, cx);
@@ -220,13 +242,15 @@ impl Nav {
     /// Moves the focus. False when there is nothing that way.
     pub fn step(&self, direction: Direction, window: &mut Window, cx: &mut App) -> bool {
         self.set_ring(true);
+        self.stay();
         let next = {
             let state = self.0.borrow();
             let Some(from) = self.focused(window) else {
                 window.refresh();
                 return false;
             };
-            let reachable = state.items.iter().filter(|item| item.layer == from.layer && item.name != from.name);
+            let beside = state.beside(&from, direction);
+            let reachable = state.items.iter().filter(|item| item.layer == from.layer && item.name != from.name && !beside.contains(&item.zone));
             let nearest = reachable
                 .filter_map(|item| Some((cost(&from, item, direction)?, item)))
                 .min_by(|(a, _), (b, _)| a.total_cmp(b))
@@ -307,6 +331,30 @@ impl Nav {
     }
 }
 
+impl State {
+    /// The groups that don't lie past a control as a whole in a direction. Down from the last category
+    /// has nothing to go to, even though some of the settings next to it are further down.
+    fn beside(&self, from: &Item, direction: Direction) -> Vec<&'static str> {
+        let vertical = matches!(direction, Direction::Up | Direction::Down);
+        let slack = 0.5 * f32::from(if vertical { from.bounds.size.height } else { from.bounds.size.width });
+        let past = |to: &Item| match direction {
+            Direction::Up => f32::from(to.bounds.bottom() - from.bounds.top()) <= slack,
+            Direction::Down => f32::from(to.bounds.top() - from.bounds.bottom()) >= -slack,
+            Direction::Left => f32::from(to.bounds.right() - from.bounds.left()) <= slack,
+            Direction::Right => f32::from(to.bounds.left() - from.bounds.right()) >= -slack,
+        };
+        let others = self.items.iter().filter(|item| item.layer == from.layer && item.zone != from.zone && !item.out_of_sight());
+        others.filter(|item| !past(item)).map(|item| item.zone).collect()
+    }
+}
+
+impl Item {
+    /// Rows scrolled away still have a place on screen, often under another control.
+    fn out_of_sight(&self) -> bool {
+        self.scroll.as_ref().is_some_and(|scroll| !scroll.bounds().intersects(&self.bounds))
+    }
+}
+
 fn progress(since: Instant, length: Duration) -> f32 {
     (since.elapsed().as_secs_f32() / length.as_secs_f32()).min(1.)
 }
@@ -363,9 +411,9 @@ fn cost(from: &Item, to: &Item, direction: Direction) -> Option<f32> {
     }
     let (across, over) = (span(&from.bounds, !vertical), span(&to.bounds, !vertical));
     let aside = (over.0 - across.1).max(across.0 - over.1).max(0.);
-    let off_center = ((over.0 + over.1) - (across.0 + across.1)).abs() / 2.;
-    // Rows scrolled out of sight still have a place on screen, often under another control.
-    let hidden = to.scroll.as_ref().is_some_and(|scroll| !scroll.bounds().intersects(&to.bounds))
-        && !(from.zone == to.zone && from.scroll.is_some());
+    // What lies under a wide row belongs to all of it, so the row leads to the first of the next group.
+    let under = vertical && from.zone != to.zone && over.0 >= across.0 && over.1 <= across.1;
+    let off_center = if under { over.0 - across.0 } else { ((over.0 + over.1) - (across.0 + across.1)).abs() / 2. };
+    let hidden = to.out_of_sight() && !(from.zone == to.zone && from.scroll.is_some());
     Some(gap.max(0.) + 2.5 * aside + 0.15 * off_center + if hidden { 100_000. } else { 0. })
 }

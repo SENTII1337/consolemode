@@ -392,10 +392,11 @@ impl Panel {
                 .child(Icon::PAD.sized(1.125)).child(div().body().child(format!("{}%", battery.percent)))
                 .id("battery").role(gpui::Role::Label).aria_label(tf("BatteryLabel", &[&battery.name, &battery.percent]))
         });
-        let tabs = PAGES.map(|(page, name)| {
+        let tabs = ui.zone("tabs", || PAGES.map(|(page, name)| {
             let act = draw.act(move |panel, window, cx| panel.open(page, window, cx));
-            ui.tab(Spot::new(name, t(name)).act(act), self.page == page, draw.cx).into_any_element()
-        });
+            ui.tab(Spot::new(format!("tab {name}"), t(name)).act(act), self.page == page, draw.cx).into_any_element()
+        }));
+        ui.nav.prefer("tabs", format!("tab {}", PAGES[self.page as usize].1));
         let glyph = |press| ui.device.is_pad().then(|| ui.glyph(press)).flatten();
         div().flex_none().flex().flex_col()
             .child(div().px_6().pt_5().pb_2().flex().items_center().gap_4()
@@ -404,7 +405,7 @@ impl Panel {
                 .child(div().flex_none().body().text_color(theme.muted).child(system::clock())))
             .child(div().px_4().pb_2().flex().items_center().gap_1()
                 .children(glyph(Press::Previous))
-                .child(ui.zone("tabs", || div().flex().items_center().children(tabs)))
+                .child(div().flex().items_center().children(tabs))
                 .children(glyph(Press::Next)))
             .into_any_element()
     }

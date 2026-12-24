@@ -325,17 +325,20 @@ impl Root {
         let (ui, model) = (&draw.ui, draw.model);
         let theme = &ui.theme;
         let windowed = !draw.window.is_fullscreen();
-        let tabs = Tab::ALL.map(|(tab, name)| {
+        let tabs = ui.zone("tabs", || Tab::ALL.map(|(tab, name)| {
             let act = draw.act(move |root, window, cx| {
                 root.close_all(window, cx);
                 root.go(tab, cx);
             });
-            ui.tab(Spot::new(name, t(name)).act(act), self.tab == tab, draw.cx).into_any_element()
-        });
-        let update = model.has_update().then(|| {
+            if self.tab == tab {
+                ui.nav.prefer("tabs", format!("tab {name}"));
+            }
+            ui.tab(Spot::new(format!("tab {name}"), t(name)).act(act), self.tab == tab, draw.cx).into_any_element()
+        }));
+        let update = model.has_update().then(|| ui.zone("tabs", || {
             let act = draw.act(|root, window, cx| root.open_setting("General", "CheckNow".into(), window, cx));
             draw.button(Button::new("update", t("UpdateReady"), act).look(Look::Quiet).icon(Icon::UPDATE))
-        });
+        }));
         let battery = cm_core::controller_battery::lowest(&model.batteries).map(|battery| {
             let low = battery.percent <= 15 && !battery.charging;
             let icon = match battery.percent {
@@ -357,11 +360,11 @@ impl Root {
                 div().h(rems(3.75)).flex().items_center()
                     .child(space(div().w(rems(2.)).h_full()))
                     .children(ui.device.is_pad().then(|| ui.glyph(Press::Previous)).flatten())
-                    .child(ui.zone("tabs", || div().px_1().flex().items_center().gap_1().children(tabs)))
+                    .child(div().px_1().flex().items_center().gap_1().children(tabs))
                     .children(ui.device.is_pad().then(|| ui.glyph(Press::Next)).flatten())
                     .child(space(div().flex_1().h_full()))
-                    .child(ui.zone("tabs", || div().flex().items_center().gap_6().children(update).children(battery)
-                        .child(div().body().text_color(theme.text).child(system::clock()))))
+                    .child(div().flex().items_center().gap_6().children(update).children(battery)
+                        .child(div().body().text_color(theme.text).child(system::clock())))
                     .child(if windowed { window_buttons(draw) } else { div().w(rems(3.)).into_any_element() }),
             )
             .into_any_element()

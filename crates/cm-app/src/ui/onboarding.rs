@@ -44,7 +44,7 @@ impl Root {
         };
         // Choosing keeps the step open, so the choice can be seen and changed before going on.
         let list = |choices: Choices| draw.choices(Choices { title: key.into(), ..choices.several() });
-        let content = match step {
+        let content = || match step {
             0 => reading(Read::Displays, "LookingForScreens").unwrap_or_else(|| {
                 let others = model.displays.iter().filter(|display| display.screen.active).count() > 1 && !model.config.focus_monitor.is_empty();
                 let list = list(lists::screens(model));
@@ -58,27 +58,30 @@ impl Root {
         };
         let last = step == STEPS.len() - 1;
         let has_screen = !model.config.focus_monitor.is_empty();
-        let mut buttons = Vec::new();
-        if last && has_screen {
-            let start = draw.act(|root, _, cx| {
-                root.leave_setup(cx);
-                root.model().clone().update(cx, |model, cx| model.enter(None, cx));
-            });
-            buttons.push(draw.button(Button::new("start", t("EnterConsoleMode"), start).look(Look::Primary).large().icon(Icon::SOFA).first()));
-        }
-        if last {
-            let home = Button::new("home", t("SetupFinish"), draw.act(|root, _, cx| root.leave_setup(cx))).large();
-            buttons.push(draw.button(if has_screen { home } else { home.look(Look::Primary).first() }));
-        } else {
-            let next = Button::new("next", t("Next"), draw.act(|root, window, cx| root.setup_step(1, window, cx)));
-            buttons.push(draw.button(next.look(Look::Primary).large()));
-        }
-        if step > 0 {
-            buttons.push(draw.button(Button::new("previous", t("Back"), draw.act(|root, window, cx| root.setup_step(-1, window, cx))).large()));
-        }
-        if !last {
-            buttons.push(draw.button(Button::new("later", t("SetupSkip"), draw.act(|root, _, cx| root.leave_setup(cx))).look(Look::Quiet).large()));
-        }
+        let buttons = ui.zone("buttons", || {
+            let mut buttons = Vec::new();
+            if last && has_screen {
+                let start = draw.act(|root, _, cx| {
+                    root.leave_setup(cx);
+                    root.model().clone().update(cx, |model, cx| model.enter(None, cx));
+                });
+                buttons.push(draw.button(Button::new("start", t("EnterConsoleMode"), start).look(Look::Primary).large().icon(Icon::SOFA).first()));
+            }
+            if last {
+                let home = Button::new("home", t("SetupFinish"), draw.act(|root, _, cx| root.leave_setup(cx))).large();
+                buttons.push(draw.button(if has_screen { home } else { home.look(Look::Primary).first() }));
+            } else {
+                let next = Button::new("next", t("Next"), draw.act(|root, window, cx| root.setup_step(1, window, cx)));
+                buttons.push(draw.button(next.look(Look::Primary).large()));
+            }
+            if step > 0 {
+                buttons.push(draw.button(Button::new("previous", t("Back"), draw.act(|root, window, cx| root.setup_step(-1, window, cx))).large()));
+            }
+            if !last {
+                buttons.push(draw.button(Button::new("later", t("SetupSkip"), draw.act(|root, _, cx| root.leave_setup(cx))).look(Look::Quiet).large()));
+            }
+            buttons
+        });
         let count = tf("SetupStep", &[&(step + 1), &STEPS.len()]);
         let page: Div = div().flex_1().min_h_0().px(rems(margin(draw.window))).pt(rems(1.)).flex().flex_col().items_center()
             .child(
@@ -86,8 +89,8 @@ impl Root {
                     .child(div().px_4().body().text_color(ui.theme.muted).child(count))
                     .child(div().px_4().child(ui.title("setup", 1, t(key))))
                     .child(div().px_4().pt_1().pb_4().child(ui.text("setup about", t(&format!("{key}About")))))
-                    .child(ui.scroll(key, &self.scroll(key), ui.theme.background, || div().px_1().pt_1().pb_4().child(content).into_any_element()))
-                    .child(ui.zone("buttons", || div().flex_none().px_4().py_4().flex().flex_wrap().gap_3().children(buttons))),
+                    .child(ui.scroll(key, &self.scroll(key), ui.theme.background, || div().px_1().pt_1().pb_4().child(content()).into_any_element()))
+                    .child(div().flex_none().px_4().py_4().flex().flex_wrap().gap_3().children(buttons)),
             );
         page.with_animation(("setup", step), motion::enter(motion::PAGE), |page, t| page.opacity(t)).into_any_element()
     }
