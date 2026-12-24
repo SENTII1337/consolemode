@@ -2,7 +2,7 @@
 
 use cm_core::{
     audio::saved_name,
-    display::{Mode, ModeOption, ModeSource},
+    display::{Mode, ModeOption, ModeSource, mode_for_size},
     launcher::LauncherId,
     rtss_overlay,
 };
@@ -60,12 +60,10 @@ pub fn resolutions<V: Host>(
             continue;
         }
         seen.push(size);
-        let same_size = || options.iter().map(|option| option.mode).filter(move |mode| (mode.width, mode.height) == size);
-        let same_rate = now.and_then(|now| same_size().find(|mode| (mode.frequency, mode.exact_rate) == (now.frequency, now.exact_rate)));
-        let Some(mode) = same_rate.or_else(|| same_size().max_by_key(|mode| mode.frequency)) else { continue };
+        let Some(ModeOption { mode, source }) = mode_for_size(options, size, now.as_ref()) else { continue };
         let (apply, chosen) = (apply.clone(), now.is_some_and(|now| (now.width, now.height) == size));
         choices = choices.does(format!("{} × {}", size.0, size.1), chosen, move |model, cx| apply(model, Some(mode), cx));
-        if option.source == ModeSource::Estimated {
+        if source == ModeSource::Estimated {
             choices = choices.with(t("ModeEstimated"));
         }
     }
@@ -85,17 +83,20 @@ pub fn rates<V: Host>(
         let apply = apply.clone();
         choices = choices.does(keep, now.is_none(), move |model, cx| apply(model, None, cx));
     }
-    let mut modes: Vec<Mode> = options.iter().map(|option| option.mode)
-        .filter(|mode| mode.frequency > 0 && size.is_none_or(|size| (mode.width, mode.height) == size))
-        .map(|mode| if size.is_some() { mode } else { Mode { width: 0, height: 0, ..mode } })
+    let mut modes: Vec<(Mode, bool)> = options.iter().map(|option| (option.mode, option.source == ModeSource::Estimated))
+        .filter(|(mode, _)| mode.frequency > 0 && size.is_none_or(|size| (mode.width, mode.height) == size))
+        .map(|(mode, guess)| (if size.is_some() { mode } else { Mode { width: 0, height: 0, ..mode } }, guess))
         .collect();
     let rate = |mode: &Mode| mode.exact_rate.filter(|rate| rate.is_valid()).map_or(mode.frequency as f64, |rate| rate.hertz());
-    modes.sort_by(|a, b| rate(b).total_cmp(&rate(a)));
-    modes.dedup_by_key(|mode| mode.rate_text('.'));
-    for mode in modes {
+    modes.sort_by(|(a, a_guess), (b, b_guess)| rate(b).total_cmp(&rate(a)).then(a_guess.cmp(b_guess)));
+    modes.dedup_by_key(|(mode, _)| mode.rate_text('.'));
+    for (mode, guess) in modes {
         let (apply, text) = (apply.clone(), mode.rate_text(language().decimal));
         let chosen = now.is_some_and(|now| now.rate_text('.') == mode.rate_text('.'));
         choices = choices.does(format!("{text} Hz"), chosen, move |model, cx| apply(model, Some(mode), cx));
+        if guess {
+            choices = choices.with(t("ModeEstimated"));
+        }
     }
     choices
 }

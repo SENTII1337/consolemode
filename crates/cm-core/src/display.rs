@@ -546,6 +546,19 @@ pub fn mode_options(screen: &Screen, live: &[Mode], remembered: &[Mode], saved: 
     out
 }
 
+/// The mode for a size chosen on its own: with the refresh rate there is now, when the screen has it at that
+/// size, or else the highest one it has. For a size that is only a guess it is one nearly every screen has.
+pub fn mode_for_size(options: &[ModeOption], size: (u32, u32), now: Option<&Mode>) -> Option<ModeOption> {
+    let is_known = |o: &ModeOption| matches!(o.source, ModeSource::Offered | ModeSource::Remembered);
+    let same_size: Vec<&ModeOption> = options.iter().filter(|o| (o.mode.width, o.mode.height) == size).collect();
+    let known = same_size.iter().any(|o| is_known(o));
+    let usable = || same_size.iter().filter(|o| !known || is_known(o));
+    usable().find(|o| now.is_some_and(|n| (n.frequency, n.exact_rate) == (o.mode.frequency, o.mode.exact_rate)))
+        .or_else(|| usable().find(|o| !known && o.mode.frequency == 60))
+        .or_else(|| usable().max_by_key(|o| o.mode.frequency))
+        .map(|o| **o)
+}
+
 fn estimated_modes(max: (u32, u32)) -> Vec<Mode> {
     let sizes: Vec<(u32, u32)> = match max {
         (0, _) | (_, 0) => vec![(3840, 2160), (2560, 1440), (1920, 1080)],

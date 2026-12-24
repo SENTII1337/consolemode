@@ -61,6 +61,11 @@ impl<V: Host> Opened<V> {
         self.update(cx, |_, window, cx| window.bounds_changed(cx));
     }
 
+    fn put_back(&self, was: &windows_list::Placement, cx: &mut App) {
+        windows_list::put_back(self.number, was);
+        self.update(cx, |_, window, cx| window.bounds_changed(cx));
+    }
+
     fn press(&self, action: Action, cx: &mut App) {
         self.update(cx, |view, window, cx| press(view, action, window, cx));
     }
@@ -117,12 +122,21 @@ enum Stage {
     Playing,
 }
 
+/// How the main window lies on the desk, for the next one and for this one.
+struct Lying {
+    bounds: WindowBounds,
+    placement: Option<windows_list::Placement>,
+}
+
 /// What a start is for, until the engine has said how it found the PC.
 pub struct Start {
     pub command: control::Command,
     /// Windows started it with the account.
     pub with_windows: bool,
 }
+
+/// How often a window that couldn't be opened is asked for again.
+const TRIES: usize = 10;
 
 pub struct Windows {
     model: Entity<Model>,
@@ -143,7 +157,9 @@ pub struct Windows {
     /// The main window was open on the desk before console mode took over.
     desk_was_open: bool,
     /// How it lay there.
-    desk: Option<WindowBounds>,
+    desk: Option<Lying>,
+    /// Windows that couldn't be opened, since the last one that could.
+    failed: usize,
     start: Option<Start>,
     intro_due: bool,
     quitting: bool,
@@ -167,6 +183,7 @@ impl Windows {
             stage: Stage::Desk,
             desk_was_open: false,
             desk: None,
+            failed: 0,
             start: Some(start),
             intro_due: true,
             quitting: false,
@@ -426,6 +443,9 @@ impl Windows {
                     windows_list::show(opened.number, true);
                     windows_list::activate(opened.number);
                     windows.watch_front(cx);
+                }, |windows, cx| {
+                    windows.asked = None;
+                    windows.arrange(cx);
                 }, cx);
             }
         }
@@ -453,7 +473,10 @@ impl Windows {
     fn stage_changed(&mut self, before: Stage, area: Option<Rect>, cx: &mut Context<Self>) {
         log!("Janelas: {before:?} -> {:?}", self.stage);
         match self.stage {
-            Stage::OnTheWay if before == Stage::Desk => self.desk_was_open = !self.main.is_closed(),
+            Stage::OnTheWay if before == Stage::Desk => {
+                self.desk_was_open = !self.main.is_closed();
+                self.remember_desk(cx);
+            }
             Stage::Menu => {
                 if let Some(area) = area {
                     self.open_main(Place::Screen(area), cx);
@@ -466,6 +489,7 @@ impl Windows {
                 if self.place != Place::Desk {
                     self.close_main(cx);
                 }
+                self.back_on_desk(cx);
                 self.model.update(cx, |model, _| model.panel = false);
                 if again {
                     self.open_main(Place::Desk, cx);
@@ -501,8 +525,14 @@ impl Windows {
         let model = self.model.clone();
         let on_desk = place == Place::Desk;
         let normal = Bounds::centered(None, size(px(1240.), px(780.)), cx);
+        let desk = self.desk.as_ref().filter(|_| on_desk).map(|desk| desk.bounds);
+        // Not told which, GPUI takes the main screen.
+        let display = desk.and_then(|desk| {
+            let middle = desk.get_bounds().center();
+            cx.displays().into_iter().find(|display| display.bounds().contains(&middle))
+        });
         let bounds = if on_desk {
-            self.desk.unwrap_or(WindowBounds::Maximized(normal))
+            desk.unwrap_or(WindowBounds::Maximized(normal))
         } else {
             // The game screen is the primary one during a session. Opening at its size, the window doesn't
             // jump when it goes to full screen.
@@ -512,6 +542,7 @@ impl Windows {
             window_bounds: Some(bounds),
             titlebar: Some(TitlebarOptions { title: Some("Console Mode".into()), appears_transparent: true, traffic_light_position: None }),
             window_min_size: Some(size(px(880.), px(600.))),
+            display_id: display.map(|display| display.id()),
             ..Default::default()
         };
         let intro = std::mem::take(&mut self.intro_due);
@@ -531,7 +562,24 @@ impl Windows {
             cx.observe_window_appearance(window, |root, _, cx| root.model().clone().update(cx, |model, cx| model.windows_look_changed(cx))).detach();
             root
         };
-        self.open(options, |windows| &mut windows.main, build, move |windows, opened, cx| windows.main_opened(opened, cx), cx);
+        self.open(options, |windows| &mut windows.main, build, move |windows, opened, cx| windows.main_opened(opened, cx),
+            |windows, cx| windows.open_main(windows.place, cx), cx);
+    }
+
+    /// Later in the session Windows may push the window to another screen.
+    fn remember_desk(&mut self, cx: &mut Context<Self>) {
+        if self.place == Place::Desk
+            && let Some(main) = self.main.get()
+            && let Some(bounds) = main.update(cx, |_, window, _| window.window_bounds())
+        {
+            self.desk = Some(Lying { bounds, placement: windows_list::placement(main.number) });
+        }
+    }
+
+    fn back_on_desk(&self, cx: &mut App) {
+        if let (Some(main), Some(was)) = (self.main.get(), self.desk.as_ref().and_then(|desk| desk.placement)) {
+            main.put_back(&was, cx);
+        }
     }
 
     fn main_opened(&mut self, opened: &Opened<Root>, cx: &mut Context<Self>) {
@@ -549,6 +597,8 @@ impl Windows {
         if let Place::Screen(area) = self.place {
             opened.put(area, cx);
             opened.update(cx, |_, window, _| window.toggle_fullscreen());
+        } else if let Some(was) = self.desk.as_ref().and_then(|desk| desk.placement) {
+            opened.put_back(&was, cx);
         }
         let minimize = std::mem::take(&mut self.minimize);
         if minimize {
@@ -572,10 +622,10 @@ impl Windows {
         if self.main.is_closed() {
             return;
         }
+        if self.stage == Stage::Desk {
+            self.remember_desk(cx);
+        }
         if let Some(main) = self.main.get() {
-            if self.place == Place::Desk {
-                self.desk = main.update(cx, |_, window, _| window.window_bounds());
-            }
             // A sheet that listens to the controllers goes with the window.
             main.update(cx, |root, window, cx| root.update(cx, |root, cx| root.close_all(window, cx)));
         }
@@ -661,7 +711,7 @@ impl Windows {
             windows_list::show(opened.number, true);
             windows_list::activate(opened.number);
             windows.watch_front(cx);
-        }, cx);
+        }, Self::arrange, cx);
     }
 
     /// Only on its screen is the scale known, which the width of the panel depends on.
@@ -719,7 +769,7 @@ impl Windows {
             opened.put(area, cx);
             opened.put(area, cx);
             windows_list::show_as_notice(opened.number);
-        }, cx);
+        }, Self::arrange, cx);
     }
 
     // ── who has the keyboard ───────────────────────────────────────────────────────────────────
@@ -763,12 +813,14 @@ impl Windows {
     }
 
     /// Opens a window for `slot`. `place` runs once it is there, unless it was closed again before that.
+    /// While Windows switches screens it may have none to open a window on. Then `again` runs a moment later.
     fn open<V: Host>(
         &mut self,
         options: WindowOptions,
         slot: fn(&mut Windows) -> &mut Held<V>,
         build: impl FnOnce(&mut Window, &mut Context<V>) -> V + 'static,
         place: impl FnOnce(&mut Windows, &Opened<V>, &mut Context<Windows>) + 'static,
+        again: fn(&mut Windows, &mut Context<Windows>),
         cx: &mut Context<Self>,
     ) {
         self.count += 1;
@@ -798,13 +850,27 @@ impl Windows {
                     (problem, _) => {
                         log!("Janelas: não aberta ({:?})", problem.err());
                         if wanted {
-                            *slot(windows) = Held::Closed;
-                            // Otherwise the panel would be asked for again and again.
-                            windows.model.update(cx, |model, _| model.panel = false);
+                            windows.failed += 1;
+                            if windows.failed > TRIES {
+                                *slot(windows) = Held::Closed;
+                                // Otherwise the panel would be asked for again and again.
+                                windows.model.update(cx, |model, _| model.panel = false);
+                                return;
+                            }
+                            cx.spawn(async move |this, cx| {
+                                cx.background_executor().timer(Duration::from_millis(300)).await;
+                                let _ = this.update(cx, |windows, cx| {
+                                    if matches!(slot(windows), Held::Opening(waiting) if *waiting == request) {
+                                        *slot(windows) = Held::Closed;
+                                        again(windows, cx);
+                                    }
+                                });
+                            }).detach();
                         }
                         return;
                     }
                 };
+                windows.failed = 0;
                 if !wanted {
                     return opened.close(cx);
                 }

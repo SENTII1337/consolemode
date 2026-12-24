@@ -7,7 +7,7 @@ use cm_core::launcher::{WatchedProcess, file_stem};
 use cm_core::windows_list::{WindowFacts, process_display_name, should_list};
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
-use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
+use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromRect, MonitorFromWindow};
 use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentProcessId, GetCurrentThreadId};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::BOOL;
@@ -255,6 +255,39 @@ pub fn remove_frame(handle: isize) {
 pub fn set_bounds(handle: isize, area: Rect) {
     // SAFETY: as above.
     unsafe { let _ = SetWindowPos(raw(handle), None, area.x, area.y, area.width as i32, area.height as i32, SWP_NOZORDER | SWP_NOACTIVATE); }
+}
+
+/// Where one of our windows lies when it isn't minimized.
+#[derive(Clone, Copy, Debug)]
+pub struct Placement { how: WINDOWPLACEMENT, rect: Option<Rect> }
+
+pub fn placement(handle: isize) -> Option<Placement> {
+    let mut how = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+    // SAFETY: the struct announces its size.
+    unsafe { GetWindowPlacement(raw(handle), &mut how) }.ok()?;
+    if how.showCmd != SW_SHOWMINIMIZED.0 as u32 { return Some(Placement { how, rect: rect_of(handle) }); }
+    let to = if how.flags.contains(WPF_RESTORETOMAXIMIZED) { SW_SHOWMAXIMIZED } else { SW_SHOWNORMAL };
+    how.showCmd = to.0 as u32;
+    Some(Placement { how, rect: None })
+}
+
+/// Puts one of our windows back where it was. Windows moves windows when their screen goes away, and not
+/// always back when it returns.
+pub fn put_back(handle: isize, was: &Placement) {
+    let maximized = was.how.showCmd == SW_SHOWMAXIMIZED.0 as u32;
+    // SAFETY: one of this process's windows, and structs that announce their size.
+    unsafe {
+        let same_screen = || was.rect.is_some_and(|r| {
+            let r = RECT { left: r.x, top: r.y, right: r.x + r.width as i32, bottom: r.y + r.height as i32 };
+            MonitorFromRect(&r, MONITOR_DEFAULTTONEAREST) == MonitorFromWindow(raw(handle), MONITOR_DEFAULTTONEAREST)
+        });
+        if if maximized { IsZoomed(raw(handle)).as_bool() && same_screen() } else { was.rect.is_some() && was.rect == rect_of(handle) } { return; }
+        let mut how = was.how;
+        // Maximized right away, it would stay on the screen it is on now.
+        if maximized { how.showCmd = SW_SHOWNOACTIVATE.0 as u32; }
+        let _ = SetWindowPlacement(raw(handle), &how);
+        if maximized { let _ = ShowWindow(raw(handle), SW_SHOWMAXIMIZED); }
+    }
 }
 
 pub fn show(handle: isize, visible: bool) {
