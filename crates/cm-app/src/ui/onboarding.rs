@@ -96,11 +96,20 @@ impl Root {
     }
 
     fn setup_step(&mut self, by: i32, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(setup) = &mut self.setup {
-            setup.step = (setup.step as i32 + by).clamp(0, STEPS.len() as i32 - 1) as usize;
-            self.nav().release(window, cx);
-            cx.notify();
+        let Some(setup) = &mut self.setup else { return };
+        let before = setup.step;
+        setup.step = (before as i32 + by).clamp(0, STEPS.len() as i32 - 1) as usize;
+        if before == 0 && by > 0 {
+            // Going on without a choice of one's own takes the screen that is suggested there.
+            self.model().clone().update(cx, |model, cx| {
+                let undecided = model.config.focus_monitor.is_empty() && !model.config.focus_monitor_cleared;
+                if let Some((display, _)) = model.suggestion().filter(|_| undecided) {
+                    model.choose_screen(&display.screen.stable_id(), cx);
+                }
+            });
         }
+        self.nav().release(window, cx);
+        cx.notify();
     }
 }
 
