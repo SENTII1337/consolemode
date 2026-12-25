@@ -6,7 +6,7 @@ Detalhes que não cabem no [README](../README.pt-BR.md).
 
 ## Início e atalhos do controle
 
-No **Início**, use **Jogar agora** para iniciar com as verificações de tela. **…** abre os ajustes da sessão. O teste de conexão da TV fica em **Sistema → TV** e só roda quando você o solicita. Selecione um cartão de atalho para editar a combinação exibida.
+No **Início**, aperte **A / ✕** num iniciador (ou clique nele) para começar com as verificações de tela. As telas e os ajustes da sessão ficam na aba **Sessão**. O teste de conexão da TV fica em **Sistema → TV** e só roda quando você o solicita. Os atalhos do controle ficam em **Sistema → Controle**.
 
 Em perfis novos, o atalho do painel só funciona na sessão. Após uma atualização, se o menu estiver sem atalho, o aplicativo oferece a combinação uma vez. Suas escolhas são mantidas. Defina ou remova atalhos em **Sistema → Controle**. O aplicativo avisa sobre conflitos. **Select + X / Create + □** abre a Visão de Tarefas por padrão.
 
@@ -29,7 +29,7 @@ Se o Windows não detectou telas enquanto o PC estava bloqueado, traga o Console
 
 O Console Mode abre em **Início**. O iniciador padrão e os atalhos mantêm suas funções. Em **Buscar nos ajustes**, escolher um resultado leva o foco ao ajuste sem alterar o valor.
 
-Para abrir a janela principal pela bandeja, defina **Ação do botão Home** como **Abrir menu do Console Mode** e use o atalho Home. O atalho **Menu da sessão** abre a sobreposição. Nela, os botões de ombro alternam entre os ajustes rápidos e o menu completo.
+Para abrir a janela principal pela bandeja, defina **Ação do botão Home** como **Abrir menu do Console Mode** e use o atalho Home. O atalho **Menu da sessão** abre a sobreposição. Nela, os botões de ombro alternam entre as abas **Rápido**, **Janelas** e **Ferramentas**.
 
 Use **LB / RB** ou **L1 / R1** para alternar entre **Início**, **Sessão** e **Sistema**. Abra o jogo pelo iniciador escolhido. Em **Sistema**, pressione **X / □** ou **Ctrl+F** para buscar ajustes.
 
@@ -43,7 +43,7 @@ Em **Sistema → Ao entrar no modo console → Histórico de partidas**, ative a
 
 ### Ajustes rápidos e recuperação
 
-- **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para alternar entre janelas.
+- **LB / RB**, **L1 / R1** ou **F2** passam pelas três abas do menu da sessão: **Rápido** (volume, tela, som, FPS, perfil do jogo), **Janelas** e **Ferramentas**. No volume, **◀ ▶** ajustam e **A / ✕** deixa no mudo. **Voltar ao PC** fica embaixo em todas as abas.
 - No teste do controle, aperte um botão para identificar o controle ativo e confira conflitos de atalhos. Nem todo controle informa a bateria ou o tipo de conexão. Depois de reconectar, solte os botões antes de usar um atalho.
 - Em **Sistema → Extras opcionais**, **Plano de energia da sessão** seleciona temporariamente um plano existente do Windows. É experimental e vem desligado. A restauração respeita ajustes manuais posteriores do plano e do limite do RTSS.
 - Cancele a preparação com **B / ○** ou **Esc**. Para voltar em uma emergência, use **Ctrl+Alt+Shift+R**. Se o atalho estiver ocupado, escolha **Restaurar setup** na bandeja. Reconecte telas ausentes e tente de novo. Em **Sistema → Atalho, ajuda e dados**, escolha **Salvar diagnóstico em arquivo de texto**. O relatório local inclui até 50 linhas do registro e oculta credenciais conhecidas e nomes de perfis do Windows nos caminhos. Revise antes de compartilhar.
@@ -52,10 +52,10 @@ Em **Sistema → Ao entrar no modo console → Histórico de partidas**, ative a
 
 1. Se quiser abrir o Início em tela cheia, defina um atalho separado em **Sistema → Controle** e escolha **Abrir menu do Console Mode** como ação do botão Home.
 2. Por padrão, PS / Xbox Guide fica livre para o Steam durante a partida. Se você atribuir esse botão, **Guide button focuses Steam** também pode abrir o Steam. Troque a combinação se os dois responderem.
-3. Na Home, escolha **Menu do Console Mode** como iniciador e use **Jogar agora**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
+3. Na Home, selecione **Menu do Console Mode**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
 4. Escolha Steam Big Picture, Playnite, Xbox ou um app personalizado e use **Abrir iniciador selecionado**. Fechar Big Picture, Playnite ou o app acompanhado volta ao menu do Console Mode na TV, mantendo a sessão ativa.
 
-**Voltar ao PC** restaura a mesa e devolve a janela do Console Mode ao estado anterior no desktop. Escolher Steam, Playnite ou outro iniciador diretamente antes de **Jogar agora** mantém o início direto original; abrir primeiro o menu é opcional.
+**Voltar ao PC** restaura a mesa e devolve a janela do Console Mode ao estado anterior no desktop. Escolher Steam, Playnite ou outro iniciador diretamente mantém o início direto original; abrir primeiro o menu é opcional.
 
 Com a ação Home configurada para mostrar o menu e o atalho definido, fechar a janela principal pelo **X** mantém o Console Mode na bandeja; PS / Xbox pode abri-la novamente. **Sair** no menu da bandeja fecha o app por completo.
 
@@ -92,17 +92,17 @@ Após uma interrupção, o Console Mode tenta restaurar as telas, o áudio, os a
 
 Se a mudança de equipamento for definitiva, inicie uma sessão pela janela principal e escolha **Usar a mesa atual**. O app arquiva os arquivos anteriores numa subpasta `recovery-…` da pasta de dados e pede a confirmação da nova tela de jogo. O início automático não faz essa escolha.
 
-**Aplicativo personalizado** abre qualquer `.exe` que você escolher (RetroArch, outro launcher…) a partir da própria pasta, com argumentos opcionais, e move a janela dele para a tela de jogo. A sessão termina alguns segundos depois que esse processo fecha. Dá para adicionar quantos quiser: cada um vira um bloco no Início com o ícone do programa (**+ Adicionar app** no fim da fileira), e em Sistema dá para trocar ou remover o selecionado. Se o exe só abre outro programa e fecha (um launcher intermediário), o Console Mode passa a acompanhar esse programa sozinho; **Processo a acompanhar** só é preciso quando ele errar (digite ali o nome do processo do programa de verdade). Se o processo acompanhado nunca aparecer, a sessão continua até você encerrá-la (segurar Start + Select, o menu da sessão ou a bandeja).
+**Aplicativo personalizado** abre qualquer `.exe` que você escolher (RetroArch, outro launcher…) a partir da própria pasta, com argumentos opcionais, e move a janela dele para a tela de jogo. A sessão termina alguns segundos depois que esse processo fecha. Dá para adicionar quantos quiser: cada um aparece no Início com o ícone do programa (**Adicionar app** no fim da lista), e em Sistema dá para trocar ou remover o selecionado. Se o exe só abre outro programa e fecha (um launcher intermediário), o Console Mode passa a acompanhar esse programa sozinho; **Processo a acompanhar** só é preciso quando ele errar (digite ali o nome do processo do programa de verdade). Se o processo acompanhado nunca aparecer, a sessão continua até você encerrá-la (segurar Start + Select, o menu da sessão ou a bandeja).
 
 Se houver vários processos possíveis, digite o nome do executável do jogo em **Processo a acompanhar**. O Console Mode só move uma janela identificada e limita as buscas automáticas pelo programa aberto pelo launcher. É sempre possível voltar pelo menu da sessão ou pela bandeja.
 
-**Navegador (JoyChromium)** fica fixo no menu da sessão, logo abaixo do explorador de arquivos ControlFS: o [JoyChromium](https://github.com/lippdev/joychromium), o navegador para a TV que se usa com o controle, abre em tela cheia por cima do jogo, na tela da sessão. Se ele não estiver instalado, o primeiro clique baixa a versão mais recente (conferida pelo SHA-256 do GitHub) e instala, e o próximo abre. Voltar ao PC com ele ainda aberto o tira da tela cheia e o deixa como janela, com as abas.
+**Navegador (JoyChromium)** fica na aba **Ferramentas** do menu da sessão, logo abaixo do explorador de arquivos ControlFS: o [JoyChromium](https://github.com/lippdev/joychromium), o navegador para a TV que se usa com o controle, abre em tela cheia por cima do jogo, na tela da sessão. Se ele não estiver instalado, o primeiro clique baixa a versão mais recente (conferida pelo SHA-256 do GitHub) e instala, e o próximo abre. Voltar ao PC com ele ainda aberto o tira da tela cheia e o deixa como janela, com as abas.
 
 Também dá para restaurar a qualquer momento pela bandeja (*Restaurar setup* / *Mostrar janela*). Com cortinas pretas, **ESC** remove o overlay.
 
 Ao usar as cortinas pretas, o aplicativo confere a posição das telas depois de ajustar a resolução e o HDR. Se uma janela preta puder cobrir a tela de jogo ou o Windows não conseguir criá-la, o Console Mode cancela o início e tenta restaurar a área de trabalho.
 
-No menu completo, **Voltar ao PC** restaura a área de trabalho. **Sair do Console Mode** também fecha o aplicativo. **Y / △** ou **F1** abre o guia.
+No menu da sessão, **Voltar ao PC** restaura a área de trabalho. **Sair do Console Mode**, na aba **Ferramentas**, também fecha o aplicativo. **Y / △** ou **F1** abre o guia.
 
 Se a TV for desconectada **durante a sessão**, abra o menu na tela disponível e escolha **Voltar ao PC**. Para alterar a resolução ou o HDR, reconecte a tela de jogo e reabra o menu.
 
@@ -114,9 +114,9 @@ O **atalho da visão de tarefas** faz pelo controle o que o Win + Tab faz: abre 
 
 ## A interface
 
-O Console Mode tem uma interface só, feita como a de um console: ocupa a tela toda e funciona com controle Xbox ou PlayStation, mouse ou teclado (clique numa aba ou use Page Up / Page Down; Enter e Esc fazem o papel de A e B). Na primeira vez que você abre, um tour guiado passa pelas abas, pelos iniciadores, pelo botão de jogar, pelas telas, pelos ajustes rápidos e pelos atalhos do controle; cada parada avança sozinha depois do tempo de ler (a barra embaixo do cartão mostra quanto falta), **A** avança na hora e **B** pula. Para ver de novo: **Sistema → App → Tutorial**. Enquanto carrega, o app mostra uma abertura com o logo e um som de entrada; qualquer botão pula, de vez em quando, de surpresa, vem uma inspirada no Xbox 360 ou no PS4, com o som do console; **Sistema → App** escolhe um estilo (o que acaba com as surpresas), mostra a abertura na hora e desliga a abertura ou só o som.
+O Console Mode tem uma interface só, feita como a de um console: ocupa a tela toda e funciona com controle Xbox ou PlayStation, mouse ou teclado (clique numa aba ou use Page Up / Page Down; Enter e Esc fazem o papel de A e B). Na primeira vez que você abre, um tour guiado passa pelas abas, pelos iniciadores, pelas telas, pelos ajustes rápidos e pelos atalhos do controle; cada parada avança sozinha depois do tempo de ler (a barra embaixo do cartão mostra quanto falta), **A** avança na hora e **B** pula. Para ver de novo: **Sistema → App → Tutorial**. Enquanto carrega, o app mostra uma abertura com o logo e um som de entrada; qualquer botão pula, de vez em quando, de surpresa, vem uma inspirada no Xbox 360 ou no PS4, com o som do console; **Sistema → App** escolhe um estilo (o que acaba com as surpresas), mostra a abertura na hora e desliga a abertura ou só o som.
 
-O **Início** mostra os seus iniciadores numa fileira no topo (Steam Big Picture, Playnite, modo Xbox): **A** num deles escolhe o que abre, e **Jogar agora** logo abaixo começa. O bloco **+** no fim adiciona um aplicativo seu; num deles, **☰** (OPTIONS no PlayStation) ou o botão direito do mouse abre o menu dele, com **Remover da Início**. A linha embaixo do nome diz onde você vai jogar e o que muda (áudio, resolução, FPS, HDR, VRR); o botão redondo ao lado de Jogar agora abre a **Sessão**, com as telas e os ajustes rápidos.
+O **Início** lista os seus iniciadores (Steam Big Picture, Playnite, modo Xbox), já com o último usado selecionado: **A** começa por ele. A tela ao lado da lista mostra o iniciador em foco, onde você vai jogar e o que muda (áudio, resolução, FPS, HDR, VRR). **Adicionar app**, no fim, inclui um aplicativo seu; num deles, **☰** (OPTIONS no PlayStation) ou o botão direito do mouse abre o menu dele, com **Remover da Início**. A **Sessão** tem as telas e os ajustes para jogar.
 
 A aba **Sistema** lista as categorias à esquerda (Tela de jogo, Ao entrar no modo console, Controle, TV, Extras opcionais, App, Atalho, ajuda e dados, Outros apps do desenvolvedor). Passar por uma categoria mostra as opções dela à direita; **A** ou a direita entra nelas, e **B** ou a esquerda volta para as categorias.
 
@@ -136,7 +136,7 @@ Trocar a tela principal pode fazer o Windows embaralhar os ícones da área de t
 
 **Perfis por jogo** dão a cada jogo da Steam sua própria resolução, HDR, limite de FPS e saída de áudio. Com o jogo rodando, abra o menu da sessão e escolha **Perfil do jogo → Salvar os ajustes atuais para…**: o que a tela de jogo usa naquele momento fica salvo. Da próxima vez que esse jogo abrir durante uma sessão, o Console Mode aplica o perfil e, quando o jogo fecha, a tela volta a ser como era. O jogo é detectado pela Steam, seja ele aberto pelo Big Picture, pelo Playnite ou pelo app Xbox. Os perfis salvos ficam em Sistema → Ao entrar no modo console → **Perfis por jogo**, onde é possível editá-los ou confirmar a exclusão.
 
-Para um jogo fora da Steam, adicione o `.exe` ou launcher como **Aplicativo personalizado**. Por exemplo, adicione o Epic Games Launcher e informe em **Processo a acompanhar** o nome do executável do jogo, como `Jogo.exe`. Abra esse bloco, inicie o jogo e salve o perfil pelo menu da sessão. O processo precisa ser identificado sem ambiguidade e estar acessível no Windows. O perfil acompanha o caminho completo do executável. Jogos que usam o mesmo executável compartilham um perfil. Se mudar o jogo de pasta, salve o perfil de novo. Um jogo detectado pela Steam tem prioridade. Fechar o jogo acompanhado volta ao menu nativo ou ao PC mesmo com o launcher aberto.
+Para um jogo fora da Steam, adicione o `.exe` ou launcher como **Aplicativo personalizado**. Por exemplo, adicione o Epic Games Launcher e informe em **Processo a acompanhar** o nome do executável do jogo, como `Jogo.exe`. Abra o aplicativo, inicie o jogo e salve o perfil pelo menu da sessão. O processo precisa ser identificado sem ambiguidade e estar acessível no Windows. O perfil acompanha o caminho completo do executável. Jogos que usam o mesmo executável compartilham um perfil. Se mudar o jogo de pasta, salve o perfil de novo. Um jogo detectado pela Steam tem prioridade. Fechar o jogo acompanhado volta ao menu nativo ou ao PC mesmo com o launcher aberto.
 
 O perfil só restaura as opções que cobre e cujo valor original estava disponível. Por exemplo, um perfil apenas de FPS preserva a troca manual da saída de áudio ao fechar o jogo. Se o jogo foi o primeiro a definir um limite no RTSS na sessão, ao sair voltam os ajustes globais anteriores do limitador.
 
@@ -207,7 +207,7 @@ A "Depuração sem fio" com código de pareamento (Android 11+ em celulares) é 
 
 ## Extras opcionais
 
-Ative **Sistema → Extras opcionais → Modo de baixo consumo de recursos** para liberar as capas do Início, o fundo personalizado e os ícones dos blocos quando a janela principal perder o foco durante a sessão. As imagens voltam ao retornar. Depois do primeiro segundo, os dados de hardware do contador são atualizados a cada 3 s. A bateria dos controles é lida a cada minuto durante o jogo e a cada 30 s com um menu em primeiro plano. FPS, tempo de quadro e atalhos mantêm o ritmo normal. A opção vem desativada.
+Ative **Sistema → Extras opcionais → Modo de baixo consumo de recursos** para liberar as capas do Início, o fundo personalizado e os ícones dos iniciadores quando a janela principal perder o foco durante a sessão. As imagens voltam ao retornar. Depois do primeiro segundo, os dados de hardware do contador são atualizados a cada 3 s. A bateria dos controles é lida a cada minuto durante o jogo e a cada 30 s com um menu em primeiro plano. FPS, tempo de quadro e atalhos mantêm o ritmo normal. A opção vem desativada.
 
 ### HDR
 

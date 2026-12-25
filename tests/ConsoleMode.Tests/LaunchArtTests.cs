@@ -26,6 +26,15 @@ public sealed class LaunchArtTests
     }
 
     [Theory]
+    [InlineData("bigPicture")]
+    [InlineData("playnite")]
+    [InlineData("xboxMode")]
+    [InlineData("customApp:1")]
+    [InlineData(null)]
+    public void Every_landscape_is_a_file_of_the_app(string? mode) =>
+        Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "Home", LaunchArt.For(mode).Scene + ".jpg")));
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("somethingNew")]

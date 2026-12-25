@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Accueil et raccourcis de la manette
 
-Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituelles de l’écran. **…** ouvre les réglages de session. Le test de connexion du téléviseur dans **Système → TV** ne s’exécute qu’à votre demande. Sélectionnez une carte pour modifier le raccourci affiché.
+Sur l’**Accueil**, appuyez sur **A / ✕** sur un lanceur (ou cliquez dessus) pour lancer la session avec les vérifications habituelles de l’écran. Les écrans et les réglages de la session se trouvent dans l’onglet **Session**. Le test de connexion du téléviseur dans **Système → TV** ne s’exécute qu’à votre demande. Les raccourcis de la manette sont dans **Système → Manette**.
 
 ## Téléchargement
 
@@ -45,7 +45,7 @@ L’application et l’installateur proposent **Polski**. Un Windows polonais ou
 
 - Passez de **Accueil** à **Session** puis à **Système** avec **LB / RB** ou **L1 / R1**. Démarrez votre jeu dans le lanceur choisi. Dans **Système**, appuyez sur **X / □** ou **Ctrl+F** pour rechercher un réglage.
 - Modifiez ou supprimez les profils enregistrés dans **Système → À l'entrée en mode console → Profils par jeu**. Pour activer ou consulter l’historique local, ouvrez **Système → À l'entrée en mode console → Historique de jeu**.
-- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Le menu complet permet de changer de fenêtre.
+- **LB / RB**, **L1 / R1** ou **F2** parcourent les trois onglets du menu de session : **Rapide** (volume, écran, son, FPS, profil du jeu), **Fenêtres** et **Outils**. Sur le volume, **◀ ▶** le modifient et **A / ✕** le coupe. **Retour au PC** reste en bas de chaque onglet.
 - Les réglages rapides vérifient la disponibilité des modes d’affichage et des sorties audio. Ouvrez chaque option pour afficher la liste à jour. Si vous débranchez le téléviseur ou le casque, vérifiez le périphérique choisi avant de confirmer.
 - Les indications des touches s’adaptent au passage d’une manette Xbox à une manette PlayStation et inversement. La description de la batterie suit la langue choisie.
 - Confirmez votre limite de FPS avec **Enregistrer**. Dans le profil du jeu, **Aucune limite** suspend la limite de RTSS jusqu’à la fermeture du jeu.
@@ -69,7 +69,7 @@ La compatibilité dépend des fonctions locales proposées par le modèle et son
 ## Comment ça marche
 
 1. Choisissez l’écran de jeu et le comportement des autres écrans. Windows applique ces réglages au démarrage de la session.
-2. Appuyez sur **Jouer**, ou utilisez le raccourci en un clic sur le Bureau. La première fois sur un nouvel écran, la TV demande « Voyez-vous cet écran ? » et revient en arrière toute seule si personne ne répond.
+2. Sélectionnez un lanceur sur l’**Accueil**, ou utilisez le raccourci en un clic sur le Bureau. La première fois sur un nouvel écran, la TV demande « Voyez-vous cet écran ? » et revient en arrière toute seule si personne ne répond.
 3. **Retour au PC** restaure écrans, son et résolution. Fermer Big Picture ou Playnite lancé directement les restaure aussi ; une session Menu Console Mode revient plutôt au menu sur la TV.
 
 Plutôt canapé ? Avec l'application dans la zone de notification, maintenez votre raccourci manette et elle démarre depuis là.
@@ -92,10 +92,10 @@ Si DHCP change l’adresse de la TV, l’application peut rechercher et retrouve
 
 1. Pour ouvrir l’accueil en plein écran, vous pouvez définir un raccourci distinct dans **Système → Manette** et choisir **Ouvrir le menu Console Mode** comme action du bouton Home.
 2. Par défaut, PS / Xbox Guide reste disponible pour Steam pendant la partie. Si vous lui attribuez une action, **Guide button focuses Steam** peut aussi ouvrir Steam. Changez de combinaison si les deux réagissent.
-3. Sur Accueil, choisissez **Menu Console Mode** comme lanceur, puis **Jouer**. L’application prépare la TV et y déplace son propre menu en plein écran, sans encore ouvrir de lanceur externe.
+3. Sur Accueil, sélectionnez **Menu Console Mode**. L’application prépare la TV et y déplace son propre menu en plein écran, sans encore ouvrir de lanceur externe.
 4. Choisissez Steam Big Picture, Playnite, Xbox ou une application et appuyez sur **Ouvrir le lanceur sélectionné**. Fermer Big Picture, Playnite ou l’application surveillée ramène au menu Console Mode sur la TV, en gardant la session active.
 
-**Retour au PC** restaure le bureau et la fenêtre Console Mode dans son état précédent. Choisir directement Steam, Playnite ou un autre lanceur avant **Jouer** conserve le démarrage direct d’origine ; le passage par le menu est facultatif.
+**Retour au PC** restaure le bureau et la fenêtre Console Mode dans son état précédent. Choisir directement Steam, Playnite ou un autre lanceur conserve le démarrage direct d’origine ; le passage par le menu est facultatif.
 
 Si l’action Home affiche le menu et que son raccourci est configuré, fermer la fenêtre principale avec **X** conserve Console Mode dans la zone de notification ; PS / Xbox peut alors la rouvrir. **Quitter** dans le menu de cette icône ferme complètement l’application.
 

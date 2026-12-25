@@ -4,6 +4,21 @@ English (US) release notes, mirroring CHANGELOG.md (Brazilian Portuguese). Befor
 
 ## [Unreleased]
 
+- The interface has a new design, from Home to the dialogs, with a white outline on the focused item that reads from the couch.
+- On Home, the launcher in focus fills the screen: its own landscape, its name in large type and the row of launchers below. The Aurora background is now Landscape. Steam covers and your own picture are still available.
+- On Home, A / ✕ on a launcher starts the session right away, with the one used last already selected. The Play now button and the shortcut cards are gone. ☰ still works, and the shortcuts are under System → Controller.
+- The session menu is always a panel beside the game, with three tabs on LB / RB: Quick, Windows and Tools. Back to the PC stays at the bottom of each one.
+- On the volume, ◀ ▶ change it on the spot and A / ✕ mutes, with no adjust mode to enter.
+- When you close a window from the session menu, the white outline shows the option in focus in the question and the window in focus on the way back.
+- The descriptions of the file explorer and the browser in the session menu show in full and follow a change of language.
+- Long texts are no longer cut on the buttons of the session menu tour or in the values of the Session tab.
+- Screen readers announce the names of the categories and settings under System and of the rows in the session menu.
+- The last step of the session menu tour shows its button text instead of `[GotIt]`.
+- If Windows is locked or shows a UAC prompt while a session is starting, Console Mode returns to the desktop once unlocked instead of leaving the screens switched with no way back.
+- A restore that Windows refuses while locked is tried again, and the session keeps being watched. Controller shortcuts come back on their own after a UAC prompt.
+- The installer and ZIP versions open faster because their code is compiled ahead of time. On one test PC, hidden startup fell from 587 to 464 ms and the first opening of Home from 224 to 142 ms. These downloads are about 20% larger. The single portable EXE is unchanged.
+- PS / Guide gestures and the controller mouse use less CPU while controller slots are empty. They can take up to a second longer to notice a newly connected Xbox controller.
+
 ## [1.7.5]
 
 - Find game profiles and play history under System → When entering console mode. The Library tab has been removed. (#4)

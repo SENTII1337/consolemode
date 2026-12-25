@@ -1,0 +1,19 @@
+[package]
+name = "cm-core"
+description = "Console Mode rules with no UI or Windows calls: settings, session state, recovery, launchers, controllers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+regex.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

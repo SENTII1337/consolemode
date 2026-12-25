@@ -6,7 +6,7 @@ Les détails qui ne tiennent pas dans le [README](../README.fr-FR.md).
 
 ## Accueil et raccourcis de la manette
 
-Sur l’**Accueil**, **Jouer** lance la session avec les vérifications habituelles de l’écran. **…** ouvre les réglages de session. Le test de connexion du téléviseur dans **Système → TV** ne s’exécute qu’à votre demande. Sélectionnez une carte pour modifier le raccourci affiché.
+Sur l’**Accueil**, appuyez sur **A / ✕** sur un lanceur (ou cliquez dessus) pour lancer la session avec les vérifications habituelles de l’écran. Les écrans et les réglages de la session se trouvent dans l’onglet **Session**. Le test de connexion du téléviseur dans **Système → TV** ne s’exécute qu’à votre demande. Les raccourcis de la manette sont dans **Système → Manette**.
 
 Pour les nouveaux profils, le raccourci du panneau fonctionne uniquement en session. Après une mise à jour, la combinaison est proposée une fois si le menu n’a pas de raccourci. Vos affectations sont conservées. Modifiez ou supprimez les raccourcis dans **Système → Manette**. Les conflits sont signalés. **Select + X / Create + □** ouvre par défaut la vue des tâches.
 
@@ -29,7 +29,7 @@ Si Windows n’a détecté aucun écran pendant le verrouillage du PC, ramenez C
 
 Console Mode s’ouvre sur **Accueil**. Le lanceur par défaut et les raccourcis conservent leurs fonctions. Dans **Rechercher un réglage**, la sélection d’un résultat place le focus sur le réglage sans modifier sa valeur.
 
-Pour ouvrir la fenêtre principale depuis la zone de notification, choisissez **Ouvrir le menu Console Mode** dans **Action du bouton Home**, puis utilisez le raccourci Home. Le raccourci **Menu de session** ouvre la superposition. Les boutons d’épaule y permettent de passer des réglages rapides au menu complet.
+Pour ouvrir la fenêtre principale depuis la zone de notification, choisissez **Ouvrir le menu Console Mode** dans **Action du bouton Home**, puis utilisez le raccourci Home. Le raccourci **Menu de session** ouvre la superposition. Les boutons d’épaule y permettent de passer d’un onglet à l’autre : **Rapide**, **Fenêtres** et **Outils**.
 
 Passez de **Accueil** à **Session** puis à **Système** avec **LB / RB** ou **L1 / R1**. Démarrez votre jeu dans le lanceur choisi. Dans **Système**, appuyez sur **X / □** ou **Ctrl+F** pour rechercher un réglage.
 
@@ -43,7 +43,7 @@ L’enregistrement est désactivé par défaut. Activez-le dans **Système → �
 
 ### Réglages rapides et récupération
 
-- **LB / RB**, **L1 / R1** ou **F2** permettent de passer des réglages rapides au menu complet de session et inversement. Le menu complet permet de changer de fenêtre.
+- **LB / RB**, **L1 / R1** ou **F2** parcourent les trois onglets du menu de session : **Rapide** (volume, écran, son, FPS, profil du jeu), **Fenêtres** et **Outils**. Sur le volume, **◀ ▶** le modifient et **A / ✕** le coupe. **Retour au PC** reste en bas de chaque onglet.
 - Dans le test de la manette, appuyez sur un bouton pour identifier la manette active. Vérifiez les conflits de raccourcis. Le niveau de la batterie et le type de connexion peuvent être inconnus. Après une reconnexion, relâchez les boutons avant d’utiliser un raccourci.
 - Dans **Système → Options supplémentaires**, **Mode d’alimentation de la session** sélectionne temporairement un mode Windows existant. Cette option expérimentale est désactivée par défaut. Les changements manuels ultérieurs du mode ou de la limite RTSS sont conservés.
 - Annulez la préparation avec **B / ○** ou **Échap**. En cas d’urgence, utilisez **Ctrl+Alt+Maj+R**. Si le raccourci est pris, choisissez **Restaurer la configuration** dans la zone de notification. Rebranchez les écrans absents et réessayez. Dans **Système → Raccourci, aide et données**, choisissez **Enregistrer le diagnostic au format texte**. Le rapport local contient jusqu’à 50 lignes du journal et masque les identifiants reconnus et les noms de profils Windows dans les chemins. Relisez-le avant de le partager.
@@ -52,10 +52,10 @@ L’enregistrement est désactivé par défaut. Activez-le dans **Système → �
 
 1. Pour ouvrir l’accueil en plein écran, vous pouvez définir un raccourci distinct dans **Système → Manette** et choisir **Ouvrir le menu Console Mode** comme action du bouton Home.
 2. Par défaut, PS / Xbox Guide reste disponible pour Steam pendant la partie. Si vous lui attribuez une action, **Guide button focuses Steam** peut aussi ouvrir Steam. Changez de combinaison si les deux réagissent.
-3. Sur Accueil, choisissez **Menu Console Mode** comme lanceur, puis **Jouer**. L’application prépare la TV et y déplace son propre menu en plein écran, sans encore ouvrir de lanceur externe.
+3. Sur Accueil, sélectionnez **Menu Console Mode**. L’application prépare la TV et y déplace son propre menu en plein écran, sans encore ouvrir de lanceur externe.
 4. Choisissez Steam Big Picture, Playnite, Xbox ou une application et appuyez sur **Ouvrir le lanceur sélectionné**. Fermer Big Picture, Playnite ou l’application surveillée ramène au menu Console Mode sur la TV, en gardant la session active.
 
-**Retour au PC** restaure le bureau et la fenêtre Console Mode dans son état précédent. Choisir directement Steam, Playnite ou un autre lanceur avant **Jouer** conserve le démarrage direct d’origine ; le passage par le menu est facultatif.
+**Retour au PC** restaure le bureau et la fenêtre Console Mode dans son état précédent. Choisir directement Steam, Playnite ou un autre lanceur conserve le démarrage direct d’origine ; le passage par le menu est facultatif.
 
 Si l’action Home affiche le menu et que son raccourci est configuré, fermer la fenêtre principale avec **X** conserve Console Mode dans la zone de notification ; PS / Xbox peut alors la rouvrir. **Quitter** dans le menu de cette icône ferme complètement l’application.
 
@@ -98,7 +98,7 @@ Vous pouvez aussi restaurer à tout moment depuis la zone de notification (*Rest
 
 Avec les écrans noirs, l’application vérifie la disposition des écrans après le réglage de la résolution et du HDR. Si une fenêtre noire risque de couvrir l’écran de jeu ou si Windows ne peut pas la créer, Console Mode annule le démarrage et tente de restaurer le bureau.
 
-Dans le menu complet, **Retour au PC** restaure le bureau. **Quitter Console Mode** ferme aussi l’application. **Y / △** ou **F1** lance la visite.
+Dans le menu de session, **Retour au PC** restaure le bureau. **Quitter Console Mode**, dans l’onglet **Outils**, ferme aussi l’application. **Y / △** ou **F1** lance la visite.
 
 Si le téléviseur se déconnecte **pendant la session**, ouvrez le menu sur l’écran disponible pour revenir au PC. Pour modifier la résolution ou le HDR, rebranchez l’écran de jeu et rouvrez le menu.
 
@@ -110,7 +110,7 @@ Le **raccourci de l'affichage des tâches** fait à la manette ce que fait Win +
 
 ## L'interface
 
-Console Mode a une seule interface, conçue comme celle d'une console : elle occupe tout l'écran et marche avec une manette Xbox ou PlayStation, la souris ou le clavier (cliquez sur un onglet ou utilisez Page précédente / Page suivante ; Entrée et Échap font office de A et B). À la première ouverture, une visite guidée passe par les onglets, les lanceurs, le bouton Jouer, les écrans, les réglages rapides et les raccourcis manette ; chaque étape avance seule une fois le temps de la lire écoulé (la barre sous la carte montre ce qu'il reste), **A** avance tout de suite, **B** la passe. Pour la revoir : **Système → Application → Tutoriel**. Pendant le chargement, l'application affiche une ouverture avec son logo et un son d'entrée ; n'importe quel bouton la passe, de temps en temps, par surprise, c'est une inspirée de la Xbox 360 ou de la PS4, avec le son de la console ; **Système → Application** choisit un style (ce qui met fin aux surprises), la montre tout de suite et désactive l'ouverture ou seulement son son.
+Console Mode a une seule interface, conçue comme celle d'une console : elle occupe tout l'écran et marche avec une manette Xbox ou PlayStation, la souris ou le clavier (cliquez sur un onglet ou utilisez Page précédente / Page suivante ; Entrée et Échap font office de A et B). À la première ouverture, une visite guidée passe par les onglets, les lanceurs, les écrans, les réglages rapides et les raccourcis manette ; chaque étape avance seule une fois le temps de la lire écoulé (la barre sous la carte montre ce qu'il reste), **A** avance tout de suite, **B** la passe. Pour la revoir : **Système → Application → Tutoriel**. Pendant le chargement, l'application affiche une ouverture avec son logo et un son d'entrée ; n'importe quel bouton la passe, de temps en temps, par surprise, c'est une inspirée de la Xbox 360 ou de la PS4, avec le son de la console ; **Système → Application** choisit un style (ce qui met fin aux surprises), la montre tout de suite et désactive l'ouverture ou seulement son son.
 
 Dans **Système → Manette**, choisissez la disposition des boutons : **Automatique**, **Xbox** ou **PlayStation**. L'aperçu et les libellés des raccourcis suivent ce choix, qui est enregistré à la fermeture de l'application. Seuls les symboles affichés changent ; les entrées de la manette gardent leur correspondance actuelle.
 
@@ -128,7 +128,7 @@ Changer d'écran principal peut amener Windows à mélanger les icônes du burea
 
 Les **profils par jeu** donnent à chaque jeu Steam sa propre résolution, son HDR, sa limite de FPS et sa sortie audio. Pendant que le jeu tourne, ouvrez le menu de la session et choisissez **Profil du jeu → Enregistrer les réglages actuels pour…** : ce qu'utilise l'écran de jeu à ce moment-là est enregistré. La prochaine fois que ce jeu démarre pendant une session, Console Mode applique le profil et, quand le jeu se ferme, l'écran revient à son état précédent. Le jeu est détecté via Steam, qu'il soit lancé depuis Big Picture, Playnite ou l'application Xbox. Les profils enregistrés sont listés dans Système → À l'entrée en mode console → **Profils par jeu**, où vous pouvez les modifier ou confirmer leur suppression.
 
-Pour un jeu hors Steam, ajoutez son `.exe` ou son lanceur comme **Application personnalisée**. Par exemple, ajoutez Epic Games Launcher puis saisissez le nom de l’exécutable du jeu, comme `Jeu.exe`, dans **Processus à surveiller**. Ouvrez cette tuile, lancez le jeu et enregistrez son profil dans le menu de session. Windows doit pouvoir identifier un seul processus et y accéder. Le profil suit le chemin complet de l’exécutable. Les jeux qui partagent cet exécutable ont le même profil. Si vous déplacez le jeu, enregistrez à nouveau son profil. Un jeu Steam détecté a priorité. Fermer le jeu ramène au menu natif ou au PC, même si le lanceur reste ouvert.
+Pour un jeu hors Steam, ajoutez son `.exe` ou son lanceur comme **Application personnalisée**. Par exemple, ajoutez Epic Games Launcher puis saisissez le nom de l’exécutable du jeu, comme `Jeu.exe`, dans **Processus à surveiller**. Ouvrez-la, lancez le jeu et enregistrez son profil dans le menu de session. Windows doit pouvoir identifier un seul processus et y accéder. Le profil suit le chemin complet de l’exécutable. Les jeux qui partagent cet exécutable ont le même profil. Si vous déplacez le jeu, enregistrez à nouveau son profil. Un jeu Steam détecté a priorité. Fermer le jeu ramène au menu natif ou au PC, même si le lanceur reste ouvert.
 
 Le profil restaure seulement les réglages qu’il contient et dont la valeur initiale était disponible. Par exemple, avec un profil limité aux FPS, un changement manuel de sortie audio est conservé à la fermeture du jeu. Si le jeu a défini la première limite RTSS de la session, les réglages globaux précédents du limiteur sont rétablis à sa fermeture.
 
@@ -199,7 +199,7 @@ Le « Débogage sans fil » (Wireless debugging) avec code d'association (télé
 
 ## Extras facultatifs
 
-Activez **Système → Options supplémentaires → Économie de ressources** pour libérer les jaquettes de l’accueil, le fond personnalisé et les icônes des tuiles lorsque la fenêtre principale passe en arrière-plan pendant la session. Ces images se rechargent au retour. Après la première seconde, le compteur actualise les données matérielles toutes les 3 s. La batterie est vérifiée chaque minute en jeu et toutes les 30 s quand un menu est au premier plan. Les FPS, le temps par image et les raccourcis conservent leur rythme habituel. Cette option est désactivée par défaut.
+Activez **Système → Options supplémentaires → Économie de ressources** pour libérer les jaquettes de l’accueil, le fond personnalisé et les icônes des lanceurs lorsque la fenêtre principale passe en arrière-plan pendant la session. Ces images se rechargent au retour. Après la première seconde, le compteur actualise les données matérielles toutes les 3 s. La batterie est vérifiée chaque minute en jeu et toutes les 30 s quand un menu est au premier plan. Les FPS, le temps par image et les raccourcis conservent leur rythme habituel. Cette option est désactivée par défaut.
 
 ### HDR
 

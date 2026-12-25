@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Startseite und Controller-Tastenkombinationen
 
-Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmprüfungen. **…** öffnet die Sitzungseinstellungen. Den Verbindungstest unter **System → Fernseher** startest du bei Bedarf selbst. Wähle eine Karte aus, um die angezeigte Tastenkombination zu bearbeiten.
+Drücke auf der **Startseite** **A / ✕** auf einem Launcher (oder klicke ihn an), um mit den üblichen Bildschirmprüfungen zu beginnen. Bildschirme und Einstellungen der Sitzung findest du im Tab **Sitzung**. Den Verbindungstest unter **System → Fernseher** startest du bei Bedarf selbst. Die Tastenkombinationen findest du unter **System → Controller**.
 
 ## Download
 
@@ -45,7 +45,7 @@ App und Installer bieten **Polski**. Polnisches Windows oder diese Sprachauswahl
 
 - Wechsle mit **LB / RB** oder **L1 / R1** zwischen **Startseite**, **Sitzung** und **System**. Starte dein Spiel im gewählten Launcher. Drücke unter **System** **X / □** oder **Strg+F**, um Einstellungen zu suchen.
 - Unter **System → Beim Starten des Konsolenmodus → Profile pro Spiel** kannst du gespeicherte Profile bearbeiten oder löschen. Unter **System → Beim Starten des Konsolenmodus → Spielverlauf** kannst du den lokalen Verlauf aktivieren oder ansehen.
-- **LB / RB**, **L1 / R1** oder **F2** wechseln zwischen Schnelleinstellungen und vollständigem Sitzungsmenü. Im vollständigen Menü kannst du zwischen Fenstern wechseln.
+- **LB / RB**, **L1 / R1** oder **F2** wechseln durch die drei Tabs des Sitzungsmenüs: **Schnell** (Lautstärke, Bild, Ton, FPS, Spielprofil), **Fenster** und **Werkzeuge**. Bei der Lautstärke ändern **◀ ▶** den Wert, **A / ✕** schaltet stumm. **Zurück zum PC** steht in jedem Tab unten.
 - Die Schnelleinstellungen prüfen, ob Anzeigemodi und Audioausgänge verfügbar sind. Die aktuelle Liste erscheint beim Öffnen der jeweiligen Option. Prüfe nach dem Trennen eines Fernsehers oder Headsets vor dem Bestätigen, welches Gerät ausgewählt ist.
 - Bei einem Wechsel zwischen Xbox und PlayStation passen sich die Tastenhinweise an. Die Beschreibung des Akkustands folgt der gewählten Sprache.
 - Bestätige ein eigenes FPS-Limit mit **Speichern**. **Keine Begrenzung** im Spielprofil setzt das RTSS-Limit bis zum Spielende aus.
@@ -69,7 +69,7 @@ Die Unterstützung hängt von den lokalen Funktionen des Modells und seiner Firm
 ## So funktioniert es
 
 1. Wähle den Spielbildschirm und lege fest, was mit den übrigen Bildschirmen geschehen soll. Windows übernimmt die Einstellungen beim Sitzungsstart.
-2. Drücke **Jetzt spielen** oder nutze die Desktop-Verknüpfung mit einem Klick. Beim ersten Mal auf einem neuen Bildschirm fragt der Fernseher „Kannst du diesen Bildschirm sehen?“ und setzt alles von selbst zurück, wenn niemand antwortet.
+2. Wähle auf der **Startseite** einen Launcher oder nutze die Desktop-Verknüpfung mit einem Klick. Beim ersten Mal auf einem neuen Bildschirm fragt der Fernseher „Kannst du diesen Bildschirm sehen?“ und setzt alles von selbst zurück, wenn niemand antwortet.
 3. **Zurück zum PC** stellt Bildschirme, Ton und Auflösung wieder her. Ein direkt gestartetes Big Picture oder Playnite stellt sie beim Schließen ebenfalls wieder her; eine Sitzung mit Console-Mode-Menü kehrt stattdessen zum TV-Menü zurück.
 
 Lieber vom Sofa aus? Wenn die App im Infobereich läuft, halte deine Controller-Tastenkombination gedrückt und es geht von dort los.
@@ -92,10 +92,10 @@ Wenn DHCP die TV-Adresse ändert, kann die App erneut suchen und denselben Ferns
 
 1. Für die Startseite im Vollbild kannst du unter **System → Controller** eine eigene Kombination zuweisen und **Menü von Console Mode öffnen** als Aktion der Home-Taste wählen.
 2. Standardmäßig bleibt PS / Xbox Guide während des Spiels für Steam frei. Wenn du die Taste zuweist, kann **Guide button focuses Steam** gleichzeitig Steam öffnen. Wähle bei Konflikten eine andere Kombination.
-3. Wähle auf Home **Menü von Console Mode** als Launcher und drücke **Jetzt spielen**. Die App bereitet den Fernseher vor und verschiebt ihr eigenes Menü im Vollbild dorthin, ohne einen externen Launcher zu öffnen.
+3. Wähle auf der Startseite **Menü von Console Mode**. Die App bereitet den Fernseher vor und verschiebt ihr eigenes Menü im Vollbild dorthin, ohne einen externen Launcher zu öffnen.
 4. Wähle Steam Big Picture, Playnite, Xbox oder eine eigene App und drücke **Ausgewählten Launcher öffnen**. Nach dem Schließen von Big Picture, Playnite oder der beobachteten App erscheint wieder das Console-Mode-Menü auf dem Fernseher; die Sitzung bleibt aktiv.
 
-**Zurück zum PC** stellt den Desktop und den vorherigen Fensterzustand von Console Mode wieder her. Ein direkt vor **Jetzt spielen** gewählter Steam-, Playnite- oder anderer Launcher startet weiterhin wie bisher direkt; der Menüweg ist optional.
+**Zurück zum PC** stellt den Desktop und den vorherigen Fensterzustand von Console Mode wieder her. Ein direkt gewählter Steam-, Playnite- oder anderer Launcher startet weiterhin wie bisher direkt; der Menüweg ist optional.
 
 Wenn die Home-Aktion das Menü anzeigen soll und die Tastenkombination eingerichtet ist, bleibt Console Mode beim Schließen des Hauptfensters mit **X** im Infobereich. PS / Xbox kann das Fenster dann erneut öffnen. **Beenden** im Infobereich schließt die App vollständig.
 

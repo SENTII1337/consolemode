@@ -6,7 +6,7 @@ Details, die nicht ins [README](../README.de-DE.md) passen.
 
 ## Startseite und Controller-Tastenkombinationen
 
-Auf der **Startseite** beginnt **Jetzt spielen** mit den üblichen Bildschirmprüfungen. **…** öffnet die Sitzungseinstellungen. Den Verbindungstest unter **System → Fernseher** startest du bei Bedarf selbst. Wähle eine Karte aus, um die angezeigte Tastenkombination zu bearbeiten.
+Drücke auf der **Startseite** **A / ✕** auf einem Launcher (oder klicke ihn an), um mit den üblichen Bildschirmprüfungen zu beginnen. Bildschirme und Einstellungen der Sitzung findest du im Tab **Sitzung**. Den Verbindungstest unter **System → Fernseher** startest du bei Bedarf selbst. Die Tastenkombinationen findest du unter **System → Controller**.
 
 In neuen Profilen gilt die Kombination nur während der Sitzung. Nach einem Update wird sie bei unbelegtem Menü einmal angeboten. Eigene Belegungen bleiben erhalten. Unter **System → Controller** kannst du sie ändern oder entfernen. Konflikte werden angezeigt. **Select + X / Create + □** öffnet standardmäßig die Aufgabenansicht.
 
@@ -29,7 +29,7 @@ Falls Windows bei gesperrtem PC keine Bildschirme erkannt hat, hole Console Mode
 
 Console Mode öffnet die **Startseite**. Standard-Launcher und Tastenkürzel behalten ihre Funktion. Wenn du unter **Einstellungen suchen** einen Treffer auswählst, springt der Fokus zur Einstellung. Der Wert bleibt unverändert.
 
-Um das Hauptfenster über den Infobereich zu öffnen, wähle unter **Aktion der Home-Taste** den Eintrag **Menü von Console Mode öffnen** und nutze die Home-Tastenkombination. Die Tastenkombination für das **Sitzungsmenü** öffnet die Einblendung. Dort wechselst du mit den Schultertasten zwischen Schnelleinstellungen und vollständigem Menü.
+Um das Hauptfenster über den Infobereich zu öffnen, wähle unter **Aktion der Home-Taste** den Eintrag **Menü von Console Mode öffnen** und nutze die Home-Tastenkombination. Die Tastenkombination für das **Sitzungsmenü** öffnet die Einblendung. Dort wechselst du mit den Schultertasten zwischen den Tabs **Schnell**, **Fenster** und **Werkzeuge**.
 
 Wechsle mit **LB / RB** oder **L1 / R1** zwischen **Startseite**, **Sitzung** und **System**. Starte dein Spiel im gewählten Launcher. Drücke unter **System** **X / □** oder **Strg+F**, um Einstellungen zu suchen.
 
@@ -43,7 +43,7 @@ Die Aufzeichnung ist zunächst aus. Aktiviere sie unter **System → Beim Starte
 
 ### Schnelleinstellungen und Wiederherstellung
 
-- **LB / RB**, **L1 / R1** oder **F2** wechseln zwischen Schnelleinstellungen und vollständigem Sitzungsmenü. Im vollständigen Menü kannst du zwischen Fenstern wechseln.
+- **LB / RB**, **L1 / R1** oder **F2** wechseln durch die drei Tabs des Sitzungsmenüs: **Schnell** (Lautstärke, Bild, Ton, FPS, Spielprofil), **Fenster** und **Werkzeuge**. Bei der Lautstärke ändern **◀ ▶** den Wert, **A / ✕** schaltet stumm. **Zurück zum PC** steht in jedem Tab unten.
 - Drücke im Controllertest eine Taste, um das aktive Gerät zu erkennen. Prüfe Konflikte der Tastenkombinationen. Akkustand und Verbindungsart sind teils unbekannt. Lass nach dem erneuten Verbinden die Tasten los, bevor du eine Kombination verwendest.
 - Unter **System → Optionale Extras** wählst du mit **Energiesparplan für die Sitzung** vorübergehend einen vorhandenen Windows-Plan. Diese experimentelle Funktion ist standardmäßig aus. Spätere manuelle Änderungen am Plan oder am RTSS-Limit bleiben erhalten.
 - **B / ○** oder **Esc** bricht die Vorbereitung ab. Nutze im Notfall **Strg+Alt+Umschalt+R**. Ist die Kombination belegt, wähle **Konfiguration wiederherstellen** im Infobereich. Verbinde fehlende Bildschirme wieder und versuche es erneut. Wähle unter **System → Tastenkombination, Hilfe und Daten** den Eintrag **Diagnose als Textdatei speichern**. Der lokale Bericht enthält bis zu 50 Protokollzeilen. Erkannte Zugangsdaten und Windows-Profilnamen in Pfaden werden ausgeblendet. Prüfe ihn vor der Weitergabe.
@@ -52,10 +52,10 @@ Die Aufzeichnung ist zunächst aus. Aktiviere sie unter **System → Beim Starte
 
 1. Für die Startseite im Vollbild kannst du unter **System → Controller** eine eigene Kombination zuweisen und **Menü von Console Mode öffnen** als Aktion der Home-Taste wählen.
 2. Standardmäßig bleibt PS / Xbox Guide während des Spiels für Steam frei. Wenn du die Taste zuweist, kann **Guide button focuses Steam** gleichzeitig Steam öffnen. Wähle bei Konflikten eine andere Kombination.
-3. Wähle auf Home **Menü von Console Mode** als Launcher und drücke **Jetzt spielen**. Die App bereitet den Fernseher vor und verschiebt ihr eigenes Menü im Vollbild dorthin, ohne einen externen Launcher zu öffnen.
+3. Wähle auf der Startseite **Menü von Console Mode**. Die App bereitet den Fernseher vor und verschiebt ihr eigenes Menü im Vollbild dorthin, ohne einen externen Launcher zu öffnen.
 4. Wähle Steam Big Picture, Playnite, Xbox oder eine eigene App und drücke **Ausgewählten Launcher öffnen**. Nach dem Schließen von Big Picture, Playnite oder der beobachteten App erscheint wieder das Console-Mode-Menü auf dem Fernseher; die Sitzung bleibt aktiv.
 
-**Zurück zum PC** stellt den Desktop und den vorherigen Fensterzustand von Console Mode wieder her. Ein direkt vor **Jetzt spielen** gewählter Steam-, Playnite- oder anderer Launcher startet weiterhin wie bisher direkt; der Menüweg ist optional.
+**Zurück zum PC** stellt den Desktop und den vorherigen Fensterzustand von Console Mode wieder her. Ein direkt gewählter Steam-, Playnite- oder anderer Launcher startet weiterhin wie bisher direkt; der Menüweg ist optional.
 
 Wenn die Home-Aktion das Menü anzeigen soll und die Tastenkombination eingerichtet ist, bleibt Console Mode beim Schließen des Hauptfensters mit **X** im Infobereich. PS / Xbox kann das Fenster dann erneut öffnen. **Beenden** im Infobereich schließt die App vollständig.
 
@@ -98,7 +98,7 @@ Du kannst auch jederzeit über den Infobereich wiederherstellen (*Konfiguration 
 
 Bei der schwarzen Abdeckung prüft die App die Bildschirmanordnung nach der Änderung von Auflösung und HDR erneut. Wenn ein schwarzes Fenster den Spielbildschirm verdecken könnte oder Windows es nicht erstellen kann, bricht Console Mode den Start ab und versucht, den Desktop wiederherzustellen.
 
-Im vollständigen Menü stellt **Zurück zum PC** den Desktop wieder her. **Console Mode beenden** schließt zusätzlich die App. **Y / △** oder **F1** öffnet die Einführung.
+Im Sitzungsmenü stellt **Zurück zum PC** den Desktop wieder her. **Console Mode beenden** im Tab **Werkzeuge** schließt zusätzlich die App. **Y / △** oder **F1** öffnet die Einführung.
 
 Wenn der Fernseher **während einer Sitzung** getrennt wird, öffne das Menü auf dem verbleibenden Bildschirm und kehre zum PC zurück. Schließe für Auflösung und HDR den Spielbildschirm wieder an und öffne das Menü erneut.
 
@@ -110,7 +110,7 @@ Die **Tastenkombination für „Aktive Anwendungen“** macht mit dem Controller
 
 ## Die Oberfläche
 
-Console Mode hat eine einzige Oberfläche, gestaltet wie die einer Konsole: Sie füllt den Bildschirm und funktioniert mit einem Xbox- oder PlayStation-Controller, der Maus oder der Tastatur (klicke auf eine Registerkarte oder nutze Bild auf / Bild ab; Eingabe und Esc wirken wie A und B). Beim ersten Öffnen führt dich eine Tour durch die Registerkarten, die Launcher, die Spielen-Schaltfläche, die Bildschirme, die Schnelleinstellungen und die Controller-Tastenkombinationen; jeder Schritt geht von selbst weiter, sobald Zeit zum Lesen war (der Balken unter der Karte zeigt, wie lange noch), **A** geht sofort weiter, **B** überspringt sie. Um sie erneut zu sehen: **System → App → Tutorial**. Während die App lädt, zeigt sie ein Intro mit dem Logo und einem Startsound; jede Taste überspringt es, ab und zu kommt als Überraschung eines im Stil der Xbox 360 oder der PS4 mit dem Sound der Konsole; unter **System → App** wählst du einen Stil (damit enden die Überraschungen), siehst es sofort an und schaltest das Intro oder nur seinen Sound aus.
+Console Mode hat eine einzige Oberfläche, gestaltet wie die einer Konsole: Sie füllt den Bildschirm und funktioniert mit einem Xbox- oder PlayStation-Controller, der Maus oder der Tastatur (klicke auf eine Registerkarte oder nutze Bild auf / Bild ab; Eingabe und Esc wirken wie A und B). Beim ersten Öffnen führt dich eine Tour durch die Registerkarten, die Launcher, die Bildschirme, die Schnelleinstellungen und die Controller-Tastenkombinationen; jeder Schritt geht von selbst weiter, sobald Zeit zum Lesen war (der Balken unter der Karte zeigt, wie lange noch), **A** geht sofort weiter, **B** überspringt sie. Um sie erneut zu sehen: **System → App → Tutorial**. Während die App lädt, zeigt sie ein Intro mit dem Logo und einem Startsound; jede Taste überspringt es, ab und zu kommt als Überraschung eines im Stil der Xbox 360 oder der PS4 mit dem Sound der Konsole; unter **System → App** wählst du einen Stil (damit enden die Überraschungen), siehst es sofort an und schaltest das Intro oder nur seinen Sound aus.
 
 Unter **System → Controller** wählst du das Tastenlayout: **Automatisch**, **Xbox** oder **PlayStation**. Vorschau und Tastenbeschriftungen richten sich nach dieser Wahl, die beim Schließen der App gespeichert wird. Das ändert nur die angezeigten Symbole; die Eingaben des Controllers behalten ihre bisherige Belegung.
 
@@ -128,7 +128,7 @@ Ein Wechsel des Hauptbildschirms kann Windows dazu bringen, die Desktopsymbole n
 
 **Profile pro Spiel** geben jedem Steam-Spiel eine eigene Auflösung, HDR, ein FPS-Limit und eine Audioausgabe. Öffne bei laufendem Spiel das Sitzungsmenü und wähle **Spielprofil → Aktuelle Einstellungen für … speichern**: Gespeichert wird, was der Spielbildschirm in diesem Moment nutzt. Wenn das Spiel das nächste Mal während einer Sitzung startet, wendet Console Mode das Profil an, und beim Schließen kehrt der Bildschirm in den vorherigen Zustand zurück. Das Spiel wird über Steam erkannt, egal ob es aus Big Picture, Playnite oder der Xbox-App gestartet wurde. Die gespeicherten Profile stehen unter System → Beim Starten des Konsolenmodus → **Profile pro Spiel** und lassen sich dort bearbeiten oder nach Bestätigung löschen.
 
-Füge ein Spiel außerhalb von Steam über seine `.exe` oder seinen Launcher als **Eigene App** hinzu. Trage etwa beim Epic Games Launcher unter **Zu überwachender Prozess** den Dateinamen des Spiels ein, z. B. `Spiel.exe`. Öffne die Kachel, starte das Spiel und speichere das Profil im Sitzungsmenü. Der Prozess muss eindeutig und für Windows zugänglich sein. Das Profil gehört zum vollständigen Pfad der Spieldatei. Spiele mit derselben Datei teilen ein Profil. Speichere es nach einem Ordnerwechsel erneut. Ein erkanntes Steam-Spiel hat Vorrang. Beim Beenden des Spiels kehrst du zum nativen Menü oder zum PC zurück, auch wenn der Launcher offen bleibt.
+Füge ein Spiel außerhalb von Steam über seine `.exe` oder seinen Launcher als **Eigene App** hinzu. Trage etwa beim Epic Games Launcher unter **Zu überwachender Prozess** den Dateinamen des Spiels ein, z. B. `Spiel.exe`. Öffne die App, starte das Spiel und speichere das Profil im Sitzungsmenü. Der Prozess muss eindeutig und für Windows zugänglich sein. Das Profil gehört zum vollständigen Pfad der Spieldatei. Spiele mit derselben Datei teilen ein Profil. Speichere es nach einem Ordnerwechsel erneut. Ein erkanntes Steam-Spiel hat Vorrang. Beim Beenden des Spiels kehrst du zum nativen Menü oder zum PC zurück, auch wenn der Launcher offen bleibt.
 
 Ein Profil stellt nur die darin festgelegten Einstellungen wieder her, deren ursprüngliche Werte verfügbar waren. Bei einem reinen FPS-Profil bleibt etwa eine manuell geänderte Audioausgabe nach Spielende erhalten. Hat das Spiel in dieser Sitzung das erste RTSS-Limit gesetzt, werden beim Beenden die vorherigen globalen Einstellungen des Begrenzers wiederhergestellt.
 
@@ -199,7 +199,7 @@ Wenn der Schreibtisch zurückkommt, geht zuerst der **Befehl bei der Rückkehr z
 
 ## Optionale Extras
 
-Aktiviere **System → Optionale Extras → Ressourcensparmodus**, um die Cover der Startseite, das eigene Hintergrundbild und die Kachelsymbole freizugeben, wenn das Hauptfenster während einer Sitzung den Fokus verliert. Bei der Rückkehr werden die Bilder neu geladen. Nach der ersten Sekunde werden Hardwaredaten im Overlay alle 3 s aktualisiert. Der Akkustand wird beim Spielen jede Minute und bei geöffnetem Menü alle 30 s geprüft. FPS, Framezeit und Controller-Kürzel behalten ihren gewohnten Takt. Die Option ist standardmäßig aus.
+Aktiviere **System → Optionale Extras → Ressourcensparmodus**, um die Cover der Startseite, das eigene Hintergrundbild und die Launcher-Symbole freizugeben, wenn das Hauptfenster während einer Sitzung den Fokus verliert. Bei der Rückkehr werden die Bilder neu geladen. Nach der ersten Sekunde werden Hardwaredaten im Overlay alle 3 s aktualisiert. Der Akkustand wird beim Spielen jede Minute und bei geöffnetem Menü alle 30 s geprüft. FPS, Framezeit und Controller-Kürzel behalten ihren gewohnten Takt. Die Option ist standardmäßig aus.
 
 ### HDR
 

@@ -1,8 +1,8 @@
 # Instrukcja dla Gemini — Console Mode
 
-Kontynuuj implementację i testy od zapisanego checkpointu. Nie rozpoczynaj planowania od nowa i nie traktuj kompilacji jako dowodu działania sprzętu.
+Zacznij od [wspólnego kontekstu](CONTEXT.md) i najnowszego wpisu w [HANDOFF.md](HANDOFF.md). Dotyczy to również przekazania zadania przez Codex lub Claude. Przed edycją sprawdź stan Git i bieżące zlecenie. Przy równoległej pracy użyj odrębnego drzewa roboczego i uzgodnionego zakresu plików. Po ukończonym etapie dopisz własny wpis do dziennika. Odśwież skrót, gdy zmienił się stan projektu.
 
-Aktualny etap obejmuje stabilne [wydanie 1.7.5](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5) ze zmianami z [PR #2](https://github.com/SENTII1337/consolemode/pull/2), [PR #3](https://github.com/SENTII1337/consolemode/pull/3) i [PR #4](https://github.com/SENTII1337/consolemode/pull/4). Zanim wznowisz publikację, sprawdź stan tagu i workflow Release. Nie publikuj drugi raz istniejącego wydania. Najnowszy stan prac i testów znajdziesz na początku [HANDOFF.md](HANDOFF.md).
+Stabilne [wydanie 1.7.5](https://github.com/SENTII1337/consolemode/releases/tag/v1.7.5) ze zmianami z PR #2–#4 zostało opublikowane po scaleniu [PR #5](https://github.com/SENTII1337/consolemode/pull/5). Nie ponawiaj publikacji. Część dalszych sekcji opisuje wcześniejsze etapy logowania i obsługi launcherów.
 
 Zachowaj trzy karty Start, Sesja i System. Zapisane profile i historia są w System → Przy wchodzeniu w tryb konsoli. Użytkownik usunął z zakresu Bibliotekę i widok gier. Wyszukiwanie ustawień jest nad kategoriami. Informacje o pomiarach są w [docs/PERFORMANCE.md](docs/PERFORMANCE.md), a otwarte próby sprzętowe w [docs/TESTING.md](docs/TESTING.md). Użytkownik zakończył testy ręczne. Wznów je dopiero na jego prośbę.
 
@@ -16,16 +16,17 @@ W tej konfiguracji właściwe repozytorium znajduje się w katalogu
 
     %USERPROFILE%\Desktop\consolemode-main\artifacts\fork-prep\consolemode
 
-Gałąź wydania to `release/1.7.5`. Porównaj ją z `main` i tagiem `v1.7.5`. Wcześniejsza beta pozostaje częścią historii projektu.
+Podstawą porównań jest stabilny tag v1.7.5 i commit f58e3c5. Sprawdź bieżącą gałąź przed kontynuacją.
 
 Zewnętrzny folder %USERPROFILE%\Desktop\consolemode-main zawiera starszą kopię aplikacji. Pracuj w powyższym repozytorium.
 
 ## Masz dostępne lokalne skille
 
-Skille znajdują się w folderze `.codex/skills` w katalogu domowym użytkownika. Poniższe ścieżki są względne wobec tego folderu. Są instrukcjami w plikach SKILL.md, które możesz czytać bez integracji z Codex. Przeczytaj pełną instrukcję odpowiedniego skilla przed jego zastosowaniem. Informuj użytkownika, z którego korzystasz. Narzędzia specyficzne dla Codex nie stają się przez to automatycznie dostępne w Gemini.
+Skille znajdują się w folderze `.codex/skills` w katalogu domowym użytkownika. Poniższe ścieżki są względne wobec tego folderu. Są instrukcjami w plikach SKILL.md, które możesz czytać bez integracji z Codex. Przeczytaj pełną instrukcję odpowiedniego skilla przed jego zastosowaniem. Informuj użytkownika, z którego korzystasz. Jeśli lokalne skille Codex są niedostępne, odpowiedniki znajdują się w folderze `.claude/skills` w repozytorium z paczką kontekstu. Dostępność narzędzi sprawdź oddzielnie.
 
 | Skill | Kiedy używać | Plik |
 | --- | --- | --- |
+| consolemode-handoff | Przekazanie między asystentami i lokalny eksport skrótu | `consolemode-handoff/SKILL.md` |
 | consolemode-dev | Implementacja, błędy sesji, regresje i lokalizacja | `consolemode-dev/SKILL.md` |
 | consolemode-audit | Powiązania ustawień, zapis konfiguracji, dostępność opcji i tłumaczenia | `consolemode-audit/SKILL.md` |
 | consolemode-build | Budowanie i sprawdzanie instalatora, przenośnego EXE i ZIP | `consolemode-build/SKILL.md` |
@@ -38,9 +39,9 @@ Skille znajdują się w folderze `.codex/skills` w katalogu domowym użytkownika
 
 Na początek użyj consolemode-dev oraz consolemode-audit. Użyj consolemode-build przed przygotowaniem paczek. Stosuj pozostałe skille wtedy, gdy dotyczy ich wykonywana praca.
 
-## Cel
+## Wcześniejszy cel techniczny
 
-Dokończ logowanie padem przez natywny ekran Windows oraz automatyczne sterowanie launcherami GOG uruchamianymi ze Steam Big Picture.
+Logowanie padem przez natywny ekran Windows oraz automatyczne sterowanie launcherami GOG ze Steam Big Picture. Poniższe zadania są do rozważenia po wznowieniu prac przez użytkownika.
 
 Hasło i istniejący PIN sprawdza Windows. Moduł Console Mode pozwala obsłużyć wybór konta i systemową klawiaturę ekranową. Nie zbiera danych logowania.
 
@@ -55,7 +56,7 @@ Hasło i istniejący PIN sprawdza Windows. Moduł Console Mode pozwala obsłuży
 - Cyberpunk użytkownika jest wersją Steam, a nie skrótem GOG. Dodano SteamLauncherProfiles dla gier 1091500/292030 i dokładnego wspólnego REDlaunchera użytkownika. Cztery regresje polityki REDlaunchera nie przechodziły przed poprawką; nowe przypadki przeszły. Czytnik rozpoznał rzeczywistą instalację i aktywny profil gry.
 - Użytkownik potwierdził sterowanie launcherem i grą, lecz oba odczyty miały LauncherFrames=0. Nie przypisuj działania Console Mode bez potwierdzenia, ponieważ mysz może zapewniać Steam Input. Użytkownik **zakończył na teraz próby ręczne**. Wszystkie automaty zatrzymano, VM jest Saved. Szczegóły dalszej diagnozy są na początku HANDOFF.md.
 
-## Następne działania
+## Możliwe działania po wznowieniu prac
 
 1. Przeczytaj najnowszy etap HANDOFF.md i końcowy wynik próby Steam. Próby ręczne zostały zakończone przez użytkownika; nie wymagaj kolejnych bez nowego zlecenia. Nie powtarzaj już zaliczonych prób logowania bez powodu.
 2. Sprawdź wynik diagnostyki w artifacts/resume-launcher-diagnostic.log i rozstrzygnij, czy automatyczna mysz faktycznie włącza się w REDlauncherze. Izolowany LauncherProbe używa rzeczywistego DLL produkcji, nie uruchamia silnika sesji i nie zmienia konfiguracji hosta. Jego źródła są w artifacts/resume/launcher-probe; ma limit sześciu minut oraz plik stop w katalogu EXE.

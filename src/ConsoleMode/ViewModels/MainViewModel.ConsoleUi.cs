@@ -120,12 +120,9 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(BackgroundModeText));
         RefreshConsoleTourTexts();
         NotifyShortcutTexts();
-        OnPropertyChanged(nameof(QuickMenuLabel));
         OnPropertyChanged(nameof(SessionBackHint));
         OnPropertyChanged(nameof(ControllerBatteryLabel));
         OnPropertyChanged(nameof(ControllerMouseHint));
-        OnPropertyChanged(nameof(SwitcherTitle));
-        OnPropertyChanged(nameof(SwitcherEmptyText));
         OnPropertyChanged(nameof(BackToPcText));
         OnPropertyChanged(nameof(VolumeText));
         if (IsSessionTourOpen) RefreshSessionTourTexts();

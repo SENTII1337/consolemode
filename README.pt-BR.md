@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Início e atalhos do controle
 
-No **Início**, use **Jogar agora** para iniciar com as verificações de tela. **…** abre os ajustes da sessão. O teste de conexão da TV fica em **Sistema → TV** e só roda quando você o solicita. Selecione um cartão de atalho para editar a combinação exibida.
+No **Início**, aperte **A / ✕** num iniciador (ou clique nele) para começar com as verificações de tela. As telas e os ajustes da sessão ficam na aba **Sessão**. O teste de conexão da TV fica em **Sistema → TV** e só roda quando você o solicita. Os atalhos do controle ficam em **Sistema → Controle**.
 
 ## Obter este fork
 
@@ -53,7 +53,7 @@ Na primeira abertura interativa, um assistente de três etapas ajuda a escolher 
 
 - Use **LB / RB** ou **L1 / R1** para alternar entre **Início**, **Sessão** e **Sistema**. Abra o jogo pelo iniciador escolhido. Em **Sistema**, pressione **X / □** ou **Ctrl+F** para buscar ajustes.
 - Edite ou exclua perfis salvos em **Sistema → Ao entrar no modo console → Perfis por jogo**. Para ativar ou consultar o histórico local, abra **Sistema → Ao entrar no modo console → Histórico de partidas**.
-- **LB / RB**, **L1 / R1** ou **F2** alternam entre ajustes rápidos e o menu completo da sessão. Use o menu completo para alternar entre janelas.
+- **LB / RB**, **L1 / R1** ou **F2** passam pelas três abas do menu da sessão: **Rápido** (volume, tela, som, FPS, perfil do jogo), **Janelas** e **Ferramentas**. No volume, **◀ ▶** ajustam e **A / ✕** deixa no mudo. **Voltar ao PC** fica embaixo em todas as abas.
 - Para cancelar a preparação, use **B / ○** ou **Esc**. Para recuperar a mesa, use **Ctrl+Alt+Shift+R** quando disponível ou escolha **Restaurar setup** na bandeja.
 
 O [guia de uso e recuperação](docs/GUIDE.pt-BR.md) explica o histórico local de partidas, a troca do plano de energia e o repouso experimental da Samsung. Os três vêm desativados.
@@ -78,10 +78,10 @@ Se o DHCP alterar o endereço da TV, o app pode buscar novamente e recuperar a m
 
 1. Se quiser abrir o Início em tela cheia, defina um atalho separado em **Sistema → Controle** e escolha **Abrir menu do Console Mode** como ação do botão Home.
 2. Por padrão, PS / Xbox Guide fica livre para o Steam durante a partida. Se você atribuir esse botão, **Guide button focuses Steam** também pode abrir o Steam. Troque a combinação se os dois responderem.
-3. Na Home, escolha **Menu do Console Mode** como iniciador e use **Jogar agora**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
+3. Na Home, selecione **Menu do Console Mode**. O app prepara a TV e move seu próprio menu para ela em tela cheia, sem abrir um iniciador externo ainda.
 4. Escolha Steam Big Picture, Playnite, Xbox ou um app personalizado e use **Abrir iniciador selecionado**. Fechar Big Picture, Playnite ou o app acompanhado volta ao menu do Console Mode na TV, mantendo a sessão ativa.
 
-**Voltar ao PC** restaura a mesa e devolve a janela do Console Mode ao estado anterior no desktop. Escolher Steam, Playnite ou outro iniciador diretamente antes de **Jogar agora** mantém o início direto original; abrir primeiro o menu é opcional.
+**Voltar ao PC** restaura a mesa e devolve a janela do Console Mode ao estado anterior no desktop. Escolher Steam, Playnite ou outro iniciador diretamente mantém o início direto original; abrir primeiro o menu é opcional.
 
 Com a ação Home configurada para mostrar o menu e o atalho definido, fechar a janela principal pelo **X** mantém o Console Mode na bandeja; PS / Xbox pode abri-la novamente. **Sair** no menu da bandeja fecha o app por completo.
 
@@ -104,7 +104,7 @@ Escolha **Voltar ao PC** no Console Mode ou clique com o botão direito no ícon
 ## Como funciona
 
 1. Escolha a tela de jogo e o que fazer com as outras telas. O Windows aplica essas escolhas ao iniciar a sessão.
-2. Clique em **Jogar agora**, ou use o atalho de 1 clique na Área de Trabalho. Na primeira vez numa tela nova, a TV pergunta "Está vendo esta tela?" e desfaz tudo sozinha se ninguém responder.
+2. Selecione um iniciador no **Início**, ou use o atalho de 1 clique na Área de Trabalho. Na primeira vez numa tela nova, a TV pergunta "Está vendo esta tela?" e desfaz tudo sozinha se ninguém responder.
 3. Use **Voltar ao PC** para restaurar telas, áudio e resolução. Fechar Big Picture ou Playnite iniciado diretamente também restaura; em sessões do Menu do Console Mode, volta ao menu na TV.
 
 Prefere o sofá? Com o app na bandeja, segure o seu atalho do controle e ele começa dali.
@@ -132,7 +132,7 @@ Após a atualização, desative **Menu da sessão fora do modo console** para us
 - Abre **Steam Big Picture**, **Playnite em tela cheia** ou o **Modo Xbox**, e manda a Steam para a bandeja ao voltar ao PC
 - **Menu da sessão** sobre o jogo: troque ou feche as janelas abertas, mude volume, resolução, áudio, FPS e HDR, esconda o cursor do mouse ou mova-o com o controle e navegue pelos seus arquivos com o [ControlFS](https://github.com/nextestudios/ControlFS) e pela web com o [JoyChromium](https://github.com/lippdev/joychromium)
 - Uma interface no estilo dos consoles, feita para a TV, que também funciona com mouse e teclado (tela cheia, controles Xbox e PlayStation, abas no LB/RB, um papel de parede próprio ou as capas da sua Steam como plano de fundo), com um tour guiado na primeira vez que você abre
-- **Seus aplicativos** como iniciadores: qualquer `.exe` (RetroArch, outro launcher…) vira um bloco no Início
+- **Seus aplicativos** como iniciadores: qualquer `.exe` (RetroArch, outro launcher…) entra na lista do Início
 - **Perfis por jogo** para jogos da Steam e aplicativos personalizados com processo indicado, incluindo jogos abertos pelo Epic Games Launcher. Salve resolução, HDR, limite de FPS e áudio no menu da sessão. A bateria do controle também aparece na tela.
 - Devolve os **ícones da área de trabalho** e o **ponteiro do mouse** ao lugar, pode deixar o controle **acordar o PC** e restaura a mesa na próxima abertura se uma sessão for interrompida
 - Automação com os links `consolemode://start` / `stop` / `menu` (Stream Deck, scripts) e uma [API de controle local](docs/GUIDE.pt-BR.md#api-de-controle-local)

@@ -96,7 +96,7 @@ internal sealed class ConsoleSearchDialog : ContentDialog
 
     private static Button Key(string label) => new()
     {
-        Content = label, Height = 36, FontSize = 16, MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
+        Content = label, Height = 40, FontSize = 17, MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
         Padding = new Thickness(0), CornerRadius = new CornerRadius(7)
     };
 

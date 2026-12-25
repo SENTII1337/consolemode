@@ -169,6 +169,10 @@ Use uma cópia portátil com dados de teste. Feche outras instâncias antes de a
 
 ## Interrupção na preparação
 
+- [ ] Bloquear o Windows (Win+L) logo depois que as telas mudarem e antes de o launcher abrir. Ao desbloquear, a mesa deve voltar sozinha, uma única vez.
+- [ ] Em uma sessão ativa, abrir um aviso do UAC, esperar alguns segundos e fechar sem clicar no Console Mode. Os atalhos do controle devem voltar em cerca de um segundo.
+- [ ] Fechar o launcher com o aviso do UAC aberto e depois bloquear e desbloquear o Windows. A mesa deve voltar após o desbloqueio.
+- [ ] Iniciar um aplicativo personalizado que pede administrador e aceitar o UAC. Registrar se a sessão continua ou volta à mesa.
 - [ ] Iniciar com a janela visível e cancelar com Esc ou B/Círculo antes do fim da preparação. Conferir um único retorno. Durante a confirmação, usar apenas o comando da janela de confirmação.
 - [ ] Verificar que Ctrl+Alt+Shift+R aparece na sessão quando disponível. Em uma máquina de teste onde outro programa já o utiliza, conferir a dica da bandeja e a preservação do atalho existente.
 - [ ] Alterar HDR ou VRR depois de confirmar a mesma tela e frequência. A primeira sessão com a nova escolha solicita confirmação. Expirar o prazo e conferir o retorno.
@@ -1743,8 +1747,23 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Desativar a opção de mouse automático durante a leitura de metadados; não deve reaparecer um perfil antigo. Se Steam Input já controlar o mouse, desligar a opção e conferir ausência de movimento duplicado. Testar PS / Guide do Steam e o atalho separado do Console Mode.
 
 
+### Interface nova: Início e menu da sessão
+
+- [ ] Na TV, a cerca de 3 m, ler as três abas, os diálogos e o aviso "Está vendo esta tela?". Conferir o item em foco com HDR ligado e com o contraste alto do Windows.
+- [ ] No Início, passar pelos iniciadores com ◀ ▶, também segurando: o nome e a paisagem acompanham o foco sem piscar, e a fileira rola quando há muitos apps. No "+", o nome é o de adicionar app. Repetir com capas do Steam, só gradiente e uma imagem própria clara.
+- [ ] Com o modo de poucos recursos, iniciar um jogo e voltar: as paisagens somem da memória e reaparecem.
+- [ ] No Início, apertar A / ✕ num iniciador: a sessão começa nele. Repetir com ☰ e com o mouse. Um segundo toque durante a preparação não pode iniciar outra sessão.
+- [ ] Abrir o menu da sessão sobre um jogo em janela sem borda, em 1080p e 4K e com escalas do Windows diferentes. O painel fica à esquerda, inteiro, com cantos arredondados, e o jogo continua visível ao lado.
+- [ ] Passar pelas três abas com LB / RB e F2. Conferir que o foco cai na primeira linha e que "Voltar ao PC" nunca recebe o foco sozinho, nem com a lista de janelas vazia.
+- [ ] No volume, segurar ◀ ▶ e apertar A / ✕. Conferir o valor no Windows e o mudo.
+- [ ] Na aba Janelas, trocar para outra janela e fechar uma com X / □. Cancelar deve voltar à mesma linha.
+- [ ] Desligar a TV durante a sessão: o painel abre no monitor principal e "Voltar ao PC" restaura a mesa.
+- [ ] Fazer o tour do menu inteiro com o controle: ele troca de aba sozinho e o balão não cobre a linha explicada.
+
 ### Refatoração de amostras e atalhos
 
+- [ ] Com o aplicativo na bandeja, ligar um controle Xbox e esperar um segundo. Um novo toque no Guide deve funcionar. Repetir com o mouse pelo controle ligado e desconectar e reconectar durante o uso: o cursor deve voltar em até cerca de um segundo.
+- [ ] Em um ambiente de teste, instalar o pacote com código pré-compilado e extrair o ZIP. Abrir pela primeira vez e de novo, percorrer Início, Sessão e Sistema e atualizar a partir da versão anterior. Conferir que o tempo até a janela aparecer não piorou.
 - [ ] Na próxima rodada autorizada, repetir o mouse com um e dois controles: primeiro clique após repouso, troca de dono, reconexão com botão mantido, arraste e abertura/fechamento do menu. Conferir que os gestos e intervalos continuam iguais.
 - [ ] Em VM autorizada, conferir senha/PIN, movimento contínuo do direcional e troca do controle após reconstruir o módulo. O benchmark de amostras não substitui USB/Bluetooth nativos antes da entrada.
 - [ ] Em perfil de teste, usar um jogo Steam sem atalho correspondente e vários atalhos GOG. Alternar jogos e conta ativa; atualizar um atalho pelo Steam e confirmar nova leitura. Conferir um executável de teste indisponível que reaparece sem alterar o VDF.
@@ -1756,3 +1775,45 @@ Roteiro para repetir a verificação e completar os casos físicos; detalhes dos
 - [ ] Segurar PS/Guide por menos de 5 segundos: não abrir a sobreposição do Console Mode. Segurar 5 segundos: abrir uma vez; continuar segurando e soltar sem novas ações. Repetir fora da sessão e dentro dela.
 - [ ] Desconectar durante o gesto, reconectar com PS mantido, bloquear/desbloquear Windows e abrir a captura de atalho. Só um novo gesto após soltar pode funcionar. Repetir com dois controles e espelho XInput.
 - [ ] Desligar o modo de gestos, conferir os atalhos antigos e reiniciar a compilação com perfil de teste. A preferência deve persistir. Repetir Sony USB/Bluetooth e Xbox quando disponíveis.
+
+### Versão em Rust (`crates/`)
+
+Nada abaixo foi observado em um PC de verdade ainda. Fazer primeiro com uma cópia da pasta de dados e o atalho de emergência (Ctrl + Alt + Shift + R) à mão.
+
+- [ ] Compilar com `cargo build --release -p cm-app` e abrir com o Console Mode 1.7 fechado. A janela aparece, o ícone fica na bandeja e uma segunda abertura traz a mesma janela.
+- [ ] Primeira configuração: escolher tela, som e iniciador só com o controle, voltar um passo, pular e repetir em Sistema → Geral.
+- [ ] Entrar e sair do modo console três vezes seguidas, com cada forma de desligar as outras telas. Telas, som, ícones, ponteiro, HDR e VRR voltam ao que eram.
+- [ ] Não responder à pergunta "Você vê esta tela?": a mesa volta sozinha.
+- [ ] Encerrar o processo durante uma sessão e abrir de novo: aparece a restauração, e ela funciona. Repetir com a restauração automática desligada.
+- [ ] Painel lateral sobre um jogo sem borda em 1080p e 4K, com escalas do Windows diferentes: três abas com LB / RB, troca e fechamento de janelas, volta ao jogo com o foco certo.
+- [ ] Trocar resolução, taxa e HDR pelo painel, uma vez confirmando e outra sem responder.
+- [ ] Bloquear o Windows, trocar de conta e suspender o PC antes, durante e depois de entrar no modo console.
+- [ ] Desligar a TV durante a sessão: aparece o aviso e a volta à mesa funciona.
+- [ ] Controles Xbox e PlayStation por cabo e Bluetooth: símbolos, gestos do botão PS / Guide, mouse pelo controle, gravação de atalho e teste do controle.
+- [ ] Teclado na tela com letras acentuadas em português, polonês e russo.
+- [ ] Narrador nas três abas, em uma lista, em uma pergunta e no painel.
+- [ ] Texto em 150%, alto contraste, temas claro e preto, e animações reduzidas.
+- [ ] Mover a janela entre telas com escalas diferentes, minimizar para a bandeja e trazer de volta.
+
+Depois da otimização (dezembro de 2026). O que está marcado como visto em Wine foi visto só lá, com controle e telas de mentira; em um PC de verdade tudo ainda precisa ser feito.
+
+- [ ] Encerrar o Windows durante uma sessão: a mesa volta antes do desligamento, e o próximo início não pede restauração. (Visto em Wine.)
+- [ ] Encerrar o `ConsoleMode.exe` pelo Gerenciador de Tarefas durante uma sessão. Há dois processos com esse nome: o maior é o programa, o pequeno é o vigia. Ao encerrar o maior, telas, som e ícones voltam em cerca de um segundo. (Visto em Wine.) Encerrar só o vigia não muda nada na sessão.
+- [ ] Desligar o PC pelo botão durante uma sessão: depois de entrar na conta, a restauração começa sozinha, uma vez, e a entrada temporária `ConsoleModeRecovery` some da inicialização.
+- [ ] Repetir a restauração com três telas, uma delas desconectada enquanto o PC estava desligado.
+- [ ] Conectar, desconectar e reconectar o controle por cabo e Bluetooth, na mesa, no menu e em um jogo. Ele responde logo, sem abrir o programa de novo.
+- [ ] Mouse pelo controle: segurar A para arrastar uma janela e desligar o controle no meio. O botão do mouse é solto.
+- [ ] Gravar um atalho com três botões, soltando um antes dos outros. Só entram os que estiveram juntos. Repetir com o Steam aberto, que cria uma cópia virtual do controle.
+- [ ] Com o Gerenciador de Tarefas aberto em outra tela, deixar o programa 10 minutos na bandeja e 10 minutos atrás de um jogo: o uso de CPU fica em 0% e a memória não cresce.
+- [ ] Abrir e fechar a janela dez vezes e esperar um minuto na bandeja: a memória volta para perto do valor inicial e o uso da GPU fica em 0%.
+- [ ] Iniciar e fechar um jogo pelo Big Picture: o perfil do jogo entra e sai em cerca de um segundo. Fechar o Big Picture termina a sessão.
+- [ ] Repetir com Playnite, modo Xbox, Epic e um jogo que abre outro iniciador antes.
+- [ ] Limite de FPS e contador com o RTSS fechado antes da sessão: ele é aberto para a sessão e fechado depois.
+- [ ] HDR no Windows 11 24H2 ou mais novo, com e sem o gerenciamento automático de cores. O estado anterior volta ao sair.
+- [ ] Voltar ao jogo pelo painel com um iniciador ainda aberto atrás dele: o foco vai para o jogo, não para o iniciador.
+- [ ] Ocultar os ícones da área de trabalho, sair do programa durante a sessão e conferir a posição dos ícones.
+- [ ] Samsung: pareamento, ligar pela rede, entrada HDMI e, se escolhido, desligar ao sair. Desligar a TV da tomada durante a espera: a mesa volta.
+- [ ] Um aplicativo de cada tipo no painel (ControlFS e JoyChromium): instalar, abrir e voltar ao jogo.
+- [ ] Duas contas do Windows com o programa aberto: a segunda não vê nem muda nada da primeira, e trocar de conta durante uma sessão pausa os controles.
+- [ ] Um jogo com proteção contra trapaça (somente leitura do que o jogo mostra; o programa não injeta nada): ele inicia e joga normalmente com a sessão ativa.
+- [ ] Danificar de propósito uma cópia de `config.json`, `session.json` e `library-history.json`: o programa abre, guarda o arquivo ruim e oferece uma saída.

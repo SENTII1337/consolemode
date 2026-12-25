@@ -25,8 +25,8 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<string> SummaryItems { get; } = [];
     public LocalizedStrings Texts => LocalizationService.Texts;
 
-    private const double LayoutMaxWidth = 1100;
-    private const double LayoutMaxHeight = 300;
+    private const double LayoutMaxWidth = 1120;
+    private const double LayoutMaxHeight = 630;
     private const double TileInset = 6;
 
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
@@ -228,6 +228,8 @@ public partial class MainViewModel : ObservableObject
             RefreshSessionController();
             RefreshSessionHeader();
         }
+        OnPropertyChanged(nameof(ControlFsRowText));
+        OnPropertyChanged(nameof(JoyChromiumRowText));
         OnPropertyChanged(nameof(StartButtonText));
         OnPropertyChanged(nameof(LaunchDescription));
         OnPropertyChanged(nameof(CustomAppName));
@@ -734,6 +736,7 @@ public partial class MainViewModel : ObservableObject
         OnCustomAppPicked(value?.Value);
         OnPropertyChanged(nameof(LaunchDescription));
         SyncLaunchTiles();
+        OnPropertyChanged(nameof(ShownTile));
         OnPropertyChanged(nameof(IsCustomApp));
         NotifyStartState();
         SettingChanged();
@@ -882,8 +885,9 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception) when (token.IsCancellationRequested)
         {
-            // The shared restore owns rollback, including a half-applied layout.
-            AppLog.Write("Sessão: preparação cancelada pelo pedido de restauração");
+            // The shared restore owns rollback, including a half-applied layout. After a lock nobody
+            // asked for one: ResumeInterruptedSession does.
+            AppLog.Write("Sessão: preparação cancelada por restauração ou bloqueio do Windows");
         }
         catch (CustomApp.UnavailableException ex) when (!Engine.State.IsActive)
         {
@@ -901,7 +905,7 @@ public partial class MainViewModel : ObservableObject
                 // Half-applied setup: put the desktop back instead of leaving it broken.
                 try { await Task.Run(() => Engine.Stop()); }
                 catch (Exception stopEx) { AppLog.Write($"Start rollback: {stopEx}"); }
-                IsConsoleActive = Engine.State.IsActive;
+                IsConsoleActive = false; // Refused while Windows is locked: ResumeInterruptedSession retries.
                 rolledBack = true;
             }
         }
@@ -917,6 +921,16 @@ public partial class MainViewModel : ObservableObject
             Engine.Monitors.ClearCache();
             await ReloadAsync();
             ShowRestoreWarning();
+        }
+        ResumeInterruptedSession();
+    }
+
+    private void ResumeInterruptedSession()
+    {
+        switch (SessionLifecycle.AfterInterruption(IsStarting || IsRestoring, Engine.State.IsActive, IsConsoleActive, _loopCts is not null))
+        {
+            case InterruptedSession.RollBack: _ = RestoreNowAsync(); break;
+            case InterruptedSession.Watch: StartLoop(); break;
         }
     }
 
@@ -1092,6 +1106,7 @@ public partial class MainViewModel : ObservableObject
             IsConsoleActive = Engine.State.IsActive;
             if (!IsConsoleActive) App.MainWindowInstance?.RestoreDesktopPlacement();
         }
+        ResumeInterruptedSession();
 
         // Screens were renumbered/re-enabled; refresh names and resolutions.
         Engine.Monitors.ClearCache();
@@ -1137,7 +1152,8 @@ public partial class MainViewModel : ObservableObject
                         if (!RestorePending && !_currentConfig.RequiresReview)
                             SetStatus(LocalizationService.Get("LauncherLost"), InfoBarSeverity.Warning);
                     });
-                    if (result == "launcherLost") return;
+                    // Windows may refuse the restore (lock, UAC). It cancels this loop once it runs.
+                    if (result == "launcherLost") continue;
                 }
                 if (result == "exit")
                 {
@@ -1145,7 +1161,7 @@ public partial class MainViewModel : ObservableObject
                     {
                         if (_loopCts == cts) _ = RestoreNowAsync();
                     });
-                    return;
+                    continue;
                 }
                 _dispatcher.TryEnqueue(() => { if (_loopCts == cts) RefreshLauncherPointer(); });
                 if (result == "menu")

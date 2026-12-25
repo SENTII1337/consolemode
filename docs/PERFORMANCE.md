@@ -1,5 +1,61 @@
 # Performance verification
 
+## Precompiled folder packages and empty controller slots — unreleased, 2026-12-22
+
+Two changes on top of 1.7.5, measured on Windows 11 build 26300 and an i9-11900K. All runs used
+throwaway copies with their own data folder and a hidden window. They skipped single-instance
+signals, protocol and tray registration, the control pipe and updates. The installed app stayed
+open and untouched. No display, audio or controller setting was changed.
+
+### ReadyToRun in the installer and ZIP
+
+`Publish-ConsoleMode.ps1` now passes `PublishReadyToRun=true` for the folder build. The single
+portable EXE keeps IL only, because it is compressed and unpacked. The change had to shorten
+hidden startup by at least 15% and grow the ZIP by at most 30% to stay.
+
+Both builds came from the same sources with the script's own publish arguments, SDK 9.0.321
+and runtime 8.0.34. After one discarded warm-up per build, seven pairs of new processes
+alternated the order. Every pair agreed on the direction of each time and memory change below.
+Medians and ranges:
+
+| Measurement | IL only | ReadyToRun | Change |
+| --- | ---: | ---: | ---: |
+| Process creation to end of hidden initialization | 587 ms (576–653) | 464 ms (435–486) | −20.8% |
+| First request for Home and its layout | 224 ms (216–265) | 142 ms (139–151) | −36.7% |
+| JIT time until the end of initialization | 248 ms (242–265) | 89 ms (88–94) | −64.0% |
+| Methods compiled by the JIT until then | 3,284 | 1,224 | −62.7% |
+| Private memory before opening Home | 95.9 MiB (94.7–97.1) | 102.3 MiB (101.2–103.2) | +6.7% |
+| Private memory after layout | 120.8 MiB (119.3–121.9) | 126.4 MiB (125.1–127.4) | +4.6% |
+| Published folder | 173 MB | 222 MB | +28% |
+| Portable ZIP | 70.3 MB | 85.3 MB | +21.3% |
+
+Two thirds of the added size is `Microsoft.Windows.SDK.NET.dll`. The 466 file names are the same
+in both packages and the embedded WinUI manifest check passed. SDK 8.0.428, the line used by the
+release workflow, produced a ZIP of the same size. It was not timed. Inno Setup was not available:
+compressing the folders with LZMA suggests an installer of about 58 MB instead of 48 MB.
+Visible first frame, cold disk starts and the installed package still need a manual check.
+
+### Empty XInput slots
+
+An empty slot took about 11–13 µs per read on this PC. Guide gestures asked all four slots every
+20 ms on the UI thread and the controller mouse every 8 ms. `XInputSlots` now asks an empty slot
+once a second and reads a connected pad on every poll. The polling intervals and gesture timing
+are unchanged. A newly connected Xbox pad can take up to a second longer to be noticed.
+
+Four hidden processes ran side by side, one per build and mode, with no controller connected.
+After eight seconds to settle, each took three 15-second samples. A second round started them in
+reverse order. Cycles cover the whole process, including its idle window. The mouse copies could
+not send input. Medians and ranges of six samples:
+
+| Million process cycles/s | Every slot, every poll | Empty slots once a second | Change |
+| --- | ---: | ---: | ---: |
+| Guide gestures, 20 ms | 40.99 (39.54–44.37) | 28.48 (27.79–29.10) | −30.5% |
+| Controller mouse, 8 ms | 49.30 (48.35–55.03) | 14.48 (13.91–16.07) | −70.6% |
+
+Median CPU time fell from 1.25% to 0.73% and from 1.25% to 0.31% of one logical core. Those
+samples move in steps of 15.6 ms and their ranges are wide, so compare the cycles. Four connected
+XInput pads would save nothing. Real pads, reconnection and game FPS were not measured.
+
 ## Controller polling and Steam shortcuts — unreleased
 
 Controller ownership indexes the existing sample list instead of boxing an interface

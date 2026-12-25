@@ -1,18 +1,21 @@
 namespace ConsoleMode.Services;
 
+/// <summary>The tabs of the session menu, in the order LB/RB go through them.</summary>
+public enum SessionMenuTab { Quick, Windows, Tools }
+
 /// <summary>The stops of the session menu's guided tour, in the order they come.</summary>
 public enum SessionTourStop
 {
     /// <summary>The first time the menu opens: asks whether to take the tour at all.</summary>
     Invite,
     BackToGame,
-    ControlFs,
     Volume,
     /// <summary>Resolution, audio output and HDR together.</summary>
     Display,
     /// <summary>FPS limit and counter together; only when the menu shows either.</summary>
     Fps,
     Windows,
+    ControlFs,
     BackToPc,
     Exit
 }
@@ -28,11 +31,20 @@ public static class SessionMenuTour
     {
         var stops = new List<SessionTourStop>();
         if (invite) stops.Add(SessionTourStop.Invite);
-        stops.AddRange([SessionTourStop.BackToGame, SessionTourStop.ControlFs, SessionTourStop.Volume, SessionTourStop.Display]);
+        stops.AddRange([SessionTourStop.BackToGame, SessionTourStop.Volume, SessionTourStop.Display]);
         if (fpsRows) stops.Add(SessionTourStop.Fps);
-        stops.AddRange([SessionTourStop.Windows, SessionTourStop.BackToPc, SessionTourStop.Exit]);
+        stops.AddRange([SessionTourStop.Windows, SessionTourStop.ControlFs, SessionTourStop.BackToPc, SessionTourStop.Exit]);
         return stops;
     }
+
+    /// <summary>The tab that shows a stop's rows; null when any does (the invite, the way out under every tab).</summary>
+    public static SessionMenuTab? TabFor(SessionTourStop stop) => stop switch
+    {
+        SessionTourStop.Invite or SessionTourStop.BackToPc => null,
+        SessionTourStop.Windows => SessionMenuTab.Windows,
+        SessionTourStop.ControlFs or SessionTourStop.Exit => SessionMenuTab.Tools,
+        _ => SessionMenuTab.Quick
+    };
 
     /// <summary>"3 of 8": the position among the real stops (the invite doesn't count); null on the invite.</summary>
     public static (int Number, int Total)? Progress(IReadOnlyList<SessionTourStop> stops, int index)

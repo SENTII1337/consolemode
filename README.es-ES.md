@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/9f244c06-76e5-4ccb-ab66-e637eae900ec
 
 ## Inicio y atajos del mando
 
-En **Inicio**, **Jugar ahora** inicia la sesión con las comprobaciones de pantalla habituales. **…** abre los ajustes de la sesión. La prueba de conexión del televisor en **Sistema → TV** solo se ejecuta cuando la solicitas. Elige una tarjeta para editar el atajo que muestra.
+En **Inicio**, pulsa **A / ✕** en un lanzador (o haz clic) para iniciar la sesión con las comprobaciones de pantalla habituales. Las pantallas y los ajustes de la sesión están en la pestaña **Sesión**. La prueba de conexión del televisor en **Sistema → TV** solo se ejecuta cuando la solicitas. Los atajos del mando están en **Sistema → Mando**.
 
 ## Descarga
 
@@ -45,7 +45,7 @@ La aplicación y el instalador incluyen **Polski**. Se selecciona automáticamen
 
 - Cambia entre **Inicio**, **Sesión** y **Sistema** con **LB / RB** o **L1 / R1**. Inicia el juego desde el lanzador elegido. En **Sistema**, pulsa **X / □** o **Ctrl+F** para buscar ajustes.
 - Edita o elimina los perfiles guardados en **Sistema → Al entrar en modo consola → Perfiles por juego**. Para activar o consultar el historial local, abre **Sistema → Al entrar en modo consola → Historial de juego**.
-- **LB / RB**, **L1 / R1** o **F2** alternan entre los ajustes rápidos y el menú completo de la sesión. El menú completo permite cambiar de ventana.
+- **LB / RB**, **L1 / R1** o **F2** recorren las tres pestañas del menú de la sesión: **Rápido** (volumen, pantalla, sonido, FPS, perfil del juego), **Ventanas** y **Herramientas**. En el volumen, **◀ ▶** lo cambian y **A / ✕** lo silencia. **Volver al PC** está siempre abajo.
 - Los ajustes rápidos comprueban si hay modos de pantalla y salidas de audio disponibles. Abre cada opción para ver la lista actual. Si desconectas la TV o los auriculares, revisa el dispositivo seleccionado antes de confirmar.
 - Las indicaciones de los botones se adaptan al cambiar entre Xbox y PlayStation. La descripción de la batería sigue el idioma que elijas.
 - Pulsa **Guardar** para confirmar un límite de FPS personalizado. **Sin límite** en el perfil del juego suspende el límite de RTSS hasta que cierres el juego.
@@ -69,7 +69,7 @@ La compatibilidad depende de las funciones locales que ofrezcan el modelo y su f
 ## Cómo funciona
 
 1. Elige la pantalla de juego y qué hacer con las demás. Windows aplica los cambios al iniciar la sesión.
-2. Pulsa **Jugar ahora**, o usa el acceso directo de un clic del escritorio. La primera vez en una pantalla nueva, la TV pregunta "¿Ves esta pantalla?" y, si nadie responde, todo vuelve atrás solo.
+2. Selecciona un lanzador en **Inicio**, o usa el acceso directo de un clic del escritorio. La primera vez en una pantalla nueva, la TV pregunta "¿Ves esta pantalla?" y, si nadie responde, todo vuelve atrás solo.
 3. Usa **Volver al PC** para restaurar pantallas, audio y resolución. Cerrar Big Picture o Playnite iniciado directamente también restaura; en sesiones del Menú de Console Mode, vuelve al menú en la TV.
 
 ¿Prefieres el sofá? Con la aplicación en la bandeja, mantén pulsado tu atajo del mando y empieza desde ahí.
@@ -92,10 +92,10 @@ Si DHCP cambia la dirección de la TV, la aplicación puede buscar y recuperar l
 
 1. Si quieres abrir Inicio a pantalla completa, asigna un atajo independiente en **Sistema → Mando** y elige **Abrir menú de Console Mode** como acción del botón Home.
 2. Por defecto, PS / Xbox Guide queda libre para Steam durante la partida. Si lo asignas, **Guide button focuses Steam** también puede abrir Steam. Cambia la combinación si responden ambos.
-3. En Inicio, elige **Menú de Console Mode** como iniciador y pulsa **Jugar ahora**. La aplicación prepara la TV y mueve su propio menú a pantalla completa en ella, sin abrir todavía un iniciador externo.
+3. En Inicio, selecciona **Menú de Console Mode**. La aplicación prepara la TV y mueve su propio menú a pantalla completa en ella, sin abrir todavía un iniciador externo.
 4. Elige Steam Big Picture, Playnite, Xbox o una aplicación y pulsa **Abrir iniciador seleccionado**. Cerrar Big Picture, Playnite o la aplicación observada vuelve al menú de Console Mode en la TV y mantiene la sesión activa.
 
-**Volver al PC** restaura el escritorio y devuelve la ventana de Console Mode a su estado anterior. Elegir directamente Steam, Playnite u otro iniciador antes de **Jugar ahora** mantiene el inicio directo original; abrir primero el menú es opcional.
+**Volver al PC** restaura el escritorio y devuelve la ventana de Console Mode a su estado anterior. Elegir directamente Steam, Playnite u otro iniciador mantiene el inicio directo original; abrir primero el menú es opcional.
 
 Con la acción Home configurada para mostrar el menú y su atajo definido, cerrar la ventana principal con **X** mantiene Console Mode en la bandeja para que PS / Xbox pueda abrirla de nuevo. **Salir** en el menú de la bandeja cierra la aplicación por completo.
 

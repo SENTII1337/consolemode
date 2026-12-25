@@ -51,11 +51,13 @@
     <EmbeddedResource Include="Resources\Strings.pl-PL.json" WithCulture="false" LogicalName="ConsoleMode.Localization.Strings.pl-PL.json" />
   </ItemGroup>
 
-  <!-- The console interface's font (Inter, OFL) and its licence, next to the exe so ms-appx:/// finds them. -->
+  <!-- The console interface's font (Geologica, OFL) and its licence, next to the exe so ms-appx:/// finds them. -->
   <ItemGroup>
-    <Content Include="Assets\Fonts\InterVariable.ttf;Assets\Fonts\Inter-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\Geologica.ttf;Assets\Fonts\Geologica-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- The logo of the console-inspired openings (the app's own draws it as vectors). -->
     <Content Include="Assets\Intro\logo.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Home's landscapes, one per launcher (LaunchArt.Scene). -->
+    <Content Include="Assets\Home\*.jpg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

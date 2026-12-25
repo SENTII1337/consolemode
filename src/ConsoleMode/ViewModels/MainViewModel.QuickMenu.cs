@@ -8,44 +8,43 @@ namespace ConsoleMode.ViewModels;
 public partial class MainViewModel
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFullMenu), nameof(ShowMenuRestore), nameof(QuickMenuLabel), nameof(SwitcherTitle),
-        nameof(SwitcherEmptyText), nameof(SessionBackHint), nameof(IsFpsOverlayAvailable), nameof(ShowMenuProfile))]
-    private bool _isQuickMenu;
+    [NotifyPropertyChangedFor(nameof(SessionMenuTabIndex), nameof(IsQuickTab), nameof(IsWindowsTab), nameof(IsToolsTab))]
+    private SessionMenuTab _sessionMenuTab;
 
     private bool _menuHasHdr, _menuHasModes, _menuHasOutputs;
     private int _quickRead;
-    public bool IsFullMenu => !IsQuickMenu;
-    public bool ShowMenuRestore => !ShortcutMenuRoot || IsFullMenu;
-    public bool ShowMenuProfile => IsFullMenu && IsSessionGameRunning;
-    public string QuickMenuLabel => LocalizationService.Get(IsQuickMenu ? "MenuAllSettings" : "MenuQuickSettings");
-    public string SwitcherTitle => LocalizationService.Get(IsQuickMenu ? "MenuGames" : "SessionWindowsCard");
-    public string SwitcherEmptyText => LocalizationService.Get(IsQuickMenu ? "MenuNoGames" : "SwitcherEmpty");
-    public string SessionBackHint => LocalizationService.Get(IsQuickMenu == ShortcutMenuRoot
-        ? "BackToGame" : IsQuickMenu ? "MenuAllSettings" : "MenuQuickSettings");
+    public int SessionMenuTabIndex => (int)SessionMenuTab;
+    public bool IsQuickTab => SessionMenuTab == SessionMenuTab.Quick;
+    public bool IsWindowsTab => SessionMenuTab == SessionMenuTab.Windows;
+    public bool IsToolsTab => SessionMenuTab == SessionMenuTab.Tools;
+    public string SessionBackHint => LocalizationService.Get(IsSessionMenuPreview ? "CloseMenu" : "BackToGame");
 
-    private QuickMenuOptions Options => new(IsQuickMenu, CanEditMenuDisplay, _menuHasModes, _menuHasHdr,
+    // The tour explains every control, also the ones this screen or output doesn't have.
+    private QuickMenuOptions Options => new(!IsSessionTourOpen, CanEditMenuDisplay, _menuHasModes, _menuHasHdr,
         _menuHasOutputs, VolumePercent);
     public bool ShowMenuMode => Options.ShowMode;
     public bool ShowMenuHdr => Options.ShowHdr;
     public bool ShowMenuAudio => Options.ShowAudio;
     public bool ShowMenuVolume => Options.ShowVolume;
 
+    /// <summary>LB/RB and F2, around the ends: F2 only goes one way. False while something else has the menu.</summary>
+    public bool StepSessionTab(int step) => TrySetSessionTab((SessionMenuTab)(((int)SessionMenuTab + step + 3) % 3));
+
     [RelayCommand]
-    private void ToggleQuickMenu()
+    private void SelectSessionTab(string tab) => TrySetSessionTab((SessionMenuTab)int.Parse(tab));
+
+    private bool TrySetSessionTab(SessionMenuTab tab)
     {
-        if (IsCurrentMenu(_sessionMenu) && !IsSessionMenuBusy && !IsSessionPickerOpen && !IsSessionTourOpen)
-            IsQuickMenu = !IsQuickMenu;
+        if (!IsCurrentMenu(_sessionMenu) || IsSessionMenuBusy || IsSessionPickerOpen || IsSessionTourOpen) return false;
+        SessionMenuTab = tab;
+        return true;
     }
 
-    partial void OnIsQuickMenuChanged(bool value)
+    // The windows are read when their tab is entered, not every time the menu opens.
+    partial void OnSessionMenuTabChanged(SessionMenuTab value)
     {
-        _quickRead++;
-        _menuHasModes = _menuHasOutputs = false;
-        RefreshQuickRows();
-        if (!IsSessionMenuOpen) return;
         DropSwitcher();
-        if (value) _ = ReadQuickOptionsAsync();
-        if (!ShortcutMenuRoot || !value) _ = RefreshSwitcherAsync();
+        if (IsWindowsTab) _ = RefreshSwitcherAsync();
     }
 
     private void RefreshQuickRows()
@@ -56,7 +55,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(ShowMenuVolume));
     }
 
-    // Only on entry to Quick Settings, or once after a change. The picker
+    // Only when the menu opens, or once after a change. The picker
     // still obtains a fresh inventory and validates the chosen item on use.
     private async Task ReadQuickOptionsAsync()
     {
@@ -67,7 +66,7 @@ public partial class MainViewModel
             () => GameDisplayMode.HasOptions(id, Engine.Monitors.CurrentLayout, NativeWindows.HasDisplayMode),
             Engine.Audio.HasActiveOutput,
             ex => AppLog.Write($"Menu rápido: opção indisponível ({ex.GetType().Name})")));
-        if (!IsQuickMenu || read != _quickRead || !IsCurrentMenu(menu)) return;
+        if (read != _quickRead || !IsCurrentMenu(menu)) return;
         _menuHasModes = modes;
         _menuHasOutputs = audio;
         RefreshQuickRows();

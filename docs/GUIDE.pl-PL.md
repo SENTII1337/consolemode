@@ -9,11 +9,11 @@
 1. Włącz TV i wybierz na nim wejście komputera. Sprawdź w ustawieniach ekranu Windows, czy telewizor jest widoczny.
 2. Otwórz Console Mode. Jeśli chcesz zmienić język, wybierz **System → Aplikacja → Język → Polski**. W tej samej sekcji możesz ponownie otworzyć **Pierwszą konfigurację**.
 3. Na telewizorze ustaw **Graj tutaj**. Na drugim ekranie wybierz **Pozostaw włączony** lub **Wyłącz**. Na pierwszą próbę zostaw rozdzielczość i dźwięk **Bez zmian**.
-4. Na karcie **Start** przycisk **Graj teraz** uruchamia sesję ze sprawdzeniem wybranego ekranu. Przycisk **…** otwiera ustawienia sesji. Test połączenia z telewizorem uruchamiasz osobno w **System → TV**.
-5. Wybierz kafelek **Menu Console Mode** i naciśnij **Graj teraz**. Gdy pojawi się pytanie **Czy widzisz ten ekran?**, potwierdź je na ekranie do grania w ciągu 15 sekund. Przy braku obrazu poczekaj na automatyczny powrót pulpitu.
+4. Na karcie **Start** naciśnij **A / ✕** na launcherze (lub kliknij go), aby uruchomić sesję ze sprawdzeniem wybranego ekranu. Ekrany i ustawienia sesji są na karcie **Sesja**. Test połączenia z telewizorem uruchamiasz osobno w **System → TV**.
+5. Wybierz **Menu Console Mode**. Gdy pojawi się pytanie **Czy widzisz ten ekran?**, potwierdź je na ekranie do grania w ciągu 15 sekund. Przy braku obrazu poczekaj na automatyczny powrót pulpitu.
 6. W menu na TV wybierz launcher i naciśnij **Uruchom wybrany launcher**. Po zamknięciu Big Picture, Playnite lub obserwowanej gry wrócisz do tego menu. Aby zakończyć całą sesję, wybierz **Wróć do PC**.
 
-Jeśli za każdym razem korzystasz z tego samego launchera, możesz wybrać jego kafelek od razu na karcie **Start**. Przy takim uruchomieniu zamknięcie Big Picture lub Playnite przywraca pulpit. **Tryb Xbox (eksperymentalny)** wymaga ręcznego zakończenia sesji.
+Jeśli za każdym razem korzystasz z tego samego launchera, możesz wybrać go od razu na karcie **Start**. Przy takim uruchomieniu zamknięcie Big Picture lub Playnite przywraca pulpit. **Tryb Xbox (eksperymentalny)** wymaga ręcznego zakończenia sesji.
 
 Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Console Mode lub ponów próbę uruchomienia sesji z zasobnika albo padem. Aplikacja sprawdzi pustą listę jeszcze raz i zachowa wybrany telewizor. Pełną listę nadal możesz odświeżyć w ustawieniach.
 
@@ -30,7 +30,7 @@ Jeśli podczas blokady komputera Windows nie wykrył ekranów, otwórz okno Cons
 
 Console Mode otwiera kartę **Start**. Domyślny launcher i przypisane skróty zachowują swoje działanie. Wybranie wyniku w **Szukaj w ustawieniach** przenosi zaznaczenie do ustawienia bez zmiany jego wartości.
 
-Aby otworzyć okno główne z zasobnika, w ustawieniu **Działanie przycisku Home** wybierz **Otwórz menu Console Mode** i użyj skrótu Home. Osobny skrót **Menu sesji** otwiera nakładkę. W niej przyciski naramienne przełączają ustawienia szybkie i pełne.
+Aby otworzyć okno główne z zasobnika, w ustawieniu **Działanie przycisku Home** wybierz **Otwórz menu Console Mode** i użyj skrótu Home. Osobny skrót **Menu sesji** otwiera nakładkę. W niej przyciski naramienne przełączają karty **Szybkie**, **Okna** i **Narzędzia**.
 
 Przyciskami **LB / RB** lub **L1 / R1** przechodzisz między kartami **Start**, **Sesja** i **System**. Grę uruchom w wybranym launcherze. Na karcie **System** naciśnij **X / □** lub **Ctrl+F**, aby wyszukać ustawienie.
 
@@ -44,7 +44,7 @@ W **System → Przy wchodzeniu w tryb konsoli → Historia gry** włącz zapis i
 
 ### Szybkie ustawienia i odzyskiwanie
 
-- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają szybkie ustawienia i pełne menu sesji. W pełnym menu możesz przełączać okna.
+- Przyciski **LB / RB**, **L1 / R1** lub **F2** przełączają trzy karty menu sesji: **Szybkie** (głośność, obraz, dźwięk, FPS, profil gry), **Okna** i **Narzędzia**. Na wierszu głośności **◀ ▶** zmieniają ją, a **A / ✕** wycisza. **Wróć do PC** jest na dole każdej karty.
 - W teście pada naciśnij przycisk, aby rozpoznać aktywne urządzenie. Sprawdź konflikty skrótów. Niektóre pady nie zgłaszają baterii ani rodzaju połączenia. Po ponownym podłączeniu puść przyciski przed użyciem skrótu.
 - W **System → Dodatkowe opcje** znajdziesz **Plan zasilania sesji**. Ta eksperymentalna opcja jest domyślnie wyłączona i pozwala tymczasowo wybrać istniejący plan Windows. Późniejszy ręczny wybór planu lub limitu w RTSS ma pierwszeństwo przy przywracaniu.
 - Podczas przygotowania sesji **B / ○** lub **Esc** anuluje start. Awaryjny powrót uruchamia **Ctrl+Alt+Shift+R**. Jeśli skrót jest zajęty, wybierz **Przywróć konfigurację** w zasobniku. Podłącz brakujące ekrany i w razie potrzeby ponów próbę. W **System → Skrót, pomoc i dane** wybierz **Zapisz diagnostykę w pliku tekstowym**. Raport zawiera do 50 ostatnich wierszy dziennika. Aplikacja maskuje rozpoznane sekrety i nazwy profili Windows w ścieżkach. Raport pozostaje na komputerze. Przejrzyj go przed udostępnieniem.
@@ -115,7 +115,7 @@ Podczas gry domyślnie możesz używać **PS / Xbox Guide** w Steamie. Jeśli pr
 
 Przytrzymaj **Create + △** na DualSense albo **View/Select + Y** na Xbox przez **1 sekundę**. W panelu wybierz głośność, zatwierdź i zmień wartość w lewo lub w prawo. **○ / B / Esc** cofa o jeden poziom, a na głównym poziomie zamyka panel i oddaje fokus poprzedniemu oknu gry, jeśli nadal istnieje. Ponowne przytrzymanie po zwolnieniu przycisków także zamyka panel. Sesja trwa dalej.
 
-W pełnym menu **Wróć do PC** kończy sesję i przywraca pulpit. Poza sesją włącz skrót menu osobno w **System → Pad** lub otwórz je z zasobnika. Zmiany obrazu i dźwięku wprowadzone poza sesją pozostają w Windows.
+W menu sesji **Wróć do PC** kończy sesję i przywraca pulpit. Poza sesją włącz skrót menu osobno w **System → Pad** lub otwórz je z zasobnika. Zmiany obrazu i dźwięku wprowadzone poza sesją pozostają w Windows.
 
 Jeśli TV odłączy się **w trakcie sesji**, otwórz menu na dostępnym ekranie i wybierz **Wróć do PC**. Aby zmienić rozdzielczość lub HDR, podłącz ekran do grania i otwórz menu ponownie. **Poza sesją** menu działa na aktywnym ekranie do grania lub na głównym ekranie Windows, gdy TV jest wyłączony.
 
@@ -134,8 +134,8 @@ Przy podwójnych ruchach w Widoku zadań sprawdź, czy inne narzędzie nie emulu
 Dla gry spoza Steam możesz wskazać konkretny proces. Przykład z Epic Games Launcher wygląda następująco.
 
 1. Na karcie **Start** wybierz **+ Dodaj aplikację** i wskaż plik wykonywalny launchera.
-2. W ustawieniach tego kafelka wpisz nazwę procesu samej gry, np. `Gra.exe`, w polu **Obserwowany proces**. Sprawdź nazwę w Menedżerze zadań Windows.
-3. Uruchom ten kafelek i grę. W menu sesji wybierz rozdzielczość, HDR, wyjście dźwięku i ewentualnie limit FPS.
+2. W ustawieniach tej aplikacji wpisz nazwę procesu samej gry, np. `Gra.exe`, w polu **Obserwowany proces**. Sprawdź nazwę w Menedżerze zadań Windows.
+3. Uruchom tę aplikację i grę. W menu sesji wybierz rozdzielczość, HDR, wyjście dźwięku i ewentualnie limit FPS.
 4. Wybierz **Profil gry**. Sprawdź nazwę wykrytej gry i użyj **Zapisz bieżące ustawienia dla…**. Po ponownym uruchomieniu tej gry w sesji aplikacja zastosuje profil.
 5. Aby zmienić lub usunąć profil, wybierz go w **System → Przy wchodzeniu w tryb konsoli → Profile gier**. Zapisz zmiany albo wybierz **Usuń** i potwierdź.
 
@@ -164,7 +164,7 @@ Limit i licznik wymagają zainstalowanego, uruchomionego RTSS (RivaTuner Statist
 - **Afterburner (bez zmian)** pozostawia wyświetlanie danych zewnętrznemu narzędziu. **Wyłączony (ukryj wszystko)** ukrywa licznik także podczas gry.
 - Zamknij podgląd **Testuj pad** po sprawdzeniu przycisków. Gdy okno główne jest nieaktywne, aplikacja wstrzymuje odczyty diagnostyczne i wczytywanie ikon. Aby pominąć powitanie, wybierz **Styl powitania → Brak (otwórz od razu)**.
 
-Włącz **System → Dodatkowe opcje → Oszczędzanie zasobów**, aby zwolnić okładki, własne tło i ikony kafelków po przejściu okna głównego w tło w trakcie sesji. Grafiki wczytają się ponownie po powrocie. Pierwszy odczyt podzespołów następuje po sekundzie, kolejne co 3 s. Aplikacja sprawdza baterię pada co minutę w grze i co 30 s w menu. Licznik FPS, czas klatki i skróty kontrolera zachowują zwykłą częstotliwość odświeżania. Opcja jest domyślnie wyłączona.
+Włącz **System → Dodatkowe opcje → Oszczędzanie zasobów**, aby zwolnić okładki, własne tło i ikony launcherów po przejściu okna głównego w tło w trakcie sesji. Grafiki wczytają się ponownie po powrocie. Pierwszy odczyt podzespołów następuje po sekundzie, kolejne co 3 s. Aplikacja sprawdza baterię pada co minutę w grze i co 30 s w menu. Licznik FPS, czas klatki i skróty kontrolera zachowują zwykłą częstotliwość odświeżania. Opcja jest domyślnie wyłączona.
 
 [Pomiary i ograniczenia testów wydajności](PERFORMANCE.md) dotyczą wybranych operacji. Rzeczywiste obciążenie i płynność zależą od gry i konfiguracji komputera. Po rozgrzaniu buforów wybór pada nie tworzy obiektów przy każdym odczycie. Kolejne wyszukiwania korzystają z przetworzonych danych skrótów Steam, a niedostępny plik gry jest nadal sprawdzany.
 

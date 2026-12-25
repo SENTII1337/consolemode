@@ -19,8 +19,8 @@ using WinRT.Interop;
 namespace ConsoleMode;
 
 /// <summary>
-/// The shortcut opens a compact panel on the session display. The expanded menu
-/// adds the window switcher. Exclusive fullscreen games may not accept an overlay.
+/// A panel beside the game on the session display, with three tabs: quick settings, open windows
+/// and tools. Exclusive fullscreen games may not accept an overlay.
 /// </summary>
 internal sealed class SessionMenuWindow : Window
 {
@@ -91,8 +91,6 @@ public sealed partial class SessionMenuView : UserControl
     private readonly Controls.ScrollEdges _rowsEdges;
     private readonly GamepadNavigator _navigator;
     private ScreenRect? _target;
-    private bool Compact => ViewModel.ShortcutMenuRoot && ViewModel.IsQuickMenu;
-    private bool _editingVolume;
     private bool _closing;
     private bool _detached;
     private readonly bool _animateEntrance = Animate;
@@ -101,8 +99,6 @@ public sealed partial class SessionMenuView : UserControl
     internal event Action<SessionMenuView>? Dismissed;
     internal bool IsClosing => _closing;
     private Control? _pickerOpener;
-    private Control? _lastSidebarFocus;
-    private FocusNavigationDirection _lastDirection;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _closeTimer;
     private SwitchWindowItem? _pendingCloseItem;
     private int _pendingCloseIndex;
@@ -115,10 +111,7 @@ public sealed partial class SessionMenuView : UserControl
         ViewModel = viewModel;
         InitializeComponent();
         _target = target;
-        Controls.UiScaleHost.Attach(ScaleArea, UiScaleBox, Root, _ =>
-        {
-            if (Compact) { Root.Width = 600; Root.Height = 960; }
-        });
+        Controls.UiScaleHost.Attach(ScaleArea, UiScaleBox, Root, _ => { Root.Width = 600; Root.Height = 960; });
         _rowsEdges = new Controls.ScrollEdges(RowsScroller, RowsFadeTop, RowsFadeBottom, RowsScrollTrack, RowsScrollThumb);
 
         _hwnd = WindowNative.GetWindowHandle(window);
@@ -133,12 +126,12 @@ public sealed partial class SessionMenuView : UserControl
         }
         // Before sizing: the classic frame is what shows as a light border and eats 6 px of the client area.
         WindowChrome.Strip(_hwnd);
-        ApplyMenuLayout();
-        TryRemoveRoundingAndOutline();
+        PlaceOnScreen();
+        RoundCorners();
         ApplyMaterial();
 
-        // Hidden until its entrance animation runs, or the rows would flash in place first.
-        if (_animateEntrance) HideForEntrance();
+        // Hidden until its entrance animation runs, or it would flash in place first.
+        if (_animateEntrance) ElementCompositionPreview.GetElementVisual(Body).Opacity = 0f;
 
         // Suppress background navigation if Steam or a game owns the foreground.
         _navigator = new GamepadNavigator(DispatcherQueue, Root, hwnd: _hwnd, readSonyHid: true)
@@ -146,71 +139,27 @@ public sealed partial class SessionMenuView : UserControl
             WaitForNeutral = ViewModel.ShortcutMenuRoot,
             ShortcutMasks = ControllerShortcuts.Slots.Select(ViewModel.GetShortcut).ToArray(),
             Sounds = true,
-            // The side panel and the windows grid sit next to each other, never on the same row.
-            NearestOnSides = true,
-            // The end of a column is an end: the next item in reading order would be the one beside it in the grid.
-            ReadingOrderFallback = false,
-            // Focus may only land inside the picker while it is open (it covers everything else); up and
-            // down stay inside the panel or the grid they start in, so the end of a list is an end.
+            // Focus may only land inside what covers the panel while it is open.
             SearchRoot = () => CloseConfirmOverlay.Visibility == Visibility.Visible ? CloseConfirmCard
-                : ViewModel.IsSessionPickerOpen ? PickerCard
-                : _lastDirection is FocusNavigationDirection.Up or FocusNavigationDirection.Down ? RegionOfFocus() : Root,
+                : ViewModel.IsSessionPickerOpen ? PickerCard : Root,
             // The tour takes every press while it is up: A next, Left/Right between stops, B leaves it.
             Intercept = action => _closing || (ViewModel.IsSessionMenuBusy
                 ? action != ControllerAction.Back : OnTourPress(action)),
-            // Adjust mode on the volume row: Left/Right change it, Up/Down are swallowed.
-            BeforeMove = direction =>
-            {
-                _lastDirection = direction;
-                if (CloseConfirmOverlay.Visibility == Visibility.Visible) return false;
-                // Left from the first column of windows goes back to the row of the panel you came from.
-                if (!_editingVolume && direction == FocusNavigationDirection.Left && !ViewModel.IsSessionPickerOpen && IsOnLeftmostCard())
-                {
-                    (_lastSidebarFocus ?? FirstRow).Focus(FocusState.Keyboard);
-                    UiSounds.Play(UiSound.Move);
-                    return true;
-                }
-                // Along a row of window cards: pick the neighbour by position, not by the spatial search.
-                if (!_editingVolume && direction is (FocusNavigationDirection.Left or FocusNavigationDirection.Right)
-                    && !ViewModel.IsSessionPickerOpen && MoveAcrossWindowCards(direction))
-                {
-                    UiSounds.Play(UiSound.Move);
-                    return true;
-                }
-                // Cross into the grid explicitly; spatial focus may prefer another sidebar row.
-                if (!_editingVolume && direction == FocusNavigationDirection.Right && !ViewModel.IsSessionPickerOpen
-                    && Root.XamlRoot is { } root
-                    && FocusManager.GetFocusedElement(root) is DependencyObject focused
-                    && IsInside(SidebarPanel, focused) && FocusFirstWindowCard())
-                {
-                    UiSounds.Play(UiSound.Move);
-                    return true;
-                }
-                if (!_editingVolume) return false;
-                if (direction == FocusNavigationDirection.Left) { ViewModel.ChangeVolume(-1); UiSounds.Play(UiSound.Move); }
-                else if (direction == FocusNavigationDirection.Right) { ViewModel.ChangeVolume(1); UiSounds.Play(UiSound.Move); }
-                return true;
-            }
+            BeforeMove = MoveInList
         };
-        // X / Square: close the highlighted window, or mute on the volume row.
+        // X / Square: close the highlighted window.
         _navigator.OptionRequested += () =>
         {
-            if (CloseConfirmOverlay.Visibility == Visibility.Visible || ViewModel.IsSessionPickerOpen) return;
-            if (!CloseFocusedWindow() && IsVolumeFocused()) ViewModel.ToggleMuteCommand.Execute(null);
+            if (CloseConfirmOverlay.Visibility != Visibility.Visible && !ViewModel.IsSessionPickerOpen) CloseFocusedWindow();
         };
         _navigator.BackRequested += () =>
         {
             if (CloseConfirmOverlay.Visibility == Visibility.Visible) CancelCloseConfirmation();
-            else if (_editingVolume) SetEditingVolume(false);
             else ViewModel.SessionMenuBack();
         };
         // Y / Triangle: the tour, on demand.
         _navigator.AltRequested += StartTourOnDemand;
-        _navigator.TabRequested += _ =>
-        {
-            if (!_editingVolume && CloseConfirmOverlay.Visibility != Visibility.Visible)
-                ViewModel.ToggleQuickMenuCommand.Execute(null);
-        };
+        _navigator.TabRequested += StepTab;
 
         // PreviewKeyDown (tunneling): the ScrollViewer would otherwise handle the arrows as scrolling
         // before they ever bubble up to Root.
@@ -268,10 +217,10 @@ public sealed partial class SessionMenuView : UserControl
                 else if (e.Key == Windows.System.VirtualKey.Delete) e.Handled = true;
                 return;
             }
-            if (e.Key == Windows.System.VirtualKey.F2 && !_editingVolume && !e.KeyStatus.WasKeyDown)
+            if (e.Key == Windows.System.VirtualKey.F2 && !e.KeyStatus.WasKeyDown)
             {
                 e.Handled = true;
-                ViewModel.ToggleQuickMenuCommand.Execute(null);
+                StepTab(1);
                 return;
             }
             // Arrows go through the same navigator as the D-pad (aligned, then the nearest).
@@ -294,24 +243,13 @@ public sealed partial class SessionMenuView : UserControl
             // The pad's B comes from the navigator's polling; handling GamepadB here too would count it twice.
             if (e.Key is not Windows.System.VirtualKey.Escape) return;
             e.Handled = true;
-            if (_editingVolume) { SetEditingVolume(false); return; }
             ViewModel.SessionMenuBack();
         };
-        // The focused row / card outlines in white and grows a little, like the console interface.
-        Root.GotFocus += (_, e) =>
-        {
-            ScaleFocused(e.OriginalSource, grow: true);
-            if (e.OriginalSource is Control focused && IsInside(SidebarPanel, focused)) _lastSidebarFocus = focused;
-            if (e.OriginalSource is FrameworkElement { DataContext: SwitchWindowItem } card)
-                card.StartBringIntoView();
-        };
-        Root.LostFocus += (_, e) => ScaleFocused(e.OriginalSource, grow: false);
         // The sounds are the pad's (the navigator): mouse clicks stay silent.
 
         ViewModel.PropertyChanged += OnViewModelChanged;
         ViewModel.SessionPickerRefocus += FocusPickerSelection;
         Ui.ColorValuesChanged += OnColorValuesChanged;
-        VolumeRow.LostFocus += (_, _) => SetEditingVolume(false);
         Root.Loaded += (_, _) => EnterWhenReady();
         TourOverlay.SizeChanged += (_, _) => LayoutTour();
         TourBubble.SizeChanged += (_, _) => LayoutTour();
@@ -328,7 +266,7 @@ public sealed partial class SessionMenuView : UserControl
         {
             if (CloseConfirmOverlay.Visibility == Visibility.Visible) CancelCloseButton.Focus(FocusState.Keyboard);
             else if (ViewModel.IsSessionPickerOpen) FocusPickerSelection();
-            else if (!ViewModel.IsSessionTourOpen) FirstRow.Focus(FocusState.Keyboard);
+            else if (!ViewModel.IsSessionTourOpen) FocusFirst();
         }
     }
 
@@ -338,7 +276,7 @@ public sealed partial class SessionMenuView : UserControl
     {
         if (!_showRequested || _entered || _closing || !Root.IsLoaded || !ViewModel.IsSessionMenuOpen) return;
         _entered = true;
-        FirstRow.Focus(FocusState.Keyboard);
+        FocusFirst();
         if (_animateEntrance) PlayEntrance();
         AfterDelay(_animateEntrance ? EntranceDuration : TimeSpan.Zero, ViewModel.OnSessionMenuShown);
     }
@@ -383,12 +321,11 @@ public sealed partial class SessionMenuView : UserControl
 
     private static bool Animate => Ui.AnimationsEnabled;
 
-    // ── Look: dim glass over the game, if the user has Windows' transparency effects on ───────
+    // ── Look: the game shows through, if the user has Windows' transparency effects on ───────
 
     /// <summary>
-    /// Glass when Settings → Personalization → Colors → "Transparency effects" is on (the game dims and
-    /// blurs behind the menu); when it is off, or the battery saver turns it off, a solid dark veil with
-    /// the same contrast. Re-applied live when the user flips the setting.
+    /// Glass when Settings → Personalization → Colors → "Transparency effects" is on; when it is off, or the
+    /// battery saver turns it off, solid. Re-applied live when the user flips the setting.
     /// </summary>
     private void ApplyMaterial()
     {
@@ -403,12 +340,11 @@ public sealed partial class SessionMenuView : UserControl
             glass = false;
             AppLog.Write($"Menu da sessão: vidro: {ex.Message}");
         }
-        Root.Background = new SolidColorBrush(glass ? Windows.UI.Color.FromArgb(0x99, 0x07, 0x0A, 0x0E) : Windows.UI.Color.FromArgb(0xF7, 0x07, 0x0A, 0x0E));
-        SidebarPanel.Background = new SolidColorBrush(glass ? Windows.UI.Color.FromArgb(0xB3, 0x11, 0x18, 0x20) : Windows.UI.Color.FromArgb(0xFF, 0x13, 0x1A, 0x22));
+        Backing.Opacity = glass ? 0.88 : 1;
         // The list's edges fade into the panel: the same colour, solid at the edge.
-        var panel = glass ? Windows.UI.Color.FromArgb(0xFF, 0x11, 0x18, 0x20) : Windows.UI.Color.FromArgb(0xFF, 0x13, 0x1A, 0x22);
-        RowsFadeTop.Fill = EdgeFade(panel, fromTop: true);
-        RowsFadeBottom.Fill = EdgeFade(panel, fromTop: false);
+        var room = ((SolidColorBrush)Backing.Background).Color;
+        RowsFadeTop.Fill = EdgeFade(room, fromTop: true);
+        RowsFadeBottom.Fill = EdgeFade(room, fromTop: false);
     }
 
     private static LinearGradientBrush EdgeFade(Windows.UI.Color color, bool fromTop)
@@ -421,13 +357,13 @@ public sealed partial class SessionMenuView : UserControl
 
     private void OnColorValuesChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(ApplyMaterial);
 
-    private void TryRemoveRoundingAndOutline()
+    private void RoundCorners()
     {
         try
         {
-            // A full-screen overlay has no rounded corners and no 1 px Windows outline.
-            var square = 1; // DWMWCP_DONOTROUND
-            DwmSetWindowAttribute(_hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, ref square, sizeof(int));
+            // Round like the rest of the interface, without the 1 px Windows outline.
+            var round = 2; // DWMWCP_ROUND
+            DwmSetWindowAttribute(_hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, ref round, sizeof(int));
             var none = unchecked((int)0xFFFFFFFE); // DWMWA_COLOR_NONE
             DwmSetWindowAttribute(_hwnd, 34 /* DWMWA_BORDER_COLOR */, ref none, sizeof(int));
         }
@@ -442,44 +378,19 @@ public sealed partial class SessionMenuView : UserControl
 
     // ── Animations ───────────────────────────────────────────────────────────────────────────
 
-    private IEnumerable<UIElement> EntranceElements()
-    {
-        yield return HeaderPanel;
-        yield return SidebarPanel;
-        yield return WindowsPanel;
-        yield return HintsPanel;
-    }
+    private static readonly TimeSpan EntranceDuration = TimeSpan.FromMilliseconds(260);
 
-    private void HideForEntrance()
-    {
-        try
-        {
-            foreach (var element in EntranceElements()) ElementCompositionPreview.GetElementVisual(element).Opacity = 0f;
-            foreach (var row in RowsPanel.Children) ElementCompositionPreview.GetElementVisual(row).Opacity = 0f;
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Menu da sessão: animação: {ex.Message}");
-        }
-    }
-
-    /// <summary>The header drops in, the side panel slides in from the left with its rows one after another, then the windows and the hints.</summary>
+    /// <summary>The panel slides in from the side it stands on, in one piece.</summary>
     private void PlayEntrance()
     {
         try
         {
-            Enter(HeaderPanel, 0f, -16f, 260, 0);
-            Enter(SidebarPanel, -56f, 0f, 320, 40);
-            var index = 0;
-            foreach (var row in RowsPanel.Children) Enter(row, 0f, 14f, 260, 120 + index++ * 40);
-            Enter(WindowsPanel, 0f, 26f, 320, 180);
-            Enter(HintsPanel, 0f, 10f, 240, 320);
+            Enter(Body, -40f, 0f, (int)EntranceDuration.TotalMilliseconds, 0);
         }
         catch (Exception ex)
         {
             AppLog.Write($"Menu da sessão: animação: {ex.Message}");
-            foreach (var element in EntranceElements()) ElementCompositionPreview.GetElementVisual(element).Opacity = 1f;
-            foreach (var row in RowsPanel.Children) ElementCompositionPreview.GetElementVisual(row).Opacity = 1f;
+            ElementCompositionPreview.GetElementVisual(Body).Opacity = 1f;
         }
     }
 
@@ -570,46 +481,14 @@ public sealed partial class SessionMenuView : UserControl
         }
     }
 
-    /// <summary>
-    /// Window cards grow 4% when focused (Tag "card") and shrink back when it leaves; the side rows stay
-    /// still and show the selection with the ring alone. Done on the composition visual: once a visual is used for the entrance animation, WinUI
-    /// refuses UIElement.Scale and CenterPoint on it.
-    /// </summary>
-    private static void ScaleFocused(object source, bool grow)
-    {
-        if (source is not Button button) return;
-        var factor = button.Tag switch { "card" => 1.04f, _ => 0f };
-        if (factor == 0f) return;
-        try
-        {
-            var scale = grow ? factor : 1f;
-            var visual = ElementCompositionPreview.GetElementVisual(button);
-            visual.CenterPoint = new Vector3((float)button.ActualWidth / 2, (float)button.ActualHeight / 2, 0);
-            var compositor = visual.Compositor;
-            var animation = compositor.CreateVector3KeyFrameAnimation();
-            animation.InsertKeyFrame(1f, new Vector3(scale, scale, 1f),
-                compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1f)));
-            animation.Duration = TimeSpan.FromMilliseconds(140);
-            visual.StartAnimation("Scale", animation);
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Menu da sessão: foco: {ex.Message}");
-        }
-    }
-
     // ── Guided tour ──────────────────────────────────────────────────────────────────────────
 
     private const double TourHolePadding = 6;
     private const double TourHoleRadius = 18;
-    private const double TourMargin = 32;
+    private const double TourMargin = 16;
     /// <summary>How long Y waits to tell a press of its own from Select + Y, the suggested shortcut that closes this menu.</summary>
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _tourTimer;
     private Action? _tourAction;
-    private Control? _tourOpener;
-
-    /// <summary>When the entrance is over: the last row starts 120 + 40 ms per row in and takes 260 (PlayEntrance).</summary>
-    private TimeSpan EntranceDuration => TimeSpan.FromMilliseconds(120 + RowsPanel.Children.Count * 40 + 260);
 
     /// <summary>The rows (or the panel) each stop is about.</summary>
     private FrameworkElement[] TourTargets(SessionTourStop stop) => stop switch
@@ -617,7 +496,7 @@ public sealed partial class SessionMenuView : UserControl
         SessionTourStop.BackToGame => [FirstRow],
         SessionTourStop.ControlFs => [ControlFsRow, JoyChromiumRow],
         SessionTourStop.Volume => [VolumeRow],
-        SessionTourStop.Display => [ModeRow, AudioRow, HdrRow],
+        SessionTourStop.Display => [ModeRow, HdrRow, AudioRow],
         SessionTourStop.Fps => [FpsRow, FpsOverlayRow],
         SessionTourStop.Windows => [WindowsPanel],
         SessionTourStop.BackToPc => [BackToPcRow],
@@ -707,7 +586,7 @@ public sealed partial class SessionMenuView : UserControl
         return true;
     }
 
-    /// <summary>Shows the current stop, or puts the tour away and gives the focus back to where it was.</summary>
+    /// <summary>Shows the current stop, or puts the tour away and gives the focus back to the panel.</summary>
     private void ShowTourStop()
     {
         if (!ViewModel.IsSessionTourOpen)
@@ -715,18 +594,12 @@ public sealed partial class SessionMenuView : UserControl
             if (TourOverlay.Visibility == Visibility.Collapsed) return;
             TourOverlay.Visibility = Visibility.Collapsed;
             TourRings.Children.Clear();
-            if (!_closing) (_tourOpener ?? FirstRow).Focus(FocusState.Keyboard);
-            _tourOpener = null;
+            if (!_closing) FocusFirst();
             return;
         }
 
         var opening = TourOverlay.Visibility == Visibility.Collapsed;
-        if (opening)
-        {
-            _tourOpener = Root.XamlRoot is { } root ? FocusManager.GetFocusedElement(root) as Control : null;
-            SetEditingVolume(false);
-            TourOverlay.Visibility = Visibility.Visible;
-        }
+        if (opening) TourOverlay.Visibility = Visibility.Visible;
         TourProgressText.Visibility = ViewModel.IsSessionTourInvite ? Visibility.Collapsed : Visibility.Visible;
         BringTourIntoView();
         LayoutTour();
@@ -750,7 +623,7 @@ public sealed partial class SessionMenuView : UserControl
         }
     }
 
-    /// <summary>Scrolls the side panel so the rows of the stop are in sight: on smaller screens the ways out sit below the fold.</summary>
+    /// <summary>Scrolls the tab so the rows of the stop are in sight.</summary>
     private void BringTourIntoView()
     {
         var rows = TourTargets(ViewModel.SessionTourStop)
@@ -771,7 +644,7 @@ public sealed partial class SessionMenuView : UserControl
 
     /// <summary>
     /// Cuts a hole in the veil around the rows of the stop (rows next to each other share one), outlines it,
-    /// and puts the bubble beside it. Run again whenever something moves: the panel scrolls, the text changes.
+    /// and puts the bubble under or over it. Run again whenever something moves: the panel scrolls, the text changes.
     /// </summary>
     private void LayoutTour()
     {
@@ -824,35 +697,21 @@ public sealed partial class SessionMenuView : UserControl
         }
     }
 
-    /// <summary>Beside the rows of the side panel; over the side panel when the stop is the windows; centred for the invite.</summary>
+    /// <summary>Under the rows, over them when there is no room below, and centred for the invite.</summary>
     private void PlaceTourBubble(List<Windows.Foundation.Rect> holes, double width, double height)
     {
-        var bubbleWidth = TourBubble.Width;
-        var bubbleHeight = TourBubble.ActualHeight;
-        if (bubbleHeight <= 0)
+        TourBubble.Measure(new Windows.Foundation.Size(TourBubble.Width, double.PositiveInfinity));
+        var bubble = TourBubble.DesiredSize.Height;
+        var y = (height - bubble) / 2;
+        if (holes.Count > 0)
         {
-            TourBubble.Measure(new Windows.Foundation.Size(bubbleWidth, double.PositiveInfinity));
-            bubbleHeight = TourBubble.DesiredSize.Height;
+            var above = holes.Min(h => h.Y) - TourMargin - bubble;
+            y = holes.Max(h => h.Y + h.Height) + TourMargin;
+            // A long list of windows leaves no room on either side: over its end.
+            if (y + bubble > height - TourMargin) y = above >= TourMargin ? above : height - bubble - TourMargin;
         }
-        double x, y;
-        if (holes.Count == 0)
-        {
-            x = (width - bubbleWidth) / 2;
-            y = (height - bubbleHeight) / 2;
-        }
-        else
-        {
-            var left = holes.Min(h => h.X);
-            var top = holes.Min(h => h.Y);
-            var bottom = holes.Max(h => h.Y + h.Height);
-            var sidebar = BoundsInTour(SidebarPanel);
-            x = left >= sidebar.X + sidebar.Width
-                ? sidebar.X + (sidebar.Width - bubbleWidth) / 2
-                : sidebar.X + sidebar.Width + TourMargin;
-            y = (top + bottom - bubbleHeight) / 2;
-        }
-        Canvas.SetLeft(TourBubble, Math.Clamp(x, TourMargin, Math.Max(TourMargin, width - bubbleWidth - TourMargin)));
-        Canvas.SetTop(TourBubble, Math.Clamp(y, TourMargin, Math.Max(TourMargin, height - bubbleHeight - TourMargin)));
+        Canvas.SetLeft(TourBubble, (width - TourBubble.Width) / 2);
+        Canvas.SetTop(TourBubble, y);
     }
 
     private Windows.Foundation.Rect BoundsInTour(FrameworkElement element) =>
@@ -889,18 +748,57 @@ public sealed partial class SessionMenuView : UserControl
         return geometry;
     }
 
-    // ── Volume adjust mode ───────────────────────────────────────────────────────────────────
+    // ── The list ─────────────────────────────────────────────────────────────────────────────
 
-    private bool IsVolumeFocused() =>
-        Root.XamlRoot is { } root && ReferenceEquals(FocusManager.GetFocusedElement(root), VolumeRow);
-
-    /// <summary>A on the volume row toggles adjust mode; the arrows show while it is on.</summary>
-    private void OnVolumeClick(object sender, RoutedEventArgs e) => SetEditingVolume(!_editingVolume);
-
-    private void SetEditingVolume(bool on)
+    /// <summary>What the focus walks through: the rows of the tab, then the way out under them.</summary>
+    private List<Control> Rows()
     {
-        _editingVolume = on;
-        VolumeLeft.Visibility = VolumeRight.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        var panel = ViewModel.IsWindowsTab ? WindowsPanel : ViewModel.IsToolsTab ? ToolsPanel : QuickPanel;
+        var rows = panel.Children.OfType<Control>().Where(row => row != SwitcherList).ToList();
+        if (ViewModel.IsWindowsTab)
+            for (var i = 0; i < ViewModel.SwitcherWindows.Count; i++)
+                if (SwitcherList.ContainerFromIndex(i) is { } container && FocusManager.FindFirstFocusableElement(container) is Control row)
+                    rows.Add(row);
+        rows.Add(BackToPcRow);
+        return rows.Where(row => row.Visibility == Visibility.Visible && row.IsEnabled).ToList();
+    }
+
+    private void FocusFirst()
+    {
+        RowsPanel.UpdateLayout();
+        Rows()[0].Focus(FocusState.Keyboard);
+    }
+
+    /// <summary>
+    /// Up and down go row by row, through what is scrolled out of sight too; left and right only mean something on the
+    /// volume. False leaves the press to the navigator (a picker, or a focus that isn't lit yet).
+    /// </summary>
+    private bool MoveInList(FocusNavigationDirection direction)
+    {
+        if (CloseConfirmOverlay.Visibility == Visibility.Visible || ViewModel.IsSessionPickerOpen) return false;
+        var rows = Rows();
+        var index = _navigator.Focused() is { FocusState: FocusState.Keyboard } focused ? rows.IndexOf(focused) : -1;
+        if (index < 0) return false;
+        if (direction is FocusNavigationDirection.Left or FocusNavigationDirection.Right)
+        {
+            if (rows[index] != VolumeRow) return true;
+            ViewModel.ChangeVolume(direction == FocusNavigationDirection.Left ? -1 : 1);
+        }
+        else
+        {
+            index += direction == FocusNavigationDirection.Up ? -1 : 1;
+            if (index < 0 || index >= rows.Count) return true;
+            rows[index].Focus(FocusState.Keyboard);
+            // Clear of the faded edges.
+            rows[index].StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0.5 });
+        }
+        UiSounds.Play(UiSound.Move);
+        return true;
+    }
+
+    private void StepTab(int step)
+    {
+        if (CloseConfirmOverlay.Visibility != Visibility.Visible && ViewModel.StepSessionTab(step)) UiSounds.Play(UiSound.Tab);
     }
 
     private static bool IsInside(DependencyObject ancestor, DependencyObject? node)
@@ -910,92 +808,9 @@ public sealed partial class SessionMenuView : UserControl
         return false;
     }
 
-    private DependencyObject RegionOfFocus()
-    {
-        var focused = Root.XamlRoot is { } root ? FocusManager.GetFocusedElement(root) as DependencyObject : null;
-        if (IsInside(WindowsPanel, focused)) return WindowsPanel;
-        if (IsInside(SidebarPanel, focused)) return SidebarPanel;
-        return Root;
-    }
-
-    /// <summary>Enter the windows grid even when spatial focus cannot reach it from the sidebar.</summary>
-    private bool FocusFirstWindowCard()
-    {
-        SwitcherList.UpdateLayout();
-        for (var i = 0; i < ViewModel.SwitcherWindows.Count; i++)
-        {
-            if (SwitcherList.ContainerFromIndex(i) is { } container
-                && FocusManager.FindFirstFocusableElement(container) is Control card
-                && card.Focus(FocusState.Keyboard))
-            {
-                card.StartBringIntoView();
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /// <summary>
-    /// Left/right between window cards by position: the card on the same row with the next X to that side.
-    /// The XY focus search can miss the neighbour (cards scaled while focused, clipped or scrolled in the
-    /// panel), which left the grid impossible to cross sideways. The end of a row is an end: Right on the last
-    /// card is consumed so the search can't jump somewhere else; Left on the first column is the caller's
-    /// (back to the side panel). False when the focus is not on a window card.
-    /// </summary>
-    private bool MoveAcrossWindowCards(FocusNavigationDirection direction)
-    {
-        if (Root.XamlRoot is not { } root
-            || FocusManager.GetFocusedElement(root) is not FrameworkElement { DataContext: SwitchWindowItem } current)
-            return false;
-
-        Windows.Foundation.Point Origin(FrameworkElement e) => e.TransformToVisual(SwitcherList).TransformPoint(new Windows.Foundation.Point(0, 0));
-        var from = Origin(current);
-        var rowTolerance = Math.Max(current.ActualHeight / 2, 1);
-
-        Control? best = null;
-        var bestX = 0d;
-        for (var i = 0; i < ViewModel.SwitcherWindows.Count; i++)
-        {
-            if (SwitcherList.ContainerFromIndex(i) is not { } container
-                || FocusManager.FindFirstFocusableElement(container) is not Control card
-                || ReferenceEquals(card, current))
-                continue;
-            var at = Origin(card);
-            if (Math.Abs(at.Y - from.Y) > rowTolerance) continue;
-            var dx = at.X - from.X;
-            if (direction == FocusNavigationDirection.Right ? dx <= 1 : dx >= -1) continue;
-            if (best is null || (direction == FocusNavigationDirection.Right ? at.X < bestX : at.X > bestX))
-            {
-                best = card;
-                bestX = at.X;
-            }
-        }
-
-        if (best is null) return direction == FocusNavigationDirection.Right;
-        best.Focus(FocusState.Keyboard);
-        best.StartBringIntoView();
-        return true;
-    }
-
-    /// <summary>True when the focus is on a window card with no card to its left (the first column of the grid).</summary>
-    private bool IsOnLeftmostCard()
-    {
-        if (Root.XamlRoot is not { } root || FocusManager.GetFocusedElement(root) is not FrameworkElement { DataContext: SwitchWindowItem } card) return false;
-        double X(FrameworkElement e) => e.TransformToVisual(SwitcherList).TransformPoint(new Windows.Foundation.Point(0, 0)).X;
-        var cardX = X(card);
-        for (var i = 0; i < ViewModel.SwitcherWindows.Count; i++)
-        {
-            if (SwitcherList.ContainerFromIndex(i) is { } container
-                && FocusManager.FindFirstFocusableElement(container) is FrameworkElement other && X(other) < cardX - 1)
-                return false;
-        }
-        return true;
-    }
-
-    /// <summary>X / Delete on a window card: ask that window to close. False when the focus is not on a window card.</summary>
+    /// <summary>X / Delete on a window: ask it to close. False when the focus is not on one.</summary>
     private bool CloseFocusedWindow()
     {
-        if (ViewModel.IsQuickMenu) return false;
         if (Root.XamlRoot is not { } root) return false;
         if (FocusManager.GetFocusedElement(root) is not FrameworkElement { DataContext: SwitchWindowItem item }) return false;
         var index = ViewModel.SwitcherWindows.IndexOf(item);
@@ -1014,7 +829,7 @@ public sealed partial class SessionMenuView : UserControl
         CloseConfirmIcon.Source = item.Icon;
         CloseConfirmGlyph.Visibility = item.HasNoIcon ? Visibility.Visible : Visibility.Collapsed;
         CloseConfirmOverlay.Visibility = Visibility.Visible;
-        CancelCloseButton.Focus(FocusState.Programmatic);
+        CancelCloseButton.Focus(FocusState.Keyboard);
     }
 
     private void CancelCloseConfirmation()
@@ -1023,7 +838,7 @@ public sealed partial class SessionMenuView : UserControl
         var index = _pendingCloseIndex;
         _pendingCloseItem = null;
         CloseConfirmOverlay.Visibility = Visibility.Collapsed;
-        FocusSwitcherCard(item, index, FocusState.Programmatic);
+        FocusSwitcherCard(item, index);
     }
 
     private async void ConfirmCloseClick(object sender, RoutedEventArgs e)
@@ -1032,7 +847,7 @@ public sealed partial class SessionMenuView : UserControl
         var index = _pendingCloseIndex;
         _pendingCloseItem = null;
         CloseConfirmOverlay.Visibility = Visibility.Collapsed;
-        FocusSwitcherCard(item, index, FocusState.Programmatic);
+        FocusSwitcherCard(item, index);
         if (item is not null) await CloseAndRefocusAsync(item, index);
     }
 
@@ -1042,11 +857,11 @@ public sealed partial class SessionMenuView : UserControl
     private async Task CloseAndRefocusAsync(SwitchWindowItem item, int index)
     {
         await ViewModel.CloseSwitcherWindowAsync(item);
-        FocusSwitcherCard(item, index, FocusState.Keyboard);
+        FocusSwitcherCard(item, index);
     }
 
     /// <summary>Focus the requested card if it remains; otherwise the card now occupying its old position.</summary>
-    private void FocusSwitcherCard(SwitchWindowItem? item, int oldIndex, FocusState focusState)
+    private void FocusSwitcherCard(SwitchWindowItem? item, int oldIndex)
     {
         if (_closing || ViewModel.IsSessionTourOpen || ViewModel.IsSessionPickerOpen
             || CloseConfirmOverlay.Visibility == Visibility.Visible) return;
@@ -1056,7 +871,7 @@ public sealed partial class SessionMenuView : UserControl
             : ViewModel.SwitcherWindows[Math.Clamp(oldIndex, 0, ViewModel.SwitcherWindows.Count - 1)];
         if (target is null)
         {
-            FirstRow.Focus(focusState);
+            FocusFirst();
             return;
         }
 
@@ -1066,11 +881,11 @@ public sealed partial class SessionMenuView : UserControl
             && FocusManager.FindFirstFocusableElement(container) is Control card
             && ReferenceEquals(card.DataContext, target))
         {
-            card.Focus(focusState);
+            card.Focus(FocusState.Keyboard);
             return;
         }
 
-        FirstRow.Focus(focusState);
+        FocusFirst();
     }
 
     /// <summary>Windows won't hand a background process the foreground; this forces it (PlayStation pads need it).</summary>
@@ -1079,7 +894,7 @@ public sealed partial class SessionMenuView : UserControl
         if (_closing) return;
         _navigator.Start();
         if (!NativeWindows.ForceForeground(_hwnd)) AppLog.Write("Menu da sessão: não conseguiu vir para frente");
-        FirstRow.Focus(FocusState.Keyboard);
+        FocusFirst();
     }
 
     internal void PauseForDisplayPrompt()
@@ -1099,16 +914,13 @@ public sealed partial class SessionMenuView : UserControl
     {
         if (_closing) return;
         _target = bounds;
-        ApplyMenuLayout();
+        PlaceOnScreen();
     }
 
-    private void ApplyMenuLayout()
+    private void PlaceOnScreen()
     {
-        var compact = Compact && _target is not null;
-        WindowsPanel.Visibility = HeaderClock.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        Grid.SetColumnSpan(SidebarPanel, compact ? 2 : 1);
-        Root.Padding = compact ? new Thickness(22, 24, 22, 20) : new Thickness(56, 36, 56, 30);
-        var bounds = compact ? SessionMenuTarget.PanelBounds(_target!) : _target;
+        // Without a verified screen the panel is centred on the primary one.
+        var bounds = _target is null ? null : SessionMenuTarget.PanelBounds(_target);
         var appWindow = _window.AppWindow;
         if (bounds is null || appWindow.Position.X != bounds.X || appWindow.Position.Y != bounds.Y
             || appWindow.Size.Width != bounds.Width || appWindow.Size.Height != bounds.Height)
@@ -1123,16 +935,14 @@ public sealed partial class SessionMenuView : UserControl
             case nameof(MainViewModel.IsConsoleActive) when ViewModel.IsConsoleActive == ViewModel.IsSessionMenuPreview:
                 Close();
                 break;
-            case nameof(MainViewModel.IsQuickMenu):
-                if (!_closing && ViewModel.IsSessionMenuOpen) ApplyMenuLayout();
-                _lastSidebarFocus = null;
-                SetEditingVolume(false);
-                DispatcherQueue.TryEnqueue(() =>
-                {
-                    if (_closing || !ViewModel.IsSessionMenuOpen || ViewModel.IsSessionTourOpen || ViewModel.IsSessionPickerOpen) return;
-                    RowsScroller.ChangeView(null, 0, null, true);
-                    FirstRow.Focus(FocusState.Keyboard);
-                });
+            case nameof(MainViewModel.SessionMenuTab):
+                RowsScroller.ChangeView(null, 0, null, true);
+                _rowsEdges.Snap();
+                RefocusList();
+                break;
+            // The windows arrived, or were read again: the row that had the focus is gone.
+            case nameof(MainViewModel.SwitcherIsEmpty) when ViewModel.IsWindowsTab:
+                RefocusList();
                 break;
             case nameof(MainViewModel.SessionTourIndex):
                 ShowTourStop();
@@ -1147,13 +957,22 @@ public sealed partial class SessionMenuView : UserControl
                     if (ViewModel.IsSessionPickerOpen) { PlayPickerEntrance(); FocusPickerSelection(); }
                     else
                     {
-                        if (_pickerOpener?.Focus(FocusState.Keyboard) != true) FirstRow.Focus(FocusState.Keyboard);
+                        if (_pickerOpener?.Focus(FocusState.Keyboard) != true) FocusFirst();
                         _pickerOpener = null;
                     }
                 });
                 break;
         }
     }
+
+    private void RefocusList() => DispatcherQueue.TryEnqueue(() =>
+    {
+        if (_closing || !ViewModel.IsSessionMenuOpen || ViewModel.IsSessionTourOpen || ViewModel.IsSessionPickerOpen
+            || CloseConfirmOverlay.Visibility == Visibility.Visible) return;
+        // Closing a window already moved the focus to the one next to it.
+        if (ViewModel.IsWindowsTab && _navigator.Focused()?.DataContext is SwitchWindowItem) return;
+        FocusFirst();
+    });
 
     private void FocusPickerSelection()
     {

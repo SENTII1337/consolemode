@@ -4,6 +4,13 @@ Console Mode is a Windows desktop app (WinUI 3, .NET 8, C#) that turns a PC into
 console: it focuses the TV, hides the other displays, launches Big Picture / Playnite /
 Xbox mode, and restores the desk setup afterwards.
 
+## Shared project context
+
+For a handoff, read [CONTEXT.md](CONTEXT.md) and the most recent entry in
+[HANDOFF.md](HANDOFF.md). Check the current working tree before editing. Record
+completed stages at the top of the handoff, preserving local entries from other
+contributors. Refresh the short context when the project state changes.
+
 ## What you can and cannot verify
 
 - **The app only builds on Windows.** `src/ConsoleMode` targets `net8.0-windows` with the
@@ -33,7 +40,7 @@ Xbox mode, and restores the desk setup afterwards.
 ## Conventions
 
 - **Every user-facing string** goes in every catalog in `src/ConsoleMode/Resources/`
-  (`Strings.pt-BR.json`, `en-US`, `es-ES`, `de-DE`, `fr-FR`, `ru-RU`), translated.
+  (`Strings.pt-BR.json`, `en-US`, `es-ES`, `de-DE`, `fr-FR`, `ru-RU`, `pl-PL`), translated.
   The localization tests fail when keys or `{0}` placeholders don't match, or when a sentence
   is left in English.
 - **Changelog**: add user-visible changes under `## [Unreleased]` in both

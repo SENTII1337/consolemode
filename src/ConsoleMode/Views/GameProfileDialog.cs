@@ -36,7 +36,7 @@ internal sealed class GameProfileDialog : ContentDialog
         SecondaryButtonText = LocalizationService.Get("GameProfileDelete");
         CloseButtonText = LocalizationService.Get("Cancel");
         RequestedTheme = ElementTheme.Dark;
-        var body = new StackPanel { Spacing = 12 };
+        var body = new StackPanel { Spacing = 12, Padding = new Thickness(4) }; // room for the focus outline
         Content = new ScrollViewer
         {
             Content = body, MaxHeight = 490, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,

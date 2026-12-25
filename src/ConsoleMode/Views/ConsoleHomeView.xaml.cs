@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Foundation;
 using Windows.System;
 
@@ -48,19 +49,12 @@ public sealed partial class ConsoleHomeView : UserControl
     private bool _windowActive;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _clock;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _tourTimer;
-    private static Style? _cardStyle;
-    private static Style? _launchTileStyle;
     private Control? _lastSettingsRow;
     /// <summary>The row whose picker is open (or was, until the focus goes back to it).</summary>
     private Control? _pickerOpener;
     private readonly ScrollEdges _rowsEdges;
     /// <summary>When a category was last pressed with the mouse / touch: that click picks it, A goes into its options.</summary>
     private long _railPointerPressedAt = long.MinValue / 2;
-    /// <summary>
-    /// A mouse / touch press on a launcher is under way: from the press to the release, which is when the tile's
-    /// Click fires. That click picks it and leaves the focus where it is; A or Enter at any other moment is not one.
-    /// </summary>
-    private bool _launchPointerDown;
     private int _shownTab;
     private static readonly Windows.UI.ViewManagement.UISettings Ui = new();
 
@@ -77,9 +71,9 @@ public sealed partial class ConsoleHomeView : UserControl
         // Preview (tunnelling): a ScrollViewer would otherwise swallow the arrows to scroll the page.
         Root.PreviewKeyDown += OnKeyDown;
         AddSearchShortcut();
-        // The focused card grows a little, like the Xbox home. On the Home row the focus only points at a launcher: A or a click marks it.
-        Root.GotFocus += (_, e) => ScaleTile(e.OriginalSource, 1.07f);
-        Root.LostFocus += (_, e) => ScaleTile(e.OriginalSource, 1f);
+        // The title and the landscape on Home follow the tile in focus.
+        Root.GotFocus += (_, e) =>
+            ViewModel.PointedTile = e.OriginalSource is FrameworkElement { DataContext: LaunchTile tile } ? tile : null;
         // System tab: remember the option in use, so closing a picker lands back on it.
         SettingsRows.GotFocus += (_, e) =>
         {
@@ -93,13 +87,41 @@ public sealed partial class ConsoleHomeView : UserControl
         _rowsEdges = new ScrollEdges(SettingsRows, RowsFadeTop, RowsFadeBottom, RowsScrollTrack, RowsScrollThumb);
         CategoryRail.GettingFocus += OnRailGettingFocus;
         CategoryRail.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => _railPointerPressedAt = Environment.TickCount64), true);
-        // The release reaches the row after the tile has handled it (and raised Click), so the flag covers that click only.
-        LaunchRow.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => _launchPointerDown = true), true);
-        LaunchRow.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, _) => _launchPointerDown = false), true);
-        LaunchRow.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler((_, _) => _launchPointerDown = false), true);
-        LaunchRow.AddHandler(UIElement.PointerCanceledEvent, new PointerEventHandler((_, _) => _launchPointerDown = false), true);
         // The sounds are the pad's (GamepadNavigator, LB / RB): mouse clicks stay silent.
         AttachViewModel();
+        ShowScene();
+    }
+
+    private string? _scene;
+
+    /// <summary>The wallpaper is the landscape of the launcher in focus, or of the one used last.</summary>
+    private void ShowScene()
+    {
+        var scene = ViewModel.ShowHomeScenes ? LaunchArt.For(ViewModel.ShownTile?.Option.Value).Scene : null;
+        if (scene == _scene) return;
+        _scene = scene;
+        // The one on screen stays below until the new one is read. Only these two are ever in memory at full size.
+        SceneBelow.Source = scene is null ? null : SceneAbove.Source;
+        SceneAbove.Opacity = 0;
+        SceneAbove.Source = scene is null ? null : new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(MainViewModel.SceneUri(scene));
+    }
+
+    private void OnSceneOpened(object sender, RoutedEventArgs e)
+    {
+        if (!Ui.AnimationsEnabled) { SceneAbove.Opacity = 1; SceneBelow.Source = null; return; }
+        var shown = SceneAbove.Source;
+        var fade = new DoubleAnimation { From = 0, To = 1, Duration = TimeSpan.FromMilliseconds(320) };
+        Storyboard.SetTarget(fade, SceneAbove);
+        Storyboard.SetTargetProperty(fade, "Opacity");
+        var story = new Storyboard { Children = { fade } };
+        story.Completed += (_, _) =>
+        {
+            story.Stop();
+            if (!ReferenceEquals(SceneAbove.Source, shown)) return;
+            SceneAbove.Opacity = 1;
+            SceneBelow.Source = null;
+        };
+        story.Begin();
     }
 
     private void AttachViewModel()
@@ -177,8 +199,10 @@ public sealed partial class ConsoleHomeView : UserControl
         {
             // Like a console's game row: ☰ on one of your apps opens its menu (Remove from Home). Anywhere else, it plays.
             if (!IsOverlayOpen() && ViewModel.OpenTileMenu(FocusedLaunchTile())) { UiSounds.Play(UiSound.Confirm); return; }
-            if (ViewModel.CanStart && Navigation.CanUseMenuShortcut)
-                ViewModel.StartCommand.Execute(null);
+            if (!ViewModel.CanStart || !Navigation.CanUseMenuShortcut) return;
+            // The launcher in focus is the one named on screen; elsewhere on Home, the one used last.
+            if (ViewModel.IsHomeTab && FocusedLaunchTile() is { IsAdd: false } tile) ViewModel.ChooseLaunchTileCommand.Execute(tile);
+            else ViewModel.StartCommand.Execute(null);
         };
         _navigator.AltRequested += () =>
         {
@@ -212,6 +236,17 @@ public sealed partial class ConsoleHomeView : UserControl
             case nameof(MainViewModel.IsMainWindowActive):
                 RefreshWindowActivity();
                 if (_windowActive) RestoreControllerFocus(resetSelection: false);
+                break;
+            case nameof(MainViewModel.ShownTile):
+                ShowScene();
+                // Rebuilding the list (an app added or removed) takes the focused row away with it.
+                DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    if (_windowActive && ViewModel.IsHomeTab && Navigation.CanSwitchTabs && !IsFocusInside(IdleContent)) FocusDefault();
+                });
+                break;
+            case nameof(MainViewModel.ShowHomeScenes):
+                ShowScene();
                 break;
             case nameof(MainViewModel.IsSystemTab) when ViewModel.IsSystemTab:
                 // Entering System: the list's edges land with it, never a hard cut that then fades.
@@ -384,9 +419,10 @@ public sealed partial class ConsoleHomeView : UserControl
             return;
         }
         if (ViewModel.CanResumeGame) { HomeResumeButton.Focus(FocusState.Keyboard); return; }
-        if (ViewModel.IsNativeConsoleMenu) { (FocusManager.FindFirstFocusableElement(LaunchRow) as Control)?.Focus(FocusState.Keyboard); return; }
-        if (ViewModel.CanStart) { PlayButton.Focus(FocusState.Keyboard); return; }
-        (FocusManager.FindFirstFocusableElement(ScreenCards) as Control)?.Focus(FocusState.Keyboard);
+        // The launcher used last: one press opens it again.
+        LaunchRow.UpdateLayout();
+        var last = LaunchRow.ContainerFromIndex(ViewModel.LaunchTiles.ToList().FindIndex(tile => tile.IsSelected));
+        (FocusManager.FindFirstFocusableElement(last ?? LaunchRow) as Control)?.Focus(FocusState.Keyboard);
     }
 
     /// <summary>
@@ -512,18 +548,6 @@ public sealed partial class ConsoleHomeView : UserControl
 
     private void FocusShortcutEditorRow()
     {
-        if (ViewModel.IsHomeTab)
-        {
-            var card = ViewModel.ShortcutEditorSlot switch
-            {
-                "home" => HomeOpenShortcutCard,
-                "menu" => HomeMenuShortcutCard,
-                "exit" => HomeExitShortcutCard,
-                "taskview" => HomeTaskViewShortcutCard,
-                _ => null
-            };
-            if (card?.Focus(FocusState.Keyboard) == true) return;
-        }
         var row = ViewModel.ShortcutEditorSlot switch
         {
             "home" => HomeShortcutRow,
@@ -900,8 +924,6 @@ public sealed partial class ConsoleHomeView : UserControl
         {
             ConsoleTourStop.Tabs => [TabBar],
             ConsoleTourStop.Launchers => [LaunchRow],
-            // What will open, where and what changes, and the play button: the text talks about the line above it.
-            ConsoleTourStop.Play => [HomeSummary],
             ConsoleTourStop.Screens => [ScreenCards],
             ConsoleTourStop.QuickSettings => [QuickCards],
             ConsoleTourStop.System => [CategoryRail],
@@ -1187,31 +1209,6 @@ public sealed partial class ConsoleHomeView : UserControl
         if (sender is not Button { DataContext: LaunchTile tile } || IsOverlayOpen() || !MainViewModel.HasTileMenu(tile)) return;
         e.Handled = true;
         ViewModel.OpenTileMenu(tile);
-    }
-
-    /// <summary>
-    /// A on a launcher (pad or keyboard) picks it and takes the focus down to Play now, so a second A plays.
-    /// A mouse click only picks it: the pointer is already where it can click Play now.
-    /// </summary>
-    private void OnLaunchTileClick(object sender, RoutedEventArgs e)
-    {
-        // How this press came in, not how the tile got its focus: it may hold the pad's focus and still be clicked.
-        if (sender is not Button { DataContext: LaunchTile { IsAdd: false } } || _launchPointerDown) return;
-        if (ViewModel.CanStart) PlayButton.Focus(FocusState.Keyboard);
-    }
-
-    /// <summary>Cards (not settings rows) grow when focused and shrink back when it leaves; the launchers grow more.</summary>
-    private static void ScaleTile(object source, float scale)
-    {
-        // The screens on Session sit side by side as on the desk: growing one would cover its neighbour.
-        if (source is not Button button || button.Tag is "ScreenTile") return;
-        _cardStyle ??= Application.Current.Resources["ConsoleCard"] as Style;
-        _launchTileStyle ??= Application.Current.Resources["LaunchTileButton"] as Style;
-        if (ReferenceEquals(button.Style, _launchTileStyle)) scale = scale > 1f ? 1.14f : 1f;
-        else if (!ReferenceEquals(button.Style, _cardStyle)) return;
-        button.CenterPoint = new Vector3((float)button.ActualWidth / 2, (float)button.ActualHeight / 2, 0);
-        button.ScaleTransition ??= new Vector3Transition { Duration = TimeSpan.FromMilliseconds(140) };
-        button.Scale = new Vector3(scale, scale, 1);
     }
 
     private static Microsoft.UI.Xaml.Input.FocusNavigationDirection? Arrow(VirtualKey key) => key switch

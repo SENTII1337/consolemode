@@ -9,10 +9,9 @@ public sealed class LaunchLogoJobsTests
     [InlineData(0, 0)]
     [InlineData(double.NaN, 0)]
     [InlineData(double.PositiveInfinity, 0)]
-    [InlineData(1, 73)]
-    [InlineData(1.5, 110)]
-    [InlineData(2, 146)]
-    [InlineData(5, 256)]
+    [InlineData(1, 80)]
+    [InlineData(1.5, 120)]
+    [InlineData(4, 256)]
     public void Focused_logo_has_one_bounded_pixel_size(double scale, int expected) =>
         Assert.Equal(expected, LaunchLogoJobs.PixelSize(scale));
 

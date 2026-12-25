@@ -27,6 +27,9 @@ Desktop.ini
 *.user
 *.suo
 
+# Rust
+/target/
+
 # .NET / WinUI
 bin/
 obj/

@@ -7,10 +7,8 @@ public enum ConsoleTourStop
     Welcome,
     /// <summary>The tabs at the top, LB / RB.</summary>
     Tabs,
-    /// <summary>The row of launchers on Home: what opens.</summary>
+    /// <summary>The row of launchers on Home: what opens, and entering console mode with it.</summary>
     Launchers,
-    /// <summary>The play button: entering console mode.</summary>
-    Play,
     /// <summary>The screens on Session: which one is the game screen and what happens to the others.</summary>
     Screens,
     /// <summary>The quick settings on Session: audio, resolution, HDR, FPS.</summary>

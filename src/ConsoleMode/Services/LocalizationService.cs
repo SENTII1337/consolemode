@@ -236,7 +236,8 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string BackToGame => LocalizationService.Get(nameof(BackToGame));
     public string VolumeRow => LocalizationService.Get(nameof(VolumeRow));
     public string ExitConsoleMode => LocalizationService.Get(nameof(ExitConsoleMode));
-    public string HintVolume => LocalizationService.Get(nameof(HintVolume));
+    public string SessionTabQuick => LocalizationService.Get(nameof(SessionTabQuick));
+    public string SessionTabTools => LocalizationService.Get(nameof(SessionTabTools));
     public string SessionMenuCard => LocalizationService.Get(nameof(SessionMenuCard));
     public string ControllerSection => LocalizationService.Get(nameof(ControllerSection));
     public string ControllerLayoutCard => LocalizationService.Get(nameof(ControllerLayoutCard));
@@ -251,8 +252,6 @@ public sealed class LocalizedStrings : INotifyPropertyChanged
     public string DiagnosticsDescription => LocalizationService.Get(nameof(DiagnosticsDescription));
     public string CopyReport => LocalizationService.Get(nameof(CopyReport));
     public string SessionMenuDescription => LocalizationService.Get(nameof(SessionMenuDescription));
-    public string ConsoleScreensHeading => LocalizationService.Get(nameof(ConsoleScreensHeading));
-    public string ConsoleQuickHeading => LocalizationService.Get(nameof(ConsoleQuickHeading));
     public string FullSettings => LocalizationService.Get(nameof(FullSettings));
     public string HintSelect => LocalizationService.Get(nameof(HintSelect));
     public string HintChange => LocalizationService.Get(nameof(HintChange));

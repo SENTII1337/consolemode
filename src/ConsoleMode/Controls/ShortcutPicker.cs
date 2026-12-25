@@ -55,11 +55,9 @@ public sealed class ShortcutPicker : StackPanel
             _value.MinWidth = 0;
             var badge = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(42, 255, 255, 255)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(12, 10, 12, 10),
+                Background = Application.Current.Resources["RoomBrush"] as Brush,
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(12, 16, 12, 16),
                 Child = _value
             };
             Children.Add(badge);
