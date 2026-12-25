@@ -55,11 +55,27 @@ debug = false
 
 [profile.release]
 # One small self-contained executable that starts quickly. Unwinding stays on so a panic in a
-# worker still runs the recovery guards.
-opt-level = 3
-lto = "thin"
+# worker still runs the recovery guards. Optimized for size: that takes a fifth off the program, and no
+# start, change of modes or press of a key was slower for it (OPTIMIZATION_REPORT.md).
+opt-level = "s"
+lto = "fat"
 codegen-units = 1
 strip = "symbols"
+
+# What lays out and draws a frame, and what reads pictures, which took half as long again for size.
+[profile.release.package]
+gpui.opt-level = 3
+gpui_renderer_d3d11.opt-level = 3
+taffy.opt-level = 3
+resvg.opt-level = 3
+usvg.opt-level = 3
+tiny-skia.opt-level = 3
+image.opt-level = 3
+image-webp.opt-level = 3
+png.opt-level = 3
+fdeflate.opt-level = 3
+zune-core.opt-level = 3
+zune-jpeg.opt-level = 3
 
 [patch.crates-io]
 gpui_platform_windows = { path = "vendor/gpui_platform_windows" }

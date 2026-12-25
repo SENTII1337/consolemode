@@ -4,7 +4,8 @@ name: Measure the Rust version
 # crates/cm-measure. This is a virtual PC without a graphics card, a controller or a TV: good for comparing
 # two builds, not for saying what a gaming PC will show. Only numbers leave it, no program is uploaded.
 #
-# By hand: Actions → Measure the Rust version → Run workflow. By itself only when the measuring changes.
+# By hand: Actions → Measure the Rust version → Run workflow. By itself when the measuring or the release
+# settings in Cargo.toml change.
 on:
   workflow_dispatch:
     inputs:
@@ -15,6 +16,7 @@ on:
     branches: ["claude/**"]
     paths:
       - .github/workflows/measure-rust.yml
+      - Cargo.toml
       - crates/cm-measure/**
 
 permissions:
