@@ -1794,3 +1794,26 @@ Nada abaixo foi observado em um PC de verdade ainda. Fazer primeiro com uma cóp
 - [ ] Narrador nas três abas, em uma lista, em uma pergunta e no painel.
 - [ ] Texto em 150%, alto contraste, temas claro e preto, e animações reduzidas.
 - [ ] Mover a janela entre telas com escalas diferentes, minimizar para a bandeja e trazer de volta.
+
+Depois da otimização (dezembro de 2026). O que está marcado como visto em Wine foi visto só lá, com controle e telas de mentira; em um PC de verdade tudo ainda precisa ser feito.
+
+- [ ] Encerrar o Windows durante uma sessão: a mesa volta antes do desligamento, e o próximo início não pede restauração. (Visto em Wine.)
+- [ ] Encerrar o `ConsoleMode.exe` pelo Gerenciador de Tarefas durante uma sessão. Há dois processos com esse nome: o maior é o programa, o pequeno é o vigia. Ao encerrar o maior, telas, som e ícones voltam em cerca de um segundo. (Visto em Wine.) Encerrar só o vigia não muda nada na sessão.
+- [ ] Desligar o PC pelo botão durante uma sessão: depois de entrar na conta, a restauração começa sozinha, uma vez, e a entrada temporária `ConsoleModeRecovery` some da inicialização.
+- [ ] Repetir a restauração com três telas, uma delas desconectada enquanto o PC estava desligado.
+- [ ] Conectar, desconectar e reconectar o controle por cabo e Bluetooth, na mesa, no menu e em um jogo. Ele responde logo, sem abrir o programa de novo.
+- [ ] Mouse pelo controle: segurar A para arrastar uma janela e desligar o controle no meio. O botão do mouse é solto.
+- [ ] Gravar um atalho com três botões, soltando um antes dos outros. Só entram os que estiveram juntos. Repetir com o Steam aberto, que cria uma cópia virtual do controle.
+- [ ] Com o Gerenciador de Tarefas aberto em outra tela, deixar o programa 10 minutos na bandeja e 10 minutos atrás de um jogo: o uso de CPU fica em 0% e a memória não cresce.
+- [ ] Abrir e fechar a janela dez vezes e esperar um minuto na bandeja: a memória volta para perto do valor inicial e o uso da GPU fica em 0%.
+- [ ] Iniciar e fechar um jogo pelo Big Picture: o perfil do jogo entra e sai em cerca de um segundo. Fechar o Big Picture termina a sessão.
+- [ ] Repetir com Playnite, modo Xbox, Epic e um jogo que abre outro iniciador antes.
+- [ ] Limite de FPS e contador com o RTSS fechado antes da sessão: ele é aberto para a sessão e fechado depois.
+- [ ] HDR no Windows 11 24H2 ou mais novo, com e sem o gerenciamento automático de cores. O estado anterior volta ao sair.
+- [ ] Voltar ao jogo pelo painel com um iniciador ainda aberto atrás dele: o foco vai para o jogo, não para o iniciador.
+- [ ] Ocultar os ícones da área de trabalho, sair do programa durante a sessão e conferir a posição dos ícones.
+- [ ] Samsung: pareamento, ligar pela rede, entrada HDMI e, se escolhido, desligar ao sair. Desligar a TV da tomada durante a espera: a mesa volta.
+- [ ] Um aplicativo de cada tipo no painel (ControlFS e JoyChromium): instalar, abrir e voltar ao jogo.
+- [ ] Duas contas do Windows com o programa aberto: a segunda não vê nem muda nada da primeira, e trocar de conta durante uma sessão pausa os controles.
+- [ ] Um jogo com proteção contra trapaça (somente leitura do que o jogo mostra; o programa não injeta nada): ele inicia e joga normalmente com a sessão ativa.
+- [ ] Danificar de propósito uma cópia de `config.json`, `session.json` e `library-history.json`: o programa abre, guarda o arquivo ruim e oferece uma saída.
