@@ -1,5 +1,14 @@
 # Console Mode — przekazanie prac
 
+## Optymalizacja wersji w Rust — 25.12.2026
+
+- **Zakres.** Autor: Claude Code, na zlecenie użytkownika (opis „Rust Performance & Optimization Overhaul”). Gałąź `claude/project-thread-lbsavn`, [PR #6](https://github.com/SENTII1337/consolemode/pull/6), od `31fab42` do `9e59f4d`. Kodu C# nie zmieniano. Pełny opis, liczby i lista poprawionych błędów: [OPTIMIZATION_REPORT.md](OPTIMIZATION_REPORT.md).
+- **Zmiany.** Zdarzenia Windows zamiast odpytywania w sesji i przy padach. Karta graficzna zwalniana po zamknięciu okna. Czekanie na stan ekranu zamiast stałych przerw. Odzyskiwanie pulpitu po zabiciu programu (strażnik obok sesji), zaniku prądu (wpis `ConsoleModeRecovery` w autostarcie na czas sesji), błędzie wewnętrznym i zamknięciu Windows. Wydanie kompilowane pod rozmiar, a rysowanie i obrazy pod szybkość.
+- **Wyniki.** 293 testy w `crates/cm-core/tests` (wcześniej zero), CI zielone dla `9e59f4d`. Na serwerze GitHub z Windows 11, bez karty graficznej, pada i TV: w grze 0,5 zamiast 6,1–6,3 budzenia na sekundę, w zasobniku po zamknięciu okna 14 zamiast 65 MB, plik 25,3 zamiast 29,6 MB. Wejście w tryb konsoli jest dłuższe o 1–2 ms.
+- **Pomiary.** `crates/cm-measure` mierzy gotowy program z zewnątrz. Zadanie „Measure the Rust version” porównuje dwa commity i rusza samo po zmianie w `crates/cm-measure` lub `Cargo.toml`.
+- **Ograniczenia.** Nic nie było sprawdzone na prawdziwym PC z padem i TV. Wpływu na gry nie zmierzono. Próby w Wine używały udawanego pada, a przełączanie ekranów przeszło tylko testy na udawanym komputerze.
+- **Następny krok.** Kompilacja na PC według [crates/README.md](crates/README.md) i próby z `docs/TESTING.md`, sekcja „Versão em Rust”, od wejścia, powrotu i zabicia programu w sesji. Do tego czasu nie scalać PR #6.
+
 ## Wersja w Rust uruchomiona naprawdę w Wine, poprawki — 24.12.2026
 
 - **Zakres.** Autor: Claude Code, na zlecenie użytkownika („Kontynuuj”). Gałąź `claude/project-thread-lbsavn`, [PR #6](https://github.com/SENTII1337/consolemode/pull/6). Prawdziwy program, nie podgląd, przeszedł pod Wine całą drogę: pierwsza konfiguracja, zasobnik, wejście w tryb konsoli, panel, powrót, odzyskanie przerwanej sesji i skrót awaryjny. Potem to samo z udawanym padem Xbox (zastępcza biblioteka XInput) i z trzema udawanymi ekranami: dwa na biurku i telewizor, który włącza się dopiero na start.

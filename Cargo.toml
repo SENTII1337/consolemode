@@ -55,7 +55,7 @@ debug = false
 
 [profile.release]
 # One small self-contained executable that starts quickly. Unwinding stays on so a panic in a
-# worker still runs the recovery guards. Optimized for size: that takes a fifth off the program, and no
+# worker still runs the recovery guards. Optimized for size: that takes a seventh off the program, and no
 # start, change of modes or press of a key was slower for it (OPTIMIZATION_REPORT.md).
 opt-level = "s"
 lto = "fat"

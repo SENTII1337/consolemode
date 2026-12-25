@@ -27,7 +27,7 @@ cargo build --release -p cm-app --locked
 .\target\release\ConsoleMode.exe
 ```
 
-The first build compiles about 700 crates and takes several minutes. Close Console Mode 1.x first: only one
+The first build compiles about 300 crates and takes several minutes. Close Console Mode 1.x first: only one
 of them can run at a time, and a second start hands its request to the first.
 
 Checks that CI runs on every pull request:
